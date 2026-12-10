@@ -8,12 +8,68 @@ class ValidationException implements Exception {
   String toString() => 'ValidationException: $message';
 }
 
+/// An inclusive range for one parameter.
+///
+/// [confirmed] is false for every range this project picked on its own
+/// (app-side placeholder). Those must be checked against real devices before
+/// they are relied on; they are deliberately conservative.
+class ValueRange {
+  const ValueRange(this.name, this.min, this.max, {this.unit = '', this.confirmed = false})
+    : assert(min <= max);
+
+  final String name;
+  final double min;
+  final double max;
+  final String unit;
+  final bool confirmed;
+
+  /// Throws unless [v] is finite and inside the range.
+  void check(num v) {
+    if (v is double && !v.isFinite) {
+      throw ValidationException('$name must be finite, got $v');
+    }
+    if (v < min || v > max) {
+      throw ValidationException('$name $v$unit out of range ${_fmt(min)}..${_fmt(max)}$unit');
+    }
+  }
+
+  static String _fmt(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  @override
+  String toString() =>
+      '$name ${_fmt(min)}..${_fmt(max)}$unit${confirmed ? '' : ' (app-side placeholder)'}';
+}
+
+/// Rules that hold whatever limits are configured. Values outside these are
+/// physically meaningless or are known to upset the firmware (our docs show
+/// that NaN hangs it and that frequency 0, negative or above 24 kHz gives an
+/// unstable filter).
+abstract final class HardLimits {
+  /// Nyquist at the documented 48 kHz sample rate.
+  static const double maxFreqHz = 24000;
+
+  static void finite(String name, double v) {
+    if (!v.isFinite) throw ValidationException('$name must be finite, got $v');
+  }
+
+  static void positive(String name, double v) {
+    finite(name, v);
+    if (v <= 0) throw ValidationException('$name must be > 0, got $v');
+  }
+}
+
+/// Number of documented filter types per slot kind (codes 0..10).
+///
+/// Slots 0 and 9 (high-/low-pass) and slots 1-8 (parametric) each have 11
+/// type codes in the documentation. These are documented values.
+const int filterTypeCount = 11;
+
 /// App-side safety limits for filter parameters.
 ///
-/// These are conservative limits chosen by this project, not values read from
-/// the device. They exist because the device accepts unsafe values (for
-/// example NaN, which our docs show can hang the firmware). Adjust once real
-/// device ranges are confirmed.
+/// The defaults are conservative limits chosen by this project, not values
+/// read from the device. They exist because the device does no checking of
+/// its own. Wider custom limits are allowed, but [HardLimits] always apply:
+/// freq and Q must be finite and > 0, freq at most 24 kHz, gain finite.
 class FilterLimits {
   const FilterLimits({
     this.minFreqHz = 10,
@@ -22,7 +78,6 @@ class FilterLimits {
     this.maxGainDb = 15,
     this.minQ = 0.1,
     this.maxQ = 20,
-    this.maxType = 127,
   });
 
   final double minFreqHz;
@@ -31,24 +86,134 @@ class FilterLimits {
   final double maxGainDb;
   final double minQ;
   final double maxQ;
-  final int maxType;
 
+  ValueRange get freq => ValueRange('freqHz', minFreqHz, maxFreqHz, unit: ' Hz');
+  ValueRange get gain => ValueRange('gainDb', minGainDb, maxGainDb, unit: ' dB');
+  ValueRange get qRange => ValueRange('q', minQ, maxQ);
+
+  /// Validates a partial target for [slot]. Null fields are not checked.
   void validate(BandTarget t, {required int slot}) {
+    checkSlot(slot);
+    final f = t.freqHz;
+    if (f != null) {
+      HardLimits.positive('freqHz', f);
+      if (f > HardLimits.maxFreqHz) {
+        throw ValidationException('freqHz $f above ${HardLimits.maxFreqHz} Hz (Nyquist)');
+      }
+      freq.check(f);
+    }
+    final g = t.gainDb;
+    if (g != null) {
+      HardLimits.finite('gainDb', g);
+      gain.check(g);
+    }
+    final q = t.q;
+    if (q != null) {
+      HardLimits.positive('q', q);
+      qRange.check(q);
+    }
+    final type = t.type;
+    if (type != null) checkType(type);
+  }
+
+  /// Validates a complete band, for example one taken from a preset before
+  /// it is written. Disabled bands are checked too: enabling them later must
+  /// not activate unsafe values.
+  void validateBand(FilterBand b, {required int slot}) => validate(
+    BandTarget(type: b.type, enabled: b.enabled, gainDb: b.gainDb, freqHz: b.freqHz, q: b.q),
+    slot: slot,
+  );
+
+  static void checkSlot(int slot) {
     if (slot < 0 || slot >= filterSlotCount) {
       throw ValidationException('slot $slot out of range 0..${filterSlotCount - 1}');
     }
-    _range('freqHz', t.freqHz, minFreqHz, maxFreqHz);
-    _range('gainDb', t.gainDb, minGainDb, maxGainDb);
-    _range('q', t.q, minQ, maxQ);
-    final type = t.type;
-    if (type != null && (type < 0 || type > maxType)) {
-      throw ValidationException('type $type out of range 0..$maxType');
+  }
+
+  static void checkType(int type) {
+    if (type < 0 || type >= filterTypeCount) {
+      throw ValidationException('filter type $type out of range 0..${filterTypeCount - 1}');
+    }
+  }
+}
+
+/// App-side limits for the non-filter parameters of one channel.
+///
+/// Every range here is an app-side placeholder ([ValueRange.confirmed] is
+/// false) unless noted. They are meant to stop obviously wrong or unsafe
+/// values before they are sent, not to describe what the device accepts.
+/// Encoders for these commands come with the platform adapters; they must
+/// call these checks before building a frame.
+class ChannelLimits {
+  const ChannelLimits({
+    this.channelCount = 4,
+    this.volumeDb = const ValueRange('volumeDb', -80, 12, unit: ' dB'),
+    this.matrixGainDb = const ValueRange('matrixGainDb', -80, 12, unit: ' dB'),
+    this.delayMs = const ValueRange('delayMs', 0, 1000, unit: ' ms'),
+    this.rmsAttackMs = const ValueRange('rmsAttackMs', 1, 2000, unit: ' ms'),
+    this.rmsRelease = const ValueRange('rmsRelease', 1, 255),
+    this.peakHoldMs = const ValueRange('peakHoldMs', 0, 2000, unit: ' ms'),
+    this.peakDecayMs = const ValueRange('peakDecayMs', 1, 10000, unit: ' ms'),
+    this.thresholdVolts = const ValueRange('thresholdVolts', 0.1, 200, unit: ' V'),
+    this.loadOhms = const ValueRange('loadOhms', 1, 10000, unit: ' Ohm'),
+  });
+
+  /// Channels per device. 4 for the documented four-channel platform.
+  final int channelCount;
+  final ValueRange volumeDb;
+  final ValueRange matrixGainDb;
+  final ValueRange delayMs;
+  final ValueRange rmsAttackMs;
+
+  /// Stored as one byte; unit not documented.
+  final ValueRange rmsRelease;
+  final ValueRange peakHoldMs;
+  final ValueRange peakDecayMs;
+
+  /// Limiter thresholds (RMS in Vrms, peak in Vp).
+  final ValueRange thresholdVolts;
+  final ValueRange loadOhms;
+
+  void checkChannel(int channel) {
+    if (channel < 0 || channel >= channelCount) {
+      throw ValidationException('channel $channel out of range 0..${channelCount - 1}');
     }
   }
 
-  static void _range(String name, double? v, double lo, double hi) {
-    if (v == null) return;
-    if (!v.isFinite) throw ValidationException('$name must be finite, got $v');
-    if (v < lo || v > hi) throw ValidationException('$name $v out of range $lo..$hi');
+  void checkVolume(double db) => volumeDb.check(db);
+  void checkMatrixGain(double db) => matrixGainDb.check(db);
+  void checkDelay(double ms) => delayMs.check(ms);
+  void checkLoad(double ohms) => loadOhms.check(ohms);
+
+  /// RMS limiter: attack is stored as int16, release as one byte.
+  void checkRmsLimiter({
+    int? attackMs,
+    int? release,
+    double? thresholdVrms,
+    double? classMaxVolts,
+  }) {
+    if (attackMs != null) rmsAttackMs.check(attackMs);
+    if (release != null) rmsRelease.check(release);
+    if (thresholdVrms != null) _threshold('rms threshold', thresholdVrms, classMaxVolts);
+  }
+
+  /// Peak limiter: hold and decay are stored as int16.
+  void checkPeakLimiter({int? holdMs, int? decayMs, double? thresholdVp, double? classMaxVolts}) {
+    if (holdMs != null) peakHoldMs.check(holdMs);
+    if (decayMs != null) peakDecayMs.check(decayMs);
+    if (thresholdVp != null) _threshold('peak threshold', thresholdVp, classMaxVolts);
+  }
+
+  /// [classMaxVolts] is the maximum for the device's gain class once the
+  /// adapter knows it. Without it only [thresholdVolts] applies.
+  void _threshold(String name, double v, double? classMaxVolts) {
+    HardLimits.positive(name, v);
+    thresholdVolts.check(v);
+    if (classMaxVolts != null) {
+      HardLimits.positive('classMaxVolts', classMaxVolts);
+      if (v > classMaxVolts) {
+        throw ValidationException('$name $v V above the class maximum $classMaxVolts V');
+      }
+    }
   }
 }

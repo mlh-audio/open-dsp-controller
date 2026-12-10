@@ -1,9 +1,8 @@
-import 'dart:typed_data';
-
 import '../model/filter_band.dart';
 import '../model/float32.dart';
 import '../model/sd_v118.dart';
 import '../model/validation.dart';
+import '../protocol/filter_commands.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../session/device_session.dart';
@@ -51,15 +50,6 @@ List<Command> planBandDelta({
   required FilterBand current,
   required BandTarget target,
 }) {
-  Command cmd(int fn, Uint8List body) => Command(
-    function: fn,
-    status: CommandStatus.write,
-    channel: channel,
-    segment: slot,
-    io: io.code,
-    body: body,
-  );
-
   final params = <Command>[];
   final gain = target.gainDb;
   final freq = target.freqHz;
@@ -67,19 +57,16 @@ List<Command> planBandDelta({
   final freqChanged = freq != null && toFloat32(freq) != toFloat32(current.freqHz);
   if (freqChanged && gainChanged) {
     params.add(
-      cmd(
-        FunctionCode.filterFreqBoost,
-        Uint8List.fromList([...float32Bytes(freq), ...float32Bytes(gain)]),
-      ),
+      FilterCommands.freqBoost(channel: channel, io: io, slot: slot, freqHz: freq, gainDb: gain),
     );
   } else if (freqChanged) {
-    params.add(cmd(FunctionCode.filterFreq, float32Bytes(freq)));
+    params.add(FilterCommands.freq(channel: channel, io: io, slot: slot, freqHz: freq));
   } else if (gainChanged) {
-    params.add(cmd(FunctionCode.filterBoost, float32Bytes(gain)));
+    params.add(FilterCommands.boost(channel: channel, io: io, slot: slot, gainDb: gain));
   }
   final q = target.q;
   if (q != null && toFloat32(q) != toFloat32(current.q)) {
-    params.add(cmd(FunctionCode.filterQ, float32Bytes(q)));
+    params.add(FilterCommands.q(channel: channel, io: io, slot: slot, q: q));
   }
 
   final rawType = encodeFilterType(
@@ -87,7 +74,7 @@ List<Command> planBandDelta({
     enabled: target.enabled ?? current.enabled,
   );
   if (rawType == current.rawType) return params;
-  final typeCmd = cmd(FunctionCode.filterType, Uint8List.fromList([rawType & 0xFF]));
+  final typeCmd = FilterCommands.type(channel: channel, io: io, slot: slot, rawType: rawType);
   final turningOn = rawType >= 0 && !current.enabled;
   return turningOn ? [...params, typeCmd] : [typeCmd, ...params];
 }
