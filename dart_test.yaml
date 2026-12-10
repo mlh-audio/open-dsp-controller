@@ -1,0 +1,5 @@
+tags:
+  # Integration tests against a locally installed emulator; they skip
+  # themselves unless OPEN_DSP_EMULATOR_DIR is set (doc/emulator_integration.md).
+  emulator:
+    timeout: 10m

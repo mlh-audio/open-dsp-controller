@@ -82,12 +82,31 @@ Uint8List ackFor(Uint8List datagram) {
 }
 
 /// True if [ack] echoes the first 8 networkData bytes of [packet].
+///
+/// This is how the controller acknowledges the device's data. The device
+/// does NOT acknowledge this way: against the v118 emulator its ACK is a
+/// fixed 10-byte header of its own (see [isDeviceAck]), so the engine must
+/// not require an echo. Kept for diagnostics and the protocol vectors.
 bool ackMatchesPacket(Uint8List ack, Uint8List packet) {
   if (ack.length < networkDataSize || packet.length < networkDataSize) return false;
   for (var i = 0; i < 8; i++) {
     if (ack[i] != packet[i]) return false;
   }
   return true;
+}
+
+/// True if [datagram] is an ACK as the device sends it: a bare networkData
+/// header with state 1.
+///
+/// Observed against the v118 emulator (not yet on hardware): the device's
+/// ACK does not echo the acknowledged datagram. It carries the device's own
+/// header values (mode 404, packet count 1, last length 0, step 1, state 1,
+/// pad 0xFF), identical for every datagram. An ACK therefore only says
+/// "the device received something"; it cannot be tied to a datagram.
+bool isDeviceAck(Uint8List datagram) {
+  if (datagram.length != networkDataSize) return false;
+  final nd = NetworkData.tryParse(datagram);
+  return nd != null && nd.isAck;
 }
 
 /// The 10-byte command header at the start of every frame.

@@ -45,8 +45,16 @@ class SessionStats {
   int commandsSent = 0;
   int datagramsSent = 0;
   int retransmissions = 0;
+
+  /// ACKs accepted for the datagram in flight.
   int acksMatched = 0;
+
+  /// ACKs that arrived while nothing was waiting (late or duplicated).
   int acksUnmatched = 0;
+
+  /// Accepted ACKs that also echoed the datagram's header. The v118
+  /// emulator never echoes, so this stays 0 there.
+  int acksEchoed = 0;
   int readRequests = 0;
   int readsCompleted = 0;
   int transactions = 0;
@@ -108,11 +116,12 @@ abstract interface class SessionContext {
 /// a late ACK on one device can never complete or redirect work on another.
 ///
 /// Jobs run strictly one after another (FIFO); inside a job at most one
-/// datagram is in flight. The protocol's ACK carries no sequence number, so
-/// the session keeps its own monotonic sequence numbers per command and only
-/// accepts an ACK that echoes the in-flight datagram's transport header. That
-/// still cannot tell two identical datagrams apart, which is why every write
-/// is confirmed by reading the device state back ([transact]).
+/// datagram is in flight. The protocol's ACK carries no sequence number and,
+/// as the v118 emulator showed, does not even echo the acknowledged datagram
+/// ([isDeviceAck]). The session keeps its own monotonic sequence numbers per
+/// command and accepts any ACK from this device for the one datagram in
+/// flight. An ACK can never confirm a write on its own, which is why every
+/// write is confirmed by reading the device state back ([transact]).
 class DeviceSession implements SessionContext {
   DeviceSession(this.address, this._sendRaw, {this.config = const SessionConfig()});
 
@@ -274,10 +283,15 @@ class DeviceSession implements SessionContext {
   Future<Uint8List> readSyncImage() async {
     final request = Command(function: FunctionCode.sync, status: CommandStatus.read);
     final datagrams = request.encodeDatagrams();
+    // One assembler for all attempts of this read: a lost reply datagram can
+    // be filled in by the same step of the reply to a repeated request. This
+    // job owns the session, so every reply describes the state after all of
+    // our earlier writes. The frame checksum still has to match.
+    final assembler = FrameReassembler();
     for (var attempt = 1; attempt <= config.maxReadAttempts; attempt++) {
       stats.readRequests++;
       final waiter = Completer<Uint8List?>();
-      _replyAssembler = FrameReassembler();
+      _replyAssembler = assembler;
       _replyFunction = FunctionCode.sync;
       _replyWaiter = waiter;
       // The reply itself proves the request arrived, so the read does not
@@ -308,11 +322,13 @@ class DeviceSession implements SessionContext {
     if (nd.isAck) {
       final pending = _inFlight;
       final waiter = _ackWaiter;
-      if (pending != null &&
-          waiter != null &&
-          !waiter.isCompleted &&
-          ackMatchesPacket(data, pending)) {
+      // The device's ACK does not identify the datagram (see isDeviceAck),
+      // so any ACK from this device confirms the datagram in flight. A late
+      // ACK can therefore confirm the wrong datagram; read-back in
+      // transact() is what catches that.
+      if (pending != null && waiter != null && !waiter.isCompleted && isDeviceAck(data)) {
         stats.acksMatched++;
+        if (ackMatchesPacket(data, pending)) stats.acksEchoed++;
         waiter.complete(true);
       } else {
         stats.acksUnmatched++;

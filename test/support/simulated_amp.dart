@@ -139,6 +139,17 @@ class SimulatedAmp {
     _ => FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: peqDefaultFreqs[slot], q: 1.41),
   };
 
+  /// ACK as the device sends it (observed against the v118 emulator): a
+  /// fixed header that does not echo the acknowledged datagram.
+  static final Uint8List deviceAck = const NetworkData(
+    mode: 404,
+    packetCount: 1,
+    lastLen: 0,
+    step: 1,
+    state: 1,
+    pad: 0xFF,
+  ).encode();
+
   SdImageV118 get state => SdImageV118(Uint8List.fromList(image));
 
   void receive(Uint8List datagram) {
@@ -152,13 +163,13 @@ class SimulatedAmp {
         _openImport = null;
         _importSteps.clear();
         _assembler.reset();
-        _reply(this, ackFor(datagram));
+        _reply(this, deviceAck);
       } else {
         commandsLostDuringImport++;
       }
       return;
     }
-    _reply(this, ackFor(datagram));
+    _reply(this, deviceAck);
     if (nd.step == 1 && nd.packetCount > 1 && _isImportStart(datagram)) {
       _openImport = (nd.packetCount, nd.lastLen);
       _importSteps.clear();
