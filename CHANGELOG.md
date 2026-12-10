@@ -8,6 +8,18 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Documentation: UI specification
+
+#### Added
+- `doc/ui-spec.md`: UI specification (information architecture, screens,
+  sync and state model, status codes for both platforms, dangerous actions,
+  colour/typography tokens, accessibility, testability) and a proposed
+  milestone plan. Reviewed against the protocol documentation and corrects an
+  earlier external draft (slot numbering, filter types, per-channel output
+  mode, dynamic EQ structure, group PEQ, colours). Includes the newer-platform
+  emulator results on value ranges, FIR bypass default and fields the
+  firmware does not take from imported files. No code changes.
+
 ### License: proprietary
 
 #### Changed
