@@ -223,7 +223,9 @@ channel block unless noted):
   `active / bypassed`, `Load file…`, `Remove` (resets to pass-through),
   `Read back`.
 - **Bypass switch** maps to the device byte 1 = bypassed, 0 = active
-  [proven via the vendor software].
+  [proven via the vendor software and the newer-platform emulator]. Factory
+  state is bypassed, so a freshly loaded FIR has no effect until the user
+  activates it; the panel says so after loading.
 - File loading: plain text with one coefficient per line (comma or newline),
   max 512 values; shorter files are zero-padded (shown), longer files are
   refused. NaN, infinite values or |x| ≥ 128 are refused. Sample rate is not
@@ -241,6 +243,11 @@ channel block unless noted):
 **RMS limiter**: threshold in **Vrms**, attack (ms), release, auto, bypass.
 **Peak limiter**: threshold in **Vp**, hold (ms), decay (ms), bypass.
 
+- Value ranges the newer platform enforces [proven-emu]: RMS attack
+  1–65535 ms, RMS release 2–32, peak hold up to 2000 ms (larger values are
+  clamped), peak decay 20–4000, thresholds 0 … max + 1 V. Writes outside
+  these ranges are acknowledged but ignored, so the controls must clamp to
+  them; the older platform uses the same placeholders until confirmed.
 - Thresholds are limited to the device's maximum for its class (the device
   reports it; the slider ends there and shows `max 93.9 V`).
 - **Expected real voltage**: shown under each threshold when the class in the
@@ -410,6 +417,12 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 - During import the device is **locked**: overlay on the card and in the
   channel workspace, progress, no controls. Afterwards: full read-back,
   limiter check, result `imported / differs in n fields (show) / failed`.
+- Newer platform: the firmware does not take every field from a file
+  [proven-emu]. Scene name becomes the device's own text, priorities, gain
+  fields, rotary lock and limiter maximum values are not applied; noise-gate
+  thresholds are. The result screen lists the fields not applied by the
+  device (not as errors), and the app offers to write the priorities and the
+  rotary lock with single commands afterwards.
 
 ### 8.3 Show file and offline editing
 
@@ -583,7 +596,6 @@ the stated fallback.
 | Bridge: which channel's settings apply | confirm dialog, both shown |
 | Stored channel links applied by firmware? | read-only display |
 | Peak limiter race on real hardware | unverified badge + write again |
-| Noise-gate threshold applied on import (newer platform) | read back after import |
 | All value ranges | `ChannelLimits` / `FilterLimits` placeholders |
 
 ---

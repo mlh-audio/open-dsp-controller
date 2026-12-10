@@ -16,7 +16,9 @@ tags start with that release.
   colour/typography tokens, accessibility, testability) and a proposed
   milestone plan. Reviewed against the protocol documentation and corrects an
   earlier external draft (slot numbering, filter types, per-channel output
-  mode, dynamic EQ structure, group PEQ, colours). No code changes.
+  mode, dynamic EQ structure, group PEQ, colours). Includes the newer-platform
+  emulator results on value ranges, FIR bypass default and fields the
+  firmware does not take from imported files. No code changes.
 
 ### Milestone 5: emulator integration tests
 
