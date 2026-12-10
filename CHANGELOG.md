@@ -24,6 +24,9 @@ tags start with that release.
   copy of the project documentation to `~/open-dsp-emulator`, builds the
   Python venv, adds persistent loopback aliases and prints the runner
   settings. Nothing of the emulators or firmware enters the repository.
+- First run on the Mac runner: `subosito/flutter-action` needs `jq`, which
+  macOS lacked. `check_setup.sh` now checks it and runs before the Flutter
+  setup; `setup_macos.sh` installs it with Homebrew.
 - `tool/emulator_runner/check_setup.sh`: fails the job on a missing folder,
   firmware, Python package or loopback alias instead of skipping every test;
   points `/tmp/emu` at the v118 emulator, which reads a file from that fixed

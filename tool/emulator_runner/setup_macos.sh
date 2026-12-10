@@ -78,6 +78,15 @@ fi
 "$target/venv/bin/python3" -m pip install --quiet "unicorn>=2.1" "capstone>=5"
 echo "Python environment: $target/venv"
 
+# subosito/flutter-action in the workflow needs jq.
+if ! command -v jq >/dev/null 2>&1; then
+  if command -v brew >/dev/null 2>&1; then
+    brew install jq
+  else
+    echo "jq is missing: install it (e.g. Homebrew: brew install jq)" >&2
+  fi
+fi
+
 # --- 3. Loopback aliases (macOS) ---------------------------------------------
 if $aliases && [ "$(uname -s)" = "Darwin" ]; then
   addrs="2 3 4 5 20 21 22 23 30"
