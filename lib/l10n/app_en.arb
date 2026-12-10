@@ -88,7 +88,7 @@
   "platformNewer": "Newer platform",
   "platformUnknown": "Platform unknown",
   "emptyLiveTitle": "No amps yet",
-  "emptyLiveBody": "Add an amp by its IP address. Searching the network follows in the next version.",
+  "emptyLiveBody": "Search the network or add an amp by its IP address.",
   "emptyLiveTryDemo": "Try the demo",
   "manualIpLabel": "Manual IP",
   "manualIpHint": "e.g. 192.168.1.20 or 127.0.0.2",
@@ -206,5 +206,204 @@
   "evUiUnlocked": "Controls unlocked",
   "severityInfo": "Info",
   "severityWarning": "Warning",
-  "severityError": "Error"
+  "severityError": "Error",
+  "discoveryTitle": "Amps on the network",
+  "discoveryToggle": "Find amps",
+  "discoveryScan": "Scan now",
+  "discoveryClose": "Close list",
+  "discoveryRefreshing": "Refreshes every 4 s while open",
+  "discoverySearching": "Searching…",
+  "discoveryEmptyTitle": "No amp answered",
+  "discoveryEmptySubnet": "Computer and amps in the same subnet (for example 192.168.1.x)",
+  "discoveryEmptyFirewall": "Firewall lets UDP through; on macOS and iPad this app may use the local network",
+  "discoveryEmptyCable": "Network cable and switch connected, amp switched on",
+  "discoveryEmptyManual": "Or add the amp by its IP address below",
+  "discoveryNoMac": "no MAC",
+  "discoveryNetOnline": "network online",
+  "discoveryNetOffline": "network offline",
+  "discoveryIpProblem": "Check IP configuration",
+  "discoveryIpProblemHint": "The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still opens it and never changes IP settings.",
+  "discoveryLastSeen": "seen {seconds} s ago",
+  "@discoveryLastSeen": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "discoveryNotSeenSince": "not seen since {time}",
+  "@discoveryNotSeenSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryIpChanged": "same amp as {host} (IP changed)",
+  "@discoveryIpChanged": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "discoveryOpen": "Open",
+  "discoveryOpened": "Opened",
+  "discNormal": "Normal",
+  "discUnknown": "Status ?",
+  "emptyLiveSearch": "Search the network",
+  "muteAllHold": "Hold to mute all outputs",
+  "unmuteAllHold": "Hold to unmute all outputs",
+  "muteAllResult": "Mute all: {ok}/{total} amps confirmed",
+  "@muteAllResult": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "unmuteAllResult": "Unmute all: {ok}/{total} amps confirmed",
+  "@unmuteAllResult": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "muteAllFailed": "Not confirmed: {names}",
+  "@muteAllFailed": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteAllNone": "No amp is online",
+  "colChannel": "CH",
+  "colName": "Name",
+  "colSignal": "Signal",
+  "colGr": "GR",
+  "colVpk": "Vpk",
+  "colAmps": "A",
+  "colLoad": "Ω est.",
+  "colTemp": "Temp",
+  "colStatus": "Status",
+  "colVolume": "Vol",
+  "colMute": "M",
+  "loadEstimateHint": "Load estimate V/A, only above 0.1 A; unconfirmed",
+  "tempUnitHint": "Unit not confirmed on hardware",
+  "grHint": "Limiter gain reduction in dB (0 = none)",
+  "volumeLabel": "{channel} volume",
+  "@volumeLabel": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "muteSemantics": "{channel} mute, {value}, {state}",
+  "@muteSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "valueOn": "on",
+  "valueOff": "off",
+  "gainClass": "Class G{value}",
+  "@gainClass": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "ioLayout": "{inputs} in / {outputs} out",
+  "@ioLayout": {
+    "placeholders": {
+      "inputs": {
+        "type": "int"
+      },
+      "outputs": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneLabel": "Scene “{name}”",
+  "@sceneLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "psuTemp": "PSU {value}°",
+  "@psuTemp": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "standby": "Standby",
+  "standbySemantics": "{amp} standby, {value}, {state}",
+  "@standbySemantics": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "standbyConfirmTitle": "Put {amp} in standby?",
+  "@standbyConfirmTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "standbyConfirmBody": "Outputs of this amp carry signal right now. Standby silences all four outputs.",
+  "cancel": "Cancel",
+  "connectingBody": "Reading the amp's state (read only)…",
+  "offlineSince": "offline since {time}",
+  "@offlineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noAnswerBody": "No answer from {host}. Check IP address, cable and power.",
+  "@noAnswerBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "evWriteConfirmed": "Confirmed",
+  "evWriteDeviating": "Device kept another value",
+  "evWriteFailed": "Not confirmed",
+  "evMuteAll": "All outputs muted",
+  "evUnmuteAll": "All outputs unmuted"
 }

@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
@@ -28,7 +29,8 @@ void main() {
     testApp(
       'overview $tag',
       (h) async {
-        // One amp with a fault and one with an open-load hint, so states show.
+        // One amp with a fault, one with an open-load hint and one offline,
+        // so the states show.
         h.demo.setScenario(
           DemoFleet.hosts[1],
           const DemoScenario(DemoScenarioKind.channelStatus, 2),
@@ -37,7 +39,8 @@ void main() {
           DemoFleet.hosts[2],
           const DemoScenario(DemoScenarioKind.channelStatus, 3),
         );
-        await h.settle(const Duration(seconds: 1));
+        h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
+        await h.settle(const Duration(milliseconds: 4500));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/overview_$tag.png'),
@@ -45,6 +48,25 @@ void main() {
       },
       settings: settings,
       size: size,
+    );
+
+    testApp(
+      'discovery $tag',
+      (h) async {
+        // Live on a simulated network: one normal amp, one with fault,
+        // network offline and IP problem, one without MAC; one opened.
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.discoveryOpen('10.0.0.21')));
+        await h.settle(const Duration(seconds: 2));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/discovery_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: AppMode.live,
+      liveNetwork: discoveryNetwork,
     );
 
     testApp(

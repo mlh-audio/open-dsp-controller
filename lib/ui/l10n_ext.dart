@@ -93,9 +93,25 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.deviceUnsupported => evDeviceUnsupported,
       EventKind.uiLocked => evUiLocked,
       EventKind.uiUnlocked => evUiUnlocked,
+      EventKind.writeConfirmed => evWriteConfirmed,
+      EventKind.writeDeviating => evWriteDeviating,
+      EventKind.writeFailed => evWriteFailed,
+      EventKind.muteAll => evMuteAll,
+      EventKind.unmuteAll => evUnmuteAll,
+      EventKind.changedOnDevice => paramChangedOnDevice,
     };
     return e.detail == null ? text : '$text: ${e.detail}';
   }
+
+  String discoveryStatus(DiscoveryStatus s) => switch (s) {
+    DiscoveryStatus.normal => discNormal,
+    DiscoveryStatus.standby => condStandby,
+    DiscoveryStatus.fault => condFault,
+    DiscoveryStatus.clip => condClip,
+    DiscoveryStatus.temperature => condOverTemperature,
+    DiscoveryStatus.sleep => condSleep,
+    DiscoveryStatus.unknown => discUnknown,
+  };
 
   String severity(EventSeverity s) => switch (s) {
     EventSeverity.info => severityInfo,

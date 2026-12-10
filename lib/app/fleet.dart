@@ -4,36 +4,94 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 
-/// One amp the app knows (manual IP or, from U2 on, found by a scan), with
-/// its monitor once the discovery reply told the platform.
+/// One amp the app opened (manual IP, or picked from the discovery list),
+/// with its monitor and parameter model once the discovery reply told the
+/// platform.
 class FleetDevice {
   FleetDevice(this.host, {required this.addedAt});
 
   final String host;
-  final Duration addedAt;
+  Duration addedAt;
 
-  /// Optional user label (demo amps have one; editing comes with U2).
+  /// Optional user label (demo amps have one; editing comes later).
   String? label;
   DiscoveryInfo? info;
   DeviceMonitor? monitor;
   DeviceState? state;
   TelemetrySnapshot? telemetry;
 
+  /// Verified writes and the parameter model (read-back values). Null
+  /// before the discovery reply and for unsupported devices.
+  ParameterController? parameters;
+
   /// No discovery reply within [MonitorConfig.offlineAfter] after adding.
   bool noAnswer = false;
 
   final List<StreamSubscription<Object?>> _subs = [];
+  bool _wasOffline = false;
 
   String get displayName => label ?? info?.name ?? host;
 
   PlatformGeneration? get generation => info?.identity.generation;
+  DeviceIdentity? get identity => info?.identity;
 
   /// Overall state as the UI shows it (section 7.2).
   FleetHealth get health {
     final s = state;
-    if (s != null) return FleetHealth.fromDevice(s.health);
+    if (s != null) {
+      final h = FleetHealth.fromDevice(s.health);
+      // Online but the first state read is still on its way: the values
+      // are not known yet, so the card stays "connecting" (spec 4).
+      if (h != FleetHealth.offline &&
+          h != FleetHealth.unsupported &&
+          parameters != null &&
+          parameters!.store.image == null) {
+        return FleetHealth.connecting;
+      }
+      return h;
+    }
     return noAnswer ? FleetHealth.noAnswer : FleetHealth.connecting;
   }
+
+  /// Quick controls are usable: online, state known, not locked.
+  bool get controllable {
+    final h = health;
+    return parameters?.store.image != null &&
+        h != FleetHealth.offline &&
+        h != FleetHealth.locked &&
+        h != FleetHealth.connecting &&
+        h != FleetHealth.noAnswer &&
+        h != FleetHealth.unsupported;
+  }
+
+  /// Read-back value of [p], or null before the first read.
+  Object? value(DeviceParameter p) => parameters?.store.valueOf(p);
+
+  ParameterSyncState stateOf(DeviceParameter p) =>
+      parameters?.store.stateOf(p) ?? ParameterSyncState.unknown;
+
+  double? outputVolume(int ch) => value(DeviceParameter.volume(ch, ChannelIo.output)) as double?;
+  bool? outputMuted(int ch) => value(DeviceParameter.mute(ch, ChannelIo.output)) as bool?;
+  bool? get standby => value(DeviceParameter.standby) as bool?;
+  String? get sceneName => value(DeviceParameter.sceneName) as String?;
+  String? speakerName(int ch) => value(DeviceParameter.speakerName(ch)) as String?;
+
+  /// True if any output shows voltage or signal in the latest telemetry.
+  bool get carriesSignal =>
+      telemetry?.channels.any((c) => (c.outputVoltage ?? 0) > 0.5 || (c.signalLevel ?? 0) > 0.01) ??
+      false;
+}
+
+/// What a quick control did, for the event log.
+enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll }
+
+/// Result of mute all / unmute all for one amp.
+class FleetMuteResult {
+  FleetMuteResult(this.device, this.result, {this.error});
+  final FleetDevice device;
+  final ParameterWriteResult? result;
+  final String? error;
+  bool get ok => result?.ok ?? false;
 }
 
 /// [DeviceHealth] plus the states before a monitor exists.
@@ -90,6 +148,7 @@ class Fleet extends ChangeNotifier {
     Duration Function()? now,
     this.tickInterval = const Duration(seconds: 1),
     this.probeEveryTicks = 4,
+    this.parameterConfig = const ParameterControllerConfig(),
   }) : _now = now ?? _stopwatchClock() {
     router = DeviceRouter(transport);
     discovery = DeviceDiscovery(transport, broadcastAddresses: broadcastAddresses, now: _now);
@@ -106,8 +165,10 @@ class Fleet extends ChangeNotifier {
   final MonitorConfig config;
   final Duration tickInterval;
 
-  /// Probe period in ticks: 4 x 1 s = the observed 4 s rescan interval.
+  /// Probe period in ticks: 4 x 1 s = the observed 4 s rescan interval
+  /// ([DeviceDiscovery.observedRescanInterval]).
   final int probeEveryTicks;
+  final ParameterControllerConfig parameterConfig;
   final Duration Function() _now;
 
   late final DeviceRouter router;
@@ -121,6 +182,67 @@ class Fleet extends ChangeNotifier {
 
   /// Called when a device's overall state changes (event log).
   void Function(FleetDevice device, FleetHealth from, FleetHealth to)? onHealthChanged;
+
+  /// Called after every quick-control write (event log).
+  void Function(FleetDevice device, FleetWriteKind kind, String what, ParameterWriteResult result)?
+  onWrite;
+
+  /// Called when an amp came back online and was read again (event log).
+  void Function(FleetDevice device, List<ExternalChange> changes)? onReconnected;
+
+  bool _discoveryOpen = false;
+  int _probesWhileOpen = 0;
+
+  /// The discovery list is shown: probe (broadcast and manual IPs) every
+  /// [probeEveryTicks] ticks, the observed 4 s rescan interval.
+  bool get discoveryOpen => _discoveryOpen;
+
+  void setDiscoveryOpen(bool open) {
+    if (open == _discoveryOpen) return;
+    _discoveryOpen = open;
+    _probesWhileOpen = 0;
+    if (open) _probe();
+    notifyListeners();
+  }
+
+  /// Sends one discovery probe now (scan button).
+  void scan() {
+    _probe();
+    notifyListeners();
+  }
+
+  void _probe() {
+    if (_disposed) return;
+    discovery.probe();
+    if (_discoveryOpen) _probesWhileOpen++;
+  }
+
+  /// Probes sent while the list was open.
+  int get probesWhileOpen => _probesWhileOpen;
+
+  /// Every device that answered a probe, newest name first by host.
+  List<DiscoveredDevice> get discovered => [
+    for (final d in discovery.devices)
+      if (d.answered) d,
+  ]..sort((a, b) => _hostOrder(a.host).compareTo(_hostOrder(b.host)));
+
+  static int _hostOrder(String host) =>
+      host.split('.').fold(0, (v, p) => v * 256 + (int.tryParse(p) ?? 0));
+
+  /// Nothing answered after two probes with the list open (spec 3.1 empty
+  /// state).
+  bool get discoveryEmpty => _probesWhileOpen >= 2 && discovered.isEmpty;
+
+  /// The opened device that carried [mac] before, at another IP, if any
+  /// (same MAC = same amp, spec 3.1).
+  FleetDevice? previousHostOf(DiscoveredDevice d) {
+    final mac = d.info?.macText;
+    if (mac == null) return null;
+    for (final f in _devices.values) {
+      if (f.host != d.host && f.info?.macText == mac) return f;
+    }
+    return null;
+  }
 
   List<FleetDevice> get devices => List.unmodifiable(_devices.values);
   FleetDevice? device(String host) => _devices[host];
@@ -144,6 +266,23 @@ class Fleet extends ChangeNotifier {
     return d;
   }
 
+  /// Tries again: a fresh probe, and for an amp that never answered a new
+  /// "no answer" window. An offline amp is polled anyway; this only asks
+  /// now. Read only.
+  void retry(String host) {
+    final d = _devices[host];
+    if (d == null) return;
+    if (d.noAnswer) {
+      final from = d.health;
+      d.noAnswer = false;
+      d.addedAt = _now();
+      onHealthChanged?.call(d, from, d.health);
+    }
+    _probe();
+    d.monitor?.refresh();
+    notifyListeners();
+  }
+
   void removeHost(String host) {
     final d = _devices.remove(host);
     if (d == null) return;
@@ -160,10 +299,12 @@ class Fleet extends ChangeNotifier {
 
   void _tick() {
     _ticks++;
-    if (_ticks % probeEveryTicks == 0 && _devices.values.any((d) => d.info == null)) {
-      discovery.probe();
+    if (_ticks % probeEveryTicks == 0 &&
+        (_discoveryOpen || _devices.values.any((d) => d.info == null))) {
+      _probe();
     }
-    var changed = false;
+    // The list shows "seen n s ago" and the empty state: redraw it.
+    var changed = _discoveryOpen;
     for (final d in _devices.values) {
       if (d.info == null && !d.noAnswer && _now() - d.addedAt >= config.offlineAfter) {
         final from = d.health;
@@ -178,23 +319,61 @@ class Fleet extends ChangeNotifier {
   void _onDiscovered(DiscoveredDevice found) {
     final d = _devices[found.host];
     final info = found.info;
-    if (d == null || info == null || d.monitor != null) return;
+    if (d == null || info == null || d.monitor != null) {
+      // A new reply for the list (status, last seen).
+      if (_discoveryOpen) notifyListeners();
+      return;
+    }
     final from = d.health;
     d.info = info;
     d.noAnswer = false;
-    final monitor = DeviceMonitor(
-      router.session(DeviceAddress(d.host)),
-      info.identity.generation,
-      config: config,
-      now: _now,
-    );
+    final session = router.session(DeviceAddress(d.host));
+    // The adapter first: the newer platform switches the session's
+    // packetisation. Unsupported names get no adapter and nothing is sent.
+    try {
+      final adapter = PlatformAdapters.forDevice(session, info.identity);
+      d.parameters = ParameterController(
+        adapter,
+        store: ParameterStore(
+          now: _now,
+          parameters: adapter.generation == PlatformGeneration.v119
+              ? DeviceParameter.allNewerPlatform
+              : DeviceParameter.all,
+        ),
+        config: parameterConfig,
+      );
+    } on UnsupportedError {
+      d.parameters = null;
+    }
+    final monitor = DeviceMonitor(session, info.identity.generation, config: config, now: _now);
     d.monitor = monitor;
     d.state = monitor.state;
+    final params = d.parameters;
+    if (params != null) {
+      d._subs.add(
+        params.store.updates.listen((_) {
+          final before = d.health;
+          _reportCounts(d);
+          if (before != d.health) onHealthChanged?.call(d, before, d.health);
+          notifyListeners();
+        }),
+      );
+    }
     d._subs
       ..add(
         monitor.states.listen((s) {
           final before = d.health;
           d.state = s;
+          final offline = s.connection == ConnectionState.offline;
+          if (d._wasOffline && !offline) {
+            // Back online: read everything again, show differences as
+            // "changed on device", send nothing (spec 7.2, principle 6).
+            final p = d.parameters;
+            if (p != null) {
+              unawaited(p.refresh().then((c) => onReconnected?.call(d, c)));
+            }
+          }
+          d._wasOffline = offline;
           if (before != d.health) onHealthChanged?.call(d, before, d.health);
           notifyListeners();
         }),
@@ -207,6 +386,12 @@ class Fleet extends ChangeNotifier {
       );
     onMonitorCreated(d);
     monitor.start();
+    if (params != null) {
+      // Connecting is read-only: one full state read, then the idle re-read
+      // that finds changes made on the device (spec 7.4).
+      unawaited(params.refresh());
+      params.startIdleRefresh();
+    }
     if (from != d.health) onHealthChanged?.call(d, from, d.health);
     notifyListeners();
   }
@@ -215,6 +400,97 @@ class Fleet extends ChangeNotifier {
   @protected
   void onMonitorCreated(FleetDevice device) {}
 
+  /// Deviating/unverified parameters the demo adds on top of the model.
+  @protected
+  ({int deviating, int unverified}) extraParameterCounts(FleetDevice device) =>
+      (deviating: 0, unverified: 0);
+
+  void _reportCounts(FleetDevice d) {
+    final store = d.parameters?.store;
+    final m = d.monitor;
+    if (store == null || m == null) return;
+    final extra = extraParameterCounts(d);
+    final deviating = store.inState(ParameterSyncState.deviating).length + extra.deviating;
+    final unverified = store.inState(ParameterSyncState.unverified).length + extra.unverified;
+    if (m.state.deviatingCount != deviating || m.state.unverifiedCount != unverified) {
+      m.reportParameters(deviating: deviating, unverified: unverified);
+    }
+  }
+
+  /// Re-reports the parameter counts (demo scenario change).
+  @protected
+  void reportCounts(FleetDevice d) => _reportCounts(d);
+
+  // -- Quick controls (spec 4). Every write is verified by a read-back; the
+  // UI shows the read-back value only (principle 1).
+
+  Future<ParameterWriteResult?> setOutputVolume(String host, int ch, double db) =>
+      _write(host, FleetWriteKind.volume, {DeviceParameter.volume(ch, ChannelIo.output): db});
+
+  Future<ParameterWriteResult?> setOutputMute(String host, int ch, bool muted) =>
+      _write(host, FleetWriteKind.mute, {DeviceParameter.mute(ch, ChannelIo.output): muted});
+
+  Future<ParameterWriteResult?> setStandby(String host, bool standby) =>
+      _write(host, FleetWriteKind.standby, {DeviceParameter.standby: standby});
+
+  Future<ParameterWriteResult?> _write(
+    String host,
+    FleetWriteKind kind,
+    Map<DeviceParameter, Object> values,
+  ) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable) return null;
+    final future = p.setAll(values);
+    notifyListeners();
+    final r = await future;
+    if (_disposed) return r;
+    onWrite?.call(d, kind, values.entries.map((e) => '${e.key.name}=${e.value}').join(', '), r);
+    notifyListeners();
+    return r;
+  }
+
+  /// Devices mute all / unmute all acts on: online, state known, not
+  /// locked.
+  List<FleetDevice> get controllableDevices => [
+    for (final d in _devices.values)
+      if (d.controllable) d,
+  ];
+
+  /// Every output of every controllable amp is muted (read-back).
+  bool get allOutputsMuted {
+    final ds = controllableDevices;
+    if (ds.isEmpty) return false;
+    return ds.every((d) => List.generate(4, d.outputMuted).every((m) => m == true));
+  }
+
+  /// Mutes (or unmutes) every output of every controllable amp, one
+  /// verified transaction per amp, all amps in parallel. Result per amp.
+  Future<List<FleetMuteResult>> muteAll({bool muted = true}) async {
+    final targets = controllableDevices;
+    notifyListeners();
+    final results = await Future.wait([
+      for (final d in targets)
+        d.parameters!
+            .setAll({
+              for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): muted,
+            })
+            .then<FleetMuteResult>(
+              (r) => FleetMuteResult(d, r),
+              onError: (Object e) => FleetMuteResult(d, null, error: e.toString()),
+            ),
+    ]);
+    if (_disposed) return results;
+    for (final r in results) {
+      final res = r.result;
+      if (res != null) {
+        onWrite?.call(r.device, muted ? FleetWriteKind.muteAll : FleetWriteKind.unmuteAll, '', res);
+      }
+    }
+    notifyListeners();
+    return results;
+  }
+
   void _closeDevice(FleetDevice d) {
     for (final s in d._subs) {
       s.cancel();
@@ -222,6 +498,8 @@ class Fleet extends ChangeNotifier {
     d._subs.clear();
     final m = d.monitor;
     if (m != null) unawaited(m.close());
+    final p = d.parameters;
+    if (p != null) unawaited(p.close());
   }
 
   /// Stops every timer and closes the transport (a UDP socket closes at

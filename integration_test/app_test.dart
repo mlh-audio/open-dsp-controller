@@ -38,4 +38,22 @@ void main() {
   testWidgets('UI lock', (tester) async {
     await run(tester, AppMode.demo, uiLockFlow);
   });
+
+  testWidgets('quick controls: mute, volume, standby', (tester) async {
+    await run(tester, AppMode.demo, quickControlsFlow);
+  });
+
+  testWidgets('mute all and unmute all', (tester) async {
+    await run(tester, AppMode.demo, muteAllFlow);
+  });
+
+  testWidgets('discovery list on a simulated network', (tester) async {
+    final net = discoveryNetwork();
+    final h = await AppHarness.pump(tester, mode: AppMode.live, size: null, liveNetwork: net);
+    try {
+      await discoveryFlow(h, net);
+    } finally {
+      await h.dispose();
+    }
+  });
 }

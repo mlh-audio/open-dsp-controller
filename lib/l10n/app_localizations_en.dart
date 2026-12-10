@@ -180,8 +180,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyLiveTitle => 'No amps yet';
 
   @override
-  String get emptyLiveBody =>
-      'Add an amp by its IP address. Searching the network follows in the next version.';
+  String get emptyLiveBody => 'Search the network or add an amp by its IP address.';
 
   @override
   String get emptyLiveTryDemo => 'Try the demo';
@@ -404,4 +403,238 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get severityError => 'Error';
+
+  @override
+  String get discoveryTitle => 'Amps on the network';
+
+  @override
+  String get discoveryToggle => 'Find amps';
+
+  @override
+  String get discoveryScan => 'Scan now';
+
+  @override
+  String get discoveryClose => 'Close list';
+
+  @override
+  String get discoveryRefreshing => 'Refreshes every 4 s while open';
+
+  @override
+  String get discoverySearching => 'Searching…';
+
+  @override
+  String get discoveryEmptyTitle => 'No amp answered';
+
+  @override
+  String get discoveryEmptySubnet =>
+      'Computer and amps in the same subnet (for example 192.168.1.x)';
+
+  @override
+  String get discoveryEmptyFirewall =>
+      'Firewall lets UDP through; on macOS and iPad this app may use the local network';
+
+  @override
+  String get discoveryEmptyCable => 'Network cable and switch connected, amp switched on';
+
+  @override
+  String get discoveryEmptyManual => 'Or add the amp by its IP address below';
+
+  @override
+  String get discoveryNoMac => 'no MAC';
+
+  @override
+  String get discoveryNetOnline => 'network online';
+
+  @override
+  String get discoveryNetOffline => 'network offline';
+
+  @override
+  String get discoveryIpProblem => 'Check IP configuration';
+
+  @override
+  String get discoveryIpProblemHint =>
+      'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still opens it and never changes IP settings.';
+
+  @override
+  String discoveryLastSeen(int seconds) {
+    return 'seen $seconds s ago';
+  }
+
+  @override
+  String discoveryNotSeenSince(String time) {
+    return 'not seen since $time';
+  }
+
+  @override
+  String discoveryIpChanged(String host) {
+    return 'same amp as $host (IP changed)';
+  }
+
+  @override
+  String get discoveryOpen => 'Open';
+
+  @override
+  String get discoveryOpened => 'Opened';
+
+  @override
+  String get discNormal => 'Normal';
+
+  @override
+  String get discUnknown => 'Status ?';
+
+  @override
+  String get emptyLiveSearch => 'Search the network';
+
+  @override
+  String get muteAllHold => 'Hold to mute all outputs';
+
+  @override
+  String get unmuteAllHold => 'Hold to unmute all outputs';
+
+  @override
+  String muteAllResult(int ok, int total) {
+    return 'Mute all: $ok/$total amps confirmed';
+  }
+
+  @override
+  String unmuteAllResult(int ok, int total) {
+    return 'Unmute all: $ok/$total amps confirmed';
+  }
+
+  @override
+  String muteAllFailed(String names) {
+    return 'Not confirmed: $names';
+  }
+
+  @override
+  String get muteAllNone => 'No amp is online';
+
+  @override
+  String get colChannel => 'CH';
+
+  @override
+  String get colName => 'Name';
+
+  @override
+  String get colSignal => 'Signal';
+
+  @override
+  String get colGr => 'GR';
+
+  @override
+  String get colVpk => 'Vpk';
+
+  @override
+  String get colAmps => 'A';
+
+  @override
+  String get colLoad => 'Ω est.';
+
+  @override
+  String get colTemp => 'Temp';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get colVolume => 'Vol';
+
+  @override
+  String get colMute => 'M';
+
+  @override
+  String get loadEstimateHint => 'Load estimate V/A, only above 0.1 A; unconfirmed';
+
+  @override
+  String get tempUnitHint => 'Unit not confirmed on hardware';
+
+  @override
+  String get grHint => 'Limiter gain reduction in dB (0 = none)';
+
+  @override
+  String volumeLabel(String channel) {
+    return '$channel volume';
+  }
+
+  @override
+  String muteSemantics(String channel, String value, String state) {
+    return '$channel mute, $value, $state';
+  }
+
+  @override
+  String get valueOn => 'on';
+
+  @override
+  String get valueOff => 'off';
+
+  @override
+  String gainClass(int value) {
+    return 'Class G$value';
+  }
+
+  @override
+  String ioLayout(int inputs, int outputs) {
+    return '$inputs in / $outputs out';
+  }
+
+  @override
+  String sceneLabel(String name) {
+    return 'Scene “$name”';
+  }
+
+  @override
+  String psuTemp(String value) {
+    return 'PSU $value°';
+  }
+
+  @override
+  String get standby => 'Standby';
+
+  @override
+  String standbySemantics(String amp, String value, String state) {
+    return '$amp standby, $value, $state';
+  }
+
+  @override
+  String standbyConfirmTitle(String amp) {
+    return 'Put $amp in standby?';
+  }
+
+  @override
+  String get standbyConfirmBody =>
+      'Outputs of this amp carry signal right now. Standby silences all four outputs.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get connectingBody => 'Reading the amp\'s state (read only)…';
+
+  @override
+  String offlineSince(String time) {
+    return 'offline since $time';
+  }
+
+  @override
+  String noAnswerBody(String host) {
+    return 'No answer from $host. Check IP address, cable and power.';
+  }
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get evWriteConfirmed => 'Confirmed';
+
+  @override
+  String get evWriteDeviating => 'Device kept another value';
+
+  @override
+  String get evWriteFailed => 'Not confirmed';
+
+  @override
+  String get evMuteAll => 'All outputs muted';
+
+  @override
+  String get evUnmuteAll => 'All outputs unmuted';
 }

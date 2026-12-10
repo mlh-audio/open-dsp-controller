@@ -22,6 +22,12 @@ enum EventKind {
   deviceUnsupported,
   uiLocked,
   uiUnlocked,
+  writeConfirmed,
+  writeDeviating,
+  writeFailed,
+  muteAll,
+  unmuteAll,
+  changedOnDevice,
 }
 
 @immutable
@@ -57,6 +63,9 @@ class EventLog extends ChangeNotifier {
 
   final DateTime Function() _clock;
   final int capacity;
+
+  /// Wall clock of the log (fixed in tests and goldens).
+  DateTime now() => _clock();
   final List<LogEvent> _events = [];
 
   /// Set when an error arrives; the shell opens the panel and clears it.

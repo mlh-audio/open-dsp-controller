@@ -47,6 +47,15 @@ them on the self-hosted Mac (main and manual runs). By hand on a Mac:
    the pull request. The goldens load the bundled fonts
    (`test/ui/golden/flutter_test_config.dart`).
 
+## Live mode on a simulated network
+
+`discoveryNetwork()` in `test/ui/support/app_harness.dart` builds a
+`SimNetwork` with three amps (normal; fault + network offline + IP problem;
+no MAC). Pass it as `liveNetwork:` to `testApp` or `AppHarness.pump` to test
+the discovery list and opening amps in live mode without a real network.
+Simulated amps record every write in `applied`; an empty list proves that
+connecting and watching only read.
+
 ## What the tests prove
 
 They prove the UI against the app's own simulated amp, which is written
