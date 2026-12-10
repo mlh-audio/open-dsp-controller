@@ -119,10 +119,25 @@ class FilterLimits {
   /// Validates a complete band, for example one taken from a preset before
   /// it is written. Disabled bands are checked too: enabling them later must
   /// not activate unsafe values.
-  void validateBand(FilterBand b, {required int slot}) => validate(
-    BandTarget(type: b.type, enabled: b.enabled, gainDb: b.gainDb, freqHz: b.freqHz, q: b.q),
-    slot: slot,
-  );
+  ///
+  /// Exception: a disabled high-pass or low-pass slot may store Q = 0. The
+  /// v118 emulator's device state has exactly that, and refusing it would
+  /// make the device's own state impossible to import back (decided in
+  /// milestone 5). Q > 0 stays required for every enabled slot and for all
+  /// PEQ slots; single-band writes ([validate]) are not affected.
+  void validateBand(FilterBand b, {required int slot}) {
+    final storedZeroQ = !b.enabled && (slot == highPassSlot || slot == lowPassSlot) && b.q == 0;
+    validate(
+      BandTarget(
+        type: b.type,
+        enabled: b.enabled,
+        gainDb: b.gainDb,
+        freqHz: b.freqHz,
+        q: storedZeroQ ? null : b.q,
+      ),
+      slot: slot,
+    );
+  }
 
   static void checkSlot(int slot) {
     if (slot < 0 || slot >= filterSlotCount) {

@@ -67,6 +67,22 @@ void main() {
       const good = FilterBand(type: 4, enabled: false, gainDb: 0, freqHz: 38, q: 0.707);
       limits.validateBand(good, slot: 0);
     });
+
+    test('stored Q = 0 is accepted only on disabled HP/LP slots', () {
+      const offHp = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: 0);
+      const offLp = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 19900, q: 0);
+      limits.validateBand(offHp, slot: highPassSlot);
+      limits.validateBand(offLp, slot: lowPassSlot);
+      const onHp = FilterBand(type: 0, enabled: true, gainDb: 0, freqHz: 20, q: 0);
+      expect(() => limits.validateBand(onHp, slot: highPassSlot), rejects);
+      expect(() => limits.validateBand(offHp, slot: 3), rejects, reason: 'PEQ slot');
+      const negative = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: -1);
+      expect(() => limits.validateBand(negative, slot: highPassSlot), rejects);
+      const nan = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: double.nan);
+      expect(() => limits.validateBand(nan, slot: highPassSlot), rejects);
+      // Single-band writes still require Q > 0 everywhere.
+      expect(() => limits.validate(const BandTarget(q: 0), slot: highPassSlot), rejects);
+    });
   });
 
   group('ChannelLimits', () {

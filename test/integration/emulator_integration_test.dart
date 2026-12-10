@@ -219,54 +219,31 @@ void main() {
       expect(check.storedOk, isTrue, reason: '$check');
     }, timeout: slow);
 
-    // KNOWN DISCREPANCY (open item): the emulated device's own state has
-    // Q = 0 on its disabled high-pass / low-pass slots. Our preset validator
-    // requires Q > 0 for every slot, so the device's unmodified state cannot
-    // be imported back. That also blocks operations that re-import the read
-    // state (v118 output mode change, restore after an erased slot). This
-    // test records the observation; when the validator rule is decided, it
-    // must be updated.
-    test('known discrepancy: device state has Q = 0 on disabled HP/LP slots', () async {
+    // Milestone 5 finding: the emulated device's own state has Q = 0 on its
+    // disabled high-pass / low-pass slots. The preset validator accepts that
+    // (and only that), so the device's unmodified state can be imported back.
+    test('device state with Q = 0 on disabled HP/LP slots passes validation', () async {
       final p = PresetV118Codec.decode((await rig.sessions[3].read()).bytes);
-      final issues = const PresetValidator().issues(p);
-      expect(issues, isNotEmpty);
-      expect(
-        issues.every((i) => i.contains('slot[0]') || i.contains('slot[9]')),
-        isTrue,
-        reason: '$issues',
-      );
+      var zeroQ = 0;
       for (final ch in p.channels) {
         for (final block in [ch.inputEq, ch.outputEq]) {
           for (final slot in [highPassSlot, lowPassSlot]) {
             final b = block.slots[slot].band;
-            if (b.q == 0) expect(b.enabled, isFalse, reason: 'Q = 0 on an enabled slot');
+            if (b.q == 0) {
+              zeroQ++;
+              expect(b.enabled, isFalse, reason: 'Q = 0 on an enabled slot');
+            }
           }
         }
       }
+      expect(zeroQ, greaterThan(0), reason: 'emulator state changed; finding no longer applies');
+      expect(const PresetValidator().issues(p), isEmpty);
     });
 
     test('preset import is verified by sync read', () async {
       final s = rig.sessions[2];
       final adapter = V118Adapter(s, DeviceIdentity.parse(await discoverName(rig, s)));
       final p = PresetV118Codec.decode((await s.read()).bytes);
-      // Work around the open discrepancy below: give the disabled HP/LP
-      // slots a valid Q so the preset validator accepts the image.
-      for (final ch in p.channels) {
-        for (final block in [ch.inputEq, ch.outputEq]) {
-          for (final slot in [highPassSlot, lowPassSlot]) {
-            final b = block.slots[slot].band;
-            if (b.q <= 0) {
-              block.slots[slot].band = FilterBand(
-                type: b.type,
-                enabled: b.enabled,
-                gainDb: b.gainDb,
-                freqHz: b.freqHz,
-                q: 0.707,
-              );
-            }
-          }
-        }
-      }
       p.channels[0].inputEq.slots[4].band = const FilterBand(
         type: 0,
         enabled: true,

@@ -41,12 +41,11 @@ tags start with that release.
   requests within the same read, so a lost reply datagram can be filled in
   by the next reply. The frame checksum still has to match.
 
-#### Known discrepancy (open)
-- The device state read from the emulator has Q = 0 on its disabled
-  high-pass / low-pass slots. The preset validator requires Q > 0 for every
-  slot and therefore refuses to re-import the device's own state, which
-  blocks the v118 output mode change and the restore after an erased slot.
-  Recorded by a test; the rule is not changed yet.
+- Preset validation accepts a stored Q = 0 on **disabled** high-pass /
+  low-pass slots. The emulated device state has exactly that, and refusing
+  it made the device's own state impossible to import back (blocking the
+  v118 output mode change and the restore after an erased slot). Q > 0 stays
+  required for enabled slots, for all PEQ slots and for single-band writes.
 
 ### Milestone 4: platform adapters
 

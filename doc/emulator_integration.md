@@ -78,8 +78,8 @@ The bridge can also run alone, for manual experiments:
 | sync read | 1 | 0 | 2232-byte image, codec roundtrip byte for byte |
 | group EQ | 4 | 0 | same concurrent scenario as the simulated sync harness; every band of every amp is the expected value or unchanged; ACKs accepted although never echoed |
 | limiter | 1 | 0 | `V118Adapter.setLimiter` stored and confirmed by read-back |
-| known discrepancy | 1 | 0 | records that the device state has Q = 0 on disabled HP/LP slots (see below) |
-| preset import | 1 | 0 | `V118Adapter.importPreset` verified by sync read, peak thresholds reported unverified |
+| HP/LP Q = 0 | 1 | 0 | device state has Q = 0 on disabled HP/LP slots and passes preset validation (see below) |
+| preset import | 1 | 0 | device's own state with two changes, imported via `V118Adapter.importPreset` and verified by sync read; peak thresholds reported unverified |
 | group EQ under loss | 4 | 15 % | as above, with retransmissions actually happening |
 
 A local run on a 4-core Linux container took about 70 s.
@@ -97,11 +97,11 @@ A local run on a 4-core Linux container took about 70 s.
    for the one datagram in flight and keeps relying on read-back. The
    simulated amp in `test/support/` now sends this ACK format too.
 2. **Device state has Q = 0 on disabled HP/LP slots.** Our preset validator
-   requires Q > 0 for every slot, so the device's own state cannot be
-   imported back unchanged. That would block the v118 output mode change and
-   the restore after an erased preset slot, which both re-import the read
-   state. Not changed in this milestone; open item. The import test sets a
-   valid Q on those slots first.
+   required Q > 0 for every slot, so the device's own state could not be
+   imported back unchanged, which blocked the v118 output mode change and
+   the restore after an erased preset slot. Decision: a stored Q = 0 is now
+   accepted on disabled slots 0 and 9 only. Enabled slots, PEQ slots and
+   single-band writes still require Q > 0.
 
 ## CI
 
