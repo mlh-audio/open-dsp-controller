@@ -8,6 +8,20 @@ tags start with that release.
 
 ## [Unreleased]
 
+### License: proprietary
+
+#### Changed
+- Relicensed from MIT to a proprietary "All rights reserved" license
+  (`LICENSE`). Copyright holder: Marvin Luca Hannas.
+- README license section, `pubspec.yaml` (`publish_to: 'none'` kept and
+  commented as required) and the copyright strings of the macOS and Windows
+  runners updated to the same holder.
+
+#### Added
+- `NOTICE`: third-party dependencies and their licenses (BSD-3-Clause, MIT,
+  Apache-2.0), which still apply, and the obligation to show their license
+  texts in the released app.
+
 ### Milestone 5: emulator integration tests
 
 #### Added
