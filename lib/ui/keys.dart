@@ -38,6 +38,41 @@ abstract final class AppKeys {
   static ValueKey<String> scenario(String host) => ValueKey('scenario_$host');
   static ValueKey<String> scenarioItem(String host, String id) => ValueKey('scenario_${host}_$id');
 
+  // Fleet overview (U2).
+  static ValueKey<String> channelRow(String host, int ch) => ValueKey('row_${host}_$ch');
+  static ValueKey<String> volume(String host, int ch) => ValueKey('vol_${host}_$ch');
+  static ValueKey<String> mute(String host, int ch) => ValueKey('mute_${host}_$ch');
+  static ValueKey<String> gainReduction(String host, int ch) => ValueKey('gr_${host}_$ch');
+  static ValueKey<String> outputVoltage(String host, int ch) => ValueKey('vpk_${host}_$ch');
+  static ValueKey<String> loadEstimate(String host, int ch) => ValueKey('ohm_${host}_$ch');
+  static ValueKey<String> standby(String host) => ValueKey('btn_standby_$host');
+  static ValueKey<String> retryHost(String host) => ValueKey('btn_retry_$host');
+  static ValueKey<String> connecting(String host) => ValueKey('connecting_$host');
+  static ValueKey<String> offlineSince(String host) => ValueKey('offline_since_$host');
+  static ValueKey<String> deviceInfo(String host) => ValueKey('device_info_$host');
+  static const standbyConfirm = ValueKey('btn_standby_confirm');
+  static const standbyCancel = ValueKey('btn_standby_cancel');
+  static const emptySearch = ValueKey('btn_empty_search');
+
+  // Mute all (top bar).
+  static const muteAll = ValueKey('btn_mute_all');
+  static const unmuteAll = ValueKey('btn_unmute_all');
+  static const muteAllResult = ValueKey('mute_all_result');
+
+  // Discovery list.
+  static const discoveryToggle = ValueKey('btn_discovery');
+  static const discoveryPanel = ValueKey('discovery_panel');
+  static const discoveryScan = ValueKey('btn_discovery_scan');
+  static const discoveryClose = ValueKey('btn_discovery_close');
+  static const discoveryEmptyHelp = ValueKey('discovery_empty_help');
+  static ValueKey<String> discoveryEntry(String host) => ValueKey('disc_$host');
+  static ValueKey<String> discoveryOpen(String host) => ValueKey('btn_disc_open_$host');
+  static ValueKey<String> discoveryStatus(String host) => ValueKey('disc_status_$host');
+  static ValueKey<String> discoveryNetwork(String host) => ValueKey('disc_net_$host');
+  static ValueKey<String> discoveryIpProblem(String host) => ValueKey('disc_ip_problem_$host');
+  static ValueKey<String> discoveryIpChanged(String host) => ValueKey('disc_ip_changed_$host');
+  static ValueKey<String> discoveryMac(String host) => ValueKey('disc_mac_$host');
+
   static const eventLogToggle = ValueKey('event_log_toggle');
   static const eventLogPanel = ValueKey('event_log_panel');
   static const eventLogOnlyProblems = ValueKey('event_log_only_problems');

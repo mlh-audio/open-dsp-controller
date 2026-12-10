@@ -8,6 +8,56 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U2: fleet overview
+
+#### Added
+- Discovery list (top bar radar button, opens by itself in live mode
+  without amps): probes the broadcast address and every manual IP, every
+  4 s while shown and never while closed. Per entry: name, IP, MAC (or
+  `no MAC`), list status, network online, `Check IP configuration` hint
+  (the app never changes IP settings), seen n s ago / not seen since.
+  The same MAC at a new IP is offered as the same amp; opening it there
+  replaces the old entry and keeps the label. Empty state with a
+  checklist after two unanswered probes. Manual IPs moved into the list.
+- `Fleet` creates a `PlatformAdapter` + `ParameterController` per opened
+  amp: one full state read on connect, the 10 s idle re-read, and a full
+  re-read when an amp comes back online (differences logged as `changed
+  on device`; nothing is re-sent). Parameter counts feed the device state.
+- Amp cards per UI spec 4: gain class and I/O from the name, IP, scene
+  name, PSU temperature; per channel speaker name, signal meter, GR, Vpk,
+  A, Ω estimate, temperature, status; desktop table, compact cards on
+  iPad portrait. `connecting…` with values hidden until the first state
+  read; offline cards dimmed with `offline since`, Retry and no live
+  values; no-answer cards with Retry.
+- Quick controls, each with its own sync glyph and verified by read-back:
+  output mute, output volume (click to type, or drag: one write when the
+  drag ends), standby per amp (confirm dialog when an output carries
+  signal).
+- Mute all / unmute all in the top bar: press and hold 1 s, every output
+  of every controllable amp in one verified transaction per amp, result
+  per amp in the log and summed up in a snack bar. Hidden while the UI is
+  locked.
+- Demo amps get neutral names in the documented scheme, speaker names,
+  scene names, volumes and one muted output; the demo heartbeat follows
+  mute and standby.
+- Event log: write confirmed / device kept another value / not
+  confirmed, mute all, unmute all, changed on device.
+- Tests: `test/ui/widgets/overview_test.dart` (read-only connect, ranges,
+  drag, standby, offline and re-read, mute all with an offline amp,
+  discovery list, IP change, empty state, retry), flows
+  `quickControlsFlow`, `muteAllFlow`, `discoveryFlow` (also in
+  `integration_test/`), goldens for the discovery list in all eight
+  variants; overview goldens updated.
+
+#### Changed
+- CI: `Build macOS + iOS` (self-hosted Mac) starts in parallel with the
+  Linux tests instead of after them.
+
+#### Not yet
+- Optional output-level column (Vpk relative to the class maximum): the
+  core has no maximum voltage per gain class yet.
+- Device settings drawer, user labels and rack headings (U5 / U7).
+
 ### U1: app shell
 
 #### Added

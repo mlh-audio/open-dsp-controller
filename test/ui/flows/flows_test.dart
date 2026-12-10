@@ -13,4 +13,18 @@ void main() {
   );
   testApp('live: manual IP add, no answer, remove', manualIpFlow, mode: AppMode.live);
   testApp('UI lock and unlock', uiLockFlow);
+  testApp('quick controls: mute, volume, standby', quickControlsFlow);
+  testApp(
+    'quick controls on the newer platform, in German',
+    (h) => quickControlsFlow(h, host: '192.0.2.14'),
+    settings: const AppSettings(language: AppLanguage.german),
+  );
+  testApp('mute all and unmute all by holding', muteAllFlow);
+  final net = discoveryNetwork();
+  testApp(
+    'live: discovery list, open an amp read-only',
+    (h) => discoveryFlow(h, net),
+    mode: AppMode.live,
+    liveNetwork: () => net,
+  );
 }

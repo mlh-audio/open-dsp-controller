@@ -114,8 +114,22 @@ class AppShellState extends State<AppShell> {
             actions: [
               _FleetSummary(fleet: _c.fleet),
               const SizedBox(width: 12),
+              IconButton(
+                key: AppKeys.discoveryToggle,
+                tooltip: l10n.discoveryToggle,
+                isSelected: _c.fleet?.discoveryOpen ?? false,
+                icon: const Icon(Icons.radar),
+                onPressed: locked || _c.fleet == null
+                    ? null
+                    : () {
+                        final f = _c.fleet!;
+                        f.setDiscoveryOpen(!f.discoveryOpen);
+                        if (f.discoveryOpen) go(ShellDestination.overview);
+                      },
+              ),
               _ModeSwitch(controller: _c, enabled: !locked),
               const SizedBox(width: 8),
+              if (!locked) _MuteAllButton(controller: _c),
               if (locked)
                 HoldButton(
                   key: AppKeys.uiUnlock,
@@ -254,6 +268,55 @@ class _FleetSummary extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Mute all / unmute all (spec 3.1, 9): press and hold 1 s, result per amp
+/// in the log and summed up in a snack bar.
+class _MuteAllButton extends StatelessWidget {
+  const _MuteAllButton({required this.controller});
+  final AppController controller;
+
+  Future<void> _run(BuildContext context, bool muted) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final results = await controller.muteAll(muted: muted);
+    final ok = results.where((r) => r.ok).length;
+    final failed = [
+      for (final r in results)
+        if (!r.ok) r.device.displayName,
+    ];
+    final String text;
+    if (results.isEmpty) {
+      text = l10n.muteAllNone;
+    } else {
+      final head = muted
+          ? l10n.muteAllResult(ok, results.length)
+          : l10n.unmuteAllResult(ok, results.length);
+      text = failed.isEmpty ? head : '$head. ${l10n.muteAllFailed(failed.join(', '))}';
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text, key: AppKeys.muteAllResult)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final allMuted = controller.fleet?.allOutputsMuted ?? false;
+    return allMuted
+        ? HoldButton(
+            key: AppKeys.unmuteAll,
+            icon: Icons.volume_up_outlined,
+            label: l10n.unmuteAllHold,
+            onConfirmed: () => _run(context, false),
+          )
+        : HoldButton(
+            key: AppKeys.muteAll,
+            icon: Icons.volume_off_outlined,
+            label: l10n.muteAllHold,
+            onConfirmed: () => _run(context, true),
+          );
   }
 }
 

@@ -51,9 +51,11 @@ jobs:
     # emulator runner): GitHub-hosted macOS runners were not acquired for
     # hours in Dec 2026 (capacity), and they cost 10x minutes. Never runs on
     # pull_request events (self-hosted runner, private repo).
+    # No `needs: test`: it starts in parallel with the Linux tests (Marvin,
+    # Dec 2026). The self-hosted runner costs no Actions minutes, so a
+    # failing Linux job does not waste anything here.
     name: Build macOS + iOS
     if: github.event_name != 'pull_request'
-    needs: test
     runs-on: [self-hosted, macOS, open-dsp-emulator]
     timeout-minutes: 30
     steps:

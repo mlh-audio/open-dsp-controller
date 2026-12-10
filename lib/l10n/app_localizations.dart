@@ -414,7 +414,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyLiveBody.
   ///
   /// In en, this message translates to:
-  /// **'Add an amp by its IP address. Searching the network follows in the next version.'**
+  /// **'Search the network or add an amp by its IP address.'**
   String get emptyLiveBody;
 
   /// No description provided for @emptyLiveTryDemo.
@@ -836,6 +836,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get severityError;
+
+  /// No description provided for @discoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amps on the network'**
+  String get discoveryTitle;
+
+  /// No description provided for @discoveryToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find amps'**
+  String get discoveryToggle;
+
+  /// No description provided for @discoveryScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan now'**
+  String get discoveryScan;
+
+  /// No description provided for @discoveryClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close list'**
+  String get discoveryClose;
+
+  /// No description provided for @discoveryRefreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshes every 4 s while open'**
+  String get discoveryRefreshing;
+
+  /// No description provided for @discoverySearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get discoverySearching;
+
+  /// No description provided for @discoveryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No amp answered'**
+  String get discoveryEmptyTitle;
+
+  /// No description provided for @discoveryEmptySubnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer and amps in the same subnet (for example 192.168.1.x)'**
+  String get discoveryEmptySubnet;
+
+  /// No description provided for @discoveryEmptyFirewall.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall lets UDP through; on macOS and iPad this app may use the local network'**
+  String get discoveryEmptyFirewall;
+
+  /// No description provided for @discoveryEmptyCable.
+  ///
+  /// In en, this message translates to:
+  /// **'Network cable and switch connected, amp switched on'**
+  String get discoveryEmptyCable;
+
+  /// No description provided for @discoveryEmptyManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Or add the amp by its IP address below'**
+  String get discoveryEmptyManual;
+
+  /// No description provided for @discoveryNoMac.
+  ///
+  /// In en, this message translates to:
+  /// **'no MAC'**
+  String get discoveryNoMac;
+
+  /// No description provided for @discoveryNetOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'network online'**
+  String get discoveryNetOnline;
+
+  /// No description provided for @discoveryNetOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'network offline'**
+  String get discoveryNetOffline;
+
+  /// No description provided for @discoveryIpProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Check IP configuration'**
+  String get discoveryIpProblem;
+
+  /// No description provided for @discoveryIpProblemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still opens it and never changes IP settings.'**
+  String get discoveryIpProblemHint;
+
+  /// No description provided for @discoveryLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'seen {seconds} s ago'**
+  String discoveryLastSeen(int seconds);
+
+  /// No description provided for @discoveryNotSeenSince.
+  ///
+  /// In en, this message translates to:
+  /// **'not seen since {time}'**
+  String discoveryNotSeenSince(String time);
+
+  /// No description provided for @discoveryIpChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'same amp as {host} (IP changed)'**
+  String discoveryIpChanged(String host);
+
+  /// No description provided for @discoveryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get discoveryOpen;
+
+  /// No description provided for @discoveryOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get discoveryOpened;
+
+  /// No description provided for @discNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get discNormal;
+
+  /// No description provided for @discUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Status ?'**
+  String get discUnknown;
+
+  /// No description provided for @emptyLiveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the network'**
+  String get emptyLiveSearch;
+
+  /// No description provided for @muteAllHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to mute all outputs'**
+  String get muteAllHold;
+
+  /// No description provided for @unmuteAllHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to unmute all outputs'**
+  String get unmuteAllHold;
+
+  /// No description provided for @muteAllResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all: {ok}/{total} amps confirmed'**
+  String muteAllResult(int ok, int total);
+
+  /// No description provided for @unmuteAllResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute all: {ok}/{total} amps confirmed'**
+  String unmuteAllResult(int ok, int total);
+
+  /// No description provided for @muteAllFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed: {names}'**
+  String muteAllFailed(String names);
+
+  /// No description provided for @muteAllNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No amp is online'**
+  String get muteAllNone;
+
+  /// No description provided for @colChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'CH'**
+  String get colChannel;
+
+  /// No description provided for @colName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get colName;
+
+  /// No description provided for @colSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal'**
+  String get colSignal;
+
+  /// No description provided for @colGr.
+  ///
+  /// In en, this message translates to:
+  /// **'GR'**
+  String get colGr;
+
+  /// No description provided for @colVpk.
+  ///
+  /// In en, this message translates to:
+  /// **'Vpk'**
+  String get colVpk;
+
+  /// No description provided for @colAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'A'**
+  String get colAmps;
+
+  /// No description provided for @colLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Ω est.'**
+  String get colLoad;
+
+  /// No description provided for @colTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp'**
+  String get colTemp;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get colStatus;
+
+  /// No description provided for @colVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Vol'**
+  String get colVolume;
+
+  /// No description provided for @colMute.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get colMute;
+
+  /// No description provided for @loadEstimateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load estimate V/A, only above 0.1 A; unconfirmed'**
+  String get loadEstimateHint;
+
+  /// No description provided for @tempUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit not confirmed on hardware'**
+  String get tempUnitHint;
+
+  /// No description provided for @grHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter gain reduction in dB (0 = none)'**
+  String get grHint;
+
+  /// No description provided for @volumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} volume'**
+  String volumeLabel(String channel);
+
+  /// No description provided for @muteSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} mute, {value}, {state}'**
+  String muteSemantics(String channel, String value, String state);
+
+  /// No description provided for @valueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get valueOn;
+
+  /// No description provided for @valueOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get valueOff;
+
+  /// No description provided for @gainClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class G{value}'**
+  String gainClass(int value);
+
+  /// No description provided for @ioLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'{inputs} in / {outputs} out'**
+  String ioLayout(int inputs, int outputs);
+
+  /// No description provided for @sceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene “{name}”'**
+  String sceneLabel(String name);
+
+  /// No description provided for @psuTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'PSU {value}°'**
+  String psuTemp(String value);
+
+  /// No description provided for @standby.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby'**
+  String get standby;
+
+  /// No description provided for @standbySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp} standby, {value}, {state}'**
+  String standbySemantics(String amp, String value, String state);
+
+  /// No description provided for @standbyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Put {amp} in standby?'**
+  String standbyConfirmTitle(String amp);
+
+  /// No description provided for @standbyConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Outputs of this amp carry signal right now. Standby silences all four outputs.'**
+  String get standbyConfirmBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @connectingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the amp\'s state (read only)…'**
+  String get connectingBody;
+
+  /// No description provided for @offlineSince.
+  ///
+  /// In en, this message translates to:
+  /// **'offline since {time}'**
+  String offlineSince(String time);
+
+  /// No description provided for @noAnswerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from {host}. Check IP address, cable and power.'**
+  String noAnswerBody(String host);
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @evWriteConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get evWriteConfirmed;
+
+  /// No description provided for @evWriteDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'Device kept another value'**
+  String get evWriteDeviating;
+
+  /// No description provided for @evWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed'**
+  String get evWriteFailed;
+
+  /// No description provided for @evMuteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All outputs muted'**
+  String get evMuteAll;
+
+  /// No description provided for @evUnmuteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All outputs unmuted'**
+  String get evUnmuteAll;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

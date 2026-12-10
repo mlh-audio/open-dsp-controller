@@ -26,8 +26,9 @@ class DefaultFleetFactory implements FleetFactory {
   @override
   Future<Fleet> live() async => Fleet(
     transport: await UdpDatagramTransport.bind(),
-    // No broadcast yet: U1 opens manual IPs only; the network scan is U2.
-    broadcastAddresses: const [],
+    // Discovery probes (read only) go to the limited broadcast and to every
+    // manual IP. Amps found this way are only listed; the user opens them.
+    broadcastAddresses: const ['255.255.255.255'],
   );
 
   @override
@@ -111,9 +112,14 @@ class AppController extends ChangeNotifier {
       return;
     }
     if (next != null) {
-      next.onHealthChanged = _logHealth;
+      next
+        ..onHealthChanged = _logHealth
+        ..onWrite = _logWrite
+        ..onReconnected = _logReconnected;
       next.addListener(notifyListeners);
       next.start();
+      // Live without a known amp: show the discovery list right away.
+      if (mode == AppMode.live && next.devices.isEmpty) next.setDiscoveryOpen(true);
     }
     _fleet = next;
     notifyListeners();
@@ -142,6 +148,52 @@ class AppController extends ChangeNotifier {
     eventLog.add(kind, severity, device: d.displayName, detail: d.state?.error);
   }
 
+  void _logWrite(FleetDevice d, FleetWriteKind kind, String what, ParameterWriteResult r) {
+    final EventKind ev;
+    final EventSeverity sev;
+    if (kind == FleetWriteKind.muteAll || kind == FleetWriteKind.unmuteAll) {
+      ev = kind == FleetWriteKind.muteAll ? EventKind.muteAll : EventKind.unmuteAll;
+      sev = r.ok ? EventSeverity.info : EventSeverity.warning;
+      eventLog.add(ev, sev, device: d.displayName, detail: r.ok ? null : (r.error ?? 'deviating'));
+      return;
+    }
+    if (r.ok) {
+      ev = EventKind.writeConfirmed;
+      sev = EventSeverity.info;
+    } else if (r.deviating.isNotEmpty && r.error == null) {
+      ev = EventKind.writeDeviating;
+      sev = EventSeverity.warning;
+    } else {
+      ev = EventKind.writeFailed;
+      sev = EventSeverity.warning;
+    }
+    final attempts = r.rounds > 1 ? ' (${r.rounds})' : '';
+    eventLog.add(ev, sev, device: d.displayName, detail: '$what$attempts');
+  }
+
+  void _logReconnected(FleetDevice d, List<ExternalChange> changes) {
+    eventLog.add(EventKind.deviceOnline, EventSeverity.info, device: d.displayName);
+    for (final c in changes) {
+      eventLog.add(
+        EventKind.changedOnDevice,
+        EventSeverity.info,
+        device: d.displayName,
+        detail: '${c.parameter.name}: ${c.oldValue} → ${c.newValue}',
+      );
+    }
+  }
+
+  /// Wall-clock time of a time on the fleet's clock ("offline since").
+  DateTime? wallTime(Duration? fleetTime) {
+    final f = _fleet;
+    if (f == null || fleetTime == null) return null;
+    return eventLog.now().subtract(f.now() - fleetTime);
+  }
+
+  /// Mutes (or unmutes) every output of every online amp; logs per amp.
+  Future<List<FleetMuteResult>> muteAll({bool muted = true}) async =>
+      await _fleet?.muteAll(muted: muted) ?? const [];
+
   /// Adds a manual IP (live mode). Returns false for an invalid address.
   bool addManualHost(String host) {
     final h = host.trim();
@@ -152,6 +204,19 @@ class AppController extends ChangeNotifier {
     if (_mode == AppMode.live) _fleet?.addHost(h);
     eventLog.add(EventKind.hostAdded, EventSeverity.info, detail: h);
     return true;
+  }
+
+  /// Opens an amp from the discovery list (live mode). Its IP is kept like
+  /// a manual one, so it is opened again on the next start. [replacing] is
+  /// the IP the same amp (same MAC) had before; that entry goes and its
+  /// label moves over.
+  void openDiscovered(String host, {String? replacing}) {
+    if (_mode != AppMode.live) return;
+    final label = replacing == null ? null : _fleet?.device(replacing)?.label;
+    if (replacing != null) removeManualHost(replacing);
+    addManualHost(host);
+    final d = _fleet?.device(host);
+    if (d != null && label != null) d.label = label;
   }
 
   void removeManualHost(String host) {

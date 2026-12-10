@@ -23,6 +23,8 @@ class SyncParameterField extends StatefulWidget {
     this.max,
     this.onSubmitted,
     this.enabled = true,
+    this.showLabel = true,
+    this.dragStep,
   });
 
   final String label;
@@ -35,6 +37,14 @@ class SyncParameterField extends StatefulWidget {
   final ValueChanged<double>? onSubmitted;
   final bool enabled;
 
+  /// False: the label is only in the semantics (table cells with a header).
+  final bool showLabel;
+
+  /// Set: a horizontal drag changes the value by this step per 8 px and
+  /// sends it once when the drag ends (no write per pixel). While dragging
+  /// the field shows the requested value with the sending glyph.
+  final double? dragStep;
+
   @override
   State<SyncParameterField> createState() => _SyncParameterFieldState();
 }
@@ -42,6 +52,8 @@ class SyncParameterField extends StatefulWidget {
 class _SyncParameterFieldState extends State<SyncParameterField> {
   bool _editing = false;
   bool _invalid = false;
+  double? _dragValue;
+  double _dragDx = 0;
   final _controller = TextEditingController();
   final _focus = FocusNode();
 
@@ -77,15 +89,48 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
     widget.onSubmitted?.call(v);
   }
 
+  double _clamp(double v) {
+    var r = v;
+    if (widget.min != null && r < widget.min!) r = widget.min!;
+    if (widget.max != null && r > widget.max!) r = widget.max!;
+    return r;
+  }
+
+  void _dragStart(DragStartDetails _) {
+    final v = widget.value;
+    if (v == null) return;
+    setState(() {
+      _dragValue = v;
+      _dragDx = 0;
+    });
+  }
+
+  void _dragUpdate(DragUpdateDetails d) {
+    final start = widget.value;
+    if (_dragValue == null || start == null) return;
+    _dragDx += d.delta.dx;
+    final step = widget.dragStep!;
+    setState(() => _dragValue = _clamp(start + (_dragDx / 8).truncate() * step));
+  }
+
+  void _dragEnd([DragEndDetails? _]) {
+    final v = _dragValue;
+    setState(() => _dragValue = null);
+    if (v != null && v != widget.value) widget.onSubmitted?.call(v);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final v = widget.value;
+    final dragging = _dragValue != null;
+    final v = _dragValue ?? widget.value;
     final valueText = v == null ? '–' : _format(context, v);
     final unit = widget.unit.isEmpty ? '' : ' ${widget.unit}';
-    final semantics = '${widget.label}, $valueText$unit, ${l10n.parameterState(widget.state)}';
+    final state = dragging ? ParameterSyncState.sending : widget.state;
+    final semantics = '${widget.label}, $valueText$unit, ${l10n.parameterState(state)}';
     final canEdit = widget.enabled && widget.onSubmitted != null;
+    final canDrag = canEdit && widget.dragStep != null && !_editing;
 
     final valueWidget = _editing
         ? SizedBox(
@@ -101,27 +146,47 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
               onTapOutside: (_) => setState(() => _editing = false),
             ),
           )
-        : Text('$valueText$unit', style: AppText.value.copyWith(color: t.textPrimary));
+        : Text(
+            '$valueText$unit',
+            style: AppText.value.copyWith(color: widget.enabled ? t.textPrimary : t.textSecondary),
+          );
 
     return Semantics(
       label: semantics,
       button: canEdit,
       excludeSemantics: !_editing,
-      child: InkWell(
-        onTap: canEdit && !_editing ? _startEdit : null,
-        borderRadius: BorderRadius.circular(4),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                Text(widget.label, style: AppText.label.copyWith(color: t.textSecondary)),
-                valueWidget,
-                ParameterStateGlyph(widget.state),
-              ],
+      child: GestureDetector(
+        onHorizontalDragStart: canDrag ? _dragStart : null,
+        onHorizontalDragUpdate: canDrag ? _dragUpdate : null,
+        onHorizontalDragEnd: canDrag ? _dragEnd : null,
+        onHorizontalDragCancel: canDrag ? _dragEnd : null,
+        child: InkWell(
+          onTap: canEdit && !_editing ? _startEdit : null,
+          borderRadius: BorderRadius.circular(4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: widget.showLabel
+                  ? Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Text(widget.label, style: AppText.label.copyWith(color: t.textSecondary)),
+                        valueWidget,
+                        ParameterStateGlyph(state),
+                      ],
+                    )
+                  // Table cell: value and glyph on one line, value right-aligned.
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Flexible(child: valueWidget),
+                        const SizedBox(width: 4),
+                        ParameterStateGlyph(state),
+                      ],
+                    ),
             ),
           ),
         ),

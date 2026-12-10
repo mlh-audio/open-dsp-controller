@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
@@ -8,15 +9,25 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/discovery_panel.dart';
 import '../widgets/level_meter.dart';
 import '../widgets/state_badges.dart';
+import '../widgets/sync_parameter_field.dart';
 
-/// Start screen. U1 shows the amps with state and per-channel status; the
-/// full fleet overview (quick controls, discovery list) is U2.
+/// Fleet overview, the start screen (UI spec section 4): discovery list,
+/// one card per opened amp with live telemetry, channel status and the
+/// quick controls (volume and mute per output, standby per amp).
+///
+/// Every value comes from the device: telemetry from the heartbeat,
+/// volume/mute/standby from the last read-back (principle 1).
 class OverviewScreen extends StatelessWidget {
   const OverviewScreen({super.key, required this.controller});
 
   final AppController controller;
+
+  /// Narrower than this (available width): compact cards in a grid
+  /// (iPad portrait); wider: one table row per channel (desktop).
+  static const double tableBreakpoint = 1000;
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +49,15 @@ class OverviewScreen extends StatelessWidget {
               style: AppText.body.copyWith(color: t.error),
             ),
           ),
-        if (live) ...[_ManualIpRow(controller: controller), const SizedBox(height: 16)],
+        if (fleet != null && fleet.discoveryOpen) ...[
+          DiscoveryPanel(controller: controller, fleet: fleet),
+          const SizedBox(height: 16),
+        ],
         if (devices.isEmpty && live) _EmptyLive(controller: controller),
         LayoutBuilder(
           builder: (context, c) {
-            final columns = (c.maxWidth / 360).floor().clamp(1, 4);
+            final table = c.maxWidth >= tableBreakpoint;
+            final columns = table ? 1 : (c.maxWidth / 420).floor().clamp(1, 3);
             final width = (c.maxWidth - (columns - 1) * 12) / columns;
             return Wrap(
               spacing: 12,
@@ -52,8 +67,9 @@ class OverviewScreen extends StatelessWidget {
                   SizedBox(
                     width: width,
                     child: _DeviceCard(
+                      controller: controller,
                       device: d,
-                      demo: controller.demoFleet,
+                      table: table,
                       onRemove: live ? () => controller.removeManualHost(d.host) : null,
                     ),
                   ),
@@ -74,6 +90,7 @@ class _EmptyLive extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
+    final searching = controller.fleet?.discoveryOpen ?? false;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
@@ -88,10 +105,24 @@ class _EmptyLive extends StatelessWidget {
             style: AppText.body.copyWith(color: t.textSecondary),
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
-            key: AppKeys.emptyTryDemo,
-            onPressed: () => controller.setMode(AppMode.demo),
-            child: Text(l10n.emptyLiveTryDemo),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              if (!searching)
+                FilledButton.icon(
+                  key: AppKeys.emptySearch,
+                  onPressed: () => controller.fleet?.setDiscoveryOpen(true),
+                  icon: const Icon(Icons.radar),
+                  label: Text(l10n.emptyLiveSearch),
+                ),
+              OutlinedButton(
+                key: AppKeys.emptyTryDemo,
+                onPressed: () => controller.setMode(AppMode.demo),
+                child: Text(l10n.emptyLiveTryDemo),
+              ),
+            ],
           ),
         ],
       ),
@@ -99,69 +130,23 @@ class _EmptyLive extends StatelessWidget {
   }
 }
 
-class _ManualIpRow extends StatefulWidget {
-  const _ManualIpRow({required this.controller});
-  final AppController controller;
+String _fmt(BuildContext context, double v, {int decimals = 1}) =>
+    formatNumber(v, Localizations.localeOf(context).toLanguageTag(), decimals: decimals);
 
-  @override
-  State<_ManualIpRow> createState() => _ManualIpRowState();
-}
-
-class _ManualIpRowState extends State<_ManualIpRow> {
-  final _text = TextEditingController();
-  bool _invalid = false;
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _add() {
-    final ok = widget.controller.addManualHost(_text.text);
-    setState(() => _invalid = !ok);
-    if (ok) _text.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: TextField(
-            key: AppKeys.manualIpField,
-            controller: _text,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.manualIpLabel,
-              hintText: l10n.manualIpHint,
-              errorText: _invalid ? l10n.invalidIp : null,
-            ),
-            onSubmitted: (_) => _add(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        SizedBox(
-          height: 44,
-          child: FilledButton.icon(
-            key: AppKeys.addHost,
-            onPressed: _add,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.addHost),
-          ),
-        ),
-      ],
-    );
-  }
-}
+String _time(BuildContext context, DateTime t) =>
+    DateFormat.Hms(Localizations.localeOf(context).toLanguageTag()).format(t);
 
 class _DeviceCard extends StatelessWidget {
-  const _DeviceCard({required this.device, this.demo, this.onRemove});
+  const _DeviceCard({
+    required this.controller,
+    required this.device,
+    required this.table,
+    this.onRemove,
+  });
 
+  final AppController controller;
   final FleetDevice device;
-  final DemoFleet? demo;
+  final bool table;
   final VoidCallback? onRemove;
 
   @override
@@ -169,13 +154,18 @@ class _DeviceCard extends StatelessWidget {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final health = device.health;
-    final telemetry = device.telemetry;
-    final state = device.state;
-    final stale = state == null || state.telemetry != TelemetryFreshness.fresh;
     final dimmed = health == FleetHealth.offline || health == FleetHealth.noAnswer;
-    final border = switch (health) {
-      FleetHealth.error => t.error,
-      _ => t.borderHairline,
+    final error = health == FleetHealth.error;
+    final demo = controller.demoFleet;
+    final Widget body = switch (health) {
+      FleetHealth.connecting => _Message(
+        key: AppKeys.connecting(device.host),
+        busy: true,
+        text: l10n.connectingBody,
+      ),
+      FleetHealth.noAnswer => _Message(text: l10n.noAnswerBody(device.host)),
+      FleetHealth.unsupported => _Message(text: l10n.evDeviceUnsupported),
+      _ => _ChannelTable(controller: controller, device: device, table: table),
     };
     return Opacity(
       key: AppKeys.device(device.host),
@@ -183,53 +173,25 @@ class _DeviceCard extends StatelessWidget {
       child: Card(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: border, width: health == FleetHealth.error ? 2 : 1),
+          side: BorderSide(color: error ? t.error : t.borderHairline, width: error ? 2 : 1),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          device.displayName,
-                          style: AppText.cardHeader.copyWith(color: t.textPrimary),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          '${device.host} · ${l10n.platform(device.generation)}',
-                          style: AppText.label.copyWith(color: t.textSecondary),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  HealthBadge(health, key: AppKeys.health(device.host)),
-                  if (onRemove != null)
-                    IconButton(
-                      key: AppKeys.removeHost(device.host),
-                      tooltip: l10n.removeHost(device.host),
-                      onPressed: onRemove,
-                      icon: const Icon(Icons.close, size: 18),
-                    ),
-                ],
-              ),
+              _Header(controller: controller, device: device, onRemove: onRemove),
               const SizedBox(height: 8),
-              for (var ch = 0; ch < 4; ch++)
-                _ChannelRow(
-                  host: device.host,
-                  channel: ch,
-                  telemetry: telemetry?.channels.length == 4 ? telemetry!.channels[ch] : null,
-                  stale: stale,
-                ),
+              body,
               if (demo != null && device.generation != null) ...[
                 const SizedBox(height: 8),
-                _ScenarioPicker(demo: demo!, device: device),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: table ? 360 : double.infinity,
+                    child: _ScenarioPicker(demo: demo, device: device),
+                  ),
+                ),
               ],
             ],
           ),
@@ -239,50 +201,538 @@ class _DeviceCard extends StatelessWidget {
   }
 }
 
-class _ChannelRow extends StatelessWidget {
-  const _ChannelRow({
-    required this.host,
-    required this.channel,
-    required this.telemetry,
-    required this.stale,
-  });
+class _Message extends StatelessWidget {
+  const _Message({super.key, required this.text, this.busy = false});
+  final String text;
+  final bool busy;
 
-  final String host;
-  final int channel;
-  final ChannelTelemetry? telemetry;
-  final bool stale;
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        children: [
+          if (busy) ...[
+            SizedBox(
+              width: 16,
+              height: 16,
+              // A still glyph in tests and goldens would be nicer, but the
+              // indicator is what the user expects; goldens never show it.
+              child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Text(text, style: AppText.body.copyWith(color: t.textSecondary)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sync dot, label, identity line, scene, PSU temperature, standby, actions.
+class _Header extends StatelessWidget {
+  const _Header({required this.controller, required this.device, this.onRemove});
+
+  final AppController controller;
+  final FleetDevice device;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final name = l10n.channelOut(channel + 1);
-    final tel = telemetry;
-    return SizedBox(
-      height: 28,
+    final id = device.identity;
+    final health = device.health;
+    final offline = health == FleetHealth.offline;
+    final scene = device.sceneName;
+    final psu = device.telemetry?.supplyTemperature;
+    final freshTelemetry = device.state?.telemetry == TelemetryFreshness.fresh;
+    final since = offline ? controller.wallTime(device.state?.offlineSince) : null;
+    final parts = <String>[
+      if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
+      if (id?.inputs != null && id?.outputs != null) l10n.ioLayout(id!.inputs!, id.outputs!),
+      device.host,
+      if (scene != null && scene.isNotEmpty) l10n.sceneLabel(scene),
+      if (psu != null && freshTelemetry) l10n.psuTemp(_fmt(context, psu, decimals: 0)),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        HealthBadge(health, key: AppKeys.health(device.host), compact: true),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                device.displayName,
+                style: AppText.cardHeader.copyWith(color: t.textPrimary),
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                parts.join(' · '),
+                key: AppKeys.deviceInfo(device.host),
+                style: AppText.label.copyWith(color: t.textSecondary),
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (since != null)
+                Text(
+                  l10n.offlineSince(_time(context, since)),
+                  key: AppKeys.offlineSince(device.host),
+                  style: AppText.label.copyWith(color: t.textSecondary),
+                ),
+              if (health != FleetHealth.offline && health != FleetHealth.inSync)
+                Text(
+                  l10n.health(health),
+                  style: AppText.label.copyWith(color: healthLook(health, t).color),
+                ),
+            ],
+          ),
+        ),
+        if (device.parameters != null && !offline && health != FleetHealth.connecting)
+          _StandbyButton(controller: controller, device: device),
+        if (offline || health == FleetHealth.noAnswer)
+          TextButton.icon(
+            key: AppKeys.retryHost(device.host),
+            onPressed: () => controller.fleet?.retry(device.host),
+            icon: const Icon(Icons.refresh, size: 18),
+            label: Text(l10n.retry),
+          ),
+        if (onRemove != null)
+          IconButton(
+            key: AppKeys.removeHost(device.host),
+            tooltip: l10n.removeHost(device.host),
+            onPressed: onRemove,
+            icon: const Icon(Icons.close, size: 18),
+          ),
+      ],
+    );
+  }
+}
+
+class _StandbyButton extends StatelessWidget {
+  const _StandbyButton({required this.controller, required this.device});
+  final AppController controller;
+  final FleetDevice device;
+
+  Future<void> _toggle(BuildContext context) async {
+    final fleet = controller.fleet;
+    final on = device.standby ?? false;
+    if (fleet == null) return;
+    if (!on && device.carriesSignal) {
+      // Spec 9: confirm standby when any output carries signal.
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.standbyConfirmTitle(device.displayName)),
+            content: Text(l10n.standbyConfirmBody),
+            actions: [
+              TextButton(
+                key: AppKeys.standbyCancel,
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                key: AppKeys.standbyConfirm,
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l10n.standby),
+              ),
+            ],
+          );
+        },
+      );
+      if (ok != true) return;
+    }
+    await fleet.setStandby(device.host, !on);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final on = device.standby;
+    final state = device.stateOf(DeviceParameter.standby);
+    final enabled = device.controllable;
+    return Semantics(
+      label: l10n.standbySemantics(
+        device.displayName,
+        on == true ? l10n.valueOn : l10n.valueOff,
+        l10n.parameterState(state),
+      ),
+      button: true,
+      excludeSemantics: true,
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 52,
-            child: Text(name, style: AppText.label.copyWith(color: t.textSecondary)),
-          ),
-          Expanded(
-            child: LevelMeter(
-              key: AppKeys.meter(host, channel),
-              level: tel?.signalLevel,
-              stale: stale,
-              clip: tel?.status.condition == ChannelCondition.clip,
-              semanticsLabel: l10n.meterSemantics(name),
+          ParameterStateGlyph(state),
+          const SizedBox(width: 4),
+          FilterChip(
+            key: AppKeys.standby(device.host),
+            selected: on == true,
+            showCheckmark: false,
+            avatar: Icon(
+              Icons.power_settings_new,
+              size: 16,
+              color: on == true ? t.deviating : null,
             ),
+            label: Text(l10n.standby),
+            onSelected: enabled ? (_) => _toggle(context) : null,
           ),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 150,
-            child: tel == null
-                ? Text('–', style: AppText.label.copyWith(color: t.textSecondary))
-                : ChannelStatusChip(tel.status, key: AppKeys.channelStatus(host, channel)),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+  }
+}
+
+/// Column widths of the desktop table.
+abstract final class _Col {
+  static const double ch = 28;
+  static const double name = 120;
+  static const double gr = 52;
+  static const double vpk = 56;
+  static const double amps = 48;
+  static const double load = 64;
+  static const double temp = 44;
+  static const double status = 150;
+  static const double volume = 124;
+  static const double mute = 48;
+}
+
+class _ChannelTable extends StatelessWidget {
+  const _ChannelTable({required this.controller, required this.device, required this.table});
+
+  final AppController controller;
+  final FleetDevice device;
+  final bool table;
+
+  @override
+  Widget build(BuildContext context) {
+    final tel = device.telemetry;
+    final stale = device.state?.telemetry != TelemetryFreshness.fresh;
+    final offline = device.health == FleetHealth.offline;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (table) const _TableHeader(),
+        for (var ch = 0; ch < 4; ch++)
+          _ChannelRow(
+            controller: controller,
+            device: device,
+            channel: ch,
+            // Offline: values are not shown as live (spec 4, 7.2).
+            telemetry: offline || tel?.channels.length != 4 ? null : tel!.channels[ch],
+            stale: stale,
+            table: table,
+          ),
+      ],
+    );
+  }
+}
+
+class _TableHeader extends StatelessWidget {
+  const _TableHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final style = AppText.sectionLabel.copyWith(color: t.textSecondary);
+    Widget cell(double w, String text, {String? tip, TextAlign align = TextAlign.left}) {
+      final label = Text(text, style: style, textAlign: align);
+      return SizedBox(
+        width: w,
+        child: tip == null ? label : Tooltip(message: tip, child: label),
+      );
+    }
+
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          children: [
+            cell(_Col.ch, l10n.colChannel),
+            cell(_Col.name, l10n.colName),
+            Expanded(child: Text(l10n.colSignal, style: style)),
+            const SizedBox(width: 12),
+            cell(_Col.gr, l10n.colGr, tip: l10n.grHint, align: TextAlign.right),
+            cell(_Col.vpk, l10n.colVpk, align: TextAlign.right),
+            cell(_Col.amps, l10n.colAmps, align: TextAlign.right),
+            cell(_Col.load, l10n.colLoad, tip: l10n.loadEstimateHint, align: TextAlign.right),
+            cell(_Col.temp, l10n.colTemp, tip: l10n.tempUnitHint, align: TextAlign.right),
+            const SizedBox(width: 12),
+            cell(_Col.status, l10n.colStatus),
+            cell(_Col.volume, l10n.colVolume),
+            cell(_Col.mute, l10n.colMute),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChannelRow extends StatelessWidget {
+  const _ChannelRow({
+    required this.controller,
+    required this.device,
+    required this.channel,
+    required this.telemetry,
+    required this.stale,
+    required this.table,
+  });
+
+  final AppController controller;
+  final FleetDevice device;
+  final int channel;
+  final ChannelTelemetry? telemetry;
+  final bool stale;
+  final bool table;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final host = device.host;
+    final out = l10n.channelOut(channel + 1);
+    final speaker = device.speakerName(channel);
+    final name = speaker == null || speaker.isEmpty ? out : speaker;
+    final tel = telemetry;
+    final valueColor = stale ? t.textSecondary : t.textPrimary;
+    final valueStyle = AppText.value.copyWith(color: valueColor);
+
+    String num(double? v, {int decimals = 1}) =>
+        v == null ? '–' : _fmt(context, v, decimals: decimals);
+    final gr = tel?.limiterReductionDb;
+    final ohm = tel?.loadEstimateOhm;
+    final temp = tel?.temperature;
+
+    Widget value(double w, String text, {Key? key}) => SizedBox(
+      width: w,
+      child: Text(text, key: key, style: valueStyle, textAlign: TextAlign.right),
+    );
+
+    final meter = LevelMeter(
+      key: AppKeys.meter(host, channel),
+      level: tel?.signalLevel,
+      stale: stale,
+      clip:
+          tel?.status.condition == ChannelCondition.clip ||
+          (tel?.inputClip ?? false) ||
+          (tel?.overThreshold ?? false) && (tel?.signalLevel ?? 0) > 1.0,
+      semanticsLabel: l10n.meterSemantics(name),
+    );
+    final status = tel == null
+        ? Text('–', style: AppText.label.copyWith(color: t.textSecondary))
+        : ChannelStatusChip(tel.status, key: AppKeys.channelStatus(host, channel));
+    final volume = _VolumeField(
+      device: device,
+      channel: channel,
+      name: out,
+      fleet: controller.fleet,
+    );
+    final mute = _MuteButton(device: device, channel: channel, name: out, fleet: controller.fleet);
+
+    if (table) {
+      return SizedBox(
+        key: AppKeys.channelRow(host, channel),
+        height: 44,
+        child: Row(
+          children: [
+            SizedBox(
+              width: _Col.ch,
+              child: Text('${channel + 1}', style: AppText.label.copyWith(color: t.textSecondary)),
+            ),
+            SizedBox(
+              width: _Col.name,
+              child: Text(
+                name,
+                style: AppText.body.copyWith(color: t.textPrimary),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Expanded(child: meter),
+            const SizedBox(width: 12),
+            value(_Col.gr, num(gr), key: AppKeys.gainReduction(host, channel)),
+            value(_Col.vpk, num(tel?.outputVoltage), key: AppKeys.outputVoltage(host, channel)),
+            value(_Col.amps, num(tel?.outputCurrent)),
+            value(
+              _Col.load,
+              ohm == null ? '—' : num(ohm),
+              key: AppKeys.loadEstimate(host, channel),
+            ),
+            value(_Col.temp, temp == null ? '–' : '${num(temp, decimals: 0)}°'),
+            const SizedBox(width: 12),
+            SizedBox(width: _Col.status, child: status),
+            SizedBox(width: _Col.volume, child: volume),
+            SizedBox(width: _Col.mute, child: mute),
+          ],
+        ),
+      );
+    }
+
+    // Compact card (iPad portrait): two lines per channel.
+    final details = [
+      '${l10n.colGr} ${num(gr)}',
+      '${num(tel?.outputVoltage)} V',
+      '${num(tel?.outputCurrent)} A',
+      if (ohm != null) '≈${num(ohm)} Ω',
+      if (temp != null) '${num(temp, decimals: 0)}°',
+    ].join(' · ');
+    return Padding(
+      key: AppKeys.channelRow(host, channel),
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 96,
+                child: Text(
+                  name,
+                  style: AppText.body.copyWith(color: t.textPrimary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Expanded(child: meter),
+              const SizedBox(width: 8),
+              Flexible(child: status),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  details,
+                  style: AppText.label.copyWith(color: valueColor),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              volume,
+              mute,
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _VolumeField extends StatelessWidget {
+  const _VolumeField({
+    required this.device,
+    required this.channel,
+    required this.name,
+    required this.fleet,
+  });
+
+  final FleetDevice device;
+  final int channel;
+  final String name;
+  final Fleet? fleet;
+
+  static final ValueRange range = const ChannelLimits().volumeDb;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = DeviceParameter.volume(channel, ChannelIo.output);
+    return SyncParameterField(
+      key: AppKeys.volume(device.host, channel),
+      label: context.l10n.volumeLabel(name),
+      showLabel: false,
+      value: device.outputVolume(channel),
+      state: device.stateOf(p),
+      unit: 'dB',
+      min: range.min,
+      max: range.max,
+      dragStep: 0.5,
+      enabled: device.controllable,
+      onSubmitted: (v) => fleet?.setOutputVolume(device.host, channel, v),
+    );
+  }
+}
+
+class _MuteButton extends StatelessWidget {
+  const _MuteButton({
+    required this.device,
+    required this.channel,
+    required this.name,
+    required this.fleet,
+  });
+
+  final FleetDevice device;
+  final int channel;
+  final String name;
+  final Fleet? fleet;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final muted = device.outputMuted(channel);
+    final state = device.stateOf(DeviceParameter.mute(channel, ChannelIo.output));
+    final enabled = device.controllable && muted != null;
+    final look = parameterLook(state, t);
+    final outline = switch (state) {
+      ParameterSyncState.sending ||
+      ParameterSyncState.deviating ||
+      ParameterSyncState.unverified ||
+      ParameterSyncState.changedOnDevice => look.color,
+      _ => muted == true ? t.error : t.borderHairline,
+    };
+    return Semantics(
+      label: l10n.muteSemantics(
+        name,
+        muted == true ? l10n.valueOn : l10n.valueOff,
+        l10n.parameterState(state),
+      ),
+      button: true,
+      toggled: muted,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: l10n.muteSemantics(
+          name,
+          muted == true ? l10n.valueOn : l10n.valueOff,
+          l10n.parameterState(state),
+        ),
+        child: InkWell(
+          key: AppKeys.mute(device.host, channel),
+          onTap: enabled ? () => fleet?.setOutputMute(device.host, channel, !muted) : null,
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: Container(
+                width: 32,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: muted == true ? t.error.withValues(alpha: 0.85) : null,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: outline,
+                    width: state == ParameterSyncState.confirmed ? 1 : 2,
+                  ),
+                ),
+                child: Text(
+                  l10n.colMute,
+                  style: AppText.cardHeader.copyWith(
+                    fontSize: 13,
+                    color: muted == true
+                        ? Colors.white
+                        : (enabled ? t.textSecondary : t.textSecondary.withValues(alpha: 0.5)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

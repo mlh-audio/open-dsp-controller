@@ -82,12 +82,44 @@ class DemoFleet extends Fleet {
     for (var i = 0; i < hosts.length; i++) {
       final amp = net.addAmp(hosts[i], ampSeed: seed * 10 + i, newerPlatform: i == 3);
       amp.discoveryMac = [0x02, 0, 0, 0, 0, i + 1];
+      _prepare(amp, i);
       fleet.addHost(hosts[i]).label = 'Demo Amp ${i + 1}';
     }
     return fleet;
   }
 
   static const List<String> hosts = ['192.0.2.11', '192.0.2.12', '192.0.2.13', '192.0.2.14'];
+
+  /// Neutral names in the documented scheme (gain class, 4 in / 4 out,
+  /// flow B, vendor code 00, platform), so the cards show a class.
+  static const List<String> names = [
+    '39404B00-005000',
+    '39404B00-005000',
+    '42404B00-005000',
+    '44404B00-106000',
+  ];
+
+  static const List<List<String>> speakerNames = [
+    ['Sub L', 'Sub R', 'Top L', 'Top R'],
+    ['Front fill', 'Delay L', 'Delay R', 'Spare'],
+    ['Monitor 1', 'Monitor 2', 'Monitor 3', 'Monitor 4'],
+    ['Zone A', 'Zone B', 'Zone C', 'Zone D'],
+  ];
+
+  /// Start state of a demo amp: a name, speaker names, unmuted outputs
+  /// with a few volumes, the last output of each amp muted. Only the
+  /// simulated amp's memory is set; the app reads it like any device.
+  static void _prepare(SimulatedAmp amp, int index) {
+    amp.setName(names[index]);
+    void put(DeviceParameter p, Object v) =>
+        amp.image.setRange(p.offset, p.offset + p.length, p.encode(v));
+    for (var ch = 0; ch < 4; ch++) {
+      put(DeviceParameter.speakerName(ch), speakerNames[index][ch]);
+      put(DeviceParameter.mute(ch, ChannelIo.output), ch == 3);
+      put(DeviceParameter.volume(ch, ChannelIo.output), const [-3.0, -3.0, 0.0, -6.0][ch]);
+    }
+    put(DeviceParameter.sceneName, index == 3 ? 'Hall' : 'Main');
+  }
 
   final SimNetwork network;
 
@@ -117,7 +149,7 @@ class DemoFleet extends Fleet {
     _animation ??= Timer.periodic(const Duration(milliseconds: 200), (_) {
       _frame++;
       for (final h in network.amps.keys) {
-        if (animate) _writeHeartbeat(h);
+        _writeHeartbeat(h);
         if (scenario(h).kind == DemoScenarioKind.foreignLock && _frame % 10 == 0) {
           _sendImportNotice(h);
         }
@@ -134,14 +166,26 @@ class DemoFleet extends Fleet {
     a.online = s.kind != DemoScenarioKind.offline;
     a.answerHeartbeats = s.kind != DemoScenarioKind.telemetryStale;
     _writeHeartbeat(host);
-    final monitor = device(host)?.monitor;
-    if (monitor != null) {
-      monitor.reportParameters(
-        deviating: s.kind == DemoScenarioKind.deviating ? 2 : 0,
-        unverified: s.kind == DemoScenarioKind.unverifiedPeak ? 1 : 0,
-      );
+    final d = device(host);
+    if (d != null && d.monitor != null) {
+      final m = d.monitor!;
+      if (d.parameters != null) {
+        reportCounts(d);
+      } else {
+        final extra = extraParameterCounts(d);
+        m.reportParameters(deviating: extra.deviating, unverified: extra.unverified);
+      }
     }
     if (s.kind == DemoScenarioKind.foreignLock) _sendImportNotice(host);
+  }
+
+  @override
+  ({int deviating, int unverified}) extraParameterCounts(FleetDevice device) {
+    final s = scenario(device.host);
+    return (
+      deviating: s.kind == DemoScenarioKind.deviating ? 2 : 0,
+      unverified: s.kind == DemoScenarioKind.unverifiedPeak ? 1 : 0,
+    );
   }
 
   void _sendImportNotice(String host) =>
@@ -156,15 +200,20 @@ class DemoFleet extends Fleet {
       return (base + _rng.nextDouble() * 0.08).clamp(0.0, 1.0);
     }
 
-    final status = [0, 0, 0, 8];
+    final a = amp(host);
+    final standby = DeviceParameter.standby.decode(a.image) as bool;
+    bool muted(int ch) => DeviceParameter.mute(ch, ChannelIo.output).decode(a.image) as bool;
+    // A muted output idles (code 8); standby shows on every channel.
+    final status = [for (var ch = 0; ch < 4; ch++) standby ? 1 : (muted(ch) ? 8 : 0)];
     if (s.kind == DemoScenarioKind.channelStatus) status[1] = s.statusCode!;
-    amp(host).heartbeatBody = HeartbeatParser.encode(
+    bool quiet(int ch) => status[ch] == 8 || status[ch] == 1;
+    a.heartbeatBody = HeartbeatParser.encode(
       temperature: const [38, 39, 37, 36],
       supplyTemperature: 41,
-      outputVoltage: [for (var ch = 0; ch < 4; ch++) status[ch] == 8 ? 0 : 40 * level(ch)],
-      outputCurrent: [for (var ch = 0; ch < 4; ch++) status[ch] == 8 ? 0 : 2 * level(ch)],
+      outputVoltage: [for (var ch = 0; ch < 4; ch++) quiet(ch) ? 0 : 40 * level(ch)],
+      outputCurrent: [for (var ch = 0; ch < 4; ch++) quiet(ch) ? 0 : 2 * level(ch)],
       status: status,
-      signalLevel: [for (var ch = 0; ch < 4; ch++) status[ch] == 8 ? 0 : level(ch)],
+      signalLevel: [for (var ch = 0; ch < 4; ch++) quiet(ch) ? 0 : level(ch)],
     );
   }
 

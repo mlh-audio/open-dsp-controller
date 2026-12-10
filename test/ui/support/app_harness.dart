@@ -23,6 +23,7 @@ import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/app.dart';
 
 /// Fixed wall clock for event log times in goldens.
@@ -46,10 +47,14 @@ class NullTransport implements DatagramTransport {
 /// Fleet factory for tests: demo without random meter movement unless
 /// [animate], live on a [NullTransport], clock from package:clock.
 class TestFleetFactory implements FleetFactory {
-  TestFleetFactory({this.animate = false, this.liveFails = false});
+  TestFleetFactory({this.animate = false, this.liveFails = false, this.liveNetwork});
 
   final bool animate;
   final bool liveFails;
+
+  /// Live mode on this simulated network (with broadcast) instead of a
+  /// null transport: discovery tests.
+  final SimNetwork? liveNetwork;
   final DateTime _start = clock.now();
   NullTransport? liveTransport;
 
@@ -58,11 +63,36 @@ class TestFleetFactory implements FleetFactory {
   @override
   Future<Fleet> live() async {
     if (liveFails) throw const SocketLikeError('port 45454 in use');
+    final net = liveNetwork;
+    if (net != null) {
+      return Fleet(transport: net, broadcastAddresses: const ['10.0.0.255'], now: _now);
+    }
     return Fleet(transport: liveTransport = NullTransport(), now: _now);
   }
 
   @override
   DemoFleet demo() => DemoFleet.create(now: _now, animate: animate);
+}
+
+/// A live network for discovery tests (documentation-range IPs). Amp .21
+/// is normal; .22 reports a fault, network offline and an IP problem; .23
+/// sends no MAC.
+SimNetwork discoveryNetwork() {
+  final net = SimNetwork(
+    seed: 3,
+    loss: 0,
+    duplicate: 0,
+    minLatency: const Duration(milliseconds: 1),
+    maxLatency: const Duration(milliseconds: 3),
+  );
+  net.addAmp('10.0.0.21', ampSeed: 21).discoveryMac = [0x02, 0, 0, 0, 0, 0x21];
+  net.addAmp('10.0.0.22', ampSeed: 22)
+    ..discoveryMac = [0x02, 0, 0, 0, 0, 0x22]
+    ..discoveryStatus = 2
+    ..discoveryNetworkOnline = false
+    ..discoveryIpProblem = true;
+  net.addAmp('10.0.0.23', ampSeed: 23).discoveryMac = [0, 0, 0, 0, 0, 0];
+  return net;
 }
 
 class SocketLikeError implements Exception {
@@ -96,6 +126,7 @@ class AppHarness {
     Size? size = TestSizes.desktop,
     bool animate = false,
     bool liveFails = false,
+    SimNetwork? liveNetwork,
     Duration warmUp = const Duration(seconds: 1),
   }) async {
     if (size != null) {
@@ -109,7 +140,11 @@ class AppHarness {
       tester.testTextInput.register();
       addTearDown(tester.testTextInput.unregister);
     }
-    final factory = TestFleetFactory(animate: animate, liveFails: liveFails);
+    final factory = TestFleetFactory(
+      animate: animate,
+      liveFails: liveFails,
+      liveNetwork: liveNetwork,
+    );
     final controller = AppController(
       fleetFactory: factory,
       initialSettings: settings,
@@ -178,6 +213,17 @@ class AppHarness {
 
   FleetHealth health(String host) => controller.fleet!.device(host)!.health;
 
+  FleetDevice device(String host) => controller.fleet!.device(host)!;
+
+  /// Presses [f] for [hold] (hold buttons: mute all, unlock).
+  Future<void> hold(Finder f, [Duration hold = const Duration(milliseconds: 1200)]) async {
+    await tester.ensureVisible(f);
+    final g = await tester.startGesture(tester.getCenter(f));
+    await settle(hold);
+    await g.up();
+    await settle();
+  }
+
   /// Stops every timer; call at the end of each test.
   Future<void> dispose() async {
     await tester.pumpWidget(const SizedBox());
@@ -196,6 +242,7 @@ void testApp(
   AppSettings settings = const AppSettings(language: AppLanguage.english),
   Size size = TestSizes.desktop,
   bool liveFails = false,
+  SimNetwork Function()? liveNetwork,
 }) {
   testWidgets(description, (tester) async {
     final h = await AppHarness.pump(
@@ -204,6 +251,7 @@ void testApp(
       settings: settings,
       size: size,
       liveFails: liveFails,
+      liveNetwork: liveNetwork?.call(),
     );
     try {
       await body(h);

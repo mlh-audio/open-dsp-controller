@@ -103,6 +103,12 @@ class SimulatedAmp {
   /// List status code sent in the discovery reply (byte 74).
   int discoveryStatus = 0;
 
+  /// Network-online byte of the discovery reply (75 == 6 when true).
+  bool discoveryNetworkOnline = true;
+
+  /// IP problem flag of the discovery reply (byte 76).
+  bool discoveryIpProblem = false;
+
   /// Probability that one firmware write of a peak threshold leaves the
   /// live DSP value wrong. 0 by default.
   double peakRaceProbability = 0;
@@ -305,7 +311,12 @@ class SimulatedAmp {
       body: DiscoveryInfo.encode(
         name,
         modelText: simModelText,
-        extra: DiscoveryInfo.encodeInfo(mac: discoveryMac, status: discoveryStatus),
+        extra: DiscoveryInfo.encodeInfo(
+          mac: discoveryMac,
+          status: discoveryStatus,
+          online: discoveryNetworkOnline,
+          ipProblem: discoveryIpProblem,
+        ),
       ),
     );
     for (final d in reply.encodeDatagrams(_rule)) {

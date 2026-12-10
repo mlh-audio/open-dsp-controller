@@ -182,7 +182,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emptyLiveBody =>
-      'Füge einen Verstärker über seine IP-Adresse hinzu. Die Netzwerksuche folgt in der nächsten Version.';
+      'Suche im Netzwerk oder füge einen Verstärker über seine IP-Adresse hinzu.';
 
   @override
   String get emptyLiveTryDemo => 'Demo ausprobieren';
@@ -407,4 +407,238 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get severityError => 'Fehler';
+
+  @override
+  String get discoveryTitle => 'Verstärker im Netzwerk';
+
+  @override
+  String get discoveryToggle => 'Verstärker suchen';
+
+  @override
+  String get discoveryScan => 'Jetzt suchen';
+
+  @override
+  String get discoveryClose => 'Liste schließen';
+
+  @override
+  String get discoveryRefreshing => 'Aktualisiert alle 4 s, solange geöffnet';
+
+  @override
+  String get discoverySearching => 'Suche läuft…';
+
+  @override
+  String get discoveryEmptyTitle => 'Kein Verstärker hat geantwortet';
+
+  @override
+  String get discoveryEmptySubnet =>
+      'Computer und Verstärker im selben Subnetz (z. B. 192.168.1.x)';
+
+  @override
+  String get discoveryEmptyFirewall =>
+      'Firewall lässt UDP durch; unter macOS und auf dem iPad darf diese App das lokale Netzwerk nutzen';
+
+  @override
+  String get discoveryEmptyCable => 'Netzwerkkabel und Switch verbunden, Verstärker eingeschaltet';
+
+  @override
+  String get discoveryEmptyManual => 'Oder den Verstärker unten über seine IP-Adresse hinzufügen';
+
+  @override
+  String get discoveryNoMac => 'keine MAC';
+
+  @override
+  String get discoveryNetOnline => 'Netz online';
+
+  @override
+  String get discoveryNetOffline => 'Netz offline';
+
+  @override
+  String get discoveryIpProblem => 'IP-Konfiguration prüfen';
+
+  @override
+  String get discoveryIpProblemHint =>
+      'Der Verstärker meldet ein Problem mit seiner IP-Adresse (z. B. link-lokale Adresse oder anderes Subnetz). Die App öffnet ihn trotzdem und ändert nie IP-Einstellungen.';
+
+  @override
+  String discoveryLastSeen(int seconds) {
+    return 'vor $seconds s gesehen';
+  }
+
+  @override
+  String discoveryNotSeenSince(String time) {
+    return 'nicht gesehen seit $time';
+  }
+
+  @override
+  String discoveryIpChanged(String host) {
+    return 'derselbe Verstärker wie $host (IP geändert)';
+  }
+
+  @override
+  String get discoveryOpen => 'Öffnen';
+
+  @override
+  String get discoveryOpened => 'Geöffnet';
+
+  @override
+  String get discNormal => 'Normal';
+
+  @override
+  String get discUnknown => 'Status ?';
+
+  @override
+  String get emptyLiveSearch => 'Netzwerk durchsuchen';
+
+  @override
+  String get muteAllHold => 'Halten: alle Ausgänge stumm';
+
+  @override
+  String get unmuteAllHold => 'Halten: alle Ausgänge wieder laut';
+
+  @override
+  String muteAllResult(int ok, int total) {
+    return 'Alle stumm: $ok/$total Verstärker bestätigt';
+  }
+
+  @override
+  String unmuteAllResult(int ok, int total) {
+    return 'Alle laut: $ok/$total Verstärker bestätigt';
+  }
+
+  @override
+  String muteAllFailed(String names) {
+    return 'Nicht bestätigt: $names';
+  }
+
+  @override
+  String get muteAllNone => 'Kein Verstärker ist online';
+
+  @override
+  String get colChannel => 'K';
+
+  @override
+  String get colName => 'Name';
+
+  @override
+  String get colSignal => 'Signal';
+
+  @override
+  String get colGr => 'GR';
+
+  @override
+  String get colVpk => 'Vpk';
+
+  @override
+  String get colAmps => 'A';
+
+  @override
+  String get colLoad => 'Ω gesch.';
+
+  @override
+  String get colTemp => 'Temp';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get colVolume => 'Vol';
+
+  @override
+  String get colMute => 'M';
+
+  @override
+  String get loadEstimateHint => 'Lastschätzung V/A, nur über 0,1 A; nicht bestätigt';
+
+  @override
+  String get tempUnitHint => 'Einheit auf Hardware nicht bestätigt';
+
+  @override
+  String get grHint => 'Pegelreduktion des Limiters in dB (0 = keine)';
+
+  @override
+  String volumeLabel(String channel) {
+    return '$channel Lautstärke';
+  }
+
+  @override
+  String muteSemantics(String channel, String value, String state) {
+    return '$channel stumm, $value, $state';
+  }
+
+  @override
+  String get valueOn => 'an';
+
+  @override
+  String get valueOff => 'aus';
+
+  @override
+  String gainClass(int value) {
+    return 'Klasse G$value';
+  }
+
+  @override
+  String ioLayout(int inputs, int outputs) {
+    return '$inputs ein / $outputs aus';
+  }
+
+  @override
+  String sceneLabel(String name) {
+    return 'Szene „$name“';
+  }
+
+  @override
+  String psuTemp(String value) {
+    return 'Netzteil $value°';
+  }
+
+  @override
+  String get standby => 'Standby';
+
+  @override
+  String standbySemantics(String amp, String value, String state) {
+    return '$amp Standby, $value, $state';
+  }
+
+  @override
+  String standbyConfirmTitle(String amp) {
+    return '$amp in Standby schalten?';
+  }
+
+  @override
+  String get standbyConfirmBody =>
+      'Ausgänge dieses Verstärkers führen gerade Signal. Standby schaltet alle vier Ausgänge still.';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get connectingBody => 'Zustand des Verstärkers wird gelesen (nur lesend)…';
+
+  @override
+  String offlineSince(String time) {
+    return 'offline seit $time';
+  }
+
+  @override
+  String noAnswerBody(String host) {
+    return 'Keine Antwort von $host. IP-Adresse, Kabel und Stromversorgung prüfen.';
+  }
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
+  String get evWriteConfirmed => 'Bestätigt';
+
+  @override
+  String get evWriteDeviating => 'Gerät hat einen anderen Wert behalten';
+
+  @override
+  String get evWriteFailed => 'Nicht bestätigt';
+
+  @override
+  String get evMuteAll => 'Alle Ausgänge stumm';
+
+  @override
+  String get evUnmuteAll => 'Alle Ausgänge wieder laut';
 }
