@@ -1,0 +1,206 @@
+// Shared harness for UI tests, goldens and integration_test (UI spec 15).
+//
+// Rules for every UI test:
+// * Find controls by AppKeys (lib/ui/keys.dart), never by text, so the same
+//   test runs in English and German.
+// * The app runs on the demo fleet (simulated amps on a simulated network)
+//   or on a fake transport; nothing goes to a real network.
+// * The fleet's clock follows the test's fake time (package:clock), so
+//   timeouts such as "offline after 3.5 s" are deterministic.
+// * The demo meters poll every 200 ms, so the tree never "settles": use
+//   [AppHarness.settle] (fixed pumps) instead of pumpAndSettle.
+// * Every test ends with [AppHarness.dispose], which stops all timers.
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:clock/clock.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/event_log.dart';
+import 'package:open_dsp_controller/app/fleet.dart';
+import 'package:open_dsp_controller/app/settings.dart';
+import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/demo_fleet.dart';
+import 'package:open_dsp_controller/ui/app.dart';
+
+/// Fixed wall clock for event log times in goldens.
+final DateTime harnessEpoch = DateTime(2026, 12, 10, 14, 0);
+
+/// Transport that sends nothing anywhere: live mode in tests.
+class NullTransport implements DatagramTransport {
+  final StreamController<Datagram> _in = StreamController.broadcast(sync: true);
+  final List<(DeviceAddress, Uint8List)> sent = [];
+
+  @override
+  Stream<Datagram> get incoming => _in.stream;
+
+  @override
+  void send(DeviceAddress to, Uint8List data) => sent.add((to, data));
+
+  @override
+  Future<void> close() => _in.close();
+}
+
+/// Fleet factory for tests: demo without random meter movement unless
+/// [animate], live on a [NullTransport], clock from package:clock.
+class TestFleetFactory implements FleetFactory {
+  TestFleetFactory({this.animate = false, this.liveFails = false});
+
+  final bool animate;
+  final bool liveFails;
+  final DateTime _start = clock.now();
+  NullTransport? liveTransport;
+
+  Duration _now() => clock.now().difference(_start);
+
+  @override
+  Future<Fleet> live() async {
+    if (liveFails) throw const SocketLikeError('port 45454 in use');
+    return Fleet(transport: liveTransport = NullTransport(), now: _now);
+  }
+
+  @override
+  DemoFleet demo() => DemoFleet.create(now: _now, animate: animate);
+}
+
+class SocketLikeError implements Exception {
+  const SocketLikeError(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// Desktop and iPad sizes used by goldens and layout tests.
+abstract final class TestSizes {
+  static const desktop = Size(1280, 800);
+  static const ipad = Size(1024, 1366);
+  static const narrow = Size(600, 900);
+}
+
+class AppHarness {
+  AppHarness._(this.tester, this.controller, this.factory);
+
+  final WidgetTester tester;
+  final AppController controller;
+  final TestFleetFactory factory;
+
+  DemoFleet get demo => controller.demoFleet!;
+
+  /// Pumps the app in [mode] with [settings] at [size].
+  static Future<AppHarness> pump(
+    WidgetTester tester, {
+    AppMode mode = AppMode.demo,
+    AppSettings settings = const AppSettings(language: AppLanguage.english),
+    Size? size = TestSizes.desktop,
+    bool animate = false,
+    bool liveFails = false,
+    Duration warmUp = const Duration(seconds: 1),
+  }) async {
+    if (size != null) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+    final factory = TestFleetFactory(animate: animate, liveFails: liveFails);
+    final controller = AppController(
+      fleetFactory: factory,
+      initialSettings: settings,
+      eventLog: EventLog(clock: () => harnessEpoch),
+    );
+    await tester.pumpWidget(OpenDspApp(controller: controller, nativeMenu: false));
+    unawaited(controller.start(mode: mode));
+    final h = AppHarness._(tester, controller, factory);
+    await h.settle(warmUp);
+    return h;
+  }
+
+  /// On a device (integration_test) time is real.
+  bool get _realTime => tester.binding is LiveTestWidgetsFlutterBinding;
+
+  /// Advances fake time in 50 ms steps (timers, network, frames); on a
+  /// device it waits the real time.
+  Future<void> settle([Duration d = const Duration(milliseconds: 500)]) async {
+    if (_realTime) {
+      final end = DateTime.now().add(d);
+      while (DateTime.now().isBefore(end)) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+      }
+      return;
+    }
+    final steps = (d.inMilliseconds / 50).ceil();
+    for (var i = 0; i < steps; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  /// Taps [f]; scrolls the lazy list it lives in first when it is not
+  /// built yet (long screens such as settings).
+  Future<void> tap(Finder f) async {
+    if (f.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        f,
+        200,
+        scrollable: find
+            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+            .first,
+      );
+    }
+    await tester.ensureVisible(f);
+    await tester.pump();
+    await tester.tap(f);
+    await settle(const Duration(milliseconds: 300));
+  }
+
+  /// Opens a dropdown or popup and picks the item with [itemKey]; scrolls
+  /// the open menu when the item is not built.
+  Future<void> choose(Finder control, Key itemKey) async {
+    await tap(control);
+    final item = find.byKey(itemKey);
+    for (final dy in [80.0, -80.0]) {
+      for (var i = 0; i < 30 && item.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).last, Offset(0, dy), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+    await tap(item.last);
+  }
+
+  FleetHealth health(String host) => controller.fleet!.device(host)!.health;
+
+  /// Stops every timer; call at the end of each test.
+  Future<void> dispose() async {
+    await tester.pumpWidget(const SizedBox());
+    await controller.shutdown();
+    await settle(const Duration(milliseconds: 200));
+    controller.dispose();
+    await tester.pump(const Duration(seconds: 1));
+  }
+}
+
+/// testWidgets wrapper that pumps the app and always disposes it.
+void testApp(
+  String description,
+  Future<void> Function(AppHarness h) body, {
+  AppMode mode = AppMode.demo,
+  AppSettings settings = const AppSettings(language: AppLanguage.english),
+  Size size = TestSizes.desktop,
+  bool liveFails = false,
+}) {
+  testWidgets(description, (tester) async {
+    final h = await AppHarness.pump(
+      tester,
+      mode: mode,
+      settings: settings,
+      size: size,
+      liveFails: liveFails,
+    );
+    try {
+      await body(h);
+    } finally {
+      await h.dispose();
+    }
+  });
+}

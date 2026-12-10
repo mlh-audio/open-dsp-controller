@@ -1,0 +1,53 @@
+# UI testing
+
+Every screen of the app is tested automatically with Flutter's own tools
+(UI spec section 15). All of it runs headless in the Linux CI job
+(`flutter test`); nothing needs a device, a network or an amplifier.
+
+## Layers
+
+| Folder | What | Runs |
+|---|---|---|
+| `test/ui/widgets/` | One file per screen or widget: states, ranges, semantics, keys | CI |
+| `test/ui/flows/` | User flows across screens against the demo fleet (`flows.dart`) | CI |
+| `test/ui/golden/` | Pictures: dark/light × English/German × desktop/iPad | CI |
+| `integration_test/` | The same flows on a real platform build | by hand on macOS/Windows/iPad |
+
+`integration_test/` cannot run on the Linux runner (the app has no Linux
+target). It reuses `test/ui/flows/flows.dart`, so the flows that run there
+are the ones CI already runs headless. On a Mac:
+`flutter test integration_test -d macos`.
+
+## Rules for new UI code
+
+1. **Controllers in, no I/O in widgets.** A widget gets its state from an
+   injected controller (`AppController`, `Fleet`, later parameter
+   controllers). No widget opens a socket or starts a timer.
+2. **Stable keys.** Every control that a test or a user flow touches gets a
+   key from `lib/ui/keys.dart` (`AppKeys`). Tests find controls only by key,
+   never by text, so they work in both languages.
+3. **Semantics.** Every control has a label: name + value + unit + state
+   (for example `Volume, −3,5 dB, deviating`). Meters are not announced
+   live.
+4. **Strings in ARB.** Every visible word comes from `lib/l10n/app_en.arb`
+   and `app_de.arb` (`flutter gen-l10n`; the generated Dart files are
+   committed). `l10n_test.dart` checks that German has every key.
+5. **Demo fleet as fixture.** `DemoFleet` (simulated amps on a simulated
+   network) produces every device state of section 7; tests pick a
+   `DemoScenario` and check the result. The same scenarios are the demo
+   mode of the app.
+6. **Deterministic time.** The harness (`test/ui/support/app_harness.dart`)
+   gives the fleet the test's fake clock. The demo polls every 200 ms, so
+   the tree never settles: use `h.settle(duration)`, not `pumpAndSettle`.
+   Every test ends with `h.dispose()` (the `testApp` wrapper does this).
+7. **Goldens.** Add a golden for each new screen in all eight variants.
+   After an intended visual change run
+   `flutter test --update-goldens test/ui/golden` and review the PNG diff in
+   the pull request. The goldens load the bundled fonts
+   (`test/ui/golden/flutter_test_config.dart`).
+
+## What the tests prove
+
+They prove the UI against the app's own simulated amp, which is written
+from the protocol documentation. They do not prove behaviour on real
+hardware (see the open points in `ui-spec.md` section 16).

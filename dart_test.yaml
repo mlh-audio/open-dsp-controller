@@ -3,3 +3,6 @@ tags:
   # themselves unless OPEN_DSP_EMULATOR_DIR is set (doc/emulator_integration.md).
   emulator:
     timeout: 10m
+  # Golden pictures of the UI (test/ui/golden). Run in the normal CI job;
+  # regenerate with flutter test --update-goldens test/ui/golden.
+  golden:

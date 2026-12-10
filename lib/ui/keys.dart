@@ -1,0 +1,61 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Stable widget keys (UI spec section 15). Tests, goldens and
+/// integration_test find controls only through these, never through texts,
+/// so they work in every language. New controls add their key here.
+abstract final class AppKeys {
+  static const navOverview = ValueKey('nav_overview');
+  static const navGroups = ValueKey('nav_groups');
+  static const navPresets = ValueKey('nav_presets');
+  static const navSettings = ValueKey('nav_settings');
+
+  static const fleetSummary = ValueKey('fleet_summary');
+  static const modeLive = ValueKey('btn_mode_live');
+  static const modeDemo = ValueKey('btn_mode_demo');
+  static const demoBanner = ValueKey('demo_banner');
+  static const uiLock = ValueKey('btn_ui_lock');
+  static const uiUnlock = ValueKey('btn_ui_unlock');
+  static const uiLockedBanner = ValueKey('ui_locked_banner');
+  static const moreMenu = ValueKey('btn_more');
+  static const menuAbout = ValueKey('menu_about');
+  static const menuSettings = ValueKey('menu_settings');
+
+  static const screenOverview = ValueKey('screen_overview');
+  static const screenGroups = ValueKey('screen_groups');
+  static const screenPresets = ValueKey('screen_presets');
+  static const screenSettings = ValueKey('screen_settings');
+  static const screenAbout = ValueKey('screen_about');
+
+  static const manualIpField = ValueKey('field_manual_ip');
+  static const addHost = ValueKey('btn_add_host');
+  static const emptyTryDemo = ValueKey('btn_empty_try_demo');
+  static const transportError = ValueKey('transport_error');
+  static ValueKey<String> removeHost(String host) => ValueKey('btn_remove_host_$host');
+  static ValueKey<String> device(String host) => ValueKey('device_$host');
+  static ValueKey<String> health(String host) => ValueKey('health_$host');
+  static ValueKey<String> channelStatus(String host, int ch) => ValueKey('status_${host}_$ch');
+  static ValueKey<String> meter(String host, int ch) => ValueKey('meter_${host}_$ch');
+  static ValueKey<String> scenario(String host) => ValueKey('scenario_$host');
+  static ValueKey<String> scenarioItem(String host, String id) => ValueKey('scenario_${host}_$id');
+
+  static const eventLogToggle = ValueKey('event_log_toggle');
+  static const eventLogPanel = ValueKey('event_log_panel');
+  static const eventLogOnlyProblems = ValueKey('event_log_only_problems');
+  static const eventLogClear = ValueKey('event_log_clear');
+
+  static const settingsLanguage = ValueKey('settings_language');
+  static ValueKey<String> settingsLanguageItem(String name) => ValueKey('settings_language_$name');
+  static const settingsTheme = ValueKey('settings_theme');
+  static ValueKey<String> settingsThemeItem(String name) => ValueKey('settings_theme_$name');
+  static const settingsShowUnconfirmed = ValueKey('settings_show_unconfirmed');
+  static const settingsOutputLevel = ValueKey('settings_output_level');
+  static const settingsFirMute = ValueKey('settings_fir_mute');
+  static const settingsLegacyConversion = ValueKey('settings_legacy_conversion');
+  static const settingsKeepAwake = ValueKey('settings_keep_awake');
+  static const settingsCopyLog = ValueKey('settings_copy_log');
+  static const settingsAbout = ValueKey('settings_about');
+
+  static const aboutVersion = ValueKey('about_version');
+  static const aboutCopyright = ValueKey('about_copyright');
+  static const aboutLicences = ValueKey('btn_about_licences');
+}
