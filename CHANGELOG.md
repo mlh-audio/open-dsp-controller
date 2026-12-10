@@ -8,6 +8,27 @@ tags start with that release.
 
 ## [Unreleased]
 
+### CI: emulator tests on a self-hosted Mac runner
+
+#### Changed
+- `.github/workflows/emulator.yml` runs the v118 and the v119 emulator tests
+  as two steps on a self-hosted macOS runner (`open-dsp-emulator`). Manual
+  dispatch with a `platform` choice; after pushes to `main` that touch the
+  engine or the tests only if the repository variable
+  `OPEN_DSP_EMULATOR_AUTORUN` is `true`. Never on pull requests.
+- `doc/emulator_integration.md`: runner setup; macOS loopback alias
+  `127.0.0.30` for the v119 tests was missing.
+
+#### Added
+- `tool/emulator_runner/setup_macos.sh`: copies the emulators from a local
+  copy of the project documentation to `~/open-dsp-emulator`, builds the
+  Python venv, adds persistent loopback aliases and prints the runner
+  settings. Nothing of the emulators or firmware enters the repository.
+- `tool/emulator_runner/check_setup.sh`: fails the job on a missing folder,
+  firmware, Python package or loopback alias instead of skipping every test;
+  points `/tmp/emu` at the v118 emulator, which reads a file from that fixed
+  path.
+
 ### Milestone 9: newer-platform (v119) adapter
 
 #### Added
