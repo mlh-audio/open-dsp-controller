@@ -27,6 +27,16 @@ void main() {
       expect(ackMatchesPacket(ackFor(d), d), isTrue);
     });
 
+    test('device ACK as seen from the v118 emulator: fixed header, no echo', () {
+      final d = Command(function: 27, status: 2).encodeDatagrams().single;
+      final deviceAck = hex('03d994010100000101ff');
+      expect(isDeviceAck(deviceAck), isTrue);
+      expect(ackMatchesPacket(deviceAck, d), isFalse);
+      expect(isDeviceAck(ackFor(d)), isTrue);
+      expect(isDeviceAck(d), isFalse, reason: 'data datagram');
+      expect(isDeviceAck(Uint8List.fromList([...deviceAck, 0])), isFalse, reason: 'too long');
+    });
+
     test('multi-datagram split keeps lastLen in every datagram', () {
       final body = Uint8List.fromList([for (var i = 0; i < 1024; i++) i & 0xFF]);
       final d = Command(function: 27, status: 2, body: body).encodeDatagrams();

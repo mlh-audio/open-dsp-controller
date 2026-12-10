@@ -26,12 +26,13 @@ The device's ACK carries no sequence number, so an ACK cannot be tied to the
 command that caused it. The engine mitigates this, it cannot remove it:
 
 1. Each device has its own session, so ACKs and retries never cross devices.
-2. Only one datagram per device is in flight, and an ACK must echo that
-   datagram's transport header.
-3. Two different commands of the same length still produce identical ACKs, so
-   a late ACK can be mistaken for a newer one. That is why **every write is
-   confirmed by read-back**, and the read-back is the only thing that marks a
-   write as done.
+2. Only one datagram per device is in flight, and any ACK from that device
+   confirms it. Against the v118 emulator the device's ACK is a fixed header
+   that does not echo the acknowledged datagram at all (milestone 5 finding),
+   so nothing better is possible.
+3. A late or duplicated ACK can therefore confirm the wrong datagram. That is
+   why **every write is confirmed by read-back**, and the read-back is the
+   only thing that marks a write as done.
 
 ## Tests
 
@@ -78,3 +79,13 @@ See `CHANGELOG.md`. Every milestone PR adds its entry there.
 ## License
 
 MIT, see `LICENSE`.
+
+## Integration tests against the emulator (optional)
+
+`test/integration/` runs the engine over real UDP sockets against an
+**emulated** v118 amplifier: the firmware executed on a CPU emulator with
+software models of network chip, EEPROM and DSP. The emulator, the firmware
+image and its snapshots are not in this repository and must never be
+committed. Without `OPEN_DSP_EMULATOR_DIR` these tests are skipped. See
+[doc/emulator_integration.md](doc/emulator_integration.md).
+

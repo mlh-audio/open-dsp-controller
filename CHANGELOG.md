@@ -8,6 +8,46 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 5: emulator integration tests
+
+#### Added
+- Optional integration tests (`test/integration/`, tag `emulator`) that run
+  the engine over real UDP sockets against an **emulated** v118 amplifier:
+  discovery, sync read + codec roundtrip, the concurrent group EQ / high-pass
+  scenario on 4 amps (with and without 15 % loss), a limiter write and a
+  preset import through `V118Adapter`. Skipped unless
+  `OPEN_DSP_EMULATOR_DIR` is set. They prove the engine against the emulated
+  firmware's protocol handling, not against real hardware.
+- `tool/emulator_bridge/run_bridge.py`: exposes emulated amps on loopback
+  addresses (one IP per amp, device port 45455), with optional loss. Imports
+  the emulator from a local directory; no emulator code, firmware or
+  snapshot is in the repository.
+- `.github/workflows/emulator.yml`: manual dispatch only, on a self-hosted
+  runner labelled `open-dsp-emulator`. Fails instead of skipping when the
+  emulator is not configured.
+- `doc/emulator_integration.md`: setup, environment variables, what the tests
+  show and what not.
+
+#### Changed
+- ACK handling: the emulated device answers every datagram with the same
+  fixed 10-byte ACK, which does not echo the datagram. The session used to
+  accept only echoing ACKs, so against the emulator every write timed out
+  and a multi-packet import broke off after its first packet. The session
+  now accepts any ACK from the device for the one datagram in flight
+  (`isDeviceAck`) and still confirms every write by read-back. New counter
+  `SessionStats.acksEchoed`. The simulated amp in `test/support/` now sends
+  the fixed ACK as well; the sync harness still converges 25/25 seeds.
+- A sync read keeps the reply datagrams it already has across repeated
+  requests within the same read, so a lost reply datagram can be filled in
+  by the next reply. The frame checksum still has to match.
+
+#### Known discrepancy (open)
+- The device state read from the emulator has Q = 0 on its disabled
+  high-pass / low-pass slots. The preset validator requires Q > 0 for every
+  slot and therefore refuses to re-import the device's own state, which
+  blocks the v118 output mode change and the restore after an erased slot.
+  Recorded by a test; the rule is not changed yet.
+
 ### Milestone 4: platform adapters
 
 #### Added
