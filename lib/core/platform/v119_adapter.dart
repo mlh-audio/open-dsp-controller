@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
+import '../fir/fir_filter.dart';
 import '../model/validation.dart';
+import '../preset/preset_file.dart';
+import '../preset/scene_directory.dart';
 import '../protocol/limiter_commands.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
@@ -116,11 +119,21 @@ class V119Adapter implements PlatformAdapter {
       _unsupported('limiter read-back');
 
   @override
-  Future<DeviceApplyReport> importPreset(Uint8List presetFile) => _unsupported('preset import');
+  Future<DeviceApplyReport> importPreset(
+    Uint8List presetFile, {
+    bool applyFir = false,
+    bool muteDuringFirTransfer = true,
+  }) => _unsupported('preset import');
 
   @override
-  Future<DeviceApplyReport> recallPreset(int slot, {Uint8List? expectedFile}) =>
-      _unsupported('preset recall');
+  Future<PresetFile> exportPresetFile({bool includeFir = true}) => _unsupported('preset export');
+
+  @override
+  Future<DeviceApplyReport> recallPreset(
+    int slot, {
+    Uint8List? expectedFile,
+    bool allowEmptySlot = false,
+  }) => _unsupported('preset recall');
 
   @override
   Future<DeviceApplyReport> setOutputMode(int channel, OutputMode mode) =>
@@ -141,5 +154,22 @@ class V119Adapter implements PlatformAdapter {
   Future<PresetSlotResult> savePreset(int slot, String name) => _unsupported('preset save');
 
   @override
-  Future<PresetSlotResult> deletePreset(int slot) => _unsupported('preset delete');
+  Future<PresetSlotResult> clearPresetNames() => _unsupported('clearing scene names');
+
+  // FIR: same commands as v118 by our documentation (static analysis, read
+  // size proven in emulation); not offered before the M9 adapter.
+
+  @override
+  Future<SceneDirectory> readSceneDirectory() => _unsupported('scene directory');
+
+  @override
+  Future<FirReadResult> readFir(int channel) => _unsupported('FIR read');
+
+  @override
+  Future<FirWriteResult> loadFir(int channel, FirFilter filter, {bool muteDuringTransfer = true}) =>
+      _unsupported('FIR load');
+
+  @override
+  Future<FirWriteResult> removeFir(int channel, {bool muteDuringTransfer = true}) =>
+      _unsupported('FIR remove');
 }

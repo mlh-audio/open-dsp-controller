@@ -393,16 +393,20 @@ void main() {
     });
   });
 
-  test('preset save and delete are acknowledged, honestly not verified', () {
+  test('preset save and clearing the names are verified by the slot directory', () {
     fakeAsync((async) {
       final rig = Rig(async);
       final s = rig.run(rig.ctl.savePreset(4, 'Show A'));
-      expect((s.acknowledged, s.verified), (true, false));
+      expect((s.acknowledged, s.verified, s.ok), (true, true, true));
+      expect(s.directory![4].name, 'Show A');
       expect(rig.amp().presetSlots.keys, [4]);
-      final d = rig.run(rig.ctl.deletePreset(4));
-      expect((d.acknowledged, d.verified), (true, false));
-      expect(rig.amp().presetSlots, isEmpty);
+      final d = rig.run(rig.ctl.clearPresetNames());
+      expect((d.acknowledged, d.verified), (true, true));
+      expect(d.directory!.used, isEmpty);
+      // Like the emulator: names go, slot data stays.
+      expect(rig.amp().presetSlots.keys, [4]);
       expect(() => rig.ctl.savePreset(1, 'x' * 40), throwsA(isA<ValidationException>()));
+      expect(() => rig.ctl.savePreset(24, 'x'), throwsA(isA<ValidationException>()));
       rig.close();
     });
   });
@@ -417,7 +421,8 @@ void main() {
       );
       expect(() => a.editState('x', (_) {}), throwsUnsupportedError);
       expect(() => a.savePreset(0, 'x'), throwsUnsupportedError);
-      expect(() => a.deletePreset(0), throwsUnsupportedError);
+      expect(() => a.clearPresetNames(), throwsUnsupportedError);
+      expect(() => a.readFir(0), throwsUnsupportedError);
       router.close();
       async.flushMicrotasks();
     });

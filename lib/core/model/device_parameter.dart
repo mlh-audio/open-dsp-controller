@@ -17,8 +17,8 @@ enum WritePath {
   /// unverified afterwards).
   stateImport,
 
-  /// Shown only. Written by other milestones (filters, limiters, FIR) or not
-  /// at all.
+  /// Shown only. Written by their own engines (filters, limiters, output
+  /// mode) or not at all.
   readOnly,
 }
 
@@ -277,6 +277,7 @@ class DeviceParameter {
     ParameterKind.polarity ||
     ParameterKind.noiseGate ||
     ParameterKind.load ||
+    ParameterKind.firBypass ||
     ParameterKind.standby => WritePath.singleCommand,
     ParameterKind.source ||
     ParameterKind.sourceName ||
@@ -315,6 +316,7 @@ class DeviceParameter {
     ParameterKind.peakThreshold ||
     ParameterKind.peakBypass ||
     ParameterKind.noiseGate ||
+    ParameterKind.firBypass ||
     ParameterKind.mute => Evidence.provenEmulator,
     // Byte value meaning only from our own preset builder or field order.
     ParameterKind.matrixMute ||

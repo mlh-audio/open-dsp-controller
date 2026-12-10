@@ -167,11 +167,13 @@ class ParameterController {
     return paths.single == WritePath.singleCommand ? _writeSingle(values) : _writeByImport(values);
   }
 
-  /// Saves the device's current state in a preset slot (acknowledged only).
+  /// Saves the device's current state in a preset slot; verified by the
+  /// slot directory read-back.
   Future<PresetSlotResult> savePreset(int slot, String name) => adapter.savePreset(slot, name);
 
-  /// Erases a preset slot (acknowledged only).
-  Future<PresetSlotResult> deletePreset(int slot) => adapter.deletePreset(slot);
+  /// Clears the names of all preset slots (the device has no single-slot
+  /// delete); verified by the slot directory read-back.
+  Future<PresetSlotResult> clearPresetNames() => adapter.clearPresetNames();
 
   /// Marks the active peak limiters of [channels] unverified, for example
   /// after a recall or import the app ran through the adapter.

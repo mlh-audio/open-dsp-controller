@@ -302,6 +302,51 @@ void main() {
       // Peak thresholds are reported as unverified by design (M4).
       expect(r.limiters?.peakUnverifiedChannels, isNotEmpty);
     }, timeout: slow);
+    test('FIR load is read back within tolerance, bypass and remove work', () async {
+      final s = rig.sessions[3];
+      final adapter = V118Adapter(
+        s,
+        DeviceIdentity.parse(await discoverName(rig, s)),
+        config: const V118AdapterConfig(firSettle: Duration(seconds: 2)),
+      );
+      final before = await adapter.readFir(1);
+      expect(before.ok, isTrue, reason: '$before');
+      expect(before.filter!.isUnitImpulse, isTrue, reason: 'factory state');
+      expect(before.bypassed, isTrue, reason: 'factory state: bypassed');
+      final taps = [
+        for (var i = 0; i < 512; i++) i == 0 ? 0.9 : 0.4 / (i + 1) * (i.isEven ? 1 : -1),
+      ];
+      final r = await adapter.loadFir(1, FirFilter(name: 'IT', taps: taps));
+      expect(r.ok, isTrue, reason: '$r');
+      expect(r.comparison!.maxError, lessThan(1e-6));
+
+      final ctl = ParameterController(adapter);
+      final w = await ctl.set(DeviceParameter.firBypass(1), false);
+      expect(w.ok, isTrue, reason: '$w');
+      expect((await adapter.readFir(1)).bypassed, isFalse);
+      ctl.close();
+
+      final rm = await adapter.removeFir(1);
+      expect(rm.ok, isTrue, reason: '$rm');
+      expect((await adapter.readFir(1)).filter!.isUnitImpulse, isTrue);
+    }, timeout: slow);
+
+    test('scene directory: save shows the name, clearing removes all names', () async {
+      final s = rig.sessions[3];
+      final adapter = V118Adapter(s, DeviceIdentity.parse(await discoverName(rig, s)));
+      final d = await adapter.readSceneDirectory();
+      expect(d.slotCount, 24);
+      final a = await adapter.savePreset(2, 'IT-A');
+      expect(a.ok, isTrue, reason: '$a');
+      final b = await adapter.savePreset(9, 'IT-B');
+      expect(b.ok, isTrue, reason: '$b');
+      expect(b.directory!.used.map((x) => x.name), containsAll(['IT-A', 'IT-B']));
+      final c = await adapter.clearPresetNames();
+      expect(c.ok, isTrue, reason: '$c');
+      final refused = await adapter.recallPreset(2);
+      expect(refused.recallSent, isFalse);
+      expect(refused.error, contains('empty'));
+    }, timeout: slow);
   });
 
   group('v118 emulator, 15 % loss in the bridge', skip: skip, () {

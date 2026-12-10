@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../model/float32.dart';
 import '../model/validation.dart';
+import '../preset/scene_directory.dart';
 import 'frame.dart';
 import 'function_codes.dart';
 
@@ -92,16 +93,30 @@ class LimiterCommands {
 
 /// Encoders for the device's preset (scene) slots, function code 59.
 ///
-/// Body: operation byte (1 = save, 2 = recall, 3 = delete), slot byte,
-/// 32-byte name field (the scene name on save, empty otherwise). All three
-/// operations ran in the v118 emulator (save, change, recall restores the
-/// saved state; delete, then recall loads an erased slot). Slots are counted
-/// from 0 on the wire. The number of slots is not documented, so only the
-/// byte range is checked.
+/// Body: operation byte, slot byte, 32-byte name field (the scene name on
+/// save, empty otherwise); 34 bytes for every operation. Slots are counted
+/// from 0 on the wire.
+///
+/// | Op | Status | Meaning | Evidence (v118 emulator, own probes Dec 2026) |
+/// |---|---|---|---|
+/// | 0 | 2 | read the slot directory | 768 B = 24 x 32 B names, "Null" = empty |
+/// | 1 | 1 | save current state + name in slot | name appears in the directory |
+/// | 2 | 1 | recall slot | state and scene name (2160) from the slot |
+/// | 3 | 1 | clear names | resets the names of **all** slots to "Null", whatever slot is given; slot data stays |
+/// | 4 | 2 | current scene name | 34 B: op, request byte 1, name |
+///
+/// There is no single-slot delete in the v118 firmware as far as probed
+/// (operations 5-9 and 255 did nothing).
+///
+/// A read uses the operation byte of the request body. A read with an empty
+/// body made the emulator reuse the previous request's bytes (no reply after
+/// a save); every read here therefore sends the full 34-byte body.
 abstract final class PresetCommands {
+  static const int opDirectory = 0;
   static const int opSave = 1;
   static const int opRecall = 2;
-  static const int opDelete = 3;
+  static const int opClearNames = 3;
+  static const int opSceneName = 4;
   static const int nameLength = 32;
 
   static Command recall(int slot) => _cmd(opRecall, slot);
@@ -109,14 +124,20 @@ abstract final class PresetCommands {
   /// Stores the device's current state in [slot] under [name].
   static Command save(int slot, String name) {
     ChannelLimits.checkText('scene name', name, nameLength);
+    if (name.isEmpty || name == SceneDirectory.emptyName) {
+      throw ValidationException('scene name must not be empty or "${SceneDirectory.emptyName}"');
+    }
     return _cmd(opSave, slot, name: name);
   }
 
-  /// Erases [slot]. Recalling it afterwards loads 0xFF data (see the v118
-  /// adapter's erased-slot handling).
-  static Command delete(int slot) => _cmd(opDelete, slot);
+  /// Resets the names of ALL slots (operation 3). The slot number in the
+  /// body is ignored by the firmware (emulator).
+  static Command clearAllNames() => _cmd(opClearNames, 0);
 
-  static Command _cmd(int op, int slot, {String name = ''}) {
+  /// Reads the slot directory (operation 0).
+  static Command readDirectory() => _cmd(opDirectory, 0, status: CommandStatus.read);
+
+  static Command _cmd(int op, int slot, {String name = '', int status = CommandStatus.write}) {
     if (slot < 0 || slot > 255) {
       throw ValidationException('preset slot $slot does not fit one byte');
     }
@@ -124,6 +145,6 @@ abstract final class PresetCommands {
       ..[0] = op
       ..[1] = slot
       ..setRange(2, 2 + name.length, name.codeUnits);
-    return Command(function: FunctionCode.preset, status: CommandStatus.write, body: body);
+    return Command(function: FunctionCode.preset, status: status, body: body);
   }
 }
