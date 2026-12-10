@@ -70,6 +70,10 @@ jobs:
       - run: flutter pub get
       - run: flutter build macos --debug
       - run: flutter build ios --debug --no-codesign
+      # UI flows in the real macOS app window against the built-in
+      # simulated amps (UI spec 15); nothing goes to the network.
+      - name: UI integration tests (macOS)
+        run: flutter test integration_test -d macos -r expanded
 
   build-windows:
     name: Build Windows

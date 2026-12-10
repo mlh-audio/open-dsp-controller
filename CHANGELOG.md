@@ -38,6 +38,8 @@ tags start with that release.
   widget tests, user flows (`test/ui/flows/flows.dart`, run headless in CI
   and on a device via `integration_test/`), 24 golden pictures (dark/light,
   English/German, desktop/iPad), ARB completeness check.
+- CI: "Build macOS + iOS" also runs `integration_test` in the macOS app
+  window (self-hosted Mac runner).
 
 #### Changed
 - `SimulatedAmp` and `SimNetwork` moved from `test/support/` to
@@ -50,7 +52,7 @@ tags start with that release.
 - Settings are kept in memory only (saving per platform follows).
 - Network scan and discovery list (U2), UI lock PIN, network interface
   selection, hardware check status page.
-- `integration_test/` has not been run on macOS/Windows yet.
+- `integration_test/` is not run on Windows or iPad yet.
 ### CI
 
 #### Changed
