@@ -6,6 +6,7 @@ import '../app/fleet.dart';
 import 'keys.dart';
 import 'l10n_ext.dart';
 import 'screens/about_screen.dart';
+import 'screens/channel_workspace_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
@@ -35,9 +36,23 @@ class AppShell extends StatefulWidget {
 class AppShellState extends State<AppShell> {
   late ShellDestination _destination = widget.initial;
 
-  ShellDestination get destination => _destination;
+  /// Open channel workspace (shown in place of the overview), or null.
+  ({String host, WorkspaceChannel channel})? _workspace;
 
-  void go(ShellDestination d) => setState(() => _destination = d);
+  ShellDestination get destination => _destination;
+  ({String host, WorkspaceChannel channel})? get workspace => _workspace;
+
+  /// Navigating (also to the overview itself) closes the channel workspace.
+  void go(ShellDestination d) => setState(() {
+    _destination = d;
+    _workspace = null;
+  });
+
+  /// Opens the channel workspace of [host] on [channel] (spec 5).
+  void openWorkspace(String host, WorkspaceChannel channel) => setState(() {
+    _destination = ShellDestination.overview;
+    _workspace = (host: host, channel: channel);
+  });
 
   AppController get _c => widget.controller;
 
@@ -57,7 +72,14 @@ class AppShellState extends State<AppShell> {
     ];
 
     final Widget screen = switch (_destination) {
-      ShellDestination.overview => OverviewScreen(controller: _c),
+      ShellDestination.overview when _workspace != null => ChannelWorkspaceScreen(
+        controller: _c,
+        host: _workspace!.host,
+        channel: _workspace!.channel,
+        onSelect: (ch) => openWorkspace(_workspace!.host, ch),
+        onBack: () => go(ShellDestination.overview),
+      ),
+      ShellDestination.overview => OverviewScreen(controller: _c, onOpenChannel: openWorkspace),
       ShellDestination.groups => PlaceholderScreen(
         key: AppKeys.screenGroups,
         icon: Icons.join_inner,

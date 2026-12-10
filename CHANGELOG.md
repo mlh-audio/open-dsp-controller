@@ -27,6 +27,50 @@ tags start with that release.
 - `doc/ui-spec.md`: points to the addendum; mute all now 2 s hold with
   restore of previous mute states; U3a added to the delivery plan.
 
+### U3: channel workspace
+
+#### Added
+- Channel workspace (UI spec 5), opened from a channel name on the
+  overview (that output) or the workspace button of a card (In 1). Header
+  with back to the overview, amp state and a channel selector
+  `In 1-4 | Out 1-4` with the channel names. Navigating away closes it.
+  Opening it re-reads the amp (read only, spec 7.4); differences show as
+  `changed on device` and go to the event log.
+- Quick strip per channel: name (16 ASCII characters, dialog with
+  counter), level, mute, delay in ms with metres at 343 m/s, polarity on
+  outputs. Every value is the read-back, with its own sync glyph and a
+  semantics label (name + value + unit + state).
+- Input & routing (inputs): source, priority chain (first, second,
+  backup, one switch-over threshold, shown as a one-line flow) and gain
+  matching per source. Only the sources the amp offers are listed
+  (older platform: analog + AES; newer platform: analog + the plug-in
+  card, derived from the name); a stored source the amp does not offer
+  stays visible and marked. These fields have no known single command
+  and go through the verified full import (workaround), which the page
+  says. On the newer platform the priority chain is read only, because
+  that platform does not take it from an import (emulator).
+- Matrix 4×4 (inputs across, outputs down): level and mute per cell with
+  its own sync state; muted cells show `M` and a different fill. A tap
+  opens a fine-adjust dialog (type, drag, ±1 dB, mute). The row or column
+  of the selected channel is marked.
+- Filters & EQ and Dynamics tabs are placeholders until U4/U5.
+- `Fleet.setParameter` / `FleetDevice.writeBlock`: one write path for
+  every workspace parameter; values the core refuses are logged as
+  failed writes, nothing is sent. Failed writes now carry their reason in
+  the event log.
+- Demo amps: input names, sources, priority chains, gain matching and a
+  matrix. The newer-platform demo amp names firmware 119 (the platform
+  refuses imports of states that name an older version).
+- Tests: workspace widget tests, flows for the workspace (both platforms,
+  German) and the matrix (desktop and iPad size, also in
+  `integration_test`), goldens for routing and matrix in all eight
+  variants.
+
+#### Changed
+- Selected chips and segments use the accent colour (spec 11.1) instead
+  of the group colour; numeric fields centre their value in the 44 pt
+  target. Overview goldens updated (workspace button per card).
+
 ### U2: fleet overview
 
 #### Added

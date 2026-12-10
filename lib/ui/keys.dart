@@ -54,6 +54,53 @@ abstract final class AppKeys {
   static const standbyCancel = ValueKey('btn_standby_cancel');
   static const emptySearch = ValueKey('btn_empty_search');
 
+  static ValueKey<String> openChannel(String host, int ch) => ValueKey('btn_open_ch_${host}_$ch');
+  static ValueKey<String> openWorkspace(String host) => ValueKey('btn_open_ws_$host');
+
+  // Channel workspace (U3). Channels are named `in<n>` / `out<n>`, n = 1..4.
+  static const screenWorkspace = ValueKey('screen_workspace');
+  static const workspaceBack = ValueKey('btn_ws_back');
+  static const workspaceUnavailable = ValueKey('ws_unavailable');
+  static const tabRouting = ValueKey('tab_routing');
+  static const tabMatrix = ValueKey('tab_matrix');
+  static const tabFilters = ValueKey('tab_filters');
+  static const tabDynamics = ValueKey('tab_dynamics');
+  static const importHint = ValueKey('ws_import_hint');
+  static const readOnlyHint = ValueKey('ws_read_only_hint');
+  static ValueKey<String> channelSelect(String host, String ch) => ValueKey('ws_sel_${host}_$ch');
+  static ValueKey<String> channelName(String host, String ch) => ValueKey('ws_name_${host}_$ch');
+  static ValueKey<String> channelVolume(String host, String ch) => ValueKey('ws_vol_${host}_$ch');
+  static ValueKey<String> channelMute(String host, String ch) => ValueKey('ws_mute_${host}_$ch');
+  static ValueKey<String> channelDelay(String host, String ch) => ValueKey('ws_delay_${host}_$ch');
+  static ValueKey<String> polarity(String host, int ch) => ValueKey('ws_polarity_${host}_$ch');
+  static ValueKey<String> source(String host, int ch) => ValueKey('ws_source_${host}_$ch');
+  static ValueKey<String> sourceItem(String host, int ch, int code) =>
+      ValueKey('ws_source_${host}_${ch}_$code');
+  static ValueKey<String> priority(String host, int ch, int step) =>
+      ValueKey('ws_prio_${host}_${ch}_$step');
+  static ValueKey<String> priorityItem(String host, int ch, int step, int code) =>
+      ValueKey('ws_prio_${host}_${ch}_${step}_$code');
+  static ValueKey<String> priorityThreshold(String host, int ch) =>
+      ValueKey('ws_prio_thr_${host}_$ch');
+  static ValueKey<String> priorityFlow(String host, int ch) => ValueKey('ws_prio_flow_${host}_$ch');
+  static ValueKey<String> gainMatchLevel(String host, int ch, int source) =>
+      ValueKey('ws_gm_level_${host}_${ch}_$source');
+  static ValueKey<String> gainMatchDelay(String host, int ch, int source) =>
+      ValueKey('ws_gm_delay_${host}_${ch}_$source');
+  static const nameField = ValueKey('field_channel_name');
+  static const nameSave = ValueKey('btn_name_save');
+  static const nameCancel = ValueKey('btn_name_cancel');
+
+  // Matrix 4x4 (spec 15 naming: matrix_<amp>_<in>_<out>, 1-based).
+  static const matrixPanel = ValueKey('matrix_panel');
+  static ValueKey<String> matrixCell(String host, int input, int output) =>
+      ValueKey('matrix_${host}_${input + 1}_${output + 1}');
+  static const matrixGain = ValueKey('matrix_gain');
+  static const matrixMute = ValueKey('matrix_mute');
+  static const matrixStepDown = ValueKey('matrix_step_down');
+  static const matrixStepUp = ValueKey('matrix_step_up');
+  static const matrixClose = ValueKey('matrix_close');
+
   // Mute all (top bar).
   static const muteAll = ValueKey('btn_mute_all');
   static const unmuteAll = ValueKey('btn_unmute_all');

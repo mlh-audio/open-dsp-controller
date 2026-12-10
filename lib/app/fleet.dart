@@ -76,14 +76,67 @@ class FleetDevice {
   String? get sceneName => value(DeviceParameter.sceneName) as String?;
   String? speakerName(int ch) => value(DeviceParameter.speakerName(ch)) as String?;
 
+  /// Read-back value of an input or output channel's level, mute, delay.
+  double? volume(int ch, ChannelIo io) => value(DeviceParameter.volume(ch, io)) as double?;
+  bool? muted(int ch, ChannelIo io) => value(DeviceParameter.mute(ch, io)) as bool?;
+  double? delay(int ch, ChannelIo io) => value(DeviceParameter.delay(ch, io)) as double?;
+  String? sourceName(int ch) => value(DeviceParameter.sourceName(ch)) as String?;
+
+  /// Why this app cannot write [p] on this amp, or null when it can.
+  /// Writability does not depend on the moment (offline, locked): that is
+  /// [controllable].
+  WriteBlock? writeBlock(DeviceParameter p) {
+    if (p.writePath == WritePath.readOnly) return WriteBlock.ownEditor;
+    final g = generation;
+    if (p.newerPlatformOnly && g != PlatformGeneration.v119) return WriteBlock.notOnPlatform;
+    // The newer platform does not take these fields from an import (emulator,
+    // KnownIssue.importIgnoresFields) and has no known single command.
+    if (g == PlatformGeneration.v119 &&
+        p.writePath == WritePath.stateImport &&
+        PresetV119.importIgnores(p.offset)) {
+      return WriteBlock.notTakenByImport;
+    }
+    return null;
+  }
+
+  /// Value ranges of this amp's encoders (app-side placeholders).
+  ChannelLimits get limits => parameters?.commands.limits ?? const ChannelLimits();
+
+  /// Input source codes (0 analog, 1 network audio, 2 AES; order
+  /// [derived]) this amp offers (UI spec 10). Older platform: analog and
+  /// AES; its Dante block has no hardware. Newer platform: analog plus the
+  /// plug-in card: network audio when the interface digit of the name is
+  /// 2, AES otherwise [derived].
+  List<int> get offeredSources => switch (generation) {
+    PlatformGeneration.v119 => identity?.link == 2 ? const [0, 1] : const [0, 2],
+    _ => const [0, 2],
+  };
+
+  /// [p] can be written right now.
+  bool canWrite(DeviceParameter p) => controllable && writeBlock(p) == null;
+
   /// True if any output shows voltage or signal in the latest telemetry.
   bool get carriesSignal =>
       telemetry?.channels.any((c) => (c.outputVoltage ?? 0) > 0.5 || (c.signalLevel ?? 0) > 0.01) ??
       false;
 }
 
-/// What a quick control did, for the event log.
-enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll }
+/// Why a parameter cannot be written on an amp (see [FleetDevice.writeBlock]).
+enum WriteBlock {
+  /// Written by its own editor (filters, limiters, output mode).
+  ownEditor,
+
+  /// Only the other platform has this parameter.
+  notOnPlatform,
+
+  /// This platform does not take the field from an import and no single
+  /// command is known for it (newer platform: priorities, rotary lock,
+  /// scene name).
+  notTakenByImport,
+}
+
+/// What a control did, for the event log.
+enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel }
 
 /// Result of mute all / unmute all for one amp.
 class FleetMuteResult {
@@ -189,6 +242,9 @@ class Fleet extends ChangeNotifier {
 
   /// Called when an amp came back online and was read again (event log).
   void Function(FleetDevice device, List<ExternalChange> changes)? onReconnected;
+
+  /// Called with the changes made outside this app that a [refresh] found.
+  void Function(FleetDevice device, List<ExternalChange> changes)? onExternalChanges;
 
   bool _discoveryOpen = false;
   int _probesWhileOpen = 0;
@@ -433,6 +489,29 @@ class Fleet extends ChangeNotifier {
   Future<ParameterWriteResult?> setStandby(String host, bool standby) =>
       _write(host, FleetWriteKind.standby, {DeviceParameter.standby: standby});
 
+  /// Reads the full state of [host] again (read only), for example when its
+  /// channel workspace opens (spec 7.4). Differences show as `changed on
+  /// device`; nothing is sent back.
+  Future<void> refresh(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || d.health == FleetHealth.offline) return;
+    final changes = await p.refresh();
+    if (_disposed || changes.isEmpty) return;
+    onExternalChanges?.call(d, changes);
+  }
+
+  /// Sets one parameter of the channel workspace (U3): level, mute, delay,
+  /// polarity, matrix cells, source, priorities, gain matching, names.
+  /// Single-command parameters are verified by a read-back; the others go
+  /// through a full verified import (workaround, see [WritePath]). A value
+  /// the core refuses is reported as a failed write, nothing is sent.
+  Future<ParameterWriteResult?> setParameter(String host, DeviceParameter p, Object value) {
+    final d = _devices[host];
+    if (d == null || d.writeBlock(p) != null) return Future.value();
+    return _write(host, FleetWriteKind.channel, {p: value});
+  }
+
   Future<ParameterWriteResult?> _write(
     String host,
     FleetWriteKind kind,
@@ -441,11 +520,24 @@ class Fleet extends ChangeNotifier {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable) return null;
-    final future = p.setAll(values);
+    final what = values.entries.map((e) => '${e.key.name}=${e.value}').join(', ');
+    final Future<ParameterWriteResult> future;
+    try {
+      future = p.setAll(values);
+    } on ValidationException catch (e) {
+      final r = ParameterWriteResult(
+        ok: false,
+        verified: false,
+        path: values.keys.first.writePath,
+        error: e.message,
+      );
+      onWrite?.call(d, kind, what, r);
+      return r;
+    }
     notifyListeners();
     final r = await future;
     if (_disposed) return r;
-    onWrite?.call(d, kind, values.entries.map((e) => '${e.key.name}=${e.value}').join(', '), r);
+    onWrite?.call(d, kind, what, r);
     notifyListeners();
     return r;
   }

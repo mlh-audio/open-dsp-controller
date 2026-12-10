@@ -1232,6 +1232,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All outputs unmuted'**
   String get evUnmuteAll;
+
+  /// No description provided for @channelIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {number}'**
+  String channelIn(int number);
+
+  /// No description provided for @openChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {channel}'**
+  String openChannel(String channel);
+
+  /// No description provided for @openWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open channel workspace'**
+  String get openWorkspace;
+
+  /// No description provided for @workspaceBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get workspaceBack;
+
+  /// No description provided for @workspaceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This amp is no longer open.'**
+  String get workspaceUnavailable;
+
+  /// No description provided for @workspaceChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get workspaceChannels;
+
+  /// No description provided for @tabRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Input & routing'**
+  String get tabRouting;
+
+  /// No description provided for @tabMatrix.
+  ///
+  /// In en, this message translates to:
+  /// **'Matrix'**
+  String get tabMatrix;
+
+  /// No description provided for @tabFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters & EQ'**
+  String get tabFilters;
+
+  /// No description provided for @tabDynamics.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamics & protection'**
+  String get tabDynamics;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @fieldLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get fieldLevel;
+
+  /// No description provided for @fieldMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get fieldMute;
+
+  /// No description provided for @fieldDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get fieldDelay;
+
+  /// No description provided for @fieldPolarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarity'**
+  String get fieldPolarity;
+
+  /// No description provided for @polarityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get polarityNormal;
+
+  /// No description provided for @polarityInverted.
+  ///
+  /// In en, this message translates to:
+  /// **'Inverted'**
+  String get polarityInverted;
+
+  /// No description provided for @channelField.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} {field}'**
+  String channelField(String channel, String field);
+
+  /// No description provided for @delayMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {metres} m at 343 m/s'**
+  String delayMetres(String metres);
+
+  /// No description provided for @toggleSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}, {state}'**
+  String toggleSemantics(String label, String value, String state);
+
+  /// No description provided for @nameDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {channel}'**
+  String nameDialogTitle(String channel);
+
+  /// No description provided for @nameDialogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} characters: letters, digits, spaces and punctuation without accents (ASCII).'**
+  String nameDialogHint(int max);
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get sourceLabel;
+
+  /// No description provided for @sourceAnalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog'**
+  String get sourceAnalog;
+
+  /// No description provided for @sourceNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Dante'**
+  String get sourceNetwork;
+
+  /// No description provided for @sourceAes.
+  ///
+  /// In en, this message translates to:
+  /// **'AES'**
+  String get sourceAes;
+
+  /// No description provided for @sourceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Source {code}'**
+  String sourceUnknown(int code);
+
+  /// No description provided for @sourceNotOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} (not offered by this amp)'**
+  String sourceNotOffered(String source);
+
+  /// No description provided for @priorityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority chain'**
+  String get priorityTitle;
+
+  /// No description provided for @priorityFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First'**
+  String get priorityFirst;
+
+  /// No description provided for @prioritySecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Second'**
+  String get prioritySecond;
+
+  /// No description provided for @priorityBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get priorityBackup;
+
+  /// No description provided for @priorityThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch below'**
+  String get priorityThreshold;
+
+  /// No description provided for @priorityFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} → {second} → {backup} · switch below {threshold} dB'**
+  String priorityFlow(String first, String second, String backup, String threshold);
+
+  /// No description provided for @priorityThresholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit dB assumed, not confirmed on hardware'**
+  String get priorityThresholdHint;
+
+  /// No description provided for @gainMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain matching per source'**
+  String get gainMatchTitle;
+
+  /// No description provided for @gainMatchSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} {field}'**
+  String gainMatchSemantics(String source, String field);
+
+  /// No description provided for @importHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.'**
+  String get importHint;
+
+  /// No description provided for @readOnlyPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.'**
+  String get readOnlyPriorities;
+
+  /// No description provided for @matrixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Matrix 4×4'**
+  String get matrixTitle;
+
+  /// No description provided for @matrixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs across, outputs down. Tap a cell to change its level and mute.'**
+  String get matrixHint;
+
+  /// No description provided for @matrixCellSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{input} to {output}, {value}, {muted}, {state}'**
+  String matrixCellSemantics(String input, String output, String value, String muted, String state);
+
+  /// No description provided for @matrixMutedWord.
+  ///
+  /// In en, this message translates to:
+  /// **'muted'**
+  String get matrixMutedWord;
+
+  /// No description provided for @matrixOpenWord.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get matrixOpenWord;
+
+  /// No description provided for @matrixCellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{input} → {output}'**
+  String matrixCellTitle(String input, String output);
+
+  /// No description provided for @stepDown.
+  ///
+  /// In en, this message translates to:
+  /// **'−{step} dB'**
+  String stepDown(String step);
+
+  /// No description provided for @stepUp.
+  ///
+  /// In en, this message translates to:
+  /// **'+{step} dB'**
+  String stepUp(String step);
+
+  /// No description provided for @laterMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} follows in a later version of the app.'**
+  String laterMilestone(String area);
+
+  /// No description provided for @evChannelWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel setting'**
+  String get evChannelWrite;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

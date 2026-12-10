@@ -405,5 +405,204 @@
   "evWriteDeviating": "Device kept another value",
   "evWriteFailed": "Not confirmed",
   "evMuteAll": "All outputs muted",
-  "evUnmuteAll": "All outputs unmuted"
+  "evUnmuteAll": "All outputs unmuted",
+  "channelIn": "In {number}",
+  "@channelIn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "openChannel": "Open {channel}",
+  "@openChannel": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "openWorkspace": "Open channel workspace",
+  "workspaceBack": "Overview",
+  "workspaceUnavailable": "This amp is no longer open.",
+  "workspaceChannels": "Channel",
+  "tabRouting": "Input & routing",
+  "tabMatrix": "Matrix",
+  "tabFilters": "Filters & EQ",
+  "tabDynamics": "Dynamics & protection",
+  "fieldName": "Name",
+  "fieldLevel": "Level",
+  "fieldMute": "Mute",
+  "fieldDelay": "Delay",
+  "fieldPolarity": "Polarity",
+  "polarityNormal": "Normal",
+  "polarityInverted": "Inverted",
+  "channelField": "{channel} {field}",
+  "@channelField": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "delayMetres": "≈ {metres} m at 343 m/s",
+  "@delayMetres": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "toggleSemantics": "{label}, {value}, {state}",
+  "@toggleSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "nameDialogTitle": "Rename {channel}",
+  "@nameDialogTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "nameDialogHint": "Up to {max} characters: letters, digits, spaces and punctuation without accents (ASCII).",
+  "@nameDialogHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "save": "Save",
+  "close": "Close",
+  "sourceLabel": "Source",
+  "sourceAnalog": "Analog",
+  "sourceNetwork": "Dante",
+  "sourceAes": "AES",
+  "sourceUnknown": "Source {code}",
+  "@sourceUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceNotOffered": "{source} (not offered by this amp)",
+  "@sourceNotOffered": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "priorityTitle": "Priority chain",
+  "priorityFirst": "First",
+  "prioritySecond": "Second",
+  "priorityBackup": "Backup",
+  "priorityThreshold": "Switch below",
+  "priorityFlow": "{first} → {second} → {backup} · switch below {threshold} dB",
+  "@priorityFlow": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "backup": {
+        "type": "String"
+      },
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "priorityThresholdHint": "Unit dB assumed, not confirmed on hardware",
+  "gainMatchTitle": "Gain matching per source",
+  "gainMatchSemantics": "{source} {field}",
+  "@gainMatchSemantics": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "importHint": "Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.",
+  "readOnlyPriorities": "This platform does not take the priority chain from an import and no single command is known, so it is shown read only.",
+  "matrixTitle": "Matrix 4×4",
+  "matrixHint": "Inputs across, outputs down. Tap a cell to change its level and mute.",
+  "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
+  "@matrixCellSemantics": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "muted": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixMutedWord": "muted",
+  "matrixOpenWord": "open",
+  "matrixCellTitle": "{input} → {output}",
+  "@matrixCellTitle": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "stepDown": "−{step} dB",
+  "@stepDown": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUp": "+{step} dB",
+  "@stepUp": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "laterMilestone": "{area} follows in a later version of the app.",
+  "@laterMilestone": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "evChannelWrite": "Channel setting"
 }
