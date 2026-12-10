@@ -1,12 +1,16 @@
 /// Device-independent control engine: protocol framing, per-device sessions
 /// with verified writes, non-destructive group EQ, and the v118 preset codec
 /// with verified import, the platform adapters, discovery, heartbeat
-/// telemetry and the observable device state.
+/// telemetry, the observable device state, and the parameter model with
+/// verified single-parameter writes and change detection.
 library;
 
 export 'device/device_monitor.dart';
+export 'device/parameter_controller.dart';
+export 'device/parameter_store.dart';
 export 'discovery/device_discovery.dart';
 export 'group/filter_engine.dart';
+export 'model/device_parameter.dart';
 export 'model/filter_band.dart';
 export 'model/float32.dart';
 export 'model/sd_v118.dart';
@@ -24,6 +28,7 @@ export 'protocol/filter_commands.dart';
 export 'protocol/frame.dart';
 export 'protocol/function_codes.dart';
 export 'protocol/limiter_commands.dart';
+export 'protocol/parameter_commands.dart';
 export 'session/device_router.dart';
 export 'session/device_session.dart';
 export 'telemetry/heartbeat.dart';

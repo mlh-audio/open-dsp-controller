@@ -374,6 +374,70 @@ class SimulatedAmp {
     }
   }
 
+  /// Milestone 7 single commands, stored where the v118 emulator sweep
+  /// stored them. Out-of-range values are taken as sent (the simulator does
+  /// no checking, like the documented device).
+  bool _applyParameter(CommandHeader h, Uint8List body) {
+    const codes = {
+      FunctionCode.volume,
+      FunctionCode.mute,
+      FunctionCode.matrix,
+      FunctionCode.delay,
+      FunctionCode.standby,
+      FunctionCode.polarity,
+      FunctionCode.channelBypass,
+      FunctionCode.noiseGate,
+      FunctionCode.load,
+    };
+    if (!codes.contains(h.function)) return false;
+    if (h.function == FunctionCode.standby) {
+      if (body.isNotEmpty) image[32] = body[0];
+      return true;
+    }
+    final io = h.io == 1 ? ChannelIo.output : ChannelIo.input;
+    final channels = h.link == 0
+        ? [h.channel]
+        : [
+            for (var c = 0; c < SdImageV118.channelCount; c++)
+              if (h.link & (1 << c) != 0) c,
+          ];
+    final b = ByteData.sublistView(body);
+    final img = ByteData.sublistView(image);
+    final input = io == ChannelIo.input;
+    for (final ch in channels) {
+      if (ch >= SdImageV118.channelCount) continue;
+      // Offsets written out independently of the app's parameter model, from
+      // the layout documentation and the emulator sweep.
+      final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
+      switch (h.function) {
+        case FunctionCode.volume when body.length >= 4:
+          img.setFloat32(c + (input ? 369 : 44), b.getFloat32(0, Endian.little), Endian.little);
+        case FunctionCode.delay when body.length >= 4:
+          img.setFloat32(c + (input ? 50 : 54), b.getFloat32(0, Endian.little), Endian.little);
+        case FunctionCode.load when body.length >= 4:
+          img.setFloat32(c + 374, b.getFloat32(0, Endian.little), Endian.little);
+        case FunctionCode.mute when body.isNotEmpty:
+          image[input ? 2192 + ch : c + 48] = body[0];
+        case FunctionCode.polarity when body.isNotEmpty:
+          image[c + 58] = body[0];
+        case FunctionCode.channelBypass when body.isNotEmpty:
+          image[c + (input ? 225 : 366)] = body[0];
+        case FunctionCode.noiseGate when body.isNotEmpty:
+          image[c + 373] = body[0];
+        case FunctionCode.matrix when body.length >= 5 && h.segment < 4:
+          final gain = b.getFloat32(0, Endian.little);
+          if (rejectMatrixBelowDb != null && gain < rejectMatrixBelowDb!) continue;
+          img.setFloat32(c + 24 + 5 * h.segment, gain, Endian.little);
+          image[c + 28 + 5 * h.segment] = body[4];
+      }
+    }
+    return true;
+  }
+
+  /// Test knob: matrix gains below this value are acknowledged but not
+  /// stored (models a device that rejects a value).
+  double? rejectMatrixBelowDb;
+
   void _rollAllPeaks() {
     for (var ch = 0; ch < SdImageV118.channelCount; ch++) {
       _rollPeak(ch);
@@ -392,6 +456,7 @@ class SimulatedAmp {
       final op = body[0];
       final slot = body[1];
       if (op == 1) presetSlots[slot] = Uint8List.fromList(image);
+      if (op == 3) presetSlots.remove(slot);
       if (op == 2) {
         recalls++;
         final stored = presetSlots[slot];
@@ -404,6 +469,7 @@ class SimulatedAmp {
       }
       return true;
     }
+    if (_applyParameter(h, body)) return true;
     const limiterCodes = {37, 38, 39, 40, 41, 42, 46, 47, FunctionCode.outputMode};
     if (!limiterCodes.contains(h.function)) return false;
     if (h.function == FunctionCode.outputMode) outputModeCommands++;

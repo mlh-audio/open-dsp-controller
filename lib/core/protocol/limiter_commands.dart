@@ -90,22 +90,40 @@ class LimiterCommands {
   }
 }
 
-/// Encoder for preset recall (function code 59).
+/// Encoders for the device's preset (scene) slots, function code 59.
 ///
-/// Body: operation byte (2 = recall), slot byte, 32-byte name field (empty
-/// on recall). Slots are counted from 0 on the wire. The number of slots is
-/// not documented, so only the byte range is checked.
+/// Body: operation byte (1 = save, 2 = recall, 3 = delete), slot byte,
+/// 32-byte name field (the scene name on save, empty otherwise). All three
+/// operations ran in the v118 emulator (save, change, recall restores the
+/// saved state; delete, then recall loads an erased slot). Slots are counted
+/// from 0 on the wire. The number of slots is not documented, so only the
+/// byte range is checked.
 abstract final class PresetCommands {
+  static const int opSave = 1;
   static const int opRecall = 2;
+  static const int opDelete = 3;
   static const int nameLength = 32;
 
-  static Command recall(int slot) {
+  static Command recall(int slot) => _cmd(opRecall, slot);
+
+  /// Stores the device's current state in [slot] under [name].
+  static Command save(int slot, String name) {
+    ChannelLimits.checkText('scene name', name, nameLength);
+    return _cmd(opSave, slot, name: name);
+  }
+
+  /// Erases [slot]. Recalling it afterwards loads 0xFF data (see the v118
+  /// adapter's erased-slot handling).
+  static Command delete(int slot) => _cmd(opDelete, slot);
+
+  static Command _cmd(int op, int slot, {String name = ''}) {
     if (slot < 0 || slot > 255) {
       throw ValidationException('preset slot $slot does not fit one byte');
     }
     final body = Uint8List(2 + nameLength)
-      ..[0] = opRecall
-      ..[1] = slot;
+      ..[0] = op
+      ..[1] = slot
+      ..setRange(2, 2 + name.length, name.codeUnits);
     return Command(function: FunctionCode.preset, status: CommandStatus.write, body: body);
   }
 }

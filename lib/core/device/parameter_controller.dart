@@ -1,0 +1,440 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import '../model/device_parameter.dart';
+import '../model/sd_v118.dart';
+import '../model/validation.dart';
+import '../platform/platform_adapter.dart';
+import '../protocol/frame.dart';
+import '../protocol/function_codes.dart';
+import '../protocol/parameter_commands.dart';
+import '../session/device_session.dart';
+import 'parameter_store.dart';
+
+/// Timing of the [ParameterController]. Placeholders, not device values.
+class ParameterControllerConfig {
+  const ParameterControllerConfig({
+    this.idleRefresh = const Duration(seconds: 10),
+    this.noticeRefreshDelay = const Duration(milliseconds: 500),
+    this.foreignImportRefreshDelay = const Duration(seconds: 2),
+  });
+
+  /// Re-read of the full state while the device is idle, to find changes
+  /// made on the device (front-panel encoder, other controllers). UI spec
+  /// 7.4 placeholder.
+  final Duration idleRefresh;
+
+  /// After a change notice, the full state is read again after this delay to
+  /// confirm the notice (notices are known from static analysis only).
+  final Duration noticeRefreshDelay;
+
+  /// After another controller's import notice, re-read after this delay.
+  final Duration foreignImportRefreshDelay;
+}
+
+/// Outcome of [ParameterController.set] / [ParameterController.setAll].
+class ParameterWriteResult {
+  ParameterWriteResult({
+    required this.ok,
+    required this.verified,
+    required this.path,
+    this.rounds = 0,
+    this.deviating = const {},
+    this.externalChanges = const [],
+    this.apply,
+    this.error,
+  });
+
+  /// Every requested value is stored on the device.
+  final bool ok;
+
+  /// [ok] was proven by a read-back of the device state.
+  final bool verified;
+  final WritePath path;
+  final int rounds;
+
+  /// Parameters the device did not take, with the value it kept.
+  final Map<DeviceParameter, Object?> deviating;
+
+  /// Changes made outside this app that were found on the way.
+  final List<ExternalChange> externalChanges;
+
+  /// Report of the state import, for [WritePath.stateImport].
+  final DeviceApplyReport? apply;
+  final String? error;
+
+  @override
+  String toString() =>
+      'ParameterWriteResult(ok=$ok verified=$verified ${path.name}'
+      '${deviating.isEmpty ? '' : ' deviating=$deviating'}'
+      '${error == null ? '' : ' error=$error'})';
+}
+
+/// Verified writes of single parameters, periodic re-reads and change
+/// detection for one device.
+///
+/// * Parameters with a single command ([WritePath.singleCommand]) are
+///   written in one session transaction: read, send what differs, read
+///   back, repeat. Only the read-back counts.
+/// * Parameters without a usable single command ([WritePath.stateImport])
+///   go through [PlatformAdapter.editState] (full verified import, a
+///   workaround). Active peak limiters are then marked unverified.
+/// * Every full read is compared with the previous one; differences this
+///   app did not cause are reported as [ExternalChange]s and the parameter
+///   becomes [ParameterSyncState.changedOnDevice]. The app never writes such
+///   a value back on its own.
+/// * Change notices from the device (newer platform, static analysis only)
+///   update the model at once and trigger a confirming re-read; an import
+///   notice from another controller triggers a re-read later.
+class ParameterController {
+  ParameterController(
+    this.adapter, {
+    ParameterStore? store,
+    this.config = const ParameterControllerConfig(),
+    ParameterCommands? commands,
+  }) : store = store ?? ParameterStore(),
+       commands = commands ?? const ParameterCommands() {
+    _noticeSub = session.unsolicited.listen(_onUnsolicited);
+  }
+
+  final PlatformAdapter adapter;
+  final ParameterStore store;
+  final ParameterControllerConfig config;
+  final ParameterCommands commands;
+
+  DeviceSession get session => adapter.session;
+
+  late final StreamSubscription<ReceivedFrame> _noticeSub;
+  Timer? _idleTimer;
+  Timer? _refreshTimer;
+  bool _refreshQueued = false;
+  bool _closed = false;
+
+  /// Reads the full state and updates the model. Returns the changes made
+  /// outside this app since the previous read.
+  Future<List<ExternalChange>> refresh() {
+    _refreshQueued = true;
+    return session.enqueue((ctx) async {
+      _refreshQueued = false;
+      try {
+        return store.ingest(await ctx.readSyncImage());
+      } on SessionTimeoutException {
+        return const <ExternalChange>[];
+      }
+    });
+  }
+
+  /// Starts the idle re-read. A tick is skipped while jobs are queued, the
+  /// device is locked, or a re-read is already waiting.
+  void startIdleRefresh() {
+    _idleTimer?.cancel();
+    _idleTimer = Timer.periodic(config.idleRefresh, (_) {
+      if (_closed || _refreshQueued) return;
+      if (session.pendingJobs > 0 || session.lockedBy != null) return;
+      unawaited(refresh());
+    });
+  }
+
+  void stopIdleRefresh() {
+    _idleTimer?.cancel();
+    _idleTimer = null;
+  }
+
+  /// Sets one parameter. See [setAll].
+  Future<ParameterWriteResult> set(DeviceParameter p, Object value) => setAll({p: value});
+
+  /// Sets several parameters of this device. All values are validated before
+  /// anything is queued ([ValidationException]); parameters that cannot be
+  /// written throw [ArgumentError]. Single-command and state-import
+  /// parameters cannot be mixed in one call.
+  Future<ParameterWriteResult> setAll(Map<DeviceParameter, Object> values) {
+    if (values.isEmpty) throw ArgumentError('nothing to write');
+    final paths = values.keys.map((p) => p.writePath).toSet();
+    if (paths.contains(WritePath.readOnly)) {
+      throw ArgumentError(
+        'read-only here: ${values.keys.where((p) => p.writePath == WritePath.readOnly).join(', ')}',
+      );
+    }
+    if (paths.length > 1) {
+      throw ArgumentError('single-command and state-import parameters must be set separately');
+    }
+    for (final e in values.entries) {
+      _validate(e.key, e.value);
+    }
+    for (final e in values.entries) {
+      store.beginWrite(e.key, e.value);
+    }
+    return paths.single == WritePath.singleCommand ? _writeSingle(values) : _writeByImport(values);
+  }
+
+  /// Saves the device's current state in a preset slot (acknowledged only).
+  Future<PresetSlotResult> savePreset(int slot, String name) => adapter.savePreset(slot, name);
+
+  /// Erases a preset slot (acknowledged only).
+  Future<PresetSlotResult> deletePreset(int slot) => adapter.deletePreset(slot);
+
+  /// Marks the active peak limiters of [channels] unverified, for example
+  /// after a recall or import the app ran through the adapter.
+  void markPeakUnverified(Iterable<int> channels, String reason) => store.markUnverified([
+    for (final ch in channels) DeviceParameter.limiter(ParameterKind.peakThreshold, ch),
+  ], reason);
+
+  // ---------------------------------------------------------------------------
+
+  void _validate(DeviceParameter p, Object v) {
+    final l = commands.limits;
+    // Type and storage checks first: encode throws ArgumentError.
+    try {
+      p.encode(v);
+    } on ArgumentError catch (e) {
+      throw ValidationException('${p.name}: ${e.message}');
+    }
+    switch (p.kind) {
+      case ParameterKind.gainMatchingLevel:
+        l.checkGainMatching((v as num).toDouble());
+      case ParameterKind.gainMatchingDelay:
+        l.checkGainMatchingDelay((v as num).toDouble());
+      case ParameterKind.priorityThreshold:
+        l.checkPriorityThreshold(v as int);
+      case ParameterKind.sourceName || ParameterKind.speakerName || ParameterKind.sceneName:
+        ChannelLimits.checkText(p.name, v as String, p.length);
+      case ParameterKind.source ||
+          ParameterKind.priorityFirst ||
+          ParameterKind.prioritySecond ||
+          ParameterKind.priorityBackup:
+        // Source codes 0..2 follow the documented order analog / network
+        // audio / AES [derived].
+        if (v is! int || v < 0 || v > 2) {
+          throw ValidationException('${p.name} must be a source code 0..2, got $v');
+        }
+      case ParameterKind.bridge:
+        // Raw byte: only "off" (0) and the value 1 are offered until the
+        // meaning of other values is known.
+        if (v is! int || v < 0 || v > 1) {
+          throw ValidationException('${p.name} must be 0 or 1, got $v');
+        }
+      case _ when p.writePath == WritePath.singleCommand:
+        // Builds the command once against an empty state, which runs the
+        // encoder's own range checks.
+        commands.forParameter(p, v, store.image ?? Uint8List(SdImageV118.length));
+      default:
+        break;
+    }
+  }
+
+  Future<ParameterWriteResult> _writeSingle(Map<DeviceParameter, Object> values) async {
+    final own = values.keys.toSet();
+    final found = <ExternalChange>[];
+    var round = 0;
+    TransactionResult result;
+    try {
+      result = await session.transact(
+        label: 'set ${values.keys.join(', ')}',
+        plan: (current) {
+          round++;
+          // The first image of the transaction shows the device as it was
+          // before our writes: differences are external. Later images
+          // follow our own writes.
+          found.addAll(store.ingest(current.bytes, ownWrites: round == 1 ? const {} : own));
+          return _plan(values, current.bytes);
+        },
+        verify: (before, after) {
+          final missing = [
+            for (final e in values.entries)
+              if (!e.key.holds(after.bytes, e.value)) e.key,
+          ];
+          return missing.isEmpty ? null : 'not stored: ${missing.join(', ')}';
+        },
+      );
+    } on ValidationException catch (e) {
+      // A stored value the plan needs (matrix half) is not usable.
+      for (final p in own) {
+        store.finishWrite(p, error: e.message);
+      }
+      return ParameterWriteResult(
+        ok: false,
+        verified: false,
+        path: WritePath.singleCommand,
+        error: e.message,
+      );
+    }
+    final image = result.finalImage?.bytes;
+    if (image != null) found.addAll(store.ingest(image, ownWrites: own));
+    for (final p in own) {
+      store.finishWrite(p, image: image, error: result.ok ? null : result.error);
+    }
+    final last = store.image;
+    return ParameterWriteResult(
+      ok: result.ok,
+      verified: result.ok,
+      path: WritePath.singleCommand,
+      rounds: result.rounds,
+      deviating: {
+        for (final e in values.entries)
+          if (last == null || !e.key.holds(last, e.value))
+            e.key: last == null ? null : e.key.decode(last),
+      },
+      externalChanges: found,
+      error: result.error,
+    );
+  }
+
+  /// Commands for the values [current] does not hold yet. Gain and mute of a
+  /// matrix cell share one command, so both targets go into it.
+  List<Command> _plan(Map<DeviceParameter, Object> values, Uint8List current) {
+    final out = <Command>[];
+    final cells = <(int, int)>{};
+    for (final e in values.entries) {
+      final p = e.key;
+      if (p.holds(current, e.value)) continue;
+      if (p.kind == ParameterKind.matrixGain || p.kind == ParameterKind.matrixMute) {
+        final cell = (p.channel!, p.index!);
+        if (!cells.add(cell)) continue;
+        final g = DeviceParameter.matrixGain(cell.$1, cell.$2);
+        final m = DeviceParameter.matrixMute(cell.$1, cell.$2);
+        final gain = values[g] ?? g.decode(current);
+        final muted = values[m] ?? m.decode(current);
+        out.add(
+          commands.matrix(cell.$1, cell.$2, gainDb: (gain as num).toDouble(), muted: muted as bool),
+        );
+        continue;
+      }
+      out.add(commands.forParameter(p, e.value, current));
+    }
+    return out;
+  }
+
+  Future<ParameterWriteResult> _writeByImport(Map<DeviceParameter, Object> values) async {
+    final own = values.keys.toSet();
+    final report = await adapter.editState('set ${values.keys.join(', ')}', (image) {
+      for (final e in values.entries) {
+        e.key.writeInto(image, e.value);
+      }
+    });
+    final found = <ExternalChange>[];
+    final initial = report.initialImage;
+    if (initial != null) found.addAll(store.ingest(initial));
+    final image = report.importResult?.finalImage ?? (report.importResult == null ? initial : null);
+    if (image != null) {
+      // An import rewrites the whole state; only our own fields may change.
+      found.addAll(store.ingest(image, ownWrites: own));
+    }
+    for (final p in own) {
+      store.finishWrite(p, image: image, error: report.error);
+    }
+    final unverified = report.limiters?.peakUnverifiedChannels ?? const <int>[];
+    if (report.importResult != null && unverified.isNotEmpty) {
+      markPeakUnverified(unverified, 'peak limiter written by a state import');
+    }
+    final ok =
+        report.error == null &&
+        image != null &&
+        values.entries.every((e) => e.key.holds(image, e.value));
+    return ParameterWriteResult(
+      ok: ok,
+      verified: ok,
+      path: WritePath.stateImport,
+      rounds: report.importResult?.attempts ?? 0,
+      deviating: {
+        for (final e in values.entries)
+          if (image == null || !e.key.holds(image, e.value))
+            e.key: image == null ? null : e.key.decode(image),
+      },
+      externalChanges: found,
+      apply: report,
+      error: report.error,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Change notices
+
+  /// Single-command codes whose notice can be decoded into a parameter.
+  static const Set<int> _noticeCodes = {
+    FunctionCode.volume,
+    FunctionCode.mute,
+    FunctionCode.matrix,
+    FunctionCode.delay,
+    FunctionCode.standby,
+    FunctionCode.polarity,
+    FunctionCode.channelBypass,
+    FunctionCode.noiseGate,
+    FunctionCode.load,
+  };
+
+  void _onUnsolicited(ReceivedFrame f) {
+    if (_closed) return;
+    final h = f.header;
+    if (h.function == FunctionCode.promptMessage) {
+      _scheduleRefresh(config.foreignImportRefreshDelay);
+      return;
+    }
+    if (h.status != CommandStatus.write || !_noticeCodes.contains(h.function)) return;
+    final decoded = decodeNotice(h, f.body);
+    if (decoded.isEmpty) return;
+    for (final (p, v) in decoded) {
+      store.applyNotice(p, v);
+    }
+    _scheduleRefresh(config.noticeRefreshDelay);
+  }
+
+  /// Parameters and values a change notice announces. The notice repeats
+  /// the header and body of the write that caused it [static analysis of
+  /// the newer platform]; channel bitmasks address several channels.
+  static List<(DeviceParameter, Object)> decodeNotice(CommandHeader h, Uint8List body) {
+    final io = h.io == ChannelIo.input.code ? ChannelIo.input : ChannelIo.output;
+    final channels = h.link == 0
+        ? [h.channel]
+        : [
+            for (var c = 0; c < DeviceParameter.channelCount; c++)
+              if (h.link & (1 << c) != 0) c,
+          ];
+    final out = <(DeviceParameter, Object)>[];
+    final b = ByteData.sublistView(body);
+    double? f32() => body.length >= 4 ? b.getFloat32(0, Endian.little) : null;
+    int? u8() => body.isNotEmpty ? body[0] : null;
+    for (final ch in channels) {
+      if (h.function != FunctionCode.standby && (ch < 0 || ch >= DeviceParameter.channelCount)) {
+        continue;
+      }
+      switch (h.function) {
+        case FunctionCode.volume when f32() != null:
+          out.add((DeviceParameter.volume(ch, io), f32()!));
+        case FunctionCode.delay when f32() != null:
+          out.add((DeviceParameter.delay(ch, io), f32()!));
+        case FunctionCode.load when f32() != null:
+          out.add((DeviceParameter.load(ch), f32()!));
+        case FunctionCode.mute when u8() != null:
+          out.add((DeviceParameter.mute(ch, io), u8() == 0));
+        case FunctionCode.polarity when u8() != null:
+          out.add((DeviceParameter.polarity(ch), u8() != 0));
+        case FunctionCode.channelBypass when u8() != null:
+          out.add((DeviceParameter.channelBypass(ch, io), u8() != 0));
+        case FunctionCode.noiseGate when u8() != null:
+          out.add((DeviceParameter.noiseGate(ch), u8() == 0));
+        case FunctionCode.matrix when body.length >= 5 && h.segment < 4:
+          out
+            ..add((DeviceParameter.matrixGain(ch, h.segment), f32()!))
+            ..add((DeviceParameter.matrixMute(ch, h.segment), body[4] != 0));
+        case FunctionCode.standby when u8() != null:
+          return [(DeviceParameter.standby, u8() != 0)];
+      }
+    }
+    return out;
+  }
+
+  void _scheduleRefresh(Duration delay) {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer(delay, () {
+      if (!_closed && !_refreshQueued) unawaited(refresh());
+    });
+  }
+
+  Future<void> close() async {
+    _closed = true;
+    _idleTimer?.cancel();
+    _refreshTimer?.cancel();
+    await _noticeSub.cancel();
+    await store.close();
+  }
+}
