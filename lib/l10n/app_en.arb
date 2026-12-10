@@ -1,0 +1,210 @@
+{
+  "@@locale": "en",
+  "appTitle": "Open DSP Controller",
+  "navOverview": "Overview",
+  "navGroups": "Groups",
+  "navPresets": "Presets & files",
+  "navSettings": "Settings",
+  "modeLive": "Live",
+  "modeDemo": "Demo",
+  "modeSwitchLabel": "Mode",
+  "demoBanner": "DEMO – no real amp",
+  "lockUi": "Lock controls (view only)",
+  "unlockHold": "Hold to unlock",
+  "uiLockedBanner": "View only – controls are locked",
+  "moreMenu": "More",
+  "about": "About",
+  "summaryNoDevices": "No amps",
+  "summaryAllInSync": "{count}/{total} in sync",
+  "@summaryAllInSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryWorst": "{count} {state}",
+  "@summaryWorst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInSync": "in sync",
+  "healthSending": "sending",
+  "healthDeviating": "deviating",
+  "healthError": "error",
+  "healthLocked": "locked",
+  "healthTelemetryStale": "telemetry stale",
+  "healthOffline": "offline",
+  "healthConnecting": "connecting…",
+  "healthNoAnswer": "no answer",
+  "healthUnsupported": "not supported",
+  "paramUnknown": "not read yet",
+  "paramConfirmed": "confirmed",
+  "paramSending": "sending",
+  "paramDeviating": "deviating",
+  "paramUnverified": "unverified",
+  "paramChangedOnDevice": "changed on device",
+  "unconfirmedFunction": "Unconfirmed function: not yet checked on a real amp",
+  "condActive": "Active",
+  "condStandby": "Standby",
+  "condFault": "Protect / fault",
+  "condOpenLoad": "Open load (hint)",
+  "condWarning": "Warning",
+  "condShortCircuit": "Short / overload",
+  "condOverload": "Overload",
+  "condClip": "Clip",
+  "condDcProtect": "DC protect",
+  "condPowerError": "Power error",
+  "condIdle": "Idle",
+  "condOverTemperature": "Over temperature",
+  "condLimiting": "Limiting",
+  "condSleep": "Sleep",
+  "condUnknown": "Status {code}",
+  "@condUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "channelOut": "Out {number}",
+  "@channelOut": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "platformOlder": "Older platform",
+  "platformNewer": "Newer platform",
+  "platformUnknown": "Platform unknown",
+  "emptyLiveTitle": "No amps yet",
+  "emptyLiveBody": "Add an amp by its IP address. Searching the network follows in the next version.",
+  "emptyLiveTryDemo": "Try the demo",
+  "manualIpLabel": "Manual IP",
+  "manualIpHint": "e.g. 192.168.1.20 or 127.0.0.2",
+  "addHost": "Add",
+  "invalidIp": "Not a valid IPv4 address",
+  "removeHost": "Remove {host}",
+  "@removeHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "transportFailed": "The network could not be opened: {detail}",
+  "@transportFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "comingLater": "This area follows in a later version.",
+  "demoScenario": "Scenario",
+  "scenarioNormal": "Normal",
+  "scenarioDeviating": "Deviating values",
+  "scenarioUnverifiedPeak": "Peak limiter unverified",
+  "scenarioForeignLock": "Import by another controller",
+  "scenarioTelemetryStale": "Telemetry stale",
+  "scenarioOffline": "Offline",
+  "scenarioChannelStatus": "Out 2: {status}",
+  "@scenarioChannelStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "meterSemantics": "{channel} signal",
+  "@meterSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLanguage": "Language",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageGerman": "Deutsch",
+  "settingsTheme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "Follow system",
+  "settingsNetwork": "Network",
+  "settingsNetworkInterface": "Network interface for discovery",
+  "settingsNetworkInterfaceAuto": "Automatic (selection follows)",
+  "settingsManualHosts": "Manual IPs",
+  "settingsNoManualHosts": "No manual IPs",
+  "settingsFunctions": "Functions",
+  "settingsShowUnconfirmed": "Show unconfirmed functions",
+  "settingsShowUnconfirmedHint": "For example the dynamic EQ editor. Off by default.",
+  "settingsOutputLevel": "Output level column in the overview",
+  "settingsFirMute": "Mute channel during FIR load",
+  "settingsLegacyConversion": "Older-platform files on the newer platform",
+  "conversionFirmware": "Firmware converts",
+  "conversionLiteral": "Take values literally",
+  "settingsKeepAwake": "Keep screen awake (iPad)",
+  "settingsUiLockPin": "PIN for the control lock",
+  "settingsFollows": "follows",
+  "settingsDiagnostics": "Diagnostics",
+  "settingsCopyLog": "Copy event log",
+  "logCopied": "Event log copied",
+  "settingsHardwareCheck": "Hardware check status",
+  "settingsAboutLicences": "About and licences",
+  "settingsSessionOnly": "Settings are kept until the app closes; saving them follows.",
+  "aboutDescription": "Controller for 4-channel DSP power amplifiers.",
+  "aboutVersion": "Version {version} (build {build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPreRelease": "Pre-release",
+  "aboutCopyright": "© {year} {holder}. All rights reserved.",
+  "@aboutCopyright": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLicences": "Licences",
+  "eventLogTitle": "Event log",
+  "eventLogEmpty": "No events",
+  "eventLogOnlyProblems": "Only problems",
+  "eventLogClear": "Clear",
+  "eventLogShow": "Show event log",
+  "eventLogHide": "Hide event log",
+  "evModeLive": "Live mode started",
+  "evModeDemo": "Demo mode started",
+  "evHostAdded": "Manual IP added",
+  "evHostRemoved": "Manual IP removed",
+  "evTransportFailed": "Network could not be opened",
+  "evDeviceOnline": "Online",
+  "evDeviceUnsupported": "Platform not supported, nothing is sent",
+  "evUiLocked": "Controls locked",
+  "evUiUnlocked": "Controls unlocked",
+  "severityInfo": "Info",
+  "severityWarning": "Warning",
+  "severityError": "Error"
+}

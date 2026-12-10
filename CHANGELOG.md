@@ -8,6 +8,51 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U1: app shell
+
+#### Added
+- App shell (`lib/ui/`): top bar with fleet sync summary, Live/Demo mode
+  switch, UI lock and overflow menu (Settings, About); navigation rail on
+  wide windows, bottom bar below 720 px; bottom event log that opens by
+  itself on errors; `Cmd/Ctrl+,` opens settings; macOS app menu with About
+  and Settings.
+- Design tokens from UI spec 11.1 (`AppTokens`, dark default and light),
+  type scale 11.3 with bundled Inter and JetBrains Mono (SIL OFL 1.1).
+- State widgets: `HealthBadge`, `ParameterStateGlyph`, `ChannelStatusChip`,
+  `UnconfirmedMarker`, `LevelMeter` (hatched when stale),
+  `SyncParameterField` (shows the read-back value, numeric entry with `,`
+  or `.`, range check), `HoldButton` (press and hold with progress ring).
+- Localisation English/German with `flutter gen-l10n` (`lib/l10n/*.arb`,
+  generated files committed); engine enums get their words in the UI
+  layer; numbers in the locale's format.
+- `AppController` (settings, mode, event log, UI lock), `Fleet` (manual IPs
+  incl. loopback for the emulator bridges, discovery read, one
+  `DeviceMonitor` per amp, `no answer` after 3.5 s; connecting only reads)
+  and `DemoFleet` (four simulated amps, three older and one newer
+  platform, scenario picker for every device state of spec section 7).
+- Settings skeleton (spec 14.1), About page with version, copyright and
+  `showLicensePage()`; the font licences are registered with
+  `LicenseRegistry`.
+- UI test infrastructure (`doc/ui-testing.md`): stable keys
+  (`lib/ui/keys.dart`), test harness on the demo fleet with fake time,
+  widget tests, user flows (`test/ui/flows/flows.dart`, run headless in CI
+  and on a device via `integration_test/`), 24 golden pictures (dark/light,
+  English/German, desktop/iPad), ARB completeness check.
+- CI: "Build macOS + iOS" also runs `integration_test` in the macOS app
+  window (self-hosted Mac runner).
+
+#### Changed
+- `SimulatedAmp` and `SimNetwork` moved from `test/support/` to
+  `lib/demo/` because the demo mode ships them (old paths re-export).
+  New `SimulatedAmp.answerHeartbeats` for the stale-telemetry scenario.
+- App version in `pubspec.yaml` set to `0.1.0+1` (shown as pre-release
+  until `v0.1.0` is tagged).
+
+#### Not yet
+- Settings are kept in memory only (saving per platform follows).
+- Network scan and discovery list (U2), UI lock PIN, network interface
+  selection, hardware check status page.
+- `integration_test/` is not run on Windows or iPad yet.
 ### CI
 
 #### Changed

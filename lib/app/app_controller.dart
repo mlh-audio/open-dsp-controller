@@ -1,0 +1,203 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../core/core.dart';
+import '../demo/demo_fleet.dart';
+import 'event_log.dart';
+import 'fleet.dart';
+import 'settings.dart';
+
+/// Live: real amps over UDP. Demo: simulated amps inside the app. Offline
+/// (show file without hardware) comes with U7.
+enum AppMode { live, demo }
+
+/// Creates the fleet of a mode. Injected so tests and goldens control the
+/// clock, the transport and the demo animation.
+abstract class FleetFactory {
+  Future<Fleet> live();
+  DemoFleet demo();
+}
+
+/// Production factory: UDP on the controller port; demo with moving meters.
+class DefaultFleetFactory implements FleetFactory {
+  const DefaultFleetFactory();
+
+  @override
+  Future<Fleet> live() async => Fleet(
+    transport: await UdpDatagramTransport.bind(),
+    // No broadcast yet: U1 opens manual IPs only; the network scan is U2.
+    broadcastAddresses: const [],
+  );
+
+  @override
+  DemoFleet demo() => DemoFleet.create();
+}
+
+/// App-wide state the widgets read: settings, mode, fleet, event log and
+/// the UI lock. Widgets get it injected (spec section 15); no widget opens a
+/// socket or starts a timer itself.
+class AppController extends ChangeNotifier {
+  AppController({
+    required this.fleetFactory,
+    SettingsStore? settingsStore,
+    EventLog? eventLog,
+    AppSettings initialSettings = const AppSettings(),
+  }) : settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
+       eventLog = eventLog ?? EventLog(),
+       _settings = initialSettings;
+
+  final FleetFactory fleetFactory;
+  final SettingsStore settingsStore;
+  final EventLog eventLog;
+
+  AppSettings _settings;
+  AppSettings get settings => _settings;
+
+  AppMode? _mode;
+  AppMode? get mode => _mode;
+
+  Fleet? _fleet;
+  Fleet? get fleet => _fleet;
+  DemoFleet? get demoFleet => _fleet is DemoFleet ? _fleet as DemoFleet : null;
+
+  /// Live mode could not open its socket.
+  String? _transportError;
+  String? get transportError => _transportError;
+
+  bool _uiLocked = false;
+
+  /// View-only lock (section 3.1). App-side only.
+  bool get uiLocked => _uiLocked;
+
+  bool _disposed = false;
+
+  /// Loads the settings and enters [mode].
+  Future<void> start({AppMode mode = AppMode.live}) async {
+    _settings = await settingsStore.load();
+    await setMode(mode);
+  }
+
+  Future<void> setMode(AppMode mode) async {
+    if (_mode == mode && _fleet != null) return;
+    final old = _fleet;
+    _fleet = null;
+    if (old != null) {
+      old.removeListener(notifyListeners);
+      await old.shutdown();
+    }
+    _mode = mode;
+    _transportError = null;
+    eventLog.add(
+      mode == AppMode.demo ? EventKind.modeDemo : EventKind.modeLive,
+      EventSeverity.info,
+    );
+    Fleet? next;
+    if (mode == AppMode.demo) {
+      next = fleetFactory.demo();
+    } else {
+      try {
+        next = await fleetFactory.live();
+        for (final h in _settings.manualHosts) {
+          next.addHost(h);
+        }
+      } catch (e) {
+        _transportError = e.toString();
+        eventLog.add(EventKind.transportFailed, EventSeverity.error, detail: _transportError);
+      }
+    }
+    if (_disposed) {
+      await next?.shutdown();
+      return;
+    }
+    if (next != null) {
+      next.onHealthChanged = _logHealth;
+      next.addListener(notifyListeners);
+      next.start();
+    }
+    _fleet = next;
+    notifyListeners();
+  }
+
+  void _logHealth(FleetDevice d, FleetHealth from, FleetHealth to) {
+    // Right after connecting the first heartbeat is still on its way; that
+    // short "stale" is not news.
+    if (to == FleetHealth.telemetryStale &&
+        (from == FleetHealth.connecting || from == FleetHealth.noAnswer)) {
+      return;
+    }
+    final (kind, severity) = switch (to) {
+      FleetHealth.noAnswer => (EventKind.deviceNoAnswer, EventSeverity.warning),
+      FleetHealth.unsupported => (EventKind.deviceUnsupported, EventSeverity.warning),
+      FleetHealth.offline => (EventKind.deviceOffline, EventSeverity.warning),
+      FleetHealth.connecting => (EventKind.deviceConnecting, EventSeverity.info),
+      FleetHealth.locked => (EventKind.deviceLocked, EventSeverity.info),
+      FleetHealth.error => (EventKind.deviceError, EventSeverity.error),
+      FleetHealth.deviating => (EventKind.deviceDeviating, EventSeverity.warning),
+      FleetHealth.telemetryStale => (EventKind.deviceTelemetryStale, EventSeverity.warning),
+      FleetHealth.inSync => (EventKind.deviceInSync, EventSeverity.info),
+      FleetHealth.sending => (null, EventSeverity.info),
+    };
+    if (kind == null) return;
+    eventLog.add(kind, severity, device: d.displayName, detail: d.state?.error);
+  }
+
+  /// Adds a manual IP (live mode). Returns false for an invalid address.
+  bool addManualHost(String host) {
+    final h = host.trim();
+    if (!DeviceDiscovery.isValidIpv4(h)) return false;
+    if (!_settings.manualHosts.contains(h)) {
+      updateSettings(_settings.copyWith(manualHosts: [..._settings.manualHosts, h]));
+    }
+    if (_mode == AppMode.live) _fleet?.addHost(h);
+    eventLog.add(EventKind.hostAdded, EventSeverity.info, detail: h);
+    return true;
+  }
+
+  void removeManualHost(String host) {
+    updateSettings(
+      _settings.copyWith(manualHosts: [..._settings.manualHosts.where((h) => h != host)]),
+    );
+    if (_mode == AppMode.live) _fleet?.removeHost(host);
+    eventLog.add(EventKind.hostRemoved, EventSeverity.info, detail: host);
+  }
+
+  void updateSettings(AppSettings next) {
+    if (next == _settings) return;
+    _settings = next;
+    unawaited(settingsStore.save(next));
+    notifyListeners();
+  }
+
+  void lockUi() {
+    if (_uiLocked) return;
+    _uiLocked = true;
+    eventLog.add(EventKind.uiLocked, EventSeverity.info);
+    notifyListeners();
+  }
+
+  void unlockUi() {
+    if (!_uiLocked) return;
+    _uiLocked = false;
+    eventLog.add(EventKind.uiUnlocked, EventSeverity.info);
+    notifyListeners();
+  }
+
+  /// Stops every timer and closes the network. Tests await this before
+  /// they end.
+  Future<void> shutdown() async {
+    _disposed = true;
+    final f = _fleet;
+    _fleet = null;
+    if (f != null) {
+      f.removeListener(notifyListeners);
+      await f.shutdown();
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(shutdown());
+    super.dispose();
+  }
+}
