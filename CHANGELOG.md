@@ -8,6 +8,14 @@ tags start with that release.
 
 ## [Unreleased]
 
+### CI
+
+#### Changed
+- "Build macOS + iOS" runs on the self-hosted Mac runner
+  (`[self-hosted, macOS, open-dsp-emulator]`) instead of `macos-latest`:
+  GitHub-hosted macOS jobs were cancelled after 15 min without a runner
+  (capacity). Still only on main and by hand, never on pull requests.
+
 ### UI specification: testability rule
 
 #### Changed

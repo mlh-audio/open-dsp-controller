@@ -47,19 +47,26 @@ jobs:
       - run: flutter test
 
   build-apple:
-    # macOS and iOS share one runner: one setup instead of two at 10x.
+    # macOS and iOS share one runner. Runs on Marvin's self-hosted Mac (the
+    # emulator runner): GitHub-hosted macOS runners were not acquired for
+    # hours in Dec 2026 (capacity), and they cost 10x minutes. Never runs on
+    # pull_request events (self-hosted runner, private repo).
     name: Build macOS + iOS
     if: github.event_name != 'pull_request'
     needs: test
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, open-dsp-emulator]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          # No actions/cache on the self-hosted runner: the SDK stays in the
+          # runner's local tool cache (uploading it timed out, see emulator.yml).
+          cache: false
       - run: flutter pub get
       - run: flutter build macos --debug
       - run: flutter build ios --debug --no-codesign
