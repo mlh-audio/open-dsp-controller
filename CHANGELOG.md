@@ -8,6 +8,43 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Engine: values observed from another controller program vs the emulators
+
+Another controller program was run unchanged against our v118 and v119
+emulators (black box, Dec 2026). Everything below is observed behaviour
+against an emulator, not confirmed on a device; code comments say so.
+
+#### Added
+- `DiscoveryInfo`: decodes the 15 info bytes of a discovery reply: MAC
+  (64-69, `mac`, `macText`, `deviceKey`), list status code (74,
+  `DiscoveryStatus`), network online (75 == 6), IP problem flag (76).
+  `DeviceDiscovery.byMac()` and `observedRescanInterval` (4 s).
+- `ChannelTelemetry.inputClip` (newer platform: flag byte 0 = input clip).
+- `CommandStatus.store` (0), `FunctionCode.factoryReset` (16) and
+  `PresetCommands.factoryReset()` (not used by an adapter yet).
+- `SessionConfig.ackTimeoutMax` (1050 ms) and `ackTimeoutFor()`: the ACK
+  wait doubles per attempt (150, 300, 600, 1050 ms, ...) instead of a flat
+  150 ms. The other program resends 3 times 1.05 s apart; the emulator took
+  ~375 ms to ACK while applying an import.
+- `SessionConfig.readAckGrace` (50 ms): an ACK a read request is still owed
+  is not taken as the ACK of a datagram sent right after the read.
+
+#### Changed
+- Scene store and "clear all names" are sent with status 0 (was 1), as the
+  other program does; recall stays status 1, directory read status 2.
+- `MonitorConfig.offlineAfter` 3.5 s (was 5 s), the point where the other
+  program reported "connection failed". Heartbeat stays at 5 Hz (observed
+  141 ms there, documented for comparison).
+- `limiterReductionDb`: negative values are active reduction on both
+  platforms; a positive value counts as no reduction (newer platform used
+  the magnitude before).
+- A limiter field is reported as adjusted by the device only after 3
+  unchanged write rounds (was 2): a lost write confirmed by a late ACK
+  looked like a clamp in the loss harness about once in 60 runs.
+- Doc comments with the observed evidence on FIR read-back tolerance (max
+  2.98e-8 seen, 1e-6 accepted), import settle (600 ms kept) and recall
+  (device pushes a sync on its own ~390 ms after the recall).
+
 ### CI: emulator tests on a self-hosted Mac runner
 
 #### Changed

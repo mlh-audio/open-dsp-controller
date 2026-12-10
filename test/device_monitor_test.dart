@@ -102,7 +102,7 @@ void main() {
     });
   });
 
-  test('silent amp: telemetry stale after 1 s, offline after 5 s, back online', () {
+  test('silent amp: telemetry stale after 1 s, offline after 3.5 s, back online', () {
     fakeAsync((async) {
       final rig = Rig(async);
       final states = <DeviceState>[];

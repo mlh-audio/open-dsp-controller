@@ -15,8 +15,13 @@ class ImportConfig {
 
   /// Wait after the last import datagram was acknowledged before reading the
   /// state back. Our documentation measured the device applying an import
-  /// in stages over roughly 240 ms; this leaves margin. Not confirmed on
-  /// real hardware.
+  /// in stages over roughly 240 ms; another controller program's import
+  /// against the v118 emulator showed the device taking ~375 ms before it
+  /// ACKed the next datagram (it applied the sync). That program sends the
+  /// FIR blocks right after the sync without a wait (stop-and-wait per
+  /// datagram) and reads back only after the user closes its success
+  /// dialog. 600 ms keeps margin over both. Emulation timing only; not
+  /// confirmed on real hardware.
   final Duration settle;
 
   /// Imports (send + settle + read-back) before giving up.

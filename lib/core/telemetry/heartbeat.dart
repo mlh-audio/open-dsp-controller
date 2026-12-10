@@ -126,12 +126,14 @@ abstract final class TelemetryFields {
     TelemetryField.limiterReduction: TelemetryFieldInfo(
       'dB',
       TelemetryEvidence.unconfirmed,
-      'shown as gain reduction (-value dB) by the other controller program; sign not confirmed',
+      'negative = active reduction: the other controller program fills its limit bar only for '
+          'negative values (observed with injected values vs emulator); not confirmed on a device',
     ),
     TelemetryField.signalFlag: TelemetryFieldInfo(
       '',
       TelemetryEvidence.unconfirmed,
-      'input signal state byte; meaning of its values not confirmed',
+      'input signal state byte: 0 = input clip shown, 1/-1/2 = no clip (other controller program, '
+          'observed with injected values vs emulator); not confirmed on a device',
     ),
   };
 
@@ -270,14 +272,23 @@ class ChannelTelemetry {
   /// The flag byte at offset 88 + channel, unsigned.
   final int signalFlagRaw;
 
-  /// Gain reduction in dB, always <= 0 (0 = no reduction). Older platform:
-  /// the value as sent (the firmware already sends 20·log10, <= 0). Newer
-  /// platform: the sign is not confirmed, so the magnitude is used.
+  /// Gain reduction in dB, always <= 0 (0 = no reduction). Both platforms:
+  /// a negative value is active reduction, taken as sent. A positive value
+  /// counts as no reduction (older platform: firmware sends 20·log10 <= 0;
+  /// newer platform: another controller program shows its limit bar only
+  /// for negative values, observed against the emulator with injected
+  /// values). Confirm on a device.
   double? get limiterReductionDb {
     final r = limiterRaw;
     if (r == null) return null;
-    return r == 0 ? 0 : -r.abs();
+    return r < 0 ? r : 0;
   }
+
+  /// Newer platform only: true if the input clip indicator is on (signed
+  /// flag byte 0; 1, -1 and 2 mean off). Observed only as the display of
+  /// another controller program with injected values. Null on the older
+  /// platform.
+  bool? get inputClip => generation == PlatformGeneration.v119 ? signalFlagRaw == 0 : null;
 
   /// Older platform only: true if the level is above the channel's
   /// indicator threshold. Null on the newer platform, where the meaning of

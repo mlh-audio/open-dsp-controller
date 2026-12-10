@@ -7,19 +7,23 @@ import '../protocol/function_codes.dart';
 import '../session/device_session.dart';
 import '../telemetry/heartbeat.dart';
 
-/// Timing of a [DeviceMonitor]. Every value is an app-side placeholder
-/// until it is checked on a real amplifier.
+/// Timing of a [DeviceMonitor]. App-side values; where another controller
+/// program was observed against the emulators (Dec 2026), its value is
+/// given for comparison. Nothing here is checked on a real amplifier.
 class MonitorConfig {
   const MonitorConfig({
     this.heartbeatInterval = const Duration(milliseconds: 200),
     this.heartbeatTimeout = const Duration(milliseconds: 150),
     this.offlinePollInterval = const Duration(seconds: 1),
     this.telemetryStaleAfter = const Duration(seconds: 1),
-    this.offlineAfter = const Duration(seconds: 5),
+    this.offlineAfter = const Duration(milliseconds: 3500),
     this.foreignLockTimeout = const Duration(seconds: 10),
   });
 
-  /// Heartbeat poll period (5 Hz). The device's own measurement rate is
+  /// Heartbeat poll period (5 Hz). Another controller program polls on a
+  /// fixed 141 ms timer (about 7 Hz, independent of reply time, observed
+  /// against the emulators); 5 Hz stays below that load. The device's own
+  /// measurement rate is
   /// unknown, so values are "latest", not synchronized samples. On the older
   /// platform the open-load detection counts polls, so this rate changes how
   /// fast code 3 appears.
@@ -37,6 +41,11 @@ class MonitorConfig {
   final Duration telemetryStaleAfter;
 
   /// The device counts as offline when nothing at all arrived for this long.
+  /// 3.5 s = when another controller program was observed to stop polling
+  /// and report "connection failed" (about 25 polls without a heartbeat
+  /// reply). That program needs heartbeat replies, ACKs alone do not keep
+  /// it connected; this monitor counts any datagram, so it is the more
+  /// tolerant of the two. Previous placeholder: 5 s.
   final Duration offlineAfter;
 
   /// How long an import notice from another controller keeps the device

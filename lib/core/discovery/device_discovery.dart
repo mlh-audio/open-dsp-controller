@@ -9,10 +9,23 @@ import '../transport/datagram_transport.dart';
 
 /// Decoded discovery reply (function 0, status 1).
 ///
-/// Body as seen from the v118 emulator (79 bytes): device name (32 bytes,
-/// zero padded), a model text (32 bytes, zero padded) and 15 bytes whose
-/// meaning is not documented. The newer platform sends the same size
-/// [emulator, not decoded further]. Only the name is interpreted.
+/// Body (79 bytes): device name (32 bytes, zero padded), a model text
+/// (32 bytes, zero padded) and 15 info bytes. The info bytes were decoded by
+/// watching how another controller program lists emulated devices whose
+/// replies we varied (Dec 2026, see [macOffset] and following). That is
+/// observed behaviour against an emulator; confirm on a device.
+///
+/// | Body offset | Meaning (observed) |
+/// |---|---|
+/// | 64-69 | MAC address; the key of the device list. All zero: not listed |
+/// | 70-73 | no visible effect |
+/// | 74 | list status code, see [DiscoveryStatus] |
+/// | 75 | 6 = network online; any other value = offline |
+/// | 76 | 1 = IP problem (seen with a link-local address); 0 = normal |
+/// | 77-78 | no visible effect |
+///
+/// The other program lists a device only if its name has three parts
+/// separated by "-"; [DeviceIdentity] does its own name parsing.
 class DiscoveryInfo {
   DiscoveryInfo._(this.name, this.modelText, this.extra, this.raw)
     : identity = DeviceIdentity.parse(name);
@@ -23,6 +36,15 @@ class DiscoveryInfo {
   /// Documented body length.
   static const int length = 79;
 
+  static const int macOffset = 64;
+  static const int macLength = 6;
+  static const int statusOffset = 74;
+  static const int onlineOffset = 75;
+  static const int ipProblemOffset = 76;
+
+  /// Value of the byte at [onlineOffset] that means "network online".
+  static const int onlineValue = 6;
+
   final String name;
   final DeviceIdentity identity;
 
@@ -32,6 +54,39 @@ class DiscoveryInfo {
   /// Bytes after name and model text, kept raw.
   final Uint8List extra;
   final Uint8List raw;
+
+  /// MAC address bytes, or null if the body is too short.
+  Uint8List? get mac => raw.length >= macOffset + macLength
+      ? Uint8List.fromList(raw.sublist(macOffset, macOffset + macLength))
+      : null;
+
+  /// True if a MAC is present and not all zero. The other program does not
+  /// list a device without one.
+  bool get hasMac => mac?.any((b) => b != 0) ?? false;
+
+  /// MAC as "aa:bb:cc:dd:ee:ff", or null without a usable MAC.
+  String? get macText =>
+      hasMac ? mac!.map((b) => b.toRadixString(16).padLeft(2, '0')).join(':') : null;
+
+  /// Raw list status code (byte 74), null if the body is too short.
+  int? get statusCode => raw.length > statusOffset ? raw[statusOffset] : null;
+
+  DiscoveryStatus? get status {
+    final c = statusCode;
+    return c == null ? null : DiscoveryStatus.fromCode(c);
+  }
+
+  /// Byte 75 == 6. Null if the body is too short.
+  bool? get networkOnline => raw.length > onlineOffset ? raw[onlineOffset] == onlineValue : null;
+
+  /// Byte 76 == 1: the device reports a problem with its IP configuration
+  /// (seen with a link-local address). The other program then offers only
+  /// the IP setup. Meaning derived, not confirmed. Null if too short.
+  bool? get ipProblem => raw.length > ipProblemOffset ? raw[ipProblemOffset] == 1 : null;
+
+  /// Key for one physical device: the MAC if usable, otherwise null (use the
+  /// host then).
+  String? get deviceKey => macText;
 
   /// Returns null if [body] cannot hold a device name.
   static DiscoveryInfo? tryParse(Uint8List body) {
@@ -56,6 +111,17 @@ class DiscoveryInfo {
     return latin1.decode(used, allowInvalid: true).trim();
   }
 
+  /// Builds the 15 info bytes (for simulations and tests).
+  static List<int> encodeInfo({
+    List<int> mac = const [0, 0, 0, 0, 0, 0],
+    int status = 0,
+    bool online = true,
+    bool ipProblem = false,
+  }) {
+    assert(mac.length == macLength);
+    return [...mac, 0, 0, 0, 0, status, online ? onlineValue : 0, ipProblem ? 1 : 0, 0, 0];
+  }
+
   /// Builds a body (for simulations and tests).
   static Uint8List encode(String name, {String modelText = '', List<int> extra = const []}) {
     final b = Uint8List(nameLength + modelTextLength + extra.length);
@@ -66,6 +132,32 @@ class DiscoveryInfo {
     b.setRange(nameLength + modelTextLength, b.length, extra);
     return b;
   }
+}
+
+/// List status code of a discovery reply (byte 74), as another controller
+/// program labels it (observed against an emulator with injected values).
+/// Code 3 was shown as "normal" there. Unknown codes map to [unknown].
+enum DiscoveryStatus {
+  normal('Normal'),
+  standby('Standby'),
+  fault('Fault'),
+  clip('Clip'),
+  temperature('Temp'),
+  sleep('Sleep'),
+  unknown('?');
+
+  const DiscoveryStatus(this.label);
+  final String label;
+
+  static DiscoveryStatus fromCode(int code) => switch (code) {
+    0 || 3 => normal,
+    1 => standby,
+    2 => fault,
+    5 => clip,
+    9 => temperature,
+    11 => sleep,
+    _ => unknown,
+  };
 }
 
 /// One entry of the discovery registry.
@@ -209,6 +301,20 @@ class DeviceDiscovery {
       for (final d in _devices.values)
         if (d.lastSeen != null && d.lastSeen! >= start) d,
     ];
+  }
+
+  /// Broadcast period another controller program uses while its device
+  /// list is shown (observed: every 4.0 s, paused while a device page is
+  /// open). A reasonable default for a periodic rescan.
+  static const Duration observedRescanInterval = Duration(seconds: 4);
+
+  /// The entry whose reply carried [mac] ("aa:bb:..."), if any. A device
+  /// that changes its IP shows up under a new host with the same MAC.
+  DiscoveredDevice? byMac(String mac) {
+    for (final d in _devices.values) {
+      if (d.info?.macText == mac) return d;
+    }
+    return null;
   }
 
   static final Command request = Command(

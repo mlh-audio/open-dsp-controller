@@ -100,10 +100,18 @@ class LimiterCommands {
 /// | Op | Status | Meaning | Evidence (v118 emulator, own probes Dec 2026) |
 /// |---|---|---|---|
 /// | 0 | 2 | read the slot directory | 768 B = 24 x 32 B names, "Null" = empty |
-/// | 1 | 1 | save current state + name in slot | name appears in the directory |
+/// | 1 | 0 | save current state + name in slot | name appears in the directory; device answers status 3 with the 34 B echoed |
 /// | 2 | 1 | recall slot | state and scene name (2160) from the slot |
-/// | 3 | 1 | clear names | resets the names of **all** slots to "Null", whatever slot is given; slot data stays |
+/// | 3 | 0 | clear names | resets the names of **all** slots to "Null", whatever slot is given; slot data stays |
 /// | 4 | 2 | current scene name | 34 B: op, request byte 1, name |
+///
+/// Status per operation as another controller program sends it, observed
+/// against the v118 emulator (Dec 2026): store and clear with status 0,
+/// recall with status 1, directory read with status 2. Our own probes had
+/// used status 1 for save and clear, which the emulator accepted too; the
+/// observed statuses are used because they are what the firmware is
+/// normally driven with. After a recall the emulator pushed a full sync
+/// (function 27) on its own about 390 ms later. Confirm on a device.
 ///
 /// There is no single-slot delete in the v118 firmware as far as probed
 /// (operations 5-9 and 255 did nothing).
@@ -127,12 +135,19 @@ abstract final class PresetCommands {
     if (name.isEmpty || name == SceneDirectory.emptyName) {
       throw ValidationException('scene name must not be empty or "${SceneDirectory.emptyName}"');
     }
-    return _cmd(opSave, slot, name: name);
+    return _cmd(opSave, slot, name: name, status: CommandStatus.store);
   }
 
   /// Resets the names of ALL slots (operation 3). The slot number in the
   /// body is ignored by the firmware (emulator).
-  static Command clearAllNames() => _cmd(opClearNames, 0);
+  static Command clearAllNames() => _cmd(opClearNames, 0, status: CommandStatus.store);
+
+  /// Factory reset (function 16, body [1]). Not used by any adapter yet.
+  static Command factoryReset() => Command(
+    function: FunctionCode.factoryReset,
+    status: CommandStatus.write,
+    body: Uint8List.fromList([1]),
+  );
 
   /// Reads the slot directory (operation 0).
   static Command readDirectory() => _cmd(opDirectory, 0, status: CommandStatus.read);

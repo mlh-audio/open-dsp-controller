@@ -58,7 +58,10 @@ class FirFilter {
   /// Name the firmware reports for a channel without a loaded FIR.
   static const String emptyName = '---';
 
-  /// Largest difference per tap accepted on read-back.
+  /// Largest difference per tap accepted on read-back. Read-back is
+  /// quantised: our own emulator probes and a read-back after another
+  /// controller program's FIR import (v118 emulator) both showed at most
+  /// 2.98e-8 absolute (1e-4 relative). Never compare bit-exact.
   static const double defaultTolerance = 1e-6;
 
   /// Usable tap range of the 8.24 format (upper bound exclusive).
