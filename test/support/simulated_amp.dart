@@ -31,6 +31,16 @@ class AppliedCommand {
 /// * Recalls preset slots (59, operation 2). A slot that was never stored
 ///   loads 0xFF into everything after the name, like the documented erased
 ///   slot. Operation 1 stores the current state.
+/// * Lists the slot directory (59, status 2, operation 0): 24 x 32-byte
+///   names, "Null" for an empty slot; a read with an empty body gets no
+///   answer (the emulator reused stale bytes). Operation 1 stores the name,
+///   operation 3 resets ALL names but keeps the slot data, a recall copies
+///   the slot's name into the scene name, as in the v118 emulator.
+/// * Keeps one FIR per output (43): status 1 with 2080 bytes stores it,
+///   rounded to the 8.24 grid and wrapped like the emulator; status 2
+///   answers 2080 bytes; status 6 is ignored (v118 emulator). FIR bypass
+///   (44) is stored at channel block +368 and can be read with status 2.
+///   [corruptNextFirLoads] stores a wrong tap for the next loads.
 /// * Records output mode commands (49) and applies the mode byte.
 /// * Keeps a separate "live" flag per channel for the peak threshold inside
 ///   the DSP, which the image does not show. With [peakRaceProbability] > 0
@@ -74,6 +84,19 @@ class SimulatedAmp {
 
   /// Stored preset slots (full images).
   final Map<int, Uint8List> presetSlots = {};
+
+  /// Names in the slot directory; slots without an entry list as "Null".
+  final Map<int, String> presetNames = {};
+  static const int presetSlotCount = 24;
+  int directoryReads = 0;
+
+  /// One FIR per output, factory: unit impulse named "---".
+  final List<FirFilter> firs = List.generate(4, (_) => FirFilter.unitImpulse());
+  int firLoads = 0;
+  int firRemoveRequests = 0;
+
+  /// The next n FIR loads store a wrong value in tap 100.
+  int corruptNextFirLoads = 0;
   int recalls = 0;
   int outputModeCommands = 0;
 
@@ -296,7 +319,53 @@ class SimulatedAmp {
       }
       return;
     }
+    if (h.function == FunctionCode.preset && h.status == CommandStatus.read) {
+      if (f.body.isEmpty || f.body[0] != PresetCommands.opDirectory) return;
+      directoryReads++;
+      _send(
+        Command(
+          function: FunctionCode.preset,
+          status: 1,
+          channel: 32,
+          body: SceneDirectory.encode([for (var i = 0; i < presetSlotCount; i++) presetNames[i]]),
+        ),
+      );
+      return;
+    }
+    if ((h.function == FunctionCode.fir || h.function == FunctionCode.firBypass) &&
+        h.status == CommandStatus.read) {
+      if (h.channel > 3) return;
+      final c = SdImageV118.channelBase + h.channel * SdImageV118.channelStride;
+      _send(
+        Command(
+          function: h.function,
+          status: 1,
+          channel: h.channel,
+          io: 1,
+          body: h.function == FunctionCode.fir
+              ? firs[h.channel].encodeUnchecked()
+              : Uint8List.fromList([image[c + 368]]),
+        ),
+      );
+      return;
+    }
     applied.add(AppliedCommand(h, f.body));
+    if (h.function == FunctionCode.fir) {
+      if (h.status == FirCommands.statusRemove) firRemoveRequests++;
+      if (h.status == CommandStatus.write &&
+          f.body.length == FirFilter.blockSize &&
+          h.channel < 4) {
+        firLoads++;
+        final sent = FirFilter.decode(f.body);
+        final taps = [for (final t in sent.taps) _to824(t)];
+        if (corruptNextFirLoads > 0) {
+          corruptNextFirLoads--;
+          taps[100] += 0.25;
+        }
+        firs[h.channel] = FirFilter(name: sent.name, taps: taps);
+      }
+      return;
+    }
     if (_applyOther(h, f.body)) return;
     final io = h.io == 1 ? ChannelIo.output : ChannelIo.input;
     final channels = h.link == 0
@@ -387,6 +456,7 @@ class SimulatedAmp {
       FunctionCode.polarity,
       FunctionCode.channelBypass,
       FunctionCode.noiseGate,
+      FunctionCode.firBypass,
       FunctionCode.load,
     };
     if (!codes.contains(h.function)) return false;
@@ -424,6 +494,8 @@ class SimulatedAmp {
           image[c + (input ? 225 : 366)] = body[0];
         case FunctionCode.noiseGate when body.isNotEmpty:
           image[c + 373] = body[0];
+        case FunctionCode.firBypass when body.isNotEmpty:
+          image[c + 368] = body[0];
         case FunctionCode.matrix when body.length >= 5 && h.segment < 4:
           final gain = b.getFloat32(0, Endian.little);
           if (rejectMatrixBelowDb != null && gain < rejectMatrixBelowDb!) continue;
@@ -449,14 +521,31 @@ class SimulatedAmp {
     livePeakOk[ch] = !(_rng.nextDouble() < peakRaceProbability);
   }
 
+  /// Rounds to the DSP's 8.24 grid and wraps outside -128 .. < 128, like the
+  /// v118 emulator (200.0 read back as -56.0).
+  static double _to824(double v) {
+    final q = (v * (1 << 24)).round().toSigned(32);
+    return q / (1 << 24);
+  }
+
+  void _send(Command c) {
+    for (final d in c.encodeDatagrams()) {
+      _reply(this, d);
+    }
+  }
+
   /// Limiter, output mode and preset commands. Returns true if handled.
   bool _applyOther(CommandHeader h, Uint8List body) {
     final b = ByteData.sublistView(body);
     if (h.function == FunctionCode.preset && body.length >= 2) {
       final op = body[0];
       final slot = body[1];
-      if (op == 1) presetSlots[slot] = Uint8List.fromList(image);
-      if (op == 3) presetSlots.remove(slot);
+      if (op == 1 && slot < presetSlotCount && body.length >= 34) {
+        presetSlots[slot] = Uint8List.fromList(image);
+        final name = String.fromCharCodes(body.sublist(2, 34).takeWhile((b) => b != 0));
+        presetNames[slot] = name;
+      }
+      if (op == 3) presetNames.clear();
       if (op == 2) {
         recalls++;
         final stored = presetSlots[slot];
@@ -465,6 +554,10 @@ class SimulatedAmp {
         } else {
           image.setRange(32, SdImageV118.length, stored, 32);
         }
+        final scene = Uint8List(32);
+        final n = (presetNames[slot] ?? SceneDirectory.emptyName).codeUnits;
+        scene.setRange(0, n.length, n);
+        if (stored != null) image.setRange(2160, 2192, scene);
         _rollAllPeaks();
       }
       return true;

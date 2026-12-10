@@ -213,15 +213,22 @@ void main() {
       }
     });
 
-    test('preset save / delete bodies', () {
+    test('preset save / clear names / directory read bodies', () {
       final save = PresetCommands.save(5, 'Test5');
       expect(save.function, 59);
       expect(save.body.length, 34);
       expect(save.body.sublist(0, 7), [1, 5, ...'Test5'.codeUnits]);
       expect(save.body.sublist(7).every((b) => b == 0), isTrue);
-      final del = PresetCommands.delete(5);
-      expect(del.body.sublist(0, 2), [3, 5]);
-      expect(del.body.sublist(2).every((b) => b == 0), isTrue);
+      final clear = PresetCommands.clearAllNames();
+      expect((clear.status, clear.body.length), (CommandStatus.write, 34));
+      expect(clear.body.first, 3);
+      // A directory read always carries the full body: with an empty body
+      // the emulator reused the previous request's operation byte.
+      final dir = PresetCommands.readDirectory();
+      expect((dir.status, dir.body.length), (CommandStatus.read, 34));
+      expect(dir.body.every((b) => b == 0), isTrue);
+      expect(() => PresetCommands.save(0, ''), throwsA(isA<ValidationException>()));
+      expect(() => PresetCommands.save(0, 'Null'), throwsA(isA<ValidationException>()));
       expect(() => PresetCommands.save(0, 'x' * 33), throwsA(isA<ValidationException>()));
       expect(() => PresetCommands.save(0, 'Bühne'), throwsA(isA<ValidationException>()));
     });

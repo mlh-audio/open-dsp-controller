@@ -1,14 +1,21 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import '../fir/fir_filter.dart';
+import '../model/device_parameter.dart';
 import '../model/float32.dart';
 import '../model/validation.dart';
+import '../preset/preset_file.dart';
 import '../preset/preset_import.dart';
 import '../preset/preset_v118.dart';
 import '../preset/preset_v118_codec.dart';
 import '../preset/preset_validation.dart';
+import '../preset/scene_directory.dart';
+import '../protocol/fir_commands.dart';
 import '../protocol/frame.dart';
+import '../protocol/function_codes.dart';
 import '../protocol/limiter_commands.dart';
+import '../protocol/parameter_commands.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
 import 'platform_adapter.dart';
@@ -24,6 +31,10 @@ class V118AdapterConfig {
     this.restoreAfterErasedSlot = true,
     this.refreshNudgeFactor = 0.95,
     this.limits = const ChannelLimits(),
+    this.firSettle = const Duration(milliseconds: 300),
+    this.maxFirAttempts = 3,
+    this.firTolerance = FirFilter.defaultTolerance,
+    this.presetSaveSettle = const Duration(milliseconds: 500),
   });
 
   final ImportConfig importConfig;
@@ -45,6 +56,21 @@ class V118AdapterConfig {
   final double refreshNudgeFactor;
 
   final ChannelLimits limits;
+
+  /// Wait after a FIR load before reading it back. Placeholder: the load is
+  /// 5 datagrams plus about 100 DSP safeloads in emulation; the time on
+  /// hardware is not measured.
+  final Duration firSettle;
+
+  /// Load + read-back rounds per FIR.
+  final int maxFirAttempts;
+
+  /// Largest accepted difference per tap on FIR read-back.
+  final double firTolerance;
+
+  /// Wait after a scene save before reading the directory. Placeholder: the
+  /// save writes the EEPROM; time on hardware not measured.
+  final Duration presetSaveSettle;
 }
 
 /// Adapter for platform 005 (firmware 1.18 family).
@@ -78,6 +104,7 @@ class V118Adapter implements PlatformAdapter {
     this.config = const V118AdapterConfig(),
     this.validator = const PresetValidator(),
   }) : commands = LimiterCommands(limits: config.limits),
+       _paramCommands = ParameterCommands(limits: config.limits),
        importer = PresetImporter(validator: validator, config: config.importConfig);
 
   @override
@@ -87,6 +114,7 @@ class V118Adapter implements PlatformAdapter {
   final V118AdapterConfig config;
   final PresetValidator validator;
   final LimiterCommands commands;
+  final ParameterCommands _paramCommands;
   final PresetImporter importer;
 
   @override
@@ -282,9 +310,27 @@ class V118Adapter implements PlatformAdapter {
   // Whole-device operations
 
   @override
-  Future<DeviceApplyReport> importPreset(Uint8List presetFile) {
-    final preset = PresetV118Codec.decode(presetFile);
+  Future<DeviceApplyReport> importPreset(
+    Uint8List presetFile, {
+    bool applyFir = false,
+    bool muteDuringFirTransfer = true,
+  }) {
+    final file = PresetFile.parse(presetFile);
+    if (file.isV119State) {
+      throw ValidationException(
+        'file holds the newer platform\'s ${file.state.length}-byte state; converting it to '
+        'v118 is not supported',
+      );
+    }
+    final preset = PresetV118Codec.decode(file.state);
     final bytes = importer.prepare(preset);
+    final firs = applyFir ? file.firs : null;
+    if (applyFir && firs == null) {
+      throw ValidationException('file has no FIR blocks to apply');
+    }
+    for (final f in firs ?? const <FirFilter>[]) {
+      f.validate();
+    }
     final expected = [for (final c in preset.channels) LimiterTarget.fromPreset(c)];
     return session.enqueueExclusive('preset import', (ctx) async {
       final r = await importer.importWithin(ctx, bytes);
@@ -298,17 +344,43 @@ class V118Adapter implements PlatformAdapter {
         peakWrittenByFirmware: true,
         image: r.finalImage,
       );
+      List<FirWriteResult>? firResults;
+      if (firs != null) {
+        firResults = [
+          for (var ch = 0; ch < firs.length; ch++)
+            await _loadFir(ctx, 'load', ch, firs[ch], mute: muteDuringFirTransfer),
+        ];
+      }
       return DeviceApplyReport(
         operation: 'import',
         importResult: r,
         limiters: limiters,
+        firResults: firResults,
         caveats: const [KnownIssue.peakThresholdSafeloadRace],
       );
     });
   }
 
   @override
-  Future<DeviceApplyReport> recallPreset(int slot, {Uint8List? expectedFile}) {
+  Future<PresetFile> exportPresetFile({bool includeFir = true}) => session.enqueue((ctx) async {
+    final state = await ctx.readSyncImage();
+    if (!includeFir) return PresetFile(state: state);
+    final firs = <FirFilter>[];
+    for (var ch = 0; ch < channelCount; ch++) {
+      final f = await _readFirFrame(ctx, ch);
+      if (f == null) throw SessionTimeoutException('no FIR reply for output ${ch + 1}');
+      firs.add(f);
+    }
+    return PresetFile(state: state, firs: firs);
+  });
+
+  @override
+  Future<DeviceApplyReport> recallPreset(
+    int slot, {
+    Uint8List? expectedFile,
+    bool allowEmptySlot = false,
+  }) {
+    _checkSlot(slot);
     final recall = PresetCommands.recall(slot);
     List<LimiterTarget>? expected;
     if (expectedFile != null) {
@@ -317,6 +389,22 @@ class V118Adapter implements PlatformAdapter {
       expected = [for (final c in p.channels) LimiterTarget.fromPreset(c)];
     }
     return session.enqueueExclusive('preset recall', (ctx) async {
+      if (!allowEmptySlot) {
+        final dir = await _readDirectory(ctx);
+        if (dir == null) {
+          return DeviceApplyReport(
+            operation: 'recall',
+            error: 'could not read the scene directory; nothing recalled',
+          );
+        }
+        if (dir[slot].isEmpty) {
+          return DeviceApplyReport(
+            operation: 'recall',
+            caveats: const [KnownIssue.emptyPresetSlot],
+            error: 'slot $slot is empty; nothing recalled',
+          );
+        }
+      }
       Uint8List before;
       try {
         before = await ctx.readSyncImage();
@@ -420,25 +508,233 @@ class V118Adapter implements PlatformAdapter {
   Future<DeviceApplyReport> editState(String label, void Function(Uint8List image) edit) =>
       session.enqueueExclusive(label, (ctx) => _editAndImport(ctx, label, edit));
 
-  @override
-  Future<PresetSlotResult> savePreset(int slot, String name) {
-    final cmd = PresetCommands.save(slot, name);
-    return _presetSlot('save', slot, cmd);
+  // ---------------------------------------------------------------------------
+  // Scenes
+
+  /// Slots of the v118 directory (24, emulator).
+  static const int sceneSlotCount = SceneDirectory.v118Length ~/ SceneDirectory.nameLength;
+
+  static void _checkSlot(int slot) {
+    if (slot < 0 || slot >= sceneSlotCount) {
+      throw ValidationException('scene slot $slot out of 0..${sceneSlotCount - 1}');
+    }
   }
 
   @override
-  Future<PresetSlotResult> deletePreset(int slot) =>
-      _presetSlot('delete', slot, PresetCommands.delete(slot));
+  Future<SceneDirectory> readSceneDirectory() => session.enqueue((ctx) async {
+    final dir = await _readDirectory(ctx);
+    if (dir == null) throw SessionTimeoutException('no scene directory from ${session.address}');
+    return dir;
+  });
 
-  Future<PresetSlotResult> _presetSlot(String op, int slot, Command cmd) =>
-      session.enqueue((ctx) async {
-        try {
-          await ctx.send(cmd);
-          return PresetSlotResult(operation: op, slot: slot, acknowledged: true);
-        } on SessionTimeoutException catch (e) {
-          return PresetSlotResult(operation: op, slot: slot, acknowledged: false, error: e.message);
+  @override
+  Future<PresetSlotResult> savePreset(int slot, String name) {
+    _checkSlot(slot);
+    final cmd = PresetCommands.save(slot, name);
+    return _presetSlot('save', slot, cmd, (d) => d[slot].name == name);
+  }
+
+  @override
+  Future<PresetSlotResult> clearPresetNames() =>
+      _presetSlot('clearNames', null, PresetCommands.clearAllNames(), (d) => d.used.isEmpty);
+
+  Future<PresetSlotResult> _presetSlot(
+    String op,
+    int? slot,
+    Command cmd,
+    bool Function(SceneDirectory d) check,
+  ) => session.enqueue((ctx) async {
+    try {
+      await ctx.send(cmd);
+    } on SessionTimeoutException catch (e) {
+      return PresetSlotResult(operation: op, slot: slot, acknowledged: false, error: e.message);
+    }
+    await Future<void>.delayed(config.presetSaveSettle);
+    final dir = await _readDirectory(ctx);
+    if (dir == null) {
+      return PresetSlotResult(
+        operation: op,
+        slot: slot,
+        acknowledged: true,
+        error: 'could not read the scene directory back',
+      );
+    }
+    final ok = check(dir);
+    return PresetSlotResult(
+      operation: op,
+      slot: slot,
+      acknowledged: true,
+      verified: ok,
+      directory: dir,
+      error: ok ? null : 'directory read-back does not show the change',
+    );
+  });
+
+  Future<SceneDirectory?> _readDirectory(SessionContext ctx) async {
+    final f = await ctx.readFrame(
+      PresetCommands.readDirectory(),
+      accept: (f) =>
+          f.header.function == FunctionCode.preset && f.body.length == SceneDirectory.v118Length,
+      attempts: session.config.maxReadAttempts,
+    );
+    return f == null ? null : SceneDirectory.parse(f.body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // FIR
+
+  @override
+  Future<FirReadResult> readFir(int channel) {
+    config.limits.checkChannel(channel);
+    return session.enqueue((ctx) async {
+      final f = await _readFirFrame(ctx, channel);
+      final b = await ctx.readFrame(
+        Command(
+          function: FunctionCode.firBypass,
+          status: CommandStatus.read,
+          channel: channel,
+          io: ChannelIo.output.code,
+        ),
+        accept: (r) =>
+            r.header.function == FunctionCode.firBypass &&
+            r.header.channel == channel &&
+            r.body.length == 1,
+        attempts: session.config.maxReadAttempts,
+      );
+      return FirReadResult(
+        channel: channel,
+        filter: f,
+        bypassed: b == null ? null : b.body[0] != 0,
+        error: f == null || b == null ? 'no complete reply from the device' : null,
+      );
+    });
+  }
+
+  @override
+  Future<FirWriteResult> loadFir(int channel, FirFilter filter, {bool muteDuringTransfer = true}) {
+    config.limits.checkChannel(channel);
+    filter.validate();
+    return session.enqueueExclusive(
+      'FIR load',
+      (ctx) => _loadFir(ctx, 'load', channel, filter, mute: muteDuringTransfer),
+    );
+  }
+
+  /// Workaround: the v118 emulator ignored the newer platform's reset
+  /// request (function 43, status 6). The same end state, the factory unit
+  /// impulse named "---", is loaded as a normal FIR instead.
+  @override
+  Future<FirWriteResult> removeFir(int channel, {bool muteDuringTransfer = true}) {
+    config.limits.checkChannel(channel);
+    return session.enqueueExclusive(
+      'FIR remove',
+      (ctx) => _loadFir(
+        ctx,
+        'remove',
+        channel,
+        FirFilter.unitImpulse(),
+        mute: muteDuringTransfer,
+        workaround: 'reset request (status 6) not taken by v118; unit impulse loaded instead',
+      ),
+    );
+  }
+
+  Future<FirFilter?> _readFirFrame(SessionContext ctx, int channel) async {
+    final f = await ctx.readFrame(
+      FirCommands.read(channel),
+      accept: (r) =>
+          r.header.function == FunctionCode.fir &&
+          r.header.channel == channel &&
+          r.body.length == FirFilter.blockSize,
+      attempts: session.config.maxReadAttempts,
+    );
+    return f == null ? null : FirFilter.decode(f.body);
+  }
+
+  /// Mute (if asked and not muted), load + read back up to
+  /// [V118AdapterConfig.maxFirAttempts] times, restore the mute. Runs inside
+  /// a job that holds the device queue.
+  Future<FirWriteResult> _loadFir(
+    SessionContext ctx,
+    String op,
+    int channel,
+    FirFilter filter, {
+    required bool mute,
+    String? workaround,
+  }) async {
+    final muteParam = DeviceParameter.mute(channel, ChannelIo.output);
+    var mutedHere = false;
+    if (mute) {
+      try {
+        final image = await ctx.readSyncImage();
+        if (!(muteParam.decode(image) as bool)) {
+          await ctx.send(_paramCommands.mute(channel, ChannelIo.output, muted: true));
+          mutedHere = true;
         }
-      });
+      } on SessionTimeoutException catch (e) {
+        return FirWriteResult(
+          operation: op,
+          channel: channel,
+          attempts: 0,
+          workaround: workaround,
+          error:
+              'could not mute output ${channel + 1} for the transfer, nothing loaded: ${e.message}',
+        );
+      }
+    }
+    final cmd = FirCommands.load(channel, filter);
+    var attempts = 0;
+    FirComparison? cmp;
+    String? error;
+    while (attempts < config.maxFirAttempts) {
+      attempts++;
+      try {
+        await ctx.send(cmd);
+      } on SessionTimeoutException catch (e) {
+        error = e.message;
+        continue;
+      }
+      await Future<void>.delayed(config.firSettle);
+      final back = await _readFirFrame(ctx, channel);
+      if (back == null) {
+        error = 'no FIR read-back';
+        continue;
+      }
+      cmp = back.compareTo(filter, tolerance: config.firTolerance);
+      if (cmp.matches) {
+        error = null;
+        break;
+      }
+      error = 'read-back differs';
+    }
+    var restored = true;
+    if (mutedHere) restored = await _unmute(ctx, channel, muteParam);
+    return FirWriteResult(
+      operation: op,
+      channel: channel,
+      attempts: attempts,
+      comparison: cmp,
+      mutedForTransfer: mutedHere,
+      muteRestored: restored,
+      workaround: workaround,
+      error: restored
+          ? error
+          : [?error, 'output ${channel + 1} is still muted (unmute not confirmed)'].join('; '),
+    );
+  }
+
+  Future<bool> _unmute(SessionContext ctx, int channel, DeviceParameter muteParam) async {
+    for (var i = 0; i < config.maxLimiterRounds; i++) {
+      try {
+        await ctx.send(_paramCommands.mute(channel, ChannelIo.output, muted: false));
+        final image = await ctx.readSyncImage();
+        if (!(muteParam.decode(image) as bool)) return true;
+      } on SessionTimeoutException {
+        // try again
+      }
+    }
+    return false;
+  }
 
   /// Read, edit a copy, import with verification, check the limiters. Runs
   /// inside a job that holds the device queue.

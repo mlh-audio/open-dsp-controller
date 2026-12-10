@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
+import '../fir/fir_filter.dart';
 import '../model/float32.dart';
+import '../preset/preset_file.dart';
 import '../preset/preset_import.dart';
 import '../preset/preset_v118.dart';
 import '../preset/preset_v118_codec.dart';
+import '../preset/scene_directory.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
 import 'v118_adapter.dart';
@@ -326,6 +329,7 @@ class DeviceApplyReport {
     this.erasedSlotLoaded = false,
     this.restoredPrevious,
     this.limiters,
+    this.firResults,
     this.caveats = const [],
     this.error,
   });
@@ -348,6 +352,10 @@ class DeviceApplyReport {
   /// imported again (null if not attempted).
   final ImportResult? restoredPrevious;
   final LimiterCheckReport? limiters;
+
+  /// Preset file import with FIR: one result per output, in order (null if
+  /// the FIR blocks were not applied).
+  final List<FirWriteResult>? firResults;
   final List<KnownIssue> caveats;
   final String? error;
 
@@ -358,7 +366,8 @@ class DeviceApplyReport {
       error == null &&
       !erasedSlotLoaded &&
       (importResult?.ok ?? true) &&
-      (limiters?.storedOk ?? false);
+      (limiters?.storedOk ?? false) &&
+      (firResults?.every((f) => f.ok) ?? true);
 
   @override
   String toString() =>
@@ -366,7 +375,8 @@ class DeviceApplyReport {
       '${error == null ? '' : ' error=$error'}'
       '${importResult == null ? '' : ' import=$importResult'}'
       '${erasedSlotLoaded ? ' erasedSlot restored=$restoredPrevious' : ''}'
-      ' limiters=$limiters)';
+      ' limiters=$limiters'
+      '${firResults == null ? '' : ' fir=$firResults'})';
 }
 
 /// Outcome of [PlatformAdapter.refreshPeakThreshold].
@@ -396,31 +406,106 @@ class PeakRefreshResult {
       'PeakRefreshResult(ch$channel ok=$ok sent=$sentValues${error == null ? '' : ' error=$error'})';
 }
 
-/// Outcome of saving or deleting a device preset slot.
+/// Outcome of saving a scene or clearing the scene names.
 class PresetSlotResult {
   PresetSlotResult({
     required this.operation,
     required this.slot,
     required this.acknowledged,
+    this.verified = false,
+    this.directory,
     this.error,
   });
 
-  /// `save` or `delete`.
+  /// `save` or `clearNames`.
   final String operation;
-  final int slot;
 
-  /// The device acknowledged the command. Nothing more can be proven yet:
-  /// the slot directory read (function 59, status 2) is not decoded, so the
-  /// slot content is not read back.
+  /// Slot saved to (null for clearNames, which affects every slot).
+  final int? slot;
+
+  /// The device acknowledged the command.
   final bool acknowledged;
+
+  /// The slot directory read afterwards shows the expected names. Proves
+  /// the name was stored, not the content of the slot (which cannot be read
+  /// without recalling it).
+  final bool verified;
+
+  /// The directory read after the command (null if it could not be read).
+  final SceneDirectory? directory;
   final String? error;
 
-  /// Always false until the slot directory can be read back.
-  bool get verified => false;
+  bool get ok => acknowledged && verified && error == null;
 
   @override
   String toString() =>
-      'PresetSlotResult($operation slot $slot ack=$acknowledged${error == null ? '' : ' error=$error'})';
+      'PresetSlotResult($operation${slot == null ? '' : ' slot $slot'} ack=$acknowledged '
+      'verified=$verified${error == null ? '' : ' error=$error'})';
+}
+
+/// FIR of one output as read from the device.
+class FirReadResult {
+  FirReadResult({required this.channel, this.filter, this.bypassed, this.error});
+
+  final int channel;
+
+  /// Null if the device did not answer.
+  final FirFilter? filter;
+
+  /// FIR bypass (1 = bypassed, the factory state); null if not read.
+  final bool? bypassed;
+  final String? error;
+
+  bool get ok => filter != null && bypassed != null && error == null;
+
+  @override
+  String toString() =>
+      'FirReadResult(ch$channel $filter bypassed=$bypassed${error == null ? '' : ' error=$error'})';
+}
+
+/// Outcome of loading or removing a FIR.
+class FirWriteResult {
+  FirWriteResult({
+    required this.operation,
+    required this.channel,
+    required this.attempts,
+    this.comparison,
+    this.mutedForTransfer = false,
+    this.muteRestored = true,
+    this.workaround,
+    this.error,
+  });
+
+  /// `load` or `remove`.
+  final String operation;
+  final int channel;
+
+  /// Load commands sent (0 if nothing was sent).
+  final int attempts;
+
+  /// Read-back compared with what was sent (taps with tolerance, name
+  /// exact); null if nothing could be read back.
+  final FirComparison? comparison;
+
+  /// The output was muted by this operation for the transfer.
+  final bool mutedForTransfer;
+
+  /// The output's mute is back to what it was before (read back). True when
+  /// the operation did not mute.
+  final bool muteRestored;
+
+  /// Set when the platform's own command is not used, with the reason.
+  final String? workaround;
+  final String? error;
+
+  bool get verified => comparison?.matches ?? false;
+
+  bool get ok => verified && muteRestored && error == null;
+
+  @override
+  String toString() =>
+      'FirWriteResult($operation ch$channel ok=$ok attempts=$attempts $comparison'
+      '${mutedForTransfer ? ' muteRestored=$muteRestored' : ''}${error == null ? '' : ' error=$error'})';
 }
 
 /// Output mode of a channel. Codes follow the documented order Low-Z /
@@ -460,13 +545,32 @@ abstract interface class PlatformAdapter {
   /// plausibility) and, if [correct] is set, writes back fields that differ.
   Future<LimiterCheckReport> checkLimiters({List<LimiterTarget?>? expected, bool correct = true});
 
-  /// Imports a preset file and checks the limiters afterwards.
-  Future<DeviceApplyReport> importPreset(Uint8List presetFile);
+  /// Imports a preset file and checks the limiters afterwards. Takes both
+  /// file forms (state only, state + FIR + trailer, see [PresetFile]). The
+  /// FIR blocks are loaded only if [applyFir] is set, each verified like
+  /// [loadFir].
+  Future<DeviceApplyReport> importPreset(
+    Uint8List presetFile, {
+    bool applyFir = false,
+    bool muteDuringFirTransfer = true,
+  });
+
+  /// Reads the device state and, if [includeFir], the FIR of every output,
+  /// as a preset file ([PresetFile.encode] writes the vendor form). Throws
+  /// [SessionTimeoutException] if a part cannot be read.
+  Future<PresetFile> exportPresetFile({bool includeFir = true});
 
   /// Recalls preset [slot] stored on the device and checks the limiters
   /// afterwards. [expectedFile] is the preset the app believes is in that
   /// slot, if it knows; its limiter values are then enforced.
-  Future<DeviceApplyReport> recallPreset(int slot, {Uint8List? expectedFile});
+  ///
+  /// The slot directory is read first; an empty slot is refused without
+  /// sending anything unless [allowEmptySlot] is set.
+  Future<DeviceApplyReport> recallPreset(
+    int slot, {
+    Uint8List? expectedFile,
+    bool allowEmptySlot = false,
+  });
 
   /// Sets the output mode of [channel].
   Future<DeviceApplyReport> setOutputMode(int channel, OutputMode mode);
@@ -481,11 +585,30 @@ abstract interface class PlatformAdapter {
   /// Holds the device queue for the whole operation.
   Future<DeviceApplyReport> editState(String label, void Function(Uint8List image) edit);
 
-  /// Stores the device's current state in preset [slot] under [name].
+  /// Reads the scene (preset slot) directory. Throws
+  /// [SessionTimeoutException] if the device does not answer.
+  Future<SceneDirectory> readSceneDirectory();
+
+  /// Stores the device's current state in preset [slot] under [name] and
+  /// reads the directory back.
   Future<PresetSlotResult> savePreset(int slot, String name);
 
-  /// Erases preset [slot].
-  Future<PresetSlotResult> deletePreset(int slot);
+  /// Clears the names of ALL scene slots (the only delete the v118
+  /// firmware has, emulator). Slot contents stay on the device; the app
+  /// treats nameless slots as empty.
+  Future<PresetSlotResult> clearPresetNames();
+
+  /// Reads the FIR and FIR bypass of output [channel].
+  Future<FirReadResult> readFir(int channel);
+
+  /// Loads [filter] into output [channel] and reads it back (tolerance
+  /// [FirFilter.defaultTolerance]). With [muteDuringTransfer] the output is
+  /// muted first and its previous mute state restored afterwards. Does not
+  /// change the FIR bypass (factory state: bypassed).
+  Future<FirWriteResult> loadFir(int channel, FirFilter filter, {bool muteDuringTransfer = true});
+
+  /// Resets output [channel] to pass-through (unit impulse, name "---").
+  Future<FirWriteResult> removeFir(int channel, {bool muteDuringTransfer = true});
 }
 
 /// Picks the adapter for a device.

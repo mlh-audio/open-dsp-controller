@@ -55,7 +55,16 @@ abstract final class FunctionCode {
   /// preset import is correct.
   static const int outputMode = 49;
 
-  /// Preset save / recall / delete (first body byte selects the operation).
+  /// FIR of one output: 32-byte name + 512 float32 taps (2080 bytes).
+  /// Status 1 loads, status 2 reads, status 6 resets (newer platform only).
+  static const int fir = 43;
+
+  /// FIR bypass of one output, one byte (1 = bypassed, factory value).
+  static const int firBypass = 44;
+
+  /// Device scenes (preset slots). The first body byte selects the
+  /// operation, see `PresetCommands`; a read (status 2) with operation 0
+  /// returns the slot directory.
   static const int preset = 59;
 
   /// Noise gate on/off of an output, one byte (0 = on).

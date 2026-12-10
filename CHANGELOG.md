@@ -8,6 +8,52 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 8: FIR, preset files with FIR, scene directory
+
+#### Added
+- `FirFilter`: one output's FIR (32-byte name + 512 float32 taps, 2080
+  bytes), unit impulse ("---") as the factory state, tap comparison with
+  tolerance 1e-6. Taps must be finite and inside -128 .. < 128: the v118
+  emulator stores 8.24 fixed point and wraps larger values (200.0 read back
+  as -56.0).
+- `FirCoefficientParser`: plain-text coefficient files (comma, semicolon,
+  tab, space or newline separated; `#`, `;`, `%`, `//` comments), at most
+  512 values, shorter files zero padded and reported, bad values refused
+  with the line number.
+- `FirCommands` (functions 43 / 44) and `PlatformAdapter.readFir`,
+  `loadFir`, `removeFir`: load with read-back and up to 3 attempts; the
+  output is muted for the transfer by default and the previous mute state is
+  restored and read back. On v118 "remove" loads the unit impulse
+  (workaround: the v118 emulator ignores the reset request, status 6).
+- FIR bypass (44) is now a verified single-command parameter
+  (`DeviceParameter.firBypass`, 1 = bypassed, factory value).
+- `PresetFile`: reads and writes the preset file forms: state only (2232 /
+  2687 bytes), state + 4 FIR blocks + "FIR==2080" trailer (vendor V1.1.9
+  form, 10568 / 11023 bytes) and the older unnamed 4 x 2048 form.
+  `importPreset` takes all forms and applies the FIR blocks only with
+  `applyFir`; `exportPresetFile` reads state and FIRs.
+- `SceneDirectory` and `PlatformAdapter.readSceneDirectory`: 24 slots of
+  32-byte names on v118 ("Null" = empty), read with function 59, status 2,
+  operation 0.
+
+#### Changed
+- `savePreset` is now verified by reading the slot directory back.
+- `recallPreset` reads the directory first and refuses empty slots without
+  sending anything (`allowEmptySlot` overrides).
+- `deletePreset` is replaced by `clearPresetNames`: in the v118 emulator
+  operation 3 resets the names of **all** slots, whatever slot is given, and
+  keeps the slot data. No single-slot delete was found.
+- Directory reads always send the full 34-byte body: with an empty body the
+  emulator reused the previous request's bytes.
+- v118 adapter refuses files with the newer platform's 2687-byte state.
+
+#### Evidence
+- v118 emulator (new integration tests): FIR load + read-back (max error
+  about 3e-8), FIR bypass write, remove via unit impulse, directory read,
+  save, clear names, empty-slot refusal. Simulated amp (15 % loss, jitter):
+  FIR loads, mute restore, retries on a wrong read-back, export/import with
+  FIR, scene operations. Nothing was run on hardware.
+
 ### Milestone 7: parameter model, remaining commands, change detection
 
 #### Added

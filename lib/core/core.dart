@@ -2,13 +2,15 @@
 /// with verified writes, non-destructive group EQ, and the v118 preset codec
 /// with verified import, the platform adapters, discovery, heartbeat
 /// telemetry, the observable device state, and the parameter model with
-/// verified single-parameter writes and change detection.
+/// verified single-parameter writes and change detection, FIR load and
+/// read-back, preset files with FIR blocks and the scene directory.
 library;
 
 export 'device/device_monitor.dart';
 export 'device/parameter_controller.dart';
 export 'device/parameter_store.dart';
 export 'discovery/device_discovery.dart';
+export 'fir/fir_filter.dart';
 export 'group/filter_engine.dart';
 export 'model/device_parameter.dart';
 export 'model/filter_band.dart';
@@ -19,12 +21,15 @@ export 'platform/device_identity.dart';
 export 'platform/platform_adapter.dart';
 export 'platform/v118_adapter.dart';
 export 'platform/v119_adapter.dart';
+export 'preset/preset_file.dart';
 export 'preset/preset_import.dart';
 export 'preset/preset_v118.dart';
 export 'preset/preset_v118_codec.dart';
 export 'preset/preset_validation.dart';
+export 'preset/scene_directory.dart';
 export 'protocol/checksum.dart';
 export 'protocol/filter_commands.dart';
+export 'protocol/fir_commands.dart';
 export 'protocol/frame.dart';
 export 'protocol/function_codes.dart';
 export 'protocol/limiter_commands.dart';

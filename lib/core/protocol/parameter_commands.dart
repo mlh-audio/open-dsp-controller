@@ -20,6 +20,7 @@ import 'function_codes.dart';
 /// | 15 standby | u8, 1 = standby | - | 32 |
 /// | 18 polarity | u8, 1 = inverted | channel | +58 |
 /// | 36 channel bypass | u8, 1 = bypassed | channel, io | in +225, out +366 |
+/// | 44 FIR bypass | u8, 1 = bypassed | channel, io = output | +368 |
 /// | 69 noise gate | u8, 0 = on | channel, io = output | +373 |
 /// | 72 load | f32 Ohm | channel | +374 |
 ///
@@ -73,6 +74,11 @@ class ParameterCommands {
   /// Code 69: noise gate on/off of an output. The device stores 0 for "on".
   Command noiseGate(int channel, {required bool enabled}) =>
       _ch(FunctionCode.noiseGate, channel, io: ChannelIo.output, body: _u8(enabled ? 0 : 1));
+
+  /// Code 44: FIR bypass of an output, 1 = bypassed (factory value).
+  /// v118 emulator: stored at channel block +368, read back via the image.
+  Command firBypass(int channel, {required bool bypassed}) =>
+      _ch(FunctionCode.firBypass, channel, io: ChannelIo.output, body: _u8(bypassed ? 1 : 0));
 
   /// Code 72: nominal load of an output in Ohm.
   Command load(int channel, double ohms) {
@@ -129,6 +135,7 @@ class ParameterCommands {
       ),
       ParameterKind.polarity => polarity(ch!, inverted: _bool(value)),
       ParameterKind.noiseGate => noiseGate(ch!, enabled: _bool(value)),
+      ParameterKind.firBypass => firBypass(ch!, bypassed: _bool(value)),
       ParameterKind.load => load(ch!, _double(value)),
       ParameterKind.standby => standby(standby: _bool(value)),
       _ => throw ArgumentError.value(parameter, 'parameter', 'has no single command'),

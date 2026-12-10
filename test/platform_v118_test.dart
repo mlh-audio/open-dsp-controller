@@ -236,6 +236,7 @@ void main() {
       final slot = Uint8List.fromList(expectedFile);
       ByteData.sublistView(slot).setFloat32(36 + 515 + 76, 99, Endian.little);
       amp.presetSlots[2] = slot;
+      amp.presetNames[2] = 'Two';
 
       DeviceApplyReport? r;
       rig.adapter.recallPreset(2, expectedFile: expectedFile).then((x) => r = x);
@@ -257,7 +258,7 @@ void main() {
       final amp = rig.amp(0);
       final before = Uint8List.fromList(amp.image);
       DeviceApplyReport? r;
-      rig.adapter.recallPreset(7).then((x) => r = x);
+      rig.adapter.recallPreset(7, allowEmptySlot: true).then((x) => r = x);
       async.elapse(const Duration(seconds: 60));
       expect(amp.recalls, 1);
       expect(r!.erasedSlotLoaded, isTrue);
@@ -281,7 +282,7 @@ void main() {
         config: const V118AdapterConfig(restoreAfterErasedSlot: false),
       );
       DeviceApplyReport? r;
-      adapter.recallPreset(3).then((x) => r = x);
+      adapter.recallPreset(3, allowEmptySlot: true).then((x) => r = x);
       async.elapse(const Duration(seconds: 30));
       expect(r!.erasedSlotLoaded, isTrue);
       expect(r!.restoredPrevious, isNull);

@@ -398,11 +398,14 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 
 ### 8.1 Device scenes
 
-- Slot list read from the device (number of slots per platform [open]).
-  Each slot: number, name, `Recall`, `Save here`, `Delete`.
+- Slot list read from the device: 24 slots on the older platform
+  [proven-emu], 40 on the newer one [derived from the reply size]. Each
+  slot: number, name, `Recall`, `Save here`.
 - **Empty slots** (no name, or erased) are visible and **cannot be recalled**.
-  Deleting a scene removes only its name on the device [proven]; the app
-  treats a nameless slot as empty.
+  The device has no single-slot delete: its delete operation clears the
+  names of **all** slots and keeps their data [proven-emu]. The app offers
+  it only as `Clear all scene names` (confirmed action, list of the names
+  that will go); the app treats a nameless slot as empty.
 - Recall: confirm when outputs are not muted; after recall the adapter reads
   back limiters and marks active peak limiters unverified (section 5.5). If
   recall of an erased slot is detected, the previous state is restored and
@@ -456,6 +459,7 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 | Bridge (pair 1+2, 3+4) | confirm with wiring warning; bridged pair shown as one channel [open: which settings apply] |
 | Mute all / unmute all | press-and-hold or confirm |
 | Scene recall / file import | confirm; device locked; limiter check after |
+| Clear all scene names | confirm with the list of names that will go; the device has no single-slot delete [proven-emu] |
 | FIR load / remove | confirm; channel muted during transfer by default; read-back |
 | Peak limiter "write again" | per channel, no confirm needed (re-writes the stored value) |
 | Rotary lock | simple toggle, state shown on the card |
