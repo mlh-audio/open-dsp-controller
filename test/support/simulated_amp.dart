@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:open_dsp_controller/core/core.dart';
@@ -24,10 +25,40 @@ class AppliedCommand {
 ///   command that arrives after the first datagram of a multi-datagram
 ///   import drops the import and that command, both still ACKed; after the
 ///   second or later import datagram only that command is lost, without ACK.
+/// * Applies the limiter commands 37-42, 46, 47 to its image. A threshold
+///   above the positive "max" float stored next to it is clamped to that
+///   value (modelled on the documented clamping, values made up).
+/// * Recalls preset slots (59, operation 2). A slot that was never stored
+///   loads 0xFF into everything after the name, like the documented erased
+///   slot. Operation 1 stores the current state.
+/// * Records output mode commands (49) and applies the mode byte.
+/// * Keeps a separate "live" flag per channel for the peak threshold inside
+///   the DSP, which the image does not show. With [peakRaceProbability] > 0
+///   every firmware write of a peak threshold (a changed value, an import, a
+///   recall) can leave it wrong, as derived in our documentation. Writing the
+///   value the image already holds does not touch the live state.
 class SimulatedAmp {
-  SimulatedAmp(this.address, void Function(SimulatedAmp from, Uint8List data) reply)
+  SimulatedAmp(this.address, void Function(SimulatedAmp from, Uint8List data) reply, {int seed = 1})
     : _reply = reply,
+      _rng = Random(seed),
       image = initialImage();
+
+  final Random _rng;
+
+  /// Probability that one firmware write of a peak threshold leaves the
+  /// live DSP value wrong. 0 by default.
+  double peakRaceProbability = 0;
+
+  /// Live peak threshold state per channel (true = what the image says).
+  final List<bool> livePeakOk = List.filled(SdImageV118.channelCount, true);
+
+  /// Peak threshold writes that reached the live state, per channel.
+  final List<int> livePeakWrites = List.filled(SdImageV118.channelCount, 0);
+
+  /// Stored preset slots (full images).
+  final Map<int, Uint8List> presetSlots = {};
+  int recalls = 0;
+  int outputModeCommands = 0;
 
   final DeviceAddress address;
   final void Function(SimulatedAmp from, Uint8List data) _reply;
@@ -58,6 +89,10 @@ class SimulatedAmp {
   (int, int)? _openImport;
   final Set<int> _importSteps = {};
 
+  /// Made-up maxima stored next to the thresholds in the start image.
+  static const double rmsMax = 90;
+  static const double peakMax = 130;
+
   static const List<double> peqDefaultFreqs = [
     20,
     60,
@@ -78,6 +113,17 @@ class SimulatedAmp {
     final img = Uint8List(SdImageV118.length);
     img.setRange(0, simName.length, simName.codeUnits);
     for (var ch = 0; ch < SdImageV118.channelCount; ch++) {
+      final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
+      ByteData.sublistView(img)
+        ..setInt16(c + 59, 10, Endian.little)
+        ..setUint8(c + 61, 16)
+        ..setFloat32(c + 62, 40, Endian.little)
+        ..setFloat32(c + 68, rmsMax, Endian.little)
+        ..setInt16(c + 72, 10, Endian.little)
+        ..setInt16(c + 74, 100, Endian.little)
+        ..setFloat32(c + 76, 56, Endian.little)
+        ..setFloat32(c + 81, peakMax, Endian.little)
+        ..setFloat32(c + 374, 8, Endian.little);
       for (final io in ChannelIo.values) {
         for (var s = 0; s < filterSlotCount; s++) {
           SdImageV118.writeBand(img, ch, io, s, initialBand(s));
@@ -152,6 +198,7 @@ class SimulatedAmp {
           body[11] == image[11]) {
         image.setRange(32, SdImageV118.length, body, 32);
         importsApplied++;
+        _rollAllPeaks();
       }
       return;
     }
@@ -167,6 +214,7 @@ class SimulatedAmp {
       return;
     }
     applied.add(AppliedCommand(h, f.body));
+    if (_applyOther(h, f.body)) return;
     final io = h.io == 1 ? ChannelIo.output : ChannelIo.input;
     final channels = h.link == 0
         ? [h.channel]
@@ -241,5 +289,73 @@ class SimulatedAmp {
       }
       if (next != null) SdImageV118.writeBand(image, ch, io, h.segment, next);
     }
+  }
+
+  void _rollAllPeaks() {
+    for (var ch = 0; ch < SdImageV118.channelCount; ch++) {
+      _rollPeak(ch);
+    }
+  }
+
+  void _rollPeak(int ch) {
+    livePeakWrites[ch]++;
+    livePeakOk[ch] = !(_rng.nextDouble() < peakRaceProbability);
+  }
+
+  /// Limiter, output mode and preset commands. Returns true if handled.
+  bool _applyOther(CommandHeader h, Uint8List body) {
+    final b = ByteData.sublistView(body);
+    if (h.function == FunctionCode.preset && body.length >= 2) {
+      final op = body[0];
+      final slot = body[1];
+      if (op == 1) presetSlots[slot] = Uint8List.fromList(image);
+      if (op == 2) {
+        recalls++;
+        final stored = presetSlots[slot];
+        if (stored == null) {
+          image.fillRange(32, SdImageV118.length, 0xFF);
+        } else {
+          image.setRange(32, SdImageV118.length, stored, 32);
+        }
+        _rollAllPeaks();
+      }
+      return true;
+    }
+    const limiterCodes = {37, 38, 39, 40, 41, 42, 46, 47, FunctionCode.outputMode};
+    if (!limiterCodes.contains(h.function)) return false;
+    if (h.function == FunctionCode.outputMode) outputModeCommands++;
+    final ch = h.channel;
+    if (ch >= SdImageV118.channelCount || body.isEmpty) return true;
+    final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
+    final img = ByteData.sublistView(image);
+    double clamp(double v, int maxOffset) {
+      final m = img.getFloat32(c + maxOffset, Endian.little);
+      return m.isFinite && m > 0 && v > m ? m : v;
+    }
+
+    switch (h.function) {
+      case 37 when body.length >= 2:
+        img.setInt16(c + 59, b.getInt16(0, Endian.little), Endian.little);
+      case 38:
+        img.setUint8(c + 61, body[0]);
+      case 39 when body.length >= 4:
+        img.setFloat32(c + 62, clamp(b.getFloat32(0, Endian.little), 68), Endian.little);
+      case 46:
+        img.setUint8(c + 66, body[0]);
+      case 40 when body.length >= 2:
+        img.setInt16(c + 72, b.getInt16(0, Endian.little), Endian.little);
+      case 41 when body.length >= 2:
+        img.setInt16(c + 74, b.getInt16(0, Endian.little), Endian.little);
+      case 42 when body.length >= 4:
+        final before = img.getFloat32(c + 76, Endian.little);
+        final v = clamp(b.getFloat32(0, Endian.little), 81);
+        img.setFloat32(c + 76, v, Endian.little);
+        if (v != before) _rollPeak(ch);
+      case 47:
+        img.setUint8(c + 80, body[0]);
+      case FunctionCode.outputMode:
+        img.setUint8(c + 367, body[0]);
+    }
+    return true;
   }
 }
