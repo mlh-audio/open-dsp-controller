@@ -8,6 +8,17 @@ tags start with that release.
 
 ## [Unreleased]
 
+### UI specification revised before U1
+
+#### Changed
+- `doc/ui-spec.md` checked against the core after M10 and the live
+  observation: read-only connect principle, discovery list (MAC, status, IP
+  problem flag), `connecting` and `no answer` states, offline after 3.5 s,
+  newer-platform status codes and change notices as observed, import
+  conversion options, show scenes and multi-amp send, demo mode, UI lock,
+  settings, About with `showLicensePage()`, localisation EN/DE, delivery plan
+  updated (section 19 lists the revision).
+
 ### Milestone 10: show file
 
 #### Added

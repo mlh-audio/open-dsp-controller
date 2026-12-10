@@ -1,12 +1,14 @@
 # UI specification
 
-Status: draft for review, December 2026. Describes the user interface of the
+Status: draft for review, December 2026; revised after core milestones
+M6–M10 and the live observation of another controller program against the
+emulators (section 19 lists that revision). Describes the user interface of the
 controller app for 4-channel DSP power amplifiers (Flutter: macOS, Windows,
 iPadOS; mouse, keyboard and touch).
 
 This document replaces an earlier external design draft. It keeps that draft's
 structure and calm visual language and corrects it against the project's
-protocol documentation and the core engine on `main`. Section 16 lists the
+protocol documentation and the core engine on `main`. Section 17 lists the
 changes.
 
 Evidence tags, as in the protocol docs: **[proven]** shown in emulation or
@@ -32,7 +34,10 @@ Mockups use neutral placeholders (`Amp 1`, `Class G39`, `192.0.2.11`).
 4. **Honest about uncertainty.** Values the device cannot prove (peak limiter
    after preset load, estimated load impedance, temperature unit) say so.
 5. **Dangerous actions are hard to do by accident** (section 9).
-6. **Both hardware platforms behind one UI.** Unavailable functions are hidden
+6. **Connecting is read-only.** Opening an amp, binding a show file, coming
+   back from the background or reconnecting after offline only reads. The
+   app never sends a value the user did not ask for in that moment.
+7. **Both hardware platforms behind one UI.** Unavailable functions are hidden
    when they can never exist on that device and disabled with a reason when
    they exist but cannot be used now.
 
@@ -41,7 +46,7 @@ Mockups use neutral placeholders (`Amp 1`, `Class G39`, `192.0.2.11`).
 ## 2. Information architecture
 
 ```text
-Top bar: fleet sync summary | discovery & manual IPs | Live / Offline (show file) | Presets | Mute-all | Theme
+Top bar: fleet sync summary | discovery & manual IPs | Live / Offline (show file) / Demo | Presets | Mute-all | UI lock | Settings
 │
 ├── 1 Fleet overview (start screen)
 │   ├── Amp cards with live telemetry and channel status
@@ -58,7 +63,10 @@ Top bar: fleet sync summary | discovery & manual IPs | Live / Offline (show file
 │
 ├── 3 Groups: list, members, group volume/mute/PEQ, per-member result + retry
 │
-└── 4 Presets & files (drawer): device scenes, .sd import/export, show file
+├── 4 Presets & files (drawer): device scenes, .sd import/export, show file,
+│   show scenes
+│
+└── 5 Settings (section 14), About & licences, diagnostics / hardware check status
 Bottom: event log (collapsed by default, opens automatically on errors)
 ```
 
@@ -75,14 +83,40 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
   when something is wrong (`▲ 1 deviating`, `✕ 1 error`, `○ 1 offline`).
   Click opens the event log filtered to the affected devices.
 - **Discovery**: scan button, list of found amps, manual IP list (add, remove,
-  per entry: last seen). Manual IPs are polled like discovered ones.
-- **Mode**: `Live` (connected amps) or `Offline` (editing a show file without
-  hardware, section 8.3). Offline mode uses a distinct neutral frame colour and
-  a permanent `OFFLINE – nothing is sent` label.
+  per entry: last seen). Manual IPs are polled like discovered ones; loopback
+  addresses (`127.0.0.x`) are allowed, so the emulator bridges can be used
+  during development. The list refreshes every 4 s while it is open
+  (`observedRescanInterval`) [observed vs emulator]. Per entry, from the
+  discovery reply (`DiscoveryInfo`):
+  - **MAC** (bytes 64–69) is the key of the list; the same MAC from another
+    IP is the same amp (IP shown as changed). An all-zero MAC is listed with
+    a `no MAC` hint and can only be bound by IP.
+  - **Status** (byte 74, same codes as section 7.3) and **network online**
+    (byte 75 == 6) as a small badge.
+  - **IP problem flag** (byte 76): `⚠ Check IP configuration` with a one-line
+    hint (link-local address, other subnet). The app still tries to open the
+    amp; it does not change IP settings (section 9).
+  - An amp no longer heard stays in the list as `not seen since …`.
+- **Empty state** (nothing found after 2 scans): checklist with same subnet,
+  firewall / local network permission (section 13), cable, and `+ Manual IP`.
+- **Mode**: `Live` (connected amps), `Offline` (editing a show file without
+  hardware, section 8.3) or `Demo`. Offline mode uses a distinct neutral frame
+  colour and a permanent `OFFLINE – nothing is sent` label.
+- **Demo mode**: simulated amps built into the app (the simulated amp of the
+  test support code, both platforms) with a scenario picker that produces
+  every state of section 7 (deviating, unverified peak, locked, stale,
+  offline, each status code, open load, clip). Permanent `DEMO – no real
+  amp` label and its own frame colour. For sales demos, screenshots and
+  learning on an iPad without hardware. Nothing goes to the network. The
+  firmware emulators are developer tools and are not shipped.
+- **UI lock** (view only): disables every control except meters, navigation
+  and unlock; unlocking needs a press-and-hold (optional 4-digit app PIN).
+  For an iPad at FOH or a rack screen. App-side only; the amp's rotary lock
+  is a separate device setting.
 - **Mute all**: mutes every output of every online amp. Press and hold
   (1 s, with progress ring) or confirm dialog; unmute all needs the same.
   Result listed per amp.
-- Presets, theme toggle (dark default, light, follow system).
+- Presets, settings (theme, language and the rest of section 14).
 
 ### 3.2 Event log
 
@@ -91,6 +125,8 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
 - Sequence numbers, packet counts and retries appear only here (and in an
   exportable diagnostic log), never in the main screens.
 - Filters: device, severity, "only problems".
+- Export as a diagnostic file (text, no amp names other than the user's own
+  labels) for support.
 - Opens by itself on errors, never for normal confirmations.
 - Records changes that came from the device (rotary encoder, another
   controller) as `changed on device` entries (section 7.4).
@@ -126,10 +162,17 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
   - **Signal**: one level meter per channel. The device reports one DSP level
     per channel; where it is tapped is [open] (the vendor software labels it
     "input"). Scale: 0 dB = the device's indicator threshold; do not label it
-    dBFS. Clip/over indicator from the over-threshold flag and state 5.
-    No separate input and output meters.
+    dBFS. Clip/over indicator from the over-threshold flag (older platform)
+    or the input clip flag (newer platform, flag 0 = clip, `inputClip`) and
+    state 5. No separate input and output meters.
+  - **Output level (optional column)**: Vpk relative to the maximum voltage
+    of the gain class, in dB (`−9.9 dB of 93.9 V`), as headroom. The other
+    controller program shows its output meter this way [observed vs
+    emulator]. Off by default.
   - **GR**: limiter gain reduction in dB (0 = none). One value; there are no
-    separate RMS/peak indicators [proven, v118].
+    separate RMS/peak indicators [proven, v118]. A negative device value is
+    active reduction on both platforms, a positive one counts as none
+    (`limiterReductionDb`) [observed vs emulator on the newer platform].
   - **Vpk, A**: output peak voltage and current of the last measurement
     window. Idle channels read 0 [proven].
   - **Ω est**: V/A when the current is above 0.1 A, labelled as an estimate;
@@ -142,6 +185,9 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
 - Tap/click a channel row → channel workspace on that output.
 - Offline amps stay listed, dimmed, with "offline since" and actions; values
   are not shown as live (section 7.2).
+- **Connecting**: from `Open` until the first reply the card shows
+  `connecting…` with the values hidden (not zero). The first heartbeat can
+  take several seconds after the state read [observed vs emulator].
 
 ---
 
@@ -226,15 +272,17 @@ channel block unless noted):
   [proven via the vendor software and the newer-platform emulator]. Factory
   state is bypassed, so a freshly loaded FIR has no effect until the user
   activates it; the panel says so after loading.
-- File loading: plain text with one coefficient per line (comma or newline),
-  max 512 values; shorter files are zero-padded (shown), longer files are
+- File loading: plain text or CSV with one coefficient per line (comma or
+  newline), max 512 values; the FIR name defaults to the file name (cut to
+  32 characters, editable); shorter files are zero-padded (shown), longer files are
   refused. NaN, infinite values or |x| ≥ 128 are refused. Sample rate is not
   in the protocol; the UI assumes 48 kHz for the plotted response and the
   length in ms and says "assumed" [derived].
 - Loading is a confirmed action (section 9): the channel is muted during
   the transfer by default (opt-out), a progress bar shows the transfer, then a
   read-back compares the taps with tolerance 1e-6 and reports
-  `loaded / differs (re-send)`.
+  `loaded / differs (re-send)`. The device stores taps quantised (up to
+  3·10⁻⁸ off, observed), so the comparison is never bit-exact.
 - Preset files can carry FIR blocks (section 8.2); the import dialog lets the
   user choose whether to apply them.
 
@@ -330,11 +378,20 @@ channel block unless noted):
 |---|---|---|
 | Confirmed | read-back equals the value shown | no decoration |
 | Sending | write queued or in flight, not yet read back | after 300 ms: thin animated outline in the accent colour + spinner glyph |
-| Deviating | read-back differs (clamped, rejected, lost) | orange outline, `▲`, tooltip/long-press `set X · device Y`, `Retry` / `Accept device value` |
+| Deviating | read-back differs (clamped, rejected) | orange outline, `▲`, tooltip/long-press `set X · device Y`, `Retry` / `Accept device value` |
+| No answer | no ACK and no read-back after all attempts (ACK wait doubles 150 ms → 1050 ms) | orange outline, `▲`, `no answer from amp`, `Retry`; the shown value goes back to the last read-back. Never dropped silently. |
 | Unverified | device cannot prove the live value (peak limiter after preset load/import/power-up) | violet dashed outline, `?`, `Write again` |
 | Changed on device | value changed outside this app (rotary encoder, another controller) | brief highlight, then confirmed; log entry |
 | Locked | device busy with an import (own or another controller's) | lock glyph, control disabled |
 | Stale / offline | no fresh data | value greyed, last value kept with age (`12 s ago`) |
+
+Values whose meaning or range is not confirmed on hardware (`Evidence`
+`derived`, `TelemetryFieldInfo` not confirmed) carry a small `ⓘ unconfirmed`
+glyph next to the label, not on the value. Long-press or hover shows the
+source: `emulator`, `documented` or `derived`. Diagnostics has a page
+`Hardware check status` that lists every placeholder (ranges, timings,
+units) from the core, so the uncertainty is visible without cluttering the
+main screens.
 
 Out-of-range input never reaches a state: the control stops at its limits;
 typed values outside the range are refused inline with the valid range.
@@ -343,16 +400,19 @@ typed values outside the range are refused inline with the valid range.
 
 | State | Rule | Visual |
 |---|---|---|
+| Connecting | opened, no reply yet | spinner, values hidden, `connecting…` |
 | In sync | all known parameters confirmed, heartbeat fresh | small green dot + `✓` (no banner) |
 | Sending | at least one job in flight | dot pulses in accent colour |
 | Deviating | at least one parameter deviating or unverified | orange `▲` / violet `?` with count |
 | Error | communication error or a channel in fault/DC/short/power error | red `✕`, card border red |
 | Locked | import running (own: progress; other controller: notice) | lock overlay on the card, controls disabled |
 | Telemetry stale | no heartbeat reply for > 1 s (placeholder) while the amp still answers or within the grace period | meters hatched and greyed, `stale` label; controls stay usable |
-| Offline | no reply for > 5 s (placeholder) | card dimmed, `offline since …`, controls disabled |
+| Offline | nothing received for > 3.5 s (`MonitorConfig.offlineAfter`; the point where another controller program reports a failed connection, observed vs emulator) | card dimmed, `offline since …`, controls disabled |
 
 Telemetry and control are separate: a stale heartbeat must never leave frozen
-meters looking live.
+meters looking live. Coming back online (or back from the background on
+iPadOS) re-reads the full state and shows differences as `changed on
+device`; nothing is re-sent (principle 6).
 
 ### 7.3 Channel status codes (heartbeat)
 
@@ -363,14 +423,14 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 | 0 | output > 30 V, nothing else | Normal | Active | none |
 | 1 | standby | Standby | Standby | neutral |
 | 2 | amp module fault line | Fault | Protect / fault | error |
-| 3 | open load (counted in polls) | Warning | Open load (hint) / Warning | info / warning |
-| 4 | current > 10 A and V/A < 1 Ω | Overload | Short / overload | error |
+| 3 | open load (counted in polls) | Warning (another controller program lights its `Open` indicator) | Open load (hint) | info |
+| 4 | current > 10 A and V/A < 1 Ω | Overload (that program: `Load` indicator) | Short / overload | error |
 | 5 | clip line or clip latch | Clip | Clip | warning |
 | 6 | DC protect line | DC protection | DC protect | error |
 | 7 | — | Power error | Power error | error |
 | 8 | output ≤ 30 V | None | Idle | none |
 | 9 | — | Temperature | Over temperature | error |
-| 10 | — | Limit | Limiting | info |
+| 10 | — | Limit (that program: meter colour only) | Limiting | info |
 | 11 | — | Sleep | Sleep | neutral |
 
 - Open load is a hint, never an alarm: detection depends on the poll rate.
@@ -378,17 +438,23 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 - The older platform does not transmit an over-temperature line; the UI shows
   temperatures only and adds no own alarm until the unit is confirmed.
 - Unknown codes show `Status n` (neutral) and a log entry.
+- Newer-platform mapping of 3, 4 and 10 is observed as another controller
+  program's display against the emulator with injected values, not on
+  hardware.
 
 ### 7.4 Changes from outside the app
 
 - The amp has a front-panel encoder, and other controllers may be connected.
-- Newer platform: the amp sends change notices to other registered
-  controllers and an "import in progress" notice [static]. The app updates
-  its values from them and shows `Locked by another controller` during a
-  foreign import.
-- Older platform: no notices. The app re-reads the device state when a
-  channel workspace opens and periodically while idle (interval placeholder:
-  10 s), and reports differences as `changed on device`.
+- Both platforms: the app re-reads the device state when a channel
+  workspace opens and periodically while idle (interval placeholder: 10 s),
+  and reports differences as `changed on device`.
+- Newer platform, in addition: the firmware has change notices to other
+  registered controllers and an "import in progress" notice [static only].
+  They were **not** emitted in the emulator with two controllers [observed].
+  If they arrive, the app updates from them and shows `Locked by another
+  controller` during a foreign import; the UI never depends on them.
+- Frames another controller program sends with channel `0xFE` (not a valid
+  channel) are ignored.
 - The app never silently overwrites a device-side change. In offline/show-file
   context differences are shown as a diff (section 8.3).
 
@@ -412,7 +478,11 @@ One table, mapped per platform by the adapter. Severity drives the colour.
   shown as an error, never as success.
 - Save: "Saving… do not switch the amp off" until confirmed (a power loss
   while saving leaves a mixed scene [proven]).
-- Scene name field (32 characters) in device settings.
+- Scene name field (32 characters) in device settings. After a file import
+  the newer platform sets its own scene name text (`PC Recall` in the
+  emulator); the app shows what the device reports.
+- Slot count: as reported by the directory read (24 older platform
+  [proven-emu], 40 newer platform [derived]).
 
 ### 8.2 Preset files (.sd)
 
@@ -421,8 +491,12 @@ One table, mapped per platform by the adapter. Severity drives the colour.
   and scene.
 - **Import**: shows what the file contains (platform, class from the name,
   scene name, FIR yes/no) before anything is sent; class mismatch asks the
-  user; older-platform files on a newer amp are converted (noise-gate
-  thresholds −70 dB added) and the dialog says so.
+  user. Older-platform files on a newer amp: by default the firmware
+  converts them like the vendor software does (noise-gate thresholds −70 dB
+  added; in the emulator the firmware also changed input volumes 0 → −18 dB
+  and set the gain fields to the class); a setting allows `take values
+  literally` (`V118Conversion`). The dialog says which applies, and the
+  result lists the values the conversion changed.
 - During import the device is **locked**: overlay on the card and in the
   channel workspace, progress, no controls. Afterwards: full read-back,
   limiter check, result `imported / differs in n fields (show) / failed`.
@@ -430,8 +504,10 @@ One table, mapped per platform by the adapter. Severity drives the colour.
   [proven-emu]. Scene name becomes the device's own text, priorities, gain
   fields, rotary lock and limiter maximum values are not applied; noise-gate
   thresholds are. The result screen lists the fields not applied by the
-  device (not as errors), and the app offers to write the priorities and the
-  rotary lock with single commands afterwards.
+  device (not as errors). The app cannot write them afterwards: single
+  commands for priorities and rotary lock exist on the newer platform, but
+  their payloads are unknown [open]. The result says `set on the amp or
+  later version`.
 
 ### 8.3 Show file and offline editing
 
@@ -448,6 +524,20 @@ One table, mapped per platform by the adapter. Severity drives the colour.
   (confirmed, uses the verified import) or `Take from device`. Nothing is sent
   automatically. If the device changed between the diff and `Send`, the app
   sends nothing and shows the diff again. Format: `doc/show-file-format.md`.
+- **Binding status per amp** (`ShowBinder`): `bound by MAC`, `bound by IP`,
+  `not found`, `platform differs`, `class differs`, `blocked` (name refused),
+  `already bound`. Only bound amps can be sent to.
+- **Send to several amps**: one confirmation lists every amp and its number
+  of differences; sends in parallel; one result row per amp with `Retry`.
+- **Take from device** overwrites that amp in the show file: confirmed, the
+  previous show-file state is kept as an undo step.
+- **Show scenes** (`ShowScene`): snapshots of several amps at show level,
+  stored in the show file. `Store`, `Update`, `Recall`; recall live is a
+  confirmed action that lists the amps and differences and sends through
+  the verified import (section 9); recall offline only changes the file.
+- **Autosave and recovery**: the open show file is saved to a recovery copy
+  every 30 s and on every send; after a crash the app offers to restore it.
+  Recent files list on the start screen.
 
 ---
 
@@ -461,12 +551,16 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 | Bridge (pair 1+2, 3+4) | confirm with wiring warning; bridged pair shown as one channel [open: which settings apply] |
 | Mute all / unmute all | press-and-hold or confirm |
 | Scene recall / file import | confirm; device locked; limiter check after |
+| Show scene recall (live) / send show to several amps | confirm with the list of amps and their number of differences; verified import per amp; result per amp |
+| Take from device (show file) | confirm; previous show-file state kept as undo step |
 | Clear all scene names | confirm with the list of names that will go; the device has no single-slot delete [proven-emu] |
 | FIR load / remove | confirm; channel muted during transfer by default; read-back |
 | Peak limiter "write again" | per channel, no confirm needed (re-writes the stored value) |
 | Rotary lock | simple toggle, state shown on the card |
+| Factory reset | **not in the app** (the command exists in the core, unused). |
 | Firmware update, network settings (IP change) | **not in the app.** The update command is never sent. A later version may add it behind an advanced setting with several confirmations. |
 | Identify amp | not planned until the command's behaviour is confirmed [open] |
+| UI lock / unlock | press-and-hold to unlock (optional PIN); app-side only |
 
 ---
 
@@ -477,8 +571,9 @@ The adapter exposes capabilities; the UI never checks platform numbers itself.
 | Function | Older platform (005) | Newer platform (106) |
 |---|---|---|
 | Sources | Analog, AES [derived from firmware strings]; Dante block exists in the image but no Dante hardware | Analog plus the plug-in card the name reports (Dante: interface digit 2; AES card) |
-| Noise gate | on/off | on/off + threshold dB |
-| Change notices from other controllers | no (periodic re-read) | yes |
+| Noise gate | on/off | on/off + threshold dB (−100…0, emulator) |
+| Input clip flag in the heartbeat | over-threshold flag | input clip (flag 0) |
+| Change notices from other controllers | no (periodic re-read) | static only, not seen in the emulator; periodic re-read as well |
 | Output mode change | via full import (workaround) | single command, verified; 70 V side effect on HP |
 | Peak limiter after load | unverified + write again | same (timing risk not excluded) |
 | FIR 512 taps | yes | yes |
@@ -560,6 +655,12 @@ glyphs.
 - **Keyboard and screen reader**: every control focusable with a visible
   focus ring (`borderStrong`); semantics label = name + value + unit + state
   (`Output 1 volume, minus 3 dB, confirmed`); meters are not announced live.
+- **Text size**: layouts work up to 200 % text scaling without cut-off values
+  (values wrap below their label, tables scroll horizontally).
+- **Contrast**: respects "increase contrast" / high contrast (hairlines and
+  state outlines become `borderStrong`, hatch patterns denser).
+- **Keyboard only**: every screen and dialog is usable without a mouse;
+  tab order follows the visual order; `Esc` closes dialogs and never confirms.
 - **Responsive**: overview rows → cards; channel workspace tabs become a
   bottom bar on narrow widths; split view and Stage Manager supported.
 
@@ -567,16 +668,61 @@ glyphs.
 
 ## 13. Platform specifics
 
-- macOS: menu bar with standard shortcuts; local network permission text;
-  window title bar inset.
+- macOS: menu bar with standard shortcuts (About, Settings `Cmd+,`); local
+  network permission text; window title bar inset.
 - Windows: high DPI (125–200 %); network interface selection when several are
-  up (wired + Wi-Fi), used for discovery broadcast.
+  up (wired + Wi-Fi), used for discovery broadcast (multi-interface behaviour
+  is [open]); first-run hint for the firewall prompt.
 - iPadOS: safe areas, local network permission, keep screen awake while the
-  overview is visible (setting).
+  overview is visible (setting). Going to the background stops polling;
+  coming back marks everything stale, re-reads every amp and sends nothing.
+- Denied local network permission (macOS, iPadOS): a full-width notice with
+  a button to the system settings instead of an empty amp list.
 
 ---
 
-## 14. Testability
+## 14. Settings, About and localisation
+
+### 14.1 Settings
+
+App-side, stored per user (not in the show file unless noted):
+
+- Language: system, English, German.
+- Theme: dark (default), light, follow system.
+- Network interface for discovery (Windows/macOS), manual IP list.
+- Show unconfirmed functions (dynamic EQ editor etc.), off by default.
+- Overview: optional output-level column (section 4).
+- FIR load: mute channel during transfer (default on).
+- Newer platform: older-platform file conversion `firmware converts`
+  (default) / `take values literally` (section 8.2).
+- Keep screen awake (iPadOS), UI lock PIN.
+- Diagnostics: export event log, `Hardware check status` (section 7.1).
+
+### 14.2 About and licences
+
+- App name, version and build, `© Marvin Luca Hannas. All rights reserved.`
+  (holder as in `LICENSE`), no manufacturer names or logos.
+- `Licences` opens Flutter's `showLicensePage()` (required by `NOTICE`); the
+  bundled fonts' OFL texts are registered with `LicenseRegistry` so they
+  appear there too.
+- Reachable from settings, the macOS app menu and the Windows/iPad overflow
+  menu.
+
+### 14.3 Localisation
+
+- English is the base language, German the second; every user-visible string
+  lives in ARB files (`flutter gen-l10n`) from U1 on, including dialogs,
+  status labels and event log texts. Code, logs exported for support and file
+  formats stay English.
+- Numbers follow the locale for display (`−3,5 dB` in German). Numeric entry
+  accepts both `,` and `.` as decimal separator. Units and symbols (dB, Hz,
+  ms, V, Ω) are not translated.
+- Strings sized for German (about 30 % longer): no fixed-width labels; golden
+  tests run in both languages.
+
+---
+
+## 15. Testability
 
 - Widgets get state from injectable controllers; no network or timers in
   widgets. Clocks are injectable so `pump` is deterministic.
@@ -586,14 +732,17 @@ glyphs.
   change notices.
 - Stable keys: `sync_<amp>_<param>`, `btn_rewrite_peak_<amp>_<ch>`,
   `matrix_<amp>_<in>_<out>`.
+- The same fake device layer backs the demo mode (section 3.1), so every
+  demo scenario is also a test fixture.
 - Suites: `test/ui/widgets/` (ranges, empty slots, lock overlay, unverified
   peak), `test/ui/flows/` (output mode dialog, group PEQ never touching HP/LP,
   member retry, show file bind + diff), `test/ui/golden/` (dark and light,
-  desktop and iPad sizes), `integration_test/` (gestures, shortcuts).
+  desktop and iPad sizes, English and German), `integration_test/`
+  (gestures, shortcuts).
 
 ---
 
-## 15. Open points that affect the UI
+## 16. Open points that affect the UI
 
 Tracked with the project's hardware open items; until confirmed the UI uses
 the stated fallback.
@@ -602,6 +751,10 @@ the stated fallback.
 |---|---|
 | Where the signal level is tapped | one meter labelled "Signal" |
 | Temperature unit, V/A accuracy, refresh rate | unit glyph `°`, poll 5 Hz, "latest" values |
+| Change notices on the newer platform | periodic re-read on both platforms |
+| Payloads of single commands for priorities, rotary lock, names, source | written only through the verified import (older platform); listed as not applied after a newer-platform import |
+| Real timings (offline 3.5 s, ACK wait, import and recall settle) | values observed against emulators |
+| Discovery IP problem flag on a valid static IP | hint only, never blocks opening |
 | Switch-over threshold unit | dB, labelled |
 | Number of scene slots | as reported by the directory read |
 | Dynamic EQ point meaning | hidden unless "show unconfirmed functions" |
@@ -612,7 +765,7 @@ the stated fallback.
 
 ---
 
-## 16. Changes against the external draft
+## 17. Changes against the external draft
 
 - PEQ slots are 2–9 in the UI (1–8 internally); slot 1 = HP, slot 10 = LP.
 - Filter slopes: 18 and 36 dB/oct exist **for Butterworth only**; Bessel and
@@ -642,12 +795,13 @@ the stated fallback.
 
 ---
 
-## 17. Delivery plan (proposal)
+## 18. Delivery plan (proposal)
 
 One small PR per milestone, core prerequisites first. UI milestones run
 against the fake device layer and the v118 emulator; each says what it proves.
 
-**Core prerequisites** (missing on `main` today):
+**Core prerequisites**: all done (M6 PR #9, M7 PR #10, M8 PR #11, M9
+PR #12, M10 PR #16; observed values PR #15).
 
 | # | Milestone | Content |
 |---|---|---|
@@ -661,13 +815,40 @@ against the fake device layer and the v118 emulator; each says what it proves.
 
 | # | Milestone | Needs |
 |---|---|---|
-| U1 | App shell, theme tokens, state widgets (`SyncParameterField`, badges, meters), event log, fake device layer, golden test setup | M6 |
-| U2 | Fleet overview with telemetry, quick mute/volume/standby, discovery and manual IPs, mute all | M6, M7 |
+| U1 | App shell, theme tokens, state widgets (`SyncParameterField`, badges, meters, `unconfirmed` glyph), event log, fake device layer + demo mode, localisation setup (EN/DE ARB), settings skeleton, About with `showLicensePage()`, UI lock, golden test setup | M6 |
+| U2 | Fleet overview with telemetry, quick mute/volume/standby, discovery list (MAC, status, IP flag) and manual IPs, connecting/empty/permission states, mute all | M6, M7 |
 | U3 | Channel workspace: input & routing, levels/delay/polarity, matrix | M7 |
 | U4 | Filters & EQ graph, HP/LP/PEQ editors, FIR panel | M7, M8 |
 | U5 | Dynamics & protection: limiters with expected voltage and class check, unverified peak + write again, noise gate, output mode dialog, device settings | M7 |
 | U6 | Groups with reserved PEQ bands, conflict handling and per-member retry | M7 |
-| U7 | Presets & files, show file and offline mode | M8, M10 (M9 for the newer platform) |
+| U7 | Presets & files, show file and offline mode, binding status, multi-amp send, show scenes, autosave/recovery | M8, M10 (M9 for the newer platform) |
 
 After U7 and a hardware check of the open points: first runnable release
 `v0.1.0`.
+
+---
+
+## 19. Revision after M6–M10 (December 2026)
+
+Checked against the core on `main` after M10 and the live observation of
+another controller program against the emulators.
+
+- New principle: connecting is read-only (section 1).
+- Discovery list with MAC key, status, network online, IP problem flag,
+  4 s refresh, empty state; manual loopback IPs for the emulator bridges.
+- Device states: `connecting`, offline after 3.5 s (was 5 s), parameter state
+  `no answer`; re-read after offline or background.
+- Newer platform: status codes 3/4/10 as observed, input clip flag, limiter
+  sign; change notices are no longer assumed (re-read on both platforms);
+  frames on channel `0xFE` ignored.
+- Import of older-platform files on the newer platform: firmware conversion
+  (default) or literal; removed the promise to write priorities and rotary
+  lock with single commands afterwards (payloads unknown).
+- FIR: quantised read-back, name from the file name.
+- Show file: binding status, multi-amp send, take from device with undo, show
+  scenes, autosave and recovery.
+- New: demo mode, UI lock, settings (14.1), About with `showLicensePage()`
+  (14.2), localisation EN/DE (14.3), `unconfirmed` glyph and hardware check
+  status page, optional output-level column, accessibility additions, denied
+  network permission and iPad background handling, factory reset excluded.
+- Delivery plan: M6–M10 done; U1/U2/U7 scope extended.
