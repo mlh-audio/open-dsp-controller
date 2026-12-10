@@ -55,8 +55,15 @@ class SimNetwork implements DatagramTransport {
 
   @override
   void send(DeviceAddress to, Uint8List data) {
-    final amp = amps[to.host];
     (clientLog[to.host] ??= []).add(Uint8List.fromList(data));
+    if (to.host.endsWith('.255')) {
+      // Broadcast: every amp gets its own (independently lossy) copy.
+      for (final amp in amps.values) {
+        _carry(data, amp.receive);
+      }
+      return;
+    }
+    final amp = amps[to.host];
     _carry(data, (d) => amp?.receive(d));
   }
 

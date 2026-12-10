@@ -8,6 +8,43 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 6: discovery, heartbeat and device state
+
+#### Added
+- `DeviceDiscovery`: discovery broadcast (function 0, configurable broadcast
+  addresses) plus manual IPv4 addresses probed by unicast; a registry of
+  every device that answered and every manual IP (silent ones stay listed as
+  "no answer"). `scan()` repeats the probe because the device does not ACK
+  discovery. `DiscoveryInfo` decodes the 79-byte reply: name (parsed into
+  `DeviceIdentity`), a model text and 15 raw bytes of unknown meaning.
+- `HeartbeatParser`: 92-byte heartbeat (and the 88-byte variant) for both
+  platforms: temperatures (4 + supply), output voltage and current, status
+  code, signal level, limiter value and signal flag per channel; NaN/Inf
+  become null. Load estimate V/A only above 0.1 A.
+- `ChannelStatus`: per-platform mapping of status codes as in UI spec 7.3
+  (older platform: code 3 = open-load hint, 4 = short; newer platform:
+  warning / overload, plus power error, over temperature, limiting, sleep).
+  Codes a platform is not documented to send become `Status n`.
+- `TelemetryFields`: evidence per field and platform. Temperature unit,
+  voltage/current accuracy, signal level tap point and (newer platform)
+  limiter sign and flag meaning are marked unconfirmed in the model.
+- `DeviceMonitor`: heartbeat loop (5 Hz placeholder, one heartbeat queued
+  at most, runs as a normal session job so it never interleaves with writes
+  or an import) and an observable `DeviceState` stream: connecting / online /
+  offline (no datagram for 5 s), telemetry fresh / stale (> 1 s), own lock
+  and the newer platform's import notice from another controller (static
+  analysis only), active jobs, reported errors and parameter counts, worst
+  channel severity, and the overall `DeviceHealth` in the spec's priority
+  order. Unsolicited frames are passed on as `DeviceNotice` for milestone 7.
+- Sessions: generic `readFrame` for read requests; frames that complete
+  while another read waits are passed on instead of dropped; count of
+  received datagrams as sign of life.
+- Tests against simulated amps (8 amps, 15 % loss, several seeds): discovery,
+  stale/offline/back-online, locks, verified writes converging with the
+  heartbeat running, notices. Emulator tests (v118): discovery by manual IP
+  and parsed heartbeat. Proves the engine against simulation and emulation
+  only; poll rate, thresholds and all units still need a real amplifier.
+
 ### CI: fewer paid minutes
 
 #### Changed

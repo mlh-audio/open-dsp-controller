@@ -37,6 +37,12 @@ class AppliedCommand {
 ///   every firmware write of a peak threshold (a changed value, an import, a
 ///   recall) can leave it wrong, as derived in our documentation. Writing the
 ///   value the image already holds does not touch the live state.
+/// * Answers a discovery read (0, status 2) with a 79-byte body (name from
+///   its image, a made-up model text, 15 zero bytes) and, like the emulator,
+///   does not ACK the request.
+/// * Answers a heartbeat read (6, status 2) with [heartbeatBody] (status 1,
+///   channel 0x20, segment 0x0A); status 0/1 gets only the ACK.
+/// * Answers nothing at all while [online] is false (power off, cable out).
 class SimulatedAmp {
   SimulatedAmp(this.address, void Function(SimulatedAmp from, Uint8List data) reply, {int seed = 1})
     : _reply = reply,
@@ -44,6 +50,17 @@ class SimulatedAmp {
       image = initialImage();
 
   final Random _rng;
+
+  /// False: every datagram is ignored, nothing is sent.
+  bool online = true;
+
+  /// Body of the next heartbeat replies.
+  Uint8List heartbeatBody = HeartbeatParser.encode();
+  int heartbeatsAnswered = 0;
+  int discoveriesAnswered = 0;
+
+  /// Made-up model text for discovery replies.
+  static const String simModelText = 'SIM AMPLIFIER';
 
   /// Probability that one firmware write of a peak threshold leaves the
   /// live DSP value wrong. 0 by default.
@@ -152,9 +169,30 @@ class SimulatedAmp {
 
   SdImageV118 get state => SdImageV118(Uint8List.fromList(image));
 
+  /// Replaces the device name in the image (zero padded to 32 bytes).
+  void setName(String name) {
+    image.fillRange(0, 32, 0);
+    image.setRange(0, name.length, name.codeUnits);
+  }
+
+  /// Sends [command] to the controller unasked, like a change notice.
+  void sendUnsolicited(Command command) {
+    for (final d in command.encodeDatagrams()) {
+      _reply(this, d);
+    }
+  }
+
+  String get name => String.fromCharCodes(image.sublist(0, 32).takeWhile((b) => b != 0));
+
   void receive(Uint8List datagram) {
+    if (!online) return;
     final nd = NetworkData.tryParse(datagram);
     if (nd == null || nd.isAck) return;
+    if (_openImport == null && nd.packetCount == 1 && _isDiscovery(datagram)) {
+      final f = FrameReassembler().add(datagram);
+      if (f != null && f.header.status == CommandStatus.read) _answerDiscovery();
+      return;
+    }
     final open = _openImport;
     if (open != null && (nd.packetCount, nd.lastLen) != open) {
       if (_importSteps.length <= 1) {
@@ -191,6 +229,25 @@ class SimulatedAmp {
     }
   }
 
+  static bool _isDiscovery(Uint8List d) =>
+      d.length >= networkDataSize + 2 &&
+      d[networkDataSize] == 0x55 &&
+      d[networkDataSize + 1] == FunctionCode.discovery;
+
+  void _answerDiscovery() {
+    discoveriesAnswered++;
+    final reply = Command(
+      function: FunctionCode.discovery,
+      status: 1,
+      channel: 3,
+      segment: 10,
+      body: DiscoveryInfo.encode(name, modelText: simModelText, extra: List.filled(15, 0)),
+    );
+    for (final d in reply.encodeDatagrams()) {
+      _reply(this, d);
+    }
+  }
+
   static bool _isImportStart(Uint8List d) =>
       d.length >= networkDataSize + 3 &&
       d[networkDataSize] == 0x55 &&
@@ -218,6 +275,21 @@ class SimulatedAmp {
         function: FunctionCode.sync,
         status: CommandStatus.read,
         body: Uint8List.fromList(image),
+      );
+      for (final d in reply.encodeDatagrams()) {
+        _reply(this, d);
+      }
+      return;
+    }
+    if (h.function == FunctionCode.heartbeat) {
+      if (h.status != CommandStatus.read) return;
+      heartbeatsAnswered++;
+      final reply = Command(
+        function: FunctionCode.heartbeat,
+        status: 1,
+        channel: 0x20,
+        segment: 0x0A,
+        body: Uint8List.fromList(heartbeatBody),
       );
       for (final d in reply.encodeDatagrams()) {
         _reply(this, d);

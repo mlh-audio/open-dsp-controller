@@ -57,6 +57,11 @@ class SessionStats {
   int acksEchoed = 0;
   int readRequests = 0;
   int readsCompleted = 0;
+
+  /// Datagrams of any kind received from this device (ACKs included). A
+  /// change of this counter is the session's only sign of life, so the
+  /// device monitor uses it for the online/offline decision.
+  int datagramsReceived = 0;
   int transactions = 0;
   int verifyRounds = 0;
   int verifyMismatches = 0;
@@ -107,6 +112,18 @@ abstract interface class SessionContext {
 
   /// Reads the full sync image from this device.
   Future<Uint8List> readSyncImage();
+
+  /// Sends the read [request] and returns the first complete reply frame
+  /// that [accept] takes, or null after [attempts] requests without one.
+  ///
+  /// Unlike [readSyncImage] this never throws on timeout: periodic reads
+  /// such as the heartbeat treat a missing reply as "no data this time".
+  Future<ReceivedFrame?> readFrame(
+    Command request, {
+    required bool Function(ReceivedFrame frame) accept,
+    int attempts = 1,
+    Duration? timeout,
+  });
 }
 
 /// Connection state for exactly one device.
@@ -138,8 +155,8 @@ class DeviceSession implements SessionContext {
   Completer<bool>? _ackWaiter;
 
   FrameReassembler? _replyAssembler;
-  Completer<Uint8List?>? _replyWaiter;
-  int _replyFunction = -1;
+  Completer<ReceivedFrame?>? _replyWaiter;
+  bool Function(ReceivedFrame frame)? _replyAccept;
 
   final FrameReassembler _unsolicitedAssembler = FrameReassembler();
   final StreamController<ReceivedFrame> _unsolicited = StreamController.broadcast();
@@ -281,35 +298,53 @@ class DeviceSession implements SessionContext {
 
   @override
   Future<Uint8List> readSyncImage() async {
-    final request = Command(function: FunctionCode.sync, status: CommandStatus.read);
+    final frame = await readFrame(
+      Command(function: FunctionCode.sync, status: CommandStatus.read),
+      accept: (f) => f.header.function == FunctionCode.sync && f.body.length == SdImageV118.length,
+      attempts: config.maxReadAttempts,
+    );
+    if (frame == null) {
+      throw SessionTimeoutException(
+        'no complete sync image from $address after ${config.maxReadAttempts} requests',
+      );
+    }
+    return frame.body;
+  }
+
+  @override
+  Future<ReceivedFrame?> readFrame(
+    Command request, {
+    required bool Function(ReceivedFrame frame) accept,
+    int attempts = 1,
+    Duration? timeout,
+  }) async {
     final datagrams = request.encodeDatagrams();
     // One assembler for all attempts of this read: a lost reply datagram can
     // be filled in by the same step of the reply to a repeated request. This
     // job owns the session, so every reply describes the state after all of
     // our earlier writes. The frame checksum still has to match.
     final assembler = FrameReassembler();
-    for (var attempt = 1; attempt <= config.maxReadAttempts; attempt++) {
+    for (var attempt = 1; attempt <= attempts; attempt++) {
       stats.readRequests++;
-      final waiter = Completer<Uint8List?>();
+      final waiter = Completer<ReceivedFrame?>();
       _replyAssembler = assembler;
-      _replyFunction = FunctionCode.sync;
+      _replyAccept = accept;
       _replyWaiter = waiter;
       // The reply itself proves the request arrived, so the read does not
       // wait for the request's ACK.
       for (final d in datagrams) {
         _transmit(d);
       }
-      final image = await _waitFor(waiter, config.replyTimeout, null);
+      final frame = await _waitFor(waiter, timeout ?? config.replyTimeout, null);
       _replyWaiter = null;
       _replyAssembler = null;
-      if (image != null) {
+      _replyAccept = null;
+      if (frame != null) {
         stats.readsCompleted++;
-        return image;
+        return frame;
       }
     }
-    throw SessionTimeoutException(
-      'no complete sync image from $address after ${config.maxReadAttempts} requests',
-    );
+    return null;
   }
 
   // ---------------------------------------------------------------------------
@@ -319,6 +354,7 @@ class DeviceSession implements SessionContext {
   void handleDatagram(Uint8List data) {
     final nd = NetworkData.tryParse(data);
     if (nd == null) return;
+    stats.datagramsReceived++;
     if (nd.isAck) {
       final pending = _inFlight;
       final waiter = _ackWaiter;
@@ -339,17 +375,21 @@ class DeviceSession implements SessionContext {
     _transmit(ackFor(data));
     final assembler = _replyAssembler;
     final waiter = _replyWaiter;
-    if (assembler != null && waiter != null && !waiter.isCompleted) {
+    final accept = _replyAccept;
+    if (assembler != null && waiter != null && accept != null && !waiter.isCompleted) {
       final frame = assembler.add(data);
-      if (frame != null &&
-          frame.header.function == _replyFunction &&
-          frame.body.length == SdImageV118.length) {
-        waiter.complete(frame.body);
+      if (frame == null) return;
+      if (accept(frame)) {
+        waiter.complete(frame);
+      } else if (!_unsolicited.isClosed) {
+        // Something else completed while we waited (a late heartbeat, a
+        // change notice): pass it on instead of dropping it.
+        _unsolicited.add(frame);
       }
       return;
     }
     final frame = _unsolicitedAssembler.add(data);
-    if (frame != null) _unsolicited.add(frame);
+    if (frame != null && !_unsolicited.isClosed) _unsolicited.add(frame);
   }
 
   Future<void> close() => _unsolicited.close();
