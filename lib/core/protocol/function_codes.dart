@@ -31,6 +31,11 @@ abstract final class FunctionCode {
   /// Sync: full device state (.sd image). Status 2 reads it, status 1 imports.
   static const int sync = 27;
 
+  /// Factory reset, body one byte (1). Observed from another controller
+  /// program against the v118 emulator: the device answers about 660 ms
+  /// later with a full sync (status 3). Confirm on a device.
+  static const int factoryReset = 16;
+
   static const int filterType = 30;
   static const int filterBoost = 31;
   static const int filterFreq = 32;
@@ -91,6 +96,11 @@ abstract final class FunctionCode {
 
 /// Header status byte.
 abstract final class CommandStatus {
+  /// Status 0. Used for scene store and "clear all names" (function 59,
+  /// operations 1 and 3); the device answers a store with a status 3 frame
+  /// that echoes the 34-byte body. Observed from another controller
+  /// program against the emulator; confirm on a device.
+  static const int store = 0;
   static const int write = 1;
   static const int read = 2;
 }

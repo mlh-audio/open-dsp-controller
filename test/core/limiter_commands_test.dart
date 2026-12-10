@@ -55,4 +55,27 @@ void main() {
     expect(cmd.body.sublist(2).every((b) => b == 0), isTrue);
     expect(() => PresetCommands.recall(256), throwsA(isA<ValidationException>()));
   });
+
+  test('scene statuses as observed: store and clear 0, recall 1, read 2', () {
+    expect(PresetCommands.save(0, 'A').status, CommandStatus.store);
+    expect(PresetCommands.save(0, 'A').body.sublist(0, 3), [1, 0, 65]);
+    expect(PresetCommands.clearAllNames().status, CommandStatus.store);
+    expect(PresetCommands.clearAllNames().body[0], 3);
+    expect(PresetCommands.recall(1).status, CommandStatus.write);
+    expect(PresetCommands.readDirectory().status, CommandStatus.read);
+    final reset = PresetCommands.factoryReset();
+    expect(reset.function, 16);
+    expect(reset.status, CommandStatus.write);
+    expect(reset.body, [1]);
+  });
+
+  test('ACK wait backs off to the observed 1.05 s spacing', () {
+    const c = SessionConfig();
+    expect(
+      [for (var i = 1; i <= 8; i++) c.ackTimeoutFor(i).inMilliseconds],
+      [150, 300, 600, 1050, 1050, 1050, 1050, 1050],
+    );
+    const slow = SessionConfig(ackTimeout: Duration(milliseconds: 1500));
+    expect(slow.ackTimeoutFor(3).inMilliseconds, 1500);
+  });
 }

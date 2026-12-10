@@ -220,7 +220,7 @@ void main() {
       expect(save.body.sublist(0, 7), [1, 5, ...'Test5'.codeUnits]);
       expect(save.body.sublist(7).every((b) => b == 0), isTrue);
       final clear = PresetCommands.clearAllNames();
-      expect((clear.status, clear.body.length), (CommandStatus.write, 34));
+      expect((clear.status, clear.body.length), (CommandStatus.store, 34));
       expect(clear.body.first, 3);
       // A directory read always carries the full body: with an empty body
       // the emulator reused the previous request's operation byte.

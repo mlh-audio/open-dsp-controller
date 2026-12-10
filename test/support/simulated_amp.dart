@@ -93,6 +93,12 @@ class SimulatedAmp {
   /// Made-up model text for discovery replies.
   static const String simModelText = 'SIM AMPLIFIER';
 
+  /// MAC sent in the discovery reply (locally administered, made up).
+  List<int> discoveryMac = const [0x02, 0, 0, 0, 0, 1];
+
+  /// List status code sent in the discovery reply (byte 74).
+  int discoveryStatus = 0;
+
   /// Probability that one firmware write of a peak threshold leaves the
   /// live DSP value wrong. 0 by default.
   double peakRaceProbability = 0;
@@ -292,7 +298,11 @@ class SimulatedAmp {
       status: 1,
       channel: 3,
       segment: 10,
-      body: DiscoveryInfo.encode(name, modelText: simModelText, extra: List.filled(15, 0)),
+      body: DiscoveryInfo.encode(
+        name,
+        modelText: simModelText,
+        extra: DiscoveryInfo.encodeInfo(mac: discoveryMac, status: discoveryStatus),
+      ),
     );
     for (final d in reply.encodeDatagrams(_rule)) {
       _reply(this, d);

@@ -10,17 +10,41 @@ import '../transport/datagram_transport.dart';
 class SessionConfig {
   const SessionConfig({
     this.ackTimeout = const Duration(milliseconds: 150),
+    this.ackTimeoutMax = const Duration(milliseconds: 1050),
     this.maxSendAttempts = 8,
     this.replyTimeout = const Duration(milliseconds: 400),
     this.maxReadAttempts = 20,
     this.maxVerifyRounds = 6,
+    this.readAckGrace = const Duration(milliseconds: 50),
   });
 
-  /// How long to wait for the ACK of one datagram before resending it.
+  /// How long to wait for the ACK of one datagram before the first resend.
+  /// Each further attempt waits twice as long, up to [ackTimeoutMax].
   final Duration ackTimeout;
 
-  /// Attempts per datagram (first send + retries) before giving up.
+  /// Longest wait for one ACK. Another controller program was observed
+  /// (against the emulators, Dec 2026) resending an unacknowledged command
+  /// 3 times, 1.05 s apart, and then giving up without a message. We start
+  /// faster (lossy networks) and back off to that spacing, so a device that
+  /// is busy applying an import (the emulator ACKed the next datagram only
+  /// after ~375 ms) is not flooded with duplicates. Confirm on a device.
+  final Duration ackTimeoutMax;
+
+  /// Attempts per datagram (first send + retries) before giving up. With
+  /// the defaults the last attempt ends after about 6.3 s, which covers the
+  /// observed 3 x 1.05 s.
   final int maxSendAttempts;
+
+  /// ACK wait for [attempt] (1-based): [ackTimeout] doubled per attempt,
+  /// capped at [ackTimeoutMax] (or at [ackTimeout] if that is larger).
+  Duration ackTimeoutFor(int attempt) {
+    final cap = ackTimeoutMax > ackTimeout ? ackTimeoutMax : ackTimeout;
+    var t = ackTimeout;
+    for (var i = 1; i < attempt && t < cap; i++) {
+      t *= 2;
+    }
+    return t > cap ? cap : t;
+  }
 
   /// How long to wait for a complete reply to a read request.
   final Duration replyTimeout;
@@ -30,6 +54,14 @@ class SessionConfig {
 
   /// Write + read-back rounds per transaction before reporting failure.
   final int maxVerifyRounds;
+
+  /// The device also ACKs read requests, and that ACK can arrive after the
+  /// reply. ACKs a read is still owed are therefore not taken as the ACK of
+  /// a datagram sent within this time after the read. Since an ACK does not
+  /// identify its datagram, this is the only way to keep a late read ACK
+  /// from confirming a write that was lost. A genuine ACK swallowed this way
+  /// only costs a resend.
+  final Duration readAckGrace;
 }
 
 /// A send or read ran out of attempts. Raised inside a session job only.
@@ -51,6 +83,10 @@ class SessionStats {
 
   /// ACKs that arrived while nothing was waiting (late or duplicated).
   int acksUnmatched = 0;
+
+  /// ACKs that arrived during a send shortly after a read and were taken
+  /// as the read request's late ACK (see [SessionConfig.readAckGrace]).
+  int acksOwedToRead = 0;
 
   /// Accepted ACKs that also echoed the datagram's header. The v118
   /// emulator never echoes, so this stays 0 there.
@@ -158,6 +194,14 @@ class DeviceSession implements SessionContext {
   Future<void> _tail = Future.value();
 
   Uint8List? _inFlight;
+
+  /// ACKs a finished read is still owed (see [SessionConfig.readAckGrace]).
+  int _owedReadAcks = 0;
+  Timer? _owedReadAcksTimer;
+
+  /// ACKs that arrived while a read was waiting for its reply.
+  int _readAcksSeen = 0;
+  bool _reading = false;
   Completer<bool>? _ackWaiter;
 
   FrameReassembler? _replyAssembler;
@@ -288,7 +332,7 @@ class DeviceSession implements SessionContext {
         _inFlight = datagram;
         _ackWaiter = waiter;
         _transmit(datagram);
-        acked = await _waitFor(waiter, config.ackTimeout, false);
+        acked = await _waitFor(waiter, config.ackTimeoutFor(attempt), false);
         _inFlight = null;
         _ackWaiter = null;
         if (acked) break;
@@ -332,27 +376,46 @@ class DeviceSession implements SessionContext {
     // job owns the session, so every reply describes the state after all of
     // our earlier writes. The frame checksum still has to match.
     final assembler = FrameReassembler();
-    for (var attempt = 1; attempt <= attempts; attempt++) {
-      stats.readRequests++;
-      final waiter = Completer<ReceivedFrame?>();
-      _replyAssembler = assembler;
-      _replyAccept = accept;
-      _replyWaiter = waiter;
-      // The reply itself proves the request arrived, so the read does not
-      // wait for the request's ACK.
-      for (final d in datagrams) {
-        _transmit(d);
+    var requestsSent = 0;
+    _reading = true;
+    _readAcksSeen = 0;
+    try {
+      for (var attempt = 1; attempt <= attempts; attempt++) {
+        stats.readRequests++;
+        final waiter = Completer<ReceivedFrame?>();
+        _replyAssembler = assembler;
+        _replyAccept = accept;
+        _replyWaiter = waiter;
+        // The reply itself proves the request arrived, so the read does not
+        // wait for the request's ACK.
+        for (final d in datagrams) {
+          _transmit(d);
+        }
+        requestsSent += datagrams.length;
+        final frame = await _waitFor(waiter, timeout ?? config.replyTimeout, null);
+        _replyWaiter = null;
+        _replyAssembler = null;
+        _replyAccept = null;
+        if (frame != null) {
+          stats.readsCompleted++;
+          return frame;
+        }
       }
-      final frame = await _waitFor(waiter, timeout ?? config.replyTimeout, null);
-      _replyWaiter = null;
-      _replyAssembler = null;
-      _replyAccept = null;
-      if (frame != null) {
-        stats.readsCompleted++;
-        return frame;
-      }
+      return null;
+    } finally {
+      _reading = false;
+      _oweReadAcks(requestsSent - _readAcksSeen);
     }
-    return null;
+  }
+
+  void _oweReadAcks(int n) {
+    _owedReadAcksTimer?.cancel();
+    _owedReadAcks = n > 0 ? n : 0;
+    if (_owedReadAcks == 0 || config.readAckGrace <= Duration.zero) {
+      _owedReadAcks = 0;
+      return;
+    }
+    _owedReadAcksTimer = Timer(config.readAckGrace, () => _owedReadAcks = 0);
   }
 
   // ---------------------------------------------------------------------------
@@ -370,7 +433,12 @@ class DeviceSession implements SessionContext {
       // so any ACK from this device confirms the datagram in flight. A late
       // ACK can therefore confirm the wrong datagram; read-back in
       // transact() is what catches that.
-      if (pending != null && waiter != null && !waiter.isCompleted && isDeviceAck(data)) {
+      if (_reading) _readAcksSeen++;
+      if (pending != null && waiter != null && !waiter.isCompleted && _owedReadAcks > 0) {
+        // Most likely the late ACK of the preceding read request.
+        _owedReadAcks--;
+        stats.acksOwedToRead++;
+      } else if (pending != null && waiter != null && !waiter.isCompleted && isDeviceAck(data)) {
         stats.acksMatched++;
         if (ackMatchesPacket(data, pending)) stats.acksEchoed++;
         waiter.complete(true);
@@ -400,7 +468,10 @@ class DeviceSession implements SessionContext {
     if (frame != null && !_unsolicited.isClosed) _unsolicited.add(frame);
   }
 
-  Future<void> close() => _unsolicited.close();
+  Future<void> close() {
+    _owedReadAcksTimer?.cancel();
+    return _unsolicited.close();
+  }
 
   void _transmit(Uint8List datagram) {
     stats.datagramsSent++;

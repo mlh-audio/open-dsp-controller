@@ -42,11 +42,20 @@ class AdapterConfig {
   final ImportConfig importConfig;
 
   /// Wait after a preset recall before reading back. Documented: the DSP
-  /// writes of a recall take about 510 ms in emulation.
+  /// writes of a recall take about 510 ms in emulation; the emulator also
+  /// pushed a full sync on its own ~390 ms after the recall ACK (seen with
+  /// another controller program). The session ACKs that push like any
+  /// data frame; the read-back after this wait stays the authority.
   final Duration recallSettle;
 
   /// Write + read-back rounds per limiter write.
   final int maxLimiterRounds;
+
+  /// A limiter field that stays unchanged after this many write rounds is
+  /// reported as adjusted by the device (clamped) and not resent. Was 2;
+  /// with 2, a write lost twice while a late ACK confirmed it looked like a
+  /// clamp in the loss harness (about 1 in 60 runs).
+  static const int unchangedRoundsBeforeAdjusted = 3;
 
   /// After recalling a slot that turns out to be erased, import the state
   /// from before the recall again.
@@ -273,7 +282,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
           if (before.valueOf(f) == state.valueOf(f) && target.differences(state).contains(f)) {
             final n = (unchangedRounds[f] ?? 0) + 1;
             unchangedRounds[f] = n;
-            if (n >= 2) adjusted[f] = state.valueOf(f);
+            if (n >= AdapterConfig.unchangedRoundsBeforeAdjusted) adjusted[f] = state.valueOf(f);
           }
         }
         error = null;

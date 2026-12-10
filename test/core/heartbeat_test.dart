@@ -78,14 +78,20 @@ void main() {
       expect(HeartbeatParser.tryParse(Uint8List(0), PlatformGeneration.v118), isNull);
     });
 
-    test('newer platform: limiter sign and flag meaning are not assumed', () {
-      final body = HeartbeatParser.encode(limiter: [3, -3, 0, 0], signalFlag: [0, 1, 0xFF, 0]);
+    test('newer platform: negative limiter = reduction, flag 0 = input clip (observed)', () {
+      final body = HeartbeatParser.encode(limiter: [3, -3, 0, 0], signalFlag: [0, 1, 0xFF, 2]);
       final t = HeartbeatParser.tryParse(body, PlatformGeneration.v119)!;
-      expect(t.channels[0].limiterReductionDb, -3);
+      expect(t.channels[0].limiterReductionDb, 0, reason: 'positive = no reduction');
       expect(t.channels[1].limiterReductionDb, -3);
       expect(t.channels[0].limiterRaw, 3);
       expect(t.channels[0].overThreshold, isNull);
       expect(t.channels[2].signalFlagRaw, 255);
+      expect([for (final c in t.channels) c.inputClip], [true, false, false, false]);
+    });
+
+    test('older platform: no input clip meaning', () {
+      final t = HeartbeatParser.tryParse(HeartbeatParser.encode(), PlatformGeneration.v118)!;
+      expect(t.channels[0].inputClip, isNull);
     });
   });
 

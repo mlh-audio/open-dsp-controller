@@ -123,4 +123,62 @@ void main() {
       async.flushMicrotasks();
     });
   });
+
+  group('reply info bytes (observed from another controller program vs emulator)', () {
+    test('MAC, status, online and IP problem flag are decoded', () {
+      final body = DiscoveryInfo.encode(
+        '39404B06-005118-XYZ',
+        modelText: 'M',
+        extra: DiscoveryInfo.encodeInfo(
+          mac: [0x02, 0x11, 0x22, 0x33, 0x44, 0x55],
+          status: 9,
+          ipProblem: true,
+        ),
+      );
+      expect(body.length, DiscoveryInfo.length);
+      final info = DiscoveryInfo.tryParse(body)!;
+      expect(info.hasMac, isTrue);
+      expect(info.macText, '02:11:22:33:44:55');
+      expect(info.deviceKey, '02:11:22:33:44:55');
+      expect(info.statusCode, 9);
+      expect(info.status, DiscoveryStatus.temperature);
+      expect(info.networkOnline, isTrue);
+      expect(info.ipProblem, isTrue);
+    });
+
+    test('all-zero MAC, offline byte and unknown codes', () {
+      final extra = DiscoveryInfo.encodeInfo(status: 3, online: false)..[11] = 5;
+      final info = DiscoveryInfo.tryParse(DiscoveryInfo.encode('A-B-C', extra: extra))!;
+      expect(info.hasMac, isFalse);
+      expect(info.macText, isNull);
+      expect(info.deviceKey, isNull);
+      expect(info.networkOnline, isFalse);
+      expect(info.status, DiscoveryStatus.normal, reason: 'code 3 is shown as normal');
+      expect(DiscoveryStatus.fromCode(7), DiscoveryStatus.unknown);
+    });
+
+    test('short body: info getters are null', () {
+      final info = DiscoveryInfo.tryParse(DiscoveryInfo.encode('A-B-C'))!;
+      expect(info.mac, isNull);
+      expect(info.statusCode, isNull);
+      expect(info.networkOnline, isNull);
+      expect(info.ipProblem, isNull);
+    });
+
+    test('registry finds an amp by its MAC', () {
+      fakeAsync((async) {
+        final net = SimNetwork(seed: 2, loss: 0);
+        net.addAmp(hostOf(0));
+        net.addAmp(hostOf(1));
+        net.amps[hostOf(1)]!.discoveryMac = const [0x02, 0, 0, 0, 0, 0x42];
+        final disc = DeviceDiscovery(net, now: () => async.elapsed);
+        disc.scan(repeats: 1);
+        async.elapse(const Duration(seconds: 2));
+        expect(disc.byMac('02:00:00:00:00:42')!.host, hostOf(1));
+        expect(disc.byMac('02:00:00:00:00:99'), isNull);
+        disc.close();
+        async.flushMicrotasks();
+      });
+    });
+  });
 }

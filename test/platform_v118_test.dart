@@ -155,7 +155,8 @@ void main() {
       expect(r!.readBackVerified, isTrue);
       expect(r!.deviceAdjusted, {'peak.threshold': SimulatedAmp.peakMax});
       expect(r!.mismatches, ['peak.threshold']);
-      expect(r!.sentFields.where((f) => f == 'peak.threshold').length, lessThanOrEqualTo(3));
+      // Sent at most once per round (unchanged 3 times after the first).
+      expect(r!.sentFields.where((f) => f == 'peak.threshold').length, lessThanOrEqualTo(4));
       rig.close(async);
     });
   });
