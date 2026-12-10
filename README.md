@@ -78,7 +78,9 @@ See `CHANGELOG.md`. Every milestone PR adds its entry there.
 
 ## License
 
-MIT, see `LICENSE`.
+Proprietary. Copyright (c) 2026 Marvin Luca Hannas. All rights reserved.
+No use, copying or distribution without written permission, see `LICENSE`.
+Third-party dependencies keep their own licenses, see `NOTICE`.
 
 ## Integration tests against the emulator (optional)
 
