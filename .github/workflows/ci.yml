@@ -1,10 +1,27 @@
 name: CI
 
+# Minute budget (private repo, GitHub Free): Linux counts 1x, Windows 2x,
+# macOS 10x. Pull requests therefore only run analyze + tests on Linux.
+# Platform builds run after a merge to main, or by hand (workflow_dispatch).
+# Documentation-only changes trigger nothing.
+
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "doc/**"
+      - "**.md"
+      - "LICENSE"
+      - "NOTICE"
   pull_request:
+    paths-ignore:
+      - "doc/**"
+      - "**.md"
+      - "LICENSE"
+      - "NOTICE"
+  workflow_dispatch:
 
+# A newer commit on the same branch or PR cancels the older run.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -16,35 +33,26 @@ jobs:
   test:
     name: Analyze + test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          cache: true # Flutter SDK and pub cache
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
 
-  build:
-    name: Build ${{ matrix.target }}
+  build-apple:
+    # macOS and iOS share one runner: one setup instead of two at 10x.
+    name: Build macOS + iOS
+    if: github.event_name != 'pull_request'
     needs: test
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: macos
-            os: macos-latest
-            cmd: flutter build macos --debug
-          - target: ios
-            os: macos-latest
-            cmd: flutter build ios --debug --no-codesign
-          - target: windows
-            os: windows-latest
-            cmd: flutter build windows --debug
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -53,4 +61,21 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - run: ${{ matrix.cmd }}
+      - run: flutter build macos --debug
+      - run: flutter build ios --debug --no-codesign
+
+  build-windows:
+    name: Build Windows
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --debug

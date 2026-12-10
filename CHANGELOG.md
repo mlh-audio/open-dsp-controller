@@ -8,6 +8,19 @@ tags start with that release.
 
 ## [Unreleased]
 
+### CI: fewer paid minutes
+
+#### Changed
+- Pull requests run only analyze + tests on Linux. The macOS/iOS and Windows
+  builds run after a merge to `main` or when started by hand
+  (`workflow_dispatch`).
+- macOS and iOS are built in one job on one runner instead of two.
+- Changes that only touch `doc/`, Markdown files, `LICENSE` or `NOTICE` do
+  not start CI.
+- Job time limits (20 min test, 30 min builds) so a hung build cannot burn
+  minutes. Older runs on the same branch are still cancelled by newer ones.
+- The manual emulator workflow is unchanged.
+
 ### Documentation: UI specification
 
 #### Added
