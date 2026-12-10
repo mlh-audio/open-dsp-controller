@@ -8,6 +8,14 @@ tags start with that release.
 
 ## [Unreleased]
 
+### UI specification: testability rule
+
+#### Changed
+- `doc/ui-spec.md` section 15 states explicitly that the whole UI is tested
+  automatically with Flutter: stable keys and semantics on every control,
+  no real I/O in widgets, tests in the same PR as each UI milestone, where
+  each suite runs (Linux CI vs Mac runner).
+
 ### UI specification revised before U1
 
 #### Changed
