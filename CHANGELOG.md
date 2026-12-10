@@ -27,6 +27,10 @@ tags start with that release.
 - First run on the Mac runner: `subosito/flutter-action` needs `jq`, which
   macOS lacked. `check_setup.sh` now checks it and runs before the Flutter
   setup; `setup_macos.sh` installs it with Homebrew.
+- Second run: all 22 emulator tests passed on the Mac, but the job then
+  timed out uploading the 2 GB Flutter SDK to the GitHub cache. The
+  emulator job no longer uses `actions/cache`; the SDK stays in the runner's
+  local tool cache.
 - `tool/emulator_runner/check_setup.sh`: fails the job on a missing folder,
   firmware, Python package or loopback alias instead of skipping every test;
   points `/tmp/emu` at the v118 emulator, which reads a file from that fixed

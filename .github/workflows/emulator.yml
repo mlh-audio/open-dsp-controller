@@ -81,7 +81,10 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          # No actions/cache on the self-hosted runner: uploading the 2 GB
+          # macOS SDK to the GitHub cache took longer than the job timeout.
+          # The SDK stays in the runner's local tool cache and is reused.
+          cache: false
 
       - id: pubget
         run: flutter pub get
