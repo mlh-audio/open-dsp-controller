@@ -34,6 +34,10 @@ class SimNetwork implements DatagramTransport {
 
   int sent = 0;
   int dropped = 0;
+
+  /// Every datagram the controller handed to [send], in order, per host
+  /// (before loss). Lets tests check what the engine sent and when.
+  final Map<String, List<Uint8List>> clientLog = {};
   int duplicated = 0;
 
   SimulatedAmp addAmp(String host) => amps[host] = SimulatedAmp(
@@ -51,6 +55,7 @@ class SimNetwork implements DatagramTransport {
   @override
   void send(DeviceAddress to, Uint8List data) {
     final amp = amps[to.host];
+    (clientLog[to.host] ??= []).add(Uint8List.fromList(data));
     _carry(data, (d) => amp?.receive(d));
   }
 

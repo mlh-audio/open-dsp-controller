@@ -18,6 +18,12 @@ class AppliedCommand {
 ///   link bitmask) and the full EQ block 52 to its state image.
 /// * Answers a sync read (27, status 2) with its full 2232-byte image, sent
 ///   once and never retransmitted (worst case for the client).
+/// * Takes a sync import (27, status 1) of 2232 bytes if its flow letter and
+///   platform digits match its own name, and keeps its own name.
+/// * Models the documented import interruption: a datagram of another
+///   command that arrives after the first datagram of a multi-datagram
+///   import drops the import and that command, both still ACKed; after the
+///   second or later import datagram only that command is lost, without ACK.
 class SimulatedAmp {
   SimulatedAmp(this.address, void Function(SimulatedAmp from, Uint8List data) reply)
     : _reply = reply,
@@ -28,6 +34,29 @@ class SimulatedAmp {
   final Uint8List image;
   final FrameReassembler _assembler = FrameReassembler();
   final List<AppliedCommand> applied = [];
+
+  /// Name this amp reports in the first 32 bytes of its image. Flow letter
+  /// `B` at index 5 and platform `005` at 9-11, like the documented scheme;
+  /// the rest is made up.
+  static const String simName = 'SIM00B00-005000';
+
+  /// Imports that arrived complete and were taken.
+  int importsApplied = 0;
+
+  /// Imports dropped because another command came in after datagram 1.
+  int importsInterrupted = 0;
+
+  /// Foreign commands lost (no ACK) during the later part of an import.
+  int commandsLostDuringImport = 0;
+
+  /// Test knob for negative controls: while > 0, each import that starts is
+  /// treated as if another sender's command arrived right after its first
+  /// datagram (import dropped, everything ACKed). Decremented per use.
+  int interruptNextImports = 0;
+
+  // Transport signature (packetCount, lastLen) of the import in progress.
+  (int, int)? _openImport;
+  final Set<int> _importSteps = {};
 
   static const List<double> peqDefaultFreqs = [
     20,
@@ -47,7 +76,7 @@ class SimulatedAmp {
   /// like a subwoofer preset.
   static Uint8List initialImage() {
     final img = Uint8List(SdImageV118.length);
-    img.setRange(0, 7, 'SIM-AMP'.codeUnits);
+    img.setRange(0, simName.length, simName.codeUnits);
     for (var ch = 0; ch < SdImageV118.channelCount; ch++) {
       for (final io in ChannelIo.values) {
         for (var s = 0; s < filterSlotCount; s++) {
@@ -69,13 +98,63 @@ class SimulatedAmp {
   void receive(Uint8List datagram) {
     final nd = NetworkData.tryParse(datagram);
     if (nd == null || nd.isAck) return;
+    final open = _openImport;
+    if (open != null && (nd.packetCount, nd.lastLen) != open) {
+      if (_importSteps.length <= 1) {
+        // Import and command are both lost, yet both are acknowledged.
+        importsInterrupted++;
+        _openImport = null;
+        _importSteps.clear();
+        _assembler.reset();
+        _reply(this, ackFor(datagram));
+      } else {
+        commandsLostDuringImport++;
+      }
+      return;
+    }
     _reply(this, ackFor(datagram));
+    if (nd.step == 1 && nd.packetCount > 1 && _isImportStart(datagram)) {
+      _openImport = (nd.packetCount, nd.lastLen);
+      _importSteps.clear();
+    }
+    if (_openImport != null) _importSteps.add(nd.step);
+    if (_openImport != null && nd.step == 1 && interruptNextImports > 0) {
+      interruptNextImports--;
+      importsInterrupted++;
+      _openImport = null;
+      _importSteps.clear();
+      _assembler.reset();
+      return;
+    }
     final frame = _assembler.add(datagram);
-    if (frame != null) _apply(frame);
+    if (frame != null) {
+      _openImport = null;
+      _importSteps.clear();
+      _apply(frame);
+    }
   }
+
+  static bool _isImportStart(Uint8List d) =>
+      d.length >= networkDataSize + 3 &&
+      d[networkDataSize] == 0x55 &&
+      d[networkDataSize + 1] == FunctionCode.sync &&
+      d[networkDataSize + 2] == CommandStatus.write;
 
   void _apply(ReceivedFrame f) {
     final h = f.header;
+    if (h.function == FunctionCode.sync && h.status == CommandStatus.write) {
+      applied.add(AppliedCommand(h, f.body));
+      final body = f.body;
+      if (body.length == SdImageV118.length &&
+          body[5] == image[5] &&
+          body[9] == image[9] &&
+          body[10] == image[10] &&
+          body[11] == image[11]) {
+        image.setRange(32, SdImageV118.length, body, 32);
+        importsApplied++;
+      }
+      return;
+    }
     if (h.function == FunctionCode.sync && h.status == CommandStatus.read) {
       final reply = Command(
         function: FunctionCode.sync,
