@@ -8,6 +8,51 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 9: newer-platform (v119) adapter
+
+#### Added
+- `V119Adapter` replaces the M4 stub. Same function codes and payloads as
+  v118 (dispatch on header byte 1, peak hold/decay/threshold 40/41/42),
+  verified by read-back like v118: limiter writes, limiter check and
+  rewrite after import and recall (the platform uses a software safeload
+  too; `KnownIssue.peakSafeloadTimingOpen`), preset import/export, recall,
+  state edits, FIR, scenes, peak threshold refresh.
+- `PresetV119`: the 2687-byte state (v118 layout + 4 noise gate thresholds
+  + 451 reserved bytes), validation, the fields the firmware does not take
+  from an import (rotary lock, scene name, priorities, gain fields, limiter
+  max values; `KnownIssue.importIgnoresFields`), and the V1.1.9 conversion
+  of v118 files (-70 dB thresholds, 451 zero bytes). `V118Conversion`
+  chooses whether the firmware converts a v118 file itself (default, like
+  V1.1.9: emulator changed input volumes 0 dB -> -18 dB, reported, not
+  compared) or the values are taken literally.
+- `Packetisation.v119` (count = ceil(n/450), lastLen 450 on exact
+  multiples); the v119 adapter switches its session to it.
+- `DeviceParameter.noiseGateThreshold` (code 87, signed dB, -100..0) as a
+  verified single command, decoded from change notices too.
+- `ChannelLimits.newerPlatform`: emulator ranges (RMS release 2-32, peak
+  hold 1-2000, peak decay 20-4000) refused before sending, because the
+  firmware ACKs out-of-range values and ignores them.
+- v119 output mode: single command 49 with read-back; other fields the
+  device changed with it (70 V: output high-pass slot 0 to 100 Hz) are
+  listed in `DeviceApplyReport.notes`. FIR remove uses the reset request
+  (status 6).
+- Emulator integration tests for v119 (`test/integration/emulator_v119_test.dart`,
+  bridge `tool/emulator_bridge/run_bridge_v119.py`), skipped without
+  `OPEN_DSP_V119_EMULATOR_DIR`. The simulated amp has a newer-platform mode.
+
+#### Changed
+- The v118 adapter's logic moved into `StateImageAdapter`, shared by both
+  adapters; `V118AdapterConfig` is now `AdapterConfig` (alias kept).
+- `PlatformAdapters.forDevice` takes `v119Config` instead of
+  `allowUnverifiedV119Writes`.
+- Sync reads and `SdImageV118` accept the 2687-byte state (the view reads
+  the shared first 2232 bytes), so group EQ and parameter writes work on
+  both platforms.
+
+#### Removed
+- The M4 stub's assumptions (dispatch `rxbyte >> 4`, "no safeload",
+  "~2016-byte state") and its ACK-only threshold writes.
+
 ### Milestone 8: FIR, preset files with FIR, scene directory
 
 #### Added

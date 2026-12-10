@@ -10,12 +10,17 @@ import 'filter_band.dart';
 /// blocks are decoded here; the full codec is a later milestone.
 class SdImageV118 {
   SdImageV118(this.bytes) {
-    if (bytes.length != length) {
-      throw FormatException('Expected $length bytes, got ${bytes.length}');
+    if (!acceptedLengths.contains(bytes.length)) {
+      throw FormatException('Expected ${acceptedLengths.join(' or ')} bytes, got ${bytes.length}');
     }
   }
 
   static const int length = 2232;
+
+  /// The v118 image, and the newer platform's 2687-byte image, whose first
+  /// 2232 bytes have the same layout (proven field by field in its
+  /// emulator). This view only reads those first bytes.
+  static const List<int> acceptedLengths = [length, 2687];
   static const int channelCount = 4;
   static const int channelBase = 36;
   static const int channelStride = 515;

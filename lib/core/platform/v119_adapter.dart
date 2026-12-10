@@ -1,175 +1,263 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../fir/fir_filter.dart';
 import '../model/validation.dart';
 import '../preset/preset_file.dart';
+import '../preset/preset_v118.dart';
+import '../preset/preset_v118_codec.dart';
+import '../preset/preset_v119.dart';
+import '../preset/preset_validation.dart';
 import '../preset/scene_directory.dart';
-import '../protocol/limiter_commands.dart';
+import '../protocol/fir_commands.dart';
+import '../protocol/frame.dart';
+import '../protocol/function_codes.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
 import 'platform_adapter.dart';
+import 'state_image_adapter.dart';
 
-/// Adapter for platform 106 (firmware 1.19 family). A deliberate stub.
+/// Adapter for platform 106 (firmware 1.19 family).
 ///
-/// What our documentation supports for v119 (static analysis and a partial
-/// emulation, nothing run end to end, nothing on hardware):
+/// Evidence: the platform's emulator over a UDP round trip (single writes
+/// with read-back, full imports, value ranges) and the vendor software
+/// V1.1.9 read statically (`reports/v119_protocol_cleanroom.md`,
+/// `v119_pc_software_findings.md`). Nothing ran on hardware.
 ///
-/// * Same name scheme, so detection and the gain-class warning work.
-/// * Peak threshold, hold and decay are separate commands, each writing its
-///   own DSP address directly. The shared safeload buffer behind the v118
-///   peak threshold race was not found in v119, so this adapter does not
-///   report that race.
-/// * The peak limiter calibration matches v118, so the peak overshoot
-///   applies here too.
+/// What is the same as v118: function codes (dispatch on header byte 1),
+/// payloads, the first 2232 bytes of the state, limiter, FIR and scene
+/// commands. What differs, and how this adapter handles it:
 ///
-/// What is not known, and therefore throws [UnsupportedError]:
-///
-/// * The sync / preset layout (about 2016 bytes, unconfirmed). Without it
-///   there is no read-back, no preset import, no preset recall check and no
-///   output mode change. TODO(v119): implement once the layout is confirmed
-///   from a real v119 export.
-/// * The payload layout of hold, decay, attack, release and bypass: in the
-///   emulation those handlers did not react to the v118 layout. TODO(v119).
-///
-/// With [allowUnverifiedWrites] the RMS and peak thresholds can be sent in
-/// the v118 layout (the only limiter handlers seen writing to the DSP with
-/// it). Those writes are acknowledged, never verified, and say so.
-class V119Adapter implements PlatformAdapter {
+/// * **State = 2687 bytes**: v118 layout + 4 noise gate thresholds + 451
+///   reserved bytes ([PresetV119]). Read-back, import and export use it.
+/// * **Packetisation**: `count = ceil(n/450)`, `lastLen = 450` for exact
+///   multiples. The constructor switches the session to it.
+/// * **Software safeload here too** ([KnownIssue.peakSafeloadTimingOpen]):
+///   the same limiter read-back and rewrite after every whole-device
+///   operation as on v118, and active peak limiters stay "unverified".
+/// * **Writes outside the accepted ranges are acknowledged but ignored**:
+///   [ChannelLimits.newerPlatform] refuses them before sending; read-back
+///   stays the only proof.
+/// * **Import does not take every field** ([KnownIssue.importIgnoresFields]):
+///   the read-back check leaves those out, and [editState] refuses edits of
+///   them instead of importing something that would not arrive.
+/// * **Output mode by single command** (code 49) with read-back. The
+///   emulator showed the device changing other fields with it (70 V: output
+///   high-pass slot 0 to 100 Hz and a bridge byte); they are reported in
+///   [DeviceApplyReport.notes], not undone.
+/// * **v118 files** are converted like V1.1.9 does (thresholds -70 dB, 451
+///   zero bytes), see [AdapterConfig.v118Conversion] for what the firmware
+///   does with them.
+/// * **FIR remove** uses the platform's own reset request (status 6).
+/// * The firmware does not check the platform of an import; this adapter
+///   does, before anything is sent.
+class V119Adapter extends StateImageAdapter {
   V119Adapter(
-    this.session,
-    this.identity, {
-    this.allowUnverifiedWrites = false,
-    this.commands = const LimiterCommands(),
-  });
+    super.session,
+    super.identity, {
+    super.config = defaultConfig,
+    super.validator = const PresetValidator(),
+  }) {
+    session.packetisation = Packetisation.v119;
+  }
 
-  @override
-  final DeviceSession session;
-  @override
-  final DeviceIdentity identity;
-  final bool allowUnverifiedWrites;
-  final LimiterCommands commands;
+  /// Default timing of [AdapterConfig] with [ChannelLimits.newerPlatform].
+  static const AdapterConfig defaultConfig = AdapterConfig(limits: ChannelLimits.newerPlatform);
 
   @override
   PlatformGeneration get generation => PlatformGeneration.v119;
 
   @override
   Set<KnownIssue> get knownIssues => const {
-    KnownIssue.unverifiedProtocol,
+    KnownIssue.peakSafeloadTimingOpen,
+    KnownIssue.importIgnoresFields,
     KnownIssue.peakOvershoot,
+    KnownIssue.unverifiedProtocol,
   };
 
-  static Never _unsupported(String what) => throw UnsupportedError(
-    'v119: $what is not supported yet; the v119 state layout and payloads are not confirmed',
-  );
+  @override
+  int get stateLength => PresetV119.length;
+
+  /// 40 slots (size of the emulator's reply).
+  @override
+  int get sceneDirectoryLength => SceneDirectory.v119Length;
 
   @override
-  Future<LimiterWriteResult> setLimiter(int channel, LimiterTarget target) {
-    if (!allowUnverifiedWrites) {
-      _unsupported('limiter writes (enable allowUnverifiedWrites to send unverified thresholds)');
-    }
-    if (target.rmsAttackMs != null ||
-        target.rmsRelease != null ||
-        target.rmsBypass != null ||
-        target.peakHoldMs != null ||
-        target.peakDecayMs != null ||
-        target.peakBypass != null) {
-      _unsupported('limiter fields other than the thresholds');
-    }
-    if (target.isEmpty) throw ValidationException('nothing to write');
-    final cmds = [
-      if (target.rmsThresholdVrms != null)
-        ('rms.threshold', commands.rmsThreshold(channel, target.rmsThresholdVrms!)),
-      if (target.peakThresholdVp != null)
-        ('peak.threshold', commands.peakThreshold(channel, target.peakThresholdVp!)),
-    ];
-    return session.enqueue((ctx) async {
-      final sent = <String>[];
-      try {
-        for (final (field, cmd) in cmds) {
-          await ctx.send(cmd);
-          sent.add(field);
-        }
-      } on SessionTimeoutException catch (e) {
-        return LimiterWriteResult(
-          channel: channel,
-          ok: false,
-          readBackVerified: false,
-          rounds: 1,
-          sentFields: sent,
-          caveats: const [KnownIssue.unverifiedProtocol],
-          error: e.message,
+  PlatformId get platformId => PresetV119.platform;
+
+  @override
+  KnownIssue get peakRaceIssue => KnownIssue.peakSafeloadTimingOpen;
+
+  static const String _ignoredNote =
+      'not taken from an import by this platform (left as the device had them): rotary lock, '
+      'scene name, input priorities, gain fields, limiter maximum values';
+
+  @override
+  ImportPlan planFileImport(PresetFile file) {
+    if (file.isV119State) {
+      final p = PresetV119.platformOf(file.state);
+      if (p != PresetV119.platform) {
+        throw ValidationException(
+          'file is for ${p ?? 'an unknown platform'}, this device is ${PresetV119.platform}',
         );
       }
-      return LimiterWriteResult(
-        channel: channel,
-        ok: true,
-        readBackVerified: false,
-        rounds: 1,
-        sentFields: sent,
-        caveats: [
-          KnownIssue.unverifiedProtocol,
-          if (target.peakThresholdVp != null) KnownIssue.peakOvershoot,
-        ],
+      return planStateImport(file.state);
+    }
+    return _planV118File(file.state);
+  }
+
+  ImportPlan _planV118File(Uint8List v118State) {
+    final preset = PresetV118Codec.decode(v118State);
+    if (preset.platformId != PlatformId.v118) {
+      throw ValidationException(
+        'a ${PresetV118.length}-byte file must be a v118 file, its name says '
+        '${preset.platformId ?? 'nothing'}',
+      );
+    }
+    final state = PresetV119.fromV118(v118State);
+    final literal = config.v118Conversion == V118Conversion.literal;
+    if (literal) {
+      final name = latin1.encode(identity.name);
+      if (name.length > 32) throw ValidationException('device name longer than 32 bytes');
+      state.fillRange(0, 32, 0);
+      state.setRange(0, name.length, name);
+    }
+    PresetV119.validate(state, validator: validator, limits: config.limits);
+    return ImportPlan(
+      bytes: state,
+      expectedLimiters: [for (final c in preset.channels) LimiterTarget.fromPreset(c)],
+      ignore: literal ? PresetV119.importIgnores : _ignoresWithInputVolume,
+      notes: [
+        'v118 file converted to this platform (noise gate thresholds '
+            '${PresetV119.defaultNoiseGateDb} dB, as the vendor software does)',
+        if (!literal)
+          'the device converts v118 files itself and may change the input volumes '
+              '(emulator: 0 dB became -18 dB); they are not compared, check them after the import',
+        _ignoredNote,
+      ],
+    );
+  }
+
+  static bool _ignoresWithInputVolume(int offset) {
+    if (PresetV119.importIgnores(offset)) return true;
+    if (offset < PresetV118Codec.channelBase || offset >= PresetV118Codec.tailOffset) return false;
+    final o = (offset - PresetV118Codec.channelBase) % PresetV118Codec.channelStride;
+    return o >= ChannelLayout.volumeIn && o < ChannelLayout.volumeIn + 4;
+  }
+
+  @override
+  ImportPlan planStateImport(Uint8List state) {
+    if (state.length != PresetV119.length) {
+      throw ValidationException(
+        'this platform imports ${PresetV119.length}-byte states, got ${state.length}',
+      );
+    }
+    final v = PresetV119.versionOf(state);
+    if (v != null && v < PresetV119.firstOwnVersion) {
+      // The firmware would convert values it takes for an older format.
+      throw ValidationException('state names firmware version $v; import it as a v118 file');
+    }
+    PresetV119.validate(state, validator: validator, limits: config.limits);
+    return ImportPlan(
+      bytes: Uint8List.fromList(state),
+      expectedLimiters: limiterTargetsOf(state),
+      ignore: PresetV119.importIgnores,
+      notes: const [_ignoredNote],
+    );
+  }
+
+  @override
+  String? refuseEdit(Uint8List current, Uint8List edited) {
+    final fields = <String>{};
+    for (var i = 0; i < edited.length; i++) {
+      if (edited[i] != current[i] && PresetV119.importIgnores(i)) {
+        fields.add(PresetV119.fieldAt(i));
+      }
+    }
+    if (fields.isEmpty) return null;
+    return 'this platform does not take ${fields.join(', ')} from an import (emulator)';
+  }
+
+  /// Single command 49 with read-back (a workaround for the v118 single
+  /// command is not needed here as far as the emulation goes; the DSP gain
+  /// it writes is not compared with the import path). Other fields the
+  /// device changed with it are listed in [DeviceApplyReport.notes].
+  @override
+  Future<DeviceApplyReport> setOutputMode(int channel, OutputMode mode) {
+    config.limits.checkChannel(channel);
+    final cmd = Command(
+      function: FunctionCode.outputMode,
+      status: CommandStatus.write,
+      channel: channel,
+      io: ChannelIo.output.code,
+      body: Uint8List.fromList([mode.code]),
+    );
+    final at =
+        PresetV118Codec.channelBase +
+        channel * PresetV118Codec.channelStride +
+        ChannelLayout.outputMode;
+    return session.enqueueExclusive('output mode', (ctx) async {
+      Uint8List before;
+      try {
+        before = await ctx.readSyncImage();
+      } on SessionTimeoutException catch (e) {
+        return DeviceApplyReport(
+          operation: 'output mode',
+          error: 'could not read device: ${e.message}',
+        );
+      }
+      final initial = Uint8List.fromList(before);
+      Uint8List? after;
+      String? error;
+      for (var round = 0; round < config.maxLimiterRounds; round++) {
+        try {
+          await ctx.send(cmd);
+          after = await ctx.readSyncImage();
+          if (after[at] == mode.code) {
+            error = null;
+            break;
+          }
+          error = 'device kept output mode ${after[at]}';
+        } on SessionTimeoutException catch (e) {
+          error = e.message;
+        }
+      }
+      final changed = <String>{};
+      if (after != null && after.length == before.length) {
+        for (var i = 32; i < after.length; i++) {
+          if (i != at && after[i] != before[i]) changed.add(PresetV119.fieldAt(i));
+        }
+      }
+      final limiters = await checkLimitersWithin(
+        ctx,
+        expected: limiterTargetsOf(before),
+        image: after,
+      );
+      return DeviceApplyReport(
+        operation: 'output mode',
+        initialImage: initial,
+        limiters: limiters,
+        notes: [if (changed.isNotEmpty) 'the device also changed: ${changed.join(', ')}'],
+        error: after == null ? (error ?? 'no read-back') : error,
       );
     });
   }
 
+  /// The platform's own reset request (status 6), verified by reading the
+  /// FIR back: unit impulse named "---".
   @override
-  Future<LimiterCheckReport> checkLimiters({List<LimiterTarget?>? expected, bool correct = true}) =>
-      _unsupported('limiter read-back');
-
-  @override
-  Future<DeviceApplyReport> importPreset(
-    Uint8List presetFile, {
-    bool applyFir = false,
-    bool muteDuringFirTransfer = true,
-  }) => _unsupported('preset import');
-
-  @override
-  Future<PresetFile> exportPresetFile({bool includeFir = true}) => _unsupported('preset export');
-
-  @override
-  Future<DeviceApplyReport> recallPreset(
-    int slot, {
-    Uint8List? expectedFile,
-    bool allowEmptySlot = false,
-  }) => _unsupported('preset recall');
-
-  @override
-  Future<DeviceApplyReport> setOutputMode(int channel, OutputMode mode) =>
-      _unsupported('output mode');
-
-  /// Not needed on v119 as far as our documentation goes (no shared
-  /// safeload buffer); not offered rather than sending writes without a
-  /// reason.
-  @override
-  Future<PeakRefreshResult> refreshPeakThreshold(int channel) =>
-      _unsupported('peak threshold refresh');
-
-  @override
-  Future<DeviceApplyReport> editState(String label, void Function(Uint8List image) edit) =>
-      _unsupported('state edits ($label)');
-
-  @override
-  Future<PresetSlotResult> savePreset(int slot, String name) => _unsupported('preset save');
-
-  @override
-  Future<PresetSlotResult> clearPresetNames() => _unsupported('clearing scene names');
-
-  // FIR: same commands as v118 by our documentation (static analysis, read
-  // size proven in emulation); not offered before the M9 adapter.
-
-  @override
-  Future<SceneDirectory> readSceneDirectory() => _unsupported('scene directory');
-
-  @override
-  Future<FirReadResult> readFir(int channel) => _unsupported('FIR read');
-
-  @override
-  Future<FirWriteResult> loadFir(int channel, FirFilter filter, {bool muteDuringTransfer = true}) =>
-      _unsupported('FIR load');
-
-  @override
-  Future<FirWriteResult> removeFir(int channel, {bool muteDuringTransfer = true}) =>
-      _unsupported('FIR remove');
+  Future<FirWriteResult> removeFir(int channel, {bool muteDuringTransfer = true}) {
+    config.limits.checkChannel(channel);
+    return session.enqueueExclusive(
+      'FIR remove',
+      (ctx) => loadFirWithin(
+        ctx,
+        'remove',
+        channel,
+        FirFilter.unitImpulse(),
+        mute: muteDuringTransfer,
+        command: FirCommands.remove(channel),
+      ),
+    );
+  }
 }

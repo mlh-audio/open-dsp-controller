@@ -110,8 +110,14 @@ class ParameterEntry {
 /// describe the device in order: a byte that differs between two images and
 /// was not written by this app in between changed on the device.
 class ParameterStore {
-  ParameterStore({this.config = const ParameterStoreConfig(), Duration Function()? now})
-    : _now = now ?? _stopwatch();
+  /// [parameters] defaults to the v118 catalogue; the newer platform uses
+  /// [DeviceParameter.allNewerPlatform].
+  ParameterStore({
+    this.config = const ParameterStoreConfig(),
+    Duration Function()? now,
+    List<DeviceParameter>? parameters,
+  }) : _now = now ?? _stopwatch(),
+       _entries = {for (final p in parameters ?? DeviceParameter.all) p: ParameterEntry(p)};
 
   static Duration Function() _stopwatch() {
     final sw = Stopwatch()..start();
@@ -120,9 +126,7 @@ class ParameterStore {
 
   final ParameterStoreConfig config;
   final Duration Function() _now;
-  final Map<DeviceParameter, ParameterEntry> _entries = {
-    for (final p in DeviceParameter.all) p: ParameterEntry(p),
-  };
+  final Map<DeviceParameter, ParameterEntry> _entries;
   Uint8List? _image;
 
   final StreamController<ExternalChange> _external = StreamController.broadcast();
@@ -148,7 +152,7 @@ class ParameterStore {
 
   /// Parameters currently in [state].
   List<DeviceParameter> inState(ParameterSyncState state) => [
-    for (final p in DeviceParameter.all)
+    for (final p in _entries.keys)
       if (stateOf(p) == state) p,
   ];
 
@@ -168,8 +172,12 @@ class ParameterStore {
     final changes = <ExternalChange>[];
     for (final e in _entries.values) {
       final p = e.parameter;
+      // A shorter image (v118 state on a store for the newer platform) has
+      // no bytes for the newer fields.
+      if (p.offset + p.length > image.length) continue;
       final value = p.decode(image);
-      final changed = previous != null && p.differs(previous, image);
+      final changed =
+          previous != null && previous.length >= p.offset + p.length && p.differs(previous, image);
       e.deviceValue = value;
       if (previous == null) {
         if (e._state == ParameterSyncState.unknown) e._state = ParameterSyncState.confirmed;

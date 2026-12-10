@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../model/device_parameter.dart';
 import '../model/sd_v118.dart';
 import '../model/validation.dart';
+import '../platform/device_identity.dart';
 import '../platform/platform_adapter.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
@@ -92,7 +93,13 @@ class ParameterController {
     ParameterStore? store,
     this.config = const ParameterControllerConfig(),
     ParameterCommands? commands,
-  }) : store = store ?? ParameterStore(),
+  }) : store =
+           store ??
+           ParameterStore(
+             parameters: adapter.generation == PlatformGeneration.v119
+                 ? DeviceParameter.allNewerPlatform
+                 : DeviceParameter.all,
+           ),
        commands = commands ?? const ParameterCommands() {
     _noticeSub = session.unsolicited.listen(_onUnsolicited);
   }
@@ -157,6 +164,12 @@ class ParameterController {
     }
     if (paths.length > 1) {
       throw ArgumentError('single-command and state-import parameters must be set separately');
+    }
+    if (adapter.generation != PlatformGeneration.v119) {
+      final newer = values.keys.where((p) => p.newerPlatformOnly).toList();
+      if (newer.isNotEmpty) {
+        throw ArgumentError('only the newer platform has ${newer.join(', ')}');
+      }
     }
     for (final e in values.entries) {
       _validate(e.key, e.value);
@@ -361,6 +374,7 @@ class ParameterController {
     FunctionCode.polarity,
     FunctionCode.channelBypass,
     FunctionCode.noiseGate,
+    FunctionCode.noiseGateThreshold,
     FunctionCode.load,
   };
 
@@ -414,6 +428,8 @@ class ParameterController {
           out.add((DeviceParameter.channelBypass(ch, io), u8() != 0));
         case FunctionCode.noiseGate when u8() != null:
           out.add((DeviceParameter.noiseGate(ch), u8() == 0));
+        case FunctionCode.noiseGateThreshold when body.isNotEmpty:
+          out.add((DeviceParameter.noiseGateThreshold(ch), b.getInt8(0)));
         case FunctionCode.matrix when body.length >= 5 && h.segment < 4:
           out
             ..add((DeviceParameter.matrixGain(ch, h.segment), f32()!))

@@ -1,7 +1,8 @@
 /// Function codes of the amplifier UDP protocol (platform 005 / v118).
 ///
-/// Platform 106 (v119) uses the same codes as far as our documentation
-/// goes, but its payload layouts are not confirmed; see the v119 adapter.
+/// Platform 106 (v119) uses the same codes and payloads (header byte 1 is
+/// the function code; proven in its emulator), plus [noiseGateThreshold]
+/// and [promptMessage]; see the v119 adapter.
 ///
 /// Only the codes used by the core engine are listed here; the full table is
 /// in the project documentation.

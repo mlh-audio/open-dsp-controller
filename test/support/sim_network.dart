@@ -40,15 +40,17 @@ class SimNetwork implements DatagramTransport {
   final Map<String, List<Uint8List>> clientLog = {};
   int duplicated = 0;
 
-  SimulatedAmp addAmp(String host, {int ampSeed = 1}) => amps[host] = SimulatedAmp(
-    DeviceAddress(host),
-    seed: ampSeed,
-    (amp, data) => _carry(data, (d) {
-      if (!_incoming.isClosed) {
-        _incoming.add(Datagram(DeviceAddress(amp.address.host, devicePort), d));
-      }
-    }),
-  );
+  SimulatedAmp addAmp(String host, {int ampSeed = 1, bool newerPlatform = false}) =>
+      amps[host] = SimulatedAmp(
+        DeviceAddress(host),
+        seed: ampSeed,
+        newerPlatform: newerPlatform,
+        (amp, data) => _carry(data, (d) {
+          if (!_incoming.isClosed) {
+            _incoming.add(Datagram(DeviceAddress(amp.address.host, devicePort), d));
+          }
+        }),
+      );
 
   @override
   Stream<Datagram> get incoming => _incoming.stream;

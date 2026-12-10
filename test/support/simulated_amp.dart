@@ -53,11 +53,32 @@ class AppliedCommand {
 /// * Answers a heartbeat read (6, status 2) with [heartbeatBody] (status 1,
 ///   channel 0x20, segment 0x0A); status 0/1 gets only the ACK.
 /// * Answers nothing at all while [online] is false (power off, cable out).
+///
+/// With `newerPlatform` it models the platform-106 behaviour our emulator
+/// runs showed (`v119_protocol_cleanroom.md` ch. 5 and 11): 2687-byte state
+/// (noise gate thresholds -70 dB), the newer packetisation for its replies,
+/// imports of 2687 or 2232 bytes without a platform check that leave rotary
+/// lock, priorities, gain fields and limiter max values alone and write
+/// "PC Recall" as scene name, a legacy conversion of v118-named files (input
+/// volumes -18 dB, value from the emulator), 40 directory slots, FIR reset
+/// (status 6), noise gate threshold (87, -100..0 dB), limiter values outside
+/// the accepted ranges ACKed but ignored (thresholds above max included),
+/// peak hold clamped to 1..2000, and output mode 1 also setting the output
+/// high-pass (slot 0) to 100 Hz.
 class SimulatedAmp {
-  SimulatedAmp(this.address, void Function(SimulatedAmp from, Uint8List data) reply, {int seed = 1})
-    : _reply = reply,
-      _rng = Random(seed),
-      image = initialImage();
+  SimulatedAmp(
+    this.address,
+    void Function(SimulatedAmp from, Uint8List data) reply, {
+    int seed = 1,
+    this.newerPlatform = false,
+  }) : _reply = reply,
+       _rng = Random(seed),
+       image = initialImage(newerPlatform: newerPlatform);
+
+  /// Platform 106 behaviour (see the class comment).
+  final bool newerPlatform;
+
+  Packetisation get _rule => newerPlatform ? Packetisation.v119 : Packetisation.v118;
 
   final Random _rng;
 
@@ -87,7 +108,7 @@ class SimulatedAmp {
 
   /// Names in the slot directory; slots without an entry list as "Null".
   final Map<int, String> presetNames = {};
-  static const int presetSlotCount = 24;
+  int get presetSlotCount => newerPlatform ? 40 : 24;
   int directoryReads = 0;
 
   /// One FIR per output, factory: unit impulse named "---".
@@ -110,6 +131,9 @@ class SimulatedAmp {
   /// `B` at index 5 and platform `005` at 9-11, like the documented scheme;
   /// the rest is made up.
   static const String simName = 'SIM00B00-005000';
+
+  /// Name of a newer-platform simulated amp.
+  static const String simNameNewer = 'SIM00B00-106119';
 
   /// Imports that arrived complete and were taken.
   int importsApplied = 0;
@@ -149,9 +173,13 @@ class SimulatedAmp {
   /// Start state: every channel has an active high-pass at 38 Hz (slot 0),
   /// an active low-pass at 125 Hz (slot 9) and disabled PEQs in between,
   /// like a subwoofer preset.
-  static Uint8List initialImage() {
-    final img = Uint8List(SdImageV118.length);
-    img.setRange(0, simName.length, simName.codeUnits);
+  static Uint8List initialImage({bool newerPlatform = false}) {
+    final img = Uint8List(newerPlatform ? PresetV119.length : SdImageV118.length);
+    final name = newerPlatform ? simNameNewer : simName;
+    img.setRange(0, name.length, name.codeUnits);
+    if (newerPlatform) {
+      img.fillRange(PresetV119.noiseGateOffset, PresetV119.reservedOffset, (-70) & 0xFF);
+    }
     for (var ch = 0; ch < SdImageV118.channelCount; ch++) {
       final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
       ByteData.sublistView(img)
@@ -200,7 +228,7 @@ class SimulatedAmp {
 
   /// Sends [command] to the controller unasked, like a change notice.
   void sendUnsolicited(Command command) {
-    for (final d in command.encodeDatagrams()) {
+    for (final d in command.encodeDatagrams(_rule)) {
       _reply(this, d);
     }
   }
@@ -266,7 +294,7 @@ class SimulatedAmp {
       segment: 10,
       body: DiscoveryInfo.encode(name, modelText: simModelText, extra: List.filled(15, 0)),
     );
-    for (final d in reply.encodeDatagrams()) {
+    for (final d in reply.encodeDatagrams(_rule)) {
       _reply(this, d);
     }
   }
@@ -282,6 +310,10 @@ class SimulatedAmp {
     if (h.function == FunctionCode.sync && h.status == CommandStatus.write) {
       applied.add(AppliedCommand(h, f.body));
       final body = f.body;
+      if (newerPlatform) {
+        _importNewer(body);
+        return;
+      }
       if (body.length == SdImageV118.length &&
           body[5] == image[5] &&
           body[9] == image[9] &&
@@ -299,7 +331,7 @@ class SimulatedAmp {
         status: CommandStatus.read,
         body: Uint8List.fromList(image),
       );
-      for (final d in reply.encodeDatagrams()) {
+      for (final d in reply.encodeDatagrams(_rule)) {
         _reply(this, d);
       }
       return;
@@ -314,7 +346,7 @@ class SimulatedAmp {
         segment: 0x0A,
         body: Uint8List.fromList(heartbeatBody),
       );
-      for (final d in reply.encodeDatagrams()) {
+      for (final d in reply.encodeDatagrams(_rule)) {
         _reply(this, d);
       }
       return;
@@ -351,7 +383,10 @@ class SimulatedAmp {
     }
     applied.add(AppliedCommand(h, f.body));
     if (h.function == FunctionCode.fir) {
-      if (h.status == FirCommands.statusRemove) firRemoveRequests++;
+      if (h.status == FirCommands.statusRemove) {
+        firRemoveRequests++;
+        if (newerPlatform && h.channel < 4) firs[h.channel] = FirFilter.unitImpulse();
+      }
       if (h.status == CommandStatus.write &&
           f.body.length == FirFilter.blockSize &&
           h.channel < 4) {
@@ -529,7 +564,7 @@ class SimulatedAmp {
   }
 
   void _send(Command c) {
-    for (final d in c.encodeDatagrams()) {
+    for (final d in c.encodeDatagrams(_rule)) {
       _reply(this, d);
     }
   }
@@ -550,9 +585,9 @@ class SimulatedAmp {
         recalls++;
         final stored = presetSlots[slot];
         if (stored == null) {
-          image.fillRange(32, SdImageV118.length, 0xFF);
+          image.fillRange(32, image.length, 0xFF);
         } else {
-          image.setRange(32, SdImageV118.length, stored, 32);
+          image.setRange(32, image.length, stored, 32);
         }
         final scene = Uint8List(32);
         final n = (presetNames[slot] ?? SceneDirectory.emptyName).codeUnits;
@@ -563,6 +598,14 @@ class SimulatedAmp {
       return true;
     }
     if (_applyParameter(h, body)) return true;
+    if (newerPlatform && h.function == FunctionCode.noiseGateThreshold) {
+      final v = body.isEmpty ? null : ByteData.sublistView(body).getInt8(0);
+      if (v != null && v >= -100 && v <= 0 && h.channel < 4) {
+        image[PresetV119.noiseGateOffset + h.channel] = v & 0xFF;
+      }
+      return true;
+    }
+    if (newerPlatform && !_inNewerRange(h.function, body)) return true;
     const limiterCodes = {37, 38, 39, 40, 41, 42, 46, 47, FunctionCode.outputMode};
     if (!limiterCodes.contains(h.function)) return false;
     if (h.function == FunctionCode.outputMode) outputModeCommands++;
@@ -572,6 +615,11 @@ class SimulatedAmp {
     final img = ByteData.sublistView(image);
     double clamp(double v, int maxOffset) {
       final m = img.getFloat32(c + maxOffset, Endian.little);
+      if (newerPlatform) {
+        // Outside 0 .. max + 1: ignored, the stored threshold stays.
+        final stored = maxOffset == 68 ? 62 : 76;
+        return v < 0 || v > m + 1 ? img.getFloat32(c + stored, Endian.little) : v;
+      }
       return m.isFinite && m > 0 && v > m ? m : v;
     }
 
@@ -585,7 +633,9 @@ class SimulatedAmp {
       case 46:
         img.setUint8(c + 66, body[0]);
       case 40 when body.length >= 2:
-        img.setInt16(c + 72, b.getInt16(0, Endian.little), Endian.little);
+        var hold = b.getInt16(0, Endian.little);
+        if (newerPlatform) hold = hold.clamp(1, 2000);
+        img.setInt16(c + 72, hold, Endian.little);
       case 41 when body.length >= 2:
         img.setInt16(c + 74, b.getInt16(0, Endian.little), Endian.little);
       case 42 when body.length >= 4:
@@ -597,7 +647,57 @@ class SimulatedAmp {
         img.setUint8(c + 80, body[0]);
       case FunctionCode.outputMode:
         img.setUint8(c + 367, body[0]);
+        if (newerPlatform && body[0] == 1) {
+          final hp = SdImageV118(image).band(ch, ChannelIo.output, highPassSlot);
+          SdImageV118.writeBand(
+            image,
+            ch,
+            ChannelIo.output,
+            highPassSlot,
+            FilterBand(type: hp.type, enabled: true, gainDb: hp.gainDb, freqHz: 100, q: hp.q),
+          );
+        }
     }
     return true;
+  }
+
+  /// Newer platform: limiter values its emulator ignored (ACKed, not
+  /// stored). Thresholds must be 0 .. max + 1.
+  bool _inNewerRange(int function, Uint8List body) {
+    if (body.isEmpty) return false;
+    final b = ByteData.sublistView(body);
+    return switch (function) {
+      37 when body.length >= 2 => b.getUint16(0, Endian.little) >= 1,
+      38 => body[0] >= 2 && body[0] <= 32,
+      41 when body.length >= 2 => () {
+        final v = b.getUint16(0, Endian.little);
+        return v >= 20 && v <= 4000;
+      }(),
+      39 || 42 => true, // checked below with the stored max
+      _ => true,
+    };
+  }
+
+  /// Number of channel-block bytes the v118 sync layout has.
+  static const int _v118Length = 2232;
+
+  void _importNewer(Uint8List body) {
+    if (body.length != PresetV119.length && body.length != _v118Length) return;
+    final old = Uint8List.fromList(image);
+    image.setRange(32, body.length, body, 32);
+    for (var i = 32; i < _v118Length; i++) {
+      if (PresetV119.importIgnores(i)) image[i] = old[i];
+    }
+    final scene = Uint8List(32)..setRange(0, 9, 'PC Recall'.codeUnits);
+    image.setRange(2160, 2192, scene);
+    final version = int.tryParse(String.fromCharCodes(body.sublist(12, 15)));
+    if (version != null && version < 119) {
+      for (var ch = 0; ch < 4; ch++) {
+        final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
+        ByteData.sublistView(image).setFloat32(c + 369, -18, Endian.little);
+      }
+    }
+    importsApplied++;
+    _rollAllPeaks();
   }
 }

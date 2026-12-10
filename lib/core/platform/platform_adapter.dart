@@ -9,6 +9,7 @@ import '../preset/preset_v118_codec.dart';
 import '../preset/scene_directory.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
+import 'state_image_adapter.dart';
 import 'v118_adapter.dart';
 import 'v119_adapter.dart';
 
@@ -37,8 +38,25 @@ enum KnownIssue {
   /// firmware; nothing in the control protocol changes it. [derived]
   peakOvershoot,
 
-  /// v119: payload layouts and read-back are not confirmed; writes are only
-  /// acknowledged, not verified.
+  /// Newer platform: the firmware also hands limiter values to the DSP
+  /// through a software safeload. It waits after 5-word safeloads (the
+  /// v118 limiter case), but not after 1-, 2- and 4-word ones, some of
+  /// which likely belong to the peak limiter chain. Whether that can go
+  /// wrong depends on the real SPI clock, which the emulation cannot
+  /// settle. Like on v118, nothing of it would show in a read-back.
+  /// [static + emulator, open on hardware]
+  peakSafeloadTimingOpen,
+
+  /// Newer platform: an import does not take every field of the file. In
+  /// the emulator the rotary lock, the scene name, the input priorities,
+  /// the gain fields and the limiter maximum values stayed as the device
+  /// had them. The read-back check leaves them out and reports them.
+  importIgnoresFields,
+
+  /// Newer platform: parts our emulation could not reproduce (scene save
+  /// and recall, FIR tap read-back, change notices to other controllers).
+  /// Those operations are still verified by read-back where one exists,
+  /// but their behaviour is not backed by a run.
   unverifiedProtocol,
 }
 
@@ -331,10 +349,15 @@ class DeviceApplyReport {
     this.limiters,
     this.firResults,
     this.caveats = const [],
+    this.notes = const [],
     this.error,
   });
 
   final String operation;
+
+  /// Facts the user should see, for example fields the device did not take
+  /// from an import or other fields a single command changed as well.
+  final List<String> notes;
 
   /// The device state read at the start of the operation, before anything
   /// was sent (null if it could not be read). Lets callers tell changes made
@@ -616,13 +639,13 @@ abstract final class PlatformAdapters {
   /// Throws [UnsupportedError] for unknown platforms and names with blocking
   /// issues; nothing is sent to such a device.
   ///
-  /// [allowUnverifiedV119Writes] enables the few v119 writes our
-  /// documentation supports, which can only be acknowledged, not verified.
+  /// The newer platform's adapter switches [session] to that platform's
+  /// packetisation.
   static PlatformAdapter forDevice(
     DeviceSession session,
     DeviceIdentity identity, {
-    V118AdapterConfig v118Config = const V118AdapterConfig(),
-    bool allowUnverifiedV119Writes = false,
+    AdapterConfig v118Config = const AdapterConfig(),
+    AdapterConfig v119Config = V119Adapter.defaultConfig,
   }) {
     if (identity.hasBlockingIssue) {
       throw UnsupportedError(
@@ -632,11 +655,7 @@ abstract final class PlatformAdapters {
     }
     return switch (identity.generation) {
       PlatformGeneration.v118 => V118Adapter(session, identity, config: v118Config),
-      PlatformGeneration.v119 => V119Adapter(
-        session,
-        identity,
-        allowUnverifiedWrites: allowUnverifiedV119Writes,
-      ),
+      PlatformGeneration.v119 => V119Adapter(session, identity, config: v119Config),
       PlatformGeneration.unknown => throw UnsupportedError(
         'platform "${identity.platformDigits}" is not supported',
       ),

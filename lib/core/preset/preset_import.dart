@@ -112,7 +112,17 @@ class PresetImporter {
   /// device's queue, so a caller can add its own steps (for example a
   /// limiter check) to the same locked job. [bytes] must come from
   /// [prepare].
-  Future<ImportResult> importWithin(SessionContext ctx, Uint8List bytes) async {
+  ///
+  /// [platform] is the platform the device must report (v118 by default).
+  /// [ignore] names offsets the device does not take from an import; they
+  /// are left out of the read-back comparison.
+  Future<ImportResult> importWithin(
+    SessionContext ctx,
+    Uint8List bytes, {
+    PlatformId platform = PlatformId.v118,
+    bool Function(int offset)? ignore,
+    String Function(int offset)? fieldAt,
+  }) async {
     Uint8List? current;
     try {
       current = await ctx.readSyncImage();
@@ -122,11 +132,11 @@ class PresetImporter {
     final devicePlatform = PlatformId.tryParse(
       fixedText(Uint8List.sublistView(current, 0, verifyFrom)),
     );
-    if (devicePlatform != PlatformId.v118) {
+    if (devicePlatform != platform) {
       return ImportResult(
         ok: false,
         attempts: 0,
-        error: 'device reports ${devicePlatform ?? 'no platform'}, preset is ${PlatformId.v118}',
+        error: 'device reports ${devicePlatform ?? 'no platform'}, preset is $platform',
         finalImage: current,
       );
     }
@@ -143,7 +153,7 @@ class PresetImporter {
         );
         await Future<void>.delayed(config.settle);
         after = await ctx.readSyncImage();
-        mismatched = diffFields(bytes, after);
+        mismatched = diffFields(bytes, after, ignore: ignore, fieldAt: fieldAt);
         if (mismatched.isEmpty) {
           return ImportResult(ok: true, attempts: attempts, finalImage: after);
         }
@@ -163,11 +173,18 @@ class PresetImporter {
 
   /// Names of the fields in which [actual] differs from [expected], ignoring
   /// the device name.
-  static List<String> diffFields(Uint8List expected, Uint8List actual) {
+  static List<String> diffFields(
+    Uint8List expected,
+    Uint8List actual, {
+    bool Function(int offset)? ignore,
+    String Function(int offset)? fieldAt,
+  }) {
     if (actual.length != expected.length) return ['length ${actual.length}'];
     final out = <String>{};
     for (var i = verifyFrom; i < expected.length; i++) {
-      if (expected[i] != actual[i]) out.add(PresetV118Codec.fieldAt(i));
+      if (expected[i] != actual[i] && !(ignore?.call(i) ?? false)) {
+        out.add((fieldAt ?? PresetV118Codec.fieldAt)(i));
+      }
     }
     return out.toList();
   }

@@ -177,6 +177,21 @@ class ChannelLimits {
     this.noiseGateThresholdDb = const ValueRange('noiseGateThresholdDb', -100, 0, unit: ' dB'),
   });
 
+  /// Limits for the newer platform (platform 106). Limiter ranges are the
+  /// ones its emulator accepted (`v119_protocol_cleanroom.md` ch. 11):
+  /// values outside are acknowledged but ignored there, so they are refused
+  /// here before sending. RMS release 2..32, peak hold 1..2000 (0 is stored
+  /// as 1, above 2000 clamped), peak decay 20..4000, noise gate threshold
+  /// -100..0 dB (-101 and +5 ignored). RMS attack keeps the app range: the
+  /// emulator takes 1..65535, the state stores it as int16. Emulator, not
+  /// hardware: [ValueRange.confirmed] stays false.
+  static const ChannelLimits newerPlatform = ChannelLimits(
+    rmsRelease: ValueRange('rmsRelease', 2, 32),
+    peakHoldMs: ValueRange('peakHoldMs', 1, 2000, unit: ' ms'),
+    peakDecayMs: ValueRange('peakDecayMs', 20, 4000, unit: ' ms'),
+    noiseGateThresholdDb: ValueRange('noiseGateThresholdDb', -100, 0, unit: ' dB'),
+  );
+
   /// Channels per device. 4 for the documented four-channel platform.
   final int channelCount;
   final ValueRange volumeDb;
