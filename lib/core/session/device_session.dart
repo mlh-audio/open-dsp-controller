@@ -143,16 +143,33 @@ class DeviceSession implements SessionContext {
 
   int get pendingJobs => _pendingJobs;
 
+  String? _lockedBy;
+
+  /// Label of the exclusive job that currently holds this device's queue
+  /// (for example a preset import), or null.
+  String? get lockedBy => _lockedBy;
+
   /// Runs [job] after all previously queued jobs of this device.
-  Future<T> enqueue<T>(Future<T> Function(SessionContext ctx) job) {
+  Future<T> enqueue<T>(Future<T> Function(SessionContext ctx) job) => _enqueue(null, job);
+
+  /// Like [enqueue], but marks the queue as locked by [label] while [job]
+  /// runs. Jobs are already strictly serialized, so nothing of this device
+  /// can interleave with [job]; the lock makes that visible ([lockedBy]) to
+  /// callers that want to tell the user why their change waits.
+  Future<T> enqueueExclusive<T>(String label, Future<T> Function(SessionContext ctx) job) =>
+      _enqueue(label, job);
+
+  Future<T> _enqueue<T>(String? lockLabel, Future<T> Function(SessionContext ctx) job) {
     final done = Completer<T>();
     _pendingJobs++;
     _tail = _tail.then((_) async {
+      _lockedBy = lockLabel;
       try {
         done.complete(await job(this));
       } catch (e, st) {
         done.completeError(e, st);
       } finally {
+        _lockedBy = null;
         _pendingJobs--;
       }
     });
