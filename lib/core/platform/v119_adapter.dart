@@ -132,4 +132,14 @@ class V119Adapter implements PlatformAdapter {
   @override
   Future<PeakRefreshResult> refreshPeakThreshold(int channel) =>
       _unsupported('peak threshold refresh');
+
+  @override
+  Future<DeviceApplyReport> editState(String label, void Function(Uint8List image) edit) =>
+      _unsupported('state edits ($label)');
+
+  @override
+  Future<PresetSlotResult> savePreset(int slot, String name) => _unsupported('preset save');
+
+  @override
+  Future<PresetSlotResult> deletePreset(int slot) => _unsupported('preset delete');
 }

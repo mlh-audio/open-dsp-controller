@@ -171,6 +171,10 @@ class ChannelLimits {
     this.peakDecayMs = const ValueRange('peakDecayMs', 1, 10000, unit: ' ms'),
     this.thresholdVolts = const ValueRange('thresholdVolts', 0.1, 200, unit: ' V'),
     this.loadOhms = const ValueRange('loadOhms', 1, 10000, unit: ' Ohm'),
+    this.gainMatchingDb = const ValueRange('gainMatchingDb', -40, 20, unit: ' dB'),
+    this.gainMatchingDelayMs = const ValueRange('gainMatchingDelayMs', 0, 100, unit: ' ms'),
+    this.priorityThresholdDb = const ValueRange('priorityThresholdDb', -100, 0, unit: ' dB'),
+    this.noiseGateThresholdDb = const ValueRange('noiseGateThresholdDb', -100, 0, unit: ' dB'),
   });
 
   /// Channels per device. 4 for the documented four-channel platform.
@@ -189,6 +193,18 @@ class ChannelLimits {
   final ValueRange thresholdVolts;
   final ValueRange loadOhms;
 
+  /// Gain matching per input source (level and delay).
+  final ValueRange gainMatchingDb;
+  final ValueRange gainMatchingDelayMs;
+
+  /// Switch-over threshold of an input priority chain (signed byte; dB is
+  /// assumed, not documented).
+  final ValueRange priorityThresholdDb;
+
+  /// Newer platform only: noise gate threshold (signed byte, dB; the vendor
+  /// software's default is -70).
+  final ValueRange noiseGateThresholdDb;
+
   void checkChannel(int channel) {
     if (channel < 0 || channel >= channelCount) {
       throw ValidationException('channel $channel out of range 0..${channelCount - 1}');
@@ -199,6 +215,24 @@ class ChannelLimits {
   void checkMatrixGain(double db) => matrixGainDb.check(db);
   void checkDelay(double ms) => delayMs.check(ms);
   void checkLoad(double ohms) => loadOhms.check(ohms);
+  void checkGainMatching(double db) => gainMatchingDb.check(db);
+  void checkGainMatchingDelay(double ms) => gainMatchingDelayMs.check(ms);
+  void checkPriorityThreshold(int db) => priorityThresholdDb.check(db);
+  void checkNoiseGateThreshold(int db) => noiseGateThresholdDb.check(db);
+
+  /// Text fields are fixed-size Latin-1 byte fields on the device. Only
+  /// printable ASCII is accepted, so what the user typed is what the device
+  /// stores and other software shows.
+  static void checkText(String name, String text, int maxBytes) {
+    if (text.length > maxBytes) {
+      throw ValidationException('$name "$text" longer than $maxBytes characters');
+    }
+    for (final c in text.codeUnits) {
+      if (c < 0x20 || c > 0x7E) {
+        throw ValidationException('$name may only contain printable ASCII characters');
+      }
+    }
+  }
 
   /// RMS limiter: attack is stored as int16, release as one byte.
   void checkRmsLimiter({

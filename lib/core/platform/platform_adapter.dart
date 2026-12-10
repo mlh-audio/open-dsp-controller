@@ -320,6 +320,7 @@ class LimiterCheckReport {
 class DeviceApplyReport {
   DeviceApplyReport({
     required this.operation,
+    this.initialImage,
     this.importResult,
     this.recallSent = false,
     this.erasedSlotLoaded = false,
@@ -330,6 +331,11 @@ class DeviceApplyReport {
   });
 
   final String operation;
+
+  /// The device state read at the start of the operation, before anything
+  /// was sent (null if it could not be read). Lets callers tell changes made
+  /// on the device before the operation from the operation's own changes.
+  final Uint8List? initialImage;
   final ImportResult? importResult;
 
   /// Preset recall: the recall command was acknowledged.
@@ -390,6 +396,33 @@ class PeakRefreshResult {
       'PeakRefreshResult(ch$channel ok=$ok sent=$sentValues${error == null ? '' : ' error=$error'})';
 }
 
+/// Outcome of saving or deleting a device preset slot.
+class PresetSlotResult {
+  PresetSlotResult({
+    required this.operation,
+    required this.slot,
+    required this.acknowledged,
+    this.error,
+  });
+
+  /// `save` or `delete`.
+  final String operation;
+  final int slot;
+
+  /// The device acknowledged the command. Nothing more can be proven yet:
+  /// the slot directory read (function 59, status 2) is not decoded, so the
+  /// slot content is not read back.
+  final bool acknowledged;
+  final String? error;
+
+  /// Always false until the slot directory can be read back.
+  bool get verified => false;
+
+  @override
+  String toString() =>
+      'PresetSlotResult($operation slot $slot ack=$acknowledged${error == null ? '' : ' error=$error'})';
+}
+
 /// Output mode of a channel. Codes follow the documented order Low-Z /
 /// 70 V / 100 V; code 0 = Low-Z is confirmed in the emulation, 1 and 2 are
 /// [derived].
@@ -441,6 +474,18 @@ abstract interface class PlatformAdapter {
   /// Writes the stored peak threshold of [channel] again, for a channel the
   /// user measured to be limited far below its setting.
   Future<PeakRefreshResult> refreshPeakThreshold(int channel);
+
+  /// Changes values that have no usable single command: reads the device
+  /// state, lets [edit] change a copy of it, and imports the result with
+  /// verification (workaround). Nothing is sent if [edit] changes nothing.
+  /// Holds the device queue for the whole operation.
+  Future<DeviceApplyReport> editState(String label, void Function(Uint8List image) edit);
+
+  /// Stores the device's current state in preset [slot] under [name].
+  Future<PresetSlotResult> savePreset(int slot, String name);
+
+  /// Erases preset [slot].
+  Future<PresetSlotResult> deletePreset(int slot);
 }
 
 /// Picks the adapter for a device.

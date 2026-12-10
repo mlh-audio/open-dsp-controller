@@ -17,6 +17,16 @@ abstract final class FunctionCode {
   static const int volume = 9;
   static const int mute = 10;
 
+  /// Matrix cell: channel = output, segment = input, body f32 dB + mute byte.
+  static const int matrix = 12;
+  static const int delay = 14;
+
+  /// Device-wide standby, one byte.
+  static const int standby = 15;
+
+  /// Output polarity, one byte (1 = inverted).
+  static const int polarity = 18;
+
   /// Sync: full device state (.sd image). Status 2 reads it, status 1 imports.
   static const int sync = 27;
 
@@ -25,6 +35,9 @@ abstract final class FunctionCode {
   static const int filterFreq = 32;
   static const int filterFreqBoost = 33;
   static const int filterQ = 34;
+
+  /// Bypass of a channel's whole filter block, one byte.
+  static const int channelBypass = 36;
 
   // Limiter commands. Header: channel, io = output. Bodies little-endian.
   static const int rmsAttack = 37; // int16 ms
@@ -45,6 +58,15 @@ abstract final class FunctionCode {
   /// Preset save / recall / delete (first body byte selects the operation).
   static const int preset = 59;
 
+  /// Noise gate on/off of an output, one byte (0 = on).
+  static const int noiseGate = 69;
+
+  /// Nominal load of an output, float32 Ohm.
+  static const int load = 72;
+
+  /// Newer platform only: noise gate threshold, one signed byte in dB.
+  static const int noiseGateThreshold = 87;
+
   /// Full 10-band EQ block. The core engine never sends this for group EQ,
   /// because it would also overwrite the high-pass (slot 0) and low-pass
   /// (slot 9) of every member.
@@ -52,7 +74,8 @@ abstract final class FunctionCode {
 
   /// Newer platform only [static analysis, not run]: notice the device sends
   /// to other registered controllers while an import or FIR transfer is in
-  /// progress.
+  /// progress. (Name in the vendor software: prompt message.) Other change
+  /// notices reuse the function code of the write that caused them.
   static const int promptMessage = 86;
 }
 

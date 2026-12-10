@@ -401,58 +401,120 @@ class V118Adapter implements PlatformAdapter {
   @override
   Future<DeviceApplyReport> setOutputMode(int channel, OutputMode mode) {
     config.limits.checkChannel(channel);
-    return session.enqueueExclusive('output mode', (ctx) async {
-      Uint8List current;
-      try {
-        current = await ctx.readSyncImage();
-      } on SessionTimeoutException catch (e) {
-        return DeviceApplyReport(
-          operation: 'output mode',
-          error: 'could not read device: ${e.message}',
-        );
-      }
-      final preset = PresetV118Codec.decode(current);
-      final expected = [for (final c in preset.channels) LimiterTarget.fromPreset(c)];
-      if (preset.channels[channel].outputMode == mode.code) {
-        return DeviceApplyReport(
-          operation: 'output mode',
-          limiters: await _checkLimiters(
-            ctx,
-            expected: expected,
-            correct: false,
-            peakWrittenByFirmware: false,
-            image: current,
-          ),
-        );
-      }
-      preset.channels[channel].outputMode = mode.code;
-      final Uint8List bytes;
-      try {
-        bytes = importer.prepare(preset);
-      } on ValidationException catch (e) {
-        // Re-importing a state with invalid values (for example NaN) could
-        // hang the device, so nothing is sent.
-        return DeviceApplyReport(
-          operation: 'output mode',
-          error: 'device state is not valid, mode not changed: ${e.message}',
-        );
-      }
-      final r = await importer.importWithin(ctx, bytes);
-      final limiters = await _checkLimiters(
+    return session.enqueueExclusive(
+      'output mode',
+      (ctx) => _editAndImport(
         ctx,
-        expected: expected,
-        correct: true,
-        peakWrittenByFirmware: r.attempts > 0,
-        image: r.finalImage,
-      );
+        'output mode',
+        (image) =>
+            image[PresetV118Codec.channelBase +
+                    channel * PresetV118Codec.channelStride +
+                    ChannelLayout.outputMode] =
+                mode.code,
+        caveat: KnownIssue.outputModeSingleCommand,
+      ),
+    );
+  }
+
+  @override
+  Future<DeviceApplyReport> editState(String label, void Function(Uint8List image) edit) =>
+      session.enqueueExclusive(label, (ctx) => _editAndImport(ctx, label, edit));
+
+  @override
+  Future<PresetSlotResult> savePreset(int slot, String name) {
+    final cmd = PresetCommands.save(slot, name);
+    return _presetSlot('save', slot, cmd);
+  }
+
+  @override
+  Future<PresetSlotResult> deletePreset(int slot) =>
+      _presetSlot('delete', slot, PresetCommands.delete(slot));
+
+  Future<PresetSlotResult> _presetSlot(String op, int slot, Command cmd) =>
+      session.enqueue((ctx) async {
+        try {
+          await ctx.send(cmd);
+          return PresetSlotResult(operation: op, slot: slot, acknowledged: true);
+        } on SessionTimeoutException catch (e) {
+          return PresetSlotResult(operation: op, slot: slot, acknowledged: false, error: e.message);
+        }
+      });
+
+  /// Read, edit a copy, import with verification, check the limiters. Runs
+  /// inside a job that holds the device queue.
+  Future<DeviceApplyReport> _editAndImport(
+    SessionContext ctx,
+    String label,
+    void Function(Uint8List image) edit, {
+    KnownIssue? caveat,
+  }) async {
+    Uint8List current;
+    try {
+      current = await ctx.readSyncImage();
+    } on SessionTimeoutException catch (e) {
+      return DeviceApplyReport(operation: label, error: 'could not read device: ${e.message}');
+    }
+    final initial = Uint8List.fromList(current);
+    final expected = [
+      for (final c in PresetV118Codec.decode(current).channels) LimiterTarget.fromPreset(c),
+    ];
+    final edited = Uint8List.fromList(current);
+    edit(edited);
+    if (edited.length != current.length) {
       return DeviceApplyReport(
-        operation: 'output mode',
-        importResult: r,
-        limiters: limiters,
-        caveats: const [KnownIssue.outputModeSingleCommand, KnownIssue.peakThresholdSafeloadRace],
-        error: r.ok ? null : r.error,
+        operation: label,
+        initialImage: initial,
+        error: 'edit changed the state length',
       );
-    });
+    }
+    var same = true;
+    for (var i = PresetImporter.verifyFrom; i < edited.length; i++) {
+      if (edited[i] != current[i]) {
+        same = false;
+        break;
+      }
+    }
+    if (same) {
+      return DeviceApplyReport(
+        operation: label,
+        initialImage: initial,
+        limiters: await _checkLimiters(
+          ctx,
+          expected: expected,
+          correct: false,
+          peakWrittenByFirmware: false,
+          image: current,
+        ),
+      );
+    }
+    final Uint8List bytes;
+    try {
+      bytes = importer.prepare(PresetV118Codec.decode(edited));
+    } on ValidationException catch (e) {
+      // Re-importing a state with invalid values (for example NaN) could
+      // hang the device, so nothing is sent.
+      return DeviceApplyReport(
+        operation: label,
+        initialImage: initial,
+        error: 'device state is not valid, nothing changed: ${e.message}',
+      );
+    }
+    final r = await importer.importWithin(ctx, bytes);
+    final limiters = await _checkLimiters(
+      ctx,
+      expected: expected,
+      correct: true,
+      peakWrittenByFirmware: r.attempts > 0,
+      image: r.finalImage,
+    );
+    return DeviceApplyReport(
+      operation: label,
+      initialImage: initial,
+      importResult: r,
+      limiters: limiters,
+      caveats: [?caveat, KnownIssue.peakThresholdSafeloadRace],
+      error: r.ok ? null : r.error,
+    );
   }
 
   @override

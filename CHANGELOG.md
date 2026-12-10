@@ -8,6 +8,51 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 7: parameter model, remaining commands, change detection
+
+#### Added
+- `DeviceParameter`: typed model of every value in the 2232-byte state
+  image (volume, mute, delay and filter bypass per input/output, matrix
+  gain/mute, polarity, noise gate, load, output mode, FIR bypass, source,
+  gain matching, priority chain, names, filter bands, limiter fields,
+  standby, rotary lock, bridge, scene name) with storage location, decoding,
+  write path (`singleCommand` / `stateImport` / `readOnly`) and evidence
+  (`provenEmulator` / `documented` / `derived`). Comparison is byte-exact.
+- `ParameterCommands`: encoders for volume (9), mute (10), matrix cell (12,
+  gain + mute in one command), delay (14), standby (15), polarity (18,
+  outputs only), channel filter bypass (36), noise gate (69), load (72) and
+  the newer platform's noise gate threshold (87, not sent by the v118
+  adapter). Bodies and headers match the v118 emulator sweep; every value is
+  checked against `ChannelLimits` (placeholder ranges) before encoding.
+- `PresetCommands.save` / `delete` (59, operations 1 and 3) and
+  `PlatformAdapter.savePreset` / `deletePreset`: acknowledged only, reported
+  as not verified until the slot directory can be read back.
+- `PlatformAdapter.editState`: read the state, edit a copy, import it with
+  verification and limiter check. Workaround for values without a
+  documented single command (source, priorities, gain matching, names,
+  rotary lock, bridge, scene name). The v118 output mode change now uses
+  the same path. Not available on the newer platform yet.
+- `ParameterStore`: per-parameter sync state (`unknown`, `confirmed`,
+  `sending`, `deviating`, `unverified`, `changedOnDevice` with a 3 s
+  highlight), device value and pending target; stream of `ExternalChange`s.
+- `ParameterController`: verified writes (one session transaction for
+  single commands, `editState` for the rest; active peak limiters marked
+  unverified after an import), changes made outside the app detected on
+  every full read (also the read inside an own write), idle re-read
+  (10 s placeholder), change notices of the newer platform decoded into
+  parameters and confirmed by a re-read, re-read after another
+  controller's import notice. A device-side change is never written back
+  on its own.
+- `ChannelLimits`: placeholder ranges for gain matching, priority
+  threshold and noise gate threshold; ASCII check for names.
+
+#### Notes
+- Proven against simulated amps (8 amps, 15 % loss, jitter, 10 seeds) and
+  the emulator's recorded command sweep, not against hardware. Meaning of
+  the matrix mute byte, the source codes, the priority threshold unit, the
+  rotary lock and bridge bytes is derived and listed as open. Change
+  notices are known from static analysis only.
+
 ### Milestone 6: discovery, heartbeat and device state
 
 #### Added
