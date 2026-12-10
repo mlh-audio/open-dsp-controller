@@ -61,6 +61,10 @@ quirks are handled by workarounds in later milestones, not fixed.
 - Never commit firmware images, emulator snapshots, memory dumps, Python
   pickles or credentials. `.gitignore` blocks the usual file types.
 
+## Changelog
+
+See `CHANGELOG.md`. Every milestone PR adds its entry there.
+
 ## License
 
 MIT, see `LICENSE`.
