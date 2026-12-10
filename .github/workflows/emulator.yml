@@ -55,12 +55,6 @@ jobs:
       RUN_V119: ${{ github.event_name != 'workflow_dispatch' || inputs.platform != 'v118' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
       - name: Take emulator settings from repository variables
         # The runner's .env file is the normal place for these (see the
         # setup guide). Non-empty repository variables win over it.
@@ -82,6 +76,15 @@ jobs:
         # Fail loudly instead of letting every test skip.
         shell: bash
         run: tool/emulator_runner/check_setup.sh
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          # No actions/cache on the self-hosted runner: uploading the 2 GB
+          # macOS SDK to the GitHub cache took longer than the job timeout.
+          # The SDK stays in the runner's local tool cache and is reused.
+          cache: false
 
       - id: pubget
         run: flutter pub get

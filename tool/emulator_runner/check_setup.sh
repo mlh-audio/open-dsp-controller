@@ -28,6 +28,13 @@ else
   err "Python '$py' cannot import unicorn and capstone (set OPEN_DSP_EMULATOR_PYTHON to the venv's python3)"
 fi
 
+# subosito/flutter-action needs jq (not preinstalled on older macOS).
+if command -v jq >/dev/null 2>&1; then
+  ok "jq $(jq --version)"
+else
+  err "jq not found on the runner's PATH (macOS: brew install jq, then restart the runner service)"
+fi
+
 aliases=()
 if [ "$run_v118" = "true" ]; then
   dir="${OPEN_DSP_EMULATOR_DIR:-}"
