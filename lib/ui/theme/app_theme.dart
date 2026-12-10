@@ -44,6 +44,10 @@ ThemeData buildAppTheme(Brightness brightness) {
     onPrimary: t.bgCanvas,
     secondary: t.group,
     onSecondary: t.bgCanvas,
+    // Selected chips and segments: selection is the accent's job (11.1);
+    // without this Material falls back to the group colour.
+    secondaryContainer: t.accent,
+    onSecondaryContainer: t.bgCanvas,
     error: t.error,
     onError: t.bgCanvas,
     surface: t.bgSurface,

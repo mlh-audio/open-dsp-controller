@@ -20,6 +20,18 @@ void main() {
     settings: const AppSettings(language: AppLanguage.german),
   );
   testApp('mute all and unmute all by holding', muteAllFlow);
+  testApp('channel workspace: levels, names, routing, polarity', channelWorkspaceFlow);
+  testApp(
+    'channel workspace on the newer platform, in German',
+    (h) => channelWorkspaceFlow(h, host: '192.0.2.14'),
+    settings: const AppSettings(language: AppLanguage.german),
+  );
+  testApp('matrix cell: type, step, mute', matrixFlow);
+  testApp(
+    'matrix on an iPad-sized window',
+    (h) => matrixFlow(h, host: '192.0.2.14'),
+    size: TestSizes.ipad,
+  );
   final net = discoveryNetwork();
   testApp(
     'live: discovery list, open an amp read-only',

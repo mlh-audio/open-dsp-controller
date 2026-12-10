@@ -1,4 +1,4 @@
-// Golden pictures of the U1 screens: dark and light, English and German,
+// Golden pictures of the app screens: dark and light, English and German,
 // desktop and iPad (UI spec 15). Regenerate after an intended UI change:
 //   flutter test --update-goldens test/ui/golden
 // and review the PNG diff in the pull request.
@@ -67,6 +67,35 @@ void main() {
       size: size,
       mode: AppMode.live,
       liveNetwork: discoveryNetwork,
+    );
+
+    testApp(
+      'workspace routing $tag',
+      (h) async {
+        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[0])));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_routing_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace matrix $tag',
+      (h) async {
+        // Output 2 of the first amp: its row is marked, the subs sum.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 1)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_matrix_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
     );
 
     testApp(

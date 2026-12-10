@@ -641,4 +641,198 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get evUnmuteAll => 'Alle Ausgänge wieder laut';
+
+  @override
+  String channelIn(int number) {
+    return 'Ein $number';
+  }
+
+  @override
+  String openChannel(String channel) {
+    return '$channel öffnen';
+  }
+
+  @override
+  String get openWorkspace => 'Kanalansicht öffnen';
+
+  @override
+  String get workspaceBack => 'Übersicht';
+
+  @override
+  String get workspaceUnavailable => 'Dieser Verstärker ist nicht mehr geöffnet.';
+
+  @override
+  String get workspaceChannels => 'Kanal';
+
+  @override
+  String get tabRouting => 'Eingang & Routing';
+
+  @override
+  String get tabMatrix => 'Matrix';
+
+  @override
+  String get tabFilters => 'Filter & EQ';
+
+  @override
+  String get tabDynamics => 'Dynamik & Schutz';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldLevel => 'Pegel';
+
+  @override
+  String get fieldMute => 'Stumm';
+
+  @override
+  String get fieldDelay => 'Delay';
+
+  @override
+  String get fieldPolarity => 'Polarität';
+
+  @override
+  String get polarityNormal => 'Normal';
+
+  @override
+  String get polarityInverted => 'Invertiert';
+
+  @override
+  String channelField(String channel, String field) {
+    return '$channel $field';
+  }
+
+  @override
+  String delayMetres(String metres) {
+    return '≈ $metres m bei 343 m/s';
+  }
+
+  @override
+  String toggleSemantics(String label, String value, String state) {
+    return '$label, $value, $state';
+  }
+
+  @override
+  String nameDialogTitle(String channel) {
+    return '$channel umbenennen';
+  }
+
+  @override
+  String nameDialogHint(int max) {
+    return 'Bis zu $max Zeichen: Buchstaben, Ziffern, Leerzeichen und Satzzeichen ohne Umlaute (ASCII).';
+  }
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get sourceLabel => 'Quelle';
+
+  @override
+  String get sourceAnalog => 'Analog';
+
+  @override
+  String get sourceNetwork => 'Dante';
+
+  @override
+  String get sourceAes => 'AES';
+
+  @override
+  String sourceUnknown(int code) {
+    return 'Quelle $code';
+  }
+
+  @override
+  String sourceNotOffered(String source) {
+    return '$source (bei diesem Verstärker nicht vorhanden)';
+  }
+
+  @override
+  String get priorityTitle => 'Prioritätskette';
+
+  @override
+  String get priorityFirst => 'Erste';
+
+  @override
+  String get prioritySecond => 'Zweite';
+
+  @override
+  String get priorityBackup => 'Reserve';
+
+  @override
+  String get priorityThreshold => 'Umschalten unter';
+
+  @override
+  String priorityFlow(String first, String second, String backup, String threshold) {
+    return '$first → $second → $backup · umschalten unter $threshold dB';
+  }
+
+  @override
+  String get priorityThresholdHint => 'Einheit dB angenommen, auf Hardware nicht bestätigt';
+
+  @override
+  String get gainMatchTitle => 'Pegelanpassung je Quelle';
+
+  @override
+  String gainMatchSemantics(String source, String field) {
+    return '$source $field';
+  }
+
+  @override
+  String get importHint =>
+      'Name, Quelle, Prioritäten und Pegelanpassung haben keinen bekannten Einzelbefehl. Sie werden als vollständiger geprüfter Import gesendet (Workaround): Der Verstärker ist dabei etwa eine Sekunde gesperrt, aktive Peak-Limiter gelten danach als ungeprüft.';
+
+  @override
+  String get readOnlyPriorities =>
+      'Diese Plattform übernimmt die Prioritätskette nicht aus einem Import, und ein Einzelbefehl ist nicht bekannt. Sie wird deshalb nur angezeigt.';
+
+  @override
+  String get matrixTitle => 'Matrix 4×4';
+
+  @override
+  String get matrixHint =>
+      'Eingänge waagerecht, Ausgänge senkrecht. Zelle antippen, um Pegel und Stumm zu ändern.';
+
+  @override
+  String matrixCellSemantics(
+    String input,
+    String output,
+    String value,
+    String muted,
+    String state,
+  ) {
+    return '$input auf $output, $value, $muted, $state';
+  }
+
+  @override
+  String get matrixMutedWord => 'stumm';
+
+  @override
+  String get matrixOpenWord => 'offen';
+
+  @override
+  String matrixCellTitle(String input, String output) {
+    return '$input → $output';
+  }
+
+  @override
+  String stepDown(String step) {
+    return '−$step dB';
+  }
+
+  @override
+  String stepUp(String step) {
+    return '+$step dB';
+  }
+
+  @override
+  String laterMilestone(String area) {
+    return '$area folgt in einer späteren Version der App.';
+  }
+
+  @override
+  String get evChannelWrite => 'Kanaleinstellung';
 }
