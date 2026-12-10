@@ -8,6 +8,7 @@ export 'model/float32.dart';
 export 'model/sd_v118.dart';
 export 'model/validation.dart';
 export 'protocol/checksum.dart';
+export 'protocol/filter_commands.dart';
 export 'protocol/frame.dart';
 export 'protocol/function_codes.dart';
 export 'session/device_router.dart';

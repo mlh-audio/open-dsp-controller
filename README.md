@@ -16,7 +16,8 @@ repository has been run against real hardware.
 | Per-device session | `session/device_session.dart` | One session per device: own target address, own FIFO job queue, one datagram in flight, ACK per datagram with resend **to the same device only**, client-side monotonic sequence numbers. |
 | Read-back verification | `DeviceSession.transact` | Read state, write only what differs, read back, compare. Repeats on mismatch or timeout. A write counts as done only when the read-back matches. |
 | Routing | `session/device_router.dart` | One shared socket; incoming datagrams go to the session of their source host. |
-| Validation | `model/validation.dart` | Rejects NaN/Inf and out-of-range filter values before anything is sent. |
+| Filter commands | `protocol/filter_commands.dart` | Encoders for single-band filter writes (codes 30-34). Refuse non-finite floats and invalid slots as a last line of defence. |
+| Validation | `model/validation.dart` | Rejects NaN/Inf and out-of-range values before anything is sent: filter freq/gain/Q/type, plus channel index, volume, matrix gain, delay, limiter and load. Hard rules (finite, Q > 0, 0 < freq <= 24 kHz) always apply; the ranges themselves are app-side placeholders until confirmed on real devices. |
 | Non-destructive group EQ | `group/filter_engine.dart` | Writes only the changed fields (freq / gain / Q / type) of PEQ slots 1-8 per member. Never writes high-pass (slot 0) or low-pass (slot 9); the read-back must show them unchanged. Honest result per member. |
 
 ### Why the session works this way
@@ -47,6 +48,15 @@ run uses latency up to 400 ms so ACKs arrive after the timeout and get
 misattributed; the read-back catches and repairs those. A negative control
 shows that a fire-and-forget client sending the full EQ block loses writes and
 wipes high-pass filters, so the harness does detect failures.
+
+`test/core/protocol_vectors_test.dart` checks the framing, ACKs, reassembly
+and filter command encoders byte for byte against vectors in
+`test/vectors/protocol_v118.json`. The vectors come from the project's Python
+reference framing script via `tool/protocol_vectors/generate.py` (the script
+itself is in the project documentation, not in this repository). They prove
+parity with that reference, not hardware behaviour. The receiver differs from
+the reference in two documented places: it accepts empty-body frames, and it
+completes a 450-byte frame that announces two datagrams but sends one.
 
 **What the harness proves, and what it does not:** it proves that this engine
 converges against simulated amps written from our protocol documentation. It
