@@ -1,0 +1,48 @@
+Open DSP Controller
+Copyright (c) 2026 Marvin Luca Hannas. All rights reserved.
+
+The source code in this repository is proprietary (see LICENSE). It contains
+no source code copied from third parties. The app depends on the third-party
+components listed below, which stay under their own open-source licenses.
+Those licenses still apply to those components and are not changed by this
+project's license.
+
+Shipped with the app (pub packages from pubspec.lock, plus the SDK)
+---------------------------------------------------------------------
+- Flutter SDK, Flutter engine and Dart runtime (incl. sky_engine,
+  flutter_localizations): BSD-3-Clause. The engine bundles further
+  third-party libraries under their own permissive licenses; Flutter
+  registers all of them in its LicenseRegistry.
+- material_ui 1.13.0: BSD-3-Clause
+- cupertino_ui 1.1.8: BSD-3-Clause
+- cupertino_icons 1.0.9: MIT
+- material_color_utilities 0.13.0: Apache-2.0
+- intl 0.20.3: BSD-3-Clause
+- collection 1.19.1: BSD-3-Clause
+- characters 1.4.1: BSD-3-Clause
+- meta 1.19.0: BSD-3-Clause
+- vector_math 2.4.3: BSD-3-Clause
+
+Development and test only (not shipped)
+---------------------------------------
+- flutter_test, flutter_lints 6.0.0, lints, test_api, matcher, async,
+  boolean_selector, leak_tracker*, path, source_span, stack_trace,
+  stream_channel, string_scanner, term_glyph, vm_service, listen:
+  BSD-3-Clause
+- fake_async 1.3.3, clock 1.1.3: Apache-2.0
+
+Platform runner code
+--------------------
+The files under ios/, macos/ and windows/ were generated from the Flutter
+tool's project templates (BSD-3-Clause, Copyright The Flutter Authors).
+
+Obligations
+-----------
+BSD-3-Clause, MIT and Apache-2.0 require that the copyright notices and
+license texts of these components are reproduced with binary
+distributions. Flutter does this at runtime: `showLicensePage()` (or the
+"Licenses" entry of `showAboutDialog()`) lists every registered license.
+The released app must offer that page, e.g. in its About screen.
+
+Versions above are from pubspec.lock at the time of writing. Re-check this
+list when dependencies change.
