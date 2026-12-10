@@ -441,11 +441,13 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 - Offline mode edits the show file only; the editors are the same screens
   with the `OFFLINE` frame. Validation uses the platform limits of the stored
   amp.
-- Going live: each show-file amp is **bound** to a discovered amp (by IP or
-  chosen by the user; class and platform must match). For every bound amp the
+- Going live: each show-file amp is **bound** to a discovered amp (by MAC
+  from the discovery reply, by IP for amps without a MAC yet, or chosen by
+  the user; class and platform must match). For every bound amp the
   app shows a diff (`show file vs device`) and offers `Send to device`
   (confirmed, uses the verified import) or `Take from device`. Nothing is sent
-  automatically.
+  automatically. If the device changed between the diff and `Send`, the app
+  sends nothing and shows the diff again. Format: `doc/show-file-format.md`.
 
 ---
 

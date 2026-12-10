@@ -196,46 +196,8 @@ class ParameterController {
 
   // ---------------------------------------------------------------------------
 
-  void _validate(DeviceParameter p, Object v) {
-    final l = commands.limits;
-    // Type and storage checks first: encode throws ArgumentError.
-    try {
-      p.encode(v);
-    } on ArgumentError catch (e) {
-      throw ValidationException('${p.name}: ${e.message}');
-    }
-    switch (p.kind) {
-      case ParameterKind.gainMatchingLevel:
-        l.checkGainMatching((v as num).toDouble());
-      case ParameterKind.gainMatchingDelay:
-        l.checkGainMatchingDelay((v as num).toDouble());
-      case ParameterKind.priorityThreshold:
-        l.checkPriorityThreshold(v as int);
-      case ParameterKind.sourceName || ParameterKind.speakerName || ParameterKind.sceneName:
-        ChannelLimits.checkText(p.name, v as String, p.length);
-      case ParameterKind.source ||
-          ParameterKind.priorityFirst ||
-          ParameterKind.prioritySecond ||
-          ParameterKind.priorityBackup:
-        // Source codes 0..2 follow the documented order analog / network
-        // audio / AES [derived].
-        if (v is! int || v < 0 || v > 2) {
-          throw ValidationException('${p.name} must be a source code 0..2, got $v');
-        }
-      case ParameterKind.bridge:
-        // Raw byte: only "off" (0) and the value 1 are offered until the
-        // meaning of other values is known.
-        if (v is! int || v < 0 || v > 1) {
-          throw ValidationException('${p.name} must be 0 or 1, got $v');
-        }
-      case _ when p.writePath == WritePath.singleCommand:
-        // Builds the command once against an empty state, which runs the
-        // encoder's own range checks.
-        commands.forParameter(p, v, store.image ?? Uint8List(SdImageV118.length));
-      default:
-        break;
-    }
-  }
+  void _validate(DeviceParameter p, Object v) =>
+      commands.validateValue(p, v, store.image ?? Uint8List(SdImageV118.length));
 
   Future<ParameterWriteResult> _writeSingle(Map<DeviceParameter, Object> values) async {
     final own = values.keys.toSet();

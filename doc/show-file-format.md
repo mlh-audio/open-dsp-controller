@@ -1,0 +1,139 @@
+# Show file format (version 1)
+
+A show file describes a whole installation: several amplifiers with their
+complete state, groups across them, and show-level scenes. It is the unit
+for offline preparation, for sending a prepared setup to the devices, and
+for backups. Code: `lib/core/show/`.
+
+- Encoding: UTF-8 JSON, pretty-printed by the app. Suggested extension
+  `.dspshow`.
+- Device states and FIR taps are stored **byte for byte** (base64), so a
+  show file carries every field of a device, including fields the app does
+  not interpret yet, and a backup restores exactly what was read.
+- No vendor or product names are part of the format. The only device text in
+  a file is the device name inside each state (as the device reports it).
+
+## Versioning
+
+| Key | Value |
+|---|---|
+| `format` | always `"open-dsp-show"` |
+| `formatVersion` | integer, currently `1` |
+
+A reader refuses files with a higher `formatVersion` than it knows (a newer
+app wrote them) and migrates lower versions. Any change that an older reader
+would misread raises the version. Unknown extra keys are ignored by version 1
+readers and not written back.
+
+## Top level
+
+```json
+{
+  "format": "open-dsp-show",
+  "formatVersion": 1,
+  "name": "Hall A",
+  "created": "2026-12-10T09:00:00.000Z",
+  "modified": "2026-12-10T10:00:00.000Z",
+  "amps": [ ... ],
+  "groups": [ ... ],
+  "scenes": [ ... ]
+}
+```
+
+`created` / `modified` are optional ISO 8601 UTC times.
+
+## Amp
+
+```json
+{
+  "id": "a1",
+  "label": "Left top",
+  "location": "Rack 1",
+  "mac": "02:00:00:00:00:01",
+  "host": "10.0.9.11",
+  "platform": "v118",
+  "state": "<base64>",
+  "firs": [ { "name": "Horn EQ", "taps": "<base64>" }, ... ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `id` | Stable id inside the file; groups and scenes refer to it. Unique. |
+| `label`, `location` | User text. `location` is optional (rack, position). |
+| `mac` | Device identity from the discovery reply (bytes 64-69), `AA:BB:CC:DD:EE:FF`, upper case, or `null` until the amp was bound once. Unique in a file; all-zero is not allowed. |
+| `host` | Last known IPv4 address, or `null`. |
+| `platform` | `"v118"` (state 2232 bytes) or `"v119"` (state 2687 bytes). Must match the platform digits of the device name in the state. |
+| `state` | The device state image, base64. Same layout as the device's sync read and the preset file's state part. Expected gain class and platform come from the device name in its first 32 bytes. |
+| `firs` | `null` (the show does not manage FIR for this amp; sending leaves the device's FIR alone) or exactly 4 entries, one per output: `name` (up to 32 printable ASCII characters) and `taps` = 512 float32 little-endian (2048 bytes) base64. |
+
+## Group
+
+```json
+{
+  "id": "g1",
+  "name": "Tops",
+  "members": [ { "amp": "a1", "channel": 0, "io": "output" } ],
+  "volumeOffsetDb": -3.0,
+  "muted": false,
+  "peq": {
+    "bandCount": 2,
+    "slots": [7, 8],
+    "bands": [ { "slot": 8, "type": 0, "enabled": true, "gainDb": -2.0, "freqHz": 4000.0, "q": 2.0 } ],
+    "excluded": [ { "amp": "a2", "channel": 0, "io": "output" } ],
+    "conflicts": [ { "amp": "a1", "channel": 1, "io": "output", "slot": 8, "reason": "inUse" } ]
+  }
+}
+```
+
+Groups live only in the show file; the devices have no group concept. A
+group's effects are always written into the member **states**, so the amp
+states are the single source of truth and sending a show needs nothing but
+the states.
+
+| Key | Meaning |
+|---|---|
+| `members` | Channel (0-3) and side (`input` / `output`) of an amp. Members may span amps. |
+| `volumeOffsetDb` | Relative group volume: how far every member was moved. Members keep their differences; a member at the end of its range is clamped (reported to the user when it happens). |
+| `muted` | Last group mute applied to all members. |
+| `peq.bandCount` | How many PEQ bands the group reserves (1-4, user choice, default 2). |
+| `peq.slots` | The reserved PEQ slots (1-8; high-pass 0 and low-pass 9 are never group bands). |
+| `peq.bands` | The group's values per reserved slot. `type` is the filter type code, `enabled` on/off, values as stored (float32). |
+| `peq.excluded` | Members the user left out of the group EQ. |
+| `peq.conflicts` | Member bands the group does **not** write: `inUse` (the band was switched on in the member when the group reserved it) or `otherGroup` (another group reserves it). The user resolves a conflict by choosing other slots, taking the band over (removes the conflict) or excluding the member. |
+
+## Scene
+
+```json
+{
+  "id": "s1",
+  "name": "Soundcheck",
+  "created": "2026-12-10T10:00:00.000Z",
+  "amps": [ { "amp": "a1", "platform": "v118", "state": "<base64>", "firs": null } ],
+  "groups": [ ... ]
+}
+```
+
+A show scene is a snapshot of every amp's state (and FIR) and of the groups.
+Recalling it changes the show offline; sending it to the devices is a
+separate step. It is not the same as the device's own scene slots. A scene
+may keep a snapshot of an amp that was removed from the show; recall skips
+it, and amps added after the scene was stored stay as they are.
+
+## Working with devices (engine behaviour)
+
+- **Binding** (`ShowBinder`): an amp is matched by MAC first, by IP if it has
+  no MAC. A device at the amp's IP with a different MAC is reported as
+  another device. Platform and gain class must match; names with blocking
+  issues are never bound. Each device is bound to one amp.
+- **Diff** (`ShowSync.diffWithDevice`, `ShowDiff.compare`): every parameter of
+  the parameter model, other differing fields by name, and FIR per output
+  (read-back tolerance). Fields the platform does not take from an import
+  are marked (`notTaken`).
+- **Send** (`ShowSync.send`, `sendAll`): the adapter's verified import (FIR
+  blocks too when the show manages them), limiter check, then a fresh read
+  and diff. When the caller passes the device state the user saw the diff
+  against and the device changed since, nothing is sent. Nothing is sent
+  automatically.
+- **Take from device** and **backup** (`ShowSync.takeFromDevice`, `capture`,
+  `backup`) read the device's state (and FIR) into the show.

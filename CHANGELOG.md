@@ -8,6 +8,38 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 10: show file
+
+#### Added
+- `lib/core/show/`: show (project) file holding several amps, groups across
+  amps and show-level scenes. Format documented in `doc/show-file-format.md`
+  (JSON, `format` = `open-dsp-show`, `formatVersion` 1; newer versions are
+  refused; states and FIR taps stored byte for byte as base64).
+- `ShowFile`, `ShowAmp` (id, label, location, MAC from discovery bytes
+  64-69, IP, platform v118/v119, full state, optional FIR per output),
+  `ShowGroup`, `ShowScene`; consistency checks on read.
+- `ShowEditor`: offline editing with the platform's limits (also filter
+  bands, limiter fields and output mode, which reach the device with the
+  verified import), FIR per output, groups (relative volume with clamp
+  report, mute, PEQ reserving 1-4 bands; bands in use or reserved by
+  another group are recorded as conflicts and never written until the user
+  takes them over or excludes the member), scenes (store, update, recall
+  offline).
+- `ShowBinder`: binds show amps to discovered devices by MAC, then IP;
+  checks platform and gain class, refuses blocked names, one device per amp.
+- `ShowDiff` / `ShowSync`: diff against the device (parameters, other
+  fields by name, FIR; fields a platform does not take from an import are
+  marked), send through the adapter's verified import with a fresh read and
+  diff afterwards (refused if the device changed since the diff the user
+  saw), send to several amps in parallel, take from device, capture and
+  backup.
+
+#### Changed
+- `ParameterCommands.validateValue()`: the value checks of
+  `ParameterController` moved here so offline edits use the same checks.
+- `doc/ui-spec.md` 8.3: binding by MAC first; nothing is sent if the device
+  changed after the diff.
+
 ### Engine: values observed from another controller program vs the emulators
 
 Another controller program was run unchanged against our v118 and v119

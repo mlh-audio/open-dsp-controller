@@ -107,6 +107,52 @@ class ParameterCommands {
     );
   }
 
+  /// Checks [v] for [p] without sending anything: type and storage first
+  /// ([ValidationException] instead of [ArgumentError]), then the range
+  /// checks of the parameter's encoder. [current] is the state the value
+  /// would go into (needed for matrix cells). Used by the live controller
+  /// and by offline show-file edits.
+  void validateValue(DeviceParameter p, Object v, Uint8List current) {
+    final l = limits;
+    // Type and storage checks first: encode throws ArgumentError.
+    try {
+      p.encode(v);
+    } on ArgumentError catch (e) {
+      throw ValidationException('${p.name}: ${e.message}');
+    }
+    switch (p.kind) {
+      case ParameterKind.gainMatchingLevel:
+        l.checkGainMatching((v as num).toDouble());
+      case ParameterKind.gainMatchingDelay:
+        l.checkGainMatchingDelay((v as num).toDouble());
+      case ParameterKind.priorityThreshold:
+        l.checkPriorityThreshold(v as int);
+      case ParameterKind.sourceName || ParameterKind.speakerName || ParameterKind.sceneName:
+        ChannelLimits.checkText(p.name, v as String, p.length);
+      case ParameterKind.source ||
+          ParameterKind.priorityFirst ||
+          ParameterKind.prioritySecond ||
+          ParameterKind.priorityBackup:
+        // Source codes 0..2 follow the documented order analog / network
+        // audio / AES [derived].
+        if (v is! int || v < 0 || v > 2) {
+          throw ValidationException('${p.name} must be a source code 0..2, got $v');
+        }
+      case ParameterKind.bridge:
+        // Raw byte: only "off" (0) and the value 1 are offered until the
+        // meaning of other values is known.
+        if (v is! int || v < 0 || v > 1) {
+          throw ValidationException('${p.name} must be 0 or 1, got $v');
+        }
+      case _ when p.writePath == WritePath.singleCommand:
+        // Builds the command once against an empty state, which runs the
+        // encoder's own range checks.
+        forParameter(p, v, current);
+      default:
+        break;
+    }
+  }
+
   /// The single command that sets [parameter] to [value]. [current] is the
   /// device state the command is planned against; matrix commands take the
   /// other half of the cell (gain or mute) from it.

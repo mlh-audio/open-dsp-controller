@@ -3,7 +3,9 @@
 /// with verified import, the platform adapters, discovery, heartbeat
 /// telemetry, the observable device state, and the parameter model with
 /// verified single-parameter writes and change detection, FIR load and
-/// read-back, preset files with FIR blocks and the scene directory.
+/// read-back, preset files with FIR blocks, the scene directory, and the
+/// show file (several amps, groups, scenes; offline editing, diff, send,
+/// backup).
 library;
 
 export 'device/device_monitor.dart';
@@ -37,6 +39,9 @@ export 'protocol/function_codes.dart';
 export 'protocol/limiter_commands.dart';
 export 'protocol/parameter_commands.dart';
 export 'session/device_router.dart';
+export 'show/show_editor.dart';
+export 'show/show_file.dart';
+export 'show/show_live.dart';
 export 'session/device_session.dart';
 export 'telemetry/heartbeat.dart';
 export 'transport/datagram_transport.dart';
