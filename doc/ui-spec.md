@@ -724,21 +724,39 @@ App-side, stored per user (not in the show file unless noted):
 
 ## 15. Testability
 
+**Rule: the whole UI is testable automatically with Flutter's own test
+tools.** A screen, dialog or control without tests is not done. Every UI
+milestone (U1–U7) ships its widget, flow and golden tests in the same PR.
+
 - Widgets get state from injectable controllers; no network or timers in
   widgets. Clocks are injectable so `pump` is deterministic.
 - A fake device layer (built on the simulated amp in `test/support/`) can
   produce every state in section 7: deviating, unverified peak, locked
   (own and foreign import), stale telemetry, offline, every status code,
   change notices.
-- Stable keys: `sync_<amp>_<param>`, `btn_rewrite_peak_<amp>_<ch>`,
-  `matrix_<amp>_<in>_<out>`.
+- **Every interactive control and every state badge has a stable `Key`**
+  (naming scheme `<area>_<what>_<amp>_<channel>`, for example
+  `sync_<amp>_<param>`, `btn_rewrite_peak_<amp>_<ch>`,
+  `matrix_<amp>_<in>_<out>`) and a semantics label (section 12). Tests find
+  controls by key or semantics, never by text, so they work in English and
+  German.
+- No real network, file dialog or platform channel inside widgets: discovery,
+  transport, file picker, clock and settings storage are injected, so every
+  screen runs in `flutter test` without hardware.
 - The same fake device layer backs the demo mode (section 3.1), so every
   demo scenario is also a test fixture.
 - Suites: `test/ui/widgets/` (ranges, empty slots, lock overlay, unverified
   peak), `test/ui/flows/` (output mode dialog, group PEQ never touching HP/LP,
   member retry, show file bind + diff), `test/ui/golden/` (dark and light,
-  desktop and iPad sizes, English and German), `integration_test/`
-  (gestures, shortcuts).
+  desktop and iPad sizes, English and German; fonts bundled so images are
+  the same on every machine), `integration_test/` (gestures, shortcuts,
+  whole flows in the real app window against the built-in simulated amp).
+- **Where they run**: widget, flow and golden tests run in the existing
+  Linux CI job (`flutter test`) on every PR. `integration_test` needs a
+  desktop or iPad target and runs on the Mac runner or by hand before UI
+  merges, like the platform builds (CI rules). Tests against the firmware
+  emulators stay engine tests (`--tags emulator`); the UI is tested against
+  the simulated amp, which is deterministic.
 
 ---
 
