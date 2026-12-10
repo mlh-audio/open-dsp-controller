@@ -183,7 +183,7 @@ channel block unless noted):
 ```text
 +------------------------------------------------------------------------------------+
 | Response graph (log 20 Hz–20 kHz, −24…+18 dB)                     [Channel bypass] |
-|   ── total   ── PEQ (own)   ── PEQ (group-owned)   ┄┄ HP/LP   ··· FIR (outputs)    |
+|   ── total   ── PEQ (own)   ── PEQ (group-reserved)   ┄┄ HP/LP   ··· FIR (outputs)    |
 +------------------------------------------------------------------------------------+
 | HP (slot 1)  [on] BW 24 · 38.0 Hz     | PEQ 2–9  [2][3][4][5][6][7][8][9]           |
 | LP (slot 10) [off] LR 24 · 125 Hz     | Type Peaking ▾  on/off  F 62 Hz  G +4.5  Q 4.2|
@@ -210,7 +210,7 @@ channel block unless noted):
   handle shows "pending" only if confirmation takes longer than 300 ms.
 - The response curve is computed in the app from the band parameters
   (approximation of the device's biquads, labelled as computed).
-- **Group-owned bands** (section 6) are drawn in the group colour with the
+- **Group-reserved bands** (section 6) are drawn in the group colour with the
   group name; editing them here asks whether to edit for the whole group or
   detach the band from the group for this channel.
 
@@ -286,10 +286,16 @@ channel block unless noted):
 - Group controls: **volume** (relative: moves every member by the same dB
   offset and keeps their differences; members that hit their range limit are
   flagged `clamped`), **mute**, **PEQ**.
-- **Group PEQ owns selected PEQ bands**: when creating the group the user
-  picks which PEQ bands (of 8) the group controls; default: the two highest
-  free bands. The group writes the same values into exactly those bands of
-  every member. All other bands and **HP/LP are never written by a group**
+- **Group PEQ reserves PEQ bands**: the device has no separate group EQ
+  layer, so a group reserves fixed PEQ bands in every member. The user sets
+  per group how many bands it reserves (1–4, default 2); the app proposes the
+  highest bands that are free on all members. The group writes the same
+  values into exactly those bands of every member.
+- **Conflicts are never overwritten**: if a reserved band is already in use
+  on a member (enabled, or reserved by another group), the app writes nothing
+  to that band, marks the member `band conflict` and lets the user choose:
+  pick other bands, take over the band for the group (confirmed, shows the
+  old values), or leave the member out of the group EQ. All other bands and **HP/LP are never written by a group**
   [core: `applyGroupEq`]. The info line says so: "HP/LP and the other bands
   stay per channel."
 - **Per-member result** list: `confirmed`, `sending`, `deviating (set −2.5,
@@ -304,7 +310,7 @@ channel block unless noted):
 ```text
 +-------------------+-----------------------------------------------------------+
 | Groups            | Group "Subs" · 4 members on 2 amps                        |
-| ● Subs            | Volume offset [ −2.5 dB ]  [Mute]   PEQ bands 7–8 [edit]  |
+| ● Subs            | Volume offset [ −2.5 dB ]  [Mute]   PEQ 2 bands: 7–8 [edit]  |
 | ▲ Delays (1)      | HP/LP and the other bands stay per channel.               |
 | ● Fills           |-----------------------------------------------------------|
 |                   | Amp 1 · Out 1 Sub L      ✓ confirmed                      |
@@ -499,7 +505,7 @@ meaning.
 | `textPrimary` | values, names | `#E6EDF5` | `#111827` |
 | `textSecondary` | labels, units | `#93A1B5` | `#4B5563` |
 | `accent` | selection, own PEQ, sending | `#2DD4BF` | `#0F766E` |
-| `group` | group-owned bands and controls | `#60A5FA` | `#1D4ED8` |
+| `group` | group-reserved bands and controls | `#60A5FA` | `#1D4ED8` |
 | `crossover` | HP/LP curves (structural, neutral) | `#CBD5E1` | `#475569` |
 | `ok` | device in sync dot only | `#22C55E` | `#15803D` |
 | `deviating` | deviating, warning, clip | `#FB923C` | `#C2410C` |
@@ -612,8 +618,9 @@ the stated fallback.
 - One switch-over threshold per priority chain, gain matching per source.
 - Output mode and load are **per channel**, not per amp.
 - Dynamic EQ: 3 crossover frequencies → 4 bands, not "3 frequencies per band".
-- Group PEQ is not a separate layer on the device: a group owns selected PEQ
-  bands and writes them into each member.
+- Group PEQ is not a separate layer on the device: a group reserves 1–4 PEQ
+  bands (default 2) in each member; bands already in use are never
+  overwritten, the conflict is shown to the user.
 - Polarity on outputs only.
 - Unverified (violet) and HP/LP (neutral) no longer share a colour; sending
   uses the accent instead of a third yellow/amber next to group and warning.
@@ -653,7 +660,7 @@ against the fake device layer and the v118 emulator; each says what it proves.
 | U3 | Channel workspace: input & routing, levels/delay/polarity, matrix | M7 |
 | U4 | Filters & EQ graph, HP/LP/PEQ editors, FIR panel | M7, M8 |
 | U5 | Dynamics & protection: limiters with expected voltage and class check, unverified peak + write again, noise gate, output mode dialog, device settings | M7 |
-| U6 | Groups with owned PEQ bands and per-member retry | M7 |
+| U6 | Groups with reserved PEQ bands, conflict handling and per-member retry | M7 |
 | U7 | Presets & files, show file and offline mode | M8, M10 (M9 for the newer platform) |
 
 After U7 and a hardware check of the open points: first runnable release
