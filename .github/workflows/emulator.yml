@@ -1,12 +1,41 @@
 name: Emulator integration
 
-# Optional integration tests against a locally installed amplifier emulator.
-# The emulator, the firmware image and its snapshots are NOT in this
-# repository. This job therefore only runs on a self-hosted runner that has
-# them, and only when started by hand. See doc/emulator_integration.md.
+# Integration tests of the engine against the emulated v118 and v119
+# amplifiers. The emulators, the firmware images and their snapshots are NOT
+# in this repository and must never be. The job therefore only runs on a
+# self-hosted runner (a developer Mac) that keeps them in a local folder.
+# Self-hosted runners cost no Actions minutes.
+# Setup: doc/emulator_integration.md ("Self-hosted runner on macOS").
+#
+# Triggers:
+# - by hand (workflow_dispatch), on any branch;
+# - after a push to main that touches the engine or these tests, but only if
+#   the repository variable OPEN_DSP_EMULATOR_AUTORUN is "true". The runner
+#   may be offline (laptop closed); a queued job then waits until it comes
+#   back, and a newer push replaces the queued run (concurrency below).
+#   Without the variable, pushes to main start nothing here.
+# Never on pull_request: a self-hosted runner must not run code from PRs it
+# has not been asked to run, and an offline runner would block PR checks.
 
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: "Which emulator tests to run"
+        type: choice
+        options: [both, v118, v119]
+        default: both
+  push:
+    branches: [main]
+    paths:
+      - "lib/core/**"
+      - "test/integration/**"
+      - "test/support/**"
+      - "tool/emulator_bridge/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "dart_test.yaml"
+      - ".github/workflows/emulator.yml"
 
 concurrency:
   group: emulator-${{ github.ref }}
@@ -17,9 +46,13 @@ env:
 
 jobs:
   emulator:
-    name: Engine vs emulated v118 amp
-    runs-on: [self-hosted, open-dsp-emulator]
+    name: Engine vs emulated v118 + v119 amps
+    if: github.event_name == 'workflow_dispatch' || vars.OPEN_DSP_EMULATOR_AUTORUN == 'true'
+    runs-on: [self-hosted, macOS, open-dsp-emulator]
     timeout-minutes: 30
+    env:
+      RUN_V118: ${{ github.event_name != 'workflow_dispatch' || inputs.platform != 'v119' }}
+      RUN_V119: ${{ github.event_name != 'workflow_dispatch' || inputs.platform != 'v118' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -27,9 +60,10 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+
       - name: Take emulator settings from repository variables
-        # Non-empty repository variables win; otherwise the runner's own
-        # environment stays in effect.
+        # The runner's .env file is the normal place for these (see the
+        # setup guide). Non-empty repository variables win over it.
         shell: bash
         env:
           V_DIR: ${{ vars.OPEN_DSP_EMULATOR_DIR }}
@@ -43,16 +77,20 @@ jobs:
           if [ -n "$V_FIRMWARE" ]; then echo "OPEN_DSP_EMULATOR_FIRMWARE=$V_FIRMWARE" >> "$GITHUB_ENV"; fi
           if [ -n "$V_SNAPSHOT" ]; then echo "OPEN_DSP_EMULATOR_SNAPSHOT=$V_SNAPSHOT" >> "$GITHUB_ENV"; fi
           if [ -n "$V_V119_DIR" ]; then echo "OPEN_DSP_V119_EMULATOR_DIR=$V_V119_DIR" >> "$GITHUB_ENV"; fi
+
       - name: Check emulator setup
         # Fail loudly instead of letting every test skip.
         shell: bash
-        run: |
-          dir="${OPEN_DSP_EMULATOR_DIR:-}"
-          if [ -z "$dir" ] || [ ! -f "$dir/harness.py" ]; then
-            echo "::error::OPEN_DSP_EMULATOR_DIR is not set or has no emulator (see doc/emulator_integration.md)"
-            exit 1
-          fi
-          "${OPEN_DSP_EMULATOR_PYTHON:-python3}" -I -c "import unicorn, capstone"
-      - run: flutter pub get
-      - name: Integration tests
-        run: flutter test --tags emulator -r expanded
+        run: tool/emulator_runner/check_setup.sh
+
+      - id: pubget
+        run: flutter pub get
+
+      - name: v118 emulator tests
+        if: env.RUN_V118 == 'true'
+        run: flutter test --tags emulator -r expanded test/integration/emulator_integration_test.dart
+
+      - name: v119 emulator tests
+        # Runs even if the v118 tests failed, so one run shows both results.
+        if: ${{ !cancelled() && steps.pubget.outcome == 'success' && env.RUN_V119 == 'true' }}
+        run: flutter test --tags emulator -r expanded test/integration/emulator_v119_test.dart

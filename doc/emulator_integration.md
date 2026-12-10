@@ -56,10 +56,12 @@ flutter test --tags emulator
 The tests start the bridge themselves. Each emulated amp gets its own
 loopback address (`127.0.0.2`, `127.0.0.3`, ...) on the regular device port
 45455, like separate devices on a network. Linux answers on every
-`127.x.y.z` address. On macOS add aliases first:
+`127.x.y.z` address. On macOS add aliases first (the v119 tests use
+`127.0.0.30`; `tool/emulator_runner/setup_macos.sh --aliases` does this
+permanently):
 
 ```sh
-for i in $(seq 2 5) $(seq 20 23); do sudo ifconfig lo0 alias 127.0.0.$i up; done
+for i in $(seq 2 5) $(seq 20 23) 30; do sudo ifconfig lo0 alias 127.0.0.$i up; done
 ```
 
 The bridge can also run alone, for manual experiments:
@@ -103,13 +105,49 @@ A local run on a 4-core Linux container took about 70 s.
    accepted on disabled slots 0 and 9 only. Enabled slots, PEQ slots and
    single-band writes still require Q > 0.
 
-## CI
+## CI: self-hosted runner on macOS
 
-`.github/workflows/emulator.yml` runs only by manual dispatch, on a
-self-hosted runner with the label `open-dsp-emulator` where the emulator is
-installed. Configure the runner's environment (or repository variables of the
-same names) with the variables above. The regular CI never runs these tests;
-there they are reported as skipped.
+`.github/workflows/emulator.yml` runs the v118 and the v119 emulator tests on
+a self-hosted runner with the labels `self-hosted`, `macOS` and
+`open-dsp-emulator`, normally a developer Mac. The emulators and firmware
+stay in a local folder on that machine; self-hosted runners cost no Actions
+minutes. The regular CI never runs these tests (there they are skipped).
+
+Triggers:
+
+- **By hand** (Actions > Emulator integration > Run workflow), on any branch;
+  input `platform` = `both`, `v118` or `v119`.
+- **After a push to `main`** that touches `lib/core/`, the integration
+  tests, the bridges, `pubspec.*` or the workflow, but only if the
+  repository variable `OPEN_DSP_EMULATOR_AUTORUN` is `true`. While the Mac is
+  offline the job waits in the queue; a newer push replaces it. GitHub drops
+  a job that waited 24 hours.
+- **Never on pull requests**: a self-hosted runner should only run what it
+  was asked to run, and an offline runner would leave PR checks hanging.
+
+Setup in short (step by step: `tool/emulator_runner/setup_macos.sh` header):
+
+1. Copy the emulators from the project documentation outside the repository:
+   `tool/emulator_runner/setup_macos.sh --from <bundle.zip or folder> --aliases`.
+   It creates `~/open-dsp-emulator/{v118,v119,firmware,venv}`, installs
+   `unicorn` and `capstone` into the venv, adds the loopback aliases
+   (also after a reboot, via a LaunchDaemon) and prints the settings.
+2. Add a runner (Settings > Actions > Runners > New self-hosted runner,
+   macOS), configure it with `--labels open-dsp-emulator`, and append the
+   printed settings to the runner's `.env` file. Start it with `./run.sh` or
+   as a service (`./svc.sh install && ./svc.sh start`).
+3. Optional: set the repository variable `OPEN_DSP_EMULATOR_AUTORUN=true`.
+
+The job first runs `tool/emulator_runner/check_setup.sh`, which fails
+loudly if a folder, the firmware, the Python packages or a loopback alias is
+missing, instead of letting every test skip. It also points `/tmp/emu` at
+`OPEN_DSP_EMULATOR_DIR`: the v118 emulator reads its memory image from that
+fixed path and puts it first on its module path, and macOS clears `/tmp` on
+reboot. Repository variables with the names of the environment variables
+above override the runner's `.env`.
+
+A run on a 4-core Linux container with the bundle layout took about 80 s
+(v118) plus 15 s (v119).
 
 ## Newer platform (v119) emulator (milestone 9)
 
