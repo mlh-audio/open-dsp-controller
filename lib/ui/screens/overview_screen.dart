@@ -13,6 +13,10 @@ import '../widgets/discovery_panel.dart';
 import '../widgets/level_meter.dart';
 import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
+import 'channel_workspace_screen.dart';
+
+/// Opens the channel workspace of an amp on one channel.
+typedef OpenChannel = void Function(String host, WorkspaceChannel channel);
 
 /// Fleet overview, the start screen (UI spec section 4): discovery list,
 /// one card per opened amp with live telemetry, channel status and the
@@ -21,9 +25,12 @@ import '../widgets/sync_parameter_field.dart';
 /// Every value comes from the device: telemetry from the heartbeat,
 /// volume/mute/standby from the last read-back (principle 1).
 class OverviewScreen extends StatelessWidget {
-  const OverviewScreen({super.key, required this.controller});
+  const OverviewScreen({super.key, required this.controller, this.onOpenChannel});
 
   final AppController controller;
+
+  /// Tap on a channel name or the workspace button of a card.
+  final OpenChannel? onOpenChannel;
 
   /// Narrower than this (available width): compact cards in a grid
   /// (iPad portrait); wider: one table row per channel (desktop).
@@ -71,6 +78,7 @@ class OverviewScreen extends StatelessWidget {
                       device: d,
                       table: table,
                       onRemove: live ? () => controller.removeManualHost(d.host) : null,
+                      onOpenChannel: onOpenChannel,
                     ),
                   ),
               ],
@@ -142,12 +150,14 @@ class _DeviceCard extends StatelessWidget {
     required this.device,
     required this.table,
     this.onRemove,
+    this.onOpenChannel,
   });
 
   final AppController controller;
   final FleetDevice device;
   final bool table;
   final VoidCallback? onRemove;
+  final OpenChannel? onOpenChannel;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +167,8 @@ class _DeviceCard extends StatelessWidget {
     final dimmed = health == FleetHealth.offline || health == FleetHealth.noAnswer;
     final error = health == FleetHealth.error;
     final demo = controller.demoFleet;
+    // The workspace needs the device state (read once after connecting).
+    final open = device.parameters?.store.image != null ? onOpenChannel : null;
     final Widget body = switch (health) {
       FleetHealth.connecting => _Message(
         key: AppKeys.connecting(device.host),
@@ -165,7 +177,7 @@ class _DeviceCard extends StatelessWidget {
       ),
       FleetHealth.noAnswer => _Message(text: l10n.noAnswerBody(device.host)),
       FleetHealth.unsupported => _Message(text: l10n.evDeviceUnsupported),
-      _ => _ChannelTable(controller: controller, device: device, table: table),
+      _ => _ChannelTable(controller: controller, device: device, table: table, onOpenChannel: open),
     };
     return Opacity(
       key: AppKeys.device(device.host),
@@ -180,7 +192,12 @@ class _DeviceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Header(controller: controller, device: device, onRemove: onRemove),
+              _Header(
+                controller: controller,
+                device: device,
+                onRemove: onRemove,
+                onOpenChannel: open,
+              ),
               const SizedBox(height: 8),
               body,
               if (demo != null && device.generation != null) ...[
@@ -234,11 +251,17 @@ class _Message extends StatelessWidget {
 
 /// Sync dot, label, identity line, scene, PSU temperature, standby, actions.
 class _Header extends StatelessWidget {
-  const _Header({required this.controller, required this.device, this.onRemove});
+  const _Header({
+    required this.controller,
+    required this.device,
+    this.onRemove,
+    this.onOpenChannel,
+  });
 
   final AppController controller;
   final FleetDevice device;
   final VoidCallback? onRemove;
+  final OpenChannel? onOpenChannel;
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +317,13 @@ class _Header extends StatelessWidget {
         ),
         if (device.parameters != null && !offline && health != FleetHealth.connecting)
           _StandbyButton(controller: controller, device: device),
+        if (onOpenChannel != null)
+          IconButton(
+            key: AppKeys.openWorkspace(device.host),
+            tooltip: l10n.openWorkspace,
+            onPressed: () => onOpenChannel!(device.host, const WorkspaceChannel.input(0)),
+            icon: const Icon(Icons.tune, size: 18),
+          ),
         if (offline || health == FleetHealth.noAnswer)
           TextButton.icon(
             key: AppKeys.retryHost(device.host),
@@ -405,11 +435,17 @@ abstract final class _Col {
 }
 
 class _ChannelTable extends StatelessWidget {
-  const _ChannelTable({required this.controller, required this.device, required this.table});
+  const _ChannelTable({
+    required this.controller,
+    required this.device,
+    required this.table,
+    this.onOpenChannel,
+  });
 
   final AppController controller;
   final FleetDevice device;
   final bool table;
+  final OpenChannel? onOpenChannel;
 
   @override
   Widget build(BuildContext context) {
@@ -429,6 +465,9 @@ class _ChannelTable extends StatelessWidget {
             telemetry: offline || tel?.channels.length != 4 ? null : tel!.channels[ch],
             stale: stale,
             table: table,
+            onOpen: onOpenChannel == null
+                ? null
+                : () => onOpenChannel!(device.host, WorkspaceChannel.output(ch)),
           ),
       ],
     );
@@ -484,6 +523,7 @@ class _ChannelRow extends StatelessWidget {
     required this.telemetry,
     required this.stale,
     required this.table,
+    this.onOpen,
   });
 
   final AppController controller;
@@ -492,6 +532,9 @@ class _ChannelRow extends StatelessWidget {
   final ChannelTelemetry? telemetry;
   final bool stale;
   final bool table;
+
+  /// Opens the channel workspace on this output (spec 4: tap a channel).
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -510,6 +553,32 @@ class _ChannelRow extends StatelessWidget {
     final gr = tel?.limiterReductionDb;
     final ohm = tel?.loadEstimateOhm;
     final temp = tel?.temperature;
+
+    Widget nameCell(double w) {
+      final text = Text(
+        name,
+        style: AppText.body.copyWith(color: t.textPrimary),
+        overflow: TextOverflow.ellipsis,
+      );
+      return SizedBox(
+        width: w,
+        child: onOpen == null
+            ? text
+            : Semantics(
+                label: l10n.openChannel(name),
+                button: true,
+                excludeSemantics: true,
+                child: InkWell(
+                  key: AppKeys.openChannel(host, channel),
+                  onTap: onOpen,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Align(alignment: Alignment.centerLeft, child: text),
+                  ),
+                ),
+              ),
+      );
+    }
 
     Widget value(double w, String text, {Key? key}) => SizedBox(
       width: w,
@@ -547,14 +616,7 @@ class _ChannelRow extends StatelessWidget {
               width: _Col.ch,
               child: Text('${channel + 1}', style: AppText.label.copyWith(color: t.textSecondary)),
             ),
-            SizedBox(
-              width: _Col.name,
-              child: Text(
-                name,
-                style: AppText.body.copyWith(color: t.textPrimary),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            nameCell(_Col.name),
             Expanded(child: meter),
             const SizedBox(width: 12),
             value(_Col.gr, num(gr), key: AppKeys.gainReduction(host, channel)),
@@ -591,14 +653,7 @@ class _ChannelRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 96,
-                child: Text(
-                  name,
-                  style: AppText.body.copyWith(color: t.textPrimary),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              nameCell(96),
               Expanded(child: meter),
               const SizedBox(width: 8),
               Flexible(child: status),

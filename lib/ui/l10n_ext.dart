@@ -29,6 +29,18 @@ extension AppLocalizationsX on AppLocalizations {
     FleetHealth.unsupported => healthUnsupported,
   };
 
+  /// Input source code (0 analog, 1 network audio, 2 AES; order [derived]).
+  String source(int code) => switch (code) {
+    0 => sourceAnalog,
+    1 => sourceNetwork,
+    2 => sourceAes,
+    _ => sourceUnknown(code),
+  };
+
+  /// `In 1` / `Out 1`.
+  String channel(ChannelIo io, int index) =>
+      io == ChannelIo.input ? channelIn(index + 1) : channelOut(index + 1);
+
   String parameterState(ParameterSyncState s) => switch (s) {
     ParameterSyncState.unknown => paramUnknown,
     ParameterSyncState.confirmed => paramConfirmed,

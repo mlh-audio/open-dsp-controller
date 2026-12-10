@@ -47,6 +47,14 @@ void main() {
     await run(tester, AppMode.demo, muteAllFlow);
   });
 
+  testWidgets('channel workspace: levels, names, routing, polarity', (tester) async {
+    await run(tester, AppMode.demo, channelWorkspaceFlow);
+  });
+
+  testWidgets('matrix cell: type, step, mute', (tester) async {
+    await run(tester, AppMode.demo, matrixFlow);
+  });
+
   testWidgets('discovery list on a simulated network', (tester) async {
     final net = discoveryNetwork();
     final h = await AppHarness.pump(tester, mode: AppMode.live, size: null, liveNetwork: net);

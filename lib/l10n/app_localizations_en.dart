@@ -637,4 +637,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get evUnmuteAll => 'All outputs unmuted';
+
+  @override
+  String channelIn(int number) {
+    return 'In $number';
+  }
+
+  @override
+  String openChannel(String channel) {
+    return 'Open $channel';
+  }
+
+  @override
+  String get openWorkspace => 'Open channel workspace';
+
+  @override
+  String get workspaceBack => 'Overview';
+
+  @override
+  String get workspaceUnavailable => 'This amp is no longer open.';
+
+  @override
+  String get workspaceChannels => 'Channel';
+
+  @override
+  String get tabRouting => 'Input & routing';
+
+  @override
+  String get tabMatrix => 'Matrix';
+
+  @override
+  String get tabFilters => 'Filters & EQ';
+
+  @override
+  String get tabDynamics => 'Dynamics & protection';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldLevel => 'Level';
+
+  @override
+  String get fieldMute => 'Mute';
+
+  @override
+  String get fieldDelay => 'Delay';
+
+  @override
+  String get fieldPolarity => 'Polarity';
+
+  @override
+  String get polarityNormal => 'Normal';
+
+  @override
+  String get polarityInverted => 'Inverted';
+
+  @override
+  String channelField(String channel, String field) {
+    return '$channel $field';
+  }
+
+  @override
+  String delayMetres(String metres) {
+    return '≈ $metres m at 343 m/s';
+  }
+
+  @override
+  String toggleSemantics(String label, String value, String state) {
+    return '$label, $value, $state';
+  }
+
+  @override
+  String nameDialogTitle(String channel) {
+    return 'Rename $channel';
+  }
+
+  @override
+  String nameDialogHint(int max) {
+    return 'Up to $max characters: letters, digits, spaces and punctuation without accents (ASCII).';
+  }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get sourceAnalog => 'Analog';
+
+  @override
+  String get sourceNetwork => 'Dante';
+
+  @override
+  String get sourceAes => 'AES';
+
+  @override
+  String sourceUnknown(int code) {
+    return 'Source $code';
+  }
+
+  @override
+  String sourceNotOffered(String source) {
+    return '$source (not offered by this amp)';
+  }
+
+  @override
+  String get priorityTitle => 'Priority chain';
+
+  @override
+  String get priorityFirst => 'First';
+
+  @override
+  String get prioritySecond => 'Second';
+
+  @override
+  String get priorityBackup => 'Backup';
+
+  @override
+  String get priorityThreshold => 'Switch below';
+
+  @override
+  String priorityFlow(String first, String second, String backup, String threshold) {
+    return '$first → $second → $backup · switch below $threshold dB';
+  }
+
+  @override
+  String get priorityThresholdHint => 'Unit dB assumed, not confirmed on hardware';
+
+  @override
+  String get gainMatchTitle => 'Gain matching per source';
+
+  @override
+  String gainMatchSemantics(String source, String field) {
+    return '$source $field';
+  }
+
+  @override
+  String get importHint =>
+      'Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.';
+
+  @override
+  String get readOnlyPriorities =>
+      'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.';
+
+  @override
+  String get matrixTitle => 'Matrix 4×4';
+
+  @override
+  String get matrixHint => 'Inputs across, outputs down. Tap a cell to change its level and mute.';
+
+  @override
+  String matrixCellSemantics(
+    String input,
+    String output,
+    String value,
+    String muted,
+    String state,
+  ) {
+    return '$input to $output, $value, $muted, $state';
+  }
+
+  @override
+  String get matrixMutedWord => 'muted';
+
+  @override
+  String get matrixOpenWord => 'open';
+
+  @override
+  String matrixCellTitle(String input, String output) {
+    return '$input → $output';
+  }
+
+  @override
+  String stepDown(String step) {
+    return '−$step dB';
+  }
+
+  @override
+  String stepUp(String step) {
+    return '+$step dB';
+  }
+
+  @override
+  String laterMilestone(String area) {
+    return '$area follows in a later version of the app.';
+  }
+
+  @override
+  String get evChannelWrite => 'Channel setting';
 }

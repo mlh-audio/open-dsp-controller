@@ -96,7 +96,9 @@ class DemoFleet extends Fleet {
     '39404B00-005000',
     '39404B00-005000',
     '42404B00-005000',
-    '44404B00-106000',
+    // Firmware digits 119: the newer platform refuses imports of states
+    // that name an older version (V119Adapter).
+    '44404B00-106119',
   ];
 
   static const List<List<String>> speakerNames = [
@@ -119,7 +121,31 @@ class DemoFleet extends Fleet {
       put(DeviceParameter.volume(ch, ChannelIo.output), const [-3.0, -3.0, 0.0, -6.0][ch]);
     }
     put(DeviceParameter.sceneName, index == 3 ? 'Hall' : 'Main');
+    // Inputs: names, unmuted, a source and a priority chain each (newer
+    // platform: the plug-in card is AES, code 2).
+    for (var ch = 0; ch < 4; ch++) {
+      put(DeviceParameter.sourceName(ch), sourceNames[ch]);
+      put(DeviceParameter.mute(ch, ChannelIo.input), false);
+      put(DeviceParameter.source(ch), ch == 2 ? 2 : 0);
+      put(DeviceParameter.priorityFirst(ch), ch == 2 ? 2 : 0);
+      put(DeviceParameter.prioritySecond(ch), ch == 2 ? 0 : 2);
+      put(DeviceParameter.priorityBackup(ch), 0);
+      put(DeviceParameter.priorityThreshold(ch), -40);
+      put(DeviceParameter.gainMatchingLevel(ch, 2), -2.0);
+    }
+    // Matrix: each output fed by its own input; on the first amp the subs
+    // also get the other side 6 dB down. Unused cells muted at -80 dB.
+    for (var out = 0; out < 4; out++) {
+      for (var inp = 0; inp < 4; inp++) {
+        final own = inp == out;
+        final sum = index == 0 && out < 2 && inp == 1 - out;
+        put(DeviceParameter.matrixGain(out, inp), own ? 0.0 : (sum ? -6.0 : -80.0));
+        put(DeviceParameter.matrixMute(out, inp), !own && !sum);
+      }
+    }
   }
+
+  static const List<String> sourceNames = ['Mix L', 'Mix R', 'Playback', 'Spare'];
 
   final SimNetwork network;
 

@@ -4,6 +4,7 @@
 // language and on every platform.
 
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show DropdownButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
@@ -202,4 +203,139 @@ Future<void> discoveryFlow(AppHarness h, SimNetwork net) async {
 
   await h.tap(find.byKey(AppKeys.discoveryClose));
   expect(find.byKey(AppKeys.discoveryPanel), findsNothing);
+}
+
+/// Types [text] into the numeric field with [key] and submits it.
+Future<void> typeValue(AppHarness h, Key key, String text) async {
+  await h.tap(find.byKey(key));
+  await h.tester.enterText(
+    find.descendant(of: find.byKey(key), matching: find.byType(EditableText)),
+    text,
+  );
+  await h.tester.testTextInput.receiveAction(TextInputAction.done);
+}
+
+/// Demo: opens the channel workspace from the overview card, changes level,
+/// mute and delay of In 1, renames it, changes source, priority chain and
+/// gain matching (older platform: verified import), then polarity of Out 2.
+/// Every value is checked in the simulated amp's memory (read-back,
+/// principle 1). On the newer platform the priority chain is read only and
+/// stays as it was.
+Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) async {
+  final amp = h.demo.amp(host);
+  final newer = h.device(host).generation == PlatformGeneration.v119;
+  Object stored(DeviceParameter p) => p.decode(amp.image);
+
+  await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+  expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
+  expect(find.byKey(AppKeys.importHint), findsOneWidget, reason: 'inputs open on routing');
+
+  // Single commands: level, mute, delay.
+  await typeValue(h, AppKeys.channelVolume(host, 'in1'), '-4,5');
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(DeviceParameter.volume(0, ChannelIo.input)), -4.5);
+  expect(h.device(host).volume(0, ChannelIo.input), -4.5);
+
+  await h.tap(find.byKey(AppKeys.channelMute(host, 'in1')));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(DeviceParameter.mute(0, ChannelIo.input)), isTrue);
+  await h.tap(find.byKey(AppKeys.channelMute(host, 'in1')));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(DeviceParameter.mute(0, ChannelIo.input)), isFalse);
+
+  await typeValue(h, AppKeys.channelDelay(host, 'in1'), '12.5');
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(DeviceParameter.delay(0, ChannelIo.input)), 12.5);
+
+  // Out of range is refused inline, nothing is sent.
+  await typeValue(h, AppKeys.channelDelay(host, 'in1'), '5000');
+  await h.settle(const Duration(milliseconds: 500));
+  expect(stored(DeviceParameter.delay(0, ChannelIo.input)), 12.5);
+  await h.tester.testTextInput.receiveAction(TextInputAction.done);
+  await h.tap(find.byKey(AppKeys.channelSelect(host, 'in1')));
+
+  // Name: dialog with counter, written by the verified import.
+  await h.tap(find.byKey(AppKeys.channelName(host, 'in1')));
+  await h.tester.enterText(find.byKey(AppKeys.nameField), 'Stage Mix');
+  await h.tap(find.byKey(AppKeys.nameSave));
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.sourceName(0)), 'Stage Mix');
+  expect(h.device(host).sourceName(0), 'Stage Mix');
+
+  // Source: the amp offers analog + AES (older platform / AES card).
+  expect(h.device(host).offeredSources, [0, 2]);
+  await h.choose(find.byKey(AppKeys.source(host, 0)), AppKeys.sourceItem(host, 0, 2));
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.source(0)), 2);
+
+  // Gain matching of the AES source.
+  await typeValue(h, AppKeys.gainMatchLevel(host, 0, 2), '-6');
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.gainMatchingLevel(0, 2)), -6.0);
+
+  if (newer) {
+    expect(find.byKey(AppKeys.readOnlyHint), findsOneWidget);
+    for (var step = 0; step < 3; step++) {
+      final picker = h.tester.widget<DropdownButton<int>>(
+        find.byKey(AppKeys.priority(host, 0, step)),
+      );
+      expect(picker.onChanged, isNull, reason: 'priority $step read only');
+    }
+    expect(stored(DeviceParameter.prioritySecond(0)), 2);
+  } else {
+    expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
+    await h.choose(find.byKey(AppKeys.priority(host, 0, 1)), AppKeys.priorityItem(host, 0, 1, 0));
+    await h.settle(const Duration(seconds: 3));
+    expect(stored(DeviceParameter.prioritySecond(0)), 0);
+    await typeValue(h, AppKeys.priorityThreshold(host, 0), '-30');
+    await h.settle(const Duration(seconds: 3));
+    expect(stored(DeviceParameter.priorityThreshold(0)), -30);
+  }
+
+  // Output 2: polarity (outputs only), then back to the overview.
+  await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+  expect(find.byKey(AppKeys.importHint), findsNothing, reason: 'outputs open on the matrix');
+  expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+  await h.tap(find.byKey(AppKeys.polarity(host, 1)));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(DeviceParameter.polarity(1)), isTrue);
+
+  await h.tap(find.byKey(AppKeys.workspaceBack));
+  expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
+}
+
+/// Demo: opens Out 2 from its row, changes the matrix cell In 1 → Out 2 by
+/// typing and a step, mutes it, and checks the simulated amp.
+Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
+  final amp = h.demo.amp(host);
+  final gainP = DeviceParameter.matrixGain(1, 0);
+  final muteP = DeviceParameter.matrixMute(1, 0);
+
+  await h.tap(find.byKey(AppKeys.openChannel(host, 1)));
+  expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+  for (var i = 0; i < 4; i++) {
+    for (var o = 0; o < 4; o++) {
+      expect(find.byKey(AppKeys.matrixCell(host, i, o)), findsOneWidget);
+    }
+  }
+
+  await h.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
+  await typeValue(h, AppKeys.matrixGain, '-12');
+  await h.settle(const Duration(seconds: 1));
+  expect(gainP.decode(amp.image), -12.0);
+
+  await h.tap(find.byKey(AppKeys.matrixStepUp));
+  await h.settle(const Duration(seconds: 1));
+  expect(gainP.decode(amp.image), -11.0);
+
+  final wasMuted = muteP.decode(amp.image) as bool;
+  await h.tap(find.byKey(AppKeys.matrixMute));
+  await h.settle(const Duration(seconds: 1));
+  expect(muteP.decode(amp.image), !wasMuted);
+  expect(gainP.decode(amp.image), -11.0, reason: 'mute keeps the gain');
+
+  await h.tap(find.byKey(AppKeys.matrixClose));
+  expect(find.byKey(AppKeys.matrixGain), findsNothing);
+  expect(h.device(host).value(gainP), -11.0);
+  expect(h.device(host).stateOf(gainP), ParameterSyncState.confirmed);
 }

@@ -115,7 +115,8 @@ class AppController extends ChangeNotifier {
       next
         ..onHealthChanged = _logHealth
         ..onWrite = _logWrite
-        ..onReconnected = _logReconnected;
+        ..onReconnected = _logReconnected
+        ..onExternalChanges = _logExternalChanges;
       next.addListener(notifyListeners);
       next.start();
       // Live without a known amp: show the discovery list right away.
@@ -168,11 +169,16 @@ class AppController extends ChangeNotifier {
       sev = EventSeverity.warning;
     }
     final attempts = r.rounds > 1 ? ' (${r.rounds})' : '';
-    eventLog.add(ev, sev, device: d.displayName, detail: '$what$attempts');
+    final why = r.ok || r.error == null ? '' : ': ${r.error}';
+    eventLog.add(ev, sev, device: d.displayName, detail: '$what$attempts$why');
   }
 
   void _logReconnected(FleetDevice d, List<ExternalChange> changes) {
     eventLog.add(EventKind.deviceOnline, EventSeverity.info, device: d.displayName);
+    _logExternalChanges(d, changes);
+  }
+
+  void _logExternalChanges(FleetDevice d, List<ExternalChange> changes) {
     for (final c in changes) {
       eventLog.add(
         EventKind.changedOnDevice,
@@ -189,6 +195,9 @@ class AppController extends ChangeNotifier {
     if (f == null || fleetTime == null) return null;
     return eventLog.now().subtract(f.now() - fleetTime);
   }
+
+  /// Re-reads one amp (channel workspace opened, spec 7.4). Read only.
+  void refreshDevice(String host) => unawaited(_fleet?.refresh(host));
 
   /// Mutes (or unmutes) every output of every online amp; logs per amp.
   Future<List<FleetMuteResult>> muteAll({bool muted = true}) async =>

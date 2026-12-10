@@ -25,6 +25,7 @@ class SyncParameterField extends StatefulWidget {
     this.enabled = true,
     this.showLabel = true,
     this.dragStep,
+    this.semanticLabel,
   });
 
   final String label;
@@ -44,6 +45,10 @@ class SyncParameterField extends StatefulWidget {
   /// sends it once when the drag ends (no write per pixel). While dragging
   /// the field shows the requested value with the sending glyph.
   final double? dragStep;
+
+  /// Name in the semantics label when the visible [label] is too short on
+  /// its own (`Level` → `In 1 level`).
+  final String? semanticLabel;
 
   @override
   State<SyncParameterField> createState() => _SyncParameterFieldState();
@@ -128,7 +133,8 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
     final valueText = v == null ? '–' : _format(context, v);
     final unit = widget.unit.isEmpty ? '' : ' ${widget.unit}';
     final state = dragging ? ParameterSyncState.sending : widget.state;
-    final semantics = '${widget.label}, $valueText$unit, ${l10n.parameterState(state)}';
+    final semantics =
+        '${widget.semanticLabel ?? widget.label}, $valueText$unit, ${l10n.parameterState(state)}';
     final canEdit = widget.enabled && widget.onSubmitted != null;
     final canDrag = canEdit && widget.dragStep != null && !_editing;
 
@@ -165,28 +171,34 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
           borderRadius: BorderRadius.circular(4),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: widget.showLabel
-                  ? Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Text(widget.label, style: AppText.label.copyWith(color: t.textSecondary)),
-                        valueWidget,
-                        ParameterStateGlyph(state),
-                      ],
-                    )
-                  // Table cell: value and glyph on one line, value right-aligned.
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Flexible(child: valueWidget),
-                        const SizedBox(width: 4),
-                        ParameterStateGlyph(state),
-                      ],
-                    ),
+            // Content vertically centred in the 44 pt target.
+            child: Align(
+              alignment: widget.showLabel ? Alignment.centerLeft : Alignment.centerRight,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: widget.showLabel
+                    ? Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(widget.label, style: AppText.label.copyWith(color: t.textSecondary)),
+                          valueWidget,
+                          ParameterStateGlyph(state),
+                        ],
+                      )
+                    // Table cell: value and glyph on one line, value right-aligned.
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Flexible(child: valueWidget),
+                          const SizedBox(width: 4),
+                          ParameterStateGlyph(state),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
