@@ -8,6 +8,64 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Milestone 4: platform adapters
+
+#### Added
+- `DeviceIdentity`: parses the device name (gain class, inputs / link /
+  outputs, flow letter, platform digits, firmware digits). Platform `005` is
+  v118, `106` is v119. Reports issues by severity: unknown platform, other
+  flow or a malformed name block control; a gain class outside the
+  documented range, firmware digits that do not match the platform, or a
+  class that differs from the user's expected model are warnings, because a
+  wrong class makes every limiter voltage wrong.
+- `PlatformAdapter` interface and `PlatformAdapters.forDevice`. Unknown
+  platforms get no adapter and nothing is sent to them.
+- `LimiterCommands` (codes 37-42, 46, 47) and `PresetCommands.recall` (59),
+  checked with `ChannelLimits` before encoding. Ranges are still app-side
+  placeholders.
+- `V118Adapter`, with workarounds (mitigations, not fixes) for documented
+  firmware behaviour:
+  - Limiter writes only send changed fields, verify by read-back, and report
+    a value the device keeps differently (for example a clamped threshold)
+    instead of resending it forever.
+  - Limiter read-back after preset import, preset recall and on demand
+    (power-up): stored values that differ from the expected ones are written
+    again with single commands and verified, also after an import that
+    failed.
+  - Recall of an erased preset slot (0xFF data) is detected and, by default,
+    the previous state is imported again. Never reported as success.
+  - Output mode (Low-Z / 70 V / 100 V) is changed through a full import of
+    the device state, never through the single command; a device state with
+    invalid values is not re-imported.
+  - Peak threshold race: the read-back cannot see it, and re-sending the
+    threshold carries the same risk, so the adapter does not claim to check
+    it. Every active peak limiter the firmware wrote is reported as
+    "live state unverified". `refreshPeakThreshold` re-writes the threshold
+    of one channel (a slightly lower value first, then the stored one) for a
+    channel the user measured as stuck, without reloading all four.
+- `V119Adapter` as a marked stub: identity and known issues only. Preset
+  import and recall, read-back, output mode and limiter fields other than the
+  thresholds throw `UnsupportedError` until the v119 state layout is
+  confirmed. Threshold writes can be enabled explicitly; they are only
+  acknowledged and reported as unverified.
+- `PresetImporter.prepare` and `importWithin`, so an adapter can run an
+  import and its follow-up checks in one locked job.
+- Simulated amp: limiter commands with clamping, preset slots with erased
+  slot behaviour, output mode command counter, and a hidden per-channel
+  "live" peak threshold that the state image does not show.
+- Tests: name parsing, limiter encoders, and an adapter harness (8 simulated
+  amps, 15 % loss, jitter) for limiter writes, import, recall, erased slot,
+  output mode and the peak refresh. They prove the adapter against our
+  simulation only, not real hardware.
+
+#### Not covered yet
+- Peak overshoot (both platforms) is calibration inside the firmware; no
+  control-side mitigation. Expected voltages per class belong to the UI
+  milestone.
+- Whether the race exists on real hardware, and how often, needs the
+  documented measurement (recall a preset 20 times, measure each output).
+- v119 state layout and payloads.
+
 ### Milestone 3: v118 preset codec and verified import
 
 #### Added

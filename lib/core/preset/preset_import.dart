@@ -90,6 +90,13 @@ class PresetImporter {
   /// Throws [ValidationException] (before queueing anything) if the preset
   /// has invalid values. Otherwise returns an honest result.
   Future<ImportResult> importPreset(DeviceSession session, PresetV118 preset) {
+    final bytes = prepare(preset);
+    return session.enqueueExclusive('preset import', (ctx) => importWithin(ctx, bytes));
+  }
+
+  /// Validates [preset] and checks its platform. Throws
+  /// [ValidationException]; returns the image to send otherwise.
+  Uint8List prepare(PresetV118 preset) {
     validator.validate(preset);
     final filePlatform = preset.platformId;
     if (filePlatform != PlatformId.v118) {
@@ -98,11 +105,14 @@ class PresetImporter {
         '${PlatformId.v118} only',
       );
     }
-    final bytes = PresetV118Codec.encode(preset);
-    return session.enqueueExclusive('preset import', (ctx) => _run(ctx, bytes));
+    return PresetV118Codec.encode(preset);
   }
 
-  Future<ImportResult> _run(SessionContext ctx, Uint8List bytes) async {
+  /// Runs the import steps 3 and 4 inside a job that already holds the
+  /// device's queue, so a caller can add its own steps (for example a
+  /// limiter check) to the same locked job. [bytes] must come from
+  /// [prepare].
+  Future<ImportResult> importWithin(SessionContext ctx, Uint8List bytes) async {
     Uint8List? current;
     try {
       current = await ctx.readSyncImage();
