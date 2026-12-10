@@ -8,6 +8,25 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Design addendum (documentation)
+
+#### Added
+- `doc/ui-design-addendum.md`: decisions after the design review (three
+  storage terms Show / Scene / Speaker preset, show scenes recalled through
+  device slots, every session is a show with autosave, connection state
+  instead of the Live/Offline/Demo switch, one group per channel, fixed live
+  page built from groups, Setup/Operate modes), shell with sidebar and
+  inspector, start screen, amp page with speaker preset bar and block chain,
+  group creation from selection, scenes with hold-to-recall, mute all with
+  2 s hold and restore, undo/redo, A/B, app-computed pro tools, design
+  language with dark tokens v2, new milestone U3a.
+- `doc/design/`: static mockups of the new screens and a before/after
+  comparison.
+
+#### Changed
+- `doc/ui-spec.md`: points to the addendum; mute all now 2 s hold with
+  restore of previous mute states; U3a added to the delivery plan.
+
 ### U2: fleet overview
 
 #### Added

@@ -11,6 +11,11 @@ structure and calm visual language and corrects it against the project's
 protocol documentation and the core engine on `main`. Section 17 lists the
 changes.
 
+The design addendum `doc/ui-design-addendum.md` (December 2026) extends this
+spec: shell with sidebar and inspector, fixed live page, show scenes via
+device slots, speaker presets, undo, A/B and the design language. Where the
+two differ, the addendum wins.
+
 Evidence tags, as in the protocol docs: **[proven]** shown in emulation or
 static analysis, **[derived]** plausible but not run end to end, **[open]**
 needs a real amplifier. Every value range in this document is an app-side
@@ -100,7 +105,8 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
 - **Empty state** (nothing found after 2 scans): checklist with same subnet,
   firewall / local network permission (section 13), cable, and `+ Manual IP`.
 - **Mode**: `Live` (connected amps), `Offline` (editing a show file without
-  hardware, section 8.3) or `Demo`. Offline mode uses a distinct neutral frame
+  hardware, section 8.3) or `Demo`. The addendum (decision 4) replaces the
+  switch with a connection state of the show and moves Demo to the menu. Offline mode uses a distinct neutral frame
   colour and a permanent `OFFLINE – nothing is sent` label.
 - **Demo mode**: simulated amps built into the app (the simulated amp of the
   test support code, both platforms) with a scenario picker that produces
@@ -114,8 +120,8 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
   For an iPad at FOH or a rack screen. App-side only; the amp's rotary lock
   is a separate device setting.
 - **Mute all**: mutes every output of every online amp. Press and hold
-  (1 s, with progress ring) or confirm dialog; unmute all needs the same.
-  Result listed per amp.
+  (2 s, with progress ring; addendum section 8); unmute restores the
+  previous mute states and needs the same hold. Result listed per amp.
 - Presets, settings (theme, language and the rest of section 14).
 
 ### 3.2 Event log
@@ -836,6 +842,7 @@ PR #12, M10 PR #16; observed values PR #15).
 | U1 | App shell, theme tokens, state widgets (`SyncParameterField`, badges, meters, `unconfirmed` glyph), event log, fake device layer + demo mode, localisation setup (EN/DE ARB), settings skeleton, About with `showLicensePage()`, UI lock, golden test setup | M6 |
 | U2 | Fleet overview with telemetry, quick mute/volume/standby, discovery list (MAC, status, IP flag) and manual IPs, connecting/empty/permission states, mute all | M6, M7 |
 | U3 | Channel workspace: input & routing, levels/delay/polarity, matrix | M7 |
+| U3a | Shell and design language (addendum section 12): sidebar, inspector, tokens v2, show as project with autosave, start screen, inline renaming, mute all, undo foundation | U3 |
 | U4 | Filters & EQ graph, HP/LP/PEQ editors, FIR panel | M7, M8 |
 | U5 | Dynamics & protection: limiters with expected voltage and class check, unverified peak + write again, noise gate, output mode dialog, device settings | M7 |
 | U6 | Groups with reserved PEQ bands, conflict handling and per-member retry | M7 |
