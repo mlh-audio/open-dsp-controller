@@ -103,6 +103,12 @@ class AppHarness {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
     }
+    // integration_test does not register the test keyboard (it leaves the
+    // real one alone); the flows type IPs with enterText, so register it.
+    if (tester.binding is LiveTestWidgetsFlutterBinding && !tester.testTextInput.isRegistered) {
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
+    }
     final factory = TestFleetFactory(animate: animate, liveFails: liveFails);
     final controller = AppController(
       fleetFactory: factory,
@@ -158,6 +164,8 @@ class AppHarness {
   /// the open menu when the item is not built.
   Future<void> choose(Finder control, Key itemKey) async {
     await tap(control);
+    // Let the menu's opening animation finish (real time on a device).
+    await settle(const Duration(milliseconds: 400));
     final item = find.byKey(itemKey);
     for (final dy in [80.0, -80.0]) {
       for (var i = 0; i < 30 && item.evaluate().isEmpty; i++) {
