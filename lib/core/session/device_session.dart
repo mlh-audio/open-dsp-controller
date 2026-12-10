@@ -1,0 +1,335 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import '../model/sd_v118.dart';
+import '../protocol/frame.dart';
+import '../protocol/function_codes.dart';
+import '../transport/datagram_transport.dart';
+
+/// Timing and retry policy of one [DeviceSession].
+class SessionConfig {
+  const SessionConfig({
+    this.ackTimeout = const Duration(milliseconds: 150),
+    this.maxSendAttempts = 8,
+    this.replyTimeout = const Duration(milliseconds: 400),
+    this.maxReadAttempts = 20,
+    this.maxVerifyRounds = 6,
+  });
+
+  /// How long to wait for the ACK of one datagram before resending it.
+  final Duration ackTimeout;
+
+  /// Attempts per datagram (first send + retries) before giving up.
+  final int maxSendAttempts;
+
+  /// How long to wait for a complete reply to a read request.
+  final Duration replyTimeout;
+
+  /// Read requests per read before giving up.
+  final int maxReadAttempts;
+
+  /// Write + read-back rounds per transaction before reporting failure.
+  final int maxVerifyRounds;
+}
+
+/// A send or read ran out of attempts. Raised inside a session job only.
+class SessionTimeoutException implements Exception {
+  SessionTimeoutException(this.message);
+  final String message;
+  @override
+  String toString() => 'SessionTimeoutException: $message';
+}
+
+/// Counters for diagnostics and tests.
+class SessionStats {
+  int commandsSent = 0;
+  int datagramsSent = 0;
+  int retransmissions = 0;
+  int acksMatched = 0;
+  int acksUnmatched = 0;
+  int readRequests = 0;
+  int readsCompleted = 0;
+  int transactions = 0;
+  int verifyRounds = 0;
+  int verifyMismatches = 0;
+}
+
+/// Outcome of a verified transaction on one device.
+class TransactionResult {
+  TransactionResult({
+    required this.label,
+    required this.ok,
+    required this.rounds,
+    required this.firstSeq,
+    required this.lastSeq,
+    this.error,
+    this.finalImage,
+  });
+
+  final String label;
+
+  /// True only if the read-back after the last write matched the target.
+  final bool ok;
+  final int rounds;
+
+  /// Client-side sequence numbers of the commands this transaction sent
+  /// (0 if none were needed).
+  final int firstSeq;
+  final int lastSeq;
+  final String? error;
+  final SdImageV118? finalImage;
+
+  @override
+  String toString() =>
+      'TransactionResult($label ok=$ok rounds=$rounds'
+      '${error == null ? '' : ' error=$error'})';
+}
+
+/// Computes the commands needed to go from [current] to the desired state.
+typedef TransactionPlanner = List<Command> Function(SdImageV118 current);
+
+/// Returns null if [after] is acceptable, otherwise a reason.
+typedef TransactionVerifier = String? Function(SdImageV118 before, SdImageV118 after);
+
+/// Operations available to a job while it owns the session.
+abstract interface class SessionContext {
+  /// Sends [command], waiting for an ACK per datagram and resending to this
+  /// device only. Returns the command's sequence number.
+  Future<int> send(Command command);
+
+  /// Reads the full sync image from this device.
+  Future<Uint8List> readSyncImage();
+}
+
+/// Connection state for exactly one device.
+///
+/// Every device gets its own session: own target address, own job queue, own
+/// ACK and reply state. Nothing is shared between devices, so a lost packet or
+/// a late ACK on one device can never complete or redirect work on another.
+///
+/// Jobs run strictly one after another (FIFO); inside a job at most one
+/// datagram is in flight. The protocol's ACK carries no sequence number, so
+/// the session keeps its own monotonic sequence numbers per command and only
+/// accepts an ACK that echoes the in-flight datagram's transport header. That
+/// still cannot tell two identical datagrams apart, which is why every write
+/// is confirmed by reading the device state back ([transact]).
+class DeviceSession implements SessionContext {
+  DeviceSession(this.address, this._sendRaw, {this.config = const SessionConfig()});
+
+  final DeviceAddress address;
+  final SessionConfig config;
+  final void Function(DeviceAddress to, Uint8List data) _sendRaw;
+  final SessionStats stats = SessionStats();
+
+  int _lastSeq = 0;
+  int _pendingJobs = 0;
+  Future<void> _tail = Future.value();
+
+  Uint8List? _inFlight;
+  Completer<bool>? _ackWaiter;
+
+  FrameReassembler? _replyAssembler;
+  Completer<Uint8List?>? _replyWaiter;
+  int _replyFunction = -1;
+
+  final FrameReassembler _unsolicitedAssembler = FrameReassembler();
+  final StreamController<ReceivedFrame> _unsolicited = StreamController.broadcast();
+
+  /// Frames from the device that no job was waiting for (heartbeats etc.).
+  Stream<ReceivedFrame> get unsolicited => _unsolicited.stream;
+
+  /// Last sequence number handed out (monotonic, starts at 1).
+  int get lastSequence => _lastSeq;
+
+  int get pendingJobs => _pendingJobs;
+
+  /// Runs [job] after all previously queued jobs of this device.
+  Future<T> enqueue<T>(Future<T> Function(SessionContext ctx) job) {
+    final done = Completer<T>();
+    _pendingJobs++;
+    _tail = _tail.then((_) async {
+      try {
+        done.complete(await job(this));
+      } catch (e, st) {
+        done.completeError(e, st);
+      } finally {
+        _pendingJobs--;
+      }
+    });
+    return done.future;
+  }
+
+  /// Queues a write that is only confirmed by ACK, not by read-back.
+  Future<int> sendUnverified(Command command) => enqueue((ctx) => ctx.send(command));
+
+  /// Queues a full read of the sync image.
+  Future<SdImageV118> read() => enqueue((ctx) async => SdImageV118(await ctx.readSyncImage()));
+
+  /// Read, write what [plan] asks for, read back, and repeat until [verify]
+  /// accepts the read-back or [SessionConfig.maxVerifyRounds] is used up.
+  ///
+  /// The whole transaction is one job, so no other job of this device can
+  /// interleave between its read, its writes and its read-back.
+  Future<TransactionResult> transact({
+    required String label,
+    required TransactionPlanner plan,
+    required TransactionVerifier verify,
+  }) {
+    return enqueue((ctx) async {
+      stats.transactions++;
+      var rounds = 0;
+      var firstSeq = 0;
+      var lastSeq = 0;
+      String? reason;
+      SdImageV118? current;
+      while (rounds < config.maxVerifyRounds) {
+        rounds++;
+        stats.verifyRounds++;
+        try {
+          current ??= SdImageV118(await ctx.readSyncImage());
+          final before = current;
+          final commands = plan(before);
+          for (final c in commands) {
+            final seq = await ctx.send(c);
+            if (firstSeq == 0) firstSeq = seq;
+            lastSeq = seq;
+          }
+          final after = commands.isEmpty ? before : SdImageV118(await ctx.readSyncImage());
+          reason = verify(before, after);
+          if (reason == null) {
+            return TransactionResult(
+              label: label,
+              ok: true,
+              rounds: rounds,
+              firstSeq: firstSeq,
+              lastSeq: lastSeq,
+              finalImage: after,
+            );
+          }
+          stats.verifyMismatches++;
+          current = after;
+        } on SessionTimeoutException catch (e) {
+          reason = e.message;
+          current = null;
+        }
+      }
+      return TransactionResult(
+        label: label,
+        ok: false,
+        rounds: rounds,
+        firstSeq: firstSeq,
+        lastSeq: lastSeq,
+        error: reason,
+      );
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // SessionContext (only called from inside a job)
+
+  @override
+  Future<int> send(Command command) async {
+    final seq = ++_lastSeq;
+    stats.commandsSent++;
+    for (final datagram in command.encodeDatagrams()) {
+      var acked = false;
+      for (var attempt = 1; attempt <= config.maxSendAttempts; attempt++) {
+        if (attempt > 1) stats.retransmissions++;
+        final waiter = Completer<bool>();
+        _inFlight = datagram;
+        _ackWaiter = waiter;
+        _transmit(datagram);
+        acked = await _waitFor(waiter, config.ackTimeout, false);
+        _inFlight = null;
+        _ackWaiter = null;
+        if (acked) break;
+      }
+      if (!acked) {
+        throw SessionTimeoutException(
+          'no ACK from $address for seq $seq ($command) after ${config.maxSendAttempts} attempts',
+        );
+      }
+    }
+    return seq;
+  }
+
+  @override
+  Future<Uint8List> readSyncImage() async {
+    final request = Command(function: FunctionCode.sync, status: CommandStatus.read);
+    final datagrams = request.encodeDatagrams();
+    for (var attempt = 1; attempt <= config.maxReadAttempts; attempt++) {
+      stats.readRequests++;
+      final waiter = Completer<Uint8List?>();
+      _replyAssembler = FrameReassembler();
+      _replyFunction = FunctionCode.sync;
+      _replyWaiter = waiter;
+      // The reply itself proves the request arrived, so the read does not
+      // wait for the request's ACK.
+      for (final d in datagrams) {
+        _transmit(d);
+      }
+      final image = await _waitFor(waiter, config.replyTimeout, null);
+      _replyWaiter = null;
+      _replyAssembler = null;
+      if (image != null) {
+        stats.readsCompleted++;
+        return image;
+      }
+    }
+    throw SessionTimeoutException(
+      'no complete sync image from $address after ${config.maxReadAttempts} requests',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Incoming
+
+  /// Feeds one datagram that arrived from this device.
+  void handleDatagram(Uint8List data) {
+    final nd = NetworkData.tryParse(data);
+    if (nd == null) return;
+    if (nd.isAck) {
+      final pending = _inFlight;
+      final waiter = _ackWaiter;
+      if (pending != null &&
+          waiter != null &&
+          !waiter.isCompleted &&
+          ackMatchesPacket(data, pending)) {
+        stats.acksMatched++;
+        waiter.complete(true);
+      } else {
+        stats.acksUnmatched++;
+      }
+      return;
+    }
+    // Data from the device: acknowledge it like the reference client does.
+    _transmit(ackFor(data));
+    final assembler = _replyAssembler;
+    final waiter = _replyWaiter;
+    if (assembler != null && waiter != null && !waiter.isCompleted) {
+      final frame = assembler.add(data);
+      if (frame != null &&
+          frame.header.function == _replyFunction &&
+          frame.body.length == SdImageV118.length) {
+        waiter.complete(frame.body);
+      }
+      return;
+    }
+    final frame = _unsolicitedAssembler.add(data);
+    if (frame != null) _unsolicited.add(frame);
+  }
+
+  Future<void> close() => _unsolicited.close();
+
+  void _transmit(Uint8List datagram) {
+    stats.datagramsSent++;
+    _sendRaw(address, datagram);
+  }
+
+  static Future<T> _waitFor<T>(Completer<T> c, Duration timeout, T onTimeout) {
+    final timer = Timer(timeout, () {
+      if (!c.isCompleted) c.complete(onTimeout);
+    });
+    return c.future.whenComplete(timer.cancel);
+  }
+}

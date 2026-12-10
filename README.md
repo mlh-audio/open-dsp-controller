@@ -1,0 +1,70 @@
+# Open DSP Controller
+
+Cross-platform controller (Flutter: macOS, Windows, iPadOS) for networked DSP
+power amplifiers that speak the UDP protocol documented in this project.
+
+**Status: milestone 1, control engine only.** No UI yet, and nothing in this
+repository has been run against real hardware.
+
+## What is in milestone 1
+
+`lib/core/` is pure Dart (no Flutter dependency) and contains:
+
+| Part | File | What it does |
+|---|---|---|
+| Framing | `protocol/frame.dart`, `protocol/checksum.dart` | 10-byte transport header, 10-byte command header, 3-byte checksum, 450-byte split. Byte-compatible with the documented v118 sender, including its packet-count quirk. Reassembly tolerates reordering. |
+| Per-device session | `session/device_session.dart` | One session per device: own target address, own FIFO job queue, one datagram in flight, ACK per datagram with resend **to the same device only**, client-side monotonic sequence numbers. |
+| Read-back verification | `DeviceSession.transact` | Read state, write only what differs, read back, compare. Repeats on mismatch or timeout. A write counts as done only when the read-back matches. |
+| Routing | `session/device_router.dart` | One shared socket; incoming datagrams go to the session of their source host. |
+| Validation | `model/validation.dart` | Rejects NaN/Inf and out-of-range filter values before anything is sent. |
+| Non-destructive group EQ | `group/filter_engine.dart` | Writes only the changed fields (freq / gain / Q / type) of PEQ slots 1-8 per member. Never writes high-pass (slot 0) or low-pass (slot 9); the read-back must show them unchanged. Honest result per member. |
+
+### Why the session works this way
+
+The device's ACK carries no sequence number, so an ACK cannot be tied to the
+command that caused it. The engine mitigates this, it cannot remove it:
+
+1. Each device has its own session, so ACKs and retries never cross devices.
+2. Only one datagram per device is in flight, and an ACK must echo that
+   datagram's transport header.
+3. Two different commands of the same length still produce identical ACKs, so
+   a late ACK can be mistaken for a newer one. That is why **every write is
+   confirmed by read-back**, and the read-back is the only thing that marks a
+   write as done.
+
+## Tests
+
+```sh
+flutter test
+```
+
+`test/sync_harness_test.dart` runs 8 **simulated** amps on a virtual network
+with 15 % packet loss in both directions, random latency (reordering), and 2 %
+duplication. Group EQ changes and per-channel high-pass changes run
+concurrently. Over 25 seeds it checks 100 % convergence, an honest per-member
+result, and that no group operation ever wrote high-pass or low-pass. A second
+run uses latency up to 400 ms so ACKs arrive after the timeout and get
+misattributed; the read-back catches and repairs those. A negative control
+shows that a fire-and-forget client sending the full EQ block loses writes and
+wipes high-pass filters, so the harness does detect failures.
+
+**What the harness proves, and what it does not:** it proves that this engine
+converges against simulated amps written from our protocol documentation. It
+does not prove anything about real hardware or the vendor firmware (its
+timing, its handling of interleaved packets, or its own quirks). Firmware
+quirks are handled by workarounds in later milestones, not fixed.
+
+## Repository rules
+
+- Clean-room: protocol and file formats are rebuilt from our own documentation.
+  No decompiled vendor code, no vendor names or logos in the product.
+- Never commit firmware images, emulator snapshots, memory dumps, Python
+  pickles or credentials. `.gitignore` blocks the usual file types.
+
+## Changelog
+
+See `CHANGELOG.md`. Every milestone PR adds its entry there.
+
+## License
+
+MIT, see `LICENSE`.
