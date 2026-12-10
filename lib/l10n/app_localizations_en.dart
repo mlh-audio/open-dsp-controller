@@ -19,19 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navGroups => 'Groups';
 
   @override
-  String get navPresets => 'Presets & files';
-
-  @override
   String get navSettings => 'Settings';
-
-  @override
-  String get modeLive => 'Live';
-
-  @override
-  String get modeDemo => 'Demo';
-
-  @override
-  String get modeSwitchLabel => 'Mode';
 
   @override
   String get demoBanner => 'DEMO – no real amp';
@@ -486,10 +474,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyLiveSearch => 'Search the network';
 
   @override
-  String get muteAllHold => 'Hold to mute all outputs';
+  String get muteAllHold => 'Hold 2 s to mute all outputs';
 
   @override
-  String get unmuteAllHold => 'Hold to unmute all outputs';
+  String get unmuteAllHold => 'Hold 2 s to unmute all outputs';
 
   @override
   String muteAllResult(int ok, int total) {
@@ -661,18 +649,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workspaceChannels => 'Channel';
 
   @override
-  String get tabRouting => 'Input & routing';
-
-  @override
-  String get tabMatrix => 'Matrix';
-
-  @override
-  String get tabFilters => 'Filters & EQ';
-
-  @override
-  String get tabDynamics => 'Dynamics & protection';
-
-  @override
   String get fieldName => 'Name';
 
   @override
@@ -824,10 +800,211 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String laterMilestone(String area) {
-    return '$area follows in a later version of the app.';
+  String get evChannelWrite => 'Channel setting';
+
+  @override
+  String get navLivePage => 'Live page';
+
+  @override
+  String get navScenes => 'Scenes';
+
+  @override
+  String get sidebarShow => 'Show';
+
+  @override
+  String get sidebarAmps => 'Amps';
+
+  @override
+  String get sidebarNoAmps => 'No amp in this show yet';
+
+  @override
+  String get sidebarNoGroups => 'No groups yet';
+
+  @override
+  String get sidebarOpen => 'Show sidebar';
+
+  @override
+  String get livePageLater =>
+      'The live page is built from your groups. Both follow in a later version.';
+
+  @override
+  String ampsInShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amps',
+      one: '1 amp',
+      zero: 'No amps',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get evChannelWrite => 'Channel setting';
+  String get connectionDemo => 'Demo show';
+
+  @override
+  String get connectionNone => 'No amp connected';
+
+  @override
+  String connectionConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Connected to $count amps',
+      one: 'Connected to 1 amp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuOpenDemo => 'Open demo show';
+
+  @override
+  String get menuLeaveDemo => 'Leave demo show';
+
+  @override
+  String get inspectorToggle => 'Show or hide the inspector';
+
+  @override
+  String get inspectorEmpty => 'Select a channel to see its details here.';
+
+  @override
+  String get signalFlow => 'Signal flow';
+
+  @override
+  String get liveValues => 'Live values';
+
+  @override
+  String faderSemantics(String channel) {
+    return '$channel level fader';
+  }
+
+  @override
+  String get muteAllShort => 'Mute all';
+
+  @override
+  String get unmuteAllShort => 'Unmute all';
+
+  @override
+  String get unmuteRestore => 'Muted · restore';
+
+  @override
+  String get unmuteRestoreHold => 'Hold 2 s: restore the mute states from before mute all';
+
+  @override
+  String get evMutesRestored => 'Mute states restored';
+
+  @override
+  String get evUndone => 'Undone';
+
+  @override
+  String get evRedone => 'Redone';
+
+  @override
+  String get undoNothing => 'Nothing to undo';
+
+  @override
+  String get redoNothing => 'Nothing to redo';
+
+  @override
+  String undoTooltip(String what) {
+    return 'Undo: $what';
+  }
+
+  @override
+  String redoTooltip(String what) {
+    return 'Redo: $what';
+  }
+
+  @override
+  String get undoConflictTitle => 'Changed on the device';
+
+  @override
+  String undoConflictBody(String fields) {
+    return '$fields changed outside this app since. Write the earlier value anyway?';
+  }
+
+  @override
+  String get undoConflictOverwrite => 'Write anyway';
+
+  @override
+  String get undoFailed => 'Undo was not confirmed by the amp';
+
+  @override
+  String get blockSource => 'Source';
+
+  @override
+  String get blockInput => 'Input';
+
+  @override
+  String get blockMatrix => 'Matrix';
+
+  @override
+  String get blockHpLp => 'HP / LP';
+
+  @override
+  String get blockPeq => 'PEQ';
+
+  @override
+  String get blockFir => 'FIR';
+
+  @override
+  String get blockLimiter => 'Limiter';
+
+  @override
+  String get blockOutput => 'Output';
+
+  @override
+  String blockSemantics(String block, String summary, String state) {
+    return '$block, $summary, $state';
+  }
+
+  @override
+  String blockReadOnly(String block) {
+    return '$block: values as read from the amp. Editing follows in a later version.';
+  }
+
+  @override
+  String get chainNoRoute => 'no route';
+
+  @override
+  String chainHpLp(String hp, String lp) {
+    return 'HP $hp · LP $lp';
+  }
+
+  @override
+  String chainPeq(int on, int total) {
+    return '$on of $total on';
+  }
+
+  @override
+  String get chainFirActive => 'active';
+
+  @override
+  String get chainFirBypassed => 'bypassed';
+
+  @override
+  String chainLimiter(String rms, String peak) {
+    return 'RMS $rms · Peak $peak';
+  }
+
+  @override
+  String get outputModeLowZ => 'Low-Z';
+
+  @override
+  String get filterHighPass => 'High-pass';
+
+  @override
+  String get filterLowPass => 'Low-pass';
+
+  @override
+  String filterBand(int n) {
+    return 'Band $n';
+  }
+
+  @override
+  String get limiterRms => 'RMS limiter';
+
+  @override
+  String get limiterPeak => 'Peak limiter';
 }

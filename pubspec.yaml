@@ -73,7 +73,6 @@ flutter:
   # they appear in showLicensePage() (lib/app/licenses.dart).
   assets:
     - assets/fonts/inter/OFL.txt
-    - assets/fonts/jetbrains_mono/OFL.txt
 
   # Bundled fonts (SIL Open Font License 1.1).
   fonts:
@@ -84,11 +83,13 @@ flutter:
           weight: 500
         - asset: assets/fonts/inter/Inter-SemiBold.ttf
           weight: 600
-    - family: JetBrainsMono
+    # Inter Display: optical size for text from 20 pt (design addendum 9).
+    - family: InterDisplay
       fonts:
-        - asset: assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf
-        - asset: assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf
+        - asset: assets/fonts/inter/InterDisplay-Medium.ttf
           weight: 500
+        - asset: assets/fonts/inter/InterDisplay-SemiBold.ttf
+          weight: 600
 
   # To add assets to your application, add an assets section, like this:
   # assets:

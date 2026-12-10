@@ -1,0 +1,107 @@
+import '../core/core.dart';
+
+/// One confirmed change the app wrote to one amp: the read-back values
+/// before and after (design addendum 8). Undo writes [before], redo writes
+/// [after], both verified like any other write.
+class UndoStep {
+  UndoStep({
+    required this.host,
+    required this.deviceName,
+    required Map<DeviceParameter, Object> before,
+    required Map<DeviceParameter, Object> after,
+  }) : before = Map.unmodifiable(before),
+       after = Map.unmodifiable(after);
+
+  final String host;
+
+  /// Amp name when the step was made, for tooltips and the event log.
+  final String deviceName;
+  final Map<DeviceParameter, Object> before;
+  final Map<DeviceParameter, Object> after;
+
+  /// `out1.volume, out1.mute` (field names as in the event log).
+  String get what => before.keys.map((p) => p.name).join(', ');
+
+  /// The parameters whose value on the device is no longer [expected]
+  /// (changed outside the app, spec 7.4). Empty: safe to write.
+  static List<DeviceParameter> changedSince(
+    Map<DeviceParameter, Object> expected,
+    Object? Function(DeviceParameter p) current,
+  ) => [
+    for (final e in expected.entries)
+      if (!_same(e.key, current(e.key), e.value)) e.key,
+  ];
+
+  static bool _same(DeviceParameter p, Object? a, Object b) {
+    if (a == null) return false;
+    final x = p.encode(a);
+    final y = p.encode(b);
+    if (x.length != y.length) return false;
+    for (var i = 0; i < x.length; i++) {
+      if (x[i] != y[i]) return false;
+    }
+    return true;
+  }
+}
+
+/// Undo and redo stacks of one show session (addendum 8). The history ends
+/// when the app quits or the show (fleet) changes. Mute all and its
+/// restore are not part of it: they have their own hold-to-confirm
+/// button.
+class UndoHistory {
+  UndoHistory({this.limit = 200});
+
+  /// Oldest steps are dropped beyond this.
+  final int limit;
+
+  final List<UndoStep> _undo = [];
+  final List<UndoStep> _redo = [];
+
+  UndoStep? get nextUndo => _undo.isEmpty ? null : _undo.last;
+  UndoStep? get nextRedo => _redo.isEmpty ? null : _redo.last;
+  bool get canUndo => _undo.isNotEmpty;
+  bool get canRedo => _redo.isNotEmpty;
+  int get undoCount => _undo.length;
+  int get redoCount => _redo.length;
+
+  /// A new change: it goes on the undo stack and clears redo.
+  void record(UndoStep step) {
+    _undo.add(step);
+    if (_undo.length > limit) _undo.removeAt(0);
+    _redo.clear();
+  }
+
+  /// [nextUndo] was written back: move it to the redo stack.
+  void undone() {
+    if (_undo.isNotEmpty) _redo.add(_undo.removeLast());
+  }
+
+  /// [nextRedo] was written again: move it back to the undo stack.
+  void redone() {
+    if (_redo.isNotEmpty) _undo.add(_redo.removeLast());
+  }
+
+  void clear() {
+    _undo.clear();
+    _redo.clear();
+  }
+}
+
+/// What [Fleet.undo] / [Fleet.redo] did.
+enum UndoOutcome {
+  /// Written and confirmed by the read-back.
+  done,
+
+  /// Nothing to undo or redo.
+  empty,
+
+  /// The amp is offline, locked or gone; nothing was sent.
+  unavailable,
+
+  /// The value was changed outside the app since; nothing was sent. Ask the
+  /// user, then call again with `force: true`.
+  conflict,
+
+  /// Sent, but the read-back did not confirm it; the step stays.
+  failed,
+}

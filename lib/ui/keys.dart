@@ -4,10 +4,31 @@ import 'package:material_ui/material_ui.dart';
 /// integration_test find controls only through these, never through texts,
 /// so they work in every language. New controls add their key here.
 abstract final class AppKeys {
+  // Sidebar (design addendum 3).
+  static const navLivePage = ValueKey('nav_live_page');
   static const navOverview = ValueKey('nav_overview');
+  static const navScenes = ValueKey('nav_scenes');
   static const navGroups = ValueKey('nav_groups');
-  static const navPresets = ValueKey('nav_presets');
   static const navSettings = ValueKey('nav_settings');
+  static const sidebarToggle = ValueKey('btn_sidebar');
+  static ValueKey<String> sidebarAmp(String host) => ValueKey('sidebar_amp_$host');
+
+  // Top bar.
+  static const topBarTitle = ValueKey('top_bar_title');
+  static const connectionState = ValueKey('connection_state');
+  static const inspectorToggle = ValueKey('btn_inspector');
+  static const undo = ValueKey('btn_undo');
+  static const redo = ValueKey('btn_redo');
+  static const undoResult = ValueKey('undo_result');
+  static const undoConflictCancel = ValueKey('btn_undo_conflict_cancel');
+  static const undoConflictOverwrite = ValueKey('btn_undo_conflict_overwrite');
+
+  // Inspector.
+  static const inspector = ValueKey('inspector');
+  static const inspectorEmpty = ValueKey('inspector_empty');
+  static ValueKey<String> inspectorBlock(String block) => ValueKey('insp_block_$block');
+  static ValueKey<String> inspectorTelemetry(String host, int ch) =>
+      ValueKey('insp_tel_${host}_$ch');
 
   static const fleetSummary = ValueKey('fleet_summary');
   static const modeLive = ValueKey('btn_mode_live');
@@ -21,8 +42,9 @@ abstract final class AppKeys {
   static const menuSettings = ValueKey('menu_settings');
 
   static const screenOverview = ValueKey('screen_overview');
+  static const screenLivePage = ValueKey('screen_live_page');
+  static const screenScenes = ValueKey('screen_scenes');
   static const screenGroups = ValueKey('screen_groups');
-  static const screenPresets = ValueKey('screen_presets');
   static const screenSettings = ValueKey('screen_settings');
   static const screenAbout = ValueKey('screen_about');
 
@@ -61,10 +83,12 @@ abstract final class AppKeys {
   static const screenWorkspace = ValueKey('screen_workspace');
   static const workspaceBack = ValueKey('btn_ws_back');
   static const workspaceUnavailable = ValueKey('ws_unavailable');
-  static const tabRouting = ValueKey('tab_routing');
-  static const tabMatrix = ValueKey('tab_matrix');
-  static const tabFilters = ValueKey('tab_filters');
-  static const tabDynamics = ValueKey('tab_dynamics');
+
+  /// Block chain (addendum 4.3); ids: source, input, matrix, hplp, peq,
+  /// fir, limiter, output.
+  static ValueKey<String> block(String id) => ValueKey('block_$id');
+  static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
+  static ValueKey<String> blockReadout(String id) => ValueKey('block_readout_$id');
   static const importHint = ValueKey('ws_import_hint');
   static const readOnlyHint = ValueKey('ws_read_only_hint');
   static ValueKey<String> channelSelect(String host, String ch) => ValueKey('ws_sel_${host}_$ch');
@@ -72,6 +96,7 @@ abstract final class AppKeys {
   static ValueKey<String> channelVolume(String host, String ch) => ValueKey('ws_vol_${host}_$ch');
   static ValueKey<String> channelMute(String host, String ch) => ValueKey('ws_mute_${host}_$ch');
   static ValueKey<String> channelDelay(String host, String ch) => ValueKey('ws_delay_${host}_$ch');
+  static ValueKey<String> channelFader(String host, String ch) => ValueKey('ws_fader_${host}_$ch');
   static ValueKey<String> polarity(String host, int ch) => ValueKey('ws_polarity_${host}_$ch');
   static ValueKey<String> source(String host, int ch) => ValueKey('ws_source_${host}_$ch');
   static ValueKey<String> sourceItem(String host, int ch, int code) =>
@@ -101,7 +126,7 @@ abstract final class AppKeys {
   static const matrixStepUp = ValueKey('matrix_step_up');
   static const matrixClose = ValueKey('matrix_close');
 
-  // Mute all (top bar).
+  // Mute all (top bar): hold 2 s; unmute restores the previous states.
   static const muteAll = ValueKey('btn_mute_all');
   static const unmuteAll = ValueKey('btn_unmute_all');
   static const muteAllResult = ValueKey('mute_all_result');

@@ -7,6 +7,9 @@ import '../demo/demo_fleet.dart';
 import 'event_log.dart';
 import 'fleet.dart';
 import 'settings.dart';
+import 'undo_history.dart';
+
+export 'undo_history.dart' show UndoOutcome, UndoStep;
 
 /// Live: real amps over UDP. Demo: simulated amps inside the app. Offline
 /// (show file without hardware) comes with U7.
@@ -158,6 +161,15 @@ class AppController extends ChangeNotifier {
       eventLog.add(ev, sev, device: d.displayName, detail: r.ok ? null : (r.error ?? 'deviating'));
       return;
     }
+    if ((kind == FleetWriteKind.undo || kind == FleetWriteKind.redo) && r.ok) {
+      eventLog.add(
+        kind == FleetWriteKind.undo ? EventKind.undone : EventKind.redone,
+        EventSeverity.info,
+        device: d.displayName,
+        detail: what,
+      );
+      return;
+    }
     if (r.ok) {
       ev = EventKind.writeConfirmed;
       sev = EventSeverity.info;
@@ -200,8 +212,27 @@ class AppController extends ChangeNotifier {
   void refreshDevice(String host) => unawaited(_fleet?.refresh(host));
 
   /// Mutes (or unmutes) every output of every online amp; logs per amp.
-  Future<List<FleetMuteResult>> muteAll({bool muted = true}) async =>
-      await _fleet?.muteAll(muted: muted) ?? const [];
+  /// Not while the UI is locked (addendum 8).
+  Future<List<FleetMuteResult>> muteAll({bool muted = true}) async {
+    if (_uiLocked) return const [];
+    return await _fleet?.muteAll(muted: muted) ?? const [];
+  }
+
+  /// Unmute after mute all: restores the previous mute states.
+  Future<List<FleetMuteResult>> restoreMutes() async {
+    if (_uiLocked) return const [];
+    final r = await _fleet?.restoreMutes() ?? const <FleetMuteResult>[];
+    if (r.isNotEmpty) eventLog.add(EventKind.mutesRestored, EventSeverity.info);
+    return r;
+  }
+
+  /// Undo / redo of the app's own writes (addendum 8). Not while the UI is
+  /// locked.
+  Future<UndoOutcome> undo({bool force = false}) async =>
+      _uiLocked ? UndoOutcome.unavailable : await _fleet?.undo(force: force) ?? UndoOutcome.empty;
+
+  Future<UndoOutcome> redo({bool force = false}) async =>
+      _uiLocked ? UndoOutcome.unavailable : await _fleet?.redo(force: force) ?? UndoOutcome.empty;
 
   /// Adds a manual IP (live mode). Returns false for an invalid address.
   bool addManualHost(String host) {

@@ -11,12 +11,16 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/discovery_panel.dart';
 import '../widgets/level_meter.dart';
+import '../widgets/panel.dart';
 import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
 import 'channel_workspace_screen.dart';
 
 /// Opens the channel workspace of an amp on one channel.
 typedef OpenChannel = void Function(String host, WorkspaceChannel channel);
+
+/// Selects a channel for the inspector.
+typedef SelectChannel = void Function(String host, WorkspaceChannel channel);
 
 /// Fleet overview, the start screen (UI spec section 4): discovery list,
 /// one card per opened amp with live telemetry, channel status and the
@@ -25,16 +29,28 @@ typedef OpenChannel = void Function(String host, WorkspaceChannel channel);
 /// Every value comes from the device: telemetry from the heartbeat,
 /// volume/mute/standby from the last read-back (principle 1).
 class OverviewScreen extends StatelessWidget {
-  const OverviewScreen({super.key, required this.controller, this.onOpenChannel});
+  const OverviewScreen({
+    super.key,
+    required this.controller,
+    this.onOpenChannel,
+    this.selected,
+    this.onSelectChannel,
+  });
 
   final AppController controller;
 
   /// Tap on a channel name or the workspace button of a card.
   final OpenChannel? onOpenChannel;
 
+  /// The channel shown in the inspector (its row is marked).
+  final ({String host, WorkspaceChannel channel})? selected;
+
+  /// Tap on a channel row.
+  final SelectChannel? onSelectChannel;
+
   /// Narrower than this (available width): compact cards in a grid
   /// (iPad portrait); wider: one table row per channel (desktop).
-  static const double tableBreakpoint = 1000;
+  static const double tableBreakpoint = 660;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +61,7 @@ class OverviewScreen extends StatelessWidget {
     final live = controller.mode == AppMode.live;
     return ListView(
       key: AppKeys.screenOverview,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.xl),
       children: [
         if (controller.transportError != null)
           Padding(
@@ -64,23 +80,36 @@ class OverviewScreen extends StatelessWidget {
         LayoutBuilder(
           builder: (context, c) {
             final table = c.maxWidth >= tableBreakpoint;
-            final columns = table ? 1 : (c.maxWidth / 420).floor().clamp(1, 3);
-            final width = (c.maxWidth - (columns - 1) * 12) / columns;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            final columns = table ? 1 : (c.maxWidth / 360).floor().clamp(1, 3);
+            final width = (c.maxWidth - (columns - 1) * AppSpace.m) / columns;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final d in devices)
-                  SizedBox(
-                    width: width,
-                    child: _DeviceCard(
-                      controller: controller,
-                      device: d,
-                      table: table,
-                      onRemove: live ? () => controller.removeManualHost(d.host) : null,
-                      onOpenChannel: onOpenChannel,
-                    ),
-                  ),
+                // One header for every card (addendum 9: small capitals).
+                if (table && devices.isNotEmpty) const _TableHeader(),
+                Wrap(
+                  spacing: AppSpace.m,
+                  runSpacing: AppSpace.m,
+                  children: [
+                    for (final d in devices)
+                      SizedBox(
+                        width: width,
+                        child: _DeviceCard(
+                          controller: controller,
+                          device: d,
+                          table: table,
+                          onRemove: live ? () => controller.removeManualHost(d.host) : null,
+                          onOpenChannel: onOpenChannel,
+                          selected: selected?.host == d.host && !selected!.channel.isInput
+                              ? selected!.channel.index
+                              : null,
+                          onSelect: onSelectChannel == null
+                              ? null
+                              : (ch) => onSelectChannel!(d.host, WorkspaceChannel.output(ch)),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             );
           },
@@ -151,6 +180,8 @@ class _DeviceCard extends StatelessWidget {
     required this.table,
     this.onRemove,
     this.onOpenChannel,
+    this.selected,
+    this.onSelect,
   });
 
   final AppController controller;
@@ -158,6 +189,8 @@ class _DeviceCard extends StatelessWidget {
   final bool table;
   final VoidCallback? onRemove;
   final OpenChannel? onOpenChannel;
+  final int? selected;
+  final ValueChanged<int>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -177,41 +210,43 @@ class _DeviceCard extends StatelessWidget {
       ),
       FleetHealth.noAnswer => _Message(text: l10n.noAnswerBody(device.host)),
       FleetHealth.unsupported => _Message(text: l10n.evDeviceUnsupported),
-      _ => _ChannelTable(controller: controller, device: device, table: table, onOpenChannel: open),
+      _ => _ChannelTable(
+        controller: controller,
+        device: device,
+        table: table,
+        onOpenChannel: open,
+        selected: selected,
+        onSelect: device.parameters?.store.image != null ? onSelect : null,
+      ),
     };
     return Opacity(
       key: AppKeys.device(device.host),
       opacity: dimmed ? 0.6 : 1,
-      child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: error ? t.error : t.borderHairline, width: error ? 2 : 1),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Header(
-                controller: controller,
-                device: device,
-                onRemove: onRemove,
-                onOpenChannel: open,
-              ),
+      child: Panel(
+        borderColor: error ? t.error : null,
+        padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.m, AppSpace.s),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(
+              controller: controller,
+              device: device,
+              onRemove: onRemove,
+              onOpenChannel: open,
+            ),
+            const SizedBox(height: 8),
+            body,
+            if (demo != null && device.generation != null) ...[
               const SizedBox(height: 8),
-              body,
-              if (demo != null && device.generation != null) ...[
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: SizedBox(
-                    width: table ? 360 : double.infinity,
-                    child: _ScenarioPicker(demo: demo, device: device),
-                  ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: table ? 360 : double.infinity,
+                  child: _ScenarioPicker(demo: demo, device: device),
                 ),
-              ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -284,21 +319,32 @@ class _Header extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        HealthBadge(health, key: AppKeys.health(device.host), compact: true),
-        const SizedBox(width: 8),
+        Semantics(
+          key: AppKeys.health(device.host),
+          label: l10n.health(health),
+          excludeSemantics: true,
+          child: Tooltip(
+            message: l10n.health(health),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.xs),
+              child: StatusDot(healthLook(health, t).color),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpace.s),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 device.displayName,
-                style: AppText.cardHeader.copyWith(color: t.textPrimary),
+                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
                 parts.join(' · '),
                 key: AppKeys.deviceInfo(device.host),
-                style: AppText.label.copyWith(color: t.textSecondary),
+                style: AppText.label.copyWith(color: t.textTertiary),
                 overflow: TextOverflow.ellipsis,
               ),
               if (since != null)
@@ -322,7 +368,7 @@ class _Header extends StatelessWidget {
             key: AppKeys.openWorkspace(device.host),
             tooltip: l10n.openWorkspace,
             onPressed: () => onOpenChannel!(device.host, const WorkspaceChannel.input(0)),
-            icon: const Icon(Icons.tune, size: 18),
+            icon: const Icon(Icons.tune_rounded, size: 18),
           ),
         if (offline || health == FleetHealth.noAnswer)
           TextButton.icon(
@@ -421,17 +467,20 @@ class _StandbyButton extends StatelessWidget {
 }
 
 /// Column widths of the desktop table.
+/// Current and load estimate are in the inspector (addendum 4.2 columns).
 abstract final class _Col {
-  static const double ch = 28;
-  static const double name = 120;
-  static const double gr = 52;
-  static const double vpk = 56;
-  static const double amps = 48;
-  static const double load = 64;
-  static const double temp = 44;
-  static const double status = 150;
-  static const double volume = 124;
-  static const double mute = 48;
+  static const double ch = 24;
+  static const double name = 110;
+  static const double gr = 44;
+  static const double vpk = 48;
+  static const double temp = 40;
+  static const double status = 96;
+  static const double volume = 92;
+  static const double mute = 44;
+
+  /// Card padding plus the row's inner padding, so the shared header lines
+  /// up with the rows.
+  static const double inset = AppSpace.m + AppSpace.s;
 }
 
 class _ChannelTable extends StatelessWidget {
@@ -440,12 +489,16 @@ class _ChannelTable extends StatelessWidget {
     required this.device,
     required this.table,
     this.onOpenChannel,
+    this.selected,
+    this.onSelect,
   });
 
   final AppController controller;
   final FleetDevice device;
   final bool table;
   final OpenChannel? onOpenChannel;
+  final int? selected;
+  final ValueChanged<int>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -455,7 +508,6 @@ class _ChannelTable extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (table) const _TableHeader(),
         for (var ch = 0; ch < 4; ch++)
           _ChannelRow(
             controller: controller,
@@ -465,6 +517,8 @@ class _ChannelTable extends StatelessWidget {
             telemetry: offline || tel?.channels.length != 4 ? null : tel!.channels[ch],
             stale: stale,
             table: table,
+            selected: selected == ch,
+            onSelect: onSelect == null ? null : () => onSelect!(ch),
             onOpen: onOpenChannel == null
                 ? null
                 : () => onOpenChannel!(device.host, WorkspaceChannel.output(ch)),
@@ -481,7 +535,7 @@ class _TableHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final style = AppText.sectionLabel.copyWith(color: t.textSecondary);
+    final style = AppText.sectionLabel.copyWith(color: t.textTertiary);
     Widget cell(double w, String text, {String? tip, TextAlign align = TextAlign.left}) {
       final label = Text(text, style: style, textAlign: align);
       return SizedBox(
@@ -492,22 +546,25 @@ class _TableHeader extends StatelessWidget {
 
     return ExcludeSemantics(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.fromLTRB(_Col.inset, 0, _Col.inset, AppSpace.s),
         child: Row(
           children: [
-            cell(_Col.ch, l10n.colChannel),
-            cell(_Col.name, l10n.colName),
-            Expanded(child: Text(l10n.colSignal, style: style)),
-            const SizedBox(width: 12),
-            cell(_Col.gr, l10n.colGr, tip: l10n.grHint, align: TextAlign.right),
-            cell(_Col.vpk, l10n.colVpk, align: TextAlign.right),
-            cell(_Col.amps, l10n.colAmps, align: TextAlign.right),
-            cell(_Col.load, l10n.colLoad, tip: l10n.loadEstimateHint, align: TextAlign.right),
-            cell(_Col.temp, l10n.colTemp, tip: l10n.tempUnitHint, align: TextAlign.right),
-            const SizedBox(width: 12),
-            cell(_Col.status, l10n.colStatus),
-            cell(_Col.volume, l10n.colVolume),
-            cell(_Col.mute, l10n.colMute),
+            cell(_Col.ch, '#', tip: l10n.colChannel),
+            cell(_Col.name, l10n.colName.toUpperCase()),
+            Expanded(child: Text(l10n.colSignal.toUpperCase(), style: style)),
+            const SizedBox(width: AppSpace.m),
+            cell(_Col.gr, l10n.colGr.toUpperCase(), tip: l10n.grHint, align: TextAlign.right),
+            cell(_Col.vpk, l10n.colVpk.toUpperCase(), align: TextAlign.right),
+            cell(
+              _Col.temp,
+              l10n.colTemp.toUpperCase(),
+              tip: l10n.tempUnitHint,
+              align: TextAlign.right,
+            ),
+            const SizedBox(width: AppSpace.m),
+            cell(_Col.status, l10n.colStatus.toUpperCase()),
+            cell(_Col.volume, l10n.colVolume.toUpperCase(), align: TextAlign.right),
+            cell(_Col.mute, ''),
           ],
         ),
       ),
@@ -523,6 +580,8 @@ class _ChannelRow extends StatelessWidget {
     required this.telemetry,
     required this.stale,
     required this.table,
+    this.selected = false,
+    this.onSelect,
     this.onOpen,
   });
 
@@ -532,6 +591,12 @@ class _ChannelRow extends StatelessWidget {
   final ChannelTelemetry? telemetry;
   final bool stale;
   final bool table;
+
+  /// Shown in the inspector.
+  final bool selected;
+
+  /// Tap on the row: show it in the inspector.
+  final VoidCallback? onSelect;
 
   /// Opens the channel workspace on this output (spec 4: tap a channel).
   final VoidCallback? onOpen;
@@ -557,7 +622,7 @@ class _ChannelRow extends StatelessWidget {
     Widget nameCell(double w) {
       final text = Text(
         name,
-        style: AppText.body.copyWith(color: t.textPrimary),
+        style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
         overflow: TextOverflow.ellipsis,
       );
       return SizedBox(
@@ -607,32 +672,53 @@ class _ChannelRow extends StatelessWidget {
     final mute = _MuteButton(device: device, channel: channel, name: out, fleet: controller.fleet);
 
     if (table) {
-      return SizedBox(
+      final r = BorderRadius.circular(AppRadii.control);
+      return Padding(
         key: AppKeys.channelRow(host, channel),
-        height: 44,
-        child: Row(
-          children: [
-            SizedBox(
-              width: _Col.ch,
-              child: Text('${channel + 1}', style: AppText.label.copyWith(color: t.textSecondary)),
+        padding: const EdgeInsets.symmetric(vertical: 1),
+        child: Material(
+          color: selected ? t.selectedFill : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: r,
+            side: BorderSide(
+              color: selected ? t.accent.withValues(alpha: 0.6) : Colors.transparent,
             ),
-            nameCell(_Col.name),
-            Expanded(child: meter),
-            const SizedBox(width: 12),
-            value(_Col.gr, num(gr), key: AppKeys.gainReduction(host, channel)),
-            value(_Col.vpk, num(tel?.outputVoltage), key: AppKeys.outputVoltage(host, channel)),
-            value(_Col.amps, num(tel?.outputCurrent)),
-            value(
-              _Col.load,
-              ohm == null ? '—' : num(ohm),
-              key: AppKeys.loadEstimate(host, channel),
+          ),
+          child: InkWell(
+            onTap: onSelect,
+            borderRadius: r,
+            child: SizedBox(
+              height: 40,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: _Col.ch,
+                      child: Text(
+                        '${channel + 1}',
+                        style: AppText.label.copyWith(color: t.textTertiary),
+                      ),
+                    ),
+                    nameCell(_Col.name),
+                    Expanded(child: meter),
+                    const SizedBox(width: AppSpace.m),
+                    value(_Col.gr, num(gr), key: AppKeys.gainReduction(host, channel)),
+                    value(
+                      _Col.vpk,
+                      num(tel?.outputVoltage),
+                      key: AppKeys.outputVoltage(host, channel),
+                    ),
+                    value(_Col.temp, temp == null ? '–' : '${num(temp, decimals: 0)}°'),
+                    const SizedBox(width: AppSpace.m),
+                    SizedBox(width: _Col.status, child: status),
+                    SizedBox(width: _Col.volume, child: volume),
+                    SizedBox(width: _Col.mute, child: mute),
+                  ],
+                ),
+              ),
             ),
-            value(_Col.temp, temp == null ? '–' : '${num(temp, decimals: 0)}°'),
-            const SizedBox(width: 12),
-            SizedBox(width: _Col.status, child: status),
-            SizedBox(width: _Col.volume, child: volume),
-            SizedBox(width: _Col.mute, child: mute),
-          ],
+          ),
         ),
       );
     }
@@ -645,34 +731,42 @@ class _ChannelRow extends StatelessWidget {
       if (ohm != null) '≈${num(ohm)} Ω',
       if (temp != null) '${num(temp, decimals: 0)}°',
     ].join(' · ');
-    return Padding(
+    return Material(
       key: AppKeys.channelRow(host, channel),
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+      color: selected ? t.selectedFill : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadii.control),
+      child: InkWell(
+        onTap: onSelect,
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: AppSpace.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              nameCell(96),
-              Expanded(child: meter),
-              const SizedBox(width: 8),
-              Flexible(child: status),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  details,
-                  style: AppText.label.copyWith(color: valueColor),
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Row(
+                children: [
+                  nameCell(96),
+                  Expanded(child: meter),
+                  const SizedBox(width: 8),
+                  Flexible(child: status),
+                ],
               ),
-              volume,
-              mute,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      details,
+                      style: AppText.label.copyWith(color: valueColor),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  volume,
+                  mute,
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -768,8 +862,8 @@ class _MuteButton extends StatelessWidget {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: muted == true ? t.error.withValues(alpha: 0.85) : null,
-                  borderRadius: BorderRadius.circular(6),
+                  color: muted == true ? t.error.withValues(alpha: 0.9) : t.bgElevated,
+                  borderRadius: BorderRadius.circular(AppRadii.control),
                   border: Border.all(
                     color: outline,
                     width: state == ParameterSyncState.confirmed ? 1 : 2,

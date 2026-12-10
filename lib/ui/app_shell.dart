@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_controller.dart';
-import '../app/fleet.dart';
 import 'keys.dart';
 import 'l10n_ext.dart';
 import 'screens/about_screen.dart';
@@ -12,22 +11,38 @@ import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
+import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
-import 'widgets/hold_button.dart';
-import 'widgets/state_badges.dart';
+import 'widgets/inspector.dart';
+import 'widgets/sidebar.dart';
+import 'widgets/top_bar.dart';
 
-enum ShellDestination { overview, groups, presets, settings }
+enum ShellDestination { livePage, overview, scenes, groups, settings }
 
-/// Top bar, navigation (rail on wide screens, bottom bar on narrow ones),
-/// mode frame, UI lock and event log around the current screen.
+/// The selected channel: the inspector shows it (design addendum 3).
+typedef ShellSelection = ({String host, WorkspaceChannel channel});
+
+/// The open amp page: amp, channel and open block (addendum 4.3).
+typedef ShellWorkspace = ({String host, WorkspaceChannel channel, ChainBlock block});
+
+/// Three columns (addendum 3): sidebar, the selected screen under the top
+/// bar, and the inspector with the details of the selection. Narrow
+/// windows put the sidebar into a drawer and the inspector into a bottom
+/// sheet. Mode frame, UI lock and event log as before.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.controller, this.initial = ShellDestination.overview});
 
   final AppController controller;
   final ShellDestination initial;
 
-  /// Narrower than this: bottom navigation bar (section 12, responsive).
-  static const double railBreakpoint = 720;
+  /// Narrower than this: the sidebar becomes a drawer.
+  static const double sidebarBreakpoint = 720;
+
+  /// At least this wide: the inspector is docked on the right; narrower
+  /// (iPad portrait) it opens as a bottom sheet.
+  static const double inspectorBreakpoint = 1180;
+
+  static const double inspectorWidth = 320;
 
   @override
   State<AppShell> createState() => AppShellState();
@@ -35,65 +50,174 @@ class AppShell extends StatefulWidget {
 
 class AppShellState extends State<AppShell> {
   late ShellDestination _destination = widget.initial;
-
-  /// Open channel workspace (shown in place of the overview), or null.
-  ({String host, WorkspaceChannel channel})? _workspace;
+  ShellWorkspace? _workspace;
+  ShellSelection? _selection;
+  bool _inspectorOpen = true;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   ShellDestination get destination => _destination;
-  ({String host, WorkspaceChannel channel})? get workspace => _workspace;
-
-  /// Navigating (also to the overview itself) closes the channel workspace.
-  void go(ShellDestination d) => setState(() {
-    _destination = d;
-    _workspace = null;
-  });
-
-  /// Opens the channel workspace of [host] on [channel] (spec 5).
-  void openWorkspace(String host, WorkspaceChannel channel) => setState(() {
-    _destination = ShellDestination.overview;
-    _workspace = (host: host, channel: channel);
-  });
+  ShellWorkspace? get workspace => _workspace;
+  ShellSelection? get selection => _selection;
+  bool get inspectorOpen => _inspectorOpen;
 
   AppController get _c => widget.controller;
+
+  /// Navigating (also to the overview itself) closes the amp page.
+  void go(ShellDestination d) {
+    setState(() {
+      _destination = d;
+      _workspace = null;
+    });
+    _closeDrawer();
+  }
+
+  /// Opens the amp page of [host] on [channel] (spec 5, addendum 4.3) with
+  /// [block] open, or the channel's default block. Selects the channel.
+  void openWorkspace(String host, WorkspaceChannel channel, {ChainBlock? block}) {
+    final keep = _workspace?.block;
+    final chain = ChainBlock.chainOf(channel);
+    final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
+    setState(() {
+      _destination = ShellDestination.overview;
+      _workspace = (host: host, channel: channel, block: open ?? ChainBlock.defaultOf(channel));
+      _selection = (host: host, channel: channel);
+    });
+    _closeDrawer();
+  }
+
+  /// Selects a channel for the inspector without leaving the screen.
+  void select(String host, WorkspaceChannel channel) =>
+      setState(() => _selection = (host: host, channel: channel));
+
+  void toggleInspector(bool docked) {
+    if (docked) {
+      setState(() => _inspectorOpen = !_inspectorOpen);
+    } else {
+      _openInspectorSheet();
+    }
+  }
+
+  void _closeDrawer() {
+    final s = _scaffoldKey.currentState;
+    if (s != null && s.isDrawerOpen) s.closeDrawer();
+  }
+
+  void _openInspectorSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppTokens.of(context).bgBase,
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.7,
+        child: ListenableBuilder(listenable: _c, builder: (context, _) => _inspectorContent()),
+      ),
+    );
+  }
+
+  Widget _inspectorContent() {
+    final sel = _selection;
+    final fleet = _c.fleet;
+    final device = sel == null ? null : fleet?.device(sel.host);
+    if (sel == null || fleet == null || device == null || device.parameters?.store.image == null) {
+      return const InspectorEmpty();
+    }
+    final ws = _workspace;
+    return ChannelInspector(
+      key: ValueKey('inspector_${sel.host}_${sel.channel.id}'),
+      fleet: fleet,
+      device: device,
+      channel: sel.channel,
+      openBlock: ws != null && ws.host == sel.host && ws.channel == sel.channel ? ws.block : null,
+      onOpenBlock: (b) {
+        if (Navigator.of(context).canPop()) Navigator.of(context).maybePop();
+        openWorkspace(sel.host, sel.channel, block: b);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final wide = MediaQuery.sizeOf(context).width >= AppShell.railBreakpoint;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= AppShell.sidebarBreakpoint;
+    final docked = width >= AppShell.inspectorBreakpoint;
     final demo = _c.mode == AppMode.demo;
     final locked = _c.uiLocked;
+    final fleet = _c.fleet;
 
-    final destinations = [
-      (ShellDestination.overview, AppKeys.navOverview, Icons.dashboard_outlined, l10n.navOverview),
-      (ShellDestination.groups, AppKeys.navGroups, Icons.join_inner, l10n.navGroups),
-      (ShellDestination.presets, AppKeys.navPresets, Icons.folder_open, l10n.navPresets),
-      (ShellDestination.settings, AppKeys.navSettings, Icons.settings_outlined, l10n.navSettings),
-    ];
+    // A selected amp that left the show drops the selection.
+    final sel = _selection;
+    if (sel != null && fleet?.device(sel.host) == null) _selection = null;
+    final ws = _workspace;
 
     final Widget screen = switch (_destination) {
-      ShellDestination.overview when _workspace != null => ChannelWorkspaceScreen(
+      ShellDestination.overview when ws != null => ChannelWorkspaceScreen(
         controller: _c,
-        host: _workspace!.host,
-        channel: _workspace!.channel,
-        onSelect: (ch) => openWorkspace(_workspace!.host, ch),
-        onBack: () => go(ShellDestination.overview),
+        host: ws.host,
+        channel: ws.channel,
+        block: ws.block,
+        inlineControls: !(docked && _inspectorOpen),
+        onSelect: (ch) => openWorkspace(ws.host, ch),
+        onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
       ),
-      ShellDestination.overview => OverviewScreen(controller: _c, onOpenChannel: openWorkspace),
+      ShellDestination.overview => OverviewScreen(
+        controller: _c,
+        onOpenChannel: openWorkspace,
+        selected: _selection,
+        onSelectChannel: select,
+      ),
+      ShellDestination.livePage => PlaceholderScreen(
+        key: AppKeys.screenLivePage,
+        icon: Icons.space_dashboard_outlined,
+        title: l10n.navLivePage,
+        message: l10n.livePageLater,
+      ),
+      ShellDestination.scenes => PlaceholderScreen(
+        key: AppKeys.screenScenes,
+        icon: Icons.history_rounded,
+        title: l10n.navScenes,
+      ),
       ShellDestination.groups => PlaceholderScreen(
         key: AppKeys.screenGroups,
-        icon: Icons.join_inner,
+        icon: Icons.layers_outlined,
         title: l10n.navGroups,
-      ),
-      ShellDestination.presets => PlaceholderScreen(
-        key: AppKeys.screenPresets,
-        icon: Icons.folder_open,
-        title: l10n.navPresets,
       ),
       ShellDestination.settings => SettingsScreen(controller: _c),
     };
 
-    final body = Column(
+    final sidebar = Sidebar(
+      controller: _c,
+      enabled: !locked,
+      selected: ws != null
+          ? null
+          : switch (_destination) {
+              ShellDestination.livePage => SidebarTarget.livePage,
+              ShellDestination.overview => SidebarTarget.overview,
+              ShellDestination.scenes => SidebarTarget.scenes,
+              ShellDestination.groups => SidebarTarget.groups,
+              ShellDestination.settings => SidebarTarget.settings,
+            },
+      selectedHost: ws?.host,
+      onGo: (target) => go(switch (target) {
+        SidebarTarget.livePage => ShellDestination.livePage,
+        SidebarTarget.overview => ShellDestination.overview,
+        SidebarTarget.scenes => ShellDestination.scenes,
+        SidebarTarget.groups => ShellDestination.groups,
+        SidebarTarget.settings => ShellDestination.settings,
+      }),
+      onOpenAmp: (host) {
+        final d = fleet?.device(host);
+        if (d?.parameters?.store.image == null) {
+          go(ShellDestination.overview);
+        } else {
+          openWorkspace(host, const WorkspaceChannel.input(0));
+        }
+      },
+    );
+
+    final centre = Column(
       children: [
         if (demo)
           _Banner(
@@ -105,7 +229,7 @@ class AppShellState extends State<AppShell> {
         if (locked)
           _Banner(
             key: AppKeys.uiLockedBanner,
-            color: t.borderStrong,
+            color: t.textSecondary,
             icon: Icons.lock_outline,
             text: l10n.uiLockedBanner,
           ),
@@ -121,110 +245,166 @@ class AppShellState extends State<AppShell> {
       ],
     );
 
+    final topBar = TopBar(
+      controller: _c,
+      title: _title(context),
+      subtitle: _subtitle(context),
+      onBack: ws == null ? null : () => go(ShellDestination.overview),
+      onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
+      inspectorOpen: docked && _inspectorOpen,
+      onToggleInspector: () => toggleInspector(docked),
+      onSettings: () => go(ShellDestination.settings),
+      onAbout: () => AboutScreen.open(context),
+    );
+
+    final main = Column(
+      children: [
+        topBar,
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: centre),
+              if (docked && _inspectorOpen) ...[
+                Container(width: 1, color: t.edge),
+                Container(
+                  width: AppShell.inspectorWidth,
+                  color: t.bgBase,
+                  child: AbsorbPointer(
+                    absorbing: locked,
+                    child: ExcludeFocus(excluding: locked, child: _inspectorContent()),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.comma, meta: true): () =>
             go(ShellDestination.settings),
         const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
             go(ShellDestination.settings),
+        // Undo / redo of the app's writes; text fields keep their own.
+        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () => runUndo(context, true),
+        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () => runUndo(context, true),
+        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): () =>
+            runUndo(context, false),
+        const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): () =>
+            runUndo(context, false),
+        const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
+            runUndo(context, false),
       },
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.appTitle),
-            actions: [
-              _FleetSummary(fleet: _c.fleet),
-              const SizedBox(width: 12),
-              IconButton(
-                key: AppKeys.discoveryToggle,
-                tooltip: l10n.discoveryToggle,
-                isSelected: _c.fleet?.discoveryOpen ?? false,
-                icon: const Icon(Icons.radar),
-                onPressed: locked || _c.fleet == null
-                    ? null
-                    : () {
-                        final f = _c.fleet!;
-                        f.setDiscoveryOpen(!f.discoveryOpen);
-                        if (f.discoveryOpen) go(ShellDestination.overview);
-                      },
-              ),
-              _ModeSwitch(controller: _c, enabled: !locked),
-              const SizedBox(width: 8),
-              if (!locked) _MuteAllButton(controller: _c),
-              if (locked)
-                HoldButton(
-                  key: AppKeys.uiUnlock,
-                  icon: Icons.lock_open,
-                  label: l10n.unlockHold,
-                  onConfirmed: _c.unlockUi,
-                )
-              else
-                IconButton(
-                  key: AppKeys.uiLock,
-                  tooltip: l10n.lockUi,
-                  icon: const Icon(Icons.lock_outline),
-                  onPressed: _c.lockUi,
-                ),
-              PopupMenuButton<String>(
-                key: AppKeys.moreMenu,
-                tooltip: l10n.moreMenu,
-                onSelected: (v) =>
-                    v == 'about' ? AboutScreen.open(context) : go(ShellDestination.settings),
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    key: AppKeys.menuSettings,
-                    value: 'settings',
-                    child: Text(l10n.navSettings),
-                  ),
-                  PopupMenuItem(key: AppKeys.menuAbout, value: 'about', child: Text(l10n.about)),
-                ],
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
+          key: _scaffoldKey,
+          drawer: wide ? null : Drawer(width: Sidebar.width, child: sidebar),
           body: DecoratedBox(
-            // Demo mode has its own frame colour (section 3.1).
+            // Demo mode has its own frame colour (section 3.1), drawn over
+            // the sidebar and the inspector.
+            position: DecorationPosition.foreground,
             decoration: BoxDecoration(
               border: demo ? Border.all(color: t.demoFrame, width: 3) : null,
             ),
             child: wide
                 ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      NavigationRail(
-                        selectedIndex: _destination.index,
-                        labelType: NavigationRailLabelType.all,
-                        onDestinationSelected: (i) => go(ShellDestination.values[i]),
-                        destinations: [
-                          for (final (_, key, icon, label) in destinations)
-                            NavigationRailDestination(
-                              icon: Icon(icon, key: key),
-                              label: Text(label),
-                            ),
-                        ],
-                      ),
-                      VerticalDivider(width: 1, color: t.borderHairline),
-                      Expanded(child: body),
+                      sidebar,
+                      Container(width: 1, color: t.edge),
+                      Expanded(child: main),
                     ],
                   )
-                : body,
+                : main,
           ),
-          bottomNavigationBar: wide
-              ? null
-              : NavigationBar(
-                  selectedIndex: _destination.index,
-                  onDestinationSelected: (i) => go(ShellDestination.values[i]),
-                  destinations: [
-                    for (final (_, key, icon, label) in destinations)
-                      NavigationDestination(
-                        icon: Icon(icon, key: key),
-                        label: label,
-                      ),
-                  ],
-                ),
         ),
       ),
     );
+  }
+
+  String _title(BuildContext context) {
+    final l10n = context.l10n;
+    final ws = _workspace;
+    if (ws != null) {
+      final d = _c.fleet?.device(ws.host);
+      if (d == null) return l10n.navOverview;
+      return '${d.displayName} · ${channelDisplayName(context, d, ws.channel)}';
+    }
+    return switch (_destination) {
+      ShellDestination.livePage => l10n.navLivePage,
+      ShellDestination.overview => l10n.navOverview,
+      ShellDestination.scenes => l10n.navScenes,
+      ShellDestination.groups => l10n.navGroups,
+      ShellDestination.settings => l10n.navSettings,
+    };
+  }
+
+  String? _subtitle(BuildContext context) {
+    final l10n = context.l10n;
+    final ws = _workspace;
+    final fleet = _c.fleet;
+    if (ws != null) {
+      final d = fleet?.device(ws.host);
+      if (d == null) return null;
+      final id = d.identity;
+      return [
+        l10n.channel(ws.channel.io, ws.channel.index),
+        d.host,
+        if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
+      ].join(' · ');
+    }
+    if (_destination == ShellDestination.overview && fleet != null) {
+      return l10n.ampsInShow(fleet.devices.length);
+    }
+    return null;
+  }
+}
+
+/// Undo or redo with the conflict question of addendum 8: a value changed
+/// outside the app since is not overwritten without asking.
+Future<void> runUndo(BuildContext context, bool undo) async {
+  final shell =
+      context.findAncestorStateOfType<AppShellState>() ??
+      (context is StatefulElement && context.state is AppShellState
+          ? context.state as AppShellState
+          : null);
+  final c = shell?.widget.controller;
+  if (c == null || c.uiLocked) return;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = context.l10n;
+  var r = undo ? await c.undo() : await c.redo();
+  if (r == UndoOutcome.conflict && context.mounted) {
+    final changed = c.fleet?.conflictsOf(undo: undo) ?? const [];
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.undoConflictTitle),
+        content: Text(l10n.undoConflictBody(changed.map((p) => p.name).join(', '))),
+        actions: [
+          TextButton(
+            key: AppKeys.undoConflictCancel,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: AppKeys.undoConflictOverwrite,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.undoConflictOverwrite),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    r = undo ? await c.undo(force: true) : await c.redo(force: true);
+  }
+  if (r == UndoOutcome.failed || r == UndoOutcome.unavailable) {
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.undoFailed, key: AppKeys.undoResult)));
   }
 }
 
@@ -238,140 +418,16 @@ class _Banner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: color.withValues(alpha: 0.15),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      color: color.withValues(alpha: 0.12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: 6),
       child: Row(
         children: [
           Icon(icon, size: 16, color: color),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s),
           Expanded(
             child: Text(text, style: AppText.sectionLabel.copyWith(color: color)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// `● 4/4 in sync`, or the worst state with its count (section 3.1).
-class _FleetSummary extends StatelessWidget {
-  const _FleetSummary({required this.fleet});
-  final Fleet? fleet;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = AppTokens.of(context);
-    final summary = fleet?.summary;
-    final total = fleet?.devices.length ?? 0;
-    final String text;
-    final FleetHealth? health;
-    if (summary == null) {
-      text = l10n.summaryNoDevices;
-      health = null;
-    } else if (summary.health == FleetHealth.inSync) {
-      text = l10n.summaryAllInSync(summary.count, total);
-      health = FleetHealth.inSync;
-    } else {
-      text = l10n.summaryWorst(summary.count, l10n.health(summary.health));
-      health = summary.health;
-    }
-    final look = health == null ? null : healthLook(health, t);
-    return Semantics(
-      key: AppKeys.fleetSummary,
-      label: text,
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (look != null) Icon(look.icon, size: 16, color: look.color),
-          const SizedBox(width: 6),
-          Text(text, style: AppText.label.copyWith(color: look?.color ?? t.textSecondary)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Mute all / unmute all (spec 3.1, 9): press and hold 1 s, result per amp
-/// in the log and summed up in a snack bar.
-class _MuteAllButton extends StatelessWidget {
-  const _MuteAllButton({required this.controller});
-  final AppController controller;
-
-  Future<void> _run(BuildContext context, bool muted) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final results = await controller.muteAll(muted: muted);
-    final ok = results.where((r) => r.ok).length;
-    final failed = [
-      for (final r in results)
-        if (!r.ok) r.device.displayName,
-    ];
-    final String text;
-    if (results.isEmpty) {
-      text = l10n.muteAllNone;
-    } else {
-      final head = muted
-          ? l10n.muteAllResult(ok, results.length)
-          : l10n.unmuteAllResult(ok, results.length);
-      text = failed.isEmpty ? head : '$head. ${l10n.muteAllFailed(failed.join(', '))}';
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text, key: AppKeys.muteAllResult)));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final allMuted = controller.fleet?.allOutputsMuted ?? false;
-    return allMuted
-        ? HoldButton(
-            key: AppKeys.unmuteAll,
-            icon: Icons.volume_up_outlined,
-            label: l10n.unmuteAllHold,
-            onConfirmed: () => _run(context, false),
-          )
-        : HoldButton(
-            key: AppKeys.muteAll,
-            icon: Icons.volume_off_outlined,
-            label: l10n.muteAllHold,
-            onConfirmed: () => _run(context, true),
-          );
-  }
-}
-
-class _ModeSwitch extends StatelessWidget {
-  const _ModeSwitch({required this.controller, required this.enabled});
-  final AppController controller;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final mode = controller.mode;
-    return Semantics(
-      label: l10n.modeSwitchLabel,
-      child: SegmentedButton<AppMode>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(
-            value: AppMode.live,
-            label: Text(l10n.modeLive, key: AppKeys.modeLive),
-          ),
-          ButtonSegment(
-            value: AppMode.demo,
-            label: Text(l10n.modeDemo, key: AppKeys.modeDemo),
-          ),
-        ],
-        selected: {?mode},
-        emptySelectionAllowed: true,
-        onSelectionChanged: enabled
-            ? (s) {
-                if (s.isNotEmpty) controller.setMode(s.first);
-              }
-            : null,
       ),
     );
   }

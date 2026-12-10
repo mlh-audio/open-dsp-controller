@@ -11,10 +11,8 @@ void registerFontLicenses({AssetBundle? bundle}) {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [
       'Inter',
+      'Inter Display',
     ], await b.loadString('assets/fonts/inter/OFL.txt'));
-    yield LicenseEntryWithLineBreaks(const [
-      'JetBrains Mono',
-    ], await b.loadString('assets/fonts/jetbrains_mono/OFL.txt'));
   });
 }
 

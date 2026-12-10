@@ -22,7 +22,7 @@ void main() {
     await for (final e in LicenseRegistry.licenses) {
       packages.addAll(e.packages);
     }
-    expect(packages, containsAll(['Inter', 'JetBrains Mono']));
+    expect(packages, containsAll(['Inter', 'Inter Display']));
   });
 
   testApp('About shows version, copyright and opens the licence page', (h) async {
