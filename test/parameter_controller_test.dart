@@ -411,18 +411,28 @@ void main() {
     });
   });
 
-  test('v119 adapter: state edits and preset slots are not offered yet', () {
+  test('newer platform: state-import parameters go through its verified import', () {
     fakeAsync((async) {
-      final net = SimNetwork(seed: 1, loss: 0);
+      final net = SimNetwork(seed: 1, loss: 0.1);
+      net.addAmp('10.0.9.99', newerPlatform: true);
       final router = DeviceRouter(net);
       final a = V119Adapter(
         router.session(const DeviceAddress('10.0.9.99')),
-        DeviceIdentity.parse('39404B06-106119'),
+        DeviceIdentity.parse(SimulatedAmp.simNameNewer),
       );
-      expect(() => a.editState('x', (_) {}), throwsUnsupportedError);
-      expect(() => a.savePreset(0, 'x'), throwsUnsupportedError);
-      expect(() => a.clearPresetNames(), throwsUnsupportedError);
-      expect(() => a.readFir(0), throwsUnsupportedError);
+      final c = ParameterController(a);
+      ParameterWriteResult? r;
+      c.set(DeviceParameter.speakerName(1), 'Top L').then((x) => r = x);
+      async.elapse(const Duration(seconds: 60));
+      expect(r!.ok, isTrue, reason: '$r');
+      expect(r!.path, WritePath.stateImport);
+      // Fields the platform's import does not take are refused, not sent.
+      ParameterWriteResult? lock;
+      c.set(DeviceParameter.rotaryLock, true).then((x) => lock = x);
+      async.elapse(const Duration(seconds: 30));
+      expect(lock!.ok, isFalse);
+      expect(lock!.error, contains('rotaryLock'));
+      c.close();
       router.close();
       async.flushMicrotasks();
     });

@@ -147,6 +147,12 @@ class DeviceSession implements SessionContext {
   final void Function(DeviceAddress to, Uint8List data) _sendRaw;
   final SessionStats stats = SessionStats();
 
+  /// How this session cuts frames into datagrams. v118 until the device's
+  /// platform is known; the newer platform's adapter switches it to
+  /// [Packetisation.v119] (the form that device and its vendor software
+  /// send). Replies of either form are reassembled the same way.
+  Packetisation packetisation = Packetisation.v118;
+
   int _lastSeq = 0;
   int _pendingJobs = 0;
   Future<void> _tail = Future.value();
@@ -274,7 +280,7 @@ class DeviceSession implements SessionContext {
   Future<int> send(Command command) async {
     final seq = ++_lastSeq;
     stats.commandsSent++;
-    for (final datagram in command.encodeDatagrams()) {
+    for (final datagram in command.encodeDatagrams(packetisation)) {
       var acked = false;
       for (var attempt = 1; attempt <= config.maxSendAttempts; attempt++) {
         if (attempt > 1) stats.retransmissions++;
@@ -300,7 +306,9 @@ class DeviceSession implements SessionContext {
   Future<Uint8List> readSyncImage() async {
     final frame = await readFrame(
       Command(function: FunctionCode.sync, status: CommandStatus.read),
-      accept: (f) => f.header.function == FunctionCode.sync && f.body.length == SdImageV118.length,
+      accept: (f) =>
+          f.header.function == FunctionCode.sync &&
+          SdImageV118.acceptedLengths.contains(f.body.length),
       attempts: config.maxReadAttempts,
     );
     if (frame == null) {
@@ -318,7 +326,7 @@ class DeviceSession implements SessionContext {
     int attempts = 1,
     Duration? timeout,
   }) async {
-    final datagrams = request.encodeDatagrams();
+    final datagrams = request.encodeDatagrams(packetisation);
     // One assembler for all attempts of this read: a lost reply datagram can
     // be filled in by the same step of the reply to a repeated request. This
     // job owns the session, so every reply describes the state after all of

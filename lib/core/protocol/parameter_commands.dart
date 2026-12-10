@@ -135,6 +135,7 @@ class ParameterCommands {
       ),
       ParameterKind.polarity => polarity(ch!, inverted: _bool(value)),
       ParameterKind.noiseGate => noiseGate(ch!, enabled: _bool(value)),
+      ParameterKind.noiseGateThreshold => noiseGateThreshold(ch!, _intValue(value)),
       ParameterKind.firBypass => firBypass(ch!, bypassed: _bool(value)),
       ParameterKind.load => load(ch!, _double(value)),
       ParameterKind.standby => standby(standby: _bool(value)),
@@ -175,6 +176,9 @@ class ParameterCommands {
 
   static double _double(Object v) =>
       v is num ? v.toDouble() : throw ValidationException('expected a number, got $v');
+
+  static int _intValue(Object v) =>
+      v is int ? v : throw ValidationException('expected an integer, got $v');
 
   static bool _bool(Object v) =>
       v is bool ? v : throw ValidationException('expected a bool, got $v');

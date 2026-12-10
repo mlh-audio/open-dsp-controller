@@ -192,23 +192,41 @@ class Command {
     return Uint8List.fromList([...f, ...frameChecksum(f)]);
   }
 
-  /// Splits the frame into datagrams, matching the v118 sender byte for byte.
-  ///
-  /// Quirks kept on purpose for compatibility: `packetCount = len ~/ 450 + 1`
-  /// (one too many when the length is an exact multiple of 450), and
-  /// `lastLen = len % 450` is written into every datagram, not only the last.
-  List<Uint8List> encodeDatagrams() => splitFrame(encodeFrame());
+  /// Splits the frame into datagrams by [rule] (default: the v118 sender,
+  /// byte for byte). See [Packetisation].
+  List<Uint8List> encodeDatagrams([Packetisation rule = Packetisation.v118]) =>
+      splitFrame(encodeFrame(), rule);
 
   @override
   String toString() =>
       'Command(fn=$function st=$status ch=$channel seg=$segment io=$io link=$link body=${body.length}B)';
 }
 
+/// How a frame is cut into datagrams. Both rules put 450 frame bytes into
+/// every datagram but the last and write the same `lastLen` into every
+/// datagram; they differ only for frames whose length is an exact multiple
+/// of 450.
+enum Packetisation {
+  /// The v118 sender: `packetCount = len ~/ 450 + 1` (one too many for an
+  /// exact multiple, so an empty last datagram follows) and
+  /// `lastLen = len % 450`.
+  v118,
+
+  /// The newer platform and its vendor software V1.1.9: `packetCount =
+  /// ceil(len / 450)` and `lastLen = 450` for an exact multiple, so no
+  /// datagram is announced that does not exist. The platform's 2700-byte
+  /// sync frame (6 x 450) is the case that needs it. [proven in the newer
+  /// platform's emulator; the amp sends this form itself]
+  v119,
+}
+
 /// See [Command.encodeDatagrams].
-List<Uint8List> splitFrame(Uint8List frame) {
+List<Uint8List> splitFrame(Uint8List frame, [Packetisation rule = Packetisation.v118]) {
   final len = frame.length;
-  final count = len ~/ maxPacketPayload + 1;
-  final lastLen = len % maxPacketPayload;
+  final exact = len > 0 && len % maxPacketPayload == 0;
+  final v119 = rule == Packetisation.v119;
+  final count = v119 && exact ? len ~/ maxPacketPayload : len ~/ maxPacketPayload + 1;
+  final lastLen = v119 && exact ? maxPacketPayload : len % maxPacketPayload;
   Uint8List packet(int step, List<int> chunk) {
     final nd = NetworkData(packetCount: count, lastLen: lastLen, step: step).encode();
     return Uint8List.fromList([...nd, ...chunk]);

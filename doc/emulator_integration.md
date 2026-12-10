@@ -110,3 +110,52 @@ self-hosted runner with the label `open-dsp-emulator` where the emulator is
 installed. Configure the runner's environment (or repository variables of the
 same names) with the variables above. The regular CI never runs these tests;
 there they are reported as skipped.
+
+## Newer platform (v119) emulator (milestone 9)
+
+`test/integration/emulator_v119_test.dart` runs the `V119Adapter` against
+the newer platform's emulator through `tool/emulator_bridge/run_bridge_v119.py`.
+Like the v118 emulator it is not part of this repository and must never be.
+
+| Variable | Meaning |
+|---|---|
+| `OPEN_DSP_V119_EMULATOR_DIR` | Emulator directory (the one with `roundtrip/net.py`). **Required**; without it these tests are skipped. |
+| `OPEN_DSP_EMULATOR_PYTHON` | Python interpreter with `unicorn` and `capstone` (shared with the v118 tests). |
+
+```sh
+# copy the emulator from the project documentation, e.g. to /tmp/emu119
+OPEN_DSP_V119_EMULATOR_DIR=/tmp/emu119 \
+OPEN_DSP_EMULATOR_PYTHON=/tmp/emuvenv/bin/python3 \
+flutter test --tags emulator test/integration/emulator_v119_test.dart
+```
+
+How the bridge differs from the v118 one (details in its header):
+
+- The emulator runs the firmware's network handler per received datagram.
+  While the firmware polls for the next datagram of a multi-datagram
+  message, the bridge sends out the ACK it produced and waits for the next
+  datagram, so the controller sees one ACK per datagram as from a device.
+- The emulated display loop runs for minutes after an import; the bridge
+  limits it to a few million instructions per call. The imported state is
+  already in place by then (checked by sync read).
+- The amp is named `39404B06-106119-SIM` at boot (gain class 39, our own
+  suffix). Its EEPROM starts erased (0xFF), so the tests import a valid
+  state first.
+- No loss injection: the firmware blocks for the rest of a multi-datagram
+  message, so a dropped datagram would stall the emulation, not model a
+  network.
+
+| Test | Checks |
+|---|---|
+| identity, sync read | 2687-byte state, v118 part decodes |
+| import | 2687-byte file verified with the ignored fields left out; thresholds stored; scene name "PC Recall" written by the firmware |
+| limiter | write in range verified; release 50 ACKed but ignored by the firmware, and refused by the adapter |
+| noise gate threshold | `ParameterController` write of code 87, verified |
+| output mode | single command 49 + read-back; output high-pass slot 0 changed by the firmware and reported |
+| v118 file | converted and imported; the firmware changes the input volumes itself (0 dB became -18 dB) |
+| FIR, scenes, heartbeat | FIR read (2080 bytes, bypassed), 40-slot directory, clearing names, 92-byte heartbeat |
+
+Not covered, because the emulator does not reproduce it: scene save and
+recall (no EEPROM write), FIR tap read-back (zero taps are answered, so a
+verified FIR load cannot pass there), change notices to a second controller.
+A local run took about 15 s including the 7-second boot.

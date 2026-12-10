@@ -29,6 +29,16 @@ abstract final class EmulatorEnv {
 
   static String? get skipReason =>
       configured ? null : 'emulator integration tests need $dir (see doc/emulator_integration.md)';
+
+  /// Directory of the locally installed newer-platform (v119) emulator, the
+  /// one with `roundtrip/net.py`. If unset, the v119 tests are skipped.
+  static const String v119Dir = 'OPEN_DSP_V119_EMULATOR_DIR';
+
+  static bool get v119Configured => (_env[v119Dir] ?? '').isNotEmpty;
+
+  static String? get v119SkipReason => v119Configured
+      ? null
+      : 'v119 emulator integration tests need $v119Dir (see doc/emulator_integration.md)';
 }
 
 /// A running bridge process with [hosts] emulated amps.
@@ -78,6 +88,57 @@ class EmulatorBridge {
       ],
     ];
     final p = await Process.start(python, args);
+    final log = <String>[];
+    final ready = Completer<List<String>>();
+    p.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
+      if (line.startsWith('READY ') && !ready.isCompleted) {
+        ready.complete([for (final a in line.substring(6).split(' ')) a.split(':').first]);
+      }
+    });
+    p.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen(log.add);
+    unawaited(
+      p.exitCode.then((code) {
+        if (!ready.isCompleted) {
+          ready.completeError(StateError('bridge exited with $code:\n${log.join('\n')}'));
+        }
+      }),
+    );
+    final hosts = await ready.future.timeout(
+      startTimeout,
+      onTimeout: () {
+        p.kill();
+        throw TimeoutException('bridge not ready:\n${log.join('\n')}');
+      },
+    );
+    return EmulatorBridge._(p, hosts, log);
+  }
+
+  /// Starts the newer-platform bridge (tool/emulator_bridge/run_bridge_v119.py)
+  /// with [amps] emulated amps named [name]. Each amp boots the firmware
+  /// first (several seconds).
+  static Future<EmulatorBridge> startV119({
+    int amps = 1,
+    required String firstIp,
+    String? name,
+    Duration startTimeout = const Duration(minutes: 2),
+  }) async {
+    final env = Platform.environment;
+    final python = env[EmulatorEnv.python] ?? 'python3';
+    final p = await Process.start(python, [
+      '-I',
+      'tool/emulator_bridge/run_bridge_v119.py',
+      '--emulator-dir',
+      env[EmulatorEnv.v119Dir]!,
+      '--amps',
+      '$amps',
+      '--first-ip',
+      firstIp,
+      if (name != null) ...['--name', name],
+    ]);
+    return _await(p, startTimeout);
+  }
+
+  static Future<EmulatorBridge> _await(Process p, Duration startTimeout) async {
     final log = <String>[];
     final ready = Completer<List<String>>();
     p.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {

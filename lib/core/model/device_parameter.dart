@@ -57,6 +57,10 @@ enum ParameterKind {
   firBypass,
   speakerName,
 
+  /// Newer platform only: noise gate threshold in dB (signed byte at
+  /// 2232 + channel of the 2687-byte state; single command 87).
+  noiseGateThreshold,
+
   // Per input channel.
   source,
   sourceName,
@@ -137,6 +141,13 @@ class DeviceParameter {
       DeviceParameter._(ParameterKind.outputMode, channel: _ch(channel), io: ChannelIo.output);
   factory DeviceParameter.firBypass(int channel) =>
       DeviceParameter._(ParameterKind.firBypass, channel: _ch(channel), io: ChannelIo.output);
+
+  /// Newer platform only (see [ParameterKind.noiseGateThreshold]).
+  factory DeviceParameter.noiseGateThreshold(int channel) => DeviceParameter._(
+    ParameterKind.noiseGateThreshold,
+    channel: _ch(channel),
+    io: ChannelIo.output,
+  );
   factory DeviceParameter.speakerName(int channel) =>
       DeviceParameter._(ParameterKind.speakerName, channel: _ch(channel), io: ChannelIo.output);
 
@@ -212,7 +223,16 @@ class DeviceParameter {
 
   int get _c => SdImageV118.channelBase + channel! * SdImageV118.channelStride;
 
-  /// Byte offset in the 2232-byte state image.
+  /// Offset of the newer platform's noise gate thresholds (one signed byte
+  /// per output after the v118 layout).
+  static const int noiseGateThresholdBase = 2232;
+
+  /// True for parameters that exist only in the newer platform's 2687-byte
+  /// state.
+  bool get newerPlatformOnly => kind == ParameterKind.noiseGateThreshold;
+
+  /// Byte offset in the state image (2232 bytes for v118; the newer
+  /// platform's 2687 bytes start with the same layout).
   int get offset => switch (kind) {
     ParameterKind.volume => _c + (io == ChannelIo.input ? 369 : 44),
     ParameterKind.mute => io == ChannelIo.input ? 2192 + channel! : _c + 48,
@@ -226,6 +246,7 @@ class DeviceParameter {
     ParameterKind.outputMode => _c + 367,
     ParameterKind.firBypass => _c + 368,
     ParameterKind.speakerName => _c + 394,
+    ParameterKind.noiseGateThreshold => noiseGateThresholdBase + channel!,
     ParameterKind.source => _c + 49,
     ParameterKind.sourceName => _c + 378,
     ParameterKind.gainMatchingLevel => _c + index! * 8,
@@ -278,6 +299,7 @@ class DeviceParameter {
     ParameterKind.noiseGate ||
     ParameterKind.load ||
     ParameterKind.firBypass ||
+    ParameterKind.noiseGateThreshold ||
     ParameterKind.standby => WritePath.singleCommand,
     ParameterKind.source ||
     ParameterKind.sourceName ||
@@ -317,6 +339,7 @@ class DeviceParameter {
     ParameterKind.peakBypass ||
     ParameterKind.noiseGate ||
     ParameterKind.firBypass ||
+    ParameterKind.noiseGateThreshold ||
     ParameterKind.mute => Evidence.provenEmulator,
     // Byte value meaning only from our own preset builder or field order.
     ParameterKind.matrixMute ||
@@ -359,7 +382,7 @@ class DeviceParameter {
       ParameterKind.standby ||
       ParameterKind.rotaryLock => b.getUint8(0) != 0,
       ParameterKind.firBypass => b.getUint8(0) != 0,
-      ParameterKind.priorityThreshold => b.getInt8(0),
+      ParameterKind.priorityThreshold || ParameterKind.noiseGateThreshold => b.getInt8(0),
       ParameterKind.rmsAttack ||
       ParameterKind.peakHold ||
       ParameterKind.peakDecay => b.getInt16(0, Endian.little),
@@ -398,7 +421,7 @@ class DeviceParameter {
           ParameterKind.rotaryLock ||
           ParameterKind.firBypass:
         flag(_bool(value));
-      case ParameterKind.priorityThreshold:
+      case ParameterKind.priorityThreshold || ParameterKind.noiseGateThreshold:
         b.setInt8(0, _int(value, -128, 127));
       case ParameterKind.rmsAttack || ParameterKind.peakHold || ParameterKind.peakDecay:
         b.setInt16(0, _int(value, -32768, 32767), Endian.little);
@@ -438,6 +461,12 @@ class DeviceParameter {
 
   /// Every parameter of a four-channel v118 image, in a stable order.
   static final List<DeviceParameter> all = List.unmodifiable(_buildAll());
+
+  /// [all] plus the fields only the newer platform's 2687-byte state has.
+  static final List<DeviceParameter> allNewerPlatform = List.unmodifiable([
+    ...all,
+    for (var ch = 0; ch < channelCount; ch++) DeviceParameter.noiseGateThreshold(ch),
+  ]);
 
   static List<DeviceParameter> _buildAll() {
     final out = <DeviceParameter>[

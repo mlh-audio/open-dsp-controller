@@ -36,11 +36,13 @@ jobs:
           V_PYTHON: ${{ vars.OPEN_DSP_EMULATOR_PYTHON }}
           V_FIRMWARE: ${{ vars.OPEN_DSP_EMULATOR_FIRMWARE }}
           V_SNAPSHOT: ${{ vars.OPEN_DSP_EMULATOR_SNAPSHOT }}
+          V_V119_DIR: ${{ vars.OPEN_DSP_V119_EMULATOR_DIR }}
         run: |
           if [ -n "$V_DIR" ]; then echo "OPEN_DSP_EMULATOR_DIR=$V_DIR" >> "$GITHUB_ENV"; fi
           if [ -n "$V_PYTHON" ]; then echo "OPEN_DSP_EMULATOR_PYTHON=$V_PYTHON" >> "$GITHUB_ENV"; fi
           if [ -n "$V_FIRMWARE" ]; then echo "OPEN_DSP_EMULATOR_FIRMWARE=$V_FIRMWARE" >> "$GITHUB_ENV"; fi
           if [ -n "$V_SNAPSHOT" ]; then echo "OPEN_DSP_EMULATOR_SNAPSHOT=$V_SNAPSHOT" >> "$GITHUB_ENV"; fi
+          if [ -n "$V_V119_DIR" ]; then echo "OPEN_DSP_V119_EMULATOR_DIR=$V_V119_DIR" >> "$GITHUB_ENV"; fi
       - name: Check emulator setup
         # Fail loudly instead of letting every test skip.
         shell: bash
