@@ -1,0 +1,257 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import '../platform/device_identity.dart';
+import '../protocol/frame.dart';
+import '../protocol/function_codes.dart';
+import '../transport/datagram_transport.dart';
+
+/// Decoded discovery reply (function 0, status 1).
+///
+/// Body as seen from the v118 emulator (79 bytes): device name (32 bytes,
+/// zero padded), a model text (32 bytes, zero padded) and 15 bytes whose
+/// meaning is not documented. The newer platform sends the same size
+/// [emulator, not decoded further]. Only the name is interpreted.
+class DiscoveryInfo {
+  DiscoveryInfo._(this.name, this.modelText, this.extra, this.raw)
+    : identity = DeviceIdentity.parse(name);
+
+  static const int nameLength = 32;
+  static const int modelTextLength = 32;
+
+  /// Documented body length.
+  static const int length = 79;
+
+  final String name;
+  final DeviceIdentity identity;
+
+  /// Second 32-byte text, empty if the body is too short. Not interpreted.
+  final String modelText;
+
+  /// Bytes after name and model text, kept raw.
+  final Uint8List extra;
+  final Uint8List raw;
+
+  /// Returns null if [body] cannot hold a device name.
+  static DiscoveryInfo? tryParse(Uint8List body) {
+    if (body.length < nameLength) return null;
+    final name = _text(body.sublist(0, nameLength));
+    if (name.isEmpty) return null;
+    final model = body.length >= nameLength + modelTextLength
+        ? _text(body.sublist(nameLength, nameLength + modelTextLength))
+        : '';
+    final extraStart = (nameLength + modelTextLength).clamp(0, body.length);
+    return DiscoveryInfo._(
+      name,
+      model,
+      Uint8List.fromList(body.sublist(extraStart)),
+      Uint8List.fromList(body),
+    );
+  }
+
+  static String _text(Uint8List bytes) {
+    final end = bytes.indexOf(0);
+    final used = end < 0 ? bytes : bytes.sublist(0, end);
+    return latin1.decode(used, allowInvalid: true).trim();
+  }
+
+  /// Builds a body (for simulations and tests).
+  static Uint8List encode(String name, {String modelText = '', List<int> extra = const []}) {
+    final b = Uint8List(nameLength + modelTextLength + extra.length);
+    final n = latin1.encode(name);
+    final m = latin1.encode(modelText);
+    b.setRange(0, n.length.clamp(0, nameLength), n);
+    b.setRange(nameLength, nameLength + m.length.clamp(0, modelTextLength), m);
+    b.setRange(nameLength + modelTextLength, b.length, extra);
+    return b;
+  }
+}
+
+/// One entry of the discovery registry.
+class DiscoveredDevice {
+  DiscoveredDevice({
+    required this.host,
+    required this.manual,
+    this.info,
+    this.firstSeen,
+    this.lastSeen,
+  });
+
+  final String host;
+
+  /// Added by the user as a manual IP (also true if it later answered a
+  /// broadcast as well).
+  final bool manual;
+
+  /// Null for a manual IP that has not answered yet.
+  final DiscoveryInfo? info;
+
+  /// Times on the discovery's clock.
+  final Duration? firstSeen;
+  final Duration? lastSeen;
+
+  DeviceAddress get address => DeviceAddress(host);
+  bool get answered => info != null;
+  DeviceIdentity? get identity => info?.identity;
+
+  DiscoveredDevice copyWith({
+    bool? manual,
+    DiscoveryInfo? info,
+    Duration? firstSeen,
+    Duration? lastSeen,
+  }) => DiscoveredDevice(
+    host: host,
+    manual: manual ?? this.manual,
+    info: info ?? this.info,
+    firstSeen: firstSeen ?? this.firstSeen,
+    lastSeen: lastSeen ?? this.lastSeen,
+  );
+
+  @override
+  String toString() =>
+      'DiscoveredDevice($host ${info?.name ?? '(no answer)'}${manual ? ' manual' : ''})';
+}
+
+/// Finds amplifiers by broadcast and by probing manual IPs, and keeps a
+/// registry of everything that answered.
+///
+/// The request is a discovery read (function 0, status 2). The device answers
+/// with a data frame (to the broadcast address on the newer platform) and
+/// does not ACK the request, so a lost request or reply is only caught by
+/// sending again: [scan] repeats the probe.
+///
+/// Replies are read straight from the transport, so devices answer even if
+/// no session exists for them yet. A reply caused by another controller's
+/// broadcast is taken as well.
+class DeviceDiscovery {
+  DeviceDiscovery(
+    this.transport, {
+    List<String> broadcastAddresses = const ['255.255.255.255'],
+    Duration Function()? now,
+  }) : broadcastAddresses = List.unmodifiable(broadcastAddresses),
+       _now = now ?? _stopwatchClock() {
+    _sub = transport.incoming.listen(_onDatagram);
+  }
+
+  static Duration Function() _stopwatchClock() {
+    final sw = Stopwatch()..start();
+    return () => sw.elapsed;
+  }
+
+  final DatagramTransport transport;
+  final List<String> broadcastAddresses;
+  final Duration Function() _now;
+  late final StreamSubscription<Datagram> _sub;
+
+  final Map<String, DiscoveredDevice> _devices = {};
+  final Map<String, FrameReassembler> _assemblers = {};
+  final StreamController<DiscoveredDevice> _changes = StreamController.broadcast();
+
+  /// Every device that answered, plus every manual IP.
+  List<DiscoveredDevice> get devices => List.unmodifiable(_devices.values);
+
+  DiscoveredDevice? operator [](String host) => _devices[host];
+
+  /// Emits an entry whenever it is added or changes (new answer, new name,
+  /// manual flag).
+  Stream<DiscoveredDevice> get changes => _changes.stream;
+
+  Iterable<String> get manualHosts => _devices.values.where((d) => d.manual).map((d) => d.host);
+
+  /// Adds a manual IP (IPv4 dotted quad). Throws [FormatException] for
+  /// anything else. Does not probe; call [probe] or [scan].
+  void addManualHost(String host) {
+    final h = host.trim();
+    if (!isValidIpv4(h)) throw FormatException('not an IPv4 address', host);
+    final old = _devices[h];
+    final next = old == null ? DiscoveredDevice(host: h, manual: true) : old.copyWith(manual: true);
+    _devices[h] = next;
+    _emit(next);
+  }
+
+  /// Removes a manual IP and its entry. A device that answers a later
+  /// broadcast is added again as a discovered device.
+  void removeManualHost(String host) {
+    final old = _devices[host];
+    if (old == null || !old.manual) return;
+    _devices.remove(host);
+    _assemblers.remove(host);
+  }
+
+  /// Sends one discovery request to every broadcast address and every
+  /// manual IP.
+  void probe() {
+    final datagrams = request.encodeDatagrams();
+    for (final target in [...broadcastAddresses, ...manualHosts]) {
+      for (final d in datagrams) {
+        transport.send(DeviceAddress(target), d);
+      }
+    }
+  }
+
+  /// Probes [repeats] times, [gap] apart, then waits until [window] has
+  /// passed since the first probe. Returns the devices that answered during
+  /// the scan.
+  Future<List<DiscoveredDevice>> scan({
+    int repeats = 3,
+    Duration gap = const Duration(milliseconds: 250),
+    Duration window = const Duration(milliseconds: 1500),
+  }) async {
+    final start = _now();
+    for (var i = 0; i < repeats; i++) {
+      if (i > 0) await Future<void>.delayed(gap);
+      probe();
+    }
+    final rest = window - (_now() - start);
+    if (rest > Duration.zero) await Future<void>.delayed(rest);
+    return [
+      for (final d in _devices.values)
+        if (d.lastSeen != null && d.lastSeen! >= start) d,
+    ];
+  }
+
+  static final Command request = Command(
+    function: FunctionCode.discovery,
+    status: CommandStatus.read,
+  );
+
+  static bool isValidIpv4(String s) {
+    final parts = s.split('.');
+    if (parts.length != 4) return false;
+    for (final p in parts) {
+      if (p.isEmpty || p.length > 3 || !RegExp(r'^\d+$').hasMatch(p)) return false;
+      if (int.parse(p) > 255) return false;
+    }
+    return true;
+  }
+
+  void _onDatagram(Datagram d) {
+    final nd = NetworkData.tryParse(d.data);
+    if (nd == null || nd.isAck) return;
+    final frame = (_assemblers[d.from.host] ??= FrameReassembler()).add(d.data);
+    if (frame == null || frame.header.function != FunctionCode.discovery) return;
+    // Our own request (status 2) can come back on some networks; only the
+    // device's answer carries a name.
+    if (frame.header.status == CommandStatus.read) return;
+    final info = DiscoveryInfo.tryParse(frame.body);
+    if (info == null) return;
+    final host = d.from.host;
+    final now = _now();
+    final old = _devices[host];
+    final next = old == null
+        ? DiscoveredDevice(host: host, manual: false, info: info, firstSeen: now, lastSeen: now)
+        : old.copyWith(info: info, firstSeen: old.firstSeen ?? now, lastSeen: now);
+    _devices[host] = next;
+    _emit(next);
+  }
+
+  void _emit(DiscoveredDevice d) {
+    if (!_changes.isClosed) _changes.add(d);
+  }
+
+  Future<void> close() async {
+    await _sub.cancel();
+    await _changes.close();
+  }
+}

@@ -189,6 +189,47 @@ void main() {
       expect(id.hasBlockingIssue, isFalse, reason: '${id.issues}');
     });
 
+    test('discovery by manual IP finds every emulated amp', () async {
+      final disc = DeviceDiscovery(rig.transport, broadcastAddresses: const []);
+      for (final h in rig.bridge.hosts) {
+        disc.addManualHost(h);
+      }
+      final found = await disc.scan(window: const Duration(seconds: 4));
+      await disc.close();
+      expect(found.map((d) => d.host).toSet(), rig.bridge.hosts.toSet());
+      for (final d in found) {
+        expect(d.identity!.generation, PlatformGeneration.v118, reason: d.info!.name);
+        expect(d.info!.raw, hasLength(DiscoveryInfo.length));
+      }
+    }, timeout: slow);
+
+    test('heartbeat monitor: online with fresh, parsed telemetry', () async {
+      final s = rig.sessions[2];
+      final monitor = DeviceMonitor(
+        s,
+        PlatformGeneration.v118,
+        config: const MonitorConfig(
+          heartbeatInterval: Duration(milliseconds: 300),
+          heartbeatTimeout: Duration(milliseconds: 2500),
+          telemetryStaleAfter: Duration(seconds: 5),
+          offlineAfter: Duration(seconds: 15),
+        ),
+      );
+      final first = monitor.telemetry.first;
+      monitor.start();
+      final t = await first.timeout(const Duration(seconds: 20));
+      // The emulated amp has no signal: every channel idle, nothing measured.
+      for (final c in t.channels) {
+        expect(c.status.condition, ChannelCondition.idle);
+        expect(c.outputVoltage, 0);
+        expect(c.overThreshold, isFalse);
+      }
+      monitor.refresh();
+      expect(monitor.state.connection, ConnectionState.online);
+      expect(monitor.state.telemetry, TelemetryFreshness.fresh);
+      await monitor.close();
+    }, timeout: slow);
+
     test('sync read returns an image the v118 codec roundtrips byte for byte', () async {
       final img = await rig.sessions.first.read();
       expect(img.bytes, hasLength(SdImageV118.length));

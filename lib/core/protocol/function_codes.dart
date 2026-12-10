@@ -6,7 +6,13 @@
 /// Only the codes used by the core engine are listed here; the full table is
 /// in the project documentation.
 abstract final class FunctionCode {
+  /// Discovery: read request (status 2), usually sent as broadcast. The
+  /// device answers with a 79-byte data frame (name, model text, raw info)
+  /// and does not ACK the request.
   static const int discovery = 0;
+
+  /// Heartbeat / telemetry: read request (status 2), 92-byte reply. Status 0
+  /// or 1 gets no reply (v118 emulator).
   static const int heartbeat = 6;
   static const int volume = 9;
   static const int mute = 10;
@@ -43,6 +49,11 @@ abstract final class FunctionCode {
   /// because it would also overwrite the high-pass (slot 0) and low-pass
   /// (slot 9) of every member.
   static const int eqBlock = 52;
+
+  /// Newer platform only [static analysis, not run]: notice the device sends
+  /// to other registered controllers while an import or FIR transfer is in
+  /// progress.
+  static const int promptMessage = 86;
 }
 
 /// Header status byte.
