@@ -82,7 +82,9 @@ Future<void> manualIpFlow(AppHarness h) async {
   expect(sent, isNotEmpty);
   expect(sent.every((e) => e.$2[11] == FunctionCode.discovery), isTrue);
 
-  await h.settle(const Duration(seconds: 4));
+  // "No answer" after 3.5 s, checked on the fleet's 1 s tick (in real time
+  // on a device the tick can land up to 1 s later).
+  await h.settle(const Duration(seconds: 5));
   expect(h.health(host), FleetHealth.noAnswer);
 
   await h.tap(find.byKey(AppKeys.removeHost(host)));
