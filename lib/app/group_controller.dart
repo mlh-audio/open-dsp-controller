@@ -48,9 +48,13 @@ class MemberStatus {
 
 /// A group the app proposes from channel names (`Sub L`, `Sub R` → `Subs`).
 class GroupSuggestion {
-  const GroupSuggestion(this.name, this.members);
+  const GroupSuggestion(this.name, this.members, {this.groupId});
   final String name;
   final List<GroupChannel> members;
+
+  /// Set when the channels fit an existing group with no members yet (a
+  /// group from a show template): accepting adds them to it.
+  final String? groupId;
 }
 
 /// Groups of the open show in live and demo mode (UI spec 6, addendum 5
@@ -620,11 +624,50 @@ class GroupController extends ChangeNotifier {
         (names[stem] ??= []).add(n);
       }
     }
-    return [
-      for (final e in byStem.entries)
-        if (e.value.length >= 2)
-          GroupSuggestion(suggestName(names[e.key]!) ?? names[e.key]!.first, e.value),
-    ];
+    final out = <GroupSuggestion>[];
+    for (final e in byStem.entries) {
+      // An empty group of the same name (`Subs` for `Sub L`, `Sub R`)
+      // takes the channels, even a single one.
+      final empty = groups.where((g) => g.members.isEmpty && sameStem(g.name, e.key)).firstOrNull;
+      if (empty != null) {
+        out.add(GroupSuggestion(empty.name, e.value, groupId: empty.id));
+      } else if (e.value.length >= 2) {
+        out.add(GroupSuggestion(suggestName(names[e.key]!) ?? names[e.key]!.first, e.value));
+      }
+    }
+    return out;
+  }
+
+  /// True if group name [group] is the plural (or the same word) of the
+  /// channel stem [stem]: `Subs`/`Sub`, `Monitore`/`Monitor`, `Wedges`/`Wedge`.
+  static bool sameStem(String group, String stem) {
+    final g = group.trim().toLowerCase();
+    final s = stem.trim().toLowerCase();
+    if (s.isEmpty) return false;
+    return g == s || g == '${s}s' || g == '${s}e' || g == '${s}es' || g == '${s}en';
+  }
+
+  /// Accepts [s]: adds its channels to its empty group or creates a new
+  /// group with its name.
+  ShowGroup? accept(GroupSuggestion s) {
+    final id = s.groupId;
+    if (id != null && group(id) != null) {
+      addMembers(id, s.members);
+      return group(id);
+    }
+    return create(s.name, s.members);
+  }
+
+  /// Adds empty groups named [names] (show templates, addendum 4.1). They
+  /// fill when the channels are named or picked.
+  void addEmptyGroups(List<String> names) {
+    final s = session();
+    if (s == null) return;
+    final editor = ShowEditor(s.show);
+    for (final n in names) {
+      if (n.trim().isNotEmpty) editor.addGroup(n.trim(), const []);
+    }
+    _changed();
   }
 
   /// Output channels of read amps that are in no group (live page hint).

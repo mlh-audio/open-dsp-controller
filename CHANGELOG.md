@@ -8,6 +8,48 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U6 part 2: live page, templates, group bands in the channel EQ
+
+The fixed live page built from the groups (design addendum 5), the show
+templates Top/Sub and Monitor (addendum 4.1) and the group's reserved bands
+in the channel EQ.
+
+#### Added
+- Live page: one column per group in sidebar order with a vertical relative
+  fader (mixer taper, fine around 0 dB, 0.5 dB steps), level meter (highest
+  member) and gain-reduction bar (deepest member), value with exact entry,
+  a state line in words (`relative · confirmed`, `2 deviating`, `1 offline`,
+  `Limiter active · Sub L`), `−1 dB` / `+1 dB` and group mute. A fader move
+  is one undo step. Tapping a column header selects the group; the docked
+  inspector shows its members and group EQ (narrow windows keep the faders
+  in view; the inspector button opens the group).
+- Amp status strip on top (`All 4 amps, no problems` or the problems that
+  count, with their place); a hint line names the channels without a group
+  and offers `Create group` (overview in selection mode).
+- No groups: empty state with groups suggested from the channel names.
+  More groups than fit are paged (`1 / 2`); iPad-sized windows show four
+  to five columns with 44 pt buttons and a 48 pt wide fader cap.
+- Start screen: `From a template: Top/Sub, Monitor` starts a show with
+  empty groups (`Subs`, `Tops`; `Wedges`, `Sidefills`). Channels named like
+  a group (`Sub L` for `Subs`) are offered as `Add` on the live page and
+  the groups screen.
+- Channel EQ: bands the channel's group owns get the group colour (handle
+  ring, tile border, layer icon) and a banner (`Band 8 of this channel
+  belongs to group Tops`) with `Open group` and `Leave out of group EQ` /
+  `Take back in`. Changing such a band asks: `Whole group` (writes every
+  member, one undo step), `Only this channel` (leaves the group EQ, then
+  writes here) or cancel. A drag on a group band is previewed and asks on
+  release. Paste and A/B ask to leave the group EQ first.
+- Tests: live page widget tests (11), template and suggestion controller
+  test, live page flow (desktop, iPad, on-device integration), goldens
+  `live` and `workspace eq group` (8 variants each).
+
+#### Not in this step
+- Optional `Master` fader (addendum 5, off by default) and scene buttons
+  (U7, show scenes).
+- Summation preview (addendum delivery plan U6): needs crossover, delay
+  and polarity of a sub/top pair; proposed as its own step.
+
 ### U6 part 1: groups
 
 Groups across amps with relative level, mute and a group EQ on reserved

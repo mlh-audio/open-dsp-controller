@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
@@ -116,7 +117,11 @@ class EqGraph extends StatefulWidget {
     this.dbRange = 12,
     this.enabled = true,
     this.height = 300,
+    this.groupSlots = const {},
   });
+
+  /// Slots owned by the channel's group: their handles get the group colour.
+  final Set<int> groupSlots;
 
   final ChannelEqResponse response;
 
@@ -336,6 +341,7 @@ class _EqGraphState extends State<EqGraph> {
                               fMax: widget.fMax,
                               dbRange: widget.dbRange,
                               tokens: t,
+                              groupSlots: widget.groupSlots,
                               hpLabel: 'HP',
                               lpLabel: 'LP',
                             ),
@@ -469,7 +475,10 @@ class EqGraphPainter extends CustomPainter {
     required this.tokens,
     required this.hpLabel,
     required this.lpLabel,
+    this.groupSlots = const {},
   });
+
+  final Set<int> groupSlots;
 
   final ChannelEqResponse response;
   final List<FilterBand?> bands;
@@ -595,7 +604,7 @@ class EqGraphPainter extends CustomPainter {
       final state = states[s];
       final ring = state == ParameterSyncState.deviating
           ? t.deviating
-          : (sel ? t.accent : t.textSecondary);
+          : (groupSlots.contains(s) ? t.group : (sel ? t.accent : t.textSecondary));
       final isPass = s == highPassSlot || s == lowPassSlot;
       if (sel) canvas.drawCircle(o, 15, Paint()..color = t.accent.withValues(alpha: 0.18));
       if (isPass) {
@@ -657,6 +666,7 @@ class EqGraphPainter extends CustomPainter {
       old.fMin != fMin ||
       old.fMax != fMax ||
       old.dbRange != dbRange ||
+      !setEquals(old.groupSlots, groupSlots) ||
       old.tokens != tokens;
 
   static bool _sameList(List<Object?> a, List<Object?> b) {

@@ -224,4 +224,26 @@ void main() {
       expect(groups.ungroupedOutputs(), hasLength(14));
     });
   });
+
+  test('template groups: plural names match stems; a suggestion fills the empty group', () {
+    expect(GroupController.sameStem('Subs', 'sub'), isTrue);
+    expect(GroupController.sameStem('Monitore', 'Monitor'), isTrue);
+    expect(GroupController.sameStem('Wedges', 'wedge'), isTrue);
+    expect(GroupController.sameStem('Tops', 'sub'), isFalse);
+    expect(GroupController.sameStem('Subs', ''), isFalse);
+    run((async, fleet, groups) {
+      groups.addEmptyGroups(['Subs', 'Tops', ' ']);
+      expect([for (final g in groups.groups) g.name], ['Subs', 'Tops']);
+      final subs = groups.groups.first;
+      final s = groups.suggestions().firstWhere((x) => x.name == 'Subs');
+      expect(s.groupId, subs.id);
+      expect(groups.accept(s)?.id, subs.id);
+      expect(subs.members, hasLength(2));
+      expect(groups.groups, hasLength(2));
+      // A stem with no empty group of its name is a new group (two or more).
+      final m = groups.suggestions().firstWhere((x) => x.name == 'Monitors');
+      expect(m.groupId, isNull);
+      expect(groups.accept(m)?.members, hasLength(4));
+    });
+  });
 }

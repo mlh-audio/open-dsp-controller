@@ -826,10 +826,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sidebarOpen => 'Seitenleiste zeigen';
 
   @override
-  String get livePageLater =>
-      'Die Live-Seite wird aus deinen Gruppen gebaut. Beides folgt in einer späteren Version.';
-
-  @override
   String ampsInShow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3299,4 +3295,164 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get hintBuildGroups =>
       'Gruppen bilden. Wähle Kanäle in der Übersicht und dann „Gruppe aus Auswahl“.';
+
+  @override
+  String get groupSuggestionFill => 'Hinzufügen';
+
+  @override
+  String get startFromTemplate => 'Aus Vorlage:';
+
+  @override
+  String get templateTopSub => 'Top/Sub';
+
+  @override
+  String get templateMonitor => 'Monitor';
+
+  @override
+  String get templateGroupSubs => 'Subs';
+
+  @override
+  String get templateGroupTops => 'Tops';
+
+  @override
+  String get templateGroupWedges => 'Monitore';
+
+  @override
+  String get templateGroupSidefills => 'Sidefills';
+
+  @override
+  String get livePrevPage => 'Vorherige Gruppen';
+
+  @override
+  String get liveNextPage => 'Weitere Gruppen';
+
+  @override
+  String livePage(int page, int pages) {
+    return '$page / $pages';
+  }
+
+  @override
+  String get liveNoAmps => 'Noch keine Amps in dieser Show';
+
+  @override
+  String liveAllAmpsOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Amps ohne Probleme',
+      one: '1 Amp, keine Probleme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveMoreProblems(int count) {
+    return '+$count weitere';
+  }
+
+  @override
+  String liveUngrouped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle ohne Gruppe erscheinen nicht auf der Live-Seite',
+      one: '1 Kanal ohne Gruppe erscheint nicht auf der Live-Seite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveCreateGroup => 'Gruppe bilden';
+
+  @override
+  String get liveEmptyTitle => 'Die Live-Seite entsteht aus deinen Gruppen';
+
+  @override
+  String get liveEmptyBody =>
+      'Fasse Kanäle zu Gruppen zusammen, die du in der Show gemeinsam bewegst, zum Beispiel alle Subs. Jede Gruppe bekommt hier einen Fader.';
+
+  @override
+  String get liveNoChannels => 'Noch keine Kanäle';
+
+  @override
+  String liveColumnSemantics(String name) {
+    return 'Gruppe $name';
+  }
+
+  @override
+  String liveFailed(int count) {
+    return '$count nicht bestätigt';
+  }
+
+  @override
+  String liveDeviating(int count) {
+    return '$count abweichend';
+  }
+
+  @override
+  String liveOffline(int count) {
+    return '$count offline';
+  }
+
+  @override
+  String liveLimiting(String names) {
+    return 'Limiter aktiv · $names';
+  }
+
+  @override
+  String get liveSending => 'relativ · sendet';
+
+  @override
+  String get liveConfirmed => 'relativ · bestätigt';
+
+  @override
+  String eqGroupBanner(int count, String list, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bänder $list dieses Kanals gehören zur Gruppe $group.',
+      one: 'Band $list dieses Kanals gehört zur Gruppe $group.',
+    );
+    return '$_temp0 Eine Änderung dort gilt für die ganze Gruppe.';
+  }
+
+  @override
+  String get eqGroupOpen => 'Gruppe öffnen';
+
+  @override
+  String eqGroupAskTitle(int slot, String group) {
+    return 'Band $slot gehört zur Gruppe $group';
+  }
+
+  @override
+  String eqGroupAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Für alle $count Kanäle der Gruppe ändern oder diesen Kanal aus dem Gruppen-EQ herausnehmen und nur hier ändern?',
+      one: 'Für die Gruppe ändern (1 Kanal) oder diesen Kanal aus dem Gruppen-EQ herausnehmen und nur hier ändern?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eqGroupAskGroup => 'Ganze Gruppe';
+
+  @override
+  String get eqGroupAskDetach => 'Nur dieser Kanal';
+
+  @override
+  String eqGroupExcluded(String group) {
+    return 'Dieser Kanal ist aus dem EQ der Gruppe $group herausgenommen.';
+  }
+
+  @override
+  String eqGroupAskBulkTitle(String group) {
+    return 'Bänder dieses Kanals gehören zur Gruppe $group';
+  }
+
+  @override
+  String get eqGroupAskBulkBody =>
+      'Einfügen und A/B ändern alle Bänder. Diesen Kanal zuerst aus dem Gruppen-EQ herausnehmen und nur hier ändern?';
 }

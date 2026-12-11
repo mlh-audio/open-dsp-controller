@@ -12,8 +12,8 @@ import '../widgets/panel.dart';
 
 /// Start screen (addendum 4.1): new show, find amps (creates a new show),
 /// the shows of the library with their counts, and the demo show as a
-/// small link. Templates (Top/Sub, Monitor) follow with groups in U6;
-/// opening a show file with a file dialog follows in U7. App name and
+/// small link. Templates (Top/Sub, Monitor) start a show with empty
+/// groups that fill from the channel names (U6); opening a show file with a file dialog follows in U7. App name and
 /// icon are placeholders until the product owner decides them.
 class StartScreen extends StatelessWidget {
   const StartScreen({super.key, required this.controller});
@@ -106,6 +106,41 @@ class StartScreen extends StatelessWidget {
                       ),
                     );
                   },
+                ),
+                const SizedBox(height: AppSpace.m),
+                Wrap(
+                  key: AppKeys.startTemplates,
+                  spacing: AppSpace.s,
+                  runSpacing: AppSpace.s,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      l10n.startFromTemplate,
+                      style: AppText.label.copyWith(color: t.textTertiary),
+                    ),
+                    OutlinedButton.icon(
+                      key: AppKeys.startTemplateTopSub,
+                      icon: const Icon(Icons.speaker_group_outlined, size: 16),
+                      label: Text(l10n.templateTopSub),
+                      onPressed: () => unawaited(
+                        controller.newShow(
+                          l10n.templateTopSub,
+                          groups: [l10n.templateGroupSubs, l10n.templateGroupTops],
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: AppKeys.startTemplateMonitor,
+                      icon: const Icon(Icons.surround_sound_outlined, size: 16),
+                      label: Text(l10n.templateMonitor),
+                      onPressed: () => unawaited(
+                        controller.newShow(
+                          l10n.templateMonitor,
+                          groups: [l10n.templateGroupWedges, l10n.templateGroupSidefills],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.xl),
                 SectionLabel(l10n.recentShows),

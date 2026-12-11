@@ -88,6 +88,7 @@ class EqEditor extends StatefulWidget {
     required this.device,
     required this.channel,
     this.initialSlot = 1,
+    this.onOpenGroup,
   });
 
   final AppController controller;
@@ -96,11 +97,17 @@ class EqEditor extends StatefulWidget {
   final WorkspaceChannel channel;
   final int initialSlot;
 
+  /// Opens the page of a group (bands that belong to a group).
+  final ValueChanged<String>? onOpenGroup;
+
   @override
   State<EqEditor> createState() => _EqEditorState();
 }
 
 enum _SecondView { none, phase, groupDelay }
+
+/// Answer to `Band belongs to group …`.
+enum _GroupChoice { group, detach }
 
 class _EqEditorState extends State<EqEditor> {
   late int _selected = widget.initialSlot;
@@ -137,13 +144,66 @@ class _EqEditorState extends State<EqEditor> {
 
   // -- Writes ---------------------------------------------------------------
 
-  Future<ParameterWriteResult?> _set(int slot, FilterBand band) =>
-      widget.fleet.setBands(widget.device.host, {_p(slot): band});
+  // Group bands (U6): an output channel in a group with a group EQ has
+  // bands the group owns. A change there asks first: for the whole group,
+  // or leave this channel out of the group EQ and change it here only.
+
+  GroupController get _groups => widget.controller.groups;
+  GroupChannel get _ref => (host: widget.device.host, io: _io, channel: _ch);
+  ShowGroup? get _group => _io == ChannelIo.output ? _groups.groupOf(_ref) : null;
+  GroupMember? get _member => _groups.memberOf(_ref);
+
+  /// Slots the group writes on this channel.
+  Set<int> get _owned {
+    final g = _group, m = _member;
+    if (g == null || m == null) return const {};
+    return {
+      for (final s in g.peqSlots)
+        if (g.owns(m, s)) s,
+    };
+  }
+
+  Future<_GroupChoice?> _askGroup(int slot) {
+    final g = _group!;
+    return showDialog<_GroupChoice>(
+      context: context,
+      builder: (context) => _GroupAskDialog(group: g, slot: slot),
+    );
+  }
+
+  /// Bulk changes (paste, A/B) write every band: this channel leaves the
+  /// group EQ first, after a confirmation. False if the user cancels.
+  Future<bool> _detachFirst() async {
+    final g = _group, m = _member;
+    if (g == null || m == null || _owned.isEmpty) return true;
+    final ok = await showDialog<_GroupChoice>(
+      context: context,
+      builder: (context) => _GroupAskDialog(group: g, slot: null),
+    );
+    if (ok != _GroupChoice.detach) return false;
+    await _groups.setExcluded(g.id, m, excluded: true);
+    return true;
+  }
+
+  Future<ParameterWriteResult?> _set(int slot, FilterBand band) async {
+    if (_owned.contains(slot)) {
+      final choice = await _askGroup(slot);
+      final g = _group, m = _member;
+      if (choice == null || g == null || m == null) return null;
+      if (choice == _GroupChoice.group) {
+        await _groups.setBand(g.id, slot, band);
+        return null;
+      }
+      await _groups.setExcluded(g.id, m, excluded: true);
+    }
+    return widget.fleet.setBands(widget.device.host, {_p(slot): band});
+  }
 
   void _drag(int slot, FilterBand band) {
     _dragFrom.putIfAbsent(slot, () => _band(slot) ?? band);
     setState(() => _preview[slot] = band);
-    _sendPreview(slot);
+    // A group band is only previewed; the question comes on release.
+    if (!_owned.contains(slot)) _sendPreview(slot);
   }
 
   /// At most one intermediate write on its way; the latest value goes next.
@@ -166,11 +226,23 @@ class _EqEditorState extends State<EqEditor> {
     });
   }
 
-  void _dragEnd(int slot) {
+  Future<void> _dragEnd(int slot) async {
     final band = _preview[slot];
     final from = _dragFrom.remove(slot);
     _sendAgain = false;
     if (band == null) return;
+    if (_owned.contains(slot)) {
+      final choice = await _askGroup(slot);
+      final g = _group, m = _member;
+      if (choice == _GroupChoice.group && g != null) {
+        await _groups.setBand(g.id, slot, band);
+      } else if (choice == _GroupChoice.detach && g != null && m != null) {
+        await _groups.setExcluded(g.id, m, excluded: true);
+        await widget.fleet.setBands(widget.device.host, {_p(slot): band});
+      }
+      if (mounted && identical(_preview[slot], band)) setState(() => _preview.remove(slot));
+      return;
+    }
     // The final value is one undo step from the value before the drag.
     widget.fleet
         .setBands(widget.device.host, {
@@ -196,7 +268,7 @@ class _EqEditorState extends State<EqEditor> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.controller.eq,
+      listenable: Listenable.merge([widget.controller.eq, widget.controller.groups]),
       builder: (context, _) => _build(context),
     );
   }
@@ -220,6 +292,8 @@ class _EqEditorState extends State<EqEditor> {
     final key = (host: d.host, io: _io, channel: _ch);
     final ab = eq.ab(key);
     final zoomed = _fMin > 20.5 || _fMax < 19999;
+    final owned = _owned;
+    final group = _group;
 
     return Column(
       key: AppKeys.eqEditor,
@@ -335,7 +409,9 @@ class _EqEditorState extends State<EqEditor> {
           _AbBar(
             ab: ab,
             enabled: _canWrite,
-            onSwitch: () => eq.switchAb(widget.fleet, d, _io, _ch),
+            onSwitch: () async {
+              if (await _detachFirst()) await eq.switchAb(widget.fleet, d, _io, _ch);
+            },
             onKeep: () => eq.keepAb(key),
           ),
         ],
@@ -350,6 +426,7 @@ class _EqEditorState extends State<EqEditor> {
           fMax: _fMax,
           dbRange: _range.toDouble(),
           enabled: _canWrite,
+          groupSlots: owned,
           semanticLabel: l10n.eqGraphSemantics(name, active),
           formatCursor: (hz, db) =>
               '${_hz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
@@ -409,9 +486,24 @@ class _EqEditorState extends State<EqEditor> {
                 '${_view == _SecondView.phase ? l10n.eqViewPhase : l10n.eqViewGroupDelay}, ${l10n.eqComputedShort}',
           ),
         ],
+        if (group != null && group.peqSlots.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.m),
+          _GroupBanner(
+            group: group,
+            owned: owned,
+            enabled: _canWrite,
+            onOpen: widget.onOpenGroup == null ? null : () => widget.onOpenGroup!(group.id),
+            onExclude: (excluded) {
+              final m = _member;
+              if (m != null) _groups.setExcluded(group.id, m, excluded: excluded);
+            },
+          ),
+        ],
         const SizedBox(height: AppSpace.m),
         _BandStrip(
           bands: drawn,
+          groupSlots: owned,
+          groupName: group?.name,
           states: states,
           selected: _selected,
           enabled: _canWrite,
@@ -456,6 +548,7 @@ class _EqEditorState extends State<EqEditor> {
       ),
     );
     if (ok == null || ok.isEmpty) return;
+    if (ok.bands.keys.any((p) => _owned.contains(p.index)) && !await _detachFirst()) return;
     await widget.fleet.setBands(d.host, ok.bands);
   }
 }
@@ -585,6 +678,8 @@ class _AbBar extends StatelessWidget {
 class _BandStrip extends StatelessWidget {
   const _BandStrip({
     required this.bands,
+    this.groupSlots = const {},
+    this.groupName,
     required this.states,
     required this.selected,
     required this.enabled,
@@ -593,6 +688,8 @@ class _BandStrip extends StatelessWidget {
   });
 
   final List<FilterBand?> bands;
+  final Set<int> groupSlots;
+  final String? groupName;
   final List<ParameterSyncState> states;
   final int selected;
   final bool enabled;
@@ -610,6 +707,7 @@ class _BandStrip extends StatelessWidget {
             _BandTile(
               slot: s,
               band: bands[s],
+              group: groupSlots.contains(s) ? groupName : null,
               state: states[s],
               selected: s == selected,
               enabled: enabled,
@@ -653,6 +751,7 @@ class _BandTile extends StatelessWidget {
   const _BandTile({
     required this.slot,
     required this.band,
+    this.group,
     required this.state,
     required this.selected,
     required this.enabled,
@@ -662,6 +761,9 @@ class _BandTile extends StatelessWidget {
 
   final int slot;
   final FilterBand? band;
+
+  /// Name of the group that owns this band, if any.
+  final String? group;
   final ParameterSyncState state;
   final bool selected;
   final bool enabled;
@@ -688,7 +790,7 @@ class _BandTile extends StatelessWidget {
       label: l10n.eqHandleSemantics(
         l10n.slotName(slot),
         '${b == null ? '' : '${on ? l10n.valueOn : l10n.valueOff}, ${l10n.bandType(slot, b.type)}, '}$valueText',
-        l10n.parameterState(state),
+        [l10n.parameterState(state), if (group != null) l10n.groupTagSemantics(group!)].join(', '),
       ),
       button: true,
       selected: selected,
@@ -705,7 +807,7 @@ class _BandTile extends StatelessWidget {
             border: Border.all(
               color: state == ParameterSyncState.deviating
                   ? t.deviating
-                  : (selected ? t.accent : t.borderHairline),
+                  : (selected ? t.accent : (group != null ? t.group : t.borderHairline)),
             ),
           ),
           child: Column(
@@ -714,6 +816,15 @@ class _BandTile extends StatelessWidget {
               Row(
                 children: [
                   _SlotBadge(slot: slot, on: on, selected: selected),
+                  if (group != null) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.layers_outlined,
+                      key: AppKeys.eqGroupTag(slot),
+                      size: 14,
+                      color: t.group,
+                    ),
+                  ],
                   const Spacer(),
                   ExcludeSemantics(
                     child: SizedBox(
@@ -1205,6 +1316,102 @@ class _PasteDialogState extends State<_PasteDialog> {
           onPressed: plan.isEmpty ? null : () => Navigator.of(context).pop(plan),
           child: Text(l10n.eqPasteConfirm),
         ),
+      ],
+    );
+  }
+}
+
+/// Says which bands belong to the channel's group (group colour), with
+/// `Open group` and `Leave out of group EQ`; or that the channel is left
+/// out, with `Take back in`.
+class _GroupBanner extends StatelessWidget {
+  const _GroupBanner({
+    required this.group,
+    required this.owned,
+    required this.enabled,
+    required this.onOpen,
+    required this.onExclude,
+  });
+
+  final ShowGroup group;
+  final Set<int> owned;
+  final bool enabled;
+  final VoidCallback? onOpen;
+  final ValueChanged<bool> onExclude;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final excluded = owned.isEmpty;
+    final slots = owned.toList()..sort();
+    final text = excluded
+        ? l10n.eqGroupExcluded(group.name)
+        : l10n.eqGroupBanner(slots.length, slots.join(', '), group.name);
+    return Container(
+      key: AppKeys.eqGroupBanner,
+      padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.xs, AppSpace.xs, AppSpace.xs),
+      decoration: BoxDecoration(
+        color: t.group.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        border: Border.all(color: t.group.withValues(alpha: 0.35)),
+      ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpace.s,
+        children: [
+          Icon(Icons.layers_outlined, size: 16, color: t.group),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+              child: Text(text, style: AppText.body.copyWith(color: t.textPrimary)),
+            ),
+          ),
+          if (onOpen != null)
+            TextButton(key: AppKeys.eqGroupOpen, onPressed: onOpen, child: Text(l10n.eqGroupOpen)),
+          TextButton(
+            key: AppKeys.eqGroupDetach,
+            onPressed: enabled ? () => onExclude(!excluded) : null,
+            child: Text(excluded ? l10n.groupTakeBackIn : l10n.groupLeaveOut),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `Band 3 belongs to group Tops`: whole group, only this channel (leaves
+/// the group EQ) or cancel. Without a slot (paste, A/B) only `Only this
+/// channel` is offered.
+class _GroupAskDialog extends StatelessWidget {
+  const _GroupAskDialog({required this.group, required this.slot});
+  final ShowGroup group;
+  final int? slot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final s = slot;
+    return AlertDialog(
+      key: AppKeys.eqGroupAsk,
+      title: Text(
+        s == null ? l10n.eqGroupAskBulkTitle(group.name) : l10n.eqGroupAskTitle(s, group.name),
+      ),
+      content: Text(s == null ? l10n.groupLeaveOut : l10n.eqGroupAskBody(group.members.length)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        OutlinedButton(
+          key: AppKeys.eqGroupAskDetach,
+          onPressed: () => Navigator.of(context).pop(_GroupChoice.detach),
+          child: Text(l10n.eqGroupAskDetach),
+        ),
+        if (s != null)
+          FilledButton(
+            key: AppKeys.eqGroupAskGroup,
+            onPressed: () => Navigator.of(context).pop(_GroupChoice.group),
+            child: Text(l10n.eqGroupAskGroup),
+          ),
       ],
     );
   }

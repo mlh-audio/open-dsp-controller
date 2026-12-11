@@ -1521,12 +1521,6 @@ abstract class AppLocalizations {
   /// **'Show sidebar'**
   String get sidebarOpen;
 
-  /// No description provided for @livePageLater.
-  ///
-  /// In en, this message translates to:
-  /// **'The live page is built from your groups. Both follow in a later version.'**
-  String get livePageLater;
-
   /// No description provided for @ampsInShow.
   ///
   /// In en, this message translates to:
@@ -5540,6 +5534,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'build groups. Select channels on the overview and choose “Group from selection”.'**
   String get hintBuildGroups;
+
+  /// No description provided for @groupSuggestionFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get groupSuggestionFill;
+
+  /// No description provided for @startFromTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'From a template:'**
+  String get startFromTemplate;
+
+  /// No description provided for @templateTopSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Top/Sub'**
+  String get templateTopSub;
+
+  /// No description provided for @templateMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor'**
+  String get templateMonitor;
+
+  /// Group name of the Top/Sub template
+  ///
+  /// In en, this message translates to:
+  /// **'Subs'**
+  String get templateGroupSubs;
+
+  /// Group name of the Top/Sub template
+  ///
+  /// In en, this message translates to:
+  /// **'Tops'**
+  String get templateGroupTops;
+
+  /// Group name of the Monitor template
+  ///
+  /// In en, this message translates to:
+  /// **'Wedges'**
+  String get templateGroupWedges;
+
+  /// Group name of the Monitor template
+  ///
+  /// In en, this message translates to:
+  /// **'Sidefills'**
+  String get templateGroupSidefills;
+
+  /// No description provided for @livePrevPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous groups'**
+  String get livePrevPage;
+
+  /// No description provided for @liveNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next groups'**
+  String get liveNextPage;
+
+  /// No description provided for @livePage.
+  ///
+  /// In en, this message translates to:
+  /// **'{page} / {pages}'**
+  String livePage(int page, int pages);
+
+  /// No description provided for @liveNoAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'No amps in this show yet'**
+  String get liveNoAmps;
+
+  /// No description provided for @liveAllAmpsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 amp, no problems} other{All {count} amps, no problems}}'**
+  String liveAllAmpsOk(int count);
+
+  /// No description provided for @liveMoreProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String liveMoreProblems(int count);
+
+  /// No description provided for @liveUngrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 channel without a group is not on the live page} other{{count} channels without a group are not on the live page}}'**
+  String liveUngrouped(int count);
+
+  /// No description provided for @liveCreateGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get liveCreateGroup;
+
+  /// No description provided for @liveEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The live page is built from your groups'**
+  String get liveEmptyTitle;
+
+  /// No description provided for @liveEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Group the channels you move together during the show, for example all subs. Every group gets a fader here.'**
+  String get liveEmptyBody;
+
+  /// No description provided for @liveNoChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'No channels yet'**
+  String get liveNoChannels;
+
+  /// No description provided for @liveColumnSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {name}'**
+  String liveColumnSemantics(String name);
+
+  /// No description provided for @liveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not confirmed'**
+  String liveFailed(int count);
+
+  /// No description provided for @liveDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} deviating'**
+  String liveDeviating(int count);
+
+  /// No description provided for @liveOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} offline'**
+  String liveOffline(int count);
+
+  /// No description provided for @liveLimiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter active · {names}'**
+  String liveLimiting(String names);
+
+  /// No description provided for @liveSending.
+  ///
+  /// In en, this message translates to:
+  /// **'relative · sending'**
+  String get liveSending;
+
+  /// No description provided for @liveConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'relative · confirmed'**
+  String get liveConfirmed;
+
+  /// No description provided for @eqGroupBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Band {list} of this channel belongs to group {group}.} other{Bands {list} of this channel belong to group {group}.}} A change there applies to the whole group.'**
+  String eqGroupBanner(int count, String list, String group);
+
+  /// No description provided for @eqGroupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open group'**
+  String get eqGroupOpen;
+
+  /// No description provided for @eqGroupAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {slot} belongs to group {group}'**
+  String eqGroupAskTitle(int slot, String group);
+
+  /// No description provided for @eqGroupAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Change it for the group (1 channel), or leave this channel out of the group EQ and change it here only?} other{Change it for all {count} channels of the group, or leave this channel out of the group EQ and change it here only?}}'**
+  String eqGroupAskBody(int count);
+
+  /// No description provided for @eqGroupAskGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole group'**
+  String get eqGroupAskGroup;
+
+  /// No description provided for @eqGroupAskDetach.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this channel'**
+  String get eqGroupAskDetach;
+
+  /// No description provided for @eqGroupExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel is left out of the EQ of group {group}.'**
+  String eqGroupExcluded(String group);
+
+  /// No description provided for @eqGroupAskBulkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands of this channel belong to group {group}'**
+  String eqGroupAskBulkTitle(String group);
+
+  /// No description provided for @eqGroupAskBulkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste and A/B change every band. Leave this channel out of the group EQ first and change it here only?'**
+  String get eqGroupAskBulkBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
