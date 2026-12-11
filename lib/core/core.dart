@@ -31,6 +31,7 @@ export 'preset/preset_v118_codec.dart';
 export 'preset/preset_v119.dart';
 export 'preset/preset_validation.dart';
 export 'preset/scene_directory.dart';
+export 'problem/problem.dart';
 export 'protocol/checksum.dart';
 export 'protocol/filter_commands.dart';
 export 'protocol/fir_commands.dart';

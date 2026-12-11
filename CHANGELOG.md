@@ -8,6 +8,65 @@ tags start with that release.
 
 ## [Unreleased]
 
+### F1a: error codes in the core
+
+Base of the error management (error catalogue, doc in the project; UI,
+help pages, log on disk and diagnostics export follow in F1b).
+
+#### Added
+- `lib/core/problem/`: `ProblemCode` (72 stable codes such as
+  `NET_PORT_IN_USE`, `WRITE_NO_ACK`, `DEV_COMM_ERROR`, `CH_SHORT_OVERLOAD`,
+  `IMPORT_PLATFORM_MISMATCH`, with scope, default severity and whether it
+  is worth error reporting), `AppProblem` (code, typed facts, English
+  technical text), `ProblemException`, `DeviceCommException`.
+- Every result type with an `error` text now also carries `problem`:
+  `TransactionResult`, `ParameterWriteResult`, `ImportResult`,
+  `DeviceApplyReport`, `LimiterWriteResult`, `LimiterCheckReport`,
+  `PeakRefreshResult`, `PresetSlotResult`, `FirReadResult`,
+  `FirWriteResult`, `MemberResult`, `AmpSendResult`, `FleetMuteResult`.
+  The `error` texts stay unchanged.
+- `ValidationException` carries a code and facts (parameter, value,
+  range): `WRITE_OUT_OF_RANGE`, `WRITE_NAME_INVALID`,
+  `LIM_ABOVE_CLASS_MAX`, `IMPORT_PRESET_INVALID` (field paths only, never
+  values), `IMPORT_PLATFORM_MISMATCH`, otherwise `WRITE_INVALID`.
+- `SessionTimeoutException` carries `WRITE_NO_ACK` / `WRITE_NO_READBACK`
+  (or `FIR_NO_READBACK`, `SCENE_DIR_UNREADABLE`) with host and attempts.
+- `DeviceIdentity.supportProblem`: why a device is not controlled
+  (`DEV_UNSUPPORTED_FIRMWARE`, `DEV_UNSUPPORTED_LAYOUT`) with name,
+  firmware digits and issue kinds.
+- `DeviceMonitor.problems`, `MonitorStats` (heartbeats parsed, timed out,
+  failed, unreadable), `SessionStats.sendErrors` and
+  `transactionsFailed`, `DeviceDiscovery.problems` and `probeErrors`.
+- `Fleet.onProblem` and `Fleet.networkProblem`; the event log stores the
+  code of a problem (`LogEvent.code`, in the diagnostic line) and has
+  `EventLog.addProblem`; `AppController.transportProblem`.
+
+#### Fixed
+- A send the operating system refuses (no route, interface gone) no
+  longer escapes as an unhandled `SocketException` up to the control that
+  triggered it: the UDP transport throws `TransportException`
+  (`NET_SEND_FAILED`), the transaction stops at once with a failed result,
+  and discovery skips that target.
+- The UDP socket's own errors and its closing (interface gone, sleep) are
+  reported (`NET_SOCKET_LOST`) instead of being ignored.
+- Opening the network when another program holds port 45454 reports
+  `NET_PORT_IN_USE` (errno 48 / 98 / 10048) instead of a raw exception
+  text. The socket is now bound without address reuse, so a second
+  program on the same port is refused instead of silently sharing the
+  amps' replies.
+- Failed transactions reach the device state: three in a row (no answer,
+  refused send) show the amp as `error` with `DEV_COMM_ERROR`; the next
+  confirmed write clears it. `DeviceMonitor.reportError` was never called
+  before.
+- Heartbeat failures are counted instead of swallowed; a heartbeat of an
+  unknown length is accepted as a reply (the amp is there), counted, and
+  reported once after three in a row (`DEV_HEARTBEAT_MALFORMED`) instead
+  of silently timing out.
+- A device with a blocking identity issue but a known platform (for
+  example another flow letter) showed its channel table and was polled;
+  it now shows as unsupported with its reason, and nothing is sent to it,
+  not even the heartbeat poll.
+
 ### P2: live values repaint only their own cells (UI)
 
 #### Changed

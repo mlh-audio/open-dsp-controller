@@ -6,6 +6,7 @@ import '../model/sd_v118.dart';
 import '../model/validation.dart';
 import '../platform/device_identity.dart';
 import '../platform/platform_adapter.dart';
+import '../problem/problem.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../protocol/parameter_commands.dart';
@@ -53,6 +54,7 @@ class ParameterWriteResult {
     this.externalChanges = const [],
     this.apply,
     this.error,
+    this.problem,
   });
 
   /// Every requested value is stored on the device.
@@ -72,6 +74,9 @@ class ParameterWriteResult {
   /// Report of the state import, for [WritePath.stateImport].
   final DeviceApplyReport? apply;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   @override
   String toString() =>
@@ -145,7 +150,7 @@ class ParameterController {
       _refreshQueued = false;
       try {
         return store.ingest(await ctx.readSyncImage());
-      } on SessionTimeoutException {
+      } on DeviceCommException {
         return const <ExternalChange>[];
       }
     });
@@ -307,6 +312,7 @@ class ParameterController {
         verified: false,
         path: WritePath.singleCommand,
         error: e.message,
+        problem: e.problem,
       );
     }
     // No read succeeded, so nothing was planned: later calls must not join
@@ -331,6 +337,7 @@ class ParameterController {
       },
       externalChanges: found,
       error: result.error,
+      problem: result.problem,
     );
   }
 
@@ -398,6 +405,15 @@ class ParameterController {
       externalChanges: found,
       apply: report,
       error: report.error,
+      problem:
+          report.problem ??
+          (ok
+              ? null
+              : AppProblem(
+                  ProblemCode.writeDeviating,
+                  facts: {ProblemFact.parameter: values.keys.map((p) => p.name).join(', ')},
+                  technical: 'import did not store every value',
+                )),
     );
   }
 

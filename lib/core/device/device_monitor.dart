@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../platform/device_identity.dart';
+import '../problem/problem.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../session/device_session.dart';
@@ -89,6 +90,20 @@ enum DeviceHealth {
   inSync,
 }
 
+/// Heartbeat counters of one [DeviceMonitor] (diagnostics export).
+class MonitorStats {
+  int heartbeatsParsed = 0;
+
+  /// Polls without a reply within the heartbeat timeout.
+  int heartbeatTimeouts = 0;
+
+  /// Polls that failed with an error (the system refused to send).
+  int heartbeatErrors = 0;
+
+  /// Replies of a length the parser does not know.
+  int heartbeatsMalformed = 0;
+}
+
 /// Snapshot of one device's state. Equality ignores the "last heard"
 /// timestamps so that a stream of states only fires on visible changes.
 class DeviceState {
@@ -102,7 +117,7 @@ class DeviceState {
     this.lockedBy,
     this.foreignLock = false,
     this.activeJobs = 0,
-    this.error,
+    this.problem,
     this.deviatingCount = 0,
     this.unverifiedCount = 0,
     this.worstChannelSeverity = StatusSeverity.none,
@@ -128,8 +143,12 @@ class DeviceState {
   /// not counted.
   final int activeJobs;
 
-  /// Last error a job reported, until cleared.
-  final String? error;
+  /// Last problem a job reported ([DeviceMonitor.reportProblem]), until
+  /// cleared. Makes the device health [DeviceHealth.error].
+  final AppProblem? problem;
+
+  /// English text of [problem] (log and tests).
+  String? get error => problem == null ? null : (problem!.technical ?? problem!.code.id);
 
   /// Parameter counts reported by the parameter model (milestone 7).
   final int deviatingCount;
@@ -162,7 +181,7 @@ class DeviceState {
       other.lockedBy == lockedBy &&
       other.foreignLock == foreignLock &&
       other.activeJobs == activeJobs &&
-      other.error == error &&
+      other.problem == problem &&
       other.deviatingCount == deviatingCount &&
       other.unverifiedCount == unverifiedCount &&
       other.worstChannelSeverity == worstChannelSeverity;
@@ -176,7 +195,7 @@ class DeviceState {
     lockedBy,
     foreignLock,
     activeJobs,
-    error,
+    problem,
     deviatingCount,
     unverifiedCount,
     worstChannelSeverity,
@@ -186,7 +205,7 @@ class DeviceState {
   String toString() =>
       'DeviceState(${health.name} conn=${connection.name} tele=${telemetry.name}'
       '${lockedBy != null ? ' locked=$lockedBy' : ''}${foreignLock ? ' foreignLock' : ''}'
-      ' jobs=$activeJobs${error != null ? ' error=$error' : ''})';
+      ' jobs=$activeJobs${problem != null ? ' problem=$problem' : ''})';
 }
 
 /// A frame the device sent without being asked, other than heartbeat and
@@ -244,7 +263,11 @@ class DeviceMonitor {
   Duration? _lastHeardAt;
   Duration? _offlineSince;
   Duration? _foreignLockUntil;
-  String? _error;
+  AppProblem? _problem;
+  int _malformedInRow = 0;
+
+  /// Heartbeat counters for diagnostics (spec 3.2: only in the log).
+  final MonitorStats stats = MonitorStats();
   int _deviating = 0;
   int _unverified = 0;
   TelemetrySnapshot? _telemetry;
@@ -253,6 +276,16 @@ class DeviceMonitor {
   final StreamController<DeviceState> _states = StreamController.broadcast();
   final StreamController<TelemetrySnapshot> _telemetryOut = StreamController.broadcast();
   final StreamController<DeviceNotice> _notices = StreamController.broadcast();
+  final StreamController<AppProblem> _problems = StreamController.broadcast();
+
+  /// Problems the monitor finds on its own, for the event log (not shown as
+  /// device state): [ProblemCode.devHeartbeatMalformed] after
+  /// [malformedHeartbeatsBeforeReport] unreadable heartbeats in a row, and
+  /// [ProblemCode.netSendFailed] when the system refuses to send a poll.
+  Stream<AppProblem> get problems => _problems.stream;
+
+  /// Unreadable heartbeats in a row before one problem is reported.
+  static const int malformedHeartbeatsBeforeReport = 3;
 
   bool get supported =>
       generation == PlatformGeneration.v118 || generation == PlatformGeneration.v119;
@@ -282,14 +315,21 @@ class DeviceMonitor {
     _timer = null;
   }
 
-  /// Records an error from a job (for example a failed transaction).
-  void reportError(String message) {
-    _error = message;
+  /// Records a problem from a job (for example repeated failed
+  /// transactions, [ProblemCode.devCommError]). The device shows as
+  /// [DeviceHealth.error] until [clearError].
+  void reportProblem(AppProblem problem) {
+    _problem = problem;
     refresh();
   }
 
+  /// Records an error from a job as [ProblemCode.devCommError].
+  void reportError(String message) =>
+      reportProblem(AppProblem(ProblemCode.devCommError, technical: message));
+
   void clearError() {
-    _error = null;
+    if (_problem == null) return;
+    _problem = null;
     refresh();
   }
 
@@ -338,23 +378,53 @@ class DeviceMonitor {
           ),
         )
         .then((frame) {
-          if (frame != null) _takeHeartbeat(frame.body);
+          if (frame != null) {
+            _takeHeartbeat(frame.body);
+          } else {
+            stats.heartbeatTimeouts++;
+          }
         })
-        .catchError((Object _) {})
+        .catchError((Object e) {
+          // A missing reply is normal (offline detection handles it); a
+          // send the system refused is worth a log line.
+          stats.heartbeatErrors++;
+          if (e is ProblemException && !_problems.isClosed) {
+            _problems.add(e.problem);
+          }
+        })
         .whenComplete(() {
           _heartbeatQueued = false;
           if (!_states.isClosed) refresh();
         });
   }
 
+  /// Any heartbeat reply, whatever its length: one the parser cannot read
+  /// is counted and reported ([ProblemCode.devHeartbeatMalformed]) instead
+  /// of silently timing out.
   static bool _isHeartbeat(ReceivedFrame f) =>
-      f.header.function == FunctionCode.heartbeat &&
-      f.header.status != CommandStatus.read &&
-      (f.body.length == HeartbeatParser.length || f.body.length == HeartbeatParser.shortLength);
+      f.header.function == FunctionCode.heartbeat && f.header.status != CommandStatus.read;
 
   void _takeHeartbeat(Uint8List body) {
     final snap = HeartbeatParser.tryParse(body, generation);
-    if (snap == null) return;
+    if (snap == null) {
+      stats.heartbeatsMalformed++;
+      _malformedInRow++;
+      if (_malformedInRow == malformedHeartbeatsBeforeReport && !_problems.isClosed) {
+        _problems.add(
+          AppProblem(
+            ProblemCode.devHeartbeatMalformed,
+            facts: {ProblemFact.length: body.length, ProblemFact.host: session.address.host},
+            technical:
+                'heartbeat of ${body.length} bytes not readable '
+                '($_malformedInRow in a row; expected ${HeartbeatParser.length} or '
+                '${HeartbeatParser.shortLength})',
+          ),
+        );
+      }
+      return;
+    }
+    _malformedInRow = 0;
+    stats.heartbeatsParsed++;
     final t = snap.at(_now());
     _telemetry = t;
     if (!_telemetryOut.isClosed) _telemetryOut.add(t);
@@ -423,7 +493,7 @@ class DeviceMonitor {
       lockedBy: session.lockedBy,
       foreignLock: foreign,
       activeJobs: session.pendingJobs - (_heartbeatQueued ? 1 : 0),
-      error: _error,
+      problem: _problem,
       deviatingCount: _deviating,
       unverifiedCount: _unverified,
       worstChannelSeverity: freshness == TelemetryFreshness.fresh
@@ -445,5 +515,6 @@ class DeviceMonitor {
     await _states.close();
     await _telemetryOut.close();
     await _notices.close();
+    await _problems.close();
   }
 }

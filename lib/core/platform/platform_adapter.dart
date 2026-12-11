@@ -7,6 +7,7 @@ import '../preset/preset_import.dart';
 import '../preset/preset_v118.dart';
 import '../preset/preset_v118_codec.dart';
 import '../preset/scene_directory.dart';
+import '../problem/problem.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
 import 'state_image_adapter.dart';
@@ -236,6 +237,7 @@ class LimiterWriteResult {
     this.stored,
     this.caveats = const [],
     this.error,
+    this.problem,
   });
 
   final int channel;
@@ -261,6 +263,9 @@ class LimiterWriteResult {
   /// Device issues that still apply after this write.
   final List<KnownIssue> caveats;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   @override
   String toString() =>
@@ -314,10 +319,13 @@ class ChannelLimiterReport {
 }
 
 class LimiterCheckReport {
-  LimiterCheckReport({required this.channels, this.error});
+  LimiterCheckReport({required this.channels, this.error, this.problem});
 
   final List<ChannelLimiterReport> channels;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   bool get storedOk => error == null && channels.every((c) => c.storedOk);
 
@@ -351,6 +359,7 @@ class DeviceApplyReport {
     this.caveats = const [],
     this.notes = const [],
     this.error,
+    this.problem,
   });
 
   final String operation;
@@ -382,6 +391,9 @@ class DeviceApplyReport {
   final List<KnownIssue> caveats;
   final String? error;
 
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
+
   /// The operation did what was asked and the stored limiter values are
   /// right. Says nothing about the DSP's live peak thresholds; see
   /// [LimiterCheckReport.peakUnverifiedChannels].
@@ -411,6 +423,7 @@ class PeakRefreshResult {
     this.sentValues = const [],
     this.caveats = const [],
     this.error,
+    this.problem,
   });
 
   final int channel;
@@ -423,6 +436,9 @@ class PeakRefreshResult {
   final List<double> sentValues;
   final List<KnownIssue> caveats;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   @override
   String toString() =>
@@ -438,6 +454,7 @@ class PresetSlotResult {
     this.verified = false,
     this.directory,
     this.error,
+    this.problem,
   });
 
   /// `save` or `clearNames`.
@@ -458,6 +475,9 @@ class PresetSlotResult {
   final SceneDirectory? directory;
   final String? error;
 
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
+
   bool get ok => acknowledged && verified && error == null;
 
   @override
@@ -468,7 +488,7 @@ class PresetSlotResult {
 
 /// FIR of one output as read from the device.
 class FirReadResult {
-  FirReadResult({required this.channel, this.filter, this.bypassed, this.error});
+  FirReadResult({required this.channel, this.filter, this.bypassed, this.error, this.problem});
 
   final int channel;
 
@@ -478,6 +498,9 @@ class FirReadResult {
   /// FIR bypass (1 = bypassed, the factory state); null if not read.
   final bool? bypassed;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   bool get ok => filter != null && bypassed != null && error == null;
 
@@ -497,6 +520,7 @@ class FirWriteResult {
     this.muteRestored = true,
     this.workaround,
     this.error,
+    this.problem,
   });
 
   /// `load` or `remove`.
@@ -520,6 +544,9 @@ class FirWriteResult {
   /// Set when the platform's own command is not used, with the reason.
   final String? workaround;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   bool get verified => comparison?.matches ?? false;
 

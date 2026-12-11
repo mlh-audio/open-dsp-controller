@@ -9,10 +9,10 @@ import '../preset/preset_v118_codec.dart';
 import '../preset/preset_v119.dart';
 import '../preset/preset_validation.dart';
 import '../preset/scene_directory.dart';
+import '../problem/problem.dart';
 import '../protocol/fir_commands.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
-import '../session/device_session.dart';
 import 'device_identity.dart';
 import 'platform_adapter.dart';
 import 'state_image_adapter.dart';
@@ -99,6 +99,11 @@ class V119Adapter extends StateImageAdapter {
       if (p != PresetV119.platform) {
         throw ValidationException(
           'file is for ${p ?? 'an unknown platform'}, this device is ${PresetV119.platform}',
+          code: ProblemCode.importPlatformMismatch,
+          facts: {
+            ProblemFact.filePlatform: p?.toString(),
+            ProblemFact.devicePlatform: PresetV119.platform.toString(),
+          },
         );
       }
       return planStateImport(file.state);
@@ -112,13 +117,21 @@ class V119Adapter extends StateImageAdapter {
       throw ValidationException(
         'a ${PresetV118.length}-byte file must be a v118 file, its name says '
         '${preset.platformId ?? 'nothing'}',
+        code: ProblemCode.importPlatformMismatch,
+        facts: {ProblemFact.filePlatform: preset.platformId?.toString()},
       );
     }
     final state = PresetV119.fromV118(v118State);
     final literal = config.v118Conversion == V118Conversion.literal;
     if (literal) {
       final name = latin1.encode(identity.name);
-      if (name.length > 32) throw ValidationException('device name longer than 32 bytes');
+      if (name.length > 32) {
+        throw ValidationException(
+          'device name longer than 32 bytes',
+          code: ProblemCode.writeNameInvalid,
+          facts: {ProblemFact.max: 32},
+        );
+      }
       state.fillRange(0, 32, 0);
       state.setRange(0, name.length, name);
     }
@@ -150,12 +163,18 @@ class V119Adapter extends StateImageAdapter {
     if (state.length != PresetV119.length) {
       throw ValidationException(
         'this platform imports ${PresetV119.length}-byte states, got ${state.length}',
+        code: ProblemCode.fileSdInvalid,
+        facts: {ProblemFact.length: state.length},
       );
     }
     final v = PresetV119.versionOf(state);
     if (v != null && v < PresetV119.firstOwnVersion) {
       // The firmware would convert values it takes for an older format.
-      throw ValidationException('state names firmware version $v; import it as a v118 file');
+      throw ValidationException(
+        'state names firmware version $v; import it as a v118 file',
+        code: ProblemCode.importV119AsV118,
+        facts: {ProblemFact.firmware: v},
+      );
     }
     PresetV119.validate(state, validator: validator, limits: config.limits);
     return ImportPlan(
@@ -200,26 +219,39 @@ class V119Adapter extends StateImageAdapter {
       Uint8List before;
       try {
         before = await ctx.readSyncImage();
-      } on SessionTimeoutException catch (e) {
+      } on DeviceCommException catch (e) {
         return DeviceApplyReport(
           operation: 'output mode',
           error: 'could not read device: ${e.message}',
+          problem: e.problem,
         );
       }
       final initial = Uint8List.fromList(before);
       Uint8List? after;
       String? error;
+      AppProblem? problem;
       for (var round = 0; round < config.maxLimiterRounds; round++) {
         try {
           await ctx.send(cmd);
           after = await ctx.readSyncImage();
           if (after[at] == mode.code) {
             error = null;
+            problem = null;
             break;
           }
           error = 'device kept output mode ${after[at]}';
-        } on SessionTimeoutException catch (e) {
+          problem = AppProblem(
+            ProblemCode.outModeKept,
+            facts: {
+              ProblemFact.channel: channel,
+              ProblemFact.requested: mode.code,
+              ProblemFact.deviceValue: after[at],
+            },
+            technical: error,
+          );
+        } on DeviceCommException catch (e) {
           error = e.message;
+          problem = e.problem;
         }
       }
       final changed = <String>{};
@@ -239,6 +271,9 @@ class V119Adapter extends StateImageAdapter {
         limiters: limiters,
         notes: [if (changed.isNotEmpty) 'the device also changed: ${changed.join(', ')}'],
         error: after == null ? (error ?? 'no read-back') : error,
+        problem: after == null
+            ? (problem ?? const AppProblem(ProblemCode.writeNoReadback, technical: 'no read-back'))
+            : problem,
       );
     });
   }

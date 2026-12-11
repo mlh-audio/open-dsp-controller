@@ -2018,6 +2018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show could not be saved'**
   String get evShowSaveFailed;
+
+  /// No description provided for @evProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get evProblem;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
