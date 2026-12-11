@@ -192,6 +192,56 @@ void main() {
     );
 
     testApp(
+      'workspace limiter $tag',
+      (h) async {
+        // Sub L of the first amp limits a little; its peak limiter is
+        // unverified (after a recall), with Write again.
+        h.device(DemoFleet.hosts[0]).parameters!.markPeakUnverified([0], 'golden');
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('limiter')));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_limiter_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace output $tag',
+      (h) async {
+        // Newer platform: output mode, load, polarity hint.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[3], 0)));
+        await h.tap(find.byKey(AppKeys.block('output')));
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_output_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace device $tag',
+      (h) async {
+        // Newer platform: identify, serial / run time, rotary lock, standby.
+        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[3])));
+        await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[3])));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_device_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'settings $tag',
       (h) async {
         await h.tap(find.byKey(AppKeys.navSettings));

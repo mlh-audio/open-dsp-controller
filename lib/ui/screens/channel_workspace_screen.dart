@@ -9,6 +9,8 @@ import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/block_chain.dart';
+import '../widgets/device_panel.dart';
+import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
 import '../widgets/fir_panel.dart';
 import '../widgets/inspector.dart';
@@ -79,6 +81,9 @@ class ChannelWorkspaceScreen extends StatefulWidget {
     required this.block,
     required this.onBlock,
     this.inlineControls = false,
+    this.devicePage = false,
+    this.onDevice,
+    this.dynamicEq = false,
   });
 
   final AppController controller;
@@ -90,6 +95,13 @@ class ChannelWorkspaceScreen extends StatefulWidget {
   final ChainBlock block;
   final ValueChanged<ChainBlock> onBlock;
   final bool inlineControls;
+
+  /// The `Device` page of the amp is open instead of a channel (U5).
+  final bool devicePage;
+  final VoidCallback? onDevice;
+
+  /// Show the dynamic EQ block (see [ChainBlock.showsDynamicEq]).
+  final bool dynamicEq;
 
   @override
   State<ChannelWorkspaceScreen> createState() => _ChannelWorkspaceScreenState();
@@ -137,40 +149,93 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           Row(
             children: [
               Expanded(
-                child: _ChannelSelector(device: device, selected: ref, onSelect: widget.onSelect),
+                child: Wrap(
+                  spacing: AppSpace.s,
+                  runSpacing: AppSpace.s,
+                  children: [
+                    _ChannelSelector(
+                      device: device,
+                      selected: widget.devicePage ? null : ref,
+                      onSelect: widget.onSelect,
+                    ),
+                    if (widget.onDevice != null)
+                      DeviceSegment(
+                        host: device.host,
+                        selected: widget.devicePage,
+                        onTap: widget.onDevice!,
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(width: AppSpace.m),
               HealthBadge(device.health, key: AppKeys.health(device.host)),
             ],
           ),
-          if (widget.inlineControls) ...[
-            const SizedBox(height: AppSpace.m),
-            ChannelControls(fleet: fleet, device: device, channel: ref, inline: true),
-          ],
-          const SizedBox(height: AppSpace.l),
-          BlockChainRow(device: device, channel: ref, open: block, onOpen: widget.onBlock),
-          const SizedBox(height: AppSpace.l),
-          Panel(
-            key: AppKeys.blockDetail(block.id),
-            padding: const EdgeInsets.all(AppSpace.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The EQ editor has its own header.
-                if (!_isEq(block)) ...[
+          if (widget.devicePage) ...[
+            const SizedBox(height: AppSpace.l),
+            Panel(
+              key: AppKeys.blockDetail('device'),
+              padding: const EdgeInsets.all(AppSpace.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Text(
-                    ChainSummary(context, device, ref).title(block),
+                    '${l10n.deviceSegment} · ${device.displayName}',
                     style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
                   ),
                   const SizedBox(height: AppSpace.m),
+                  DevicePanel(fleet: fleet, device: device),
                 ],
-                _blockBody(context, fleet, device, ref, block),
-              ],
+              ),
             ),
-          ),
+          ] else
+            ..._channelPage(context, fleet, device, ref, block),
         ],
       ),
     );
+  }
+
+  List<Widget> _channelPage(
+    BuildContext context,
+    Fleet fleet,
+    FleetDevice device,
+    WorkspaceChannel ref,
+    ChainBlock block,
+  ) {
+    final t = AppTokens.of(context);
+    return [
+      if (widget.inlineControls) ...[
+        const SizedBox(height: AppSpace.m),
+        ChannelControls(fleet: fleet, device: device, channel: ref, inline: true),
+      ],
+      const SizedBox(height: AppSpace.l),
+      BlockChainRow(
+        device: device,
+        channel: ref,
+        open: block,
+        onOpen: widget.onBlock,
+        dynamicEq: widget.dynamicEq,
+      ),
+      const SizedBox(height: AppSpace.l),
+      Panel(
+        key: AppKeys.blockDetail(block.id),
+        padding: const EdgeInsets.all(AppSpace.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The EQ editor has its own header.
+            if (!_isEq(block)) ...[
+              Text(
+                ChainSummary(context, device, ref).title(block),
+                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
+              ),
+              const SizedBox(height: AppSpace.m),
+            ],
+            _blockBody(context, fleet, device, ref, block),
+          ],
+        ),
+      ),
+    ];
   }
 
   Widget _blockBody(
@@ -226,9 +291,14 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             channelName: channelDisplayName(context, device, ref),
           ),
         );
+      case ChainBlock.noiseGate:
+        return NoiseGatePanel(fleet: fleet, device: device, output: ref.index);
+      case ChainBlock.dynamicEq:
+        return DynamicEqPanel(fleet: fleet, device: device, output: ref.index);
       case ChainBlock.limiter:
+        return LimiterPanel(fleet: fleet, device: device, output: ref.index);
       case ChainBlock.output:
-        return BlockReadout(device: device, channel: ref, block: block);
+        return OutputPanel(fleet: fleet, device: device, output: ref.index);
     }
   }
 }
@@ -249,7 +319,9 @@ class _ChannelSelector extends StatelessWidget {
   const _ChannelSelector({required this.device, required this.selected, required this.onSelect});
 
   final FleetDevice device;
-  final WorkspaceChannel selected;
+
+  /// Null while the device page is open.
+  final WorkspaceChannel? selected;
   final ValueChanged<WorkspaceChannel> onSelect;
 
   @override

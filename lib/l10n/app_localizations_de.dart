@@ -2344,6 +2344,271 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eqIncludesDelay => 'inkl. Delay und Polarität';
 
   @override
+  String get blockNoiseGate => 'Noise Gate';
+
+  @override
+  String get blockDynamicEq => 'Dyn. EQ';
+
+  @override
+  String get rangesPlaceholder =>
+      'Wertebereiche sind Platzhalter (Emulator bzw. App-Grenzen), nicht am Gerät bestätigt.';
+
+  @override
+  String get limiterActive => 'aktiv';
+
+  @override
+  String get limiterBypassed => 'umgangen';
+
+  @override
+  String get limiterThresholdVrms => 'Schwelle';
+
+  @override
+  String get limiterThresholdVp => 'Schwelle';
+
+  @override
+  String get limiterAuto => 'Auto';
+
+  @override
+  String get limiterAttack => 'Attack';
+
+  @override
+  String get limiterRelease => 'Release';
+
+  @override
+  String get limiterHold => 'Hold';
+
+  @override
+  String get limiterDecay => 'Decay';
+
+  @override
+  String limiterAutoNote(int attack, int release) {
+    return 'Auto setzt Attack $attack ms und Release $release × Attack; beide sind gesperrt, solange Auto an ist.';
+  }
+
+  @override
+  String get limiterReleaseNote =>
+      'Release ist ein Vielfaches der Attack-Zeit (× Atk), so wie das Gerät es speichert.';
+
+  @override
+  String get limiterPeakOvershoot =>
+      'Der Peak-Limiter lässt eventuell bis etwa 2 dB mehr durch als eingestellt (abgeleitet). Den RMS-Limiter als Hauptschutz nutzen und Peak-Werte mit einem Messgerät prüfen.';
+
+  @override
+  String get limiterNoClassCheck =>
+      'Schwellen werden noch nicht gegen die Geräteklasse geprüft; die Prüfung kommt mit der Klassen-Einstellung.';
+
+  @override
+  String get peakUnverifiedText =>
+      'Das Gerät kann nicht belegen, dass diese Peak-Schwelle im DSP aktiv ist (nach Szenen-Abruf, Import oder Einschalten). Erneut schreiben oder nach einer Messung bestätigen.';
+
+  @override
+  String get peakWriteAgain => 'Erneut schreiben';
+
+  @override
+  String get peakMeasured => 'Gemessen, passt';
+
+  @override
+  String get limiterReduction => 'Pegelreduktion';
+
+  @override
+  String limiterReductionSemantics(String value, String state) {
+    return 'Pegelreduktion, $value, $state';
+  }
+
+  @override
+  String get limiting => 'Limiter greift ein';
+
+  @override
+  String get notLimiting => 'greift nicht ein';
+
+  @override
+  String limiterReducing(String value) {
+    return 'Limiter greift ein · $value';
+  }
+
+  @override
+  String get noiseGateSwitch => 'Gate';
+
+  @override
+  String get noiseGateThreshold => 'Schwelle';
+
+  @override
+  String get noiseGateFixed =>
+      'Schwelle und Zeiten sind im Gerät fest (etwa −84 dBFS, abgeleitet) und nicht einstellbar.';
+
+  @override
+  String get noiseGateFactory =>
+      'Werkszustand: an. Bei Subs und Kanälen mit leisen Ausklängen ausschalten.';
+
+  @override
+  String get outputMode => 'Ausgangsmodus';
+
+  @override
+  String get outputLoad => 'Last';
+
+  @override
+  String outputPolarityInfo(String value) {
+    return '$value · Einstellung in der Pegel-Karte';
+  }
+
+  @override
+  String get outputModeImportNote =>
+      'Ein Moduswechsel wird bei diesem Gerät über einen vollständigen, geprüften Import geschrieben (Workaround): Das Gerät ist dafür etwa eine Sekunde gesperrt, Peak-Limiter sind danach unbestätigt.';
+
+  @override
+  String get outputLoadNote => 'Nennimpedanz des Lautsprechers, wie im Gerät gespeichert.';
+
+  @override
+  String get outputModeDone => 'Ausgangsmodus gesetzt und zurückgelesen';
+
+  @override
+  String outputModeFailed(String reason) {
+    return 'Ausgangsmodus nicht bestätigt: $reason';
+  }
+
+  @override
+  String get outputModeEffectLimiter =>
+      'Limiter-Schwellen bleiben in Volt am Ausgang; für den neuen Modus prüfen.';
+
+  @override
+  String get outputModeEffectHp =>
+      'Das Gerät setzt dabei auch den Hochpass dieses Ausgangs auf 100 Hz (im Emulator beobachtet).';
+
+  @override
+  String get outputModeEffectImport =>
+      'Wird über einen vollständigen, geprüften Import geschrieben (Workaround); Peak-Limiter sind danach unbestätigt.';
+
+  @override
+  String outputModeConfirmTitle(String amp, String channel, String mode) {
+    return '$channel von $amp auf $mode stellen?';
+  }
+
+  @override
+  String outputModeTypeToConfirm(String word) {
+    return 'Zum Bestätigen $word eingeben';
+  }
+
+  @override
+  String outputModeApply(String mode) {
+    return '$mode setzen';
+  }
+
+  @override
+  String deqBand(int n) {
+    return 'Band $n';
+  }
+
+  @override
+  String get deqUnconfirmed =>
+      'Unbestätigte Funktion: Das Gerät speichert diese Werte, aber ihre Wirkung ist an keinem Gerät geprüft. Punkte und Trennfrequenzen werden roh angezeigt.';
+
+  @override
+  String get deqPoints => 'Punkte';
+
+  @override
+  String get deqCrossovers => 'Trennfrequenzen (nur lesen)';
+
+  @override
+  String get deqRelease => 'Release';
+
+  @override
+  String get deqKnee => 'Knee';
+
+  @override
+  String get deviceSegment => 'Gerät';
+
+  @override
+  String get deviceOperation => 'Bedienung';
+
+  @override
+  String get rotaryLock => 'Drehgeber-Sperre';
+
+  @override
+  String get rotaryLocked => 'gesperrt';
+
+  @override
+  String get rotaryFree => 'frei';
+
+  @override
+  String get rotaryLockImportNote =>
+      'Wird bei diesem Gerät über einen vollständigen, geprüften Import geschrieben (Workaround).';
+
+  @override
+  String ampField(String amp, String field) {
+    return '$amp $field';
+  }
+
+  @override
+  String get standbyNote => 'Standby schaltet alle vier Ausgänge stumm; die Einstellungen bleiben.';
+
+  @override
+  String get deviceNotControllable =>
+      'Das Gerät kann gerade nicht geändert werden (offline, gesperrt oder noch beim Verbinden).';
+
+  @override
+  String get identifyTitle => 'Identifizieren';
+
+  @override
+  String get identifyStart => 'Amp blinken lassen';
+
+  @override
+  String get identifyStop => 'Blinken beenden';
+
+  @override
+  String get identifyOn => 'blinkt';
+
+  @override
+  String identifyOnFor(int seconds) {
+    return 'blinkt · aus nach $seconds s';
+  }
+
+  @override
+  String get identifyOff => 'aus';
+
+  @override
+  String identifySemantics(String amp, String status) {
+    return '$amp identifizieren, $status';
+  }
+
+  @override
+  String identifyNote(int seconds) {
+    return 'Die App schaltet es nach $seconds s wieder aus. Was das Gerät dabei anzeigt, ist an keinem Gerät geprüft.';
+  }
+
+  @override
+  String get identifyFailed => 'Das Gerät hat Identifizieren nicht bestätigt.';
+
+  @override
+  String get deviceInfoTitle => 'Gerätedaten';
+
+  @override
+  String get deviceSerial => 'Seriennummer';
+
+  @override
+  String get deviceSerialUnset => 'nicht gesetzt';
+
+  @override
+  String get deviceRunTime => 'Betriebsstunden';
+
+  @override
+  String runTime(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get deviceMac => 'MAC';
+
+  @override
+  String get readAgain => 'Erneut lesen';
+
+  @override
+  String get deviceInfoFailed => 'Gerätedaten konnten nicht gelesen werden.';
+
+  @override
+  String get deviceInfoNote =>
+      'Vom Gerät gelesen, nie geschrieben (Werksdaten). Ob die Stunden im Standby weiterzählen, ist offen.';
+
+  @override
   String get evFirLoaded => 'FIR geladen';
 
   @override

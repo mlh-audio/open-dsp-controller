@@ -565,7 +565,7 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 | Rotary lock | simple toggle, state shown on the card |
 | Factory reset | **not in the app** (the command exists in the core, unused). |
 | Firmware update, network settings (IP change) | **not in the app.** The update command is never sent. A later version may add it behind an advanced setting with several confirmations. |
-| Identify amp | not planned until the command's behaviour is confirmed [open] |
+| Identify amp | `Device` page, newer platform only: set form (status 0) with read-back; the app turns it off after 30 s [proven-emu; what the amp shows is open] |
 | UI lock / unlock | press-and-hold to unlock (optional PIN); app-side only |
 
 ---

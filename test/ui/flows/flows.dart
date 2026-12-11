@@ -461,3 +461,51 @@ Future<void> firFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   await h.settle(const Duration(seconds: 3));
   expect(amp.firs[0].isUnitImpulse, isTrue);
 }
+
+/// Demo (U5): limiter thresholds, noise gate and load of Out 2, then the
+/// device page: rotary lock and, on the newer platform, identify on and
+/// off. Every value is checked in the simulated amp's memory.
+Future<void> dynamicsFlow(AppHarness h, {String host = '192.0.2.11'}) async {
+  final amp = h.demo.amp(host);
+  Object stored(DeviceParameter p) => p.decode(amp.image);
+  DeviceParameter lim(ParameterKind k) => DeviceParameter.limiter(k, 1);
+
+  await h.tap(find.byKey(AppKeys.openChannel(host, 1)));
+  await h.tap(find.byKey(AppKeys.block('limiter')));
+  await typeValue(h, AppKeys.limiterRmsThreshold(host, 1), '30');
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(lim(ParameterKind.rmsThreshold)), 30.0);
+  await typeValue(h, AppKeys.limiterPeakThreshold(host, 1), '70');
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(lim(ParameterKind.peakThreshold)), 70.0);
+
+  await h.tap(find.byKey(AppKeys.block('noisegate')));
+  final gate = DeviceParameter.noiseGate(1);
+  final gateBefore = stored(gate) as bool;
+  await h.tap(find.byKey(AppKeys.noiseGate(host, 1)));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(gate), !gateBefore);
+
+  await h.tap(find.byKey(AppKeys.block('output')));
+  await typeValue(h, AppKeys.outputLoad(host, 1), '16');
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(DeviceParameter.load(1)), 16.0);
+
+  await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+  expect(find.byKey(AppKeys.devicePanel(host)), findsOneWidget);
+  final lockBefore = stored(DeviceParameter.rotaryLock) as bool;
+  await h.tap(find.byKey(AppKeys.rotaryLock(host)));
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.rotaryLock), !lockBefore);
+
+  if (h.device(host).hasDeviceFunctions) {
+    await h.tap(find.byKey(AppKeys.identify(host)));
+    await h.settle(const Duration(seconds: 1));
+    expect(amp.identify, isTrue);
+    await h.tap(find.byKey(AppKeys.identify(host)));
+    await h.settle(const Duration(seconds: 1));
+    expect(amp.identify, isFalse);
+  } else {
+    expect(find.byKey(AppKeys.identify(host)), findsNothing);
+  }
+}

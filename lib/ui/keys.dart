@@ -211,6 +211,67 @@ abstract final class AppKeys {
   static const matrixStepUp = ValueKey('matrix_step_up');
   static const matrixClose = ValueKey('matrix_close');
 
+  // Dynamics, output and device (U5).
+  static ValueKey<String> limiterRmsActive(String host, int ch) =>
+      ValueKey('lim_rms_on_${host}_$ch');
+  static ValueKey<String> limiterRmsThreshold(String host, int ch) =>
+      ValueKey('lim_rms_thr_${host}_$ch');
+  static ValueKey<String> limiterRmsAuto(String host, int ch) =>
+      ValueKey('lim_rms_auto_${host}_$ch');
+  static ValueKey<String> limiterRmsAttack(String host, int ch) =>
+      ValueKey('lim_rms_atk_${host}_$ch');
+  static ValueKey<String> limiterRmsRelease(String host, int ch) =>
+      ValueKey('lim_rms_rel_${host}_$ch');
+  static ValueKey<String> limiterAutoNote(String host, int ch) =>
+      ValueKey('lim_auto_note_${host}_$ch');
+  static ValueKey<String> limiterPeakActive(String host, int ch) =>
+      ValueKey('lim_pk_on_${host}_$ch');
+  static ValueKey<String> limiterPeakThreshold(String host, int ch) =>
+      ValueKey('lim_pk_thr_${host}_$ch');
+  static ValueKey<String> limiterPeakHold(String host, int ch) =>
+      ValueKey('lim_pk_hold_${host}_$ch');
+  static ValueKey<String> limiterPeakDecay(String host, int ch) =>
+      ValueKey('lim_pk_decay_${host}_$ch');
+  static const limiterRanges = ValueKey('lim_ranges_placeholder');
+  static ValueKey<String> limiterGr(String host, int ch) => ValueKey('lim_gr_${host}_$ch');
+  static ValueKey<String> peakUnverified(String host, int ch) =>
+      ValueKey('pk_unverified_${host}_$ch');
+  static ValueKey<String> peakWriteAgain(String host, int ch) =>
+      ValueKey('btn_pk_again_${host}_$ch');
+  static ValueKey<String> peakMeasured(String host, int ch) =>
+      ValueKey('btn_pk_measured_${host}_$ch');
+  static ValueKey<String> inspectorLimiting(String host, int ch) =>
+      ValueKey('insp_limiting_${host}_$ch');
+  static ValueKey<String> noiseGate(String host, int ch) => ValueKey('gate_${host}_$ch');
+  static ValueKey<String> noiseGateThreshold(String host, int ch) =>
+      ValueKey('gate_thr_${host}_$ch');
+  static ValueKey<String> outputMode(String host, int ch) => ValueKey('out_mode_${host}_$ch');
+  static ValueKey<String> outputModeItem(String host, int ch, int code) =>
+      ValueKey('out_mode_${host}_${ch}_$code');
+  static ValueKey<String> outputModeResult(String host, int ch) =>
+      ValueKey('out_mode_result_${host}_$ch');
+  static ValueKey<String> outputLoad(String host, int ch) => ValueKey('out_load_${host}_$ch');
+  static ValueKey<String> outputPolarityInfo(String host, int ch) =>
+      ValueKey('out_polarity_${host}_$ch');
+  static const outputModeDialog = ValueKey('out_mode_dialog');
+  static const outputModeConfirmField = ValueKey('out_mode_confirm_field');
+  static const outputModeConfirm = ValueKey('btn_out_mode_confirm');
+  static const outputModeCancel = ValueKey('btn_out_mode_cancel');
+  static const deqPanel = ValueKey('deq_panel');
+  static ValueKey<String> deqActive(String host, int ch) => ValueKey('deq_on_${host}_$ch');
+  static ValueKey<String> deqField(String host, int ch, String kind, int band) =>
+      ValueKey('deq_${kind}_${host}_${ch}_$band');
+  static ValueKey<String> deviceSelect(String host) => ValueKey('ws_sel_${host}_device');
+  static ValueKey<String> devicePanel(String host) => ValueKey('device_panel_$host');
+  static ValueKey<String> rotaryLock(String host) => ValueKey('rotary_lock_$host');
+  static ValueKey<String> deviceStandby(String host) => ValueKey('device_standby_$host');
+  static ValueKey<String> identify(String host) => ValueKey('btn_identify_$host');
+  static ValueKey<String> identifyState(String host) => ValueKey('identify_state_$host');
+  static ValueKey<String> deviceSerial(String host) => ValueKey('device_serial_$host');
+  static ValueKey<String> deviceRunTime(String host) => ValueKey('device_runtime_$host');
+  static ValueKey<String> deviceMac(String host) => ValueKey('device_mac_$host');
+  static ValueKey<String> deviceInfoRead(String host) => ValueKey('btn_device_info_read_$host');
+
   // Mute all (top bar): hold 2 s; unmute restores the previous states.
   static const muteAll = ValueKey('btn_mute_all');
   static const unmuteAll = ValueKey('btn_unmute_all');

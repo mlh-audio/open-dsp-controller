@@ -9,6 +9,7 @@ import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'block_chain.dart';
+import 'dynamics_panels.dart' show LimiterReductionBar;
 import 'eq/eq_graph.dart';
 import 'panel.dart';
 import 'state_badges.dart';
@@ -511,6 +512,7 @@ class ChannelInspector extends StatelessWidget {
     required this.device,
     required this.channel,
     required this.onOpenBlock,
+    this.dynamicEq = false,
     this.openBlock,
     this.eq,
   });
@@ -524,6 +526,9 @@ class ChannelInspector extends StatelessWidget {
 
   /// The block open on the amp page, if it shows this channel.
   final ChainBlock? openBlock;
+
+  /// Show the dynamic EQ block in the signal flow.
+  final bool dynamicEq;
   final ValueChanged<ChainBlock> onOpenBlock;
 
   @override
@@ -599,7 +604,7 @@ class ChannelInspector extends StatelessWidget {
           const SizedBox(height: AppSpace.xl),
           SectionLabel(l10n.signalFlow),
           const SizedBox(height: AppSpace.s),
-          for (final b in ChainBlock.chainOf(channel))
+          for (final b in ChainBlock.chainOf(channel, dynamicEq: dynamicEq))
             _FlowRow(
               key: AppKeys.inspectorBlock(b.id),
               title: sum.title(b),
@@ -650,6 +655,37 @@ class _TelemetryCard extends StatelessWidget {
         children: [
           SectionLabel(l10n.liveValues, trailing: ChannelStatusChip(tel.status)),
           const SizedBox(height: AppSpace.s),
+          if ((tel.limiterReductionDb ?? 0) < LimiterReductionBar.activeBelowDb) ...[
+            Semantics(
+              label: l10n.limiterReducing(n(tel.limiterReductionDb, 'dB')),
+              excludeSemantics: true,
+              child: Container(
+                key: AppKeys.inspectorLimiting(device.host, channel),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 4),
+                decoration: BoxDecoration(
+                  color: t.deviating.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadii.control),
+                  border: Border.all(color: t.deviating.withValues(alpha: 0.6)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.compress_rounded, size: 15, color: t.deviating),
+                    const SizedBox(width: AppSpace.s),
+                    Expanded(
+                      child: Text(
+                        l10n.limiterReducing(n(tel.limiterReductionDb, 'dB')),
+                        style: AppText.label.copyWith(
+                          color: t.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s),
+          ],
           Wrap(
             spacing: AppSpace.l,
             runSpacing: AppSpace.s,
@@ -732,7 +768,7 @@ class _FlowRow extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpace.m),
                     SizedBox(
-                      width: 70,
+                      width: 88,
                       child: Text(
                         title,
                         style: AppText.body.copyWith(

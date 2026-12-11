@@ -1,0 +1,282 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton;
+import 'package:open_dsp_controller/app/settings.dart';
+import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
+import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
+import 'package:open_dsp_controller/ui/widgets/sync_parameter_field.dart';
+
+import '../flows/flows.dart' show typeValue;
+import '../support/app_harness.dart';
+
+const older = '192.0.2.11';
+const newer = '192.0.2.14';
+
+DeviceParameter lim(ParameterKind k, int ch) => DeviceParameter.limiter(k, ch);
+
+void main() {
+  /// Opens output [ch] of [host] on [block].
+  Future<void> open(AppHarness h, String host, int ch, ChainBlock block) async {
+    await h.tap(find.byKey(AppKeys.openChannel(host, ch)));
+    await h.tap(find.byKey(AppKeys.block(block.id)));
+    expect(OpenDspApp.shellKey.currentState!.workspace!.block, block);
+  }
+
+  group('output chain (U5)', () {
+    testApp('noise gate, limiter and output blocks; dynamic EQ hidden by default', (h) async {
+      await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
+      for (final b in ['noisegate', 'limiter', 'output']) {
+        expect(find.byKey(AppKeys.block(b)), findsOneWidget, reason: b);
+      }
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing);
+      expect(
+        ChainBlock.chainOf(const WorkspaceChannel.output(0)),
+        orderedEquals([
+          ChainBlock.input,
+          ChainBlock.matrix,
+          ChainBlock.noiseGate,
+          ChainBlock.hpLp,
+          ChainBlock.peq,
+          ChainBlock.fir,
+          ChainBlock.limiter,
+          ChainBlock.output,
+        ]),
+      );
+      // Inputs have no gate (the device has one per output only).
+      await h.tap(find.byKey(AppKeys.channelSelect(older, 'in1')));
+      expect(find.byKey(AppKeys.block('noisegate')), findsNothing);
+    });
+
+    testApp('dynamic EQ shows on the newer platform with unconfirmed functions only', (h) async {
+      await h.tap(find.byKey(AppKeys.openChannel(newer, 0)));
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.block('dynamiceq')));
+      expect(find.byKey(AppKeys.deqPanel), findsOneWidget);
+      // Attack of band 2: single command, read back.
+      await typeValue(h, AppKeys.deqField(newer, 0, 'deqAttack', 1), '120');
+      await h.settle(const Duration(seconds: 1));
+      final p = DeviceParameter.deq(ParameterKind.deqAttack, 0, 1);
+      expect(p.decode(h.demo.amp(newer).image), 120);
+      expect(h.device(newer).stateOf(p), ParameterSyncState.confirmed);
+
+      await h.tap(find.byKey(AppKeys.navOverview));
+      await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'older platform');
+    }, settings: const AppSettings(language: AppLanguage.english, showUnconfirmedFunctions: true));
+  });
+
+  group('limiter panel', () {
+    testApp('RMS threshold is written by the limiter engine and read back', (h) async {
+      await open(h, older, 2, ChainBlock.limiter);
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '22,5');
+      await h.settle(const Duration(seconds: 1));
+      final amp = h.demo.amp(older);
+      expect(lim(ParameterKind.rmsThreshold, 2).decode(amp.image), 22.5);
+      expect(
+        h.device(older).stateOf(lim(ParameterKind.rmsThreshold, 2)),
+        ParameterSyncState.confirmed,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Out 3 Threshold, 22\.5 Vrms, confirmed$')),
+        findsOneWidget,
+      );
+      // Peak hold and bypass.
+      await typeValue(h, AppKeys.limiterPeakHold(older, 2), '50');
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.peakHold, 2).decode(amp.image), 50);
+      await h.tap(find.byKey(AppKeys.limiterPeakActive(older, 2)));
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.peakBypass, 2).decode(amp.image), isTrue);
+      // The older platform has no RMS auto.
+      expect(find.byKey(AppKeys.limiterRmsAuto(older, 2)), findsNothing);
+      expect(find.byKey(AppKeys.limiterRanges), findsOneWidget);
+    });
+
+    testApp('newer platform: RMS auto sets 16 ms / 16 and locks both fields', (h) async {
+      await open(h, newer, 1, ChainBlock.limiter);
+      final amp = h.demo.amp(newer);
+      expect(lim(ParameterKind.rmsAuto, 1).decode(amp.image), isFalse);
+      await h.tap(find.byKey(AppKeys.limiterRmsAuto(newer, 1)));
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.rmsAuto, 1).decode(amp.image), isTrue);
+      expect(lim(ParameterKind.rmsAttack, 1).decode(amp.image), LimiterTarget.autoAttackMs);
+      expect(lim(ParameterKind.rmsRelease, 1).decode(amp.image), LimiterTarget.autoRelease);
+      expect(find.byKey(AppKeys.limiterAutoNote(newer, 1)), findsOneWidget);
+      expect(
+        h.tester.widget<SyncParameterField>(find.byKey(AppKeys.limiterRmsAttack(newer, 1))).enabled,
+        isFalse,
+      );
+      // Off again: the fields can be edited.
+      await h.tap(find.byKey(AppKeys.limiterRmsAuto(newer, 1)));
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.rmsAuto, 1).decode(amp.image), isFalse);
+      await typeValue(h, AppKeys.limiterRmsRelease(newer, 1), '4');
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.rmsRelease, 1).decode(amp.image), 4);
+    });
+
+    testApp('unverified peak: write again, or confirm after measuring', (h) async {
+      final d = h.device(older);
+      d.parameters!.markPeakUnverified([0, 1], 'test');
+      await open(h, older, 0, ChainBlock.limiter);
+      expect(find.byKey(AppKeys.peakUnverified(older, 0)), findsOneWidget);
+      final amp = h.demo.amp(older);
+      final before = amp.applied.length;
+      await h.tap(find.byKey(AppKeys.peakWriteAgain(older, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(amp.applied.length, greaterThan(before), reason: 'threshold sent again');
+      expect(d.stateOf(lim(ParameterKind.peakThreshold, 0)), ParameterSyncState.confirmed);
+      expect(find.byKey(AppKeys.peakUnverified(older, 0)), findsNothing);
+
+      await h.tap(find.byKey(AppKeys.channelSelect(older, 'out2')));
+      final sent = amp.applied.length;
+      await h.tap(find.byKey(AppKeys.peakMeasured(older, 1)));
+      expect(amp.applied.length, sent, reason: 'nothing is sent');
+      expect(d.stateOf(lim(ParameterKind.peakThreshold, 1)), ParameterSyncState.confirmed);
+    });
+
+    testApp('limiter reduction shows in the panel and in the inspector', (h) async {
+      // Demo amp 1, Sub L: RMS threshold 7 V below its level.
+      await open(h, older, 0, ChainBlock.limiter);
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.inspectorLimiting(older, 0)), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Gain reduction, −1\.\d dB, limiting$')),
+        findsOneWidget,
+      );
+      // Out 3 is not limiting.
+      await h.tap(find.byKey(AppKeys.channelSelect(older, 'out3')));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.inspectorLimiting(older, 2)), findsNothing);
+    });
+  });
+
+  group('noise gate panel', () {
+    testApp('older platform: on/off only, threshold fixed', (h) async {
+      await open(h, older, 2, ChainBlock.noiseGate);
+      final amp = h.demo.amp(older);
+      final gate = DeviceParameter.noiseGate(2);
+      expect(gate.decode(amp.image), isTrue);
+      expect(find.byKey(AppKeys.noiseGateThreshold(older, 2)), findsNothing);
+      await h.tap(find.byKey(AppKeys.noiseGate(older, 2)));
+      await h.settle(const Duration(seconds: 1));
+      expect(gate.decode(amp.image), isFalse);
+      await h.tester.ensureVisible(find.byKey(AppKeys.noiseGate(older, 2)));
+      await h.settle(const Duration(milliseconds: 100));
+      expect(find.bySemanticsLabel(RegExp(r'^Out 3 Noise gate, off, confirmed$')), findsOneWidget);
+    });
+
+    testApp('newer platform: threshold in dB (single command 87)', (h) async {
+      await open(h, newer, 0, ChainBlock.noiseGate);
+      await typeValue(h, AppKeys.noiseGateThreshold(newer, 0), '-60');
+      await h.settle(const Duration(seconds: 1));
+      final p = DeviceParameter.noiseGateThreshold(0);
+      expect(p.decode(h.demo.amp(newer).image), -60);
+      expect(h.device(newer).stateOf(p), ParameterSyncState.confirmed);
+    });
+  });
+
+  group('output panel', () {
+    testApp('70 V needs the mode typed; older platform writes it by import', (h) async {
+      await open(h, older, 3, ChainBlock.output);
+      final amp = h.demo.amp(older);
+      final mode = DeviceParameter.outputMode(3);
+      expect(mode.decode(amp.image), 0);
+      await h.tap(find.byKey(AppKeys.outputModeItem(older, 3, OutputMode.line70V.code)));
+      expect(find.byKey(AppKeys.outputModeDialog), findsOneWidget);
+      final confirm = find.byKey(AppKeys.outputModeConfirm);
+      expect(h.tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await h.tester.enterText(find.byKey(AppKeys.outputModeConfirmField), '70 v');
+      await h.settle(const Duration(milliseconds: 100));
+      expect(h.tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      await h.tap(confirm);
+      await h.settle(const Duration(seconds: 3));
+      expect(mode.decode(amp.image), OutputMode.line70V.code);
+      expect(h.device(older).stateOf(mode), ParameterSyncState.confirmed);
+      expect(find.byKey(AppKeys.outputModeResult(older, 3)), findsOneWidget);
+    });
+
+    testApp('cancel sends nothing; Low-Z needs no typing; load is written', (h) async {
+      await open(h, newer, 2, ChainBlock.output);
+      final amp = h.demo.amp(newer);
+      final sent = amp.applied.length;
+      await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
+      await h.tap(find.byKey(AppKeys.outputModeCancel));
+      expect(amp.applied.length, sent);
+      expect(DeviceParameter.outputMode(2).decode(amp.image), 0);
+
+      await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
+      await h.tester.enterText(find.byKey(AppKeys.outputModeConfirmField), '100V');
+      await h.settle(const Duration(milliseconds: 100));
+      await h.tap(find.byKey(AppKeys.outputModeConfirm));
+      await h.settle(const Duration(seconds: 2));
+      expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.line100V.code);
+
+      await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.lowZ.code)));
+      expect(find.byKey(AppKeys.outputModeConfirmField), findsNothing);
+      await h.tap(find.byKey(AppKeys.outputModeConfirm));
+      await h.settle(const Duration(seconds: 2));
+      expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.lowZ.code);
+
+      await typeValue(h, AppKeys.outputLoad(newer, 2), '6');
+      await h.settle(const Duration(seconds: 1));
+      expect(DeviceParameter.load(2).decode(amp.image), 6.0);
+      expect(find.byKey(AppKeys.outputPolarityInfo(newer, 2)), findsOneWidget);
+    });
+  });
+
+  group('device page', () {
+    testApp('older platform: rotary lock and standby, no identify', (h) async {
+      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.tap(find.byKey(AppKeys.deviceSelect(older)));
+      expect(OpenDspApp.shellKey.currentState!.devicePage, isTrue);
+      expect(find.byKey(AppKeys.devicePanel(older)), findsOneWidget);
+      expect(find.byKey(AppKeys.identify(older)), findsNothing);
+      expect(find.byKey(AppKeys.deviceSerial(older)), findsNothing);
+      final amp = h.demo.amp(older);
+      await h.tap(find.byKey(AppKeys.rotaryLock(older)));
+      await h.settle(const Duration(seconds: 3));
+      expect(DeviceParameter.rotaryLock.decode(amp.image), isTrue);
+      // Standby: outputs carry signal, so it asks first.
+      await h.tap(find.byKey(AppKeys.deviceStandby(older)));
+      expect(find.byKey(AppKeys.standbyConfirm), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.standbyConfirm));
+      await h.settle(const Duration(seconds: 1));
+      expect(DeviceParameter.standby.decode(amp.image), isTrue);
+      // A channel goes back to the channel page.
+      await h.tap(find.byKey(AppKeys.channelSelect(older, 'out1')));
+      expect(OpenDspApp.shellKey.currentState!.devicePage, isFalse);
+      expect(find.byKey(AppKeys.devicePanel(older)), findsNothing);
+    });
+
+    testApp('newer platform: identify with auto-off, serial and run time', (h) async {
+      final amp = h.demo.amp(newer);
+      amp.serial = 'SN-TEST-0001';
+      await h.tap(find.byKey(AppKeys.openWorkspace(newer)));
+      await h.tap(find.byKey(AppKeys.deviceSelect(newer)));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.text('SN-TEST-0001'), findsOneWidget);
+      expect(find.text('2 h 5 min'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.identify(newer)));
+      await h.settle(const Duration(seconds: 1));
+      expect(amp.identify, isTrue);
+      expect(h.device(newer).identify, isTrue);
+      expect(
+        h.tester.widget<Text>(find.byKey(AppKeys.identifyState(newer))).data,
+        'blinking · off after 30 s',
+      );
+      await h.settle(const Duration(seconds: 31));
+      expect(amp.identify, isFalse, reason: 'auto-off');
+      expect(h.device(newer).identify, isFalse);
+      // Turned on and off by hand.
+      await h.tap(find.byKey(AppKeys.identify(newer)));
+      await h.settle(const Duration(seconds: 1));
+      await h.tap(find.byKey(AppKeys.identify(newer)));
+      await h.settle(const Duration(seconds: 1));
+      expect(amp.identify, isFalse);
+    });
+  });
+}

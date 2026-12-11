@@ -113,6 +113,8 @@ class DemoFleet extends Fleet {
   /// simulated amp's memory is set; the app reads it like any device.
   static void _prepare(SimulatedAmp amp, int index) {
     amp.setName(names[index]);
+    // Newer platform: a neutral serial number for the device page.
+    if (index == 3) amp.serial = 'DEMO-0004';
     void put(DeviceParameter p, Object v) =>
         amp.image.setRange(p.offset, p.offset + p.length, p.encode(v));
     for (var ch = 0; ch < 4; ch++) {
@@ -165,6 +167,23 @@ class DemoFleet extends Fleet {
       final withFir = index == 0 && ch >= 2;
       if (withFir) amp.firs[ch] = demoTopFir;
       put(DeviceParameter.firBypass(ch), !withFir);
+    }
+    // Limiters and noise gate (U5): plausible values; the first amp's
+    // Sub L limits a little (see the heartbeat). Gate off on the subs.
+    for (var ch = 0; ch < 4; ch++) {
+      DeviceParameter l(ParameterKind k) => DeviceParameter.limiter(k, ch);
+      final sub = index == 0 && ch < 2;
+      put(l(ParameterKind.rmsThreshold), index == 0 && ch == 0 ? 7.0 : (sub ? 40.0 : 28.0));
+      put(l(ParameterKind.rmsAttack), sub ? 40 : 20);
+      put(l(ParameterKind.rmsRelease), 8);
+      put(l(ParameterKind.rmsBypass), false);
+      put(l(ParameterKind.rmsAuto), index == 3 && ch == 0);
+      put(l(ParameterKind.peakThreshold), sub ? 80.0 : 56.0);
+      put(l(ParameterKind.peakHold), 10);
+      put(l(ParameterKind.peakDecay), 200);
+      put(l(ParameterKind.peakBypass), false);
+      put(DeviceParameter.noiseGate(ch), !sub);
+      put(DeviceParameter.load(ch), sub ? 4.0 : 8.0);
     }
     // Matrix: each output fed by its own input; on the first amp the subs
     // also get the other side 6 dB down. Unused cells muted at -80 dB.
@@ -254,6 +273,14 @@ class DemoFleet extends Fleet {
     a.answerHeartbeats = s.kind != DemoScenarioKind.telemetryStale;
     _writeHeartbeat(host);
     final d = device(host);
+    // Unverified peak: the real model marks output 2's peak limiter, so the
+    // limiter panel shows `Write again` (U5).
+    final peak = DeviceParameter.limiter(ParameterKind.peakThreshold, 1);
+    if (s.kind == DemoScenarioKind.unverifiedPeak) {
+      d?.parameters?.markPeakUnverified([1], 'demo: peak limiter after a scene recall');
+    } else {
+      d?.parameters?.store.clearUnverified(peak);
+    }
     if (d != null && d.monitor != null) {
       final m = d.monitor!;
       if (d.parameters != null) {
@@ -271,7 +298,7 @@ class DemoFleet extends Fleet {
     final s = scenario(device.host);
     return (
       deviating: s.kind == DemoScenarioKind.deviating ? 2 : 0,
-      unverified: s.kind == DemoScenarioKind.unverifiedPeak ? 1 : 0,
+      unverified: s.kind == DemoScenarioKind.unverifiedPeak && device.parameters == null ? 1 : 0,
     );
   }
 
@@ -301,7 +328,18 @@ class DemoFleet extends Fleet {
       outputCurrent: [for (var ch = 0; ch < 4; ch++) quiet(ch) ? 0 : 2 * level(ch)],
       status: status,
       signalLevel: [for (var ch = 0; ch < 4; ch++) quiet(ch) ? 0 : level(ch)],
+      limiter: [for (var ch = 0; ch < 4; ch++) quiet(ch) ? 0 : _reduction(a, ch, 40 * level(ch))],
     );
+  }
+
+  /// Gain reduction a simple RMS limiter would show for [vpk] (sine):
+  /// 0 below the threshold or when bypassed. A demo model, not the DSP's.
+  static double _reduction(SimulatedAmp a, int ch, double vpk) {
+    final thr = DeviceParameter.limiter(ParameterKind.rmsThreshold, ch).decode(a.image) as double;
+    final off = DeviceParameter.limiter(ParameterKind.rmsBypass, ch).decode(a.image) as bool;
+    final vrms = vpk / sqrt2;
+    if (off || thr <= 0 || vrms <= thr) return 0;
+    return 20 * log(thr / vrms) / ln10;
   }
 
   @override
