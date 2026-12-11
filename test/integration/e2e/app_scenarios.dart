@@ -366,9 +366,9 @@ Future<void> eqBands(AppRig rig) async {
 
 /// A high-pass in the HP slot (0), as every speaker preset has, and then
 /// the functions that go through a verified import on the older platform
-/// (output mode, preset file, names). Finding E2E-1: the v118 firmware does
-/// not store the Q of slots 0 and 9 (stays 0), and the app's own validation
-/// then refuses the amp's state for every import.
+/// (output mode, preset file, names). Finding E2E-1: the firmware does not
+/// store a single Q command in slots 0 and 9 (stays 0); the app keeps the
+/// stored Q there and accepts Q = 0 in these slots.
 Future<void> highPassThenImport(AppRig rig, String host) async {
   await settle(rig);
   final d = rig.device(host);

@@ -126,16 +126,14 @@ void main() {
     test('offline work and send', () => offlineAndSend(rig), timeout: slow);
     // Last: leaves an enabled HP in slot 0. Finding E2E-1 on both
     // platforms: a single Q command to slot 0 or 9 is acknowledged but not
-    // stored (Q stays 0; an import does store it). On the older platform the
-    // app's own validation then refuses the amp's state for every import
-    // (names, source, output mode, preset file, show send). Waits for a
-    // decision; passes on the simulated amps.
+    // stored (Q stays 0; an import does store it). Workaround: the app keeps
+    // the stored Q there and accepts Q = 0 in these slots, so the
+    // import-based functions keep working after an HP is set.
     for (final (label, host) in [('older', () => b), ('newer', () => n)]) {
       test(
         'HP in slot 0, then import-based functions ($label platform)',
         () => highPassThenImport(rig, host()),
         timeout: slow,
-        skip: 'Finding E2E-1 (Q of HP/LP slots not stored by single command), decision pending',
       );
     }
   });

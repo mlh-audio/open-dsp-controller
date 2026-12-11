@@ -41,7 +41,7 @@ scenario checks the app's workaround instead (`Backend` in
 | Work offline, edit, connect, send show | `offlineAndSend` | yes | yes | yes |
 | Network setup: same setup again, found and read back | `networkSetup` | yes | - | yes (addressed to the amp: loopback has no broadcast) |
 | Error codes: out of range, invalid name | `errors` | yes | yes | yes |
-| HP in slot 0, then import-based functions | `highPassThenImport` | yes | skipped: finding E2E-1 | skipped: finding E2E-1 |
+| HP in slot 0, then import-based functions | `highPassThenImport` | yes | yes (workaround E2E-1) | yes (workaround E2E-1) |
 
 Not covered yet (part 2 or later): speaker presets (tools PR, not on main
 yet), discovery by broadcast and a real IP move (the emulators do not apply
@@ -54,7 +54,7 @@ Emulator-level unless noted; confirm on hardware where marked.
 
 | Id | Severity | Finding | Status |
 |---|---|---|---|
-| E2E-1 | high | Both emulated firmwares acknowledge a single Q command (34) to slots 0 and 9 but keep Q = 0 there; an import does store it. A HP/LP set from the EQ editor therefore shows "deviating", and on v118 the app's own preset validation (Q > 0 on enabled slots, milestone 5) then refuses the amp's state for every import: names, source, output mode, `.sd` export/import, show send, scene recall workaround. | open, decision needed; confirm on device |
+| E2E-1 | high | Both emulated firmwares acknowledge a single Q command (34) to slots 0 and 9 but keep Q = 0 there; an import does store it. A HP/LP set from the EQ editor therefore shows "deviating", and on v118 the app's own preset validation (Q > 0 on enabled slots, milestone 5) then refuses the amp's state for every import: names, source, output mode, `.sd` export/import, show send, scene recall workaround. | workaround in this PR (Marvin 2026-12-11): slots 0/9 keep the stored Q (no Q command), Q = 0 accepted there; confirm on device that no HP/LP type uses Q |
 | E2E-2 | medium | `Fleet.setLimiter` let a refused value (out of range, RMS auto on the older platform) escape as an unhandled exception instead of a failed result with its problem code, for example when pasting a v118 limiter (release above 32) onto a v119 amp. | fixed in this PR |
 | E2E-3 | medium | v118: the rotary lock is offered as writable (import path), but the emulated firmware does not take it from an import; the write always ends "deviating". | open; block it on v118 until a command is known |
 | E2E-4 | medium | Erased memory (NaN floats): any change of an EQ band was refused, because NaN never equals itself and the erased fields counted as changed. | fixed in this PR |

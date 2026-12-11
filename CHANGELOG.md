@@ -30,9 +30,17 @@ update). Details, coverage table and findings: `doc/app-e2e-test.md`.
 - Erased memory (NaN) no longer blocks EQ edits: erased band fields count
   as unchanged and are not sent (E2E-4).
 
+#### Changed
+- Workaround for E2E-1: both emulated firmwares keep Q = 0 in the HP/LP
+  slots (0 and 9) for a single Q command. The app now keeps the stored Q in
+  these slots (no Q command, no false "deviating"), and the preset
+  validation accepts Q = 0 there also when the filter is on, so imports
+  (names, source, output mode, `.sd`, show send) keep working after an HP
+  is set. Q is not used by HP/LP (the type sets the shape); confirm on
+  device.
+
 #### Open findings
-- E2E-1 (Q of HP/LP slots not stored by a single command; v118 imports then
-  refused), E2E-3 (v118 rotary lock not taken by import), E2E-5 (erased
+- E2E-3 (v118 rotary lock not taken by import), E2E-5 (erased
   gain matching), E2E-6 (same MAC merges two amps), E2E-7 (lock lingers
   after own import). See `doc/app-e2e-test.md`.
 

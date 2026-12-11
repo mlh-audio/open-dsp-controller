@@ -142,13 +142,15 @@ class FilterLimits {
   /// it is written. Disabled bands are checked too: enabling them later must
   /// not activate unsafe values.
   ///
-  /// Exception: a disabled high-pass or low-pass slot may store Q = 0. The
-  /// v118 emulator's device state has exactly that, and refusing it would
-  /// make the device's own state impossible to import back (decided in
-  /// milestone 5). Q > 0 stays required for every enabled slot and for all
-  /// PEQ slots; single-band writes ([validate]) are not affected.
+  /// Exception: a high-pass or low-pass slot (0 or 9) may store Q = 0,
+  /// enabled or not. Q is not used there (the type sets the shape), both
+  /// emulated firmwares keep Q = 0 in these slots for a single Q command,
+  /// and refusing it would make the device's own state impossible to import
+  /// back (milestone 5 for disabled slots; extended to enabled ones after
+  /// finding E2E-1, Marvin 2026-12-11). Q > 0 stays required for all PEQ
+  /// slots; single-band writes ([validate]) are not affected.
   void validateBand(FilterBand b, {required int slot}) {
-    final storedZeroQ = !b.enabled && (slot == highPassSlot || slot == lowPassSlot) && b.q == 0;
+    final storedZeroQ = (slot == highPassSlot || slot == lowPassSlot) && b.q == 0;
     validate(
       BandTarget(
         type: b.type,
