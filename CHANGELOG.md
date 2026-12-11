@@ -8,6 +8,57 @@ tags start with that release.
 
 ## [Unreleased]
 
+### F1b: problems at the spot, counter, help pages, diagnostics
+
+The user always sees why something does not work and what to do
+(decision 2026-12-11: message at the affected spot plus a counter in the
+top bar; the log no longer opens by itself).
+
+#### Added
+- Error catalogue texts: title, cause and next step for all 82 problem
+  codes in English and German (`lib/ui/problem_texts.dart`, ARB keys
+  `problem<Code>Title/Cause/Action`); a test checks every code in both
+  languages.
+- `ProblemCenter` (`lib/app/problem_center.dart`): the problems that are
+  true right now, derived from the fleet (amp offline / no answer /
+  unsupported / communication problem / used by another controller /
+  live values stale, channel protection, short, DC, power, temperature,
+  open load, values the amp did not take or could not be verified), the
+  network (port in use, socket lost) and one-off reports (mute all that
+  did not reach every amp, unexpected errors, show not saved). Solved
+  problems drop off by themselves; it notifies only when the list changes.
+- Top bar counter: number of current warnings and errors in the colour of
+  the worst. Tap: compact list (title, amp and channel, since when); an
+  entry jumps to its spot (amp page on the channel, or the amp's card),
+  "Full log" at the bottom opens the event log.
+- Messages at the spot: the amp's card shows its own problem with cause,
+  next step, Help and Try again; network problems show at the top of the
+  overview with Try again (`AppController.retryNetwork`).
+- Help page per problem (offline): what happened, what you can do,
+  details (IP, setting, set value, amp value, range, attempts …), code and
+  technical text to copy, "Save diagnostic file", and the fitting action
+  (try again, set again, accept the amp's value, show me).
+- Event log on disk (`FileLogStore`): JSON lines, one file per app start
+  and day, kept 7 days and at most 5 MB.
+- Diagnostic file (`Diagnostics`): app version, system, mode, network,
+  per amp IP / platform / firmware / health / session and heartbeat
+  counters, current problems and the last 2000 log events (from disk).
+  No show names or amp labels. Saved to Downloads (macOS, Windows) or the
+  app's documents (iPad, visible in the Files app); without a folder it
+  goes to the clipboard. Buttons in every help page and in the log.
+- Global error handler (`installErrorHandlers`): framework and uncaught
+  async errors are logged as `APP_UNEXPECTED` with the top of the stack
+  and listed until cleared; the same error within a second counts once.
+- App lifecycle: after more than 2 s in the background every amp is read
+  again (read only) and the log says so (`DEV_RESUMED`).
+- `Fleet.acceptDeviceValue`.
+- iOS and macOS `NSLocalNetworkUsageDescription`; iOS file sharing for
+  diagnostic files; macOS Downloads entitlement.
+
+#### Changed
+- The event log panel no longer opens by itself on errors; coded events
+  read as their catalogue title.
+
 ### CI: three Mac runners, path filters
 
 #### Changed

@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'hold_button.dart';
 import 'panel.dart';
+import 'problems.dart';
 import 'state_badges.dart';
 
 /// Top bar (design addendum 3): screen title, sync summary, undo/redo,
@@ -26,6 +27,8 @@ class TopBar extends StatelessWidget {
     this.subtitle,
     this.onBack,
     this.onMenu,
+    this.onJump,
+    this.onOpenLog,
   });
 
   final AppController controller;
@@ -41,6 +44,10 @@ class TopBar extends StatelessWidget {
   final VoidCallback onToggleInspector;
   final VoidCallback onSettings;
   final VoidCallback onAbout;
+
+  /// Problem list: go to a problem's spot, open the full log.
+  final ProblemJump? onJump;
+  final VoidCallback? onOpenLog;
 
   static const double height = 60;
 
@@ -108,6 +115,12 @@ class TopBar extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.m),
               _FleetSummary(fleet: fleet, compact: narrow),
+              const SizedBox(width: AppSpace.s),
+              ProblemCounter(
+                controller: c,
+                onJump: onJump ?? (_) {},
+                onOpenLog: onOpenLog ?? () {},
+              ),
               const Spacer(),
               IconButton(
                 key: AppKeys.undo,

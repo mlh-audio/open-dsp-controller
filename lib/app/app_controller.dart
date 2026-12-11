@@ -1,18 +1,23 @@
 import 'dart:async';
+import 'dart:io' show Directory, File;
 
 import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import '../demo/demo_fleet.dart';
+import 'diagnostics.dart';
 import 'event_log.dart';
+import 'log_store.dart';
 import 'fleet.dart';
 import 'next_step.dart';
+import 'problem_center.dart';
 import 'settings.dart';
 import 'show_library.dart';
 import 'show_session.dart';
 import 'undo_history.dart';
 
 export 'next_step.dart' show NextStep;
+export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
 export 'show_library.dart' show ShowEntry;
 export 'undo_history.dart' show UndoOutcome, UndoStep;
 
@@ -46,7 +51,7 @@ class DefaultFleetFactory implements FleetFactory {
 /// App-wide state the widgets read: settings, mode, fleet, event log and
 /// the UI lock. Widgets get it injected (spec section 15); no widget opens a
 /// socket or starts a timer itself.
-class AppController extends ChangeNotifier {
+class AppController extends ChangeNotifier implements ProblemSource {
   AppController({
     required this.fleetFactory,
     SettingsStore? settingsStore,
@@ -54,10 +59,20 @@ class AppController extends ChangeNotifier {
     EventLog? eventLog,
     AppSettings initialSettings = const AppSettings(),
     this.autosaveEvery = const Duration(seconds: 30),
+    this.logStore,
+    this.diagnosticsFolder,
   }) : settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
        library = library ?? MemoryShowLibrary(),
        eventLog = eventLog ?? EventLog(),
-       _settings = initialSettings;
+       _settings = initialSettings {
+    problems = ProblemCenter(this, clock: this.eventLog.now);
+    final store = logStore;
+    if (store != null) this.eventLog.sink = store.append;
+  }
+
+  /// The problems that are true right now (top bar counter and list,
+  /// messages at the affected spot).
+  late final ProblemCenter problems;
 
   final FleetFactory fleetFactory;
   final SettingsStore settingsStore;
@@ -66,6 +81,13 @@ class AppController extends ChangeNotifier {
 
   /// Autosave interval of the open show (addendum decision 3).
   final Duration autosaveEvery;
+
+  /// The event log on disk; null keeps it in memory only.
+  final FileLogStore? logStore;
+
+  /// Where "save diagnostic file" writes (Downloads on desktop, the app's
+  /// documents on iPad); null when there is no such folder.
+  final Future<Directory?> Function()? diagnosticsFolder;
 
   ShowSession? _show;
 
@@ -87,6 +109,7 @@ class AppController extends ChangeNotifier {
   AppMode? get mode => _mode;
 
   Fleet? _fleet;
+  @override
   Fleet? get fleet => _fleet;
   DemoFleet? get demoFleet => _fleet is DemoFleet ? _fleet as DemoFleet : null;
 
@@ -98,6 +121,7 @@ class AppController extends ChangeNotifier {
 
   /// Why live mode could not open the network ([ProblemCode.netPortInUse],
   /// [ProblemCode.netBindFailed]); null otherwise.
+  @override
   AppProblem? get transportProblem => _transportProblem;
 
   bool _uiLocked = false;
@@ -212,17 +236,26 @@ class AppController extends ChangeNotifier {
       s.dirty = false;
       await library.save(s.entry(now), s.show);
       s.savedAt = now;
+      problems.dismiss(_saveProblemKey);
       await _reloadLibrary();
       if (!_disposed) notifyListeners();
       return true;
     } on Object catch (e) {
       s.dirty = true;
-      eventLog.add(EventKind.showSaveFailed, EventSeverity.warning, detail: e.toString());
+      eventLog.add(
+        EventKind.showSaveFailed,
+        EventSeverity.warning,
+        detail: e.toString(),
+        code: ProblemCode.fileIo,
+      );
+      problems.report(AppProblem(ProblemCode.fileIo, technical: 'show save: $e', cause: e));
       return false;
     } finally {
       _saving = false;
     }
   }
+
+  static final String _saveProblemKey = 'once:-:${ProblemCode.fileIo.id}';
 
   /// Saves and closes the open show; the start screen follows.
   Future<void> closeShow() async {
@@ -438,6 +471,92 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// Opens the network of live mode again (after [ProblemCode.netPortInUse],
+  /// [ProblemCode.netSocketLost] …). The show and its amps stay; their
+  /// states are read again, nothing is sent.
+  Future<void> retryNetwork() async {
+    if (_mode != AppMode.live) return;
+    final old = _fleet;
+    _fleet = null;
+    if (old != null) {
+      old.removeListener(notifyListeners);
+      await old.shutdown();
+    }
+    await setMode(AppMode.live);
+  }
+
+  DateTime? _pausedAt;
+
+  /// The app went to the background (lifecycle, F1b).
+  void onPaused() => _pausedAt ??= eventLog.now();
+
+  /// Away at least this long: the amps' states are read again on resume.
+  static const resumeRefreshAfter = Duration(seconds: 2);
+
+  /// Back from the background. After [resumeRefreshAfter] every amp is read
+  /// again (read only), so changes made meanwhile show as `changed on
+  /// device`; the event log says so ([ProblemCode.devResumed]).
+  void onResumed() {
+    final since = _pausedAt;
+    _pausedAt = null;
+    final f = _fleet;
+    if (since == null || f == null) return;
+    final away = eventLog.now().difference(since);
+    if (away < resumeRefreshAfter) return;
+    eventLog.addProblem(
+      AppProblem(ProblemCode.devResumed, technical: 'resumed after ${away.inSeconds} s'),
+    );
+    for (final d in f.devices) {
+      unawaited(f.refresh(d.host));
+    }
+  }
+
+  DateTime? _lastUnexpectedAt;
+  String? _lastUnexpected;
+
+  /// An error nothing else caught (global handler, F1b): logged with its
+  /// type and the top of the stack, listed until the user clears it. The
+  /// same error again within a second is not logged twice.
+  void reportUnexpected(Object error, [StackTrace? stack]) {
+    if (_disposed) return;
+    final text = '${error.runtimeType}: $error';
+    final now = eventLog.now();
+    if (text == _lastUnexpected &&
+        _lastUnexpectedAt != null &&
+        now.difference(_lastUnexpectedAt!) < const Duration(seconds: 1)) {
+      return;
+    }
+    _lastUnexpected = text;
+    _lastUnexpectedAt = now;
+    final top = stack?.toString().split('\n').where((l) => l.trim().isNotEmpty).take(8).join(' | ');
+    final p = AppProblem(
+      ProblemCode.appUnexpected,
+      technical: top == null || top.isEmpty ? text : '$text @ $top',
+      cause: error,
+    );
+    eventLog.addProblem(p);
+    problems.report(p);
+  }
+
+  /// The diagnostic file's text (see [Diagnostics]).
+  Future<String> diagnosticsText() => Diagnostics.build(this, store: logStore);
+
+  /// Saves the diagnostic file; returns it, or null if there is no folder
+  /// or writing failed (then the log says why).
+  Future<File?> saveDiagnostics() async {
+    try {
+      final dir = await diagnosticsFolder?.call();
+      if (dir == null) return null;
+      await dir.create(recursive: true);
+      final f = File('${dir.path}/${Diagnostics.fileName(eventLog.now())}');
+      await f.writeAsString(await diagnosticsText());
+      return f;
+    } on Object catch (e) {
+      eventLog.addProblem(AppProblem(ProblemCode.fileIo, technical: 'diagnostics: $e', cause: e));
+      return null;
+    }
+  }
+
   /// Wall-clock time of a time on the fleet's clock ("offline since").
   DateTime? wallTime(Duration? fleetTime) {
     final f = _fleet;
@@ -452,7 +571,37 @@ class AppController extends ChangeNotifier {
   /// Not while the UI is locked (addendum 8).
   Future<List<FleetMuteResult>> muteAll({bool muted = true}) async {
     if (_uiLocked) return const [];
-    return await _fleet?.muteAll(muted: muted) ?? const [];
+    final r = await _fleet?.muteAll(muted: muted) ?? const <FleetMuteResult>[];
+    _reportMuteResults(r, muted: muted);
+    return r;
+  }
+
+  /// A mute all that did not reach every amp stays in the problem list
+  /// until the user clears it or the next mute all reaches every amp.
+  void _reportMuteResults(List<FleetMuteResult> results, {required bool muted}) {
+    final failed = [
+      for (final r in results)
+        if (!r.ok) r,
+    ];
+    final key = 'once:-:${ProblemCode.muteAllPartial.id}';
+    if (failed.isEmpty) {
+      problems.dismiss(key);
+      return;
+    }
+    problems.report(
+      AppProblem(
+        ProblemCode.muteAllPartial,
+        // Unmute that did not reach an amp is a warning, not a safety issue.
+        severity: muted ? null : ProblemSeverity.warning,
+        facts: {
+          ProblemFact.count: failed.length,
+          ProblemFact.deviceName: failed.map((r) => r.device.displayName).join(', '),
+        },
+        technical:
+            '${muted ? 'mute' : 'unmute'} all: ${failed.length} of ${results.length} amps '
+            'failed: ${failed.map((r) => '${r.device.host} ${r.problem?.code.id ?? r.error ?? '?'}').join(', ')}',
+      ),
+    );
   }
 
   /// Unmute after mute all: restores the previous mute states.
@@ -460,6 +609,7 @@ class AppController extends ChangeNotifier {
     if (_uiLocked) return const [];
     final r = await _fleet?.restoreMutes() ?? const <FleetMuteResult>[];
     if (r.isNotEmpty) eventLog.add(EventKind.mutesRestored, EventSeverity.info);
+    _reportMuteResults(r, muted: false);
     return r;
   }
 
@@ -543,6 +693,7 @@ class AppController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    problems.dispose();
     unawaited(shutdown());
     super.dispose();
   }

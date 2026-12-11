@@ -563,6 +563,17 @@ class Fleet extends ChangeNotifier {
   Future<ParameterWriteResult?> setStandby(String host, bool standby) =>
       _write(host, FleetWriteKind.standby, {DeviceParameter.standby: standby});
 
+  /// The user accepts the amp's value of a deviating parameter (help page
+  /// of [ProblemCode.writeDeviating]). Nothing is sent.
+  void acceptDeviceValue(String host, DeviceParameter p) {
+    final d = _devices[host];
+    final params = d?.parameters;
+    if (d == null || params == null) return;
+    params.store.acceptDeviceValue(p);
+    _reportCounts(d);
+    notifyListeners();
+  }
+
   /// Reads the full state of [host] again (read only), for example when its
   /// channel workspace opens (spec 7.4). Differences show as `changed on
   /// device`; nothing is sent back.

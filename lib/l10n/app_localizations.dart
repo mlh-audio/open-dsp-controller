@@ -2024,6 +2024,1686 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Problem'**
   String get evProblem;
+
+  /// No description provided for @problemNetPortInUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network port in use'**
+  String get problemNetPortInUseTitle;
+
+  /// No description provided for @problemNetPortInUseCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program on this computer already uses the control port (UDP 45454), often the manufacturer\'s software or a second copy of this app.'**
+  String get problemNetPortInUseCause;
+
+  /// No description provided for @problemNetPortInUseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit the other program, then tap Try again.'**
+  String get problemNetPortInUseAction;
+
+  /// No description provided for @problemNetBindFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network could not be opened'**
+  String get problemNetBindFailedTitle;
+
+  /// No description provided for @problemNetBindFailedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The operating system refused to open the network connection for the amps.'**
+  String get problemNetBindFailedCause;
+
+  /// No description provided for @problemNetBindFailedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that a network is connected, then tap Try again. If it keeps happening, save a diagnostic file and send it to support.'**
+  String get problemNetBindFailedAction;
+
+  /// No description provided for @problemNetNoInterfaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No network connected'**
+  String get problemNetNoInterfaceTitle;
+
+  /// No description provided for @problemNetNoInterfaceCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer has no active network connection (cable or Wi-Fi) the amps could be reached on.'**
+  String get problemNetNoInterfaceCause;
+
+  /// No description provided for @problemNetNoInterfaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the computer to the amps\' network, then search again.'**
+  String get problemNetNoInterfaceAction;
+
+  /// No description provided for @problemNetPermissionDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local network access not allowed'**
+  String get problemNetPermissionDeniedTitle;
+
+  /// No description provided for @problemNetPermissionDeniedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The operating system blocks this app from the local network.'**
+  String get problemNetPermissionDeniedCause;
+
+  /// No description provided for @problemNetPermissionDeniedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow local network access for this app in the system settings (Privacy, Local Network), then restart the app.'**
+  String get problemNetPermissionDeniedAction;
+
+  /// No description provided for @problemNetSendFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message could not be sent'**
+  String get problemNetSendFailedTitle;
+
+  /// No description provided for @problemNetSendFailedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The operating system refused to send a message to this amp, for example because the network was just disconnected.'**
+  String get problemNetSendFailedCause;
+
+  /// No description provided for @problemNetSendFailedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the network connection. The app tries again with the next change.'**
+  String get problemNetSendFailedAction;
+
+  /// No description provided for @problemNetSocketLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network connection lost'**
+  String get problemNetSocketLostTitle;
+
+  /// No description provided for @problemNetSocketLostCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s network connection to the amps was closed by the operating system, for example after sleep or a network change.'**
+  String get problemNetSocketLostCause;
+
+  /// No description provided for @problemNetSocketLostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Try again to reopen the network. Your show stays open.'**
+  String get problemNetSocketLostAction;
+
+  /// No description provided for @problemDiscNothingFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No amps found'**
+  String get problemDiscNothingFoundTitle;
+
+  /// No description provided for @problemDiscNothingFoundCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The search got no answer. Amps answer only in the same network segment, and only when they are switched on.'**
+  String get problemDiscNothingFoundCause;
+
+  /// No description provided for @problemDiscNothingFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check power, cable and that the computer is in the same network. Or add an amp by its IP address.'**
+  String get problemDiscNothingFoundAction;
+
+  /// No description provided for @problemDiscMultiNicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Several networks connected'**
+  String get problemDiscMultiNicTitle;
+
+  /// No description provided for @problemDiscMultiNicCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer is connected to more than one network. The search may not reach all of them.'**
+  String get problemDiscMultiNicCause;
+
+  /// No description provided for @problemDiscMultiNicAction.
+  ///
+  /// In en, this message translates to:
+  /// **'If an amp is missing, add it by its IP address or disconnect the network you do not need.'**
+  String get problemDiscMultiNicAction;
+
+  /// No description provided for @problemDiscIpProblemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp reports an IP problem'**
+  String get problemDiscIpProblemTitle;
+
+  /// No description provided for @problemDiscIpProblemCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp itself reports that its network address does not fit the network.'**
+  String get problemDiscIpProblemCause;
+
+  /// No description provided for @problemDiscIpProblemAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amp\'s IP settings on the device. Opening is blocked until the amp reports a valid address.'**
+  String get problemDiscIpProblemAction;
+
+  /// No description provided for @problemDiscDuplicateIpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two amps with the same IP address'**
+  String get problemDiscDuplicateIpTitle;
+
+  /// No description provided for @problemDiscDuplicateIpCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Two devices answer with the same IP address. Messages may reach the wrong amp.'**
+  String get problemDiscDuplicateIpCause;
+
+  /// No description provided for @problemDiscDuplicateIpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Give each amp its own IP address before you change any settings.'**
+  String get problemDiscDuplicateIpAction;
+
+  /// No description provided for @problemDiscInvalidIpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid IP address'**
+  String get problemDiscInvalidIpTitle;
+
+  /// No description provided for @problemDiscInvalidIpCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The address you entered is not an IPv4 address such as 192.168.1.20.'**
+  String get problemDiscInvalidIpCause;
+
+  /// No description provided for @problemDiscInvalidIpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter four numbers from 0 to 255, separated by dots.'**
+  String get problemDiscInvalidIpAction;
+
+  /// No description provided for @problemDevNoAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp does not answer'**
+  String get problemDevNoAnswerTitle;
+
+  /// No description provided for @problemDevNoAnswerCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp at this address did not answer. It may be off, on another network, or have another IP address.'**
+  String get problemDevNoAnswerCause;
+
+  /// No description provided for @problemDevNoAnswerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check power, cable and IP address, then tap Try again.'**
+  String get problemDevNoAnswerAction;
+
+  /// No description provided for @problemDevConnectSlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting takes long'**
+  String get problemDevConnectSlowTitle;
+
+  /// No description provided for @problemDevConnectSlowCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers, but reading its state takes longer than usual. The network may be busy or lose messages.'**
+  String get problemDevConnectSlowCause;
+
+  /// No description provided for @problemDevConnectSlowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a moment. If it stays like this, check the cable and switches between computer and amp.'**
+  String get problemDevConnectSlowAction;
+
+  /// No description provided for @problemDevOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp offline'**
+  String get problemDevOfflineTitle;
+
+  /// No description provided for @problemDevOfflineCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp stopped answering. It was switched off, unplugged, or the network between you was interrupted.'**
+  String get problemDevOfflineCause;
+
+  /// No description provided for @problemDevOfflineAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check power and cable. The app reconnects by itself and reads the state again, without sending anything.'**
+  String get problemDevOfflineAction;
+
+  /// No description provided for @problemDevBackOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp back online'**
+  String get problemDevBackOnlineTitle;
+
+  /// No description provided for @problemDevBackOnlineCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers again. Its state was read again; values changed meanwhile are marked as changed on device.'**
+  String get problemDevBackOnlineCause;
+
+  /// No description provided for @problemDevBackOnlineAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do.'**
+  String get problemDevBackOnlineAction;
+
+  /// No description provided for @problemDevTelemetryStaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live values not current'**
+  String get problemDevTelemetryStaleTitle;
+
+  /// No description provided for @problemDevTelemetryStaleCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers, but its live values (meters, temperature) have not been updated for more than a second.'**
+  String get problemDevTelemetryStaleCause;
+
+  /// No description provided for @problemDevTelemetryStaleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually this clears by itself. If it stays, check the network load and the cable.'**
+  String get problemDevTelemetryStaleAction;
+
+  /// No description provided for @problemDevHeartbeatFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live value request failed'**
+  String get problemDevHeartbeatFailedTitle;
+
+  /// No description provided for @problemDevHeartbeatFailedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'One request for live values got no answer. Single losses are normal on a busy network.'**
+  String get problemDevHeartbeatFailedCause;
+
+  /// No description provided for @problemDevHeartbeatFailedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do unless the amp goes offline.'**
+  String get problemDevHeartbeatFailedAction;
+
+  /// No description provided for @problemDevHeartbeatMalformedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live values unreadable'**
+  String get problemDevHeartbeatMalformedTitle;
+
+  /// No description provided for @problemDevHeartbeatMalformedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp sends live values in a form this app cannot read. Meters and channel status are not shown.'**
+  String get problemDevHeartbeatMalformedCause;
+
+  /// No description provided for @problemDevHeartbeatMalformedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings still work. Save a diagnostic file and send it to support, together with the amp\'s firmware version.'**
+  String get problemDevHeartbeatMalformedAction;
+
+  /// No description provided for @problemDevUnsupportedFirmwareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware not supported'**
+  String get problemDevUnsupportedFirmwareTitle;
+
+  /// No description provided for @problemDevUnsupportedFirmwareCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This amp runs a firmware this app does not know. To protect the amp, the app sends nothing to it.'**
+  String get problemDevUnsupportedFirmwareCause;
+
+  /// No description provided for @problemDevUnsupportedFirmwareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the manufacturer\'s software for this amp, or send a diagnostic file so support can check the firmware.'**
+  String get problemDevUnsupportedFirmwareAction;
+
+  /// No description provided for @problemDevUnsupportedLayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp model not supported'**
+  String get problemDevUnsupportedLayoutTitle;
+
+  /// No description provided for @problemDevUnsupportedLayoutCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports a channel layout or model this app does not support. To protect the amp, the app sends nothing to it.'**
+  String get problemDevUnsupportedLayoutCause;
+
+  /// No description provided for @problemDevUnsupportedLayoutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the manufacturer\'s software for this amp, or send a diagnostic file to support.'**
+  String get problemDevUnsupportedLayoutAction;
+
+  /// No description provided for @problemDevClassMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power class does not match'**
+  String get problemDevClassMismatchTitle;
+
+  /// No description provided for @problemDevClassMismatchCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp\'s power class differs from the one stored in the show or preset. Limiter and gain values may not fit.'**
+  String get problemDevClassMismatchCause;
+
+  /// No description provided for @problemDevClassMismatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the right amp is at this address, then check the limiter settings.'**
+  String get problemDevClassMismatchAction;
+
+  /// No description provided for @problemDevLockedForeignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In use by another controller'**
+  String get problemDevLockedForeignTitle;
+
+  /// No description provided for @problemDevLockedForeignCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Another computer is transferring a preset or FIR filter to this amp. Changes from here are held back meanwhile.'**
+  String get problemDevLockedForeignCause;
+
+  /// No description provided for @problemDevLockedForeignAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until the other transfer is finished. The lock ends by itself.'**
+  String get problemDevLockedForeignAction;
+
+  /// No description provided for @problemDevLockedOwnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer running'**
+  String get problemDevLockedOwnTitle;
+
+  /// No description provided for @problemDevLockedOwnCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is transferring a preset or FIR filter to the amp. Other changes wait until it is done.'**
+  String get problemDevLockedOwnCause;
+
+  /// No description provided for @problemDevLockedOwnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until the transfer is finished.'**
+  String get problemDevLockedOwnAction;
+
+  /// No description provided for @problemDevChangedOnDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on the device'**
+  String get problemDevChangedOnDeviceTitle;
+
+  /// No description provided for @problemDevChangedOnDeviceCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This value was changed outside this app, on the amp itself or by another controller. The app shows the amp\'s value.'**
+  String get problemDevChangedOnDeviceCause;
+
+  /// No description provided for @problemDevChangedOnDeviceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do. Set the value again here if you want your old value back.'**
+  String get problemDevChangedOnDeviceAction;
+
+  /// No description provided for @problemDevCommErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication problem'**
+  String get problemDevCommErrorTitle;
+
+  /// No description provided for @problemDevCommErrorCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Several changes in a row got no answer, although the amp still reports live values. Messages are getting lost on the way.'**
+  String get problemDevCommErrorCause;
+
+  /// No description provided for @problemDevCommErrorAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check cable and switches, and that no other program talks to the amp. The message clears with the next confirmed change.'**
+  String get problemDevCommErrorAction;
+
+  /// No description provided for @problemDevStateUndecodableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp state unreadable'**
+  String get problemDevStateUndecodableTitle;
+
+  /// No description provided for @problemDevStateUndecodableCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The state the amp sent could not be read completely. The app does not change anything it could not read.'**
+  String get problemDevStateUndecodableCause;
+
+  /// No description provided for @problemDevStateUndecodableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Try again. If it stays, save a diagnostic file and send it to support.'**
+  String get problemDevStateUndecodableAction;
+
+  /// No description provided for @problemDevResumedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App resumed'**
+  String get problemDevResumedTitle;
+
+  /// No description provided for @problemDevResumedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was in the background. The amps\' states were read again to catch changes made meanwhile.'**
+  String get problemDevResumedCause;
+
+  /// No description provided for @problemDevResumedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do.'**
+  String get problemDevResumedAction;
+
+  /// No description provided for @problemWriteNoAckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change not confirmed'**
+  String get problemWriteNoAckTitle;
+
+  /// No description provided for @problemWriteNoAckCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp did not confirm the change, even after several tries. It may not have arrived.'**
+  String get problemWriteNoAckCause;
+
+  /// No description provided for @problemWriteNoAckAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection, then set the value again. The field shows what the amp really has.'**
+  String get problemWriteNoAckAction;
+
+  /// No description provided for @problemWriteNoReadbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Value could not be read back'**
+  String get problemWriteNoReadbackTitle;
+
+  /// No description provided for @problemWriteNoReadbackCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was sent, but reading it back from the amp failed. It is not known whether the amp took it.'**
+  String get problemWriteNoReadbackCause;
+
+  /// No description provided for @problemWriteNoReadbackAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the value again or wait for the next automatic read.'**
+  String get problemWriteNoReadbackAction;
+
+  /// No description provided for @problemWriteDeviatingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp has another value'**
+  String get problemWriteDeviatingTitle;
+
+  /// No description provided for @problemWriteDeviatingCause.
+  ///
+  /// In en, this message translates to:
+  /// **'After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.'**
+  String get problemWriteDeviatingCause;
+
+  /// No description provided for @problemWriteDeviatingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the values below. Set the value again, or accept the amp\'s value.'**
+  String get problemWriteDeviatingAction;
+
+  /// No description provided for @problemWriteOutOfRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Value out of range'**
+  String get problemWriteOutOfRangeTitle;
+
+  /// No description provided for @problemWriteOutOfRangeCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The value is outside the range this amp accepts. Nothing was sent.'**
+  String get problemWriteOutOfRangeCause;
+
+  /// No description provided for @problemWriteOutOfRangeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value within the range shown below.'**
+  String get problemWriteOutOfRangeAction;
+
+  /// No description provided for @problemWriteInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Value not accepted'**
+  String get problemWriteInvalidTitle;
+
+  /// No description provided for @problemWriteInvalidCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The app refused this value before sending it, because it does not fit this parameter. Nothing was sent.'**
+  String get problemWriteInvalidCause;
+
+  /// No description provided for @problemWriteInvalidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the value. If it looks right, save a diagnostic file and send it to support.'**
+  String get problemWriteInvalidAction;
+
+  /// No description provided for @problemWriteNameInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name not possible'**
+  String get problemWriteNameInvalidTitle;
+
+  /// No description provided for @problemWriteNameInvalidCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The name is too long or has characters the amp cannot store. Nothing was sent.'**
+  String get problemWriteNameInvalidCause;
+
+  /// No description provided for @problemWriteNameInvalidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a shorter name with letters, digits and simple punctuation only.'**
+  String get problemWriteNameInvalidAction;
+
+  /// No description provided for @problemWriteBlockedPlatformTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this amp'**
+  String get problemWriteBlockedPlatformTitle;
+
+  /// No description provided for @problemWriteBlockedPlatformCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting exists only on the other amp platform.'**
+  String get problemWriteBlockedPlatformCause;
+
+  /// No description provided for @problemWriteBlockedPlatformAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do.'**
+  String get problemWriteBlockedPlatformAction;
+
+  /// No description provided for @problemWriteNotTakenByImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only on this amp'**
+  String get problemWriteNotTakenByImportTitle;
+
+  /// No description provided for @problemWriteNotTakenByImportCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This platform does not take this setting from a preset transfer, and no direct command for it is known yet. The app shows the value but cannot change it.'**
+  String get problemWriteNotTakenByImportCause;
+
+  /// No description provided for @problemWriteNotTakenByImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change it on the amp itself or with the manufacturer\'s software.'**
+  String get problemWriteNotTakenByImportAction;
+
+  /// No description provided for @problemWriteNotNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible right now'**
+  String get problemWriteNotNowTitle;
+
+  /// No description provided for @problemWriteNotNowCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp is offline, still connecting, or busy with a transfer, so changes are held back.'**
+  String get problemWriteNotNowCause;
+
+  /// No description provided for @problemWriteNotNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until the amp shows in sync, then try again.'**
+  String get problemWriteNotNowAction;
+
+  /// No description provided for @problemWriteViaImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as full transfer'**
+  String get problemWriteViaImportTitle;
+
+  /// No description provided for @problemWriteViaImportCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting has no direct command, so the app sends the amp\'s complete state and checks it afterwards. This takes a few seconds.'**
+  String get problemWriteViaImportCause;
+
+  /// No description provided for @problemWriteViaImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do. Do not switch off the amp during the transfer.'**
+  String get problemWriteViaImportAction;
+
+  /// No description provided for @problemMuteAllPartialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all amps were muted'**
+  String get problemMuteAllPartialTitle;
+
+  /// No description provided for @problemMuteAllPartialCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all did not reach every amp. The amps listed below may still play.'**
+  String get problemMuteAllPartialCause;
+
+  /// No description provided for @problemMuteAllPartialAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute those amps by hand or check their connection right away.'**
+  String get problemMuteAllPartialAction;
+
+  /// No description provided for @problemLimPeakUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak limiter not verified'**
+  String get problemLimPeakUnverifiedTitle;
+
+  /// No description provided for @problemLimPeakUnverifiedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Known limitation of the older platform: a peak limiter change cannot be read back, so the app cannot confirm it took effect.'**
+  String get problemLimPeakUnverifiedCause;
+
+  /// No description provided for @problemLimPeakUnverifiedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Rewrite on the channel to send the limiter again. Check the output on the amp if it matters.'**
+  String get problemLimPeakUnverifiedAction;
+
+  /// No description provided for @problemLimAboveClassMaxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter above amp maximum'**
+  String get problemLimAboveClassMaxTitle;
+
+  /// No description provided for @problemLimAboveClassMaxCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The limiter value is above what this amp\'s power class allows. Nothing was sent.'**
+  String get problemLimAboveClassMaxCause;
+
+  /// No description provided for @problemLimAboveClassMaxAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value up to the maximum shown below.'**
+  String get problemLimAboveClassMaxAction;
+
+  /// No description provided for @problemOutModeKeptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Output mode not changed'**
+  String get problemOutModeKeptTitle;
+
+  /// No description provided for @problemOutModeKeptCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp kept its previous output mode after the change.'**
+  String get problemOutModeKeptCause;
+
+  /// No description provided for @problemOutModeKeptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the mode on the amp and try again. If it stays, save a diagnostic file and send it to support.'**
+  String get problemOutModeKeptAction;
+
+  /// No description provided for @problemChFaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel protection'**
+  String get problemChFaultTitle;
+
+  /// No description provided for @problemChFaultCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp switched this channel into protection. It does not play.'**
+  String get problemChFaultCause;
+
+  /// No description provided for @problemChFaultAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check speaker, cable and load on this output. The amp usually recovers by itself once the cause is gone.'**
+  String get problemChFaultAction;
+
+  /// No description provided for @problemChShortOverloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short circuit or overload'**
+  String get problemChShortOverloadTitle;
+
+  /// No description provided for @problemChShortOverloadCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp detects a short circuit or too low an impedance on this output.'**
+  String get problemChShortOverloadCause;
+
+  /// No description provided for @problemChShortOverloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the speaker cable for a short and the total impedance of the connected speakers.'**
+  String get problemChShortOverloadAction;
+
+  /// No description provided for @problemChDcProtectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DC protection'**
+  String get problemChDcProtectTitle;
+
+  /// No description provided for @problemChDcProtectCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp detected DC voltage on this output and switched it off to protect the speakers.'**
+  String get problemChDcProtectCause;
+
+  /// No description provided for @problemChDcProtectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect the speaker and have the amp checked if this does not clear.'**
+  String get problemChDcProtectAction;
+
+  /// No description provided for @problemChPowerErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power supply fault'**
+  String get problemChPowerErrorTitle;
+
+  /// No description provided for @problemChPowerErrorCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports a power supply problem on this channel.'**
+  String get problemChPowerErrorCause;
+
+  /// No description provided for @problemChPowerErrorAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the mains supply. If it stays, switch the amp off and have it checked.'**
+  String get problemChPowerErrorAction;
+
+  /// No description provided for @problemChOverTempTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Over temperature'**
+  String get problemChOverTempTitle;
+
+  /// No description provided for @problemChOverTempCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel is too hot and the amp has reduced or stopped its output.'**
+  String get problemChOverTempCause;
+
+  /// No description provided for @problemChOverTempAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check ventilation and air flow, and lower the level. The channel returns when it has cooled down.'**
+  String get problemChOverTempAction;
+
+  /// No description provided for @problemChOpenLoadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No speaker detected'**
+  String get problemChOpenLoadTitle;
+
+  /// No description provided for @problemChOpenLoadCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp sees no load on this output: no speaker connected, or a broken cable.'**
+  String get problemChOpenLoadCause;
+
+  /// No description provided for @problemChOpenLoadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'If a speaker should be connected here, check plug and cable.'**
+  String get problemChOpenLoadAction;
+
+  /// No description provided for @problemChClipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipping'**
+  String get problemChClipTitle;
+
+  /// No description provided for @problemChClipCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The signal on this channel is too loud and is being clipped.'**
+  String get problemChClipCause;
+
+  /// No description provided for @problemChClipAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the input level or the channel gain.'**
+  String get problemChClipAction;
+
+  /// No description provided for @problemChLimitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter active'**
+  String get problemChLimitingTitle;
+
+  /// No description provided for @problemChLimitingCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The limiter on this channel is reducing the level, as set.'**
+  String get problemChLimitingCause;
+
+  /// No description provided for @problemChLimitingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do, unless it limits all the time; then lower the level.'**
+  String get problemChLimitingAction;
+
+  /// No description provided for @problemChUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown channel status'**
+  String get problemChUnknownTitle;
+
+  /// No description provided for @problemChUnknownCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports a channel status this app does not know.'**
+  String get problemChUnknownCause;
+
+  /// No description provided for @problemChUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amp\'s display. Send a diagnostic file so support can add this status.'**
+  String get problemChUnknownAction;
+
+  /// No description provided for @problemImportPlatformMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset is for the other platform'**
+  String get problemImportPlatformMismatchTitle;
+
+  /// No description provided for @problemImportPlatformMismatchCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This preset file was made for the other amp platform. Nothing was sent.'**
+  String get problemImportPlatformMismatchCause;
+
+  /// No description provided for @problemImportPlatformMismatchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a preset made for this amp\'s platform.'**
+  String get problemImportPlatformMismatchAction;
+
+  /// No description provided for @problemImportV119AsV118Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset too new for this amp'**
+  String get problemImportV119AsV118Title;
+
+  /// No description provided for @problemImportV119AsV118Cause.
+  ///
+  /// In en, this message translates to:
+  /// **'This preset comes from the newer platform and cannot be converted down for the older one. Nothing was sent.'**
+  String get problemImportV119AsV118Cause;
+
+  /// No description provided for @problemImportV119AsV118Action.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a preset made for the older platform.'**
+  String get problemImportV119AsV118Action;
+
+  /// No description provided for @problemImportPresetInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset contains invalid values'**
+  String get problemImportPresetInvalidTitle;
+
+  /// No description provided for @problemImportPresetInvalidCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values in the preset are outside what the amp accepts. Nothing was sent.'**
+  String get problemImportPresetInvalidCause;
+
+  /// No description provided for @problemImportPresetInvalidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the fields listed below in the preset, or use another preset.'**
+  String get problemImportPresetInvalidAction;
+
+  /// No description provided for @problemImportReadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp state could not be read'**
+  String get problemImportReadFailedTitle;
+
+  /// No description provided for @problemImportReadFailedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Before or after the transfer the amp\'s state could not be read, so the transfer cannot be checked.'**
+  String get problemImportReadFailedCause;
+
+  /// No description provided for @problemImportReadFailedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection and try again.'**
+  String get problemImportReadFailedAction;
+
+  /// No description provided for @problemImportReadbackDiffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer not taken completely'**
+  String get problemImportReadbackDiffersTitle;
+
+  /// No description provided for @problemImportReadbackDiffersCause.
+  ///
+  /// In en, this message translates to:
+  /// **'After the transfer the amp reports other values than sent for the fields listed below.'**
+  String get problemImportReadbackDiffersCause;
+
+  /// No description provided for @problemImportReadbackDiffersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the transfer again. If the same fields differ, save a diagnostic file and send it to support.'**
+  String get problemImportReadbackDiffersAction;
+
+  /// No description provided for @problemImportFieldsIgnoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some fields are not transferred'**
+  String get problemImportFieldsIgnoredTitle;
+
+  /// No description provided for @problemImportFieldsIgnoredCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This platform ignores some fields of a preset transfer (known limitation). They keep their current value on the amp.'**
+  String get problemImportFieldsIgnoredCause;
+
+  /// No description provided for @problemImportFieldsIgnoredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do. Set those fields on the amp if needed.'**
+  String get problemImportFieldsIgnoredAction;
+
+  /// No description provided for @problemImportConvertedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset was converted'**
+  String get problemImportConvertedTitle;
+
+  /// No description provided for @problemImportConvertedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The preset came from the older platform and was converted for this amp. The amp may adjust some levels while it takes the preset.'**
+  String get problemImportConvertedCause;
+
+  /// No description provided for @problemImportConvertedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check levels and limiters after the transfer.'**
+  String get problemImportConvertedAction;
+
+  /// No description provided for @problemSceneDirUnreadableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene list unreadable'**
+  String get problemSceneDirUnreadableTitle;
+
+  /// No description provided for @problemSceneDirUnreadableCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The list of scenes stored on the amp could not be read.'**
+  String get problemSceneDirUnreadableCause;
+
+  /// No description provided for @problemSceneDirUnreadableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection and try again.'**
+  String get problemSceneDirUnreadableAction;
+
+  /// No description provided for @problemSceneSlotEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene slot is empty'**
+  String get problemSceneSlotEmptyTitle;
+
+  /// No description provided for @problemSceneSlotEmptyCause.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no scene stored in this slot on the amp. Nothing was recalled.'**
+  String get problemSceneSlotEmptyCause;
+
+  /// No description provided for @problemSceneSlotEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a slot with a stored scene.'**
+  String get problemSceneSlotEmptyAction;
+
+  /// No description provided for @problemSceneSlotErasedRestoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty scene recalled, state restored'**
+  String get problemSceneSlotErasedRestoredTitle;
+
+  /// No description provided for @problemSceneSlotErasedRestoredCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The slot held an erased scene, which would have cleared the amp\'s limiters. The app restored the previous state.'**
+  String get problemSceneSlotErasedRestoredCause;
+
+  /// No description provided for @problemSceneSlotErasedRestoredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amp\'s limiters, then save a valid scene to this slot.'**
+  String get problemSceneSlotErasedRestoredAction;
+
+  /// No description provided for @problemSceneSlotErasedNotRestoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty scene recalled, limiters may be off'**
+  String get problemSceneSlotErasedNotRestoredTitle;
+
+  /// No description provided for @problemSceneSlotErasedNotRestoredCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The slot held an erased scene and restoring the previous state failed. The amp\'s limiters may be cleared.'**
+  String get problemSceneSlotErasedNotRestoredCause;
+
+  /// No description provided for @problemSceneSlotErasedNotRestoredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute the amp now and check its limiters before playing again.'**
+  String get problemSceneSlotErasedNotRestoredAction;
+
+  /// No description provided for @problemSceneSaveUnconfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene not confirmed as saved'**
+  String get problemSceneSaveUnconfirmedTitle;
+
+  /// No description provided for @problemSceneSaveUnconfirmedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp did not confirm that the scene was stored.'**
+  String get problemSceneSaveUnconfirmedCause;
+
+  /// No description provided for @problemSceneSaveUnconfirmedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the scene again and check the scene list.'**
+  String get problemSceneSaveUnconfirmedAction;
+
+  /// No description provided for @problemFirFileInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR file not usable'**
+  String get problemFirFileInvalidTitle;
+
+  /// No description provided for @problemFirFileInvalidCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not a valid FIR filter for this amp (wrong format or number of taps).'**
+  String get problemFirFileInvalidCause;
+
+  /// No description provided for @problemFirFileInvalidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the filter again with the expected number of taps and try again.'**
+  String get problemFirFileInvalidAction;
+
+  /// No description provided for @problemFirNoReadbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR filter not verified'**
+  String get problemFirNoReadbackTitle;
+
+  /// No description provided for @problemFirNoReadbackCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR filter was sent, but reading it back failed. It is not known whether the amp uses it.'**
+  String get problemFirNoReadbackCause;
+
+  /// No description provided for @problemFirNoReadbackAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the filter again. Keep the channel muted until it is verified.'**
+  String get problemFirNoReadbackAction;
+
+  /// No description provided for @problemFirReadbackDiffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR filter differs on the amp'**
+  String get problemFirReadbackDiffersTitle;
+
+  /// No description provided for @problemFirReadbackDiffersCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR filter read back from the amp differs from the one sent.'**
+  String get problemFirReadbackDiffersCause;
+
+  /// No description provided for @problemFirReadbackDiffersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the filter again. If it still differs, save a diagnostic file and send it to support.'**
+  String get problemFirReadbackDiffersAction;
+
+  /// No description provided for @problemFileSdInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset file not readable'**
+  String get problemFileSdInvalidTitle;
+
+  /// No description provided for @problemFileSdInvalidCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not a preset file this app can read, or it is damaged.'**
+  String get problemFileSdInvalidCause;
+
+  /// No description provided for @problemFileSdInvalidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that you picked the right file, or export it again.'**
+  String get problemFileSdInvalidAction;
+
+  /// No description provided for @problemFileShowInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show file damaged'**
+  String get problemFileShowInvalidTitle;
+
+  /// No description provided for @problemFileShowInvalidCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The show file could not be read. It may be damaged or incomplete.'**
+  String get problemFileShowInvalidCause;
+
+  /// No description provided for @problemFileShowInvalidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open another show. Send a diagnostic file to support if the show is important.'**
+  String get problemFileShowInvalidAction;
+
+  /// No description provided for @problemFileShowNewerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show from a newer app version'**
+  String get problemFileShowNewerTitle;
+
+  /// No description provided for @problemFileShowNewerCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This show was saved by a newer version of the app. Some settings may be missing here.'**
+  String get problemFileShowNewerCause;
+
+  /// No description provided for @problemFileShowNewerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app to open the show completely.'**
+  String get problemFileShowNewerAction;
+
+  /// No description provided for @problemFileIoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File could not be read or saved'**
+  String get problemFileIoTitle;
+
+  /// No description provided for @problemFileIoCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The operating system refused to read or write the file, for example because the disk is full or access is denied.'**
+  String get problemFileIoCause;
+
+  /// No description provided for @problemFileIoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check free disk space and access rights, then try again.'**
+  String get problemFileIoAction;
+
+  /// No description provided for @problemAppUnexpectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected error in the app'**
+  String get problemAppUnexpectedTitle;
+
+  /// No description provided for @problemAppUnexpectedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in the app went wrong that it did not expect. The amps keep their current settings.'**
+  String get problemAppUnexpectedCause;
+
+  /// No description provided for @problemAppUnexpectedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a diagnostic file and send it to support. If the app behaves oddly, save your show and restart the app.'**
+  String get problemAppUnexpectedAction;
+
+  /// No description provided for @problemAppCrashNativeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App closed unexpectedly'**
+  String get problemAppCrashNativeTitle;
+
+  /// No description provided for @problemAppCrashNativeCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was closed unexpectedly last time. The amps kept their settings.'**
+  String get problemAppCrashNativeCause;
+
+  /// No description provided for @problemAppCrashNativeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a diagnostic file and send it to support.'**
+  String get problemAppCrashNativeAction;
+
+  /// No description provided for @problemAppSettingsResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings reset'**
+  String get problemAppSettingsResetTitle;
+
+  /// No description provided for @problemAppSettingsResetCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The app settings could not be read and were reset to the defaults. Your shows are not affected.'**
+  String get problemAppSettingsResetCause;
+
+  /// No description provided for @problemAppSettingsResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check language, theme and other settings.'**
+  String get problemAppSettingsResetAction;
+
+  /// No description provided for @problemAppAutosaveRecoveredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show recovered'**
+  String get problemAppAutosaveRecoveredTitle;
+
+  /// No description provided for @problemAppAutosaveRecoveredCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The show was not closed normally. The app opened the last automatically saved version.'**
+  String get problemAppAutosaveRecoveredCause;
+
+  /// No description provided for @problemAppAutosaveRecoveredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the latest changes of the show.'**
+  String get problemAppAutosaveRecoveredAction;
+
+  /// No description provided for @problemAppUiPinWrongTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get problemAppUiPinWrongTitle;
+
+  /// No description provided for @problemAppUiPinWrongCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN for unlocking the app was not correct.'**
+  String get problemAppUiPinWrongCause;
+
+  /// No description provided for @problemAppUiPinWrongAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again.'**
+  String get problemAppUiPinWrongAction;
+
+  /// No description provided for @problemGroupMemberFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group change not complete'**
+  String get problemGroupMemberFailedTitle;
+
+  /// No description provided for @problemGroupMemberFailedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'A change for a group did not reach every amp of the group. The amps listed below have other values.'**
+  String get problemGroupMemberFailedCause;
+
+  /// No description provided for @problemGroupMemberFailedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection of those amps and set the value again.'**
+  String get problemGroupMemberFailedAction;
+
+  /// No description provided for @problemGroupBandConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group filter conflict'**
+  String get problemGroupBandConflictTitle;
+
+  /// No description provided for @problemGroupBandConflictCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The group filter cannot be placed because the needed filter band is already in use on one channel.'**
+  String get problemGroupBandConflictCause;
+
+  /// No description provided for @problemGroupBandConflictAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Free a filter band on that channel or remove it from the group.'**
+  String get problemGroupBandConflictAction;
+
+  /// No description provided for @problemShowAmpMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp of the show missing'**
+  String get problemShowAmpMissingTitle;
+
+  /// No description provided for @problemShowAmpMissingCause.
+  ///
+  /// In en, this message translates to:
+  /// **'An amp stored in the show does not answer at its address.'**
+  String get problemShowAmpMissingCause;
+
+  /// No description provided for @problemShowAmpMissingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the amp is on and has the same IP address. Remove it from the show if it is no longer used.'**
+  String get problemShowAmpMissingAction;
+
+  /// No description provided for @problemShowSendPartialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show not sent to all amps'**
+  String get problemShowSendPartialTitle;
+
+  /// No description provided for @problemShowSendPartialCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the show did not succeed on every amp. The amps listed below still have their old settings.'**
+  String get problemShowSendPartialCause;
+
+  /// No description provided for @problemShowSendPartialAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check those amps and send the show again.'**
+  String get problemShowSendPartialAction;
+
+  /// No description provided for @problemShowMacDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp twice in the show'**
+  String get problemShowMacDuplicateTitle;
+
+  /// No description provided for @problemShowMacDuplicateCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The same amp (same hardware address) is stored twice in the show, under two IP addresses.'**
+  String get problemShowMacDuplicateCause;
+
+  /// No description provided for @problemShowMacDuplicateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the old entry from the show.'**
+  String get problemShowMacDuplicateAction;
+
+  /// No description provided for @problemReportQueuedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report waiting to be sent'**
+  String get problemReportQueuedTitle;
+
+  /// No description provided for @problemReportQueuedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The problem report is stored and will be sent when there is an internet connection.'**
+  String get problemReportQueuedCause;
+
+  /// No description provided for @problemReportQueuedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do.'**
+  String get problemReportQueuedAction;
+
+  /// No description provided for @problemReportSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get problemReportSentTitle;
+
+  /// No description provided for @problemReportSentCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The problem report was sent. Thank you.'**
+  String get problemReportSentCause;
+
+  /// No description provided for @problemReportSentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do.'**
+  String get problemReportSentAction;
+
+  /// No description provided for @problemReportFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report could not be sent'**
+  String get problemReportFailedTitle;
+
+  /// No description provided for @problemReportFailedCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The problem report could not be sent.'**
+  String get problemReportFailedCause;
+
+  /// No description provided for @problemReportFailedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a diagnostic file and send it to support by e-mail.'**
+  String get problemReportFailedAction;
+
+  /// No description provided for @problemsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No current problems'**
+  String get problemsNone;
+
+  /// No description provided for @problemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 problem} other{{count} problems}}'**
+  String problemsCount(int count);
+
+  /// No description provided for @problemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current problems'**
+  String get problemsTitle;
+
+  /// No description provided for @problemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is fine. Solved problems stay in the log.'**
+  String get problemsEmpty;
+
+  /// No description provided for @problemsFullLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Full log'**
+  String get problemsFullLog;
+
+  /// No description provided for @problemSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {time}'**
+  String problemSince(String time);
+
+  /// No description provided for @problemHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get problemHelp;
+
+  /// No description provided for @problemDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get problemDismiss;
+
+  /// No description provided for @problemWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get problemWhatHappened;
+
+  /// No description provided for @problemWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do'**
+  String get problemWhatToDo;
+
+  /// No description provided for @problemDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get problemDetails;
+
+  /// No description provided for @problemTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'For support'**
+  String get problemTechnical;
+
+  /// No description provided for @problemCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get problemCopy;
+
+  /// No description provided for @problemRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get problemRetry;
+
+  /// No description provided for @problemShowMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me'**
+  String get problemShowMe;
+
+  /// No description provided for @problemAcceptDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept amp\'s value'**
+  String get problemAcceptDevice;
+
+  /// No description provided for @problemSetAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Set again'**
+  String get problemSetAgain;
+
+  /// No description provided for @diagSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save diagnostic file'**
+  String get diagSave;
+
+  /// No description provided for @diagSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic file saved: {path}'**
+  String diagSaved(String path);
+
+  /// No description provided for @diagCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder to save to. The diagnostics were copied to the clipboard.'**
+  String get diagCopied;
+
+  /// No description provided for @factIp.
+  ///
+  /// In en, this message translates to:
+  /// **'IP address'**
+  String get factIp;
+
+  /// No description provided for @factParameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get factParameter;
+
+  /// No description provided for @factRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get factRequested;
+
+  /// No description provided for @factDeviceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp reports'**
+  String get factDeviceValue;
+
+  /// No description provided for @factRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get factRange;
+
+  /// No description provided for @factAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get factAttempts;
+
+  /// No description provided for @factFirmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get factFirmware;
+
+  /// No description provided for @factFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get factFields;
+
+  /// No description provided for @factSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot'**
+  String get factSlot;
+
+  /// No description provided for @factCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get factCount;
+
+  /// No description provided for @factAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Amps'**
+  String get factAmps;
+
+  /// No description provided for @factStatusCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Status code'**
+  String get factStatusCode;
+
+  /// No description provided for @factOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get factOn;
+
+  /// No description provided for @factOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get factOff;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

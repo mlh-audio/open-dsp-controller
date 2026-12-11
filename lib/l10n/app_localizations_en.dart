@@ -1141,4 +1141,983 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get evProblem => 'Problem';
+
+  @override
+  String get problemNetPortInUseTitle => 'Network port in use';
+
+  @override
+  String get problemNetPortInUseCause =>
+      'Another program on this computer already uses the control port (UDP 45454), often the manufacturer\'s software or a second copy of this app.';
+
+  @override
+  String get problemNetPortInUseAction => 'Quit the other program, then tap Try again.';
+
+  @override
+  String get problemNetBindFailedTitle => 'Network could not be opened';
+
+  @override
+  String get problemNetBindFailedCause =>
+      'The operating system refused to open the network connection for the amps.';
+
+  @override
+  String get problemNetBindFailedAction =>
+      'Check that a network is connected, then tap Try again. If it keeps happening, save a diagnostic file and send it to support.';
+
+  @override
+  String get problemNetNoInterfaceTitle => 'No network connected';
+
+  @override
+  String get problemNetNoInterfaceCause =>
+      'This computer has no active network connection (cable or Wi-Fi) the amps could be reached on.';
+
+  @override
+  String get problemNetNoInterfaceAction =>
+      'Connect the computer to the amps\' network, then search again.';
+
+  @override
+  String get problemNetPermissionDeniedTitle => 'Local network access not allowed';
+
+  @override
+  String get problemNetPermissionDeniedCause =>
+      'The operating system blocks this app from the local network.';
+
+  @override
+  String get problemNetPermissionDeniedAction =>
+      'Allow local network access for this app in the system settings (Privacy, Local Network), then restart the app.';
+
+  @override
+  String get problemNetSendFailedTitle => 'Message could not be sent';
+
+  @override
+  String get problemNetSendFailedCause =>
+      'The operating system refused to send a message to this amp, for example because the network was just disconnected.';
+
+  @override
+  String get problemNetSendFailedAction =>
+      'Check the network connection. The app tries again with the next change.';
+
+  @override
+  String get problemNetSocketLostTitle => 'Network connection lost';
+
+  @override
+  String get problemNetSocketLostCause =>
+      'The app\'s network connection to the amps was closed by the operating system, for example after sleep or a network change.';
+
+  @override
+  String get problemNetSocketLostAction =>
+      'Tap Try again to reopen the network. Your show stays open.';
+
+  @override
+  String get problemDiscNothingFoundTitle => 'No amps found';
+
+  @override
+  String get problemDiscNothingFoundCause =>
+      'The search got no answer. Amps answer only in the same network segment, and only when they are switched on.';
+
+  @override
+  String get problemDiscNothingFoundAction =>
+      'Check power, cable and that the computer is in the same network. Or add an amp by its IP address.';
+
+  @override
+  String get problemDiscMultiNicTitle => 'Several networks connected';
+
+  @override
+  String get problemDiscMultiNicCause =>
+      'This computer is connected to more than one network. The search may not reach all of them.';
+
+  @override
+  String get problemDiscMultiNicAction =>
+      'If an amp is missing, add it by its IP address or disconnect the network you do not need.';
+
+  @override
+  String get problemDiscIpProblemTitle => 'Amp reports an IP problem';
+
+  @override
+  String get problemDiscIpProblemCause =>
+      'The amp itself reports that its network address does not fit the network.';
+
+  @override
+  String get problemDiscIpProblemAction =>
+      'Check the amp\'s IP settings on the device. Opening is blocked until the amp reports a valid address.';
+
+  @override
+  String get problemDiscDuplicateIpTitle => 'Two amps with the same IP address';
+
+  @override
+  String get problemDiscDuplicateIpCause =>
+      'Two devices answer with the same IP address. Messages may reach the wrong amp.';
+
+  @override
+  String get problemDiscDuplicateIpAction =>
+      'Give each amp its own IP address before you change any settings.';
+
+  @override
+  String get problemDiscInvalidIpTitle => 'Not a valid IP address';
+
+  @override
+  String get problemDiscInvalidIpCause =>
+      'The address you entered is not an IPv4 address such as 192.168.1.20.';
+
+  @override
+  String get problemDiscInvalidIpAction => 'Enter four numbers from 0 to 255, separated by dots.';
+
+  @override
+  String get problemDevNoAnswerTitle => 'Amp does not answer';
+
+  @override
+  String get problemDevNoAnswerCause =>
+      'The amp at this address did not answer. It may be off, on another network, or have another IP address.';
+
+  @override
+  String get problemDevNoAnswerAction => 'Check power, cable and IP address, then tap Try again.';
+
+  @override
+  String get problemDevConnectSlowTitle => 'Connecting takes long';
+
+  @override
+  String get problemDevConnectSlowCause =>
+      'The amp answers, but reading its state takes longer than usual. The network may be busy or lose messages.';
+
+  @override
+  String get problemDevConnectSlowAction =>
+      'Wait a moment. If it stays like this, check the cable and switches between computer and amp.';
+
+  @override
+  String get problemDevOfflineTitle => 'Amp offline';
+
+  @override
+  String get problemDevOfflineCause =>
+      'The amp stopped answering. It was switched off, unplugged, or the network between you was interrupted.';
+
+  @override
+  String get problemDevOfflineAction =>
+      'Check power and cable. The app reconnects by itself and reads the state again, without sending anything.';
+
+  @override
+  String get problemDevBackOnlineTitle => 'Amp back online';
+
+  @override
+  String get problemDevBackOnlineCause =>
+      'The amp answers again. Its state was read again; values changed meanwhile are marked as changed on device.';
+
+  @override
+  String get problemDevBackOnlineAction => 'Nothing to do.';
+
+  @override
+  String get problemDevTelemetryStaleTitle => 'Live values not current';
+
+  @override
+  String get problemDevTelemetryStaleCause =>
+      'The amp answers, but its live values (meters, temperature) have not been updated for more than a second.';
+
+  @override
+  String get problemDevTelemetryStaleAction =>
+      'Usually this clears by itself. If it stays, check the network load and the cable.';
+
+  @override
+  String get problemDevHeartbeatFailedTitle => 'Live value request failed';
+
+  @override
+  String get problemDevHeartbeatFailedCause =>
+      'One request for live values got no answer. Single losses are normal on a busy network.';
+
+  @override
+  String get problemDevHeartbeatFailedAction => 'Nothing to do unless the amp goes offline.';
+
+  @override
+  String get problemDevHeartbeatMalformedTitle => 'Live values unreadable';
+
+  @override
+  String get problemDevHeartbeatMalformedCause =>
+      'The amp sends live values in a form this app cannot read. Meters and channel status are not shown.';
+
+  @override
+  String get problemDevHeartbeatMalformedAction =>
+      'Settings still work. Save a diagnostic file and send it to support, together with the amp\'s firmware version.';
+
+  @override
+  String get problemDevUnsupportedFirmwareTitle => 'Firmware not supported';
+
+  @override
+  String get problemDevUnsupportedFirmwareCause =>
+      'This amp runs a firmware this app does not know. To protect the amp, the app sends nothing to it.';
+
+  @override
+  String get problemDevUnsupportedFirmwareAction =>
+      'Use the manufacturer\'s software for this amp, or send a diagnostic file so support can check the firmware.';
+
+  @override
+  String get problemDevUnsupportedLayoutTitle => 'Amp model not supported';
+
+  @override
+  String get problemDevUnsupportedLayoutCause =>
+      'The amp reports a channel layout or model this app does not support. To protect the amp, the app sends nothing to it.';
+
+  @override
+  String get problemDevUnsupportedLayoutAction =>
+      'Use the manufacturer\'s software for this amp, or send a diagnostic file to support.';
+
+  @override
+  String get problemDevClassMismatchTitle => 'Power class does not match';
+
+  @override
+  String get problemDevClassMismatchCause =>
+      'The amp\'s power class differs from the one stored in the show or preset. Limiter and gain values may not fit.';
+
+  @override
+  String get problemDevClassMismatchAction =>
+      'Check that the right amp is at this address, then check the limiter settings.';
+
+  @override
+  String get problemDevLockedForeignTitle => 'In use by another controller';
+
+  @override
+  String get problemDevLockedForeignCause =>
+      'Another computer is transferring a preset or FIR filter to this amp. Changes from here are held back meanwhile.';
+
+  @override
+  String get problemDevLockedForeignAction =>
+      'Wait until the other transfer is finished. The lock ends by itself.';
+
+  @override
+  String get problemDevLockedOwnTitle => 'Transfer running';
+
+  @override
+  String get problemDevLockedOwnCause =>
+      'This app is transferring a preset or FIR filter to the amp. Other changes wait until it is done.';
+
+  @override
+  String get problemDevLockedOwnAction => 'Wait until the transfer is finished.';
+
+  @override
+  String get problemDevChangedOnDeviceTitle => 'Changed on the device';
+
+  @override
+  String get problemDevChangedOnDeviceCause =>
+      'This value was changed outside this app, on the amp itself or by another controller. The app shows the amp\'s value.';
+
+  @override
+  String get problemDevChangedOnDeviceAction =>
+      'Nothing to do. Set the value again here if you want your old value back.';
+
+  @override
+  String get problemDevCommErrorTitle => 'Communication problem';
+
+  @override
+  String get problemDevCommErrorCause =>
+      'Several changes in a row got no answer, although the amp still reports live values. Messages are getting lost on the way.';
+
+  @override
+  String get problemDevCommErrorAction =>
+      'Check cable and switches, and that no other program talks to the amp. The message clears with the next confirmed change.';
+
+  @override
+  String get problemDevStateUndecodableTitle => 'Amp state unreadable';
+
+  @override
+  String get problemDevStateUndecodableCause =>
+      'The state the amp sent could not be read completely. The app does not change anything it could not read.';
+
+  @override
+  String get problemDevStateUndecodableAction =>
+      'Tap Try again. If it stays, save a diagnostic file and send it to support.';
+
+  @override
+  String get problemDevResumedTitle => 'App resumed';
+
+  @override
+  String get problemDevResumedCause =>
+      'The app was in the background. The amps\' states were read again to catch changes made meanwhile.';
+
+  @override
+  String get problemDevResumedAction => 'Nothing to do.';
+
+  @override
+  String get problemWriteNoAckTitle => 'Change not confirmed';
+
+  @override
+  String get problemWriteNoAckCause =>
+      'The amp did not confirm the change, even after several tries. It may not have arrived.';
+
+  @override
+  String get problemWriteNoAckAction =>
+      'Check the connection, then set the value again. The field shows what the amp really has.';
+
+  @override
+  String get problemWriteNoReadbackTitle => 'Value could not be read back';
+
+  @override
+  String get problemWriteNoReadbackCause =>
+      'The change was sent, but reading it back from the amp failed. It is not known whether the amp took it.';
+
+  @override
+  String get problemWriteNoReadbackAction =>
+      'Set the value again or wait for the next automatic read.';
+
+  @override
+  String get problemWriteDeviatingTitle => 'Amp has another value';
+
+  @override
+  String get problemWriteDeviatingCause =>
+      'After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.';
+
+  @override
+  String get problemWriteDeviatingAction =>
+      'Compare the values below. Set the value again, or accept the amp\'s value.';
+
+  @override
+  String get problemWriteOutOfRangeTitle => 'Value out of range';
+
+  @override
+  String get problemWriteOutOfRangeCause =>
+      'The value is outside the range this amp accepts. Nothing was sent.';
+
+  @override
+  String get problemWriteOutOfRangeAction => 'Enter a value within the range shown below.';
+
+  @override
+  String get problemWriteInvalidTitle => 'Value not accepted';
+
+  @override
+  String get problemWriteInvalidCause =>
+      'The app refused this value before sending it, because it does not fit this parameter. Nothing was sent.';
+
+  @override
+  String get problemWriteInvalidAction =>
+      'Check the value. If it looks right, save a diagnostic file and send it to support.';
+
+  @override
+  String get problemWriteNameInvalidTitle => 'Name not possible';
+
+  @override
+  String get problemWriteNameInvalidCause =>
+      'The name is too long or has characters the amp cannot store. Nothing was sent.';
+
+  @override
+  String get problemWriteNameInvalidAction =>
+      'Use a shorter name with letters, digits and simple punctuation only.';
+
+  @override
+  String get problemWriteBlockedPlatformTitle => 'Not available on this amp';
+
+  @override
+  String get problemWriteBlockedPlatformCause =>
+      'This setting exists only on the other amp platform.';
+
+  @override
+  String get problemWriteBlockedPlatformAction => 'Nothing to do.';
+
+  @override
+  String get problemWriteNotTakenByImportTitle => 'Read only on this amp';
+
+  @override
+  String get problemWriteNotTakenByImportCause =>
+      'This platform does not take this setting from a preset transfer, and no direct command for it is known yet. The app shows the value but cannot change it.';
+
+  @override
+  String get problemWriteNotTakenByImportAction =>
+      'Change it on the amp itself or with the manufacturer\'s software.';
+
+  @override
+  String get problemWriteNotNowTitle => 'Not possible right now';
+
+  @override
+  String get problemWriteNotNowCause =>
+      'The amp is offline, still connecting, or busy with a transfer, so changes are held back.';
+
+  @override
+  String get problemWriteNotNowAction => 'Wait until the amp shows in sync, then try again.';
+
+  @override
+  String get problemWriteViaImportTitle => 'Sent as full transfer';
+
+  @override
+  String get problemWriteViaImportCause =>
+      'This setting has no direct command, so the app sends the amp\'s complete state and checks it afterwards. This takes a few seconds.';
+
+  @override
+  String get problemWriteViaImportAction =>
+      'Nothing to do. Do not switch off the amp during the transfer.';
+
+  @override
+  String get problemMuteAllPartialTitle => 'Not all amps were muted';
+
+  @override
+  String get problemMuteAllPartialCause =>
+      'Mute all did not reach every amp. The amps listed below may still play.';
+
+  @override
+  String get problemMuteAllPartialAction =>
+      'Mute those amps by hand or check their connection right away.';
+
+  @override
+  String get problemLimPeakUnverifiedTitle => 'Peak limiter not verified';
+
+  @override
+  String get problemLimPeakUnverifiedCause =>
+      'Known limitation of the older platform: a peak limiter change cannot be read back, so the app cannot confirm it took effect.';
+
+  @override
+  String get problemLimPeakUnverifiedAction =>
+      'Use Rewrite on the channel to send the limiter again. Check the output on the amp if it matters.';
+
+  @override
+  String get problemLimAboveClassMaxTitle => 'Limiter above amp maximum';
+
+  @override
+  String get problemLimAboveClassMaxCause =>
+      'The limiter value is above what this amp\'s power class allows. Nothing was sent.';
+
+  @override
+  String get problemLimAboveClassMaxAction => 'Enter a value up to the maximum shown below.';
+
+  @override
+  String get problemOutModeKeptTitle => 'Output mode not changed';
+
+  @override
+  String get problemOutModeKeptCause => 'The amp kept its previous output mode after the change.';
+
+  @override
+  String get problemOutModeKeptAction =>
+      'Check the mode on the amp and try again. If it stays, save a diagnostic file and send it to support.';
+
+  @override
+  String get problemChFaultTitle => 'Channel protection';
+
+  @override
+  String get problemChFaultCause =>
+      'The amp switched this channel into protection. It does not play.';
+
+  @override
+  String get problemChFaultAction =>
+      'Check speaker, cable and load on this output. The amp usually recovers by itself once the cause is gone.';
+
+  @override
+  String get problemChShortOverloadTitle => 'Short circuit or overload';
+
+  @override
+  String get problemChShortOverloadCause =>
+      'The amp detects a short circuit or too low an impedance on this output.';
+
+  @override
+  String get problemChShortOverloadAction =>
+      'Check the speaker cable for a short and the total impedance of the connected speakers.';
+
+  @override
+  String get problemChDcProtectTitle => 'DC protection';
+
+  @override
+  String get problemChDcProtectCause =>
+      'The amp detected DC voltage on this output and switched it off to protect the speakers.';
+
+  @override
+  String get problemChDcProtectAction =>
+      'Disconnect the speaker and have the amp checked if this does not clear.';
+
+  @override
+  String get problemChPowerErrorTitle => 'Power supply fault';
+
+  @override
+  String get problemChPowerErrorCause => 'The amp reports a power supply problem on this channel.';
+
+  @override
+  String get problemChPowerErrorAction =>
+      'Check the mains supply. If it stays, switch the amp off and have it checked.';
+
+  @override
+  String get problemChOverTempTitle => 'Over temperature';
+
+  @override
+  String get problemChOverTempCause =>
+      'This channel is too hot and the amp has reduced or stopped its output.';
+
+  @override
+  String get problemChOverTempAction =>
+      'Check ventilation and air flow, and lower the level. The channel returns when it has cooled down.';
+
+  @override
+  String get problemChOpenLoadTitle => 'No speaker detected';
+
+  @override
+  String get problemChOpenLoadCause =>
+      'The amp sees no load on this output: no speaker connected, or a broken cable.';
+
+  @override
+  String get problemChOpenLoadAction =>
+      'If a speaker should be connected here, check plug and cable.';
+
+  @override
+  String get problemChClipTitle => 'Clipping';
+
+  @override
+  String get problemChClipCause => 'The signal on this channel is too loud and is being clipped.';
+
+  @override
+  String get problemChClipAction => 'Lower the input level or the channel gain.';
+
+  @override
+  String get problemChLimitingTitle => 'Limiter active';
+
+  @override
+  String get problemChLimitingCause => 'The limiter on this channel is reducing the level, as set.';
+
+  @override
+  String get problemChLimitingAction =>
+      'Nothing to do, unless it limits all the time; then lower the level.';
+
+  @override
+  String get problemChUnknownTitle => 'Unknown channel status';
+
+  @override
+  String get problemChUnknownCause => 'The amp reports a channel status this app does not know.';
+
+  @override
+  String get problemChUnknownAction =>
+      'Check the amp\'s display. Send a diagnostic file so support can add this status.';
+
+  @override
+  String get problemImportPlatformMismatchTitle => 'Preset is for the other platform';
+
+  @override
+  String get problemImportPlatformMismatchCause =>
+      'This preset file was made for the other amp platform. Nothing was sent.';
+
+  @override
+  String get problemImportPlatformMismatchAction => 'Open a preset made for this amp\'s platform.';
+
+  @override
+  String get problemImportV119AsV118Title => 'Preset too new for this amp';
+
+  @override
+  String get problemImportV119AsV118Cause =>
+      'This preset comes from the newer platform and cannot be converted down for the older one. Nothing was sent.';
+
+  @override
+  String get problemImportV119AsV118Action => 'Use a preset made for the older platform.';
+
+  @override
+  String get problemImportPresetInvalidTitle => 'Preset contains invalid values';
+
+  @override
+  String get problemImportPresetInvalidCause =>
+      'Some values in the preset are outside what the amp accepts. Nothing was sent.';
+
+  @override
+  String get problemImportPresetInvalidAction =>
+      'Check the fields listed below in the preset, or use another preset.';
+
+  @override
+  String get problemImportReadFailedTitle => 'Amp state could not be read';
+
+  @override
+  String get problemImportReadFailedCause =>
+      'Before or after the transfer the amp\'s state could not be read, so the transfer cannot be checked.';
+
+  @override
+  String get problemImportReadFailedAction => 'Check the connection and try again.';
+
+  @override
+  String get problemImportReadbackDiffersTitle => 'Transfer not taken completely';
+
+  @override
+  String get problemImportReadbackDiffersCause =>
+      'After the transfer the amp reports other values than sent for the fields listed below.';
+
+  @override
+  String get problemImportReadbackDiffersAction =>
+      'Try the transfer again. If the same fields differ, save a diagnostic file and send it to support.';
+
+  @override
+  String get problemImportFieldsIgnoredTitle => 'Some fields are not transferred';
+
+  @override
+  String get problemImportFieldsIgnoredCause =>
+      'This platform ignores some fields of a preset transfer (known limitation). They keep their current value on the amp.';
+
+  @override
+  String get problemImportFieldsIgnoredAction =>
+      'Nothing to do. Set those fields on the amp if needed.';
+
+  @override
+  String get problemImportConvertedTitle => 'Preset was converted';
+
+  @override
+  String get problemImportConvertedCause =>
+      'The preset came from the older platform and was converted for this amp. The amp may adjust some levels while it takes the preset.';
+
+  @override
+  String get problemImportConvertedAction => 'Check levels and limiters after the transfer.';
+
+  @override
+  String get problemSceneDirUnreadableTitle => 'Scene list unreadable';
+
+  @override
+  String get problemSceneDirUnreadableCause =>
+      'The list of scenes stored on the amp could not be read.';
+
+  @override
+  String get problemSceneDirUnreadableAction => 'Check the connection and try again.';
+
+  @override
+  String get problemSceneSlotEmptyTitle => 'Scene slot is empty';
+
+  @override
+  String get problemSceneSlotEmptyCause =>
+      'There is no scene stored in this slot on the amp. Nothing was recalled.';
+
+  @override
+  String get problemSceneSlotEmptyAction => 'Choose a slot with a stored scene.';
+
+  @override
+  String get problemSceneSlotErasedRestoredTitle => 'Empty scene recalled, state restored';
+
+  @override
+  String get problemSceneSlotErasedRestoredCause =>
+      'The slot held an erased scene, which would have cleared the amp\'s limiters. The app restored the previous state.';
+
+  @override
+  String get problemSceneSlotErasedRestoredAction =>
+      'Check the amp\'s limiters, then save a valid scene to this slot.';
+
+  @override
+  String get problemSceneSlotErasedNotRestoredTitle => 'Empty scene recalled, limiters may be off';
+
+  @override
+  String get problemSceneSlotErasedNotRestoredCause =>
+      'The slot held an erased scene and restoring the previous state failed. The amp\'s limiters may be cleared.';
+
+  @override
+  String get problemSceneSlotErasedNotRestoredAction =>
+      'Mute the amp now and check its limiters before playing again.';
+
+  @override
+  String get problemSceneSaveUnconfirmedTitle => 'Scene not confirmed as saved';
+
+  @override
+  String get problemSceneSaveUnconfirmedCause =>
+      'The amp did not confirm that the scene was stored.';
+
+  @override
+  String get problemSceneSaveUnconfirmedAction => 'Save the scene again and check the scene list.';
+
+  @override
+  String get problemFirFileInvalidTitle => 'FIR file not usable';
+
+  @override
+  String get problemFirFileInvalidCause =>
+      'The file is not a valid FIR filter for this amp (wrong format or number of taps).';
+
+  @override
+  String get problemFirFileInvalidAction =>
+      'Export the filter again with the expected number of taps and try again.';
+
+  @override
+  String get problemFirNoReadbackTitle => 'FIR filter not verified';
+
+  @override
+  String get problemFirNoReadbackCause =>
+      'The FIR filter was sent, but reading it back failed. It is not known whether the amp uses it.';
+
+  @override
+  String get problemFirNoReadbackAction =>
+      'Send the filter again. Keep the channel muted until it is verified.';
+
+  @override
+  String get problemFirReadbackDiffersTitle => 'FIR filter differs on the amp';
+
+  @override
+  String get problemFirReadbackDiffersCause =>
+      'The FIR filter read back from the amp differs from the one sent.';
+
+  @override
+  String get problemFirReadbackDiffersAction =>
+      'Send the filter again. If it still differs, save a diagnostic file and send it to support.';
+
+  @override
+  String get problemFileSdInvalidTitle => 'Preset file not readable';
+
+  @override
+  String get problemFileSdInvalidCause =>
+      'The file is not a preset file this app can read, or it is damaged.';
+
+  @override
+  String get problemFileSdInvalidAction =>
+      'Check that you picked the right file, or export it again.';
+
+  @override
+  String get problemFileShowInvalidTitle => 'Show file damaged';
+
+  @override
+  String get problemFileShowInvalidCause =>
+      'The show file could not be read. It may be damaged or incomplete.';
+
+  @override
+  String get problemFileShowInvalidAction =>
+      'Open another show. Send a diagnostic file to support if the show is important.';
+
+  @override
+  String get problemFileShowNewerTitle => 'Show from a newer app version';
+
+  @override
+  String get problemFileShowNewerCause =>
+      'This show was saved by a newer version of the app. Some settings may be missing here.';
+
+  @override
+  String get problemFileShowNewerAction => 'Update the app to open the show completely.';
+
+  @override
+  String get problemFileIoTitle => 'File could not be read or saved';
+
+  @override
+  String get problemFileIoCause =>
+      'The operating system refused to read or write the file, for example because the disk is full or access is denied.';
+
+  @override
+  String get problemFileIoAction => 'Check free disk space and access rights, then try again.';
+
+  @override
+  String get problemAppUnexpectedTitle => 'Unexpected error in the app';
+
+  @override
+  String get problemAppUnexpectedCause =>
+      'Something in the app went wrong that it did not expect. The amps keep their current settings.';
+
+  @override
+  String get problemAppUnexpectedAction =>
+      'Save a diagnostic file and send it to support. If the app behaves oddly, save your show and restart the app.';
+
+  @override
+  String get problemAppCrashNativeTitle => 'App closed unexpectedly';
+
+  @override
+  String get problemAppCrashNativeCause =>
+      'The app was closed unexpectedly last time. The amps kept their settings.';
+
+  @override
+  String get problemAppCrashNativeAction => 'Save a diagnostic file and send it to support.';
+
+  @override
+  String get problemAppSettingsResetTitle => 'Settings reset';
+
+  @override
+  String get problemAppSettingsResetCause =>
+      'The app settings could not be read and were reset to the defaults. Your shows are not affected.';
+
+  @override
+  String get problemAppSettingsResetAction => 'Check language, theme and other settings.';
+
+  @override
+  String get problemAppAutosaveRecoveredTitle => 'Show recovered';
+
+  @override
+  String get problemAppAutosaveRecoveredCause =>
+      'The show was not closed normally. The app opened the last automatically saved version.';
+
+  @override
+  String get problemAppAutosaveRecoveredAction => 'Check the latest changes of the show.';
+
+  @override
+  String get problemAppUiPinWrongTitle => 'Wrong PIN';
+
+  @override
+  String get problemAppUiPinWrongCause => 'The PIN for unlocking the app was not correct.';
+
+  @override
+  String get problemAppUiPinWrongAction => 'Enter the PIN again.';
+
+  @override
+  String get problemGroupMemberFailedTitle => 'Group change not complete';
+
+  @override
+  String get problemGroupMemberFailedCause =>
+      'A change for a group did not reach every amp of the group. The amps listed below have other values.';
+
+  @override
+  String get problemGroupMemberFailedAction =>
+      'Check the connection of those amps and set the value again.';
+
+  @override
+  String get problemGroupBandConflictTitle => 'Group filter conflict';
+
+  @override
+  String get problemGroupBandConflictCause =>
+      'The group filter cannot be placed because the needed filter band is already in use on one channel.';
+
+  @override
+  String get problemGroupBandConflictAction =>
+      'Free a filter band on that channel or remove it from the group.';
+
+  @override
+  String get problemShowAmpMissingTitle => 'Amp of the show missing';
+
+  @override
+  String get problemShowAmpMissingCause =>
+      'An amp stored in the show does not answer at its address.';
+
+  @override
+  String get problemShowAmpMissingAction =>
+      'Check that the amp is on and has the same IP address. Remove it from the show if it is no longer used.';
+
+  @override
+  String get problemShowSendPartialTitle => 'Show not sent to all amps';
+
+  @override
+  String get problemShowSendPartialCause =>
+      'Sending the show did not succeed on every amp. The amps listed below still have their old settings.';
+
+  @override
+  String get problemShowSendPartialAction => 'Check those amps and send the show again.';
+
+  @override
+  String get problemShowMacDuplicateTitle => 'Amp twice in the show';
+
+  @override
+  String get problemShowMacDuplicateCause =>
+      'The same amp (same hardware address) is stored twice in the show, under two IP addresses.';
+
+  @override
+  String get problemShowMacDuplicateAction => 'Remove the old entry from the show.';
+
+  @override
+  String get problemReportQueuedTitle => 'Report waiting to be sent';
+
+  @override
+  String get problemReportQueuedCause =>
+      'The problem report is stored and will be sent when there is an internet connection.';
+
+  @override
+  String get problemReportQueuedAction => 'Nothing to do.';
+
+  @override
+  String get problemReportSentTitle => 'Report sent';
+
+  @override
+  String get problemReportSentCause => 'The problem report was sent. Thank you.';
+
+  @override
+  String get problemReportSentAction => 'Nothing to do.';
+
+  @override
+  String get problemReportFailedTitle => 'Report could not be sent';
+
+  @override
+  String get problemReportFailedCause => 'The problem report could not be sent.';
+
+  @override
+  String get problemReportFailedAction =>
+      'Save a diagnostic file and send it to support by e-mail.';
+
+  @override
+  String get problemsNone => 'No current problems';
+
+  @override
+  String problemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemsTitle => 'Current problems';
+
+  @override
+  String get problemsEmpty => 'Everything is fine. Solved problems stay in the log.';
+
+  @override
+  String get problemsFullLog => 'Full log';
+
+  @override
+  String problemSince(String time) {
+    return 'since $time';
+  }
+
+  @override
+  String get problemHelp => 'Help';
+
+  @override
+  String get problemDismiss => 'Clear';
+
+  @override
+  String get problemWhatHappened => 'What happened';
+
+  @override
+  String get problemWhatToDo => 'What you can do';
+
+  @override
+  String get problemDetails => 'Details';
+
+  @override
+  String get problemTechnical => 'For support';
+
+  @override
+  String get problemCopy => 'Copy';
+
+  @override
+  String get problemRetry => 'Try again';
+
+  @override
+  String get problemShowMe => 'Show me';
+
+  @override
+  String get problemAcceptDevice => 'Accept amp\'s value';
+
+  @override
+  String get problemSetAgain => 'Set again';
+
+  @override
+  String get diagSave => 'Save diagnostic file';
+
+  @override
+  String diagSaved(String path) {
+    return 'Diagnostic file saved: $path';
+  }
+
+  @override
+  String get diagCopied => 'No folder to save to. The diagnostics were copied to the clipboard.';
+
+  @override
+  String get factIp => 'IP address';
+
+  @override
+  String get factParameter => 'Setting';
+
+  @override
+  String get factRequested => 'Set';
+
+  @override
+  String get factDeviceValue => 'Amp reports';
+
+  @override
+  String get factRange => 'Allowed';
+
+  @override
+  String get factAttempts => 'Attempts';
+
+  @override
+  String get factFirmware => 'Firmware';
+
+  @override
+  String get factFields => 'Fields';
+
+  @override
+  String get factSlot => 'Slot';
+
+  @override
+  String get factCount => 'Count';
+
+  @override
+  String get factAmps => 'Amps';
+
+  @override
+  String get factStatusCode => 'Status code';
+
+  @override
+  String get factOn => 'on';
+
+  @override
+  String get factOff => 'off';
 }

@@ -70,6 +70,33 @@ class LogEvent {
 
   bool get isProblem => severity != EventSeverity.info;
 
+  /// One JSON object per line in the log on disk.
+  Map<String, Object?> toJson() => {
+    't': time.toIso8601String(),
+    'sev': severity.name,
+    'kind': kind.name,
+    'code': ?code?.id,
+    'dev': ?device,
+    'detail': ?detail,
+  };
+
+  /// Reads a line of the log on disk; null for a damaged line.
+  static LogEvent? fromJson(Map<String, Object?> j) {
+    final time = DateTime.tryParse(j['t'] as String? ?? '');
+    final kind = EventKind.values.asNameMap()[j['kind']];
+    final sev = EventSeverity.values.asNameMap()[j['sev']];
+    if (time == null || kind == null || sev == null) return null;
+    final code = j['code'];
+    return LogEvent(
+      time: time,
+      kind: kind,
+      severity: sev,
+      device: j['dev'] as String?,
+      detail: j['detail'] as String?,
+      code: code is String ? ProblemCode.fromId(code) : null,
+    );
+  }
+
   /// One line for the exported diagnostic file (English, section 3.2).
   String toDiagnosticLine() =>
       [time.toIso8601String(), severity.name, ?device, kind.name, ?code?.id, ?detail].join('\t');
@@ -86,13 +113,11 @@ class EventLog extends ChangeNotifier {
   DateTime now() => _clock();
   final List<LogEvent> _events = [];
 
-  /// Set when an error arrives; the shell opens the panel and clears it.
-  bool _openRequested = false;
-
   List<LogEvent> get events => List.unmodifiable(_events);
 
-  bool get openRequested => _openRequested;
-  void acknowledgeOpenRequest() => _openRequested = false;
+  /// Gets every new event (the log on disk, F1b). Errors in the sink are
+  /// its own business; the in-memory log never fails because of it.
+  void Function(LogEvent event)? sink;
 
   void add(
     EventKind kind,
@@ -112,8 +137,13 @@ class EventLog extends ChangeNotifier {
       ),
     );
     if (_events.length > capacity) _events.removeRange(0, _events.length - capacity);
-    // Opens by itself on errors, never for normal confirmations.
-    if (severity == EventSeverity.error) _openRequested = true;
+    // The panel does not open by itself (Marvin, 2026-12-11): problems show
+    // at the affected spot and in the top bar counter.
+    try {
+      sink?.call(_events.last);
+    } on Object {
+      // A full disk must not break the app.
+    }
     notifyListeners();
   }
 

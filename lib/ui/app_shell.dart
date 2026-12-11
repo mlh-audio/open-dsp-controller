@@ -66,15 +66,25 @@ class AppShellState extends State<AppShell> {
   /// Saves the show when the app goes to the background or quits
   /// (addendum decision 3, in addition to the 30 s autosave).
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(
-    onHide: _save,
-    onPause: _save,
+    onHide: _background,
+    onPause: _background,
+    onShow: _c.onResumed,
+    onResume: _c.onResumed,
     onExitRequested: () async {
       await _c.saveShow();
       return AppExitResponse.exit;
     },
   );
 
-  void _save() => unawaited(_c.saveShow());
+  /// Saves the show and notes the time, so the amps are read again when
+  /// the app comes back (iPad suspends the app and its network).
+  void _background() {
+    _c.onPaused();
+    unawaited(_c.saveShow());
+  }
+
+  /// Open state of the event log (the problem list's "Full log").
+  final ValueNotifier<bool> logOpen = ValueNotifier(false);
 
   @override
   void initState() {
@@ -85,7 +95,49 @@ class AppShellState extends State<AppShell> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    logOpen.dispose();
     super.dispose();
+  }
+
+  /// Opens the full event log (problem list footer).
+  void openLog() => logOpen.value = true;
+
+  /// Goes to the spot of a problem (problem list, help page): the channel
+  /// on the amp page, the amp's card on the overview, or the overview for
+  /// network and app problems.
+  void jumpTo(ActiveProblem p) {
+    final host = p.host;
+    final d = host == null ? null : _c.fleet?.device(host);
+    final ch = p.channel;
+    final io = p.io;
+    if (d != null && ch != null && io != null && d.parameters?.store.image != null) {
+      openWorkspace(host!, WorkspaceChannel(io, ch));
+      return;
+    }
+    go(ShellDestination.overview);
+    if (host == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final card = _findByKey(context, AppKeys.device(host));
+      if (card != null) {
+        Scrollable.ensureVisible(card, duration: const Duration(milliseconds: 250), alignment: 0.1);
+      }
+    });
+  }
+
+  static BuildContext? _findByKey(BuildContext root, Key key) {
+    BuildContext? found;
+    void visit(Element e) {
+      if (found != null) return;
+      if (e.widget.key == key) {
+        found = e;
+        return;
+      }
+      e.visitChildElements(visit);
+    }
+
+    root.visitChildElements(visit);
+    return found;
   }
 
   ShellDestination get destination => _destination;
@@ -286,7 +338,7 @@ class AppShellState extends State<AppShell> {
           ),
         ),
         NextStepBar(controller: _c),
-        EventLogPanel(log: _c.eventLog),
+        EventLogPanel(log: _c.eventLog, open: logOpen, controller: _c),
       ],
     );
 
@@ -300,6 +352,8 @@ class AppShellState extends State<AppShell> {
       onToggleInspector: () => toggleInspector(docked),
       onSettings: () => go(ShellDestination.settings),
       onAbout: () => AboutScreen.open(context),
+      onJump: jumpTo,
+      onOpenLog: openLog,
     );
 
     final main = Column(

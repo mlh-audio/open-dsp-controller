@@ -38,7 +38,7 @@ void main() {
     expect(find.byKey(AppKeys.uiLock), findsOneWidget);
   });
 
-  testApp('event log is collapsed and opens by itself on an error', (h) async {
+  testApp('event log stays collapsed on an error; the counter list opens it', (h) async {
     expect(find.byKey(AppKeys.eventLogClear), findsNothing);
     h.demo.setScenario(DemoFleet.hosts[1], const DemoScenario(DemoScenarioKind.channelStatus, 2));
     await h.settle(const Duration(seconds: 1));
@@ -48,11 +48,20 @@ void main() {
       ),
       isTrue,
     );
+    // Decision 2026-12-11: no auto-open; the counter shows the problem.
+    expect(find.byKey(AppKeys.eventLogClear), findsNothing);
+    expect(find.byKey(AppKeys.problemCount), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    await h.tap(find.byKey(AppKeys.problemFullLog));
     expect(find.byKey(AppKeys.eventLogClear), findsOneWidget);
     await h.tap(find.byKey(AppKeys.eventLogOnlyProblems));
     await h.tap(find.byKey(AppKeys.eventLogClear));
     expect(h.controller.eventLog.events, isEmpty);
-    await h.tap(find.byKey(AppKeys.eventLogToggle));
+    // The header's centre holds the filter and buttons; tap its left end.
+    await h.tester.tapAt(
+      h.tester.getTopLeft(find.byKey(AppKeys.eventLogToggle)) + const Offset(20, 20),
+    );
+    await h.settle();
     expect(find.byKey(AppKeys.eventLogClear), findsNothing);
   });
 }

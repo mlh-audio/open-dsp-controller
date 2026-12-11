@@ -52,6 +52,50 @@ void main() {
       size: size,
     );
 
+    // Error catalogue (F1b): the top bar's problem list, and the help page
+    // of an amp that went offline.
+    testApp(
+      'problems $tag',
+      (h) async {
+        h.demo.setScenario(
+          DemoFleet.hosts[1],
+          const DemoScenario(DemoScenarioKind.channelStatus, 2),
+        );
+        h.demo.setScenario(
+          DemoFleet.hosts[2],
+          const DemoScenario(DemoScenarioKind.channelStatus, 3),
+        );
+        h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
+        await h.settle(const Duration(milliseconds: 4500));
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/problems_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'problem help $tag',
+      (h) async {
+        final host = DemoFleet.hosts[3];
+        h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.offline));
+        await h.settle(const Duration(milliseconds: 4500));
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        await h.tap(find.byKey(AppKeys.problemHelp('dev:$host:${ProblemCode.devOffline.id}')));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/problem_help_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     testApp(
       'start $tag',
       (h) async {
