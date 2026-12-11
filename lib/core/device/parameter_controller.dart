@@ -433,6 +433,125 @@ class ParameterController {
   }
 
   // ---------------------------------------------------------------------------
+  // Own engines (limiters, output mode): the adapter writes and verifies,
+  // this keeps the model's sync states in step (U5).
+
+  /// The parameters [target] sets on [channel], with the values the model
+  /// expects afterwards (auto fills in attack and release).
+  static Map<DeviceParameter, Object> limiterValues(int channel, LimiterTarget target) {
+    final t = target.withAutoValues();
+    DeviceParameter p(ParameterKind k) => DeviceParameter.limiter(k, channel);
+    return {
+      if (t.rmsAttackMs != null) p(ParameterKind.rmsAttack): t.rmsAttackMs!,
+      if (t.rmsRelease != null) p(ParameterKind.rmsRelease): t.rmsRelease!,
+      if (t.rmsThresholdVrms != null) p(ParameterKind.rmsThreshold): t.rmsThresholdVrms!,
+      if (t.rmsBypass != null) p(ParameterKind.rmsBypass): t.rmsBypass!,
+      if (t.rmsAuto != null) p(ParameterKind.rmsAuto): t.rmsAuto!,
+      if (t.peakHoldMs != null) p(ParameterKind.peakHold): t.peakHoldMs!,
+      if (t.peakDecayMs != null) p(ParameterKind.peakDecay): t.peakDecayMs!,
+      if (t.peakThresholdVp != null) p(ParameterKind.peakThreshold): t.peakThresholdVp!,
+      if (t.peakBypass != null) p(ParameterKind.peakBypass): t.peakBypass!,
+    };
+  }
+
+  /// Writes limiter values of output [channel] through the adapter's
+  /// limiter engine (verified there) and updates the model from a fresh
+  /// read: the fields show `sending`, then `confirmed` or `deviating`.
+  /// Throws [ValidationException] / [UnsupportedError] before anything is
+  /// sent, like [PlatformAdapter.setLimiter].
+  Future<LimiterWriteResult> setLimiter(int channel, LimiterTarget target) async {
+    final values = limiterValues(channel, target);
+    final future = adapter.setLimiter(channel, target);
+    for (final e in values.entries) {
+      store.beginWrite(e.key, e.value);
+    }
+    LimiterWriteResult r;
+    try {
+      r = await future;
+    } on DeviceCommException catch (e) {
+      r = LimiterWriteResult(
+        channel: channel,
+        ok: false,
+        readBackVerified: false,
+        rounds: 0,
+        error: e.message,
+        problem: e.problem,
+      );
+    }
+    await _settleOwn(values.keys.toSet(), r.error);
+    // A peak threshold written again by the user is as proven as it gets.
+    final peak = DeviceParameter.limiter(ParameterKind.peakThreshold, channel);
+    if (r.ok && values.containsKey(peak)) store.clearUnverified(peak);
+    return r;
+  }
+
+  /// Sets the output mode of [channel] (spec 9: the caller confirms). The
+  /// newer platform has a verified single command (its 70 V also sets the
+  /// output high-pass, emulator); v118 goes through a full verified import
+  /// (workaround for [KnownIssue.outputModeSingleCommand]). Every change the
+  /// operation caused counts as own; peak limiters it rewrote are marked
+  /// unverified.
+  Future<DeviceApplyReport> setOutputMode(int channel, OutputMode mode) async {
+    final p = DeviceParameter.outputMode(channel);
+    store.beginWrite(p, mode.code);
+    DeviceApplyReport report;
+    try {
+      report = await adapter.setOutputMode(channel, mode);
+    } on DeviceCommException catch (e) {
+      report = DeviceApplyReport(operation: 'output mode', error: e.message, problem: e.problem);
+    }
+    final initial = report.initialImage;
+    if (initial != null) store.ingest(initial);
+    await _settleOwn({p}, report.error, everything: true);
+    final unverified = report.limiters?.peakUnverifiedChannels ?? const <int>[];
+    if (unverified.isNotEmpty) {
+      markPeakUnverified(unverified, 'peak limiter written again by an output mode change');
+    }
+    return report;
+  }
+
+  /// Writes the stored peak threshold of [channel] again (spec 5.5 `Write
+  /// again`) and clears its unverified mark when the device kept it.
+  Future<PeakRefreshResult> refreshPeakThreshold(int channel) async {
+    final p = DeviceParameter.limiter(ParameterKind.peakThreshold, channel);
+    PeakRefreshResult r;
+    try {
+      r = await adapter.refreshPeakThreshold(channel);
+    } on DeviceCommException catch (e) {
+      r = PeakRefreshResult(channel: channel, ok: false, error: e.message, problem: e.problem);
+    }
+    if (r.ok) store.clearUnverified(p);
+    return r;
+  }
+
+  /// Reads the state after an engine write and settles [own] in the model.
+  /// With [everything] any difference counts as caused by the operation.
+  Future<void> _settleOwn(
+    Set<DeviceParameter> own,
+    String? error, {
+    bool everything = false,
+  }) async {
+    Uint8List? image;
+    try {
+      image = await session.enqueue((ctx) => ctx.readSyncImage());
+    } on DeviceCommException {
+      image = null;
+    }
+    if (image != null) {
+      store.ingest(image, ownWrites: everything ? _allParameters : own);
+    }
+    for (final p in own) {
+      store.finishWrite(p, image: image, error: error);
+    }
+  }
+
+  Set<DeviceParameter> get _allParameters => {
+    ...(adapter.generation == PlatformGeneration.v119
+        ? DeviceParameter.allNewerPlatform
+        : DeviceParameter.all),
+  };
+
+  // ---------------------------------------------------------------------------
   // Change notices
 
   /// Single-command codes whose notice can be decoded into a parameter.

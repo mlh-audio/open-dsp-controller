@@ -23,7 +23,11 @@ class SyncToggle extends StatelessWidget {
     this.onText,
     this.offText,
     this.enabled = true,
+    this.valueOnly = false,
   });
+
+  /// The chip shows only the value word (the row already names the field).
+  final bool valueOnly;
 
   final String label;
   final String? semanticLabel;
@@ -48,7 +52,7 @@ class SyncToggle extends StatelessWidget {
     final on = value == true;
     final valueWord = on ? (onText ?? l10n.valueOn) : (offText ?? l10n.valueOff);
     final usable = enabled && value != null;
-    final text = onText == null ? label : '$label: $valueWord';
+    final text = valueOnly ? valueWord : (onText == null ? label : '$label: $valueWord');
     return Semantics(
       label: l10n.toggleSemantics(semanticLabel ?? label, valueWord, l10n.parameterState(state)),
       button: true,

@@ -41,6 +41,34 @@ class FleetDevice {
   /// or layout), or null. Nothing is sent to such a device.
   AppProblem? supportProblem;
 
+  /// Device info (serial, run time; newer platform, function 71) as last
+  /// read, and why the last read failed (U5).
+  DeviceInfo? deviceInfo;
+  AppProblem? deviceInfoProblem;
+  bool deviceInfoReading = false;
+
+  /// Identify ("wink") as last read back; null before the first read.
+  bool? identify;
+  AppProblem? identifyProblem;
+  bool identifyBusy = false;
+  IdentifyControl? _identify;
+
+  /// True while this app turned identify on and the auto-off timer runs.
+  bool get identifyTimerRunning => _identify?.active ?? false;
+
+  /// The platform has identify, device info and customer name (newer
+  /// platform only).
+  bool get hasDeviceFunctions => switch (parameters?.adapter) {
+    final StateImageAdapter a => a.hasDeviceFunctions,
+    _ => false,
+  };
+
+  /// The platform has the RMS limiter auto flag (newer platform only).
+  bool get supportsRmsAuto => switch (parameters?.adapter) {
+    final StateImageAdapter a => a.supportsRmsAuto,
+    _ => false,
+  };
+
   /// Failed transactions in a row (no answer, refused send); reset by any
   /// confirmed write. See [Fleet.commFailuresBeforeError].
   int _commFailuresInRow = 0;
@@ -563,6 +591,189 @@ class Fleet extends ChangeNotifier {
   Future<ParameterWriteResult?> setStandby(String host, bool standby) =>
       _write(host, FleetWriteKind.standby, {DeviceParameter.standby: standby});
 
+  // -- Dynamics, output and device functions (U5). The engines verify by
+  // read-back; the model shows sending / confirmed / deviating.
+
+  /// Writes limiter values of output [ch] (spec 5.5). A value the core
+  /// refuses is reported as a failed write; nothing is sent. Not an undo
+  /// step: limiters are written by their own engine.
+  Future<LimiterWriteResult?> setLimiter(String host, int ch, LimiterTarget target) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || target.isEmpty) return null;
+    final what = 'out${ch + 1}.limiter $target';
+    final Future<LimiterWriteResult> future;
+    try {
+      future = p.setLimiter(ch, target);
+    } on ValidationException catch (e) {
+      final r = LimiterWriteResult(
+        channel: ch,
+        ok: false,
+        readBackVerified: false,
+        rounds: 0,
+        error: e.message,
+        problem: e.problem,
+      );
+      onWrite?.call(d, FleetWriteKind.channel, what, _asWrite(r.ok, r.error, r.problem));
+      return r;
+    }
+    notifyListeners();
+    final r = await future;
+    if (_disposed) return r;
+    onWrite?.call(
+      d,
+      FleetWriteKind.channel,
+      what,
+      _asWrite(r.ok, r.error, r.problem, verified: r.readBackVerified, rounds: r.rounds),
+    );
+    notifyListeners();
+    return r;
+  }
+
+  /// Writes the stored peak threshold of output [ch] again (spec 5.5).
+  Future<PeakRefreshResult?> refreshPeakThreshold(String host, int ch) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable) return null;
+    final future = p.refreshPeakThreshold(ch);
+    notifyListeners();
+    final r = await future;
+    if (_disposed) return r;
+    onWrite?.call(
+      d,
+      FleetWriteKind.channel,
+      'out${ch + 1}.peakThreshold again',
+      _asWrite(r.ok, r.error, r.problem),
+    );
+    notifyListeners();
+    return r;
+  }
+
+  /// The user measured output [ch] and accepts its peak threshold as it is
+  /// (spec 5.5): the unverified mark goes. Nothing is sent.
+  void dismissPeakUnverified(String host, int ch) {
+    final d = _devices[host];
+    final params = d?.parameters;
+    if (d == null || params == null) return;
+    params.store.clearUnverified(DeviceParameter.limiter(ParameterKind.peakThreshold, ch));
+    _reportCounts(d);
+    notifyListeners();
+  }
+
+  /// Sets the output mode of output [ch] (spec 9; the UI confirms first).
+  Future<DeviceApplyReport?> setOutputMode(String host, int ch, OutputMode mode) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable) return null;
+    final future = p.setOutputMode(ch, mode);
+    notifyListeners();
+    final r = await future;
+    if (_disposed) return r;
+    final stored = d.value(DeviceParameter.outputMode(ch)) == mode.code;
+    onWrite?.call(
+      d,
+      FleetWriteKind.channel,
+      'out${ch + 1}.outputMode=${mode.name}',
+      _asWrite(r.error == null && stored, r.error, r.problem),
+    );
+    notifyListeners();
+    return r;
+  }
+
+  /// Reads serial number and run time (function 71, newer platform).
+  Future<void> readDeviceInfo(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.hasDeviceFunctions || d.deviceInfoReading) return;
+    if (!d.controllable) return;
+    d.deviceInfoReading = true;
+    notifyListeners();
+    DeviceValueResult<DeviceInfo> r;
+    try {
+      r = await p.adapter.readDeviceInfo();
+    } on DeviceCommException catch (e) {
+      r = DeviceValueResult(operation: 'device info', error: e.message, problem: e.problem);
+    }
+    if (_disposed) return;
+    d.deviceInfoReading = false;
+    d.deviceInfo = r.value ?? d.deviceInfo;
+    d.deviceInfoProblem = r.ok ? null : r.problem;
+    notifyListeners();
+  }
+
+  /// Reads whether identify is on (function 83, newer platform).
+  Future<void> readIdentify(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.hasDeviceFunctions || !d.controllable) return;
+    DeviceValueResult<bool> r;
+    try {
+      r = await p.adapter.readIdentify();
+    } on DeviceCommException catch (e) {
+      r = DeviceValueResult(operation: 'identify', error: e.message, problem: e.problem);
+    }
+    if (_disposed) return;
+    if (r.value != null) d.identify = r.value;
+    notifyListeners();
+  }
+
+  /// Turns identify on (the amp shows itself; off again after
+  /// [identifyAutoOff]) or off. Verified by read-back.
+  Future<DeviceValueResult<bool>?> setIdentify(String host, bool on) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.hasDeviceFunctions || !d.controllable || d.identifyBusy) {
+      return null;
+    }
+    final control = d._identify ??= IdentifyControl(
+      p.adapter,
+      autoOff: identifyAutoOff,
+      onAutoOff: (r) {
+        if (_disposed) return;
+        if (r.value != null) d.identify = r.value;
+        notifyListeners();
+      },
+    );
+    d.identifyBusy = true;
+    notifyListeners();
+    DeviceValueResult<bool> r;
+    try {
+      r = on ? await control.start() : await control.stop();
+    } on DeviceCommException catch (e) {
+      r = DeviceValueResult(operation: 'identify', error: e.message, problem: e.problem);
+    }
+    if (_disposed) return r;
+    d.identifyBusy = false;
+    if (r.value != null) d.identify = r.value;
+    d.identifyProblem = r.verified ? null : r.problem;
+    onWrite?.call(
+      d,
+      FleetWriteKind.channel,
+      'identify=$on',
+      _asWrite(r.verified, r.error, r.problem, rounds: r.attempts),
+    );
+    notifyListeners();
+    return r;
+  }
+
+  /// How long identify stays on (placeholder chosen by this project).
+  Duration identifyAutoOff = const Duration(seconds: 30);
+
+  static ParameterWriteResult _asWrite(
+    bool ok,
+    String? error,
+    AppProblem? problem, {
+    bool? verified,
+    int rounds = 1,
+  }) => ParameterWriteResult(
+    ok: ok,
+    verified: verified ?? ok,
+    path: WritePath.singleCommand,
+    rounds: rounds,
+    error: error ?? (ok ? null : 'not confirmed by the device'),
+    problem: ok ? null : problem,
+  );
+
   /// The user accepts the amp's value of a deviating parameter (help page
   /// of [ProblemCode.writeDeviating]). Nothing is sent.
   void acceptDeviceValue(String host, DeviceParameter p) {
@@ -840,6 +1051,8 @@ class Fleet extends ChangeNotifier {
   }
 
   void _closeDevice(FleetDevice d) {
+    d._identify?.dispose();
+    d._identify = null;
     for (final s in d._subs) {
       s.cancel();
     }

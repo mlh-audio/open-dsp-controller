@@ -4034,6 +4034,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'incl. delay and polarity'**
   String get eqIncludesDelay;
+
+  /// No description provided for @blockNoiseGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise gate'**
+  String get blockNoiseGate;
+
+  /// No description provided for @blockDynamicEq.
+  ///
+  /// In en, this message translates to:
+  /// **'Dyn. EQ'**
+  String get blockDynamicEq;
+
+  /// No description provided for @rangesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Value ranges are placeholders (emulator or app limits), not confirmed on a device.'**
+  String get rangesPlaceholder;
+
+  /// No description provided for @limiterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get limiterActive;
+
+  /// No description provided for @limiterBypassed.
+  ///
+  /// In en, this message translates to:
+  /// **'bypassed'**
+  String get limiterBypassed;
+
+  /// No description provided for @limiterThresholdVrms.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get limiterThresholdVrms;
+
+  /// No description provided for @limiterThresholdVp.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get limiterThresholdVp;
+
+  /// No description provided for @limiterAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get limiterAuto;
+
+  /// No description provided for @limiterAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack'**
+  String get limiterAttack;
+
+  /// No description provided for @limiterRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get limiterRelease;
+
+  /// No description provided for @limiterHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get limiterHold;
+
+  /// No description provided for @limiterDecay.
+  ///
+  /// In en, this message translates to:
+  /// **'Decay'**
+  String get limiterDecay;
+
+  /// No description provided for @limiterAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto sets attack {attack} ms and release {release} × attack; both are locked while auto is on.'**
+  String limiterAutoNote(int attack, int release);
+
+  /// No description provided for @limiterReleaseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Release is a multiple of the attack time (× Atk), as the device stores it.'**
+  String get limiterReleaseNote;
+
+  /// No description provided for @limiterPeakOvershoot.
+  ///
+  /// In en, this message translates to:
+  /// **'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.'**
+  String get limiterPeakOvershoot;
+
+  /// No description provided for @limiterNoClassCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Thresholds are not yet checked against the amp class; the check follows with the device class setting.'**
+  String get limiterNoClassCheck;
+
+  /// No description provided for @peakUnverifiedText.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.'**
+  String get peakUnverifiedText;
+
+  /// No description provided for @peakWriteAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Write again'**
+  String get peakWriteAgain;
+
+  /// No description provided for @peakMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured, fine'**
+  String get peakMeasured;
+
+  /// No description provided for @limiterReduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction'**
+  String get limiterReduction;
+
+  /// No description provided for @limiterReductionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction, {value}, {state}'**
+  String limiterReductionSemantics(String value, String state);
+
+  /// No description provided for @limiting.
+  ///
+  /// In en, this message translates to:
+  /// **'limiting'**
+  String get limiting;
+
+  /// No description provided for @notLimiting.
+  ///
+  /// In en, this message translates to:
+  /// **'not limiting'**
+  String get notLimiting;
+
+  /// No description provided for @limiterReducing.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter reducing · {value}'**
+  String limiterReducing(String value);
+
+  /// No description provided for @noiseGateSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Gate'**
+  String get noiseGateSwitch;
+
+  /// No description provided for @noiseGateThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get noiseGateThreshold;
+
+  /// No description provided for @noiseGateFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold and times are fixed in the amp (about −84 dBFS, derived) and cannot be set.'**
+  String get noiseGateFixed;
+
+  /// No description provided for @noiseGateFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory state: on. Switch it off on subs and on channels with quiet decays.'**
+  String get noiseGateFactory;
+
+  /// No description provided for @outputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Output mode'**
+  String get outputMode;
+
+  /// No description provided for @outputLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get outputLoad;
+
+  /// No description provided for @outputPolarityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} · set in the level card'**
+  String outputPolarityInfo(String value);
+
+  /// No description provided for @outputModeImportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A mode change on this amp is written through a full verified import (workaround): the amp is locked for about a second, peak limiters are unverified afterwards.'**
+  String get outputModeImportNote;
+
+  /// No description provided for @outputLoadNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nominal speaker impedance as stored in the amp.'**
+  String get outputLoadNote;
+
+  /// No description provided for @outputModeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Output mode set and read back'**
+  String get outputModeDone;
+
+  /// No description provided for @outputModeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Output mode not confirmed: {reason}'**
+  String outputModeFailed(String reason);
+
+  /// No description provided for @outputModeEffectLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter thresholds stay in volts at the output; check them for the new mode.'**
+  String get outputModeEffectLimiter;
+
+  /// No description provided for @outputModeEffectHp.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp also sets this output’s high-pass to 100 Hz (seen in the emulator).'**
+  String get outputModeEffectHp;
+
+  /// No description provided for @outputModeEffectImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Written through a full verified import (workaround); peak limiters are unverified afterwards.'**
+  String get outputModeEffectImport;
+
+  /// No description provided for @outputModeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {channel} of {amp} to {mode}?'**
+  String outputModeConfirmTitle(String amp, String channel, String mode);
+
+  /// No description provided for @outputModeTypeToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {word} to confirm'**
+  String outputModeTypeToConfirm(String word);
+
+  /// No description provided for @outputModeApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {mode}'**
+  String outputModeApply(String mode);
+
+  /// No description provided for @deqBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {n}'**
+  String deqBand(int n);
+
+  /// No description provided for @deqUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unconfirmed function: the amp stores these values, but what they do is not checked on a device. Points and crossovers are shown raw.'**
+  String get deqUnconfirmed;
+
+  /// No description provided for @deqPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get deqPoints;
+
+  /// No description provided for @deqCrossovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossovers (read only)'**
+  String get deqCrossovers;
+
+  /// No description provided for @deqRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get deqRelease;
+
+  /// No description provided for @deqKnee.
+  ///
+  /// In en, this message translates to:
+  /// **'Knee'**
+  String get deqKnee;
+
+  /// No description provided for @deviceSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get deviceSegment;
+
+  /// No description provided for @deviceOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get deviceOperation;
+
+  /// No description provided for @rotaryLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotary lock'**
+  String get rotaryLock;
+
+  /// No description provided for @rotaryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'locked'**
+  String get rotaryLocked;
+
+  /// No description provided for @rotaryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free'**
+  String get rotaryFree;
+
+  /// No description provided for @rotaryLockImportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Written through a full verified import on this amp (workaround).'**
+  String get rotaryLockImportNote;
+
+  /// No description provided for @ampField.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp} {field}'**
+  String ampField(String amp, String field);
+
+  /// No description provided for @standbyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby silences all four outputs; settings stay as they are.'**
+  String get standbyNote;
+
+  /// No description provided for @deviceNotControllable.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp cannot be changed right now (offline, locked or still connecting).'**
+  String get deviceNotControllable;
+
+  /// No description provided for @identifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Identify'**
+  String get identifyTitle;
+
+  /// No description provided for @identifyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the amp blink'**
+  String get identifyStart;
+
+  /// No description provided for @identifyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop blinking'**
+  String get identifyStop;
+
+  /// No description provided for @identifyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'blinking'**
+  String get identifyOn;
+
+  /// No description provided for @identifyOnFor.
+  ///
+  /// In en, this message translates to:
+  /// **'blinking · off after {seconds} s'**
+  String identifyOnFor(int seconds);
+
+  /// No description provided for @identifyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get identifyOff;
+
+  /// No description provided for @identifySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Identify {amp}, {status}'**
+  String identifySemantics(String amp, String status);
+
+  /// No description provided for @identifyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The app turns it off after {seconds} s. What the amp shows is not checked on a device.'**
+  String identifyNote(int seconds);
+
+  /// No description provided for @identifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp did not confirm identify.'**
+  String get identifyFailed;
+
+  /// No description provided for @deviceInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device info'**
+  String get deviceInfoTitle;
+
+  /// No description provided for @deviceSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number'**
+  String get deviceSerial;
+
+  /// No description provided for @deviceSerialUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'not set'**
+  String get deviceSerialUnset;
+
+  /// No description provided for @deviceRunTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating hours'**
+  String get deviceRunTime;
+
+  /// No description provided for @runTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String runTime(int hours, int minutes);
+
+  /// No description provided for @deviceMac.
+  ///
+  /// In en, this message translates to:
+  /// **'MAC'**
+  String get deviceMac;
+
+  /// No description provided for @readAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get readAgain;
+
+  /// No description provided for @deviceInfoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Device info could not be read.'**
+  String get deviceInfoFailed;
+
+  /// No description provided for @deviceInfoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the amp, never written (factory data). Whether the hours count during standby is open.'**
+  String get deviceInfoNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

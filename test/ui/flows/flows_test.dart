@@ -34,6 +34,12 @@ void main() {
     (h) => matrixFlow(h, host: '192.0.2.14'),
     size: TestSizes.ipad,
   );
+  testApp('dynamics, output and device page (U5)', dynamicsFlow);
+  testApp(
+    'dynamics and device page on the newer platform, in German',
+    (h) => dynamicsFlow(h, host: '192.0.2.14'),
+    settings: const AppSettings(language: AppLanguage.german),
+  );
   final net = discoveryNetwork();
   testApp(
     'live: discovery list, open an amp read-only',

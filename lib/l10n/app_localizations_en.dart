@@ -2313,4 +2313,269 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eqIncludesDelay => 'incl. delay and polarity';
+
+  @override
+  String get blockNoiseGate => 'Noise gate';
+
+  @override
+  String get blockDynamicEq => 'Dyn. EQ';
+
+  @override
+  String get rangesPlaceholder =>
+      'Value ranges are placeholders (emulator or app limits), not confirmed on a device.';
+
+  @override
+  String get limiterActive => 'active';
+
+  @override
+  String get limiterBypassed => 'bypassed';
+
+  @override
+  String get limiterThresholdVrms => 'Threshold';
+
+  @override
+  String get limiterThresholdVp => 'Threshold';
+
+  @override
+  String get limiterAuto => 'Auto';
+
+  @override
+  String get limiterAttack => 'Attack';
+
+  @override
+  String get limiterRelease => 'Release';
+
+  @override
+  String get limiterHold => 'Hold';
+
+  @override
+  String get limiterDecay => 'Decay';
+
+  @override
+  String limiterAutoNote(int attack, int release) {
+    return 'Auto sets attack $attack ms and release $release × attack; both are locked while auto is on.';
+  }
+
+  @override
+  String get limiterReleaseNote =>
+      'Release is a multiple of the attack time (× Atk), as the device stores it.';
+
+  @override
+  String get limiterPeakOvershoot =>
+      'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.';
+
+  @override
+  String get limiterNoClassCheck =>
+      'Thresholds are not yet checked against the amp class; the check follows with the device class setting.';
+
+  @override
+  String get peakUnverifiedText =>
+      'The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.';
+
+  @override
+  String get peakWriteAgain => 'Write again';
+
+  @override
+  String get peakMeasured => 'Measured, fine';
+
+  @override
+  String get limiterReduction => 'Gain reduction';
+
+  @override
+  String limiterReductionSemantics(String value, String state) {
+    return 'Gain reduction, $value, $state';
+  }
+
+  @override
+  String get limiting => 'limiting';
+
+  @override
+  String get notLimiting => 'not limiting';
+
+  @override
+  String limiterReducing(String value) {
+    return 'Limiter reducing · $value';
+  }
+
+  @override
+  String get noiseGateSwitch => 'Gate';
+
+  @override
+  String get noiseGateThreshold => 'Threshold';
+
+  @override
+  String get noiseGateFixed =>
+      'Threshold and times are fixed in the amp (about −84 dBFS, derived) and cannot be set.';
+
+  @override
+  String get noiseGateFactory =>
+      'Factory state: on. Switch it off on subs and on channels with quiet decays.';
+
+  @override
+  String get outputMode => 'Output mode';
+
+  @override
+  String get outputLoad => 'Load';
+
+  @override
+  String outputPolarityInfo(String value) {
+    return '$value · set in the level card';
+  }
+
+  @override
+  String get outputModeImportNote =>
+      'A mode change on this amp is written through a full verified import (workaround): the amp is locked for about a second, peak limiters are unverified afterwards.';
+
+  @override
+  String get outputLoadNote => 'Nominal speaker impedance as stored in the amp.';
+
+  @override
+  String get outputModeDone => 'Output mode set and read back';
+
+  @override
+  String outputModeFailed(String reason) {
+    return 'Output mode not confirmed: $reason';
+  }
+
+  @override
+  String get outputModeEffectLimiter =>
+      'Limiter thresholds stay in volts at the output; check them for the new mode.';
+
+  @override
+  String get outputModeEffectHp =>
+      'The amp also sets this output’s high-pass to 100 Hz (seen in the emulator).';
+
+  @override
+  String get outputModeEffectImport =>
+      'Written through a full verified import (workaround); peak limiters are unverified afterwards.';
+
+  @override
+  String outputModeConfirmTitle(String amp, String channel, String mode) {
+    return 'Set $channel of $amp to $mode?';
+  }
+
+  @override
+  String outputModeTypeToConfirm(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String outputModeApply(String mode) {
+    return 'Set $mode';
+  }
+
+  @override
+  String deqBand(int n) {
+    return 'Band $n';
+  }
+
+  @override
+  String get deqUnconfirmed =>
+      'Unconfirmed function: the amp stores these values, but what they do is not checked on a device. Points and crossovers are shown raw.';
+
+  @override
+  String get deqPoints => 'Points';
+
+  @override
+  String get deqCrossovers => 'Crossovers (read only)';
+
+  @override
+  String get deqRelease => 'Release';
+
+  @override
+  String get deqKnee => 'Knee';
+
+  @override
+  String get deviceSegment => 'Device';
+
+  @override
+  String get deviceOperation => 'Operation';
+
+  @override
+  String get rotaryLock => 'Rotary lock';
+
+  @override
+  String get rotaryLocked => 'locked';
+
+  @override
+  String get rotaryFree => 'free';
+
+  @override
+  String get rotaryLockImportNote =>
+      'Written through a full verified import on this amp (workaround).';
+
+  @override
+  String ampField(String amp, String field) {
+    return '$amp $field';
+  }
+
+  @override
+  String get standbyNote => 'Standby silences all four outputs; settings stay as they are.';
+
+  @override
+  String get deviceNotControllable =>
+      'The amp cannot be changed right now (offline, locked or still connecting).';
+
+  @override
+  String get identifyTitle => 'Identify';
+
+  @override
+  String get identifyStart => 'Let the amp blink';
+
+  @override
+  String get identifyStop => 'Stop blinking';
+
+  @override
+  String get identifyOn => 'blinking';
+
+  @override
+  String identifyOnFor(int seconds) {
+    return 'blinking · off after $seconds s';
+  }
+
+  @override
+  String get identifyOff => 'off';
+
+  @override
+  String identifySemantics(String amp, String status) {
+    return 'Identify $amp, $status';
+  }
+
+  @override
+  String identifyNote(int seconds) {
+    return 'The app turns it off after $seconds s. What the amp shows is not checked on a device.';
+  }
+
+  @override
+  String get identifyFailed => 'The amp did not confirm identify.';
+
+  @override
+  String get deviceInfoTitle => 'Device info';
+
+  @override
+  String get deviceSerial => 'Serial number';
+
+  @override
+  String get deviceSerialUnset => 'not set';
+
+  @override
+  String get deviceRunTime => 'Operating hours';
+
+  @override
+  String runTime(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get deviceMac => 'MAC';
+
+  @override
+  String get readAgain => 'Read again';
+
+  @override
+  String get deviceInfoFailed => 'Device info could not be read.';
+
+  @override
+  String get deviceInfoNote =>
+      'Read from the amp, never written (factory data). Whether the hours count during standby is open.';
 }
