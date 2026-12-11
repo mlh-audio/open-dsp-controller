@@ -67,7 +67,7 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
 /// and can be removed.
 Future<void> manualIpFlow(AppHarness h) async {
   if (h.controller.mode != AppMode.live) {
-    await h.tap(find.byKey(AppKeys.modeLive));
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
   }
   await h.tester.enterText(find.byKey(AppKeys.manualIpField), '127.0.0');
   await h.tap(find.byKey(AppKeys.addHost));
@@ -154,8 +154,10 @@ Future<void> quickControlsFlow(AppHarness h, {String host = '192.0.2.11'}) async
   expect(DeviceParameter.standby.decode(amp.image), isFalse);
 }
 
-/// Demo: hold "mute all" (a short press does nothing), every output of
-/// every amp is muted; then hold "unmute all".
+/// Demo: one output is muted on purpose; hold "mute all" for 2 s (a short
+/// press or a 1 s hold does nothing), every output of every amp is muted;
+/// then hold "unmute": the previous states come back, the output muted on
+/// purpose stays muted (design addendum 8).
 Future<void> muteAllFlow(AppHarness h) async {
   bool allMuted(bool muted) => DemoFleet.hosts.every(
     (host) => List.generate(
@@ -164,21 +166,45 @@ Future<void> muteAllFlow(AppHarness h) async {
     ).every((ok) => ok),
   );
 
+  const host = '192.0.2.12';
+  final kept = DeviceParameter.mute(2, ChannelIo.output);
+  await h.tap(find.byKey(AppKeys.mute(host, 2)));
+  await h.settle(const Duration(seconds: 1));
+  expect(kept.decode(h.demo.amp(host).image), isTrue);
+  // Demo amps start with their last output muted, too.
+  Map<String, List<Object>> mutes() => {
+    for (final amp in DemoFleet.hosts)
+      amp: [
+        for (var ch = 0; ch < 4; ch++)
+          DeviceParameter.mute(ch, ChannelIo.output).decode(h.demo.amp(amp).image),
+      ],
+  };
+  final before = mutes();
+  expect(before.values.expand((m) => m), contains(false));
+
   await h.tap(find.byKey(AppKeys.muteAll));
   await h.settle(const Duration(seconds: 1));
   expect(allMuted(true), isFalse, reason: 'a tap is not a hold');
+  await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 1200));
+  await h.settle(const Duration(seconds: 1));
+  expect(allMuted(true), isFalse, reason: 'mute all needs 2 s');
 
-  await h.hold(find.byKey(AppKeys.muteAll));
+  await h.hold(find.byKey(AppKeys.muteAll), muteAllHold);
   await h.settle(const Duration(seconds: 2));
   expect(allMuted(true), isTrue);
   expect(find.byKey(AppKeys.muteAllResult), findsOneWidget);
   expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
 
-  await h.hold(find.byKey(AppKeys.unmuteAll));
+  await h.hold(find.byKey(AppKeys.unmuteAll), muteAllHold);
   await h.settle(const Duration(seconds: 2));
-  expect(allMuted(false), isTrue);
+  expect(kept.decode(h.demo.amp(host).image), isTrue, reason: 'muted on purpose stays muted');
+  expect(mutes(), before, reason: 'every output back to its state before mute all');
   expect(find.byKey(AppKeys.muteAll), findsOneWidget);
+  expect(h.controller.fleet!.canRestoreMutes, isFalse);
 }
+
+/// Hold time of mute all plus a margin (addendum 8: 2 s).
+const muteAllHold = Duration(milliseconds: 2300);
 
 /// Live on a simulated network: the discovery list shows MAC, status,
 /// network state and the IP problem flag; opening an amp only reads.

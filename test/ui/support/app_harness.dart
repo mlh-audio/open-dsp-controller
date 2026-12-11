@@ -25,6 +25,8 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/widgets/inspector.dart';
+import 'package:open_dsp_controller/ui/widgets/sidebar.dart';
 
 /// Fixed wall clock for event log times in goldens.
 final DateTime harnessEpoch = DateTime(2026, 12, 10, 14, 0);
@@ -105,6 +107,7 @@ class SocketLikeError implements Exception {
 /// Desktop and iPad sizes used by goldens and layout tests.
 abstract final class TestSizes {
   static const desktop = Size(1280, 800);
+  static const wide = Size(1600, 1000);
   static const ipad = Size(1024, 1366);
   static const narrow = Size(600, 900);
 }
@@ -181,12 +184,25 @@ class AppHarness {
   /// built yet (long screens such as settings).
   Future<void> tap(Finder f) async {
     if (f.evaluate().isEmpty) {
+      // The screen's own list, not the sidebar's or the inspector's.
+      final screenList = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
+      final outside = find.byWidgetPredicate((w) => w is Sidebar || w is ChannelInspector);
+      final candidates = screenList.evaluate().where(
+        (e) => outside.evaluate().every((o) {
+          var inside = false;
+          e.visitAncestorElements((a) {
+            if (a == o) inside = true;
+            return !inside;
+          });
+          return !inside;
+        }),
+      );
       await tester.scrollUntilVisible(
         f,
         200,
-        scrollable: find
-            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
-            .first,
+        scrollable: find.byElementPredicate((e) => e == candidates.first),
       );
     }
     await tester.ensureVisible(f);
@@ -230,7 +246,12 @@ class AppHarness {
     await controller.shutdown();
     await settle(const Duration(milliseconds: 200));
     controller.dispose();
-    await tester.pump(const Duration(seconds: 1));
+    // Jobs still queued in a device session when the network closed (an
+    // idle re-read of an amp that just went offline) time out on their own,
+    // attempt by attempt; let them run out.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
   }
 }
 

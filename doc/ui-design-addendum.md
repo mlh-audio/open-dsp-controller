@@ -255,7 +255,9 @@ contrast rules of spec 11.1 stay: text ≥ 4.5:1, state colours ≥ 3:1):
 | `ok` / `warn` / `error` / `hint` | `#34C77B` / `#FF9F43` / `#FF6B6B` / `#38C9E8` | state |
 
 The values are starting points; they become theme tokens in U3a and are
-checked against the contrast rules there.
+checked against the contrast rules there. U3a result: `text3` is
+`#828C9B` in the app, because `#677180` reaches only about 3.5:1 on the
+cards; every other value is used as listed (test `shell_test.dart`).
 
 ## 10. Professional tools (computed in the app)
 

@@ -20,8 +20,9 @@ void main() {
       await h.tap(find.byKey(AppKeys.openWorkspace(older)));
       expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
       expect(OpenDspApp.shellKey.currentState!.workspace?.channel, const WorkspaceChannel.input(0));
-      expect(find.byKey(AppKeys.tabRouting), findsOneWidget);
-      expect(find.byKey(AppKeys.tabDynamics), findsNothing, reason: 'outputs only');
+      expect(find.byKey(AppKeys.block('source')), findsOneWidget);
+      expect(find.byKey(AppKeys.blockDetail('source')), findsOneWidget);
+      expect(find.byKey(AppKeys.block('limiter')), findsNothing, reason: 'outputs only');
       expect(find.byKey(AppKeys.importHint), findsOneWidget);
       expect(find.byKey(AppKeys.polarity(older, 0)), findsNothing, reason: 'outputs only');
       for (final ref in WorkspaceChannel.all) {
@@ -39,7 +40,8 @@ void main() {
       );
       expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
       expect(find.byKey(AppKeys.polarity(older, 2)), findsOneWidget);
-      expect(find.byKey(AppKeys.tabRouting), findsNothing, reason: 'inputs only');
+      expect(find.byKey(AppKeys.block('source')), findsNothing, reason: 'inputs only');
+      expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
       // Navigating to the overview closes the workspace.
       await h.tap(find.byKey(AppKeys.navOverview));
       expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
@@ -52,7 +54,8 @@ void main() {
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Delay, 0\.00 ms, confirmed$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Polarity, Normal, confirmed$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Name, Sub L, confirmed$')), findsOneWidget);
-      expect(find.text('≈ 0.00 m at 343 m/s'), findsOneWidget);
+      expect(find.text('0.00 m'), findsOneWidget);
+      expect(find.byTooltip('≈ 0.00 m at 343 m/s'), findsOneWidget);
     });
 
     testApp('German workspace uses German numbers and words', (h) async {

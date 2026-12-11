@@ -8,11 +8,12 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/block_chain.dart';
+import '../widgets/inspector.dart';
 import '../widgets/matrix_panel.dart';
+import '../widgets/panel.dart';
 import '../widgets/routing_panel.dart';
 import '../widgets/state_badges.dart';
-import '../widgets/sync_parameter_field.dart';
-import '../widgets/sync_toggle.dart';
 
 /// One channel of one amp: input 0..3 or output 0..3.
 @immutable
@@ -58,12 +59,11 @@ String channelDisplayName(BuildContext context, FleetDevice d, WorkspaceChannel 
   return stored == null || stored.trim().isEmpty ? context.l10n.channel(ref.io, ref.index) : stored;
 }
 
-enum WorkspaceTab { routing, matrix, filters, dynamics }
-
-/// Channel workspace (UI spec section 5): one amp, channel selector
-/// `In 1-4 | Out 1-4`, quick strip (name, level, mute, delay, polarity) and
-/// the tabs input & routing (inputs), matrix, filters (U4) and dynamics
-/// (U5, outputs).
+/// Amp page (design addendum 4.3, replaces the U3 workspace header and
+/// tabs): channel selector `In 1–4 | Out 1–4`, the block chain as
+/// navigation and the open block below it. Level, mute, delay and polarity
+/// are in the inspector; on narrow windows ([inlineControls]) they sit
+/// above the chain.
 ///
 /// Opening it re-reads the device state (spec 7.4); differences show as
 /// `changed on device`. Every value shown is the read-back (principle 1).
@@ -74,26 +74,26 @@ class ChannelWorkspaceScreen extends StatefulWidget {
     required this.host,
     required this.channel,
     required this.onSelect,
-    required this.onBack,
+    required this.block,
+    required this.onBlock,
+    this.inlineControls = false,
   });
 
   final AppController controller;
   final String host;
   final WorkspaceChannel channel;
   final ValueChanged<WorkspaceChannel> onSelect;
-  final VoidCallback onBack;
 
-  static List<WorkspaceTab> tabsFor(WorkspaceChannel ref) => ref.isInput
-      ? const [WorkspaceTab.routing, WorkspaceTab.matrix, WorkspaceTab.filters]
-      : const [WorkspaceTab.matrix, WorkspaceTab.filters, WorkspaceTab.dynamics];
+  /// The open block; must be part of [channel]'s chain.
+  final ChainBlock block;
+  final ValueChanged<ChainBlock> onBlock;
+  final bool inlineControls;
 
   @override
   State<ChannelWorkspaceScreen> createState() => _ChannelWorkspaceScreenState();
 }
 
 class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
-  WorkspaceTab? _tab;
-
   @override
   void initState() {
     super.initState();
@@ -110,159 +110,103 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final device = widget.controller.fleet?.device(widget.host);
-    if (device == null || device.parameters == null) {
+    final fleet = widget.controller.fleet;
+    final device = fleet?.device(widget.host);
+    if (fleet == null || device == null || device.parameters == null) {
       return Center(
         key: AppKeys.screenWorkspace,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.workspaceUnavailable,
-              key: AppKeys.workspaceUnavailable,
-              style: AppText.body.copyWith(color: t.textSecondary),
-            ),
-            const SizedBox(height: 12),
-            _BackButton(onBack: widget.onBack),
-          ],
+        child: Text(
+          l10n.workspaceUnavailable,
+          key: AppKeys.workspaceUnavailable,
+          style: AppText.body.copyWith(color: t.textSecondary),
         ),
       );
     }
     final ref = widget.channel;
-    final tabs = ChannelWorkspaceScreen.tabsFor(ref);
-    final tab = tabs.contains(_tab) ? _tab! : tabs.first;
+    final block = widget.block;
     // Not lazy: the page is short, and every control stays built (keys
     // reachable for tests and keyboard focus order).
     return SingleChildScrollView(
       key: AppKeys.screenWorkspace,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(controller: widget.controller, device: device, onBack: widget.onBack),
-          const SizedBox(height: 12),
-          _ChannelSelector(device: device, selected: ref, onSelect: widget.onSelect),
-          const SizedBox(height: 12),
-          _QuickStrip(fleet: widget.controller.fleet!, device: device, channel: ref),
-          const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SegmentedButton<WorkspaceTab>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final w in tabs)
-                    ButtonSegment(
-                      value: w,
-                      label: Text(_tabLabel(l10n, w), key: _tabKey(w)),
-                    ),
-                ],
-                selected: {tab},
-                onSelectionChanged: (s) => setState(() => _tab = s.first),
+          Row(
+            children: [
+              Expanded(
+                child: _ChannelSelector(device: device, selected: ref, onSelect: widget.onSelect),
               ),
+              const SizedBox(width: AppSpace.m),
+              HealthBadge(device.health, key: AppKeys.health(device.host)),
+            ],
+          ),
+          if (widget.inlineControls) ...[
+            const SizedBox(height: AppSpace.m),
+            ChannelControls(fleet: fleet, device: device, channel: ref, inline: true),
+          ],
+          const SizedBox(height: AppSpace.l),
+          BlockChainRow(device: device, channel: ref, open: block, onOpen: widget.onBlock),
+          const SizedBox(height: AppSpace.l),
+          Panel(
+            key: AppKeys.blockDetail(block.id),
+            padding: const EdgeInsets.all(AppSpace.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ChainSummary(context, device, ref).title(block),
+                  style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
+                ),
+                const SizedBox(height: AppSpace.m),
+                _blockBody(context, fleet, device, ref, block),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          switch (tab) {
-            WorkspaceTab.routing => RoutingPanel(
-              fleet: widget.controller.fleet!,
-              device: device,
-              input: ref.index,
-            ),
-            WorkspaceTab.matrix => MatrixPanel(
-              fleet: widget.controller.fleet!,
-              controller: widget.controller,
-              device: device,
-              highlight: ref,
-            ),
-            WorkspaceTab.filters => _Later(area: l10n.tabFilters),
-            WorkspaceTab.dynamics => _Later(area: l10n.tabDynamics),
-          },
         ],
       ),
     );
   }
 
-  static String _tabLabel(AppLocalizations l10n, WorkspaceTab w) => switch (w) {
-    WorkspaceTab.routing => l10n.tabRouting,
-    WorkspaceTab.matrix => l10n.tabMatrix,
-    WorkspaceTab.filters => l10n.tabFilters,
-    WorkspaceTab.dynamics => l10n.tabDynamics,
-  };
-
-  static Key _tabKey(WorkspaceTab w) => switch (w) {
-    WorkspaceTab.routing => AppKeys.tabRouting,
-    WorkspaceTab.matrix => AppKeys.tabMatrix,
-    WorkspaceTab.filters => AppKeys.tabFilters,
-    WorkspaceTab.dynamics => AppKeys.tabDynamics,
-  };
-}
-
-class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onBack});
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-    key: AppKeys.workspaceBack,
-    onPressed: onBack,
-    icon: const Icon(Icons.arrow_back, size: 18),
-    label: Text(context.l10n.workspaceBack),
-  );
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.controller, required this.device, required this.onBack});
-
-  final AppController controller;
-  final FleetDevice device;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _blockBody(
+    BuildContext context,
+    Fleet fleet,
+    FleetDevice device,
+    WorkspaceChannel ref,
+    ChainBlock block,
+  ) {
     final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final health = device.health;
-    final id = device.identity;
-    final parts = <String>[
-      if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
-      device.host,
-      if (health != FleetHealth.inSync) l10n.health(health),
-    ];
-    return Row(
-      children: [
-        _BackButton(onBack: onBack),
-        const SizedBox(width: 8),
-        HealthBadge(health, key: AppKeys.health(device.host), compact: true),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                device.displayName,
-                style: AppText.screenTitle.copyWith(color: t.textPrimary),
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                parts.join(' · '),
-                style: AppText.label.copyWith(
-                  color: health == FleetHealth.inSync
-                      ? t.textSecondary
-                      : healthLook(health, t).color,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    switch (block) {
+      case ChainBlock.source:
+        return RoutingPanel(fleet: fleet, device: device, input: ref.index);
+      case ChainBlock.input:
+        // An output's input block shows the routing of the input feeding it.
+        final ins = ChainSummary(context, device, ref).feedingInputs();
+        if (ins.isEmpty) {
+          return Text(
+            context.l10n.chainNoRoute,
+            style: AppText.body.copyWith(color: t.textSecondary),
+          );
+        }
+        return RoutingPanel(fleet: fleet, device: device, input: ins.first);
+      case ChainBlock.matrix:
+        return MatrixPanel(
+          fleet: fleet,
+          controller: widget.controller,
+          device: device,
+          highlight: ref,
+        );
+      case ChainBlock.hpLp:
+      case ChainBlock.peq:
+      case ChainBlock.fir:
+      case ChainBlock.limiter:
+      case ChainBlock.output:
+        return BlockReadout(device: device, channel: ref, block: block);
+    }
   }
 }
 
-/// `In 1 2 3 4 | Out 1 2 3 4` with the channel names.
+/// `In 1 2 3 4 | Out 1 2 3 4`: segmented, names in the tooltip.
 class _ChannelSelector extends StatelessWidget {
   const _ChannelSelector({required this.device, required this.selected, required this.onSelect});
 
@@ -274,160 +218,61 @@ class _ChannelSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    Widget chip(WorkspaceChannel ref) {
+    Widget segment(WorkspaceChannel ref) {
       final name = channelDisplayName(context, device, ref);
       final number = l10n.channel(ref.io, ref.index);
       final on = ref == selected;
-      // On the selected chip's fill the token text colours lack contrast.
-      final onFill = Theme.of(context).colorScheme.onSecondaryContainer;
-      return ChoiceChip(
-        key: AppKeys.channelSelect(device.host, ref.id),
+      final label = name == number ? number : '$number · $name';
+      return Semantics(
+        label: label,
+        button: true,
         selected: on,
-        showCheckmark: false,
-        tooltip: name == number ? number : '$number · $name',
-        label: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(number, style: AppText.label.copyWith(color: on ? onFill : t.textSecondary)),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 96),
+        excludeSemantics: true,
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            key: AppKeys.channelSelect(device.host, ref.id),
+            onTap: () => onSelect(ref),
+            borderRadius: BorderRadius.circular(AppRadii.control - 2),
+            child: AnimatedContainer(
+              duration: AppMotion.of(context, AppMotion.short),
+              constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? t.bgElevated : null,
+                borderRadius: BorderRadius.circular(AppRadii.control - 2),
+                border: on ? Border.all(color: t.borderHairline) : null,
+              ),
               child: Text(
-                name,
-                style: AppText.body.copyWith(color: on ? onFill : t.textPrimary),
-                overflow: TextOverflow.ellipsis,
+                number,
+                style: AppText.label.copyWith(
+                  color: on ? t.textPrimary : t.textSecondary,
+                  fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                ),
               ),
             ),
-          ],
+          ),
         ),
-        onSelected: (_) => onSelect(ref),
       );
     }
 
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        for (final ref in WorkspaceChannel.all.where((r) => r.isInput)) chip(ref),
-        SizedBox(height: 40, child: VerticalDivider(width: 16, color: t.borderHairline)),
-        for (final ref in WorkspaceChannel.all.where((r) => !r.isInput)) chip(ref),
-      ],
-    );
-  }
-}
-
-/// Name, level, mute, delay (with metres) and, on outputs, polarity.
-class _QuickStrip extends StatelessWidget {
-  const _QuickStrip({required this.fleet, required this.device, required this.channel});
-
-  final Fleet fleet;
-  final FleetDevice device;
-  final WorkspaceChannel channel;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final host = device.host;
-    final ch = channel.index;
-    final io = channel.io;
-    final number = l10n.channel(io, ch);
-    final limits = device.limits;
-    final volP = DeviceParameter.volume(ch, io);
-    final muteP = DeviceParameter.mute(ch, io);
-    final delayP = DeviceParameter.delay(ch, io);
-    final nameP = channel.isInput
-        ? DeviceParameter.sourceName(ch)
-        : DeviceParameter.speakerName(ch);
-    final delay = device.delay(ch, io);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: t.borderHairline),
+    Widget group(bool inputs) => Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: t.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadii.control + 1),
+        border: Border.all(color: t.borderHairline),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ChannelNameField(
-              key: AppKeys.channelName(host, channel.id),
-              fleet: fleet,
-              device: device,
-              parameter: nameP,
-              channelLabel: number,
-            ),
-            SyncParameterField(
-              key: AppKeys.channelVolume(host, channel.id),
-              label: l10n.fieldLevel,
-              semanticLabel: l10n.channelField(number, l10n.fieldLevel),
-              value: device.volume(ch, io),
-              state: device.stateOf(volP),
-              unit: 'dB',
-              min: limits.volumeDb.min,
-              max: limits.volumeDb.max,
-              dragStep: 0.5,
-              enabled: device.canWrite(volP),
-              onSubmitted: (v) => fleet.setParameter(host, volP, v),
-            ),
-            SyncToggle(
-              key: AppKeys.channelMute(host, channel.id),
-              label: l10n.fieldMute,
-              semanticLabel: l10n.channelField(number, l10n.fieldMute),
-              value: device.muted(ch, io),
-              state: device.stateOf(muteP),
-              icon: Icons.volume_off_outlined,
-              activeColor: t.error,
-              enabled: device.canWrite(muteP),
-              onChanged: (v) => fleet.setParameter(host, muteP, v),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SyncParameterField(
-                  key: AppKeys.channelDelay(host, channel.id),
-                  label: l10n.fieldDelay,
-                  semanticLabel: l10n.channelField(number, l10n.fieldDelay),
-                  value: delay,
-                  state: device.stateOf(delayP),
-                  unit: 'ms',
-                  decimals: 2,
-                  min: limits.delayMs.min,
-                  max: limits.delayMs.max,
-                  dragStep: 0.1,
-                  enabled: device.canWrite(delayP),
-                  onSubmitted: (v) => fleet.setParameter(host, delayP, v),
-                ),
-                if (delay != null)
-                  Text(
-                    l10n.delayMetres(formatNumber(delay * 0.343, locale, decimals: 2)),
-                    style: AppText.label.copyWith(color: t.textSecondary),
-                  ),
-              ],
-            ),
-            if (!channel.isInput)
-              SyncToggle(
-                key: AppKeys.polarity(host, ch),
-                label: l10n.fieldPolarity,
-                semanticLabel: l10n.channelField(number, l10n.fieldPolarity),
-                value: device.value(DeviceParameter.polarity(ch)) as bool?,
-                state: device.stateOf(DeviceParameter.polarity(ch)),
-                icon: Icons.swap_vert,
-                activeColor: t.deviating,
-                onText: l10n.polarityInverted,
-                offText: l10n.polarityNormal,
-                enabled: device.canWrite(DeviceParameter.polarity(ch)),
-                onChanged: (v) => fleet.setParameter(host, DeviceParameter.polarity(ch), v),
-              ),
-          ],
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final ref in WorkspaceChannel.all.where((r) => r.isInput == inputs)) segment(ref),
+        ],
       ),
     );
+
+    return Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [group(true), group(false)]);
   }
 }
 
@@ -441,12 +286,16 @@ class ChannelNameField extends StatelessWidget {
     required this.device,
     required this.parameter,
     required this.channelLabel,
+    this.large = false,
   });
 
   final Fleet fleet;
   final FleetDevice device;
   final DeviceParameter parameter;
   final String channelLabel;
+
+  /// Title style without the `Name` label (inspector header).
+  final bool large;
 
   Future<void> _edit(BuildContext context, String current) async {
     final next = await showDialog<String>(
@@ -484,14 +333,16 @@ class ChannelNameField extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n.fieldName, style: AppText.label.copyWith(color: t.textSecondary)),
-                const SizedBox(width: 8),
+                if (!large) ...[
+                  Text(l10n.fieldName, style: AppText.label.copyWith(color: t.textSecondary)),
+                  const SizedBox(width: 8),
+                ],
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 180),
+                  constraints: BoxConstraints(maxWidth: large ? 220 : 180),
                   child: Text(
-                    name.isEmpty ? '–' : name,
-                    style: AppText.cardHeader.copyWith(
-                      color: enabled ? t.textPrimary : t.textSecondary,
+                    name.isEmpty ? (large ? channelLabel : '–') : name,
+                    style: (large ? AppText.displayTitle : AppText.cardHeader).copyWith(
+                      color: enabled || large ? t.textPrimary : t.textSecondary,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -557,24 +408,6 @@ class _NameDialogState extends State<_NameDialog> {
         ),
         FilledButton(key: AppKeys.nameSave, onPressed: _save, child: Text(l10n.save)),
       ],
-    );
-  }
-}
-
-class _Later extends StatelessWidget {
-  const _Later({required this.area});
-  final String area;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Text(
-        context.l10n.laterMilestone(area),
-        textAlign: TextAlign.center,
-        style: AppText.body.copyWith(color: t.textSecondary),
-      ),
     );
   }
 }

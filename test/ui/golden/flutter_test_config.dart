@@ -22,9 +22,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'assets/fonts/inter/Inter-Medium.ttf',
     'assets/fonts/inter/Inter-SemiBold.ttf',
   ]);
-  await load('JetBrainsMono', [
-    'assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf',
-    'assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf',
+  await load('InterDisplay', [
+    'assets/fonts/inter/InterDisplay-Medium.ttf',
+    'assets/fonts/inter/InterDisplay-SemiBold.ttf',
   ]);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   final icons = File('$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');

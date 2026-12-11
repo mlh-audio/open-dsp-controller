@@ -35,8 +35,8 @@ class OpenDspApp extends StatelessWidget {
           navigatorKey: navigatorKey,
           onGenerateTitle: (context) => context.l10n.appTitle,
           debugShowCheckedModeBanner: false,
-          theme: buildAppTheme(Brightness.light),
-          darkTheme: buildAppTheme(Brightness.dark),
+          theme: _lightTheme,
+          darkTheme: _darkTheme,
           themeMode: switch (s.theme) {
             AppThemeChoice.dark => ThemeMode.dark,
             AppThemeChoice.light => ThemeMode.light,
@@ -57,6 +57,11 @@ class OpenDspApp extends StatelessWidget {
     );
   }
 }
+
+/// Built once: a theme that is not identical on every rebuild would make
+/// MaterialApp animate between two equal themes after each notification.
+final ThemeData _lightTheme = buildAppTheme(Brightness.light);
+final ThemeData _darkTheme = buildAppTheme(Brightness.dark);
 
 class _MacMenu extends StatelessWidget {
   const _MacMenu({required this.child});

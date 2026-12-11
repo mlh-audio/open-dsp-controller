@@ -150,7 +150,7 @@ void main() {
       const off = '192.0.2.13';
       h.demo.setScenario(off, const DemoScenario(DemoScenarioKind.offline));
       await h.settle(const Duration(milliseconds: 4500));
-      await h.hold(find.byKey(AppKeys.muteAll));
+      await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 2300));
       await h.settle(const Duration(seconds: 2));
       expect(h.demo.amp(off).applied, isEmpty);
       final muteEvents = h.controller.eventLog.events.where((e) => e.kind == EventKind.muteAll);
@@ -159,9 +159,13 @@ void main() {
       expect(text, 'Mute all: 3/3 amps confirmed');
     });
 
-    testApp('UI lock hides mute all', (h) async {
+    testApp('UI lock disables mute all', (h) async {
       await h.tap(find.byKey(AppKeys.uiLock));
-      expect(find.byKey(AppKeys.muteAll), findsNothing);
+      expect(find.byKey(AppKeys.muteAll), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 2300));
+      await h.settle(const Duration(seconds: 1));
+      expect(h.controller.fleet!.canRestoreMutes, isFalse);
+      expect(h.device(host).outputMuted(0), isFalse);
     });
 
     testApp('iPad portrait uses compact cards with the same controls', (h) async {

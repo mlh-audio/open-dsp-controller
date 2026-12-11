@@ -110,6 +110,9 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.writeFailed => evWriteFailed,
       EventKind.muteAll => evMuteAll,
       EventKind.unmuteAll => evUnmuteAll,
+      EventKind.mutesRestored => evMutesRestored,
+      EventKind.undone => evUndone,
+      EventKind.redone => evRedone,
       EventKind.changedOnDevice => paramChangedOnDevice,
     };
     return e.detail == null ? text : '$text: ${e.detail}';

@@ -26,6 +26,7 @@ class SyncParameterField extends StatefulWidget {
     this.showLabel = true,
     this.dragStep,
     this.semanticLabel,
+    this.valueStyle,
   });
 
   final String label;
@@ -49,6 +50,10 @@ class SyncParameterField extends StatefulWidget {
   /// Name in the semantics label when the visible [label] is too short on
   /// its own (`Level` → `In 1 level`).
   final String? semanticLabel;
+
+  /// Large display of the value (inspector level); the unit is drawn
+  /// smaller next to it.
+  final TextStyle? valueStyle;
 
   @override
   State<SyncParameterField> createState() => _SyncParameterFieldState();
@@ -152,6 +157,24 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
               onTapOutside: (_) => setState(() => _editing = false),
             ),
           )
+        : widget.valueStyle != null
+        ? Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: valueText,
+                  style: widget.valueStyle!.copyWith(
+                    color: widget.enabled ? t.textPrimary : t.textSecondary,
+                  ),
+                ),
+                if (widget.unit.isNotEmpty)
+                  TextSpan(
+                    text: ' ${widget.unit}',
+                    style: AppText.body.copyWith(color: t.textTertiary),
+                  ),
+              ],
+            ),
+          )
         : Text(
             '$valueText$unit',
             style: AppText.value.copyWith(color: widget.enabled ? t.textPrimary : t.textSecondary),
@@ -173,7 +196,9 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
             constraints: const BoxConstraints(minHeight: 44),
             // Content vertically centred in the 44 pt target.
             child: Align(
-              alignment: widget.showLabel ? Alignment.centerLeft : Alignment.centerRight,
+              alignment: widget.showLabel || widget.valueStyle != null
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
               widthFactor: 1,
               heightFactor: 1,
               child: Padding(

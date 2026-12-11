@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
+import 'undo_history.dart';
 
 /// One amp the app opened (manual IP, or picked from the discovery list),
 /// with its monitor and parameter model once the discovery reply told the
@@ -136,7 +137,7 @@ enum WriteBlock {
 }
 
 /// What a control did, for the event log.
-enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel }
+enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel, undo, redo }
 
 /// Result of mute all / unmute all for one amp.
 class FleetMuteResult {
@@ -245,6 +246,15 @@ class Fleet extends ChangeNotifier {
 
   /// Called with the changes made outside this app that a [refresh] found.
   void Function(FleetDevice device, List<ExternalChange> changes)? onExternalChanges;
+
+  /// Undo/redo of the app's own confirmed writes in this session
+  /// (addendum 8). Ends with the fleet.
+  final UndoHistory history = UndoHistory();
+
+  /// Output mutes of each amp before the last "mute all", per host
+  /// (addendum 8: unmute restores them). Kept until restored or the app
+  /// quits.
+  final Map<String, List<bool>> _muteSnapshot = {};
 
   bool _discoveryOpen = false;
   int _probesWhileOpen = 0;
@@ -515,12 +525,22 @@ class Fleet extends ChangeNotifier {
   Future<ParameterWriteResult?> _write(
     String host,
     FleetWriteKind kind,
-    Map<DeviceParameter, Object> values,
-  ) async {
+    Map<DeviceParameter, Object> values, {
+    bool record = true,
+  }) async {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable) return null;
     final what = values.entries.map((e) => '${e.key.name}=${e.value}').join(', ');
+    // Confirmed values before the write, for undo (standby is not undone:
+    // it has its own confirmation, spec 9).
+    final before = <DeviceParameter, Object>{};
+    if (record && kind != FleetWriteKind.standby) {
+      for (final k in values.keys) {
+        final v = d.value(k);
+        if (v != null) before[k] = v;
+      }
+    }
     final Future<ParameterWriteResult> future;
     try {
       future = p.setAll(values);
@@ -537,9 +557,56 @@ class Fleet extends ChangeNotifier {
     notifyListeners();
     final r = await future;
     if (_disposed) return r;
+    if (r.ok && before.length == values.length) {
+      final after = <DeviceParameter, Object>{
+        for (final k in values.keys) k: d.value(k) ?? values[k]!,
+      };
+      // A write that changed nothing is no step.
+      if (UndoStep.changedSince(before, (k) => after[k]).isNotEmpty) {
+        history.record(
+          UndoStep(host: host, deviceName: d.displayName, before: before, after: after),
+        );
+      }
+    }
     onWrite?.call(d, kind, what, r);
     notifyListeners();
     return r;
+  }
+
+  /// Writes back the values before the last own change (addendum 8),
+  /// verified like any write. If a value was changed outside the app since,
+  /// nothing is sent and [UndoOutcome.conflict] asks the caller to confirm
+  /// with [force].
+  Future<UndoOutcome> undo({bool force = false}) => _travel(undo: true, force: force);
+
+  /// Writes the undone change again.
+  Future<UndoOutcome> redo({bool force = false}) => _travel(undo: false, force: force);
+
+  /// Parameters of the next undo (or redo) step changed outside the app.
+  List<DeviceParameter> conflictsOf({required bool undo}) {
+    final step = undo ? history.nextUndo : history.nextRedo;
+    final d = step == null ? null : _devices[step.host];
+    if (step == null || d == null) return const [];
+    return UndoStep.changedSince(undo ? step.after : step.before, d.value);
+  }
+
+  Future<UndoOutcome> _travel({required bool undo, required bool force}) async {
+    final step = undo ? history.nextUndo : history.nextRedo;
+    if (step == null) return UndoOutcome.empty;
+    final d = _devices[step.host];
+    if (d == null || !d.controllable) return UndoOutcome.unavailable;
+    if (!force && conflictsOf(undo: undo).isNotEmpty) return UndoOutcome.conflict;
+    final r = await _write(
+      step.host,
+      undo ? FleetWriteKind.undo : FleetWriteKind.redo,
+      undo ? step.before : step.after,
+      record: false,
+    );
+    if (r == null) return UndoOutcome.unavailable;
+    if (!r.ok) return UndoOutcome.failed;
+    undo ? history.undone() : history.redone();
+    notifyListeners();
+    return UndoOutcome.done;
   }
 
   /// Devices mute all / unmute all acts on: online, state known, not
@@ -556,17 +623,70 @@ class Fleet extends ChangeNotifier {
     return ds.every((d) => List.generate(4, d.outputMuted).every((m) => m == true));
   }
 
+  /// Mute all was used and the previous mute states can be restored.
+  bool get canRestoreMutes => _muteSnapshot.isNotEmpty;
+
   /// Mutes (or unmutes) every output of every controllable amp, one
   /// verified transaction per amp, all amps in parallel. Result per amp.
+  ///
+  /// Muting first keeps each amp's current output mutes, so
+  /// [restoreMutes] can bring them back (addendum 8). An amp already in the
+  /// snapshot keeps its first entry (mute all pressed again before
+  /// restoring).
   Future<List<FleetMuteResult>> muteAll({bool muted = true}) async {
     final targets = controllableDevices;
+    if (muted) {
+      for (final d in targets) {
+        final now = List.generate(4, d.outputMuted);
+        if (!_muteSnapshot.containsKey(d.host) && now.every((m) => m != null)) {
+          _muteSnapshot[d.host] = [for (final m in now) m!];
+        }
+      }
+    } else {
+      _muteSnapshot.clear();
+    }
+    return _sendMutes(
+      targets,
+      (d) => {for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): muted},
+      muted ? FleetWriteKind.muteAll : FleetWriteKind.unmuteAll,
+    );
+  }
+
+  /// Unmutes after "mute all" by restoring each amp's output mutes from
+  /// before (channels muted on purpose stay muted). Amps that are not
+  /// reachable now keep their entry for a later try.
+  Future<List<FleetMuteResult>> restoreMutes() async {
+    final targets = [
+      for (final d in controllableDevices)
+        if (_muteSnapshot.containsKey(d.host)) d,
+    ];
+    final results = await _sendMutes(
+      targets,
+      (d) => {
+        for (var ch = 0; ch < 4; ch++)
+          DeviceParameter.mute(ch, ChannelIo.output): _muteSnapshot[d.host]![ch],
+      },
+      FleetWriteKind.unmuteAll,
+    );
+    for (final r in results) {
+      if (r.ok) _muteSnapshot.remove(r.device.host);
+    }
+    // Amps removed from the show meanwhile have nothing to restore.
+    _muteSnapshot.removeWhere((host, _) => !_devices.containsKey(host));
+    notifyListeners();
+    return results;
+  }
+
+  Future<List<FleetMuteResult>> _sendMutes(
+    List<FleetDevice> targets,
+    Map<DeviceParameter, Object> Function(FleetDevice d) values,
+    FleetWriteKind kind,
+  ) async {
     notifyListeners();
     final results = await Future.wait([
       for (final d in targets)
         d.parameters!
-            .setAll({
-              for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): muted,
-            })
+            .setAll(values(d))
             .then<FleetMuteResult>(
               (r) => FleetMuteResult(d, r),
               onError: (Object e) => FleetMuteResult(d, null, error: e.toString()),
@@ -575,9 +695,7 @@ class Fleet extends ChangeNotifier {
     if (_disposed) return results;
     for (final r in results) {
       final res = r.result;
-      if (res != null) {
-        onWrite?.call(r.device, muted ? FleetWriteKind.muteAll : FleetWriteKind.unmuteAll, '', res);
-      }
+      if (res != null) onWrite?.call(r.device, kind, '', res);
     }
     notifyListeners();
     return results;

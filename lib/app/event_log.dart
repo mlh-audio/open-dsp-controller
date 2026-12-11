@@ -27,6 +27,9 @@ enum EventKind {
   writeFailed,
   muteAll,
   unmuteAll,
+  mutesRestored,
+  undone,
+  redone,
   changedOnDevice,
 }
 

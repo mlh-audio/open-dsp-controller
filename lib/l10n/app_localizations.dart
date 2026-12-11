@@ -105,35 +105,11 @@ abstract class AppLocalizations {
   /// **'Groups'**
   String get navGroups;
 
-  /// No description provided for @navPresets.
-  ///
-  /// In en, this message translates to:
-  /// **'Presets & files'**
-  String get navPresets;
-
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get navSettings;
-
-  /// No description provided for @modeLive.
-  ///
-  /// In en, this message translates to:
-  /// **'Live'**
-  String get modeLive;
-
-  /// No description provided for @modeDemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo'**
-  String get modeDemo;
-
-  /// No description provided for @modeSwitchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Mode'**
-  String get modeSwitchLabel;
 
   /// No description provided for @demoBanner.
   ///
@@ -984,13 +960,13 @@ abstract class AppLocalizations {
   /// No description provided for @muteAllHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold to mute all outputs'**
+  /// **'Hold 2 s to mute all outputs'**
   String get muteAllHold;
 
   /// No description provided for @unmuteAllHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold to unmute all outputs'**
+  /// **'Hold 2 s to unmute all outputs'**
   String get unmuteAllHold;
 
   /// No description provided for @muteAllResult.
@@ -1269,30 +1245,6 @@ abstract class AppLocalizations {
   /// **'Channel'**
   String get workspaceChannels;
 
-  /// No description provided for @tabRouting.
-  ///
-  /// In en, this message translates to:
-  /// **'Input & routing'**
-  String get tabRouting;
-
-  /// No description provided for @tabMatrix.
-  ///
-  /// In en, this message translates to:
-  /// **'Matrix'**
-  String get tabMatrix;
-
-  /// No description provided for @tabFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters & EQ'**
-  String get tabFilters;
-
-  /// No description provided for @tabDynamics.
-  ///
-  /// In en, this message translates to:
-  /// **'Dynamics & protection'**
-  String get tabDynamics;
-
   /// No description provided for @fieldName.
   ///
   /// In en, this message translates to:
@@ -1527,17 +1479,347 @@ abstract class AppLocalizations {
   /// **'+{step} dB'**
   String stepUp(String step);
 
-  /// No description provided for @laterMilestone.
-  ///
-  /// In en, this message translates to:
-  /// **'{area} follows in a later version of the app.'**
-  String laterMilestone(String area);
-
   /// No description provided for @evChannelWrite.
   ///
   /// In en, this message translates to:
   /// **'Channel setting'**
   String get evChannelWrite;
+
+  /// No description provided for @navLivePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Live page'**
+  String get navLivePage;
+
+  /// No description provided for @navScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get navScenes;
+
+  /// No description provided for @sidebarShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get sidebarShow;
+
+  /// No description provided for @sidebarAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Amps'**
+  String get sidebarAmps;
+
+  /// No description provided for @sidebarNoAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'No amp in this show yet'**
+  String get sidebarNoAmps;
+
+  /// No description provided for @sidebarNoGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet'**
+  String get sidebarNoGroups;
+
+  /// No description provided for @sidebarOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sidebar'**
+  String get sidebarOpen;
+
+  /// No description provided for @livePageLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The live page is built from your groups. Both follow in a later version.'**
+  String get livePageLater;
+
+  /// No description provided for @ampsInShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No amps} =1{1 amp} other{{count} amps}}'**
+  String ampsInShow(int count);
+
+  /// No description provided for @connectionDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo show'**
+  String get connectionDemo;
+
+  /// No description provided for @connectionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No amp connected'**
+  String get connectionNone;
+
+  /// No description provided for @connectionConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Connected to 1 amp} other{Connected to {count} amps}}'**
+  String connectionConnected(int count);
+
+  /// No description provided for @menuOpenDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open demo show'**
+  String get menuOpenDemo;
+
+  /// No description provided for @menuLeaveDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave demo show'**
+  String get menuLeaveDemo;
+
+  /// No description provided for @inspectorToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the inspector'**
+  String get inspectorToggle;
+
+  /// No description provided for @inspectorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a channel to see its details here.'**
+  String get inspectorEmpty;
+
+  /// No description provided for @signalFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal flow'**
+  String get signalFlow;
+
+  /// No description provided for @liveValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Live values'**
+  String get liveValues;
+
+  /// No description provided for @faderSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} level fader'**
+  String faderSemantics(String channel);
+
+  /// No description provided for @muteAllShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all'**
+  String get muteAllShort;
+
+  /// No description provided for @unmuteAllShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute all'**
+  String get unmuteAllShort;
+
+  /// No description provided for @unmuteRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted · restore'**
+  String get unmuteRestore;
+
+  /// No description provided for @unmuteRestoreHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: restore the mute states from before mute all'**
+  String get unmuteRestoreHold;
+
+  /// No description provided for @evMutesRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute states restored'**
+  String get evMutesRestored;
+
+  /// No description provided for @evUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get evUndone;
+
+  /// No description provided for @evRedone.
+  ///
+  /// In en, this message translates to:
+  /// **'Redone'**
+  String get evRedone;
+
+  /// No description provided for @undoNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to undo'**
+  String get undoNothing;
+
+  /// No description provided for @redoNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to redo'**
+  String get redoNothing;
+
+  /// No description provided for @undoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo: {what}'**
+  String undoTooltip(String what);
+
+  /// No description provided for @redoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo: {what}'**
+  String redoTooltip(String what);
+
+  /// No description provided for @undoConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on the device'**
+  String get undoConflictTitle;
+
+  /// No description provided for @undoConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{fields} changed outside this app since. Write the earlier value anyway?'**
+  String undoConflictBody(String fields);
+
+  /// No description provided for @undoConflictOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write anyway'**
+  String get undoConflictOverwrite;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo was not confirmed by the amp'**
+  String get undoFailed;
+
+  /// No description provided for @blockSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get blockSource;
+
+  /// No description provided for @blockInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get blockInput;
+
+  /// No description provided for @blockMatrix.
+  ///
+  /// In en, this message translates to:
+  /// **'Matrix'**
+  String get blockMatrix;
+
+  /// No description provided for @blockHpLp.
+  ///
+  /// In en, this message translates to:
+  /// **'HP / LP'**
+  String get blockHpLp;
+
+  /// No description provided for @blockPeq.
+  ///
+  /// In en, this message translates to:
+  /// **'PEQ'**
+  String get blockPeq;
+
+  /// No description provided for @blockFir.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR'**
+  String get blockFir;
+
+  /// No description provided for @blockLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter'**
+  String get blockLimiter;
+
+  /// No description provided for @blockOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get blockOutput;
+
+  /// No description provided for @blockSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{block}, {summary}, {state}'**
+  String blockSemantics(String block, String summary, String state);
+
+  /// No description provided for @blockReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{block}: values as read from the amp. Editing follows in a later version.'**
+  String blockReadOnly(String block);
+
+  /// No description provided for @chainNoRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'no route'**
+  String get chainNoRoute;
+
+  /// No description provided for @chainHpLp.
+  ///
+  /// In en, this message translates to:
+  /// **'HP {hp} · LP {lp}'**
+  String chainHpLp(String hp, String lp);
+
+  /// No description provided for @chainPeq.
+  ///
+  /// In en, this message translates to:
+  /// **'{on} of {total} on'**
+  String chainPeq(int on, int total);
+
+  /// No description provided for @chainFirActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get chainFirActive;
+
+  /// No description provided for @chainFirBypassed.
+  ///
+  /// In en, this message translates to:
+  /// **'bypassed'**
+  String get chainFirBypassed;
+
+  /// No description provided for @chainLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS {rms} · Peak {peak}'**
+  String chainLimiter(String rms, String peak);
+
+  /// No description provided for @outputModeLowZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-Z'**
+  String get outputModeLowZ;
+
+  /// No description provided for @filterHighPass.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass'**
+  String get filterHighPass;
+
+  /// No description provided for @filterLowPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-pass'**
+  String get filterLowPass;
+
+  /// No description provided for @filterBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {n}'**
+  String filterBand(int n);
+
+  /// No description provided for @limiterRms.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS limiter'**
+  String get limiterRms;
+
+  /// No description provided for @limiterPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak limiter'**
+  String get limiterPeak;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -6,10 +6,13 @@ import '../theme/tokens.dart';
 
 /// Navigation target whose content follows in a later milestone.
 class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen({super.key, required this.icon, required this.title});
+  const PlaceholderScreen({super.key, required this.icon, required this.title, this.message});
 
   final IconData icon;
   final String title;
+
+  /// What is missing and what comes next; defaults to "comes later".
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +23,12 @@ class PlaceholderScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: t.textSecondary),
+            Icon(icon, size: 36, color: t.textTertiary),
             const SizedBox(height: 12),
             Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
             const SizedBox(height: 4),
             Text(
-              context.l10n.comingLater,
+              message ?? context.l10n.comingLater,
               textAlign: TextAlign.center,
               style: AppText.body.copyWith(color: t.textSecondary),
             ),

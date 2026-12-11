@@ -25,9 +25,8 @@ Shipped with the app (pub packages from pubspec.lock, plus the SDK)
 
 Fonts bundled with the app (assets/fonts/)
 ------------------------------------------
-- Inter 4.1 (The Inter Project Authors): SIL Open Font License 1.1
-- JetBrains Mono 2.304 (The JetBrains Mono Project Authors): SIL Open Font
-  License 1.1
+- Inter 4.1 and Inter Display 4.1 (The Inter Project Authors): SIL Open
+  Font License 1.1
 The OFL texts ship with the app (assets/fonts/*/OFL.txt) and are
 registered with Flutter's LicenseRegistry, so they appear on the licence
 page (About > Licences).

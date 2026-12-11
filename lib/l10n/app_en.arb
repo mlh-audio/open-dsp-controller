@@ -3,11 +3,7 @@
   "appTitle": "Open DSP Controller",
   "navOverview": "Overview",
   "navGroups": "Groups",
-  "navPresets": "Presets & files",
   "navSettings": "Settings",
-  "modeLive": "Live",
-  "modeDemo": "Demo",
-  "modeSwitchLabel": "Mode",
   "demoBanner": "DEMO – no real amp",
   "lockUi": "Lock controls (view only)",
   "unlockHold": "Hold to unlock",
@@ -252,8 +248,8 @@
   "discNormal": "Normal",
   "discUnknown": "Status ?",
   "emptyLiveSearch": "Search the network",
-  "muteAllHold": "Hold to mute all outputs",
-  "unmuteAllHold": "Hold to unmute all outputs",
+  "muteAllHold": "Hold 2 s to mute all outputs",
+  "unmuteAllHold": "Hold 2 s to unmute all outputs",
   "muteAllResult": "Mute all: {ok}/{total} amps confirmed",
   "@muteAllResult": {
     "placeholders": {
@@ -426,10 +422,6 @@
   "workspaceBack": "Overview",
   "workspaceUnavailable": "This amp is no longer open.",
   "workspaceChannels": "Channel",
-  "tabRouting": "Input & routing",
-  "tabMatrix": "Matrix",
-  "tabFilters": "Filters & EQ",
-  "tabDynamics": "Dynamics & protection",
   "fieldName": "Name",
   "fieldLevel": "Level",
   "fieldMute": "Mute",
@@ -596,13 +588,160 @@
       }
     }
   },
-  "laterMilestone": "{area} follows in a later version of the app.",
-  "@laterMilestone": {
+  "evChannelWrite": "Channel setting",
+  "navLivePage": "Live page",
+  "navScenes": "Scenes",
+  "sidebarShow": "Show",
+  "sidebarAmps": "Amps",
+  "sidebarNoAmps": "No amp in this show yet",
+  "sidebarNoGroups": "No groups yet",
+  "sidebarOpen": "Show sidebar",
+  "livePageLater": "The live page is built from your groups. Both follow in a later version.",
+  "ampsInShow": "{count, plural, =0{No amps} =1{1 amp} other{{count} amps}}",
+  "@ampsInShow": {
     "placeholders": {
-      "area": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionDemo": "Demo show",
+  "connectionNone": "No amp connected",
+  "connectionConnected": "{count, plural, =1{Connected to 1 amp} other{Connected to {count} amps}}",
+  "@connectionConnected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuOpenDemo": "Open demo show",
+  "menuLeaveDemo": "Leave demo show",
+  "inspectorToggle": "Show or hide the inspector",
+  "inspectorEmpty": "Select a channel to see its details here.",
+  "signalFlow": "Signal flow",
+  "liveValues": "Live values",
+  "faderSemantics": "{channel} level fader",
+  "@faderSemantics": {
+    "placeholders": {
+      "channel": {
         "type": "String"
       }
     }
   },
-  "evChannelWrite": "Channel setting"
+  "muteAllShort": "Mute all",
+  "unmuteAllShort": "Unmute all",
+  "unmuteRestore": "Muted · restore",
+  "unmuteRestoreHold": "Hold 2 s: restore the mute states from before mute all",
+  "evMutesRestored": "Mute states restored",
+  "evUndone": "Undone",
+  "evRedone": "Redone",
+  "undoNothing": "Nothing to undo",
+  "redoNothing": "Nothing to redo",
+  "undoTooltip": "Undo: {what}",
+  "@undoTooltip": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "redoTooltip": "Redo: {what}",
+  "@redoTooltip": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "undoConflictTitle": "Changed on the device",
+  "undoConflictBody": "{fields} changed outside this app since. Write the earlier value anyway?",
+  "@undoConflictBody": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "undoConflictOverwrite": "Write anyway",
+  "undoFailed": "Undo was not confirmed by the amp",
+  "blockSource": "Source",
+  "blockInput": "Input",
+  "blockMatrix": "Matrix",
+  "blockHpLp": "HP / LP",
+  "blockPeq": "PEQ",
+  "blockFir": "FIR",
+  "blockLimiter": "Limiter",
+  "blockOutput": "Output",
+  "blockSemantics": "{block}, {summary}, {state}",
+  "@blockSemantics": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "blockReadOnly": "{block}: values as read from the amp. Editing follows in a later version.",
+  "@blockReadOnly": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "chainNoRoute": "no route",
+  "chainHpLp": "HP {hp} · LP {lp}",
+  "@chainHpLp": {
+    "placeholders": {
+      "hp": {
+        "type": "String"
+      },
+      "lp": {
+        "type": "String"
+      }
+    }
+  },
+  "chainPeq": "{on} of {total} on",
+  "@chainPeq": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chainFirActive": "active",
+  "chainFirBypassed": "bypassed",
+  "chainLimiter": "RMS {rms} · Peak {peak}",
+  "@chainLimiter": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeLowZ": "Low-Z",
+  "filterHighPass": "High-pass",
+  "filterLowPass": "Low-pass",
+  "filterBand": "Band {n}",
+  "@filterBand": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "limiterRms": "RMS limiter",
+  "limiterPeak": "Peak limiter"
 }

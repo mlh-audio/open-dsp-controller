@@ -18,18 +18,22 @@ void main() {
     expect(find.text('4/4 in sync'), findsOneWidget);
   });
 
-  testApp('navigation reaches every destination', (h) async {
+  testApp('sidebar reaches every destination', (h) async {
+    await h.tap(find.byKey(AppKeys.navLivePage));
+    expect(find.byKey(AppKeys.screenLivePage), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.navScenes));
+    expect(find.byKey(AppKeys.screenScenes), findsOneWidget);
     await h.tap(find.byKey(AppKeys.navGroups));
     expect(find.byKey(AppKeys.screenGroups), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.navPresets));
-    expect(find.byKey(AppKeys.screenPresets), findsOneWidget);
     await h.tap(find.byKey(AppKeys.navSettings));
     expect(find.byKey(AppKeys.screenSettings), findsOneWidget);
     await h.tap(find.byKey(AppKeys.navOverview));
     expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
   });
 
-  testApp('narrow window uses the bottom navigation bar', (h) async {
+  testApp('narrow window puts the sidebar into a drawer', (h) async {
+    expect(find.byKey(AppKeys.navSettings), findsNothing);
+    await h.tap(find.byKey(AppKeys.sidebarToggle));
     await h.tap(find.byKey(AppKeys.navSettings));
     expect(find.byKey(AppKeys.screenSettings), findsOneWidget);
   }, size: TestSizes.narrow);
@@ -41,8 +45,8 @@ void main() {
     expect(find.byKey(AppKeys.screenAbout), findsOneWidget);
   });
 
-  testApp('mode switch: demo to live shows the empty state and no banner', (h) async {
-    await h.tap(find.byKey(AppKeys.modeLive));
+  testApp('menu: leaving the demo show shows the empty state and no banner', (h) async {
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
     expect(h.controller.mode, AppMode.live);
     expect(find.byKey(AppKeys.demoBanner), findsNothing);
     expect(find.byKey(AppKeys.emptyTryDemo), findsOneWidget);

@@ -19,19 +19,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navGroups => 'Gruppen';
 
   @override
-  String get navPresets => 'Presets & Dateien';
-
-  @override
   String get navSettings => 'Einstellungen';
-
-  @override
-  String get modeLive => 'Live';
-
-  @override
-  String get modeDemo => 'Demo';
-
-  @override
-  String get modeSwitchLabel => 'Modus';
 
   @override
   String get demoBanner => 'DEMO – kein echter Verstärker';
@@ -490,10 +478,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyLiveSearch => 'Netzwerk durchsuchen';
 
   @override
-  String get muteAllHold => 'Halten: alle Ausgänge stumm';
+  String get muteAllHold => '2 s halten: alle Ausgänge stumm';
 
   @override
-  String get unmuteAllHold => 'Halten: alle Ausgänge wieder laut';
+  String get unmuteAllHold => '2 s halten: alle Ausgänge wieder laut';
 
   @override
   String muteAllResult(int ok, int total) {
@@ -665,18 +653,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get workspaceChannels => 'Kanal';
 
   @override
-  String get tabRouting => 'Eingang & Routing';
-
-  @override
-  String get tabMatrix => 'Matrix';
-
-  @override
-  String get tabFilters => 'Filter & EQ';
-
-  @override
-  String get tabDynamics => 'Dynamik & Schutz';
-
-  @override
   String get fieldName => 'Name';
 
   @override
@@ -829,10 +805,212 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String laterMilestone(String area) {
-    return '$area folgt in einer späteren Version der App.';
+  String get evChannelWrite => 'Kanaleinstellung';
+
+  @override
+  String get navLivePage => 'Live-Seite';
+
+  @override
+  String get navScenes => 'Szenen';
+
+  @override
+  String get sidebarShow => 'Show';
+
+  @override
+  String get sidebarAmps => 'Verstärker';
+
+  @override
+  String get sidebarNoAmps => 'Noch kein Verstärker in dieser Show';
+
+  @override
+  String get sidebarNoGroups => 'Noch keine Gruppen';
+
+  @override
+  String get sidebarOpen => 'Seitenleiste zeigen';
+
+  @override
+  String get livePageLater =>
+      'Die Live-Seite wird aus deinen Gruppen gebaut. Beides folgt in einer späteren Version.';
+
+  @override
+  String ampsInShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Verstärker',
+      one: '1 Verstärker',
+      zero: 'Keine Verstärker',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get evChannelWrite => 'Kanaleinstellung';
+  String get connectionDemo => 'Demo-Show';
+
+  @override
+  String get connectionNone => 'Kein Verstärker verbunden';
+
+  @override
+  String connectionConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mit $count Amps verbunden',
+      one: 'Mit 1 Amp verbunden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuOpenDemo => 'Demo-Show öffnen';
+
+  @override
+  String get menuLeaveDemo => 'Demo-Show verlassen';
+
+  @override
+  String get inspectorToggle => 'Inspector ein- oder ausblenden';
+
+  @override
+  String get inspectorEmpty => 'Wähle einen Kanal, um hier seine Details zu sehen.';
+
+  @override
+  String get signalFlow => 'Signalfluss';
+
+  @override
+  String get liveValues => 'Live-Werte';
+
+  @override
+  String faderSemantics(String channel) {
+    return '$channel Pegelregler';
+  }
+
+  @override
+  String get muteAllShort => 'Alles stumm';
+
+  @override
+  String get unmuteAllShort => 'Alle laut';
+
+  @override
+  String get unmuteRestore => 'Stumm · zurück';
+
+  @override
+  String get unmuteRestoreHold =>
+      '2 s halten: Stummschaltungen von vor „Alles stumm“ wiederherstellen';
+
+  @override
+  String get evMutesRestored => 'Stummschaltungen wiederhergestellt';
+
+  @override
+  String get evUndone => 'Rückgängig gemacht';
+
+  @override
+  String get evRedone => 'Wiederhergestellt';
+
+  @override
+  String get undoNothing => 'Nichts rückgängig zu machen';
+
+  @override
+  String get redoNothing => 'Nichts wiederherzustellen';
+
+  @override
+  String undoTooltip(String what) {
+    return 'Rückgängig: $what';
+  }
+
+  @override
+  String redoTooltip(String what) {
+    return 'Wiederholen: $what';
+  }
+
+  @override
+  String get undoConflictTitle => 'Am Gerät geändert';
+
+  @override
+  String undoConflictBody(String fields) {
+    return '$fields wurde inzwischen außerhalb dieser App geändert. Trotzdem den früheren Wert schreiben?';
+  }
+
+  @override
+  String get undoConflictOverwrite => 'Trotzdem schreiben';
+
+  @override
+  String get undoFailed => 'Rückgängig wurde vom Verstärker nicht bestätigt';
+
+  @override
+  String get blockSource => 'Quelle';
+
+  @override
+  String get blockInput => 'Eingang';
+
+  @override
+  String get blockMatrix => 'Matrix';
+
+  @override
+  String get blockHpLp => 'HP / LP';
+
+  @override
+  String get blockPeq => 'PEQ';
+
+  @override
+  String get blockFir => 'FIR';
+
+  @override
+  String get blockLimiter => 'Limiter';
+
+  @override
+  String get blockOutput => 'Ausgang';
+
+  @override
+  String blockSemantics(String block, String summary, String state) {
+    return '$block, $summary, $state';
+  }
+
+  @override
+  String blockReadOnly(String block) {
+    return '$block: Werte wie vom Verstärker gelesen. Bearbeiten folgt in einer späteren Version.';
+  }
+
+  @override
+  String get chainNoRoute => 'kein Weg';
+
+  @override
+  String chainHpLp(String hp, String lp) {
+    return 'HP $hp · LP $lp';
+  }
+
+  @override
+  String chainPeq(int on, int total) {
+    return '$on von $total aktiv';
+  }
+
+  @override
+  String get chainFirActive => 'aktiv';
+
+  @override
+  String get chainFirBypassed => 'umgangen';
+
+  @override
+  String chainLimiter(String rms, String peak) {
+    return 'RMS $rms · Peak $peak';
+  }
+
+  @override
+  String get outputModeLowZ => 'Low-Z';
+
+  @override
+  String get filterHighPass => 'Hochpass';
+
+  @override
+  String get filterLowPass => 'Tiefpass';
+
+  @override
+  String filterBand(int n) {
+    return 'Band $n';
+  }
+
+  @override
+  String get limiterRms => 'RMS-Limiter';
+
+  @override
+  String get limiterPeak => 'Peak-Limiter';
 }
