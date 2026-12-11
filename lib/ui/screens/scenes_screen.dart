@@ -455,12 +455,17 @@ Future<void> storeScene(BuildContext context, AppController c) async {
     confirm: l10n.sceneSave,
     details: [
       Text(
-        reachable == 0 || slot == null
+        scenes.isOffline
+            ? l10n.sceneStoreOffline
+            : reachable == 0 || slot == null
             ? l10n.sceneStoreShowOnly
             : l10n.sceneStoreWhere(slot + 1, reachable),
       ),
       if (overwrites.isNotEmpty) ...[const SizedBox(height: AppSpace.m), _Overwrites(overwrites)],
-      if (reachable > 0) ...[const SizedBox(height: AppSpace.m), _PowerWarning()],
+      if (reachable > 0 && !scenes.isOffline) ...[
+        const SizedBox(height: AppSpace.m),
+        _PowerWarning(),
+      ],
     ],
   );
   if (name != null) await scenes.store(name);
@@ -640,6 +645,8 @@ class _RecallSheet extends StatelessWidget {
                   a.label,
                   switch (a.method) {
                     SceneRecallMethod.slot => l10n.sceneAmpViaSlot((slot ?? 0) + 1),
+                    SceneRecallMethod.import when controller.scenes.isOffline =>
+                      l10n.sceneAmpOfflineShow,
                     SceneRecallMethod.import => l10n.sceneAmpViaImport,
                     SceneRecallMethod.skip => l10n.sceneAmpSkipped,
                   },

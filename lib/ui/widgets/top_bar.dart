@@ -4,6 +4,7 @@ import '../../app/app_controller.dart';
 import '../../app/fleet.dart';
 import '../app_shell.dart' show runUndo;
 import '../keys.dart';
+import 'show_sync_dialog.dart' show openShowFileWithMessage, saveShowFileWithMessage;
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -114,7 +115,7 @@ class TopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpace.m),
-              _FleetSummary(fleet: fleet, compact: narrow),
+              _FleetSummary(fleet: fleet, compact: narrow, offline: c.mode == AppMode.offline),
               const SizedBox(width: AppSpace.s),
               ProblemCounter(
                 controller: c,
@@ -173,6 +174,10 @@ class TopBar extends StatelessWidget {
                   'settings' => onSettings(),
                   'demo' => c.openDemoShow(l10n.connectionDemo),
                   'live' || 'close' => c.closeShow(),
+                  'offline' => c.workOffline(),
+                  'connect' => c.connectShow(),
+                  'saveFile' => saveShowFileWithMessage(context, c),
+                  'openFile' => openShowFileWithMessage(context, c),
                   _ => null,
                 },
                 itemBuilder: (context) => [
@@ -191,6 +196,31 @@ class TopBar extends StatelessWidget {
                       enabled: !locked,
                       child: Text(l10n.menuOpenDemo),
                     ),
+                  if (c.mode == AppMode.live && c.show != null && !c.show!.demo)
+                    PopupMenuItem(
+                      key: AppKeys.menuWorkOffline,
+                      value: 'offline',
+                      enabled: !locked && (c.show?.show.amps.isNotEmpty ?? false),
+                      child: Text(l10n.menuWorkOffline),
+                    ),
+                  if (c.mode == AppMode.offline)
+                    PopupMenuItem(
+                      key: AppKeys.menuConnect,
+                      value: 'connect',
+                      enabled: !locked,
+                      child: Text(l10n.offlineConnect),
+                    ),
+                  PopupMenuItem(
+                    key: AppKeys.menuSaveShowFile,
+                    value: 'saveFile',
+                    child: Text(l10n.menuSaveShowFile),
+                  ),
+                  PopupMenuItem(
+                    key: AppKeys.menuOpenShowFile,
+                    value: 'openFile',
+                    enabled: !locked,
+                    child: Text(l10n.menuOpenShowFile),
+                  ),
                   if (c.mode != AppMode.demo)
                     PopupMenuItem(
                       key: AppKeys.menuCloseShow,
@@ -217,9 +247,12 @@ class TopBar extends StatelessWidget {
 
 /// `● 4/4 in sync`, or the worst state with its count (section 3.1).
 class _FleetSummary extends StatelessWidget {
-  const _FleetSummary({required this.fleet, required this.compact});
+  const _FleetSummary({required this.fleet, required this.compact, this.offline = false});
   final Fleet? fleet;
   final bool compact;
+
+  /// Offline stand-ins are never "in sync" with anything: say offline instead.
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +262,10 @@ class _FleetSummary extends StatelessWidget {
     final total = fleet?.devices.length ?? 0;
     final String text;
     final FleetHealth? health;
-    if (summary == null) {
+    if (offline) {
+      text = l10n.summaryOffline(total);
+      health = null;
+    } else if (summary == null) {
       text = l10n.summaryNoDevices;
       health = null;
     } else if (summary.health == FleetHealth.inSync) {
@@ -282,28 +318,36 @@ class _ConnectionState extends StatelessWidget {
     final l10n = context.l10n;
     final fleet = controller.fleet;
     final demo = controller.mode == AppMode.demo;
+    final offline = controller.mode == AppMode.offline;
     final online = fleet?.controllableDevices.length ?? 0;
     final text = demo
         ? l10n.connectionDemo
+        : offline
+        ? l10n.connectionOffline
         : online == 0
         ? l10n.connectionNone
         : l10n.connectionConnected(online);
+    final tint = demo ? t.demoFrame : (offline ? t.offlineFrame : null);
     return Semantics(
       key: AppKeys.connectionState,
       label: text,
       excludeSemantics: true,
       child: Pill(
-        color: demo ? t.demoFrame : null,
+        color: tint,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              demo ? Icons.science_outlined : Icons.link_rounded,
+              demo
+                  ? Icons.science_outlined
+                  : offline
+                  ? Icons.cloud_off_rounded
+                  : Icons.link_rounded,
               size: 14,
-              color: demo ? t.demoFrame : t.textSecondary,
+              color: tint ?? t.textSecondary,
             ),
             const SizedBox(width: 6),
-            Text(text, style: AppText.label.copyWith(color: demo ? t.demoFrame : t.textSecondary)),
+            Text(text, style: AppText.label.copyWith(color: tint ?? t.textSecondary)),
           ],
         ),
       ),

@@ -195,8 +195,19 @@ class SceneController extends ChangeNotifier {
     required this.session,
     required this.fleet,
     this.uiLocked,
+    this.onOutcome,
+    this.offline,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
+
+  /// Offline mode: the amps are stand-ins. Scenes are stored in the show
+  /// only and recall changes the show (through the stand-ins); no device
+  /// slot is written or counted as stored.
+  final bool Function()? offline;
+  bool get isOffline => offline?.call() ?? false;
+
+  /// Every finished operation (event log).
+  final void Function(SceneOutcome o)? onOutcome;
 
   final DateTime Function() _clock;
 
@@ -285,7 +296,7 @@ class SceneController extends ChangeNotifier {
   /// Read only.
   Future<void> readDirectories() async {
     final f = fleet();
-    if (f == null) return;
+    if (f == null || isOffline) return;
     await Future.wait([for (final (_, d) in _reachable) f.readSceneDirectory(d.host)]);
   }
 
@@ -365,6 +376,8 @@ class SceneController extends ChangeNotifier {
       final state = slotState(s, a);
       final method = d == null || !d.controllable
           ? SceneRecallMethod.skip
+          : isOffline
+          ? SceneRecallMethod.import
           : state == SceneSlotState.stored
           ? SceneRecallMethod.slot
           : SceneRecallMethod.import;
@@ -524,6 +537,11 @@ class SceneController extends ChangeNotifier {
     _changed();
     try {
       await readDirectories();
+      if (isOffline) {
+        return _finish(
+          SceneOutcome(operation: op, sceneId: s.id, sceneName: s.name, amps: const []),
+        );
+      }
       final count = slotCount;
       final slot = editor.assignSlot(s.id, count, free: _freeSlots(count));
       if (slot == null || f == null) {
@@ -573,6 +591,7 @@ class SceneController extends ChangeNotifier {
 
   SceneOutcome _finish(SceneOutcome o) {
     _last = o;
+    onOutcome?.call(o);
     session()?.dirty = true;
     return o;
   }
@@ -663,7 +682,7 @@ class SceneController extends ChangeNotifier {
       peaks.addAll(r.limiters?.peakUnverifiedChannels ?? const []);
       problem = r.problem;
       final slot = s.slot;
-      if (r.error == null && slot != null && (_remaining(snap, d) ?? 1) == 0) {
+      if (!isOffline && r.error == null && slot != null && (_remaining(snap, d) ?? 1) == 0) {
         final saved = await f.saveScene(d.host, slot, ShowEditor.deviceSlotName(s.name, slot));
         if (saved?.ok ?? false) {
           s.storedIn.add(a.id);

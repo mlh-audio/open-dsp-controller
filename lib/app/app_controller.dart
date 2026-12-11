@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Directory, File, InternetAddressType, NetworkInterface;
 
 import 'package:flutter/foundation.dart';
@@ -16,6 +17,8 @@ import 'network_change.dart';
 import 'next_step.dart';
 import 'problem_center.dart';
 import 'scene_controller.dart';
+import 'show_files.dart';
+import 'show_sync_controller.dart';
 import 'settings.dart';
 import 'show_library.dart';
 import 'show_session.dart';
@@ -28,22 +31,45 @@ export 'network_change.dart';
 export 'next_step.dart' show NextStep;
 export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
 export 'scene_controller.dart';
+export 'show_files.dart';
+export 'show_sync_controller.dart';
 export 'show_library.dart' show ShowEntry;
 export 'undo_history.dart' show UndoOutcome, UndoStep;
 
 /// Live: real amps over UDP. Demo: simulated amps inside the app (the demo
-/// show). Offline (show without hardware) comes with U7.
-enum AppMode { live, demo }
+/// show). Offline (U7): the show is edited without amps; stand-ins built
+/// from the show's states take the edits, nothing is sent to a network.
+enum AppMode { live, demo, offline }
+
+/// Outcome of `Open show file`.
+enum ShowFileOpen { opened, cancelled, invalid, newer }
 
 /// Creates the fleet of a mode. Injected so tests and goldens control the
 /// clock, the transport and the demo animation.
 abstract class FleetFactory {
+  const FleetFactory();
+
   Future<Fleet> live();
   DemoFleet demo();
+
+  /// Stand-ins for the amps of a show (offline mode).
+  DemoFleet offline(List<ShowAmp> amps) => offlineFleet(amps);
 }
 
+/// Offline stand-ins: one simulated amp per show amp, at its IP, holding
+/// its state; quiet (no signal).
+DemoFleet offlineFleet(List<ShowAmp> amps, {Duration Function()? now}) => DemoFleet.offline([
+  for (final a in amps)
+    (
+      host: a.host!,
+      state: a.state,
+      newerPlatform: a.platform == ShowPlatform.v119,
+      mac: a.mac == null ? null : [for (final p in a.mac!.split(':')) int.parse(p, radix: 16)],
+    ),
+], now: now);
+
 /// Production factory: UDP on the controller port; demo with moving meters.
-class DefaultFleetFactory implements FleetFactory {
+class DefaultFleetFactory extends FleetFactory {
   const DefaultFleetFactory();
 
   @override
@@ -86,7 +112,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
     this.logStore,
     this.diagnosticsFolder,
     FirFileSource? firFiles,
+    ShowFileSource? showFiles,
   }) : firFiles = firFiles ?? MemoryFirFileSource(),
+       showFiles = showFiles ?? MemoryShowFileSource(),
        settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
        library = library ?? MemoryShowLibrary(),
        eventLog = eventLog ?? EventLog(),
@@ -99,6 +127,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
       fleet: () => _fleet,
       uiLocked: () => _uiLocked,
       clock: this.eventLog.now,
+      onOutcome: _logScene,
+      offline: () => _mode == AppMode.offline,
+    )..addListener(notifyListeners);
+    showSync = ShowSyncController(
+      session: () => _show,
+      fleet: () => _mode == AppMode.live ? _fleet : null,
+      uiLocked: () => _uiLocked,
     )..addListener(notifyListeners);
     final store = logStore;
     if (store != null) this.eventLog.sink = store.append;
@@ -118,6 +153,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   /// Show scenes stored in and recalled from device slots (U7).
   late final SceneController scenes;
+
+  /// The show file against the amps after offline work (U7).
+  late final ShowSyncController showSync;
+
+  /// Where show files are opened from and saved to (system dialogs in the
+  /// app, prepared files in tests).
+  final ShowFileSource showFiles;
 
   /// Computed EQ responses, A/B sets and the EQ clipboard (U4).
   final EqWorkbench eq = EqWorkbench();
@@ -188,7 +230,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     switch (mode) {
       case AppMode.demo:
         await openDemoShow('Demo show');
-      case AppMode.live:
+      case AppMode.live || AppMode.offline:
         await newShow(newShowName);
       case null:
         notifyListeners();
@@ -248,9 +290,178 @@ class AppController extends ChangeNotifier implements ProblemSource {
       show: file,
       hosts: entry.hosts,
       dismissedHints: entry.dismissedHints,
+      preparedOffline: entry.offline && _canGoOffline(file),
+      pendingSend: entry.pendingSend,
     );
-    await _openSession(session, AppMode.live);
+    await _openSession(session, session.preparedOffline ? AppMode.offline : AppMode.live);
     return true;
+  }
+
+  void _logScene(SceneOutcome o) {
+    final kind = switch (o.operation) {
+      SceneOperation.store || SceneOperation.update => EventKind.sceneStored,
+      SceneOperation.recall || SceneOperation.restore => EventKind.sceneRecalled,
+    };
+    final failed = [
+      for (final a in o.amps)
+        if (!a.ok) a.label,
+    ];
+    eventLog.add(
+      kind,
+      failed.isEmpty && !o.noSlot ? EventSeverity.info : EventSeverity.warning,
+      detail: [
+        '"${o.sceneName}"',
+        if (o.operation == SceneOperation.restore) 'previous state',
+        if (o.slot != null) 'slot ${o.slot! + 1}',
+        if (o.noSlot) 'no free slot, show only',
+        if (failed.isNotEmpty) 'not done: ${failed.join(', ')}',
+      ].join(', '),
+    );
+  }
+
+  /// Every amp of [show] has an IP to stand in for (offline mode).
+  static bool _canGoOffline(ShowFile show) => show.amps.every((a) => a.host != null);
+
+  /// Opens a show file the user picks (U7): it joins the library as a new
+  /// show and opens offline, so nothing reaches an amp until the user
+  /// connects and sends. Amps without an IP get one from the documentation
+  /// range (198.51.100.x, never routed) to stand in at.
+  Future<ShowFileOpen> openShowFile() async {
+    PickedFile? picked;
+    try {
+      picked = await showFiles.open();
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'open show file: $e', e);
+      return ShowFileOpen.invalid;
+    }
+    if (picked == null) return ShowFileOpen.cancelled;
+    final ShowFile file;
+    try {
+      if (picked.bytes.length > showFileMaxBytes) {
+        throw ShowFormatException('file larger than ${showFileMaxBytes >> 20} MB');
+      }
+      file = ShowFile.decode(utf8.decode(picked.bytes));
+    } on Object catch (e) {
+      final newer = e is ShowFormatException && e.toString().contains('newer app');
+      _fileProblem(
+        newer ? ProblemCode.fileShowNewer : ProblemCode.fileShowInvalid,
+        'show file: $e',
+        e,
+      );
+      return newer ? ShowFileOpen.newer : ShowFileOpen.invalid;
+    }
+    var n = 0;
+    final used = {for (final a in file.amps) ?a.host};
+    for (final a in file.amps) {
+      if (a.host != null) continue;
+      String host;
+      do {
+        host = '198.51.100.${++n}';
+      } while (used.contains(host));
+      used.add(host);
+      a.host = host;
+    }
+    await closeShow();
+    final now = eventLog.now();
+    final session = ShowSession(
+      id: 'show-${now.toUtc().microsecondsSinceEpoch}',
+      show: file,
+      preparedOffline: true,
+    )..dirty = true;
+    eventLog.add(EventKind.showOpened, EventSeverity.info, detail: '${file.name} (${picked.name})');
+    await _openSession(session, AppMode.offline);
+    await saveShow();
+    return ShowFileOpen.opened;
+  }
+
+  void _fileProblem(ProblemCode code, String technical, Object cause) {
+    final p = AppProblem(code, technical: technical, cause: cause);
+    eventLog.addProblem(p);
+    problems.report(p);
+  }
+
+  /// Saves the open show as a file the user picks (U7). Returns where it
+  /// went, or null (cancelled, or the write failed: then the problem list
+  /// says so).
+  Future<String?> saveShowFile() async {
+    final s = _show;
+    if (s == null) return null;
+    final f = _fleet;
+    if (f != null) s.capture(f);
+    try {
+      final where = await showFiles.save(
+        showFileName(s.name),
+        Uint8List.fromList(utf8.encode(s.show.encode())),
+      );
+      if (where != null) {
+        eventLog.add(EventKind.showSaved, EventSeverity.info, detail: '${s.name} → $where');
+      }
+      return where;
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'save show file: $e', e);
+      return null;
+    }
+  }
+
+  /// Live show → offline (U7): the amps are closed, the show keeps their
+  /// last read states and stand-ins take the edits. Not for the demo show
+  /// or a show with amps whose state is not read yet.
+  Future<bool> workOffline() async {
+    final s = _show;
+    final f = _fleet;
+    if (s == null || s.demo || _mode != AppMode.live || _uiLocked) return false;
+    if (f != null) s.capture(f);
+    if (s.show.amps.isEmpty || !_canGoOffline(s.show)) return false;
+    s
+      ..preparedOffline = true
+      ..dirty = true;
+    await setMode(AppMode.offline);
+    await saveShow();
+    return true;
+  }
+
+  /// Offline → live (U7): the show's amps are opened read only; every amp
+  /// is compared first and waits for `Send` or `Take` (nothing is sent
+  /// automatically, spec 8.3).
+  Future<void> connectShow() async {
+    final s = _show;
+    if (s == null || _mode != AppMode.offline || _uiLocked) return;
+    final f = _fleet;
+    if (f != null) s.capture(f);
+    s
+      ..pendingSend.addAll(s.show.amps.map((a) => a.id))
+      ..preparedOffline = false
+      ..dirty = true;
+    for (final a in s.show.amps) {
+      if (a.host != null) s.addHost(a.host!);
+    }
+    await setMode(AppMode.live);
+    await saveShow();
+  }
+
+  /// Sends the prepared show to [ampIds] (the user confirmed): verified
+  /// import per amp, in parallel; logged per amp.
+  Future<List<ShowSendResult>> sendShow(List<String> ampIds) async {
+    final r = await showSync.send(ampIds);
+    for (final x in r) {
+      eventLog.add(
+        EventKind.showSent,
+        x.ok ? EventSeverity.info : EventSeverity.warning,
+        device: x.label,
+        detail: x.ok ? null : '${x.remaining} values differ',
+        code: x.ok ? null : x.problem?.code,
+      );
+    }
+    if (r.isNotEmpty) await saveShow();
+    return r;
+  }
+
+  /// The show takes the state of [ampId] (the user confirmed).
+  bool takeShowAmp(String ampId) {
+    final label = _show?.show.ampOrNull(ampId)?.label;
+    final ok = showSync.take(ampId);
+    if (ok) eventLog.add(EventKind.showTaken, EventSeverity.info, device: label);
+    return ok;
   }
 
   /// The demo show: simulated amps, never saved (addendum decision 4).
@@ -322,6 +533,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     eq.clear();
     groups.reset();
     scenes.reset();
+    showSync.reset();
     final old = _fleet;
     _fleet = null;
     _mode = null;
@@ -390,6 +602,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     eq.clear();
     groups.reset();
     scenes.reset();
+    showSync.reset();
     if (old != null) {
       old.removeListener(notifyListeners);
       await old.shutdown();
@@ -397,13 +610,16 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _mode = mode;
     _transportError = null;
     _transportProblem = null;
-    eventLog.add(
-      mode == AppMode.demo ? EventKind.modeDemo : EventKind.modeLive,
-      EventSeverity.info,
-    );
+    eventLog.add(switch (mode) {
+      AppMode.demo => EventKind.modeDemo,
+      AppMode.live => EventKind.modeLive,
+      AppMode.offline => EventKind.modeOffline,
+    }, EventSeverity.info);
     Fleet? next;
     if (mode == AppMode.demo) {
       next = fleetFactory.demo();
+    } else if (mode == AppMode.offline) {
+      next = fleetFactory.offline([...?_show?.show.amps]);
     } else {
       try {
         next = await fleetFactory.live();
@@ -854,6 +1070,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     eq.dispose();
     groups.dispose();
     scenes.dispose();
+    showSync.dispose();
     unawaited(shutdown());
     super.dispose();
   }

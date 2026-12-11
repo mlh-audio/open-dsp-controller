@@ -3730,4 +3730,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveNoScenes => 'No scenes yet: save them on the Scenes page.';
+
+  @override
+  String get evModeOffline => 'Offline mode: nothing is sent';
+
+  @override
+  String get evShowSaved => 'Show file saved';
+
+  @override
+  String get evShowSent => 'Prepared show sent';
+
+  @override
+  String get evShowTaken => 'Show took the amp\'s state';
+
+  @override
+  String get evSceneStored => 'Scene stored';
+
+  @override
+  String get evSceneRecalled => 'Scene recalled';
+
+  @override
+  String get offlineBanner => 'OFFLINE – nothing is sent';
+
+  @override
+  String get offlineConnect => 'Connect to amps';
+
+  @override
+  String get connectionOffline => 'Offline';
+
+  @override
+  String get menuWorkOffline => 'Work offline';
+
+  @override
+  String get menuSaveShowFile => 'Save show file …';
+
+  @override
+  String get menuOpenShowFile => 'Open show file …';
+
+  @override
+  String showFileSaved(String where) {
+    return 'Show file saved: $where';
+  }
+
+  @override
+  String get showFileInvalid => 'This file is not a show file this app can read.';
+
+  @override
+  String get showFileNewer => 'This show file was written by a newer version of the app.';
+
+  @override
+  String syncBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amps differ',
+      one: '1 amp differs',
+    );
+    return '$_temp0 from the prepared show: nothing was sent';
+  }
+
+  @override
+  String get syncReview => 'Compare';
+
+  @override
+  String get syncTitle => 'Prepared show and amps';
+
+  @override
+  String get syncIntro =>
+      'Nothing was sent. For each amp, send the prepared state, or take the amp\'s state into the show.';
+
+  @override
+  String syncDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count differences',
+      one: '1 difference',
+      zero: 'same as the amp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncNotFound(String host) {
+    return 'no amp answers at $host yet';
+  }
+
+  @override
+  String get syncOtherDevice => 'another device answers at this IP: not sent';
+
+  @override
+  String get syncMismatch => 'platform or gain class differs: not sent';
+
+  @override
+  String get syncSend => 'Send to amp';
+
+  @override
+  String get syncTake => 'Take from amp';
+
+  @override
+  String syncSendAll(int count) {
+    return 'Send to all ($count)';
+  }
+
+  @override
+  String get syncSendTitle => 'Send the prepared show?';
+
+  @override
+  String get syncSendBody =>
+      'Each amp gets its whole prepared state by verified import; it is locked for a moment. FIR filters are not sent.';
+
+  @override
+  String syncSendItem(String amp, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count differences',
+      one: '1 difference',
+    );
+    return '$amp: $_temp0';
+  }
+
+  @override
+  String syncTakeTitle(String amp) {
+    return 'Take the state of $amp?';
+  }
+
+  @override
+  String get syncTakeBody =>
+      'The show drops its prepared state for this amp and keeps what the amp holds.';
+
+  @override
+  String get syncSending => 'Sending …';
+
+  @override
+  String syncResultOk(String amp) {
+    return '$amp: sent';
+  }
+
+  @override
+  String syncResultFailed(String amp, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values differ',
+      one: '1 value differs',
+    );
+    return '$amp: $_temp0';
+  }
+
+  @override
+  String get syncAllDone => 'Every amp holds the prepared show.';
+
+  @override
+  String get sceneAmpOfflineShow => 'offline: the show changes, nothing is sent';
+
+  @override
+  String get sceneStoreOffline =>
+      'Offline: the scene is stored in the show only. It reaches the amps\' slots when it is updated or recalled while connected.';
+
+  @override
+  String summaryOffline(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total amps offline',
+      one: '1 amp offline',
+    );
+    return '$_temp0';
+  }
 }

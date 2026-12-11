@@ -506,4 +506,26 @@ abstract final class AppKeys {
   static ValueKey<String> sceneOutcomeAmp(String ampId) => ValueKey('scene_outcome_amp_$ampId');
   static const liveScenes = ValueKey('live_scenes');
   static ValueKey<String> liveScene(String id) => ValueKey('btn_live_scene_$id');
+
+  // Show files and offline mode (U7 part 2).
+  static const menuWorkOffline = ValueKey('menu_work_offline');
+  static const menuConnect = ValueKey('menu_connect');
+  static const menuSaveShowFile = ValueKey('menu_save_show_file');
+  static const menuOpenShowFile = ValueKey('menu_open_show_file');
+  static const startOpenShowFile = ValueKey('btn_start_open_show_file');
+  static const offlineBanner = ValueKey('offline_banner');
+  static const offlineConnect = ValueKey('btn_offline_connect');
+  static const syncBanner = ValueKey('sync_banner');
+  static const syncReview = ValueKey('btn_sync_review');
+  static const syncDialog = ValueKey('dlg_sync');
+  static const syncSendAll = ValueKey('btn_sync_send_all');
+  static const syncSendConfirm = ValueKey('btn_sync_send_confirm');
+  static const syncTakeConfirm = ValueKey('btn_sync_take_confirm');
+  static const syncClose = ValueKey('btn_sync_close');
+  static const syncAllDone = ValueKey('sync_all_done');
+  static const showFileMessage = ValueKey('show_file_message');
+  static ValueKey<String> syncRow(String ampId) => ValueKey('sync_row_$ampId');
+  static ValueKey<String> syncSend(String ampId) => ValueKey('btn_sync_send_$ampId');
+  static ValueKey<String> syncTake(String ampId) => ValueKey('btn_sync_take_$ampId');
+  static ValueKey<String> syncResult(String ampId) => ValueKey('sync_result_$ampId');
 }

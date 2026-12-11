@@ -23,8 +23,14 @@ therefore have no amp entry yet, and the dismissed next-step hints). The
 open show is saved every 30 s when something changed, when the app goes to
 the background and when it quits; every write goes to a temporary file that
 then replaces the old one. Amp states in a live show are snapshots of the
-last read; the devices stay the authority. Opening and saving show files
-with a file dialog comes with the offline mode (U7).
+last read; the devices stay the authority.
+
+Since U7 the menu saves the open show as a file (`Save show file …`) and
+opens one (`Open show file …`, also on the start screen): it joins the
+library as a new show and opens offline. `library.json` then also keeps,
+per show, `offline` (prepared offline and not connected since: it opens
+offline again) and `pendingSend` (amp ids whose prepared state waits for
+`Send` or `Take`; their show state is not replaced by the device's).
 
 ## Versioning
 

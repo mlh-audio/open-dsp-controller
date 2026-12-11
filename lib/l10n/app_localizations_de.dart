@@ -3761,4 +3761,173 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveNoScenes => 'Noch keine Szenen: auf der Seite Szenen sichern.';
+
+  @override
+  String get evModeOffline => 'Offline-Modus: nichts wird gesendet';
+
+  @override
+  String get evShowSaved => 'Show-Datei gespeichert';
+
+  @override
+  String get evShowSent => 'Vorbereitete Show gesendet';
+
+  @override
+  String get evShowTaken => 'Show hat den Stand des Amps übernommen';
+
+  @override
+  String get evSceneStored => 'Szene gesichert';
+
+  @override
+  String get evSceneRecalled => 'Szene abgerufen';
+
+  @override
+  String get offlineBanner => 'OFFLINE – nichts wird gesendet';
+
+  @override
+  String get offlineConnect => 'Mit Amps verbinden';
+
+  @override
+  String get connectionOffline => 'Offline';
+
+  @override
+  String get menuWorkOffline => 'Offline arbeiten';
+
+  @override
+  String get menuSaveShowFile => 'Show-Datei speichern …';
+
+  @override
+  String get menuOpenShowFile => 'Show-Datei öffnen …';
+
+  @override
+  String showFileSaved(String where) {
+    return 'Show-Datei gespeichert: $where';
+  }
+
+  @override
+  String get showFileInvalid => 'Diese Datei ist keine Show-Datei, die die App lesen kann.';
+
+  @override
+  String get showFileNewer => 'Diese Show-Datei stammt von einer neueren Version der App.';
+
+  @override
+  String syncBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps weichen',
+      one: '1 Amp weicht',
+    );
+    return '$_temp0 von der vorbereiteten Show ab: nichts wurde gesendet';
+  }
+
+  @override
+  String get syncReview => 'Abgleichen';
+
+  @override
+  String get syncTitle => 'Vorbereitete Show und Amps';
+
+  @override
+  String get syncIntro =>
+      'Es wurde nichts gesendet. Sende pro Amp den vorbereiteten Stand oder übernimm den Stand des Amps in die Show.';
+
+  @override
+  String syncDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterschiede',
+      one: '1 Unterschied',
+      zero: 'wie im Amp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncNotFound(String host) {
+    return 'unter $host antwortet noch kein Amp';
+  }
+
+  @override
+  String get syncOtherDevice => 'unter dieser IP antwortet ein anderes Gerät: wird nicht gesendet';
+
+  @override
+  String get syncMismatch => 'Plattform oder Leistungsklasse passt nicht: wird nicht gesendet';
+
+  @override
+  String get syncSend => 'An Amp senden';
+
+  @override
+  String get syncTake => 'Vom Amp übernehmen';
+
+  @override
+  String syncSendAll(int count) {
+    return 'An alle senden ($count)';
+  }
+
+  @override
+  String get syncSendTitle => 'Vorbereitete Show senden?';
+
+  @override
+  String get syncSendBody =>
+      'Jeder Amp bekommt seinen ganzen vorbereiteten Stand per geprüftem Import und ist dabei kurz gesperrt. FIR-Filter werden nicht gesendet.';
+
+  @override
+  String syncSendItem(String amp, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterschiede',
+      one: '1 Unterschied',
+    );
+    return '$amp: $_temp0';
+  }
+
+  @override
+  String syncTakeTitle(String amp) {
+    return 'Stand von $amp übernehmen?';
+  }
+
+  @override
+  String get syncTakeBody =>
+      'Die Show verwirft ihren vorbereiteten Stand für diesen Amp und behält, was der Amp hat.';
+
+  @override
+  String get syncSending => 'Wird gesendet …';
+
+  @override
+  String syncResultOk(String amp) {
+    return '$amp: gesendet';
+  }
+
+  @override
+  String syncResultFailed(String amp, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte weichen ab',
+      one: '1 Wert weicht ab',
+    );
+    return '$amp: $_temp0';
+  }
+
+  @override
+  String get syncAllDone => 'Alle Amps haben die vorbereitete Show.';
+
+  @override
+  String get sceneAmpOfflineShow => 'offline: Die Show ändert sich, nichts wird gesendet';
+
+  @override
+  String get sceneStoreOffline =>
+      'Offline: Die Szene wird nur in der Show gespeichert. In die Speicherplätze der Amps kommt sie, wenn sie verbunden aktualisiert oder abgerufen wird.';
+
+  @override
+  String summaryOffline(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Amps offline',
+      one: '1 Amp offline',
+    );
+    return '$_temp0';
+  }
 }

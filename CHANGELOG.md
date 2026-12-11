@@ -8,6 +8,46 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U7 part 2: show files and offline mode
+
+Open and save show files with the system file dialog, work on a show
+without amps, then compare and send (spec 8.3, addendum decision 4).
+
+#### Added
+- Menu `Save show file …` (desktop: save dialog; iPad: the app's documents,
+  shown in the Files app) and `Open show file …` (menu and start screen).
+  An opened file joins the library as a new show and opens **offline**.
+  Unreadable files and files from a newer app are refused with a message
+  and a coded problem (`FILE_SHOW_INVALID`, `FILE_SHOW_NEWER`).
+- Offline mode: `Work offline` in the menu of a live show. The show is
+  edited on stand-ins built from its states (same screens, no signal,
+  nothing goes to the network); grey `OFFLINE – nothing is sent` frame and
+  banner with `Connect to amps`. Amps without an IP in a file get one from
+  the documentation range to stand in at. A show that was prepared offline
+  opens offline again after the app restarts.
+- Connecting after offline work never overwrites and never sends: every
+  amp is compared first and keeps the show's prepared state until the user
+  decides. Banner `n amps differ from the prepared show: nothing was sent`
+  with `Compare`: per amp the number of differences, or `no amp answers at
+  …`, `another device answers at this IP`, `platform or gain class
+  differs`; `Send to amp` / `Send to all (n)` (confirmation lists amps and
+  differences; verified import per amp, in parallel; result per amp) and
+  `Take from amp` (confirmed; the show keeps what the amp holds). An amp
+  that already holds the prepared state leaves the list by itself. Pending
+  amps are kept in the library across restarts.
+- Scenes offline are stored in the show only; recall changes the show.
+  Device slots are written when a scene is updated or recalled while
+  connected.
+- Event log: offline mode, show file saved, prepared show sent, state
+  taken, scene stored, scene recalled.
+
+#### Not yet
+- FIR filters of the show are not sent with the prepared state.
+- Binding an amp of a file to another discovered amp (other IP or MAC):
+  the show binds by IP (MAC checked); rebinding by choice comes later.
+- Device slot list and `.sd` import/export under `Amp page › Device ›
+  Tools` (next step).
+
 ### U7 part 1: show scenes in device slots
 
 Show scenes (design addendum, decision 2 and section 7): stored in the show
@@ -51,11 +91,6 @@ own scene recall.
 #### Removed
 - The placeholder screen (no sidebar entry leads to an unbuilt screen any
   more).
-
-#### Not yet (U7 part 2)
-- Show file open/save with a file dialog, offline mode, binding, diff and
-  send to amps, take from device; device slot list and `.sd` import/export
-  under `Amp page › Device › Tools`.
 
 [open] Whether recall interrupts audio, the real slot count (24 / 40 from
 emulator and analysis) and scene save on the newer platform (not run in its

@@ -350,6 +350,61 @@ void main() {
       size: size,
     );
 
+    // U7 part 2: a show file opened offline (stand-ins, OFFLINE frame).
+    testApp(
+      'offline $tag',
+      (h) async {
+        await h.controller.saveShowFile();
+        final files = h.controller.showFiles as MemoryShowFileSource;
+        files.next = PickedFile('Demo.dspshow', files.saved.values.first);
+        final opened = h.controller.openShowFile();
+        await h.settle(const Duration(seconds: 3));
+        await opened;
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/offline_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // U7 part 2: connected after offline work, the compare dialog.
+    testApp(
+      'show sync $tag',
+      (h) async {
+        h.controller.addManualHost('10.0.0.21');
+        h.controller.addManualHost('10.0.0.23');
+        await h.settle(const Duration(seconds: 2));
+        h.controller.renameAmp('10.0.0.21', 'Stage left');
+        h.controller.renameAmp('10.0.0.23', 'Stage right');
+        final off = h.controller.workOffline();
+        await h.settle(const Duration(seconds: 2));
+        await off;
+        final f = h.controller.fleet!;
+        final w = [
+          f.setOutputVolume('10.0.0.21', 0, -12),
+          f.setOutputMute('10.0.0.21', 1, true),
+          f.setOutputVolume('10.0.0.23', 2, -6),
+        ];
+        await h.settle(const Duration(seconds: 2));
+        await Future.wait(w);
+        final on = h.controller.connectShow();
+        await h.settle(const Duration(seconds: 3));
+        await on;
+        await h.tap(find.byKey(AppKeys.syncReview));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/show_sync_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: AppMode.live,
+      liveNetwork: discoveryNetwork,
+    );
+
     testApp(
       'network confirm $tag',
       (h) async {

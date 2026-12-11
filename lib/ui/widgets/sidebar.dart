@@ -122,7 +122,11 @@ class Sidebar extends StatelessWidget {
                   for (final d in devices)
                     SidebarItem(
                       key: AppKeys.sidebarAmp(d.host),
-                      icon: StatusDot(healthLook(d.health, t).color),
+                      icon: StatusDot(
+                        controller.mode == AppMode.offline
+                            ? t.textTertiary
+                            : healthLook(d.health, t).color,
+                      ),
                       label: d.displayName,
                       trailing: d.host,
                       selected: selectedHost == d.host,

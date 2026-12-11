@@ -19,8 +19,11 @@ class ShowSession {
     this.demo = false,
     List<String>? hosts,
     Set<String>? dismissedHints,
+    this.preparedOffline = false,
+    Iterable<String>? pendingSend,
   }) : hosts = [...?hosts],
        dismissedHints = {...?dismissedHints} {
+    if (pendingSend != null) this.pendingSend.addAll(pendingSend);
     for (final a in show.amps) {
       final h = a.host;
       if (h != null && !this.hosts.contains(h)) this.hosts.add(h);
@@ -38,6 +41,18 @@ class ShowSession {
 
   /// Something changed since the last save.
   bool dirty = false;
+
+  /// Amps whose show state was prepared offline (or came from a show
+  /// file) and may differ from the device (U7, spec 8.3). While an amp is
+  /// listed, [capture] keeps the show's state: nothing is overwritten and
+  /// nothing is sent until the user sends the show or takes the device's
+  /// state. An amp leaves the list by itself when the device already holds
+  /// the show's state.
+  final Set<String> pendingSend = {};
+
+  /// The show is edited offline (or was opened from a file) and has not
+  /// been connected since: connecting compares every amp first.
+  bool preparedOffline;
   DateTime? savedAt;
 
   String get name => show.name;
@@ -80,6 +95,15 @@ class ShowSession {
         );
         show.amps.add(amp);
         changed = true;
+      } else if (!preparedOffline && pendingSend.contains(amp.id)) {
+        // Prepared offline: the show keeps its state; the same state on the
+        // device ends the comparison.
+        if (amp.platform == platform && _same(amp.stateView, image)) {
+          pendingSend.remove(amp.id);
+          changed = true;
+        }
+        if (d.label != amp.label) d.label = amp.label;
+        continue;
       } else if (amp.platform == platform && !_same(amp.stateView, image)) {
         amp.state = image;
         changed = true;
@@ -158,6 +182,7 @@ class ShowSession {
         g.peqExcluded.removeWhere((m) => m.ampId == amp.id);
         g.peqConflicts.removeWhere((c) => c.member.ampId == amp.id);
       }
+      pendingSend.remove(amp.id);
       for (final s in show.scenes) {
         s.amps.remove(amp.id);
         s.storedIn.remove(amp.id);
@@ -193,5 +218,7 @@ class ShowSession {
     sceneCount: show.scenes.length,
     hosts: List.of(hosts),
     dismissedHints: Set.of(dismissedHints),
+    offline: preparedOffline,
+    pendingSend: pendingSend.toList()..sort(),
   );
 }
