@@ -224,6 +224,7 @@ class ProblemCenter extends ChangeNotifier {
         );
       }
       _addParameters(d, add);
+      _addFir(d, add);
       if (h != FleetHealth.telemetryStale) _addChannels(d, add);
     }
 
@@ -240,6 +241,38 @@ class ProblemCenter extends ChangeNotifier {
     if (_equal(fixed, _current)) return;
     _current = List.unmodifiable(fixed);
     notifyListeners();
+  }
+
+  /// FIR read or transfer that failed; clears with the next good read or
+  /// transfer of that output.
+  static void _addFir(
+    FleetDevice d,
+    void Function(
+      String key,
+      AppProblem problem,
+      ProblemPlace place, {
+      FleetDevice? d,
+      ChannelIo? io,
+      int? channel,
+      DeviceParameter? parameter,
+    })
+    add,
+  ) {
+    final failed = <int, AppProblem>{
+      ...d.firReadProblems,
+      for (final e in d.firResults.entries)
+        if (!e.value.ok && e.value.problem != null) e.key: e.value.problem!,
+    };
+    for (final e in failed.entries) {
+      add(
+        'fir:${d.host}:${e.key}:${e.value.code.id}',
+        e.value.copyWith(facts: {ProblemFact.host: d.host, ProblemFact.deviceName: d.displayName}),
+        ProblemPlace.channel,
+        d: d,
+        io: ChannelIo.output,
+        channel: e.key,
+      );
+    }
   }
 
   void _addParameters(

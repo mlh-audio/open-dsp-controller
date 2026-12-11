@@ -210,7 +210,8 @@ class ChainSummary {
         final ins = feedingInputs();
         return ins.isEmpty
             ? l.chainNoRoute
-            : '${ins.map((i) => l.channelIn(i + 1)).join(' + ')} → ${l.channelOut(ch + 1)}';
+            // The output is the open channel: its inputs say it all.
+            : ins.map((i) => l.channelIn(i + 1)).join(' + ');
       case ChainBlock.hpLp:
         String one(FilterBand? f) => f == null ? '–' : (f.enabled ? freq(f.freqHz) : l.valueOff);
         return l.chainHpLp(one(band(highPassSlot)), one(band(lowPassSlot)));
@@ -405,14 +406,25 @@ class BlockTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  summary,
-                  style: AppText.label.copyWith(
-                    color: selected ? t.accent : t.textTertiary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                // Two lines: narrow tiles (seven blocks on a laptop) keep
+                // the whole summary; the tooltip has it too.
+                Tooltip(
+                  message: summary,
+                  child: Text(
+                    // Keep numbers with their label and unit (`Ein 1`, `8 Ω`)
+                    // on one line; `a · b` becomes two lines.
+                    summary
+                        .replaceAll(' · ', '\n')
+                        .replaceAll(_noBreak, '\u00A0')
+                        .replaceAll('-', '\u2011'),
+                    style: AppText.label.copyWith(
+                      color: selected ? t.accent : t.textTertiary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      height: 1.25,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -521,3 +533,6 @@ class BlockReadout extends StatelessWidget {
     );
   }
 }
+
+/// Spaces before a number or a unit.
+final RegExp _noBreak = RegExp(r' (?=[0-9Ω]|V\b|Hz\b|kHz\b|dB\b|ms\b)');

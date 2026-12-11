@@ -1495,6 +1495,160 @@
   "readAgain": "Read again",
   "deviceInfoFailed": "Device info could not be read.",
   "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open.",
+  "evFirLoaded": "FIR loaded",
+  "evFirRemoved": "FIR removed",
+  "evFirFailed": "FIR transfer failed",
+  "firNone": "No FIR (pass-through)",
+  "firUnknown": "Not read yet",
+  "firTaps": "{taps} taps · {ms} ms at 48 kHz (assumed)",
+  "@firTaps": {
+    "placeholders": {
+      "taps": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "firBypassedHint": "Bypassed: the loaded FIR has no effect until you switch it active.",
+  "firLoadFile": "Load file…",
+  "firRemove": "Remove",
+  "firReadBack": "Read back",
+  "firRestore": "Load previous: {name}",
+  "@firRestore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firReading": "Reading the FIR from the amp…",
+  "firLoading": "Sending the FIR, then reading it back…",
+  "firRemoving": "Resetting to pass-through, then reading it back…",
+  "firMutedDuring": "output muted during the transfer",
+  "firResultLoaded": "Loaded and read back: matches (largest difference {error}).",
+  "@firResultLoaded": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "firResultRemoved": "Removed and read back: pass-through.",
+  "firResultDiffers": "Read back differs from the file ({count} of 512 taps).",
+  "@firResultDiffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firResend": "Send again",
+  "firFileHelp": "Text or CSV: one coefficient per line or separated by commas, up to 512 values.",
+  "firFileError": "{file} cannot be loaded",
+  "@firFileError": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "firFileDetail": "Details: {reason}",
+  "@firFileDetail": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "firExcelHint": "Excel files cannot be read yet. Save the sheet as CSV (one column of coefficients) and load that file.",
+  "firConfirmTitle": "Load FIR into {channel}?",
+  "@firConfirmTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firConfirmBody": "{device} · {channel}. The FIR in the amp is replaced; scenes do not change it.",
+  "@firConfirmBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firNameField": "FIR name",
+  "firNameInvalid": "Letters, digits and plain characters only, at most 32",
+  "firValues": "{count} values",
+  "@firValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firPadded": "{count} values, filled up to 512 with zeros",
+  "@firPadded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firMuteDuring": "Mute the output during the transfer",
+  "firConfirmLoad": "Load",
+  "firRemoveTitle": "Remove FIR from {channel}?",
+  "@firRemoveTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firRemoveBody": "{device} · {channel}. The output is reset to pass-through (no FIR).",
+  "@firRemoveBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firRestoreTitle": "Load previous FIR into {channel}?",
+  "@firRestoreTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firComputed": "curve computed from the taps · 48 kHz assumed",
+  "firStoredInAmp": "Stored in the amp, independent of scenes.",
+  "firStillBypassed": "The FIR is still bypassed. Switch it active to hear it.",
+  "eqFirCurve": "··· FIR {state}",
+  "@eqFirCurve": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "eqTitleCrossover": "Crossover (HP/LP) and EQ",
+  "eqFirLatency": "FIR latency {ms} ms left out of phase",
+  "@eqFirLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
   "networkTitle": "Network",
   "networkModeLabel": "Address mode",
   "networkModeDhcp": "DHCP (automatic)",

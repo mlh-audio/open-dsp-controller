@@ -36,6 +36,9 @@ enum EventKind {
   showOpened,
   showOpenFailed,
   showSaveFailed,
+  firLoaded,
+  firRemoved,
+  firFailed,
 
   /// Network setup (U8): sent and found at the new address, sent back to
   /// the previous setup, or not found; an amp moved to another address.

@@ -124,6 +124,9 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.networkReverted => evNetworkReverted,
       EventKind.networkNotFound => evNetworkNotFound,
       EventKind.hostMoved => evHostMoved,
+      EventKind.firLoaded => evFirLoaded,
+      EventKind.firRemoved => evFirRemoved,
+      EventKind.firFailed => evFirFailed,
       EventKind.problem => evProblem,
     };
     return e.detail == null ? text : '$text: ${e.detail}';

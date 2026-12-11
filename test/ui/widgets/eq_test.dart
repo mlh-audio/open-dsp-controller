@@ -239,7 +239,8 @@ void main() {
       );
       final r = h.controller.eq.response(h.device(host), ChannelIo.output, top);
       expect(r.bypassed, isTrue);
-      expect(r.total.magnitudeAt(3150), closeTo(0, 1e-9));
+      // Only the active FIR (demo tops) is left: it has its own switch.
+      expect(r.total.magnitudeAt(3150), closeTo(r.fir!.magnitudeAt(3150), 1e-9));
     });
 
     testApp('the computed response is cached: rebuilds do not recompute', (h) async {

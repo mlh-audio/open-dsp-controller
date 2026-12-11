@@ -2580,6 +2580,159 @@ class AppLocalizationsEn extends AppLocalizations {
       'Read from the amp, never written (factory data). Whether the hours count during standby is open.';
 
   @override
+  String get evFirLoaded => 'FIR loaded';
+
+  @override
+  String get evFirRemoved => 'FIR removed';
+
+  @override
+  String get evFirFailed => 'FIR transfer failed';
+
+  @override
+  String get firNone => 'No FIR (pass-through)';
+
+  @override
+  String get firUnknown => 'Not read yet';
+
+  @override
+  String firTaps(int taps, String ms) {
+    return '$taps taps · $ms ms at 48 kHz (assumed)';
+  }
+
+  @override
+  String get firBypassedHint =>
+      'Bypassed: the loaded FIR has no effect until you switch it active.';
+
+  @override
+  String get firLoadFile => 'Load file…';
+
+  @override
+  String get firRemove => 'Remove';
+
+  @override
+  String get firReadBack => 'Read back';
+
+  @override
+  String firRestore(String name) {
+    return 'Load previous: $name';
+  }
+
+  @override
+  String get firReading => 'Reading the FIR from the amp…';
+
+  @override
+  String get firLoading => 'Sending the FIR, then reading it back…';
+
+  @override
+  String get firRemoving => 'Resetting to pass-through, then reading it back…';
+
+  @override
+  String get firMutedDuring => 'output muted during the transfer';
+
+  @override
+  String firResultLoaded(String error) {
+    return 'Loaded and read back: matches (largest difference $error).';
+  }
+
+  @override
+  String get firResultRemoved => 'Removed and read back: pass-through.';
+
+  @override
+  String firResultDiffers(int count) {
+    return 'Read back differs from the file ($count of 512 taps).';
+  }
+
+  @override
+  String get firResend => 'Send again';
+
+  @override
+  String get firFileHelp =>
+      'Text or CSV: one coefficient per line or separated by commas, up to 512 values.';
+
+  @override
+  String firFileError(String file) {
+    return '$file cannot be loaded';
+  }
+
+  @override
+  String firFileDetail(String reason) {
+    return 'Details: $reason';
+  }
+
+  @override
+  String get firExcelHint =>
+      'Excel files cannot be read yet. Save the sheet as CSV (one column of coefficients) and load that file.';
+
+  @override
+  String firConfirmTitle(String channel) {
+    return 'Load FIR into $channel?';
+  }
+
+  @override
+  String firConfirmBody(String device, String channel) {
+    return '$device · $channel. The FIR in the amp is replaced; scenes do not change it.';
+  }
+
+  @override
+  String get firNameField => 'FIR name';
+
+  @override
+  String get firNameInvalid => 'Letters, digits and plain characters only, at most 32';
+
+  @override
+  String firValues(int count) {
+    return '$count values';
+  }
+
+  @override
+  String firPadded(int count) {
+    return '$count values, filled up to 512 with zeros';
+  }
+
+  @override
+  String get firMuteDuring => 'Mute the output during the transfer';
+
+  @override
+  String get firConfirmLoad => 'Load';
+
+  @override
+  String firRemoveTitle(String channel) {
+    return 'Remove FIR from $channel?';
+  }
+
+  @override
+  String firRemoveBody(String device, String channel) {
+    return '$device · $channel. The output is reset to pass-through (no FIR).';
+  }
+
+  @override
+  String firRestoreTitle(String channel) {
+    return 'Load previous FIR into $channel?';
+  }
+
+  @override
+  String get firComputed => 'curve computed from the taps · 48 kHz assumed';
+
+  @override
+  String get firStoredInAmp => 'Stored in the amp, independent of scenes.';
+
+  @override
+  String get firStillBypassed => 'The FIR is still bypassed. Switch it active to hear it.';
+
+  @override
+  String eqFirCurve(String state) {
+    return '··· FIR $state';
+  }
+
+  @override
+  String get eqTitleCrossover => 'Crossover (HP/LP) and EQ';
+
+  @override
+  String eqFirLatency(String ms) {
+    return 'FIR latency $ms ms left out of phase';
+  }
+
+  @override
   String get networkTitle => 'Network';
 
   @override
