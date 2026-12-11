@@ -12,7 +12,7 @@ import 'screens/channel_workspace_screen.dart';
 import 'screens/groups_screen.dart';
 import 'screens/live_screen.dart';
 import 'screens/overview_screen.dart';
-import 'screens/placeholder_screen.dart';
+import 'screens/scenes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'theme/app_theme.dart';
@@ -409,11 +409,7 @@ class AppShellState extends State<AppShell> {
         onOpenGroup: openGroup,
         onOverview: selectOnOverview,
       ),
-      ShellDestination.scenes => PlaceholderScreen(
-        key: AppKeys.screenScenes,
-        icon: Icons.history_rounded,
-        title: l10n.navScenes,
-      ),
+      ShellDestination.scenes => ScenesScreen(controller: _c),
       ShellDestination.groups => GroupsScreen(
         controller: _c,
         groupId: _groupId,

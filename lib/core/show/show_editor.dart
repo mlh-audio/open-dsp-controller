@@ -7,6 +7,7 @@ import '../model/validation.dart';
 import '../protocol/function_codes.dart';
 import '../protocol/parameter_commands.dart';
 import 'show_file.dart';
+import '../preset/scene_directory.dart';
 
 /// Outcome of a relative group volume change.
 class GroupVolumeResult {
@@ -95,6 +96,9 @@ class ShowEditor {
       g.members.removeWhere((m) => m.ampId == ampId);
       g.peqExcluded.removeWhere((m) => m.ampId == ampId);
       g.peqConflicts.removeWhere((c) => c.member.ampId == ampId);
+    }
+    for (final s in show.scenes) {
+      s.storedIn.remove(ampId);
     }
     _touch();
   }
@@ -459,9 +463,11 @@ class ShowEditor {
     return s;
   }
 
-  /// Replaces a scene's content with the current state.
+  /// Replaces a scene's content with the current state. Its device slots
+  /// no longer hold it until they are stored again.
   void updateScene(String sceneId) {
     final s = show.scene(sceneId);
+    s.storedIn.clear();
     s.amps
       ..clear()
       ..addAll({for (final a in show.amps) a.id: a.copy()});
@@ -469,6 +475,66 @@ class ShowEditor {
       ..clear()
       ..addAll([for (final g in show.groups) g.copy()]);
     _touch();
+  }
+
+  /// Renames a scene. Empty names are refused. The device slots keep the
+  /// old name until the scene is stored there again.
+  void renameScene(String sceneId, String name) {
+    final n = name.trim();
+    if (n.isEmpty) throw ValidationException('a scene needs a name');
+    show.scene(sceneId).name = n;
+    _touch();
+  }
+
+  /// Gives scene [sceneId] a device slot (0 .. [slotCount] - 1) if it has
+  /// none: the lowest slot no other scene of the show uses, preferring
+  /// slots in [free] (slots empty on every amp, so no scene stored with
+  /// other software is overwritten). Returns the slot, or null when every
+  /// slot is taken by scenes of the show.
+  int? assignSlot(String sceneId, int slotCount, {Set<int> free = const {}}) {
+    final s = show.scene(sceneId);
+    if (s.slot != null && s.slot! < slotCount) return s.slot;
+    final used = {
+      for (final o in show.scenes)
+        if (o.id != sceneId && o.slot != null) o.slot!,
+    };
+    final candidates = [
+      for (var i = 0; i < slotCount; i++)
+        if (!used.contains(i)) i,
+    ];
+    if (candidates.isEmpty) return null;
+    final slot = candidates.where(free.contains).firstOrNull ?? candidates.first;
+    s
+      ..slot = slot
+      ..storedIn.clear();
+    _touch();
+    return slot;
+  }
+
+  /// The name a scene gets in a device slot: printable ASCII (German
+  /// umlauts spelled out, other characters replaced), at most
+  /// [SceneDirectory.nameLength] characters, never empty or the
+  /// firmware's empty marker.
+  static String deviceSlotName(String name, int slot) {
+    const spelled = {
+      'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ß': 'ss', //
+      'é': 'e', 'è': 'e', 'à': 'a', '–': '-', '—': '-', '„': '"', '“': '"', '”': '"',
+    };
+    final b = StringBuffer();
+    for (final r in name.trim().runes) {
+      final c = String.fromCharCode(r);
+      if (r >= 0x20 && r <= 0x7E) {
+        b.write(c);
+      } else {
+        b.write(spelled[c] ?? '-');
+      }
+    }
+    var out = b.toString().trim();
+    if (out.length > SceneDirectory.nameLength) {
+      out = out.substring(0, SceneDirectory.nameLength).trimRight();
+    }
+    if (out.isEmpty || out == SceneDirectory.emptyName) out = 'Scene ${slot + 1}';
+    return out;
   }
 
   void removeScene(String sceneId) {

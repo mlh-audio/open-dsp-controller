@@ -122,14 +122,27 @@ the states.
   "id": "s1",
   "name": "Soundcheck",
   "created": "2026-12-10T10:00:00.000Z",
+  "slot": 0,
+  "storedIn": ["a1"],
   "amps": [ { "amp": "a1", "platform": "v118", "state": "<base64>", "firs": null } ],
   "groups": [ ... ]
 }
 ```
 
+| Key | Meaning |
+|---|---|
+| `slot` | Optional. The device scene slot (wire number, from 0) the scene is stored in on every amp. Unique in a file. Missing until the scene got a slot. |
+| `storedIn` | Optional. Ids of the amps whose slot holds this scene as it is now (stored after the scene was last stored or updated). Missing or empty: no amp. |
+
 A show scene is a snapshot of every amp's state (and FIR) and of the groups.
-Recalling it changes the show offline; sending it to the devices is a
-separate step. It is not the same as the device's own scene slots. A scene
+Offline, recalling it changes the show only. With amps connected (U7) the
+app recalls it through the device's own scene recall from `slot` for the
+amps in `storedIn`, compares the read-back with the snapshot, and sends the
+snapshot by verified import to the other amps (then stores their slot).
+Storing or updating a scene stores the amps' current state in `slot`; the
+device keeps a slot's data when the scene is deleted (it has no single-slot
+delete). The slot name on the device is the scene name in printable ASCII,
+at most 32 characters. A scene
 may keep a snapshot of an amp that was removed from the show; recall skips
 it, and amps added after the scene was stored stay as they are.
 

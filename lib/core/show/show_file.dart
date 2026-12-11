@@ -95,6 +95,10 @@ class ShowFile {
       }
       _unique('group in scene "${s.name}"', s.groups.map((g) => g.id));
     }
+    _unique('scene slot', [
+      for (final s in scenes)
+        if (s.slot != null) '${s.slot}',
+    ]);
   }
 
   static void _unique(String what, Iterable<String> ids) {
@@ -582,11 +586,24 @@ class ShowScene {
     required this.amps,
     required this.groups,
     this.created,
-  });
+    this.slot,
+    Set<String>? storedIn,
+  }) : storedIn = {...?storedIn};
 
   final String id;
   String name;
   DateTime? created;
+
+  /// The device scene slot this scene is stored in on every amp (wire
+  /// number, from 0), or null before it was given one (UI design addendum
+  /// decision 2: show scenes are recalled through device slots).
+  int? slot;
+
+  /// Amps whose device slot [slot] holds this scene as it is now (stored
+  /// there after the scene was last stored or updated). Recall uses the
+  /// device's own scene recall only for these amps; the others get the
+  /// scene by verified import.
+  final Set<String> storedIn;
 
   /// Amp id -> snapshot (state and FIR filters).
   final Map<String, ShowAmp> amps;
@@ -600,6 +617,8 @@ class ShowScene {
     'id': id,
     'name': name,
     if (created != null) 'created': created!.toUtc().toIso8601String(),
+    if (slot != null) 'slot': slot,
+    if (storedIn.isNotEmpty) 'storedIn': [...storedIn],
     'amps': [
       for (final a in amps.values)
         {
@@ -630,10 +649,22 @@ class ShowScene {
         'firs': am['firs'],
       });
     }
+    final slot = m['slot'];
+    if (slot != null && (slot is! int || slot < 0 || slot > 255)) {
+      throw ShowFormatException('scene "$id": slot must be a number 0..255');
+    }
+    final stored = m['storedIn'];
     return ShowScene(
       id: id,
       name: _string(m, 'name'),
       created: _date(m, 'created'),
+      slot: slot as int?,
+      storedIn: stored == null
+          ? null
+          : {
+              for (final a in _listOf(stored, 'scene "$id" storedIn'))
+                a is String ? a : throw ShowFormatException('scene "$id": storedIn lists text ids'),
+            },
       amps: amps,
       groups: [for (final g in _list(m, 'groups')) ShowGroup.fromJson(g)],
     );

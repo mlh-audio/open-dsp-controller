@@ -9,6 +9,7 @@ import '../model/validation.dart';
 import '../platform/device_identity.dart';
 import '../platform/platform_adapter.dart';
 import '../problem/problem.dart';
+import '../preset/scene_directory.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../protocol/parameter_commands.dart';
@@ -255,6 +256,50 @@ class ParameterController {
   /// Clears the names of all preset slots (the device has no single-slot
   /// delete); verified by the slot directory read-back.
   Future<PresetSlotResult> clearPresetNames() => adapter.clearPresetNames();
+
+  /// Reads the scene slot directory.
+  Future<SceneDirectory> readSceneDirectory() => adapter.readSceneDirectory();
+
+  /// Recalls device scene [slot] (refused for an empty slot) and checks the
+  /// limiters; [expectedFile] is the preset the app believes is in the
+  /// slot. The whole state may change: every difference counts as own,
+  /// peak limiters the firmware wrote are marked unverified.
+  Future<DeviceApplyReport> recallPreset(int slot, {Uint8List? expectedFile}) => _wholeState(
+    'recall',
+    () => adapter.recallPreset(slot, expectedFile: expectedFile),
+    'peak limiter written by a scene recall',
+  );
+
+  /// Imports a preset file (state, FIR blocks only with [applyFir]) with
+  /// the adapter's verified import; the model takes the result as own.
+  Future<DeviceApplyReport> importPreset(Uint8List file, {bool applyFir = false}) => _wholeState(
+    'import',
+    () => adapter.importPreset(file, applyFir: applyFir),
+    'peak limiter written by a state import',
+  );
+
+  Future<DeviceApplyReport> _wholeState(
+    String operation,
+    Future<DeviceApplyReport> Function() run,
+    String peakReason,
+  ) async {
+    DeviceApplyReport report;
+    try {
+      report = await run();
+    } on ProblemException catch (e) {
+      report = DeviceApplyReport(
+        operation: operation,
+        error: e.problem.technical ?? e.toString(),
+        problem: e.problem,
+      );
+    }
+    final initial = report.initialImage;
+    if (initial != null) store.ingest(initial);
+    await _settleOwn(const {}, report.error, everything: true);
+    final unverified = report.limiters?.peakUnverifiedChannels ?? const <int>[];
+    if (unverified.isNotEmpty) markPeakUnverified(unverified, peakReason);
+    return report;
+  }
 
   /// Marks the active peak limiters of [channels] unverified, for example
   /// after a recall or import the app ran through the adapter.

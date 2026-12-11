@@ -312,12 +312,38 @@ void main() {
         groups.create('Delays', [out(a2, 1), out(a2, 2)]);
         groups.create('Monitors', [out(a3, 0), out(a3, 1), out(a3, 2), out(a3, 3)]);
         await h.settle(const Duration(seconds: 1));
+        // U7: scene buttons at the bottom; "Konzert" is the current state.
+        await _demoScenes(h, ['Konzert', 'Pause']);
         await h.tap(find.byKey(AppKeys.navLivePage));
         await h.tap(find.byKey(AppKeys.liveColumnHeader(groups.groups.first.id)));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/live_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // U7: scenes of the show with stored slots, differences and the
+    // result of the last store; then the recall sheet.
+    testApp(
+      'scenes $tag',
+      (h) async {
+        await _demoGroups(h);
+        await _demoScenes(h, ['Konzert', 'Rede', 'Pause / DJ']);
+        await h.tap(find.byKey(AppKeys.navScenes));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/scenes_$tag.png'),
+        );
+        await h.tap(find.byKey(AppKeys.sceneRecall(h.controller.scenes.scenes.first.id)));
+        await h.settle(const Duration(milliseconds: 600));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/scene_recall_$tag.png'),
         );
       },
       settings: settings,
@@ -431,4 +457,22 @@ MemoryShowLibrary _library() {
     ShowFile(name: 'Club Monitor'),
   );
   return lib;
+}
+
+/// Stores [names] as scenes; between them the group levels change, so the
+/// earlier scenes differ from now. The last one is the current state.
+Future<void> _demoScenes(AppHarness h, List<String> names) async {
+  final groups = h.controller.groups;
+  for (final (i, name) in names.indexed) {
+    if (i > 0 && groups.groups.isNotEmpty) {
+      final g = groups.groups[i % groups.groups.length];
+      final pending = groups.setVolume(g.id, -2.0 * i);
+      await h.settle(const Duration(seconds: 1));
+      await pending;
+    }
+    final stored = h.controller.scenes.store(name);
+    await h.settle(const Duration(seconds: 2));
+    await stored;
+  }
+  await h.settle(const Duration(seconds: 1));
 }

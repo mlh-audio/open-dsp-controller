@@ -353,6 +353,77 @@ void main() {
       expect(e.get('a1', vol), before);
       expect(show.groups.single.volumeOffsetDb, 0);
     });
+
+    test('device slot and stored amps survive the JSON round trip (U7)', () {
+      final show = sampleShow();
+      final s = show.scenes.single
+        ..slot = 3
+        ..storedIn.addAll(['a1', 'a2']);
+      final back = ShowFile.decode(show.encode());
+      expect(back.scenes.single.slot, 3);
+      expect(back.scenes.single.storedIn, {'a1', 'a2'});
+      expect(back.encode(), show.encode());
+      // A scene without a slot writes neither key (older files read as is).
+      s
+        ..slot = null
+        ..storedIn.clear();
+      final json = jsonDecode(show.encode()) as Map<String, Object?>;
+      final sj = (json['scenes'] as List).single as Map<String, Object?>;
+      expect(sj.containsKey('slot'), isFalse);
+      expect(sj.containsKey('storedIn'), isFalse);
+    });
+
+    test('two scenes in one slot are refused', () {
+      final show = sampleShow();
+      ShowEditor(show).storeScene('Pause');
+      for (final s in show.scenes) {
+        s.slot = 0;
+      }
+      expect(() => ShowFile.decode(show.encode()), throwsA(isA<ShowFormatException>()));
+    });
+
+    test('slots: prefer slots empty on every amp, never one another scene uses', () {
+      final show = sampleShow();
+      final e = ShowEditor(show);
+      final first = show.scenes.single;
+      expect(e.assignSlot(first.id, 24), 0);
+      final second = e.storeScene('Pause');
+      // Slot 1 holds a scene stored with other software: skipped.
+      expect(e.assignSlot(second.id, 24, free: {0, 2, 3}), 2);
+      // A scene keeps its slot.
+      first.storedIn.add('a1');
+      expect(e.assignSlot(first.id, 24), 0);
+      expect(first.storedIn, {'a1'});
+      // Updating clears where it is stored; removing an amp too.
+      e.updateScene(first.id);
+      expect(first.storedIn, isEmpty);
+      second.storedIn.add('a2');
+      e.removeAmp('a2');
+      expect(second.storedIn, isEmpty);
+      // Every slot used by the show: no slot.
+      final third = e.storeScene('Rede');
+      expect(e.assignSlot(third.id, 2), 1);
+      final fourth = e.storeScene('Ende');
+      expect(e.assignSlot(fourth.id, 2), isNull);
+    });
+
+    test('device slot names are printable ASCII and fit the slot', () {
+      expect(ShowEditor.deviceSlotName('Übergang – Bühne', 0), 'Uebergang - Buehne');
+      expect(ShowEditor.deviceSlotName('  Pause / DJ ', 0), 'Pause / DJ');
+      expect(ShowEditor.deviceSlotName('x' * 40, 0), 'x' * 32);
+      expect(ShowEditor.deviceSlotName('Null', 4), 'Scene 5');
+      expect(ShowEditor.deviceSlotName('   ', 0), 'Scene 1');
+      expect(ShowEditor.deviceSlotName('日本', 0), '--');
+    });
+
+    test('renaming needs a name', () {
+      final show = sampleShow();
+      final e = ShowEditor(show);
+      final s = show.scenes.single;
+      e.renameScene(s.id, ' Rede ');
+      expect(s.name, 'Rede');
+      expect(() => e.renameScene(s.id, ' '), throwsA(isA<ValidationException>()));
+    });
   });
 
   group('binding', () {
