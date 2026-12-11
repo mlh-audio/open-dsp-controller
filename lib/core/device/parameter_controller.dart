@@ -192,10 +192,12 @@ class ParameterController {
   /// this device.
   Future<ParameterWriteResult> setAll(Map<DeviceParameter, Object> values) {
     if (values.isEmpty) throw ArgumentError('nothing to write');
-    final paths = values.keys.map((p) => p.writePath).toSet();
+    final g = adapter.generation;
+    final paths = values.keys.map((p) => p.writePathOn(g)).toSet();
     if (paths.contains(WritePath.readOnly)) {
       throw ArgumentError(
-        'read-only here: ${values.keys.where((p) => p.writePath == WritePath.readOnly).join(', ')}',
+        'read-only here: '
+        '${values.keys.where((p) => p.writePathOn(g) == WritePath.readOnly).join(', ')}',
       );
     }
     if (paths.length > 1) {
@@ -259,6 +261,9 @@ class ParameterController {
   ], reason);
 
   // ---------------------------------------------------------------------------
+
+  /// Write path of [p] on this device.
+  WritePath writePathOf(DeviceParameter p) => p.writePathOn(adapter.generation);
 
   void _validate(DeviceParameter p, Object v) =>
       commands.validateValue(p, v, store.image ?? Uint8List(SdImageV118.length));
@@ -341,27 +346,18 @@ class ParameterController {
     );
   }
 
-  /// Commands for the values [current] does not hold yet. Gain and mute of a
-  /// matrix cell share one command, so both targets go into it.
+  /// Commands for the values [current] does not hold yet. Parameters that
+  /// share one command (matrix gain + mute, gain matching level + delay, the
+  /// four priority bytes) go into a single command with all their targets.
   List<Command> _plan(Map<DeviceParameter, Object> values, Uint8List current) {
     final out = <Command>[];
-    final cells = <(int, int)>{};
+    final groups = <Object>{};
     for (final e in values.entries) {
       final p = e.key;
       if (p.holds(current, e.value)) continue;
-      if (p.kind == ParameterKind.matrixGain || p.kind == ParameterKind.matrixMute) {
-        final cell = (p.channel!, p.index!);
-        if (!cells.add(cell)) continue;
-        final g = DeviceParameter.matrixGain(cell.$1, cell.$2);
-        final m = DeviceParameter.matrixMute(cell.$1, cell.$2);
-        final gain = values[g] ?? g.decode(current);
-        final muted = values[m] ?? m.decode(current);
-        out.add(
-          commands.matrix(cell.$1, cell.$2, gainDb: (gain as num).toDouble(), muted: muted as bool),
-        );
-        continue;
-      }
-      out.add(commands.forParameter(p, e.value, current));
+      final group = ParameterCommands.commandGroup(p);
+      if (group != null && !groups.add(group)) continue;
+      out.add(commands.forParameter(p, e.value, current, pending: values));
     }
     return out;
   }
@@ -432,6 +428,14 @@ class ParameterController {
     FunctionCode.noiseGate,
     FunctionCode.noiseGateThreshold,
     FunctionCode.load,
+    // Newer platform single commands (M11); their notices are assumed to
+    // repeat the write like the others [static analysis, not run].
+    FunctionCode.rotaryLock,
+    FunctionCode.source,
+    FunctionCode.analogInput,
+    FunctionCode.channelName,
+    FunctionCode.priorities,
+    FunctionCode.gainMatching,
   };
 
   void _onUnsolicited(ReceivedFrame f) {
@@ -466,7 +470,8 @@ class ParameterController {
     double? f32() => body.length >= 4 ? b.getFloat32(0, Endian.little) : null;
     int? u8() => body.isNotEmpty ? body[0] : null;
     for (final ch in channels) {
-      if (h.function != FunctionCode.standby && (ch < 0 || ch >= DeviceParameter.channelCount)) {
+      final global = h.function == FunctionCode.standby || h.function == FunctionCode.rotaryLock;
+      if (!global && (ch < 0 || ch >= DeviceParameter.channelCount)) {
         continue;
       }
       switch (h.function) {
@@ -492,6 +497,30 @@ class ParameterController {
             ..add((DeviceParameter.matrixMute(ch, h.segment), body[4] != 0));
         case FunctionCode.standby when u8() != null:
           return [(DeviceParameter.standby, u8() != 0)];
+        case FunctionCode.rotaryLock when u8() != null:
+          return [(DeviceParameter.rotaryLock, u8() != 0)];
+        case FunctionCode.source when u8() != null:
+          out.add((DeviceParameter.source(ch), u8()!));
+        case FunctionCode.analogInput when u8() != null:
+          out.add((DeviceParameter.analogInput(ch), u8()!));
+        case FunctionCode.channelName when body.length == 16:
+          final p = io == ChannelIo.input
+              ? DeviceParameter.sourceName(ch)
+              : DeviceParameter.speakerName(ch);
+          out.add((p, p.decodeBytes(body)));
+        case FunctionCode.priorities when body.length == 4:
+          out
+            ..add((DeviceParameter.priorityFirst(ch), body[0]))
+            ..add((DeviceParameter.prioritySecond(ch), body[1]))
+            ..add((DeviceParameter.priorityBackup(ch), body[2]))
+            ..add((DeviceParameter.priorityThreshold(ch), b.getInt8(3)));
+        case FunctionCode.gainMatching when body.length == 8 && h.segment < 3:
+          out
+            ..add((DeviceParameter.gainMatchingLevel(ch, h.segment), f32()!))
+            ..add((
+              DeviceParameter.gainMatchingDelay(ch, h.segment),
+              b.getFloat32(4, Endian.little),
+            ));
       }
     }
     return out;

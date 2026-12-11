@@ -77,16 +77,18 @@ void main() {
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 1)), findsNothing, reason: 'no Dante');
     });
 
-    testApp('newer platform: priority chain read only, names still writable', (h) async {
+    testApp('newer platform: priority chain and names writable by single command', (h) async {
       await h.tap(find.byKey(AppKeys.openWorkspace(newer)));
       final d = h.device(newer);
-      expect(d.writeBlock(DeviceParameter.priorityFirst(0)), WriteBlock.notTakenByImport);
-      expect(d.writeBlock(DeviceParameter.priorityThreshold(0)), WriteBlock.notTakenByImport);
+      expect(d.writeBlock(DeviceParameter.priorityFirst(0)), isNull);
+      expect(d.writeBlock(DeviceParameter.priorityThreshold(0)), isNull);
       expect(d.writeBlock(DeviceParameter.sourceName(0)), isNull);
       expect(d.writeBlock(DeviceParameter.source(0)), isNull);
-      expect(find.byKey(AppKeys.readOnlyHint), findsOneWidget);
+      // Still not taken by its import and no single command known.
+      expect(d.writeBlock(DeviceParameter.sceneName), WriteBlock.notTakenByImport);
+      expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
       final p = h.tester.widget<DropdownButton<int>>(find.byKey(AppKeys.priority(newer, 0, 0)));
-      expect(p.onChanged, isNull);
+      expect(p.onChanged, isNotNull);
     });
 
     testApp('matrix shows all 16 cells; muted ones say so by text', (h) async {

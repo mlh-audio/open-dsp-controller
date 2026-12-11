@@ -46,6 +46,9 @@ void main() {
           ParameterKind.rotaryLock => 'rotaryLock',
           ParameterKind.bridge => 'bridge',
           ParameterKind.sceneName => 'sceneName',
+          ParameterKind.analogInput => 'analogMatrix',
+          ParameterKind.amplifierGain => 'gains',
+          _ when DeviceParameter.deqKinds.contains(p.kind) => 'dynamicEq',
           _ when p.kind.name.startsWith('rms') => 'rmsLimiter',
           _ => 'peakLimiter',
         };
@@ -248,7 +251,7 @@ void main() {
       DeviceParameter.matrixGain(1, 3).writeInto(img, -9.0);
       final cmd = c.forParameter(DeviceParameter.matrixMute(1, 3), true, img);
       expect(hex(cmd.body), '${hex(float32Bytes(-9))}01');
-      expect(() => c.forParameter(DeviceParameter.source(0), 1, img), throwsArgumentError);
+      expect(() => c.forParameter(DeviceParameter.outputMode(0), 1, img), throwsArgumentError);
     });
   });
 }

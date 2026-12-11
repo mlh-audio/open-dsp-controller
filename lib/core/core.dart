@@ -9,9 +9,11 @@
 library;
 
 export 'device/device_monitor.dart';
+export 'device/identify_control.dart';
 export 'device/parameter_controller.dart';
 export 'device/parameter_store.dart';
 export 'discovery/device_discovery.dart';
+export 'discovery/network_configurator.dart';
 export 'fir/fir_filter.dart';
 export 'group/filter_engine.dart';
 export 'model/device_parameter.dart';
@@ -20,6 +22,7 @@ export 'model/float32.dart';
 export 'model/sd_v118.dart';
 export 'model/validation.dart';
 export 'platform/device_identity.dart';
+export 'platform/device_info.dart';
 export 'platform/platform_adapter.dart';
 export 'platform/state_image_adapter.dart';
 export 'platform/v118_adapter.dart';

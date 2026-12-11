@@ -116,7 +116,9 @@ void main() {
     test('limiter write in range is stored and confirmed by read-back', () async {
       final r = await adapter.setLimiter(
         1,
-        const LimiterTarget(rmsRelease: 20, peakDecayMs: 300, peakThresholdVp: 60),
+        // The test preset has RMS auto on for this channel, which locks
+        // release (M11): auto goes off in the same write.
+        const LimiterTarget(rmsAuto: false, rmsRelease: 20, peakDecayMs: 300, peakThresholdVp: 60),
       );
       expect(r.ok, isTrue, reason: '$r');
       expect(r.readBackVerified, isTrue);
@@ -192,6 +194,121 @@ void main() {
         ),
       );
       expect(f!.body, hasLength(HeartbeatParser.length));
+    }, timeout: slow);
+
+    // -- M11: device functions of the E1 analysis --------------------------
+
+    test('M11 single commands through the parameter controller, verified', () async {
+      final c = ParameterController(adapter);
+      final values = <Map<DeviceParameter, Object>>[
+        {DeviceParameter.rotaryLock: true},
+        {DeviceParameter.source(0): 3},
+        {DeviceParameter.analogInput(1): 2},
+        {DeviceParameter.sourceName(0): 'Mic'},
+        {DeviceParameter.speakerName(0): 'Top L'},
+        {
+          DeviceParameter.priorityFirst(1): 1,
+          DeviceParameter.prioritySecond(1): 2,
+          DeviceParameter.priorityBackup(1): 0,
+          DeviceParameter.priorityThreshold(1): -10,
+        },
+        {
+          DeviceParameter.gainMatchingLevel(0, 1): -3.5,
+          DeviceParameter.gainMatchingDelay(0, 1): 1.25,
+        },
+      ];
+      for (final v in values) {
+        final r = await c.setAll(v);
+        expect(r.ok, isTrue, reason: '$v: $r');
+        expect(r.path, WritePath.singleCommand);
+      }
+      final back = await c.set(DeviceParameter.rotaryLock, false);
+      expect(back.ok, isTrue, reason: '$back');
+      await c.close();
+    }, timeout: slow);
+
+    test('M11 dynamic EQ: single commands per band, band 4 never sent', () async {
+      final c = ParameterController(adapter);
+      final writes = <Map<DeviceParameter, Object>>[
+        {DeviceParameter.deq(ParameterKind.deqAttack, 0, 0): 50},
+        {DeviceParameter.deq(ParameterKind.deqHold, 0, 3): 100},
+        {DeviceParameter.deq(ParameterKind.deqRelease, 1, 2): 300},
+        {DeviceParameter.deq(ParameterKind.deqKnee, 1, 1): 5},
+        {
+          DeviceParameter.deq(ParameterKind.deqPoints, 2, 1): [-10.0, -20.0, -30.0, -40.0],
+        },
+        {DeviceParameter.deq(ParameterKind.deqBypass, 3): false},
+      ];
+      for (final v in writes) {
+        final r = await c.setAll(v);
+        expect(r.ok, isTrue, reason: '$v: $r');
+      }
+      final img = await session.enqueue((ctx) => ctx.readSyncImage());
+      expect(DeviceParameter.deq(ParameterKind.deqAttack, 0, 0).decode(img), 50);
+      expect(DeviceParameter.deq(ParameterKind.deqPoints, 2, 1).decode(img), [-10, -20, -30, -40]);
+      expect(
+        () => const ParameterCommands().deqAttack(0, 4, 10),
+        throwsA(isA<ValidationException>()),
+      );
+      // A value outside the firmware range is refused before sending.
+      expect(
+        () => c.set(DeviceParameter.deq(ParameterKind.deqHold, 0, 0), 501),
+        throwsA(isA<ValidationException>()),
+      );
+      await c.close();
+    }, timeout: slow);
+
+    test('M11 RMS auto: flag, attack 16, release 16, stored', () async {
+      final r = await adapter.setLimiter(2, const LimiterTarget(rmsAuto: true));
+      expect(r.ok, isTrue, reason: '$r');
+      expect(r.stored!.rmsAuto, isTrue);
+      expect((r.stored!.rmsAttackMs, r.stored!.rmsRelease), (16, 16));
+      final off = await adapter.setLimiter(2, const LimiterTarget(rmsAuto: false));
+      expect(off.ok, isTrue, reason: '$off');
+      expect(off.stored!.rmsAuto, isFalse);
+    }, timeout: slow);
+
+    test('M11 identify: set on and off with status 0, read back', () async {
+      final on = await adapter.setIdentify(true);
+      expect(on.verified, isTrue, reason: '$on');
+      final read = await adapter.readIdentify();
+      expect(read.value, isTrue);
+      final off = await adapter.setIdentify(false);
+      expect(off.verified, isTrue, reason: '$off');
+    }, timeout: slow);
+
+    test('M11 device info (71) and customer name (60)', () async {
+      final info = await adapter.readDeviceInfo();
+      expect(info.ok, isTrue, reason: '$info');
+      expect(info.value!.name, ampName);
+      expect(info.value!.mac, hasLength(6));
+      final set = await adapter.setCustomerName('Halle 3');
+      expect(set.verified, isTrue, reason: '$set');
+      expect((await adapter.readCustomerName()).value, 'Halle 3');
+      // Not part of the state image.
+      final img = await session.enqueue((ctx) => ctx.readSyncImage());
+      expect(String.fromCharCodes(img).contains('Halle 3'), isFalse);
+    }, timeout: slow);
+
+    test('M11 network setup: own MAC switches the mode, another MAC is ignored', () async {
+      final before = await adapter.readNetworkConfig();
+      expect(before.ok, isTrue, reason: '$before');
+      final mac = before.value!.mac;
+      Command cfg(List<int> m) => NetworkConfigurator.command(
+        NetworkConfig.staticIp(
+          m,
+          ip: '192.168.77.51',
+          mask: '255.255.255.0',
+          gateway: '192.168.77.1',
+        ),
+      );
+      await session.sendUnverified(cfg(const [2, 9, 9, 9, 9, 9]));
+      expect((await adapter.readNetworkConfig()).value!.rawMode, before.value!.rawMode);
+      await session.sendUnverified(cfg(mac));
+      final after = await adapter.readNetworkConfig();
+      // Only the mode is switched at once; IP, mask and gateway are applied
+      // by the main loop, which the emulator does not run (not verified).
+      expect(after.value!.mode, NetworkMode.staticIp);
     }, timeout: slow);
   });
 }
