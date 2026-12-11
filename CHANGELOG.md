@@ -8,6 +8,34 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Tools part B: power class check and bridge display
+
+Limiter safety from the user videos and the class findings (report 4.3);
+no new device writes.
+
+#### Added
+- Core `ClassMaximum`: the limiter maxima (RMS +68, peak +81 of the
+  channel block) the amp stores from its gain class (emulator-proven, not
+  seen on hardware). `ParameterController.setLimiter` refuses thresholds
+  above them (`LIM_ABOVE_CLASS_MAX`) before anything is sent; the
+  limiter fields are capped at them. Refusals are now thrown synchronously
+  so the fleet reports them as a failed write.
+- `Device › Power class and bridge`: class from the Amp name, limiter
+  maximum as the Amp reports it, `Rated output voltage (data sheet)` entered
+  by the user (show file key `ratedVrms`, app-side only). A class that does
+  not fit the rated voltage shows a warning with an estimate of the real
+  limit (`80 V set ≈ 112 V real`, labelled estimate, to be measured).
+- Bridge state of both output pairs as the Amp stores it (meaning
+  derived), the wiring warning (bridge cable and setting must match;
+  93 V set / 114 V measured in practice), and on the limiter of a bridged
+  pair the computed speaker voltage (≈ 2 × channel). Every limiter panel
+  reminds to check the bridge cable.
+
+#### Not added
+- Switching the bridge: the meaning of the bridge byte values is derived
+  only, so the app does not write it yet (open item for the hardware
+  check).
+
 ### Tools part A: channel copy/paste, crossover view
 
 Working tools on the amp page (addendum 10); no new device functions.

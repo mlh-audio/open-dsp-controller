@@ -2390,10 +2390,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Peak-Limiter lässt eventuell bis etwa 2 dB mehr durch als eingestellt (abgeleitet). Den RMS-Limiter als Hauptschutz nutzen und Peak-Werte mit einem Messgerät prüfen.';
 
   @override
-  String get limiterNoClassCheck =>
-      'Schwellen werden noch nicht gegen die Geräteklasse geprüft; die Prüfung kommt mit der Klassen-Einstellung.';
-
-  @override
   String get peakUnverifiedText =>
       'Das Gerät kann nicht belegen, dass diese Peak-Schwelle im DSP aktiv ist (nach Szenen-Abruf, Import oder Einschalten). Erneut schreiben oder nach einer Messung bestätigen.';
 
@@ -4347,4 +4343,103 @@ class AppLocalizationsDe extends AppLocalizations {
   String eqCompareUnknown(String channel) {
     return '$channel ist noch nicht gelesen.';
   }
+
+  @override
+  String get classTitle => 'Leistungsklasse und Brücke';
+
+  @override
+  String get classFromName => 'Klasse (aus dem Amp-Namen)';
+
+  @override
+  String classValue(int cls, int gain) {
+    return '$cls · max. Verstärkung $gain dB';
+  }
+
+  @override
+  String get classHighVoltage => '70-V/100-V-Variante';
+
+  @override
+  String get classUnknown => 'aus dem Namen nicht lesbar';
+
+  @override
+  String get classMaxLabel => 'Limiter-Maximum (meldet der Amp)';
+
+  @override
+  String classMaxValue(String rms, String peak) {
+    return '$rms Vrms · $peak Vp';
+  }
+
+  @override
+  String get classRated => 'Nennspannung (Datenblatt)';
+
+  @override
+  String get classRatedEnter => 'Eintragen …';
+
+  @override
+  String classRatedDialogTitle(String amp) {
+    return 'Nenn-Ausgangsspannung von $amp';
+  }
+
+  @override
+  String get classRatedDialogBody =>
+      'Die Ausgangsspannung (Vrms) aus dem Datenblatt dieses Amp-Modells. Die App vergleicht sie mit der Klasse, mit der der Amp rechnet. Wird in der Show gespeichert, nie an den Amp gesendet. Leer lassen zum Entfernen.';
+
+  @override
+  String get classRatedInvalid => 'Eine Spannung zwischen 10 und 400 V eingeben.';
+
+  @override
+  String get classMatches => 'Passt zur Klasse, mit der der Amp rechnet.';
+
+  @override
+  String classMismatch(String max, String rated, String set, String real) {
+    return 'Die Klasse im Amp-Namen passt nicht zur Nennspannung ($max V statt $rated V). Jeder Limiter wirkt dann bei einer anderen Spannung als eingestellt: $set V eingestellt ≈ $real V real (Schätzung). Amp-Namen korrigieren lassen und die Limiter mit einem Messgerät nachmessen.';
+  }
+
+  @override
+  String get classNoMax =>
+      'Der Amp meldet kein brauchbares Limiter-Maximum; Schwellen werden nur gegen die App-Bereiche geprüft.';
+
+  @override
+  String bridgePair(int a, int b) {
+    return 'Brücke Aus $a+$b';
+  }
+
+  @override
+  String get bridgeOff => 'aus (Stereo)';
+
+  @override
+  String bridgeOn(int value) {
+    return 'an (Wert $value)';
+  }
+
+  @override
+  String get bridgeDerived =>
+      'Brückenwerte, wie der Amp sie speichert; ihre Bedeutung ist abgeleitet und noch nicht am Gerät geprüft. Umschalten der Brücke gibt es in der App noch nicht.';
+
+  @override
+  String get bridgeWiring =>
+      'Brückenkabel und Brückeneinstellung müssen zusammenpassen. Steckt ein Brückenkabel, der Amp steht aber auf Stereo, begrenzt jeder Kanal nur seine Hälfte: am Lautsprecher liegt deutlich mehr an als eingestellt (Praxisbeispiel: 93 V eingestellt, 114 V gemessen).';
+
+  @override
+  String limiterClassMax(String rms, String peak, String cls) {
+    return 'Maximum dieses Amps: $rms Vrms · $peak Vp (meldet der Amp, Klasse $cls). Höhere Schwellen werden abgelehnt.';
+  }
+
+  @override
+  String get limiterClassMaxUnknown =>
+      'Der Amp meldet für diesen Ausgang kein brauchbares Maximum; Schwellen werden nur gegen die App-Bereiche geprüft.';
+
+  @override
+  String limiterRealEstimate(String rms, String peak) {
+    return 'Klasse passt nicht zur Nennspannung: real ≈ $rms Vrms · $peak Vp (Schätzung, nachmessen).';
+  }
+
+  @override
+  String limiterBridged(int a, int b, String rms) {
+    return 'Aus $a+$b gebrückt: am Lautsprecher liegt bis zur doppelten Kanalspannung an, ≈ $rms Vrms (berechnet).';
+  }
+
+  @override
+  String get limiterBridgeCheck =>
+      'Brückenkabel gesteckt? Dann muss das Paar auch im Amp gebrückt sein, sonst schützt der Limiter den Lautsprecher nicht (Gerät › Leistungsklasse und Brücke).';
 }

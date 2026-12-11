@@ -1326,7 +1326,6 @@
   },
   "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the device stores it.",
   "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.",
-  "limiterNoClassCheck": "Thresholds are not yet checked against the amp class; the check follows with the device class setting.",
   "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
   "peakWriteAgain": "Write again",
   "peakMeasured": "Measured, fine",
@@ -2916,5 +2915,126 @@
         "type": "String"
       }
     }
-  }
+  },
+  "classTitle": "Power class and bridge",
+  "classFromName": "Class (from the Amp name)",
+  "classValue": "{cls} · max. gain {gain} dB",
+  "@classValue": {
+    "placeholders": {
+      "cls": {
+        "type": "int"
+      },
+      "gain": {
+        "type": "int"
+      }
+    }
+  },
+  "classHighVoltage": "70 V / 100 V variant",
+  "classUnknown": "not readable from the name",
+  "classMaxLabel": "Limiter maximum (as the Amp reports)",
+  "classMaxValue": "{rms} Vrms · {peak} Vp",
+  "@classMaxValue": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "classRated": "Rated voltage (data sheet)",
+  "classRatedEnter": "Enter …",
+  "classRatedDialogTitle": "Rated output voltage of {amp}",
+  "@classRatedDialogTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "classRatedDialogBody": "The output voltage (Vrms) from the data sheet of this Amp model. The app compares it with the class the Amp works with. Stored in the show, never sent to the Amp. Leave empty to remove.",
+  "classRatedInvalid": "Enter a voltage between 10 and 400 V.",
+  "classMatches": "Fits the class the Amp works with.",
+  "classMismatch": "The class in the Amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the Amp name corrected and measure the limiters with a meter.",
+  "@classMismatch": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "rated": {
+        "type": "String"
+      },
+      "set": {
+        "type": "String"
+      },
+      "real": {
+        "type": "String"
+      }
+    }
+  },
+  "classNoMax": "The Amp reports no usable limiter maximum; thresholds are only checked against the app ranges.",
+  "bridgePair": "Bridge Out {a}+{b}",
+  "@bridgePair": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "bridgeOff": "off (stereo)",
+  "bridgeOn": "on (value {value})",
+  "@bridgeOn": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "bridgeDerived": "Bridge values as the Amp stores them; their meaning is derived and not yet checked on a device. Switching the bridge is not in the app yet.",
+  "bridgeWiring": "Bridge cable and bridge setting must match. With a bridge cable plugged in but the Amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).",
+  "limiterClassMax": "Maximum of this Amp: {rms} Vrms · {peak} Vp (as the Amp reports, class {cls}). Higher thresholds are refused.",
+  "@limiterClassMax": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      },
+      "cls": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterClassMaxUnknown": "The Amp reports no usable maximum for this output; thresholds are only checked against the app ranges.",
+  "limiterRealEstimate": "Class does not fit the rated voltage: real ≈ {rms} Vrms · {peak} Vp (estimate, measure it).",
+  "@limiterRealEstimate": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterBridged": "Out {a}+{b} bridged: the speaker sees up to twice the channel voltage, ≈ {rms} Vrms (computed).",
+  "@limiterBridged": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "rms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge)."
 }

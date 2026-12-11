@@ -80,6 +80,7 @@ readers and not written back.
 |---|---|
 | `id` | Stable id inside the file; groups and scenes refer to it. Unique. |
 | `label`, `location` | User text. `location` is optional (rack, position). |
+| `ratedVrms` | Optional number: the amp's rated output voltage (Vrms) from its data sheet, entered by the user for the limiter class check. App-side only, never sent. |
 | `mac` | Device identity from the discovery reply (bytes 64-69), `AA:BB:CC:DD:EE:FF`, upper case, or `null` until the amp was bound once. Unique in a file; all-zero is not allowed. |
 | `host` | Last known IPv4 address, or `null`. |
 | `platform` | `"v118"` (state 2232 bytes) or `"v119"` (state 2687 bytes). Must match the platform digits of the device name in the state. |

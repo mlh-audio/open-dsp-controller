@@ -5,6 +5,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
+
+import '../flows/flows.dart' show typeValue;
 
 import '../support/app_harness.dart';
 
@@ -163,6 +166,84 @@ void main() {
         isEmpty,
         reason: 'the view only reads',
       );
+    });
+  });
+
+  group('Power class and bridge', () {
+    Future<void> openLimiter(AppHarness h, int ch) async {
+      await h.tap(find.byKey(AppKeys.openChannel(host, ch)));
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+    }
+
+    testApp('limiter shows the Amp maximum and refuses a threshold above it', (h) async {
+      await openLimiter(h, topL);
+      // The simulated amp reports 90 Vrms / 130 Vp.
+      expect(find.textContaining('Maximum of this Amp: 90.0 Vrms · 130.0 Vp'), findsOneWidget);
+      h.demo.amp(host).applied.clear();
+      await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '95');
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.rmsThreshold, topL).decode(h.demo.amp(host).image), 28.0);
+      expect(h.demo.amp(host).applied, isEmpty, reason: 'refused before sending');
+      // Within the maximum it is written.
+      await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '85');
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.rmsThreshold, topL).decode(h.demo.amp(host).image), 85.0);
+      expect(find.byKey(AppKeys.limiterRealEstimate(host, topL)), findsNothing);
+      expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
+    });
+
+    testApp('device page: class, maximum, rated voltage mismatch, estimate on the limiter', (
+      h,
+    ) async {
+      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+      expect(find.byKey(AppKeys.classSection(host)), findsOneWidget);
+      expect(find.text('39 · max. gain 39 dB'), findsOneWidget);
+      expect(find.text('90.0 Vrms · 130.0 Vp'), findsOneWidget);
+      expect(find.byKey(AppKeys.bridgeState(host, 0)), findsOneWidget);
+      expect(find.text('off (stereo)'), findsNWidgets(2));
+      h.demo.amp(host).applied.clear();
+      await h.tap(find.byKey(AppKeys.classRated(host)));
+      await h.tester.enterText(find.byKey(AppKeys.classRatedField), '126,5');
+      await h.tap(find.byKey(AppKeys.classRatedSave));
+      expect(h.controller.ratedVrmsOf(host), 126.5);
+      expect(find.byKey(AppKeys.classMismatch(host)), findsOneWidget);
+      // 80 V set on a 90 V class with 126.5 V rated: about 112.4 V real.
+      expect(find.textContaining('80.0 V set ≈ 112.4 V real'), findsOneWidget);
+      expect(h.demo.amp(host).applied, isEmpty, reason: 'app-side only');
+
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out3')));
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      // Top L: 28 Vrms / 56 Vp set.
+      expect(find.textContaining('real ≈ 39.4 Vrms · 78.7 Vp'), findsOneWidget);
+
+      // A fitting rated voltage clears the warning.
+      await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+      await h.tap(find.byKey(AppKeys.classRated(host)));
+      await h.tester.enterText(find.byKey(AppKeys.classRatedField), '89');
+      await h.tap(find.byKey(AppKeys.classRatedSave));
+      expect(find.byKey(AppKeys.classMismatch(host)), findsNothing);
+      expect(find.text('Fits the class the Amp works with.'), findsOneWidget);
+    });
+
+    testApp('a bridged pair shows on the device page and the limiter (twice the voltage)', (
+      h,
+    ) async {
+      // Set on the amp; opening the amp page again reads the state again.
+      await openLimiter(h, topL);
+      expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
+      DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 1);
+      await h.tap(find.byKey(AppKeys.navOverview));
+      await openLimiter(h, topL);
+      await h.settle(const Duration(seconds: 2));
+      expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsOneWidget);
+      expect(find.textContaining('Out 3+4 bridged'), findsOneWidget);
+      expect(find.textContaining('≈ 56.0 Vrms (computed)'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
+      await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+      expect(find.text('on (value 1)'), findsOneWidget);
     });
   });
 }

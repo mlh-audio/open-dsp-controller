@@ -194,6 +194,17 @@ class FleetDevice {
     _ => const [0, 2],
   };
 
+  /// Limiter maxima of output [ch] as the amp stores them (from its gain
+  /// class), or null while unknown or not plausible.
+  ClassMaximum? classMaximum(int ch) {
+    final image = parameters?.store.image;
+    return image == null ? null : ClassMaximum.fromImage(image, ch);
+  }
+
+  /// Bridge byte of output pair [pair] (0 = outputs 1+2, 1 = 3+4) as read;
+  /// what each value means is derived, not proven on a device.
+  int? bridge(int pair) => value(DeviceParameter.bridge(pair)) as int?;
+
   /// [p] can be written right now.
   bool canWrite(DeviceParameter p) => controllable && writeBlock(p) == null;
 

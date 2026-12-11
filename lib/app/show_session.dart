@@ -165,6 +165,21 @@ class ShowSession {
 
   String locationOf(String host) => ampOf(host)?.location ?? '';
 
+  /// Rated output voltage (data sheet) of the amp at [host] for the class
+  /// check; null clears it.
+  bool setRatedVrms(Fleet fleet, String host, double? volts) {
+    capture(fleet);
+    final amp = ampOf(host);
+    if (amp == null) return false;
+    if (amp.ratedVrms != volts) {
+      amp.ratedVrms = volts;
+      dirty = true;
+    }
+    return true;
+  }
+
+  double? ratedVrmsOf(String host) => ampOf(host)?.ratedVrms;
+
   void addHost(String host) {
     if (hosts.contains(host)) return;
     hosts.add(host);

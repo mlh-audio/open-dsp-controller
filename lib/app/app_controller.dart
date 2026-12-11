@@ -727,6 +727,19 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   String locationOf(String host) => _show?.locationOf(host) ?? '';
 
+  /// Rated output voltage of an amp from its data sheet (class check,
+  /// app-side only). Null clears it.
+  bool setRatedVrms(String host, double? volts) {
+    final f = _fleet;
+    final s = _show;
+    if (f == null || s == null || _uiLocked) return false;
+    final ok = s.setRatedVrms(f, host, volts);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  double? ratedVrmsOf(String host) => _show?.ratedVrmsOf(host);
+
   /// The next-step hint, or null (setting off, nothing left, no show).
   NextStep? get nextStep {
     final s = _show;
