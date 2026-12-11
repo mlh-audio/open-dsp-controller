@@ -65,12 +65,23 @@ class AppliedCommand {
 /// the accepted ranges ACKed but ignored (thresholds above max included),
 /// peak hold clamped to 1..2000, and output mode 1 also setting the output
 /// high-pass (slot 0) to 100 Hz.
+///
+/// Newer platform single commands (M11, as the E1 emulator analysis showed
+/// them): rotary lock 17 (0/1), source 11 (0..3), analog input 79 (any byte,
+/// unchecked like the firmware), priorities 80, gain matching 62 (segment
+/// 0..2), names 77 (io 0/1), customer name 60, RMS auto 48 (0/1), dynamic EQ
+/// 19-24 and 53 with the firmware's ranges and **without** a band check
+/// (band 4 lands in the next channel, like the firmware), identify 83
+/// (status 0 sets, status 1 toggles), and reads of 83, 60, 71 and 4. A
+/// network setup write (4) with this amp's MAC is stored and reported to
+/// [onNetworkConfig]; nothing else checks it.
 class SimulatedAmp {
   SimulatedAmp(
     this.address,
     void Function(SimulatedAmp from, Uint8List data) reply, {
     int seed = 1,
     this.newerPlatform = false,
+    this.onNetworkConfig,
   }) : _reply = reply,
        _rng = Random(seed),
        image = initialImage(newerPlatform: newerPlatform);
@@ -137,7 +148,34 @@ class SimulatedAmp {
   int recalls = 0;
   int outputModeCommands = 0;
 
-  final DeviceAddress address;
+  /// Changes when a network setup moves the amp (see [onNetworkConfig]).
+  DeviceAddress address;
+
+  /// Called with each network setup write this amp takes (own MAC).
+  final void Function(SimulatedAmp amp, NetworkConfig config)? onNetworkConfig;
+
+  /// Identify ("wink") state, newer platform.
+  bool identify = false;
+
+  /// Customer name (function 60), 32 bytes; erased memory at start.
+  final Uint8List customerName = Uint8List(32)..fillRange(0, 32, 0xFF);
+
+  /// Run time reported by function 71, minutes.
+  int runTimeMinutes = 125;
+
+  /// Serial number reported by function 71 (null = unset, 0xFF).
+  String? serial;
+
+  /// Network setup writes taken (own MAC).
+  int networkWrites = 0;
+
+  /// Network setup writes ignored because the MAC was not this amp's.
+  int networkWritesIgnored = 0;
+
+  /// Mode byte of the network setup (1 DHCP, 2 static).
+  int networkMode = 1;
+  List<int> networkMask = const [255, 255, 0, 0];
+  List<int> networkGateway = const [0, 0, 0, 0];
   final void Function(SimulatedAmp from, Uint8List data) _reply;
   final Uint8List image;
   final FrameReassembler _assembler = FrameReassembler();
@@ -406,6 +444,7 @@ class SimulatedAmp {
       );
       return;
     }
+    if (newerPlatform && h.status == CommandStatus.read && _answerNewerRead(h)) return;
     applied.add(AppliedCommand(h, f.body));
     if (h.function == FunctionCode.fir) {
       if (h.status == FirCommands.statusRemove) {
@@ -630,6 +669,7 @@ class SimulatedAmp {
       }
       return true;
     }
+    if (newerPlatform && _applyNewer(h, body)) return true;
     if (newerPlatform && !_inNewerRange(h.function, body)) return true;
     const limiterCodes = {37, 38, 39, 40, 41, 42, 46, 47, FunctionCode.outputMode};
     if (!limiterCodes.contains(h.function)) return false;
@@ -724,5 +764,131 @@ class SimulatedAmp {
     }
     importsApplied++;
     _rollAllPeaks();
+  }
+
+  List<int> get _ipBytes =>
+      address.host.split('.').map((x) => int.tryParse(x) ?? 0).toList(growable: false);
+
+  /// Body of a network setup read (function 4, 23 bytes).
+  Uint8List get networkConfigBody => Uint8List.fromList([
+    ...discoveryMac,
+    networkMode,
+    ..._ipBytes,
+    ...networkMask,
+    ...networkGateway,
+    3,
+    0,
+    0,
+    0,
+  ]);
+
+  bool _answerNewerRead(CommandHeader h) {
+    final body = switch (h.function) {
+      FunctionCode.identify => Uint8List.fromList([identify ? 1 : 0]),
+      FunctionCode.customerName => Uint8List.fromList(customerName),
+      FunctionCode.deviceInfo => DeviceInfo.encode(
+        ip: _ipBytes,
+        mac: discoveryMac,
+        serial: serial,
+        name: name,
+        runTimeMinutes: runTimeMinutes,
+      ),
+      FunctionCode.networkConfig => networkConfigBody,
+      _ => null,
+    };
+    if (body == null) return false;
+    _send(Command(function: h.function, status: 1, channel: 32, segment: 10, body: body));
+    return true;
+  }
+
+  /// Newer platform single commands. Returns true if handled.
+  bool _applyNewer(CommandHeader h, Uint8List body) {
+    final ch = h.channel;
+    final chOk = ch < SdImageV118.channelCount;
+    final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
+    final b = ByteData.sublistView(body);
+    void put(int offset, List<int> bytes) {
+      if (offset >= 0 && offset + bytes.length <= image.length) {
+        image.setRange(offset, offset + bytes.length, bytes);
+      }
+    }
+
+    // Dynamic EQ block: no band check, like the firmware.
+    final deq = c + 410;
+    final band = h.segment;
+    switch (h.function) {
+      case FunctionCode.rotaryLock:
+        if (body.isNotEmpty && body[0] <= 1) image[33] = body[0];
+      case FunctionCode.source:
+        if (chOk && body.isNotEmpty && body[0] <= 3) image[c + 49] = body[0];
+      case FunctionCode.analogInput:
+        if (chOk && body.isNotEmpty) image[2196 + ch] = body[0];
+      case FunctionCode.priorities:
+        if (chOk && body.length >= 4) put(2200 + 4 * ch, body.sublist(0, 4));
+      case FunctionCode.gainMatching:
+        if (chOk && body.length >= 8 && h.segment < 3) put(c + 8 * h.segment, body.sublist(0, 8));
+      case FunctionCode.channelName:
+        if (chOk && body.length >= 16) put(c + (h.io == 0 ? 378 : 394), body.sublist(0, 16));
+      case FunctionCode.customerName:
+        if (body.length >= 32) customerName.setRange(0, 32, body);
+      case FunctionCode.rmsAuto:
+        if (chOk && body.isNotEmpty && body[0] <= 1) image[c + 67] = body[0];
+      case FunctionCode.identify:
+        if (h.status == CommandStatus.assign && body.isNotEmpty) {
+          identify = body[0] != 0;
+        } else if (h.status == CommandStatus.write) {
+          identify = !identify;
+        }
+      case FunctionCode.networkConfig:
+        if (h.status != CommandStatus.write || body.length < 23) return true;
+        if (!_sameBytes(body.sublist(0, 6), discoveryMac)) {
+          networkWritesIgnored++;
+          return true;
+        }
+        networkWrites++;
+        final cfg = NetworkConfig.decode(Uint8List.fromList(body.sublist(0, 23)));
+        networkMode = body[6];
+        if (cfg.mode == NetworkMode.staticIp) {
+          networkMask = cfg.mask;
+          networkGateway = cfg.gateway;
+        }
+        onNetworkConfig?.call(this, cfg);
+      case FunctionCode.deqAttack when chOk && body.length >= 2:
+        if (b.getUint16(0, Endian.little) >= 1) put(deq + band * 2, body.sublist(0, 2));
+      case FunctionCode.deqHold when chOk && body.length >= 2:
+        final v = b.getUint16(0, Endian.little);
+        if (v >= 1 && v <= 500) put(deq + 8 + band * 2, body.sublist(0, 2));
+      case FunctionCode.deqRelease when chOk && body.length >= 2:
+        final v = b.getUint16(0, Endian.little);
+        if (v >= 1 && v <= 2000) put(deq + 16 + band * 2, body.sublist(0, 2));
+      case FunctionCode.deqKnee when chOk && body.isNotEmpty:
+        if (body[0] >= 1 && body[0] <= 100) put(deq + 24 + band, [body[0]]);
+      case FunctionCode.deqPoints when chOk && body.length >= 16:
+        put(deq + 28 + band * 16, body.sublist(0, 16));
+      case FunctionCode.deqBypass when chOk && body.isNotEmpty:
+        image[deq + 104] = body[0];
+      case FunctionCode.deqBlock when chOk && body.length >= 105:
+        put(deq, body.sublist(0, 105));
+      case FunctionCode.deqAttack ||
+          FunctionCode.deqHold ||
+          FunctionCode.deqRelease ||
+          FunctionCode.deqKnee ||
+          FunctionCode.deqPoints ||
+          FunctionCode.deqBypass ||
+          FunctionCode.deqBlock:
+        break;
+      default:
+        return false;
+    }
+    // Kept out of the generic limiter handling below.
+    return true;
+  }
+
+  static bool _sameBytes(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 }

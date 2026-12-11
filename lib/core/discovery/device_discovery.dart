@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../platform/device_identity.dart';
+import '../problem/problem.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../transport/datagram_transport.dart';
@@ -273,14 +274,30 @@ class DeviceDiscovery {
 
   /// Sends one discovery request to every broadcast address and every
   /// manual IP.
+  ///
+  /// A target the system refuses to send to (no route, interface gone) is
+  /// skipped and reported on [problems]; the others are still probed.
   void probe() {
     final datagrams = request.encodeDatagrams();
     for (final target in [...broadcastAddresses, ...manualHosts]) {
-      for (final d in datagrams) {
-        transport.send(DeviceAddress(target), d);
+      try {
+        for (final d in datagrams) {
+          transport.send(DeviceAddress(target), d);
+        }
+      } on TransportException catch (e) {
+        probeErrors++;
+        if (!_problems.isClosed) _problems.add(e.problem);
       }
     }
   }
+
+  final StreamController<AppProblem> _problems = StreamController.broadcast();
+
+  /// Probes the system refused to send ([ProblemCode.netSendFailed]).
+  Stream<AppProblem> get problems => _problems.stream;
+
+  /// Targets that could not be probed since this discovery started.
+  int probeErrors = 0;
 
   /// Probes [repeats] times, [gap] apart, then waits until [window] has
   /// passed since the first probe. Returns the devices that answered during
@@ -359,5 +376,6 @@ class DeviceDiscovery {
   Future<void> close() async {
     await _sub.cancel();
     await _changes.close();
+    await _problems.close();
   }
 }

@@ -117,6 +117,7 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.showOpened => evShowOpened,
       EventKind.showOpenFailed => evShowOpenFailed,
       EventKind.showSaveFailed => evShowSaveFailed,
+      EventKind.problem => evProblem,
     };
     return e.detail == null ? text : '$text: ${e.detail}';
   }

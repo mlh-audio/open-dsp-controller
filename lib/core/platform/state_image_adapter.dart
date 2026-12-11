@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../fir/fir_filter.dart';
@@ -12,6 +13,7 @@ import '../preset/preset_v118_codec.dart';
 import '../preset/preset_v119.dart';
 import '../preset/preset_validation.dart';
 import '../preset/scene_directory.dart';
+import '../problem/problem.dart';
 import '../protocol/fir_commands.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
@@ -19,6 +21,7 @@ import '../protocol/limiter_commands.dart';
 import '../protocol/parameter_commands.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
+import 'device_info.dart';
 import 'platform_adapter.dart';
 
 /// Timing and policy of a platform adapter. Durations are placeholders with
@@ -205,15 +208,30 @@ abstract class StateImageAdapter implements PlatformAdapter {
   // ---------------------------------------------------------------------------
   // Single limiter writes
 
+  /// The platform has the RMS auto command (48). Off unless proven.
+  bool get supportsRmsAuto => false;
+
   @override
   Future<LimiterWriteResult> setLimiter(int channel, LimiterTarget target) {
     _validateTarget(channel, target);
-    return session.enqueue((ctx) => _writeLimiter(ctx, channel, target));
+    return session.enqueue((ctx) => _writeLimiter(ctx, channel, target.withAutoValues()));
   }
 
   void _validateTarget(int channel, LimiterTarget t) {
     final l = config.limits;
     l.checkChannel(channel);
+    if (t.rmsAuto != null && !supportsRmsAuto) {
+      throw UnsupportedError('RMS limiter auto is not known on this platform');
+    }
+    if (t.rmsAuto == true &&
+        ((t.rmsAttackMs != null && t.rmsAttackMs != LimiterTarget.autoAttackMs) ||
+            (t.rmsRelease != null && t.rmsRelease != LimiterTarget.autoRelease))) {
+      throw ValidationException(
+        'RMS auto sets attack ${LimiterTarget.autoAttackMs} ms and release '
+        '${LimiterTarget.autoRelease}; other values cannot be set with it',
+        facts: {ProblemFact.channel: channel, ProblemFact.parameter: 'rms.auto'},
+      );
+    }
     l.checkRmsLimiter(
       attackMs: t.rmsAttackMs,
       release: t.rmsRelease,
@@ -238,13 +256,16 @@ abstract class StateImageAdapter implements PlatformAdapter {
         'peak.decay' => commands.peakDecay(channel, t.peakDecayMs!),
         'peak.threshold' => commands.peakThreshold(channel, t.peakThresholdVp!),
         'peak.bypass' => commands.peakBypass(channel, t.peakBypass!),
+        'rms.auto' => commands.rmsAuto(channel, t.rmsAuto!),
         _ => throw StateError(f),
       };
       out.add((f, cmd));
     }
+    // Auto flag first, then attack/release (the vendor software's order).
     // Threshold last, after hold and decay, so the device has its final hold
     // value before the threshold is written.
-    out.sort((a, b) => (a.$1 == 'peak.threshold' ? 1 : 0) - (b.$1 == 'peak.threshold' ? 1 : 0));
+    int rank(String f) => f == 'rms.auto' ? -1 : (f == 'peak.threshold' ? 1 : 0);
+    out.sort((a, b) => rank(a.$1) - rank(b.$1));
     return out;
   }
 
@@ -262,6 +283,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
     final adjusted = <String, Object>{};
     var rounds = 0;
     String? error;
+    AppProblem? problem;
     Uint8List? image = current;
     LimiterState? state;
     while (rounds < config.maxLimiterRounds) {
@@ -269,6 +291,23 @@ abstract class StateImageAdapter implements PlatformAdapter {
       try {
         image ??= await ctx.readSyncImage();
         state = LimiterState.read(image, channel);
+        final locked = _lockedByAuto(state, target);
+        if (rounds == 1 && locked != null) {
+          return LimiterWriteResult(
+            channel: channel,
+            ok: false,
+            readBackVerified: true,
+            rounds: rounds,
+            mismatches: target.differences(state),
+            stored: state,
+            error: locked,
+            problem: AppProblem(
+              ProblemCode.writeInvalid,
+              facts: {ProblemFact.channel: channel, ProblemFact.parameter: 'rms.auto'},
+              technical: locked,
+            ),
+          );
+        }
         final todo = target.differences(state).where((f) => !adjusted.containsKey(f)).toList();
         if (todo.isEmpty) break;
         final before = state;
@@ -286,8 +325,10 @@ abstract class StateImageAdapter implements PlatformAdapter {
           }
         }
         error = null;
-      } on SessionTimeoutException catch (e) {
+        problem = null;
+      } on DeviceCommException catch (e) {
         error = e.message;
+        problem = e.problem;
         image = null;
       }
     }
@@ -306,7 +347,27 @@ abstract class StateImageAdapter implements PlatformAdapter {
         if (sent.any((f) => f.startsWith('peak.'))) KnownIssue.peakOvershoot,
       ],
       error: state == null ? (error ?? 'no read-back') : error,
+      problem: state == null
+          ? (problem ?? const AppProblem(ProblemCode.writeNoReadback, technical: 'no read-back'))
+          : mismatches.isEmpty
+          ? null
+          : (problem ??
+                AppProblem(
+                  ProblemCode.writeDeviating,
+                  facts: {ProblemFact.channel: channel, ProblemFact.fields: mismatches},
+                  technical: 'limiter fields not stored: ${mismatches.join(', ')}',
+                )),
     );
+  }
+
+  /// While RMS auto is on, attack and release are locked like in the vendor
+  /// software: a change needs `rmsAuto: false` in the same target.
+  String? _lockedByAuto(LimiterState s, LimiterTarget t) {
+    if (!supportsRmsAuto || !s.rmsAuto || t.rmsAuto != null) return null;
+    final attack = t.rmsAttackMs != null && t.rmsAttackMs != s.rmsAttackMs;
+    final release = t.rmsRelease != null && t.rmsRelease != s.rmsRelease;
+    if (!attack && !release) return null;
+    return 'RMS auto is on: attack and release are locked (turn auto off in the same write)';
   }
 
   // ---------------------------------------------------------------------------
@@ -363,8 +424,12 @@ abstract class StateImageAdapter implements PlatformAdapter {
   }) async {
     try {
       image ??= await ctx.readSyncImage();
-    } on SessionTimeoutException catch (e) {
-      return LimiterCheckReport(channels: const [], error: 'could not read device: ${e.message}');
+    } on DeviceCommException catch (e) {
+      return LimiterCheckReport(
+        channels: const [],
+        error: 'could not read device: ${e.message}',
+        problem: e.problem,
+      );
     }
     final reports = <ChannelLimiterReport>[];
     for (var ch = 0; ch < channelCount; ch++) {
@@ -406,7 +471,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
     final plan = planFileImport(file);
     final firs = applyFir ? file.firs : null;
     if (applyFir && firs == null) {
-      throw ValidationException('file has no FIR blocks to apply');
+      throw ValidationException('file has no FIR blocks to apply', code: ProblemCode.fileSdInvalid);
     }
     for (final f in firs ?? const <FirFilter>[]) {
       f.validate();
@@ -419,6 +484,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
           importResult: r,
           notes: plan.notes,
           error: r.error,
+          problem: r.problem,
         );
       }
       final limiters = await _checkLimiters(
@@ -453,7 +519,13 @@ abstract class StateImageAdapter implements PlatformAdapter {
     final firs = <FirFilter>[];
     for (var ch = 0; ch < channelCount; ch++) {
       final f = await _readFirFrame(ctx, ch);
-      if (f == null) throw SessionTimeoutException('no FIR reply for output ${ch + 1}');
+      if (f == null) {
+        throw SessionTimeoutException(
+          'no FIR reply for output ${ch + 1}',
+          code: ProblemCode.firNoReadback,
+          host: session.address.host,
+        );
+      }
       firs.add(f);
     }
     return PresetFile(state: state, firs: firs);
@@ -478,6 +550,10 @@ abstract class StateImageAdapter implements PlatformAdapter {
           return DeviceApplyReport(
             operation: 'recall',
             error: 'could not read the scene directory; nothing recalled',
+            problem: const AppProblem(
+              ProblemCode.sceneDirUnreadable,
+              technical: 'could not read the scene directory; nothing recalled',
+            ),
           );
         }
         if (dir[slot].isEmpty) {
@@ -485,32 +561,39 @@ abstract class StateImageAdapter implements PlatformAdapter {
             operation: 'recall',
             caveats: const [KnownIssue.emptyPresetSlot],
             error: 'slot $slot is empty; nothing recalled',
+            problem: AppProblem(
+              ProblemCode.sceneSlotEmpty,
+              facts: {ProblemFact.slot: slot},
+              technical: 'slot $slot is empty; nothing recalled',
+            ),
           );
         }
       }
       Uint8List before;
       try {
         before = await ctx.readSyncImage();
-      } on SessionTimeoutException catch (e) {
+      } on DeviceCommException catch (e) {
         return DeviceApplyReport(
           operation: 'recall',
           error: 'could not read device before recall: ${e.message}',
+          problem: e.problem,
         );
       }
       try {
         await ctx.send(recall);
-      } on SessionTimeoutException catch (e) {
-        return DeviceApplyReport(operation: 'recall', error: e.message);
+      } on DeviceCommException catch (e) {
+        return DeviceApplyReport(operation: 'recall', error: e.message, problem: e.problem);
       }
       await Future<void>.delayed(config.recallSettle);
       Uint8List after;
       try {
         after = await ctx.readSyncImage();
-      } on SessionTimeoutException catch (e) {
+      } on DeviceCommException catch (e) {
         return DeviceApplyReport(
           operation: 'recall',
           recallSent: true,
           error: 'could not read device after recall: ${e.message}',
+          problem: e.problem,
         );
       }
 
@@ -545,6 +628,13 @@ abstract class StateImageAdapter implements PlatformAdapter {
           limiters: limiters,
           caveats: [KnownIssue.emptyPresetSlot, peakRaceIssue],
           error: error,
+          problem: AppProblem(
+            restored?.ok ?? false
+                ? ProblemCode.sceneSlotErasedRestored
+                : ProblemCode.sceneSlotErasedNotRestored,
+            facts: {ProblemFact.slot: slot},
+            technical: error,
+          ),
         );
       }
 
@@ -576,14 +666,24 @@ abstract class StateImageAdapter implements PlatformAdapter {
 
   void _checkSlot(int slot) {
     if (slot < 0 || slot >= sceneSlotCount) {
-      throw ValidationException('scene slot $slot out of 0..${sceneSlotCount - 1}');
+      throw ValidationException(
+        'scene slot $slot out of 0..${sceneSlotCount - 1}',
+        code: ProblemCode.writeOutOfRange,
+        facts: {ProblemFact.slot: slot, ProblemFact.min: 0, ProblemFact.max: sceneSlotCount - 1},
+      );
     }
   }
 
   @override
   Future<SceneDirectory> readSceneDirectory() => session.enqueue((ctx) async {
     final dir = await _readDirectory(ctx);
-    if (dir == null) throw SessionTimeoutException('no scene directory from ${session.address}');
+    if (dir == null) {
+      throw SessionTimeoutException(
+        'no scene directory from ${session.address}',
+        code: ProblemCode.sceneDirUnreadable,
+        host: session.address.host,
+      );
+    }
     return dir;
   });
 
@@ -606,8 +706,14 @@ abstract class StateImageAdapter implements PlatformAdapter {
   ) => session.enqueue((ctx) async {
     try {
       await ctx.send(cmd);
-    } on SessionTimeoutException catch (e) {
-      return PresetSlotResult(operation: op, slot: slot, acknowledged: false, error: e.message);
+    } on DeviceCommException catch (e) {
+      return PresetSlotResult(
+        operation: op,
+        slot: slot,
+        acknowledged: false,
+        error: e.message,
+        problem: e.problem,
+      );
     }
     await Future<void>.delayed(config.presetSaveSettle);
     final dir = await _readDirectory(ctx);
@@ -617,6 +723,11 @@ abstract class StateImageAdapter implements PlatformAdapter {
         slot: slot,
         acknowledged: true,
         error: 'could not read the scene directory back',
+        problem: AppProblem(
+          ProblemCode.sceneSaveUnconfirmed,
+          facts: {ProblemFact.slot: ?slot},
+          technical: 'could not read the scene directory back',
+        ),
       );
     }
     final ok = check(dir);
@@ -627,6 +738,13 @@ abstract class StateImageAdapter implements PlatformAdapter {
       verified: ok,
       directory: dir,
       error: ok ? null : 'directory read-back does not show the change',
+      problem: ok
+          ? null
+          : AppProblem(
+              ProblemCode.sceneSaveUnconfirmed,
+              facts: {ProblemFact.slot: ?slot},
+              technical: 'directory read-back does not show the change',
+            ),
     );
   });
 
@@ -666,6 +784,13 @@ abstract class StateImageAdapter implements PlatformAdapter {
         filter: f,
         bypassed: b == null ? null : b.body[0] != 0,
         error: f == null || b == null ? 'no complete reply from the device' : null,
+        problem: f == null || b == null
+            ? AppProblem(
+                ProblemCode.firNoReadback,
+                facts: {ProblemFact.channel: channel},
+                technical: 'no complete reply from the device',
+              )
+            : null,
       );
     });
   }
@@ -723,7 +848,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
           await ctx.send(paramCommands.mute(channel, ChannelIo.output, muted: true));
           mutedHere = true;
         }
-      } on SessionTimeoutException catch (e) {
+      } on DeviceCommException catch (e) {
         return FirWriteResult(
           operation: op,
           channel: channel,
@@ -731,6 +856,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
           workaround: workaround,
           error:
               'could not mute output ${channel + 1} for the transfer, nothing loaded: ${e.message}',
+          problem: e.problem.copyWith(facts: {ProblemFact.channel: channel}),
         );
       }
     }
@@ -738,26 +864,34 @@ abstract class StateImageAdapter implements PlatformAdapter {
     var attempts = 0;
     FirComparison? cmp;
     String? error;
+    ProblemCode? code;
+    AppProblem? sendProblem;
     while (attempts < config.maxFirAttempts) {
       attempts++;
       try {
         await ctx.send(cmd);
-      } on SessionTimeoutException catch (e) {
+      } on DeviceCommException catch (e) {
         error = e.message;
+        sendProblem = e.problem;
+        code = null;
         continue;
       }
       await Future<void>.delayed(config.firSettle);
       final back = await _readFirFrame(ctx, channel);
       if (back == null) {
         error = 'no FIR read-back';
+        code = ProblemCode.firNoReadback;
         continue;
       }
       cmp = back.compareTo(filter, tolerance: config.firTolerance);
       if (cmp.matches) {
         error = null;
+        code = null;
+        sendProblem = null;
         break;
       }
       error = 'read-back differs';
+      code = ProblemCode.firReadbackDiffers;
     }
     var restored = true;
     if (mutedHere) restored = await _unmute(ctx, channel, muteParam);
@@ -772,6 +906,20 @@ abstract class StateImageAdapter implements PlatformAdapter {
       error: restored
           ? error
           : [?error, 'output ${channel + 1} is still muted (unmute not confirmed)'].join('; '),
+      problem: error == null && restored
+          ? null
+          : code != null
+          ? AppProblem(
+              code,
+              facts: {ProblemFact.channel: channel, ProblemFact.attempts: attempts},
+              technical: error,
+            )
+          : sendProblem?.copyWith(facts: {ProblemFact.channel: channel}) ??
+                AppProblem(
+                  ProblemCode.writeNoAck,
+                  facts: {ProblemFact.channel: channel},
+                  technical: 'output ${channel + 1} is still muted (unmute not confirmed)',
+                ),
     );
   }
 
@@ -781,7 +929,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
         await ctx.send(paramCommands.mute(channel, ChannelIo.output, muted: false));
         final image = await ctx.readSyncImage();
         if (!(muteParam.decode(image) as bool)) return true;
-      } on SessionTimeoutException {
+      } on DeviceCommException {
         // try again
       }
     }
@@ -799,8 +947,12 @@ abstract class StateImageAdapter implements PlatformAdapter {
     Uint8List current;
     try {
       current = await ctx.readSyncImage();
-    } on SessionTimeoutException catch (e) {
-      return DeviceApplyReport(operation: label, error: 'could not read device: ${e.message}');
+    } on DeviceCommException catch (e) {
+      return DeviceApplyReport(
+        operation: label,
+        error: 'could not read device: ${e.message}',
+        problem: e.problem,
+      );
     }
     final initial = Uint8List.fromList(current);
     final List<LimiterTarget> expected;
@@ -811,6 +963,11 @@ abstract class StateImageAdapter implements PlatformAdapter {
         operation: label,
         initialImage: initial,
         error: 'device state cannot be decoded: ${e.message}',
+        problem: AppProblem(
+          ProblemCode.devStateUndecodable,
+          technical: 'device state cannot be decoded: ${e.message}',
+          cause: e,
+        ),
       );
     }
     final edited = Uint8List.fromList(current);
@@ -820,6 +977,10 @@ abstract class StateImageAdapter implements PlatformAdapter {
         operation: label,
         initialImage: initial,
         error: 'edit changed the state length',
+        problem: const AppProblem(
+          ProblemCode.appUnexpected,
+          technical: 'edit changed the state length',
+        ),
       );
     }
     var same = true;
@@ -848,6 +1009,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
         operation: label,
         initialImage: initial,
         error: '$refused; nothing sent',
+        problem: AppProblem(ProblemCode.writeNotTakenByImport, technical: '$refused; nothing sent'),
       );
     }
     final ImportPlan plan;
@@ -860,6 +1022,12 @@ abstract class StateImageAdapter implements PlatformAdapter {
         operation: label,
         initialImage: initial,
         error: 'device state is not valid, nothing changed: ${e.message}',
+        problem: AppProblem(
+          ProblemCode.devStateUndecodable,
+          facts: e.facts,
+          technical: 'device state is not valid, nothing changed: ${e.message}',
+          cause: e,
+        ),
       );
     }
     final r = await importPlanWithin(ctx, plan);
@@ -877,6 +1045,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
       limiters: limiters,
       caveats: [?caveat, peakRaceIssue],
       error: r.ok ? null : r.error,
+      problem: r.ok ? null : r.problem,
     );
   }
 
@@ -893,6 +1062,11 @@ abstract class StateImageAdapter implements PlatformAdapter {
             channel: channel,
             ok: false,
             error: 'stored peak threshold $target is not usable; set it with setLimiter',
+            problem: AppProblem(
+              ProblemCode.writeInvalid,
+              facts: {ProblemFact.channel: channel, ProblemFact.deviceValue: target},
+              technical: 'stored peak threshold $target is not usable; set it with setLimiter',
+            ),
           );
         }
         // The documentation shows the firmware skipping DSP writes for a
@@ -911,11 +1085,34 @@ abstract class StateImageAdapter implements PlatformAdapter {
           sentValues: sent,
           caveats: [peakRaceIssue],
           error: after.peakThresholdVp == target ? null : 'stored ${after.peakThresholdVp}',
+          problem: after.peakThresholdVp == target
+              ? null
+              : AppProblem(
+                  ProblemCode.writeDeviating,
+                  facts: {
+                    ProblemFact.channel: channel,
+                    ProblemFact.requested: target,
+                    ProblemFact.deviceValue: after.peakThresholdVp,
+                  },
+                  technical: 'stored ${after.peakThresholdVp}',
+                ),
         );
-      } on SessionTimeoutException catch (e) {
-        return PeakRefreshResult(channel: channel, ok: false, sentValues: sent, error: e.message);
+      } on DeviceCommException catch (e) {
+        return PeakRefreshResult(
+          channel: channel,
+          ok: false,
+          sentValues: sent,
+          error: e.message,
+          problem: e.problem,
+        );
       } on ValidationException catch (e) {
-        return PeakRefreshResult(channel: channel, ok: false, sentValues: sent, error: e.message);
+        return PeakRefreshResult(
+          channel: channel,
+          ok: false,
+          sentValues: sent,
+          error: e.message,
+          problem: e.problem,
+        );
       }
     });
   }
@@ -940,4 +1137,158 @@ abstract class StateImageAdapter implements PlatformAdapter {
       return null;
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Device functions outside the state image
+
+  /// The platform has the device functions (identify, device info, customer
+  /// name, network setup). Off unless proven.
+  bool get hasDeviceFunctions => false;
+
+  void _requireDeviceFunctions(String what) {
+    if (!hasDeviceFunctions) throw UnsupportedError('$what is not known on this platform');
+  }
+
+  Future<ReceivedFrame?> _readFunction(SessionContext ctx, int fn, int length) => ctx.readFrame(
+    Command(function: fn, status: CommandStatus.read),
+    accept: (f) => f.header.function == fn && f.body.length == length,
+    attempts: session.config.maxReadAttempts,
+  );
+
+  Future<DeviceValueResult<T>> _readValue<T extends Object>(
+    String op,
+    int fn,
+    int length,
+    T Function(Uint8List body) decode,
+  ) {
+    _requireDeviceFunctions(op);
+    return session.enqueue((ctx) async {
+      final f = await _readFunction(ctx, fn, length);
+      if (f == null) {
+        return DeviceValueResult<T>(
+          operation: op,
+          error: 'no reply to $op',
+          problem: AppProblem(
+            ProblemCode.devNoAnswer,
+            facts: {ProblemFact.host: session.address.host},
+            technical: 'no $length-byte reply to function $fn',
+          ),
+        );
+      }
+      try {
+        return DeviceValueResult<T>(operation: op, value: decode(f.body));
+      } on FormatException catch (e) {
+        return DeviceValueResult<T>(
+          operation: op,
+          error: e.message,
+          problem: AppProblem(ProblemCode.devStateUndecodable, technical: e.message, cause: e),
+        );
+      }
+    });
+  }
+
+  /// Read, send [command] if the device does not hold the value yet, read
+  /// back; up to [AdapterConfig.maxLimiterRounds] rounds. Only the read-back
+  /// counts.
+  Future<DeviceValueResult<T>> _writeValue<T extends Object>(
+    String op,
+    Command command,
+    int length,
+    T Function(Uint8List body) decode,
+    bool Function(T value) holds,
+  ) => session.enqueue((ctx) async {
+    T? last;
+    var attempts = 0;
+    String? error;
+    AppProblem? problem;
+    for (var round = 0; round <= config.maxLimiterRounds; round++) {
+      try {
+        final f = await _readFunction(ctx, command.function, length);
+        if (f == null) {
+          error = 'no read-back of $op';
+          problem = AppProblem(ProblemCode.writeNoReadback, technical: error);
+        } else {
+          last = decode(f.body);
+          if (holds(last)) {
+            return DeviceValueResult<T>(
+              operation: op,
+              value: last,
+              verified: true,
+              attempts: attempts,
+            );
+          }
+          error = 'device kept $last';
+          problem = AppProblem(
+            ProblemCode.writeDeviating,
+            facts: {ProblemFact.parameter: op, ProblemFact.deviceValue: '$last'},
+            technical: error,
+          );
+        }
+        if (round == config.maxLimiterRounds) break;
+        await ctx.send(command);
+        attempts++;
+      } on DeviceCommException catch (e) {
+        error = e.message;
+        problem = e.problem;
+      }
+    }
+    return DeviceValueResult<T>(
+      operation: op,
+      value: last,
+      attempts: attempts,
+      error: error ?? 'not verified',
+      problem: problem,
+    );
+  });
+
+  static bool _flag(Uint8List b) => b[0] != 0;
+
+  static String _text(Uint8List b) {
+    final end = b.indexOf(0);
+    final used = end < 0 ? b : b.sublist(0, end);
+    return used.every((x) => x == 0xFF) ? '' : latin1.decode(used, allowInvalid: true);
+  }
+
+  @override
+  Future<DeviceValueResult<DeviceInfo>> readDeviceInfo() =>
+      _readValue('device info', FunctionCode.deviceInfo, DeviceInfo.length, DeviceInfo.decode);
+
+  @override
+  Future<DeviceValueResult<bool>> readIdentify() =>
+      _readValue('identify', FunctionCode.identify, 1, _flag);
+
+  @override
+  Future<DeviceValueResult<bool>> setIdentify(bool on) {
+    _requireDeviceFunctions('identify');
+    return _writeValue(
+      'identify',
+      Command(
+        function: FunctionCode.identify,
+        status: CommandStatus.assign,
+        body: Uint8List.fromList([on ? 1 : 0]),
+      ),
+      1,
+      _flag,
+      (v) => v == on,
+    );
+  }
+
+  @override
+  Future<DeviceValueResult<String>> readCustomerName() =>
+      _readValue('customer name', FunctionCode.customerName, 32, _text);
+
+  @override
+  Future<DeviceValueResult<String>> setCustomerName(String name) {
+    _requireDeviceFunctions('customer name');
+    final cmd = paramCommands.customerName(name);
+    return _writeValue('customer name', cmd, 32, _text, (v) => v == name);
+  }
+
+  @override
+  Future<DeviceValueResult<NetworkConfig>> readNetworkConfig() => _readValue(
+    'network setup',
+    FunctionCode.networkConfig,
+    NetworkConfig.length,
+    NetworkConfig.decode,
+  );
 }

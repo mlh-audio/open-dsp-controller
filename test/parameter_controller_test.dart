@@ -346,6 +346,11 @@ void main() {
       (c.noiseGate(1, enabled: false), DeviceParameter.noiseGate(1), false),
       (c.load(2, 16), DeviceParameter.load(2), 16.0),
       (c.standby(standby: true), DeviceParameter.standby, true),
+      (c.rotaryLock(locked: true), DeviceParameter.rotaryLock, true),
+      (c.source(2, 1), DeviceParameter.source(2), 1),
+      (c.analogInput(3, 2), DeviceParameter.analogInput(3), 2),
+      (c.sourceName(0, 'Mic'), DeviceParameter.sourceName(0), 'Mic'),
+      (c.speakerName(1, 'Top'), DeviceParameter.speakerName(1), 'Top'),
     ];
     for (final (cmd, p, v) in cases) {
       final d = ParameterController.decodeNotice(cmd.header, cmd.body);
@@ -355,6 +360,18 @@ void main() {
     expect(ParameterController.decodeNotice(m.header, m.body), [
       (DeviceParameter.matrixGain(1, 3), -5.0),
       (DeviceParameter.matrixMute(1, 3), true),
+    ]);
+    final pr = c.priorities(2, first: 0, second: 1, backup: 2, threshold: -30);
+    expect(ParameterController.decodeNotice(pr.header, pr.body), [
+      (DeviceParameter.priorityFirst(2), 0),
+      (DeviceParameter.prioritySecond(2), 1),
+      (DeviceParameter.priorityBackup(2), 2),
+      (DeviceParameter.priorityThreshold(2), -30),
+    ]);
+    final gm = c.gainMatching(1, 2, levelDb: -4, delayMs: 0.5);
+    expect(ParameterController.decodeNotice(gm.header, gm.body), [
+      (DeviceParameter.gainMatchingLevel(1, 2), -4.0),
+      (DeviceParameter.gainMatchingDelay(1, 2), 0.5),
     ]);
   });
 
@@ -411,29 +428,91 @@ void main() {
     });
   });
 
-  test('newer platform: state-import parameters go through its verified import', () {
+  test('newer platform: own single commands, verified; fields without one are refused', () {
     fakeAsync((async) {
       final net = SimNetwork(seed: 1, loss: 0.1);
-      net.addAmp('10.0.9.99', newerPlatform: true);
+      final amp = net.addAmp('10.0.9.99', newerPlatform: true);
       final router = DeviceRouter(net);
       final a = V119Adapter(
         router.session(const DeviceAddress('10.0.9.99')),
         DeviceIdentity.parse(SimulatedAmp.simNameNewer),
       );
       final c = ParameterController(a);
-      ParameterWriteResult? r;
-      c.set(DeviceParameter.speakerName(1), 'Top L').then((x) => r = x);
+      final results = <ParameterWriteResult>[];
+      Future<void> run(Map<DeviceParameter, Object> v) async => results.add(await c.setAll(v));
+      run({DeviceParameter.speakerName(1): 'Top L'});
+      run({DeviceParameter.sourceName(2): 'Mic 3'});
+      run({DeviceParameter.rotaryLock: true});
+      run({DeviceParameter.source(0): 3});
+      run({DeviceParameter.analogInput(1): 2});
+      run({DeviceParameter.prioritySecond(3): 1, DeviceParameter.priorityThreshold(3): -40});
+      run({
+        DeviceParameter.gainMatchingLevel(0, 1): -3.5,
+        DeviceParameter.gainMatchingDelay(0, 1): 1.25,
+      });
+      run({DeviceParameter.deq(ParameterKind.deqAttack, 2, 3): 50});
+      run({
+        DeviceParameter.deq(ParameterKind.deqPoints, 2, 1): [-10.0, -20.0, -30.0, -40.0],
+      });
+      run({DeviceParameter.deq(ParameterKind.deqBypass, 2): false});
       async.elapse(const Duration(seconds: 60));
-      expect(r!.ok, isTrue, reason: '$r');
-      expect(r!.path, WritePath.stateImport);
-      // Fields the platform's import does not take are refused, not sent.
-      ParameterWriteResult? lock;
-      c.set(DeviceParameter.rotaryLock, true).then((x) => lock = x);
+      expect(results, hasLength(10));
+      for (final r in results) {
+        expect(r.ok, isTrue, reason: '$r');
+        expect(r.path, WritePath.singleCommand);
+      }
+      final img = amp.image;
+      expect(DeviceParameter.speakerName(1).decode(img), 'Top L');
+      expect(DeviceParameter.rotaryLock.decode(img), isTrue);
+      expect(DeviceParameter.source(0).decode(img), 3);
+      expect(DeviceParameter.analogInput(1).decode(img), 2);
+      expect(DeviceParameter.prioritySecond(3).decode(img), 1);
+      expect(DeviceParameter.priorityThreshold(3).decode(img), -40);
+      expect(DeviceParameter.gainMatchingDelay(0, 1).decode(img), 1.25);
+      expect(DeviceParameter.deq(ParameterKind.deqAttack, 2, 3).decode(img), 50);
+      // Band 3 of channel 2 only; channel 3's block is untouched.
+      expect(DeviceParameter.deq(ParameterKind.deqAttack, 3, 0).decode(img), 0);
+      expect(amp.importsApplied, 0, reason: 'no import for single-command fields');
+      // Priority bytes and gain matching halves travel in one command each.
+      final sent = [for (final x in amp.applied) x.header.function];
+      expect(sent.where((f) => f == FunctionCode.priorities), hasLength(1));
+      expect(sent.where((f) => f == FunctionCode.gainMatching), hasLength(1));
+      // Fields the platform's import does not take and that have no single
+      // command are refused, not sent.
+      ParameterWriteResult? scene;
+      c.set(DeviceParameter.sceneName, 'x').then((x) => scene = x);
       async.elapse(const Duration(seconds: 30));
-      expect(lock!.ok, isFalse);
-      expect(lock!.error, contains('rotaryLock'));
+      expect(scene!.ok, isFalse);
+      expect(scene!.error, contains('sceneName'));
+      // The analog input, DEQ band and priority values are checked first.
+      expect(() => c.set(DeviceParameter.analogInput(0), 4), throwsA(isA<ValidationException>()));
+      expect(
+        () => c.set(DeviceParameter.deq(ParameterKind.deqHold, 0, 0), 501),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(() => DeviceParameter.deq(ParameterKind.deqHold, 0, 4), throwsRangeError);
+      // Read-only on every platform.
+      expect(() => c.set(DeviceParameter.amplifierGain(0), 30.0), throwsArgumentError);
+      expect(
+        () => c.set(DeviceParameter.deq(ParameterKind.deqCrossover, 0, 0), 100.0),
+        throwsArgumentError,
+      );
       c.close();
       router.close();
+      async.flushMicrotasks();
+    });
+  });
+
+  test('older platform keeps the import path and never sends newer commands', () {
+    fakeAsync((async) {
+      final rig = Rig(async);
+      expect(rig.ctl.writePathOf(DeviceParameter.prioritySecond(0)), WritePath.stateImport);
+      expect(rig.ctl.writePathOf(DeviceParameter.analogInput(0)), WritePath.stateImport);
+      expect(
+        () => rig.ctl.set(DeviceParameter.deq(ParameterKind.deqAttack, 0, 0), 10),
+        throwsArgumentError,
+      );
+      rig.close();
       async.flushMicrotasks();
     });
   });

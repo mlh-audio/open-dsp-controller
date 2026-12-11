@@ -4,7 +4,6 @@
 // language and on every platform.
 
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show DropdownButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
@@ -249,11 +248,10 @@ Future<void> typeValue(AppHarness h, Key key, String text) async {
 /// mute and delay of In 1, renames it, changes source, priority chain and
 /// gain matching (older platform: verified import), then polarity of Out 2.
 /// Every value is checked in the simulated amp's memory (read-back,
-/// principle 1). On the newer platform the priority chain is read only and
-/// stays as it was.
+/// principle 1). The newer platform writes names, source, gain matching and
+/// the priority chain with its own single commands (M11).
 Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   final amp = h.demo.amp(host);
-  final newer = h.device(host).generation == PlatformGeneration.v119;
   Object stored(DeviceParameter p) => p.decode(amp.image);
 
   await h.tap(find.byKey(AppKeys.openWorkspace(host)));
@@ -303,24 +301,15 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   await h.settle(const Duration(seconds: 3));
   expect(stored(DeviceParameter.gainMatchingLevel(0, 2)), -6.0);
 
-  if (newer) {
-    expect(find.byKey(AppKeys.readOnlyHint), findsOneWidget);
-    for (var step = 0; step < 3; step++) {
-      final picker = h.tester.widget<DropdownButton<int>>(
-        find.byKey(AppKeys.priority(host, 0, step)),
-      );
-      expect(picker.onChanged, isNull, reason: 'priority $step read only');
-    }
-    expect(stored(DeviceParameter.prioritySecond(0)), 2);
-  } else {
-    expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
-    await h.choose(find.byKey(AppKeys.priority(host, 0, 1)), AppKeys.priorityItem(host, 0, 1, 0));
-    await h.settle(const Duration(seconds: 3));
-    expect(stored(DeviceParameter.prioritySecond(0)), 0);
-    await typeValue(h, AppKeys.priorityThreshold(host, 0), '-30');
-    await h.settle(const Duration(seconds: 3));
-    expect(stored(DeviceParameter.priorityThreshold(0)), -30);
-  }
+  // Both platforms write the priority chain: the older one through a
+  // verified import, the newer one with its single command 80 (M11).
+  expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
+  await h.choose(find.byKey(AppKeys.priority(host, 0, 1)), AppKeys.priorityItem(host, 0, 1, 0));
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.prioritySecond(0)), 0);
+  await typeValue(h, AppKeys.priorityThreshold(host, 0), '-30');
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.priorityThreshold(0)), -30);
 
   // Output 2: polarity (outputs only), then back to the overview.
   await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));

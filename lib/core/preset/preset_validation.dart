@@ -1,5 +1,6 @@
 import '../model/filter_band.dart';
 import '../model/validation.dart';
+import '../problem/problem.dart';
 import 'preset_v118.dart';
 
 /// Checks a whole preset with the same rules the single commands use, before
@@ -95,7 +96,15 @@ class PresetValidator {
   void validate(PresetV118 p) {
     final found = issues(p);
     if (found.isNotEmpty) {
-      throw ValidationException('preset has ${found.length} invalid value(s): ${found.join('; ')}');
+      throw ValidationException(
+        'preset has ${found.length} invalid value(s): ${found.join('; ')}',
+        code: ProblemCode.importPresetInvalid,
+        facts: {
+          ProblemFact.count: found.length,
+          // Field paths only, never the values (they are the user's setup).
+          ProblemFact.fields: [for (final f in found) f.split(':').first],
+        },
+      );
     }
   }
 }

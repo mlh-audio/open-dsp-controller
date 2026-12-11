@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/problem/problem.dart';
+
 enum EventSeverity { info, warning, error }
 
 /// What happened. The UI turns each kind into a localised text; exported
@@ -34,6 +36,11 @@ enum EventKind {
   showOpened,
   showOpenFailed,
   showSaveFailed,
+
+  /// A coded problem that is not a device state change or a write result
+  /// (socket lost, probe not sent, unreadable heartbeat). The UI shows the
+  /// code's text (error catalogue, F1b).
+  problem,
 }
 
 @immutable
@@ -44,6 +51,7 @@ class LogEvent {
     required this.severity,
     this.device,
     this.detail,
+    this.code,
   });
 
   final DateTime time;
@@ -56,11 +64,15 @@ class LogEvent {
   /// Untranslated detail (an error message from the engine, an IP).
   final String? detail;
 
+  /// Error code, if the event is about a problem (stable, see
+  /// [ProblemCode.id]).
+  final ProblemCode? code;
+
   bool get isProblem => severity != EventSeverity.info;
 
   /// One line for the exported diagnostic file (English, section 3.2).
   String toDiagnosticLine() =>
-      [time.toIso8601String(), severity.name, ?device, kind.name, ?detail].join('\t');
+      [time.toIso8601String(), severity.name, ?device, kind.name, ?code?.id, ?detail].join('\t');
 }
 
 /// The event log (section 3.2). Newest last, at most [capacity] entries.
@@ -82,9 +94,22 @@ class EventLog extends ChangeNotifier {
   bool get openRequested => _openRequested;
   void acknowledgeOpenRequest() => _openRequested = false;
 
-  void add(EventKind kind, EventSeverity severity, {String? device, String? detail}) {
+  void add(
+    EventKind kind,
+    EventSeverity severity, {
+    String? device,
+    String? detail,
+    ProblemCode? code,
+  }) {
     _events.add(
-      LogEvent(time: _clock(), kind: kind, severity: severity, device: device, detail: detail),
+      LogEvent(
+        time: _clock(),
+        kind: kind,
+        severity: severity,
+        device: device,
+        detail: detail,
+        code: code,
+      ),
     );
     if (_events.length > capacity) _events.removeRange(0, _events.length - capacity);
     // Opens by itself on errors, never for normal confirmations.
@@ -96,6 +121,19 @@ class EventLog extends ChangeNotifier {
     _events.clear();
     notifyListeners();
   }
+
+  /// Logs [problem] with its code; severity follows the problem's.
+  void addProblem(AppProblem problem, {String? device, EventKind kind = EventKind.problem}) => add(
+    kind,
+    switch (problem.effectiveSeverity) {
+      ProblemSeverity.info || ProblemSeverity.hint => EventSeverity.info,
+      ProblemSeverity.warning => EventSeverity.warning,
+      ProblemSeverity.error => EventSeverity.error,
+    },
+    device: device,
+    detail: problem.technical,
+    code: problem.code,
+  );
 
   String exportText() => _events.map((e) => e.toDiagnosticLine()).join('\n');
 }

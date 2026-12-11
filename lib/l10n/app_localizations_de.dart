@@ -1147,4 +1147,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get evShowSaveFailed => 'Show konnte nicht gespeichert werden';
+
+  @override
+  String get evProblem => 'Problem';
 }

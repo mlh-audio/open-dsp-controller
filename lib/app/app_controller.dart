@@ -94,6 +94,12 @@ class AppController extends ChangeNotifier {
   String? _transportError;
   String? get transportError => _transportError;
 
+  AppProblem? _transportProblem;
+
+  /// Why live mode could not open the network ([ProblemCode.netPortInUse],
+  /// [ProblemCode.netBindFailed]); null otherwise.
+  AppProblem? get transportProblem => _transportProblem;
+
   bool _uiLocked = false;
 
   /// View-only lock (section 3.1). App-side only.
@@ -296,6 +302,7 @@ class AppController extends ChangeNotifier {
     }
     _mode = mode;
     _transportError = null;
+    _transportProblem = null;
     eventLog.add(
       mode == AppMode.demo ? EventKind.modeDemo : EventKind.modeLive,
       EventSeverity.info,
@@ -310,8 +317,11 @@ class AppController extends ChangeNotifier {
           next.addHost(h);
         }
       } catch (e) {
-        _transportError = e.toString();
-        eventLog.add(EventKind.transportFailed, EventSeverity.error, detail: _transportError);
+        _transportError = e is TransportException ? e.message : e.toString();
+        _transportProblem = e is ProblemException
+            ? e.problem
+            : AppProblem(ProblemCode.netBindFailed, technical: e.toString(), cause: e);
+        eventLog.addProblem(_transportProblem!, kind: EventKind.transportFailed);
       }
     }
     if (_disposed) {
@@ -323,7 +333,8 @@ class AppController extends ChangeNotifier {
         ..onHealthChanged = _logHealth
         ..onWrite = _logWrite
         ..onReconnected = _logReconnected
-        ..onExternalChanges = _logExternalChanges;
+        ..onExternalChanges = _logExternalChanges
+        ..onProblem = _logProblem;
       next.addListener(notifyListeners);
       next.start();
       _show?.capture(next);
@@ -354,8 +365,17 @@ class AppController extends ChangeNotifier {
       FleetHealth.sending => (null, EventSeverity.info),
     };
     if (kind == null) return;
-    eventLog.add(kind, severity, device: d.displayName, detail: d.state?.error);
+    final problem = to == FleetHealth.unsupported ? d.supportProblem : d.state?.problem;
+    eventLog.add(
+      kind,
+      severity,
+      device: d.displayName,
+      detail: problem?.technical ?? d.state?.error,
+      code: problem?.code,
+    );
   }
+
+  void _logProblem(FleetDevice? d, AppProblem p) => eventLog.addProblem(p, device: d?.displayName);
 
   void _logWrite(FleetDevice d, FleetWriteKind kind, String what, ParameterWriteResult r) {
     final EventKind ev;
@@ -363,7 +383,13 @@ class AppController extends ChangeNotifier {
     if (kind == FleetWriteKind.muteAll || kind == FleetWriteKind.unmuteAll) {
       ev = kind == FleetWriteKind.muteAll ? EventKind.muteAll : EventKind.unmuteAll;
       sev = r.ok ? EventSeverity.info : EventSeverity.warning;
-      eventLog.add(ev, sev, device: d.displayName, detail: r.ok ? null : (r.error ?? 'deviating'));
+      eventLog.add(
+        ev,
+        sev,
+        device: d.displayName,
+        detail: r.ok ? null : (r.error ?? 'deviating'),
+        code: r.ok ? null : r.problem?.code,
+      );
       return;
     }
     if ((kind == FleetWriteKind.undo || kind == FleetWriteKind.redo) && r.ok) {
@@ -387,7 +413,13 @@ class AppController extends ChangeNotifier {
     }
     final attempts = r.rounds > 1 ? ' (${r.rounds})' : '';
     final why = r.ok || r.error == null ? '' : ': ${r.error}';
-    eventLog.add(ev, sev, device: d.displayName, detail: '$what$attempts$why');
+    eventLog.add(
+      ev,
+      sev,
+      device: d.displayName,
+      detail: '$what$attempts$why',
+      code: r.ok ? null : r.problem?.code,
+    );
   }
 
   void _logReconnected(FleetDevice d, List<ExternalChange> changes) {

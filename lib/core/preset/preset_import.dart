@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../model/validation.dart';
+import '../problem/problem.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../session/device_session.dart';
@@ -35,6 +36,7 @@ class ImportResult {
     required this.attempts,
     this.mismatchedFields = const [],
     this.error,
+    this.problem,
     this.finalImage,
   });
 
@@ -46,6 +48,9 @@ class ImportResult {
   /// Fields that still differed after the last attempt (empty when [ok]).
   final List<String> mismatchedFields;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   /// The image read back after the last attempt, if any.
   final Uint8List? finalImage;
@@ -108,6 +113,11 @@ class PresetImporter {
       throw ValidationException(
         'preset is for ${filePlatform ?? 'an unknown platform'}, this codec writes '
         '${PlatformId.v118} only',
+        code: ProblemCode.importPlatformMismatch,
+        facts: {
+          ProblemFact.filePlatform: filePlatform?.toString(),
+          ProblemFact.devicePlatform: PlatformId.v118.toString(),
+        },
       );
     }
     return PresetV118Codec.encode(preset);
@@ -131,8 +141,17 @@ class PresetImporter {
     Uint8List? current;
     try {
       current = await ctx.readSyncImage();
-    } on SessionTimeoutException catch (e) {
-      return ImportResult(ok: false, attempts: 0, error: 'could not read device: ${e.message}');
+    } on DeviceCommException catch (e) {
+      return ImportResult(
+        ok: false,
+        attempts: 0,
+        error: 'could not read device: ${e.message}',
+        problem: AppProblem(
+          ProblemCode.importReadFailed,
+          technical: 'could not read device: ${e.message}',
+          cause: e,
+        ),
+      );
     }
     final devicePlatform = PlatformId.tryParse(
       fixedText(Uint8List.sublistView(current, 0, verifyFrom)),
@@ -142,12 +161,21 @@ class PresetImporter {
         ok: false,
         attempts: 0,
         error: 'device reports ${devicePlatform ?? 'no platform'}, preset is $platform',
+        problem: AppProblem(
+          ProblemCode.importPlatformMismatch,
+          facts: {
+            ProblemFact.devicePlatform: devicePlatform?.toString(),
+            ProblemFact.filePlatform: platform.toString(),
+          },
+          technical: 'device reports ${devicePlatform ?? 'no platform'}, preset is $platform',
+        ),
         finalImage: current,
       );
     }
 
     var attempts = 0;
     String? error;
+    AppProblem? problem;
     var mismatched = <String>[];
     Uint8List? after;
     while (attempts < config.maxAttempts) {
@@ -163,8 +191,14 @@ class PresetImporter {
           return ImportResult(ok: true, attempts: attempts, finalImage: after);
         }
         error = 'read-back differs';
-      } on SessionTimeoutException catch (e) {
+        problem = AppProblem(
+          ProblemCode.importReadbackDiffers,
+          facts: {ProblemFact.fields: List<String>.unmodifiable(mismatched)},
+          technical: 'read-back differs in ${mismatched.length} field(s)',
+        );
+      } on DeviceCommException catch (e) {
         error = e.message;
+        problem = e.problem;
       }
     }
     return ImportResult(
@@ -172,6 +206,7 @@ class PresetImporter {
       attempts: attempts,
       mismatchedFields: mismatched,
       error: error,
+      problem: problem?.copyWith(facts: {ProblemFact.attempts: attempts}),
       finalImage: after,
     );
   }

@@ -1,3 +1,5 @@
+import '../problem/problem.dart';
+
 /// Hardware platform, taken from the platform digits of the device name.
 enum PlatformGeneration {
   /// Platform `005`, firmware 1.18 family. Fully documented in this project.
@@ -122,6 +124,32 @@ class DeviceIdentity {
   }
 
   bool get hasBlockingIssue => issues.any((i) => i.severity == IssueSeverity.blocking);
+
+  /// Why this app does not control the device, or null when it does.
+  /// [ProblemCode.devUnsupportedLayout] for a malformed name or another
+  /// flow (not this four-channel device type), otherwise
+  /// [ProblemCode.devUnsupportedFirmware] (unknown platform digits).
+  AppProblem? get supportProblem {
+    final blocking = issues.where((i) => i.severity == IssueSeverity.blocking).toList();
+    if (blocking.isEmpty && generation != PlatformGeneration.unknown) return null;
+    const layoutKinds = {
+      IdentityIssueKind.malformedName,
+      IdentityIssueKind.unexpectedFlow,
+      IdentityIssueKind.unexpectedChannelLayout,
+    };
+    final layout = blocking.any((i) => layoutKinds.contains(i.kind));
+    return AppProblem(
+      layout ? ProblemCode.devUnsupportedLayout : ProblemCode.devUnsupportedFirmware,
+      facts: {
+        ProblemFact.deviceName: name,
+        ProblemFact.firmware: firmwareDigits,
+        ProblemFact.issues: [for (final i in blocking) i.kind.name],
+      },
+      technical: blocking.isEmpty
+          ? 'unknown platform "$platformDigits"'
+          : blocking.map((i) => i.message).join('; '),
+    );
+  }
 
   /// Parses [name]. Never throws: problems end up in [issues].
   static DeviceIdentity parse(String name) {

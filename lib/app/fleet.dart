@@ -37,6 +37,14 @@ class FleetDevice {
   /// No discovery reply within [MonitorConfig.offlineAfter] after adding.
   bool noAnswer = false;
 
+  /// Why this app does not control the device (unknown platform, firmware
+  /// or layout), or null. Nothing is sent to such a device.
+  AppProblem? supportProblem;
+
+  /// Failed transactions in a row (no answer, refused send); reset by any
+  /// confirmed write. See [Fleet.commFailuresBeforeError].
+  int _commFailuresInRow = 0;
+
   final List<StreamSubscription<Object?>> _subs = [];
   bool _wasOffline = false;
 
@@ -47,6 +55,7 @@ class FleetDevice {
 
   /// Overall state as the UI shows it (section 7.2).
   FleetHealth get health {
+    if (supportProblem != null) return FleetHealth.unsupported;
     final s = state;
     if (s != null) {
       final h = FleetHealth.fromDevice(s.health);
@@ -96,13 +105,15 @@ class FleetDevice {
   /// Writability does not depend on the moment (offline, locked): that is
   /// [controllable].
   WriteBlock? writeBlock(DeviceParameter p) {
-    if (p.writePath == WritePath.readOnly) return WriteBlock.ownEditor;
     final g = generation;
+    if (p.writePathOn(g ?? PlatformGeneration.unknown) == WritePath.readOnly) {
+      return WriteBlock.ownEditor;
+    }
     if (p.newerPlatformOnly && g != PlatformGeneration.v119) return WriteBlock.notOnPlatform;
     // The newer platform does not take these fields from an import (emulator,
     // KnownIssue.importIgnoresFields) and has no known single command.
     if (g == PlatformGeneration.v119 &&
-        p.writePath == WritePath.stateImport &&
+        p.writePathOn(g!) == WritePath.stateImport &&
         PresetV119.importIgnores(p.offset)) {
       return WriteBlock.notTakenByImport;
     }
@@ -140,8 +151,8 @@ enum WriteBlock {
   notOnPlatform,
 
   /// This platform does not take the field from an import and no single
-  /// command is known for it (newer platform: priorities, rotary lock,
-  /// scene name).
+  /// command is known for it (newer platform: scene name; priorities and
+  /// the rotary lock have single commands there since M11).
   notTakenByImport,
 }
 
@@ -150,10 +161,14 @@ enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel, undo, 
 
 /// Result of mute all / unmute all for one amp.
 class FleetMuteResult {
-  FleetMuteResult(this.device, this.result, {this.error});
+  FleetMuteResult(this.device, this.result, {this.error, AppProblem? problem})
+    : problem = (result?.ok ?? false) ? null : (problem ?? result?.problem);
   final FleetDevice device;
   final ParameterWriteResult? result;
   final String? error;
+
+  /// Why this amp was not muted/unmuted, or null when it was.
+  final AppProblem? problem;
   bool get ok => result?.ok ?? false;
 }
 
@@ -216,7 +231,25 @@ class Fleet extends ChangeNotifier {
     router = DeviceRouter(transport);
     discovery = DeviceDiscovery(transport, broadcastAddresses: broadcastAddresses, now: _now);
     _discoverySub = discovery.changes.listen(_onDiscovered);
+    _problemSubs.add(discovery.problems.listen((p) => onProblem?.call(null, p)));
+    final t = transport;
+    if (t is TransportHealth) {
+      _problemSubs.add(
+        (t as TransportHealth).problems.listen((p) {
+          _lastNetworkProblem = p;
+          onProblem?.call(null, p);
+          notifyListeners();
+        }),
+      );
+    }
   }
+
+  final List<StreamSubscription<AppProblem>> _problemSubs = [];
+  AppProblem? _lastNetworkProblem;
+
+  /// The socket reported an error or was closed ([ProblemCode.netSocketLost]);
+  /// the app shows a banner until the transport is opened again.
+  AppProblem? get networkProblem => _lastNetworkProblem;
 
   static Duration Function() _stopwatchClock() {
     final sw = Stopwatch()..start();
@@ -255,6 +288,22 @@ class Fleet extends ChangeNotifier {
 
   /// Called with the changes made outside this app that a [refresh] found.
   void Function(FleetDevice device, List<ExternalChange> changes)? onExternalChanges;
+
+  /// Problems that are not a device state change or a write result: the
+  /// socket was lost, a probe or heartbeat could not be sent, a heartbeat
+  /// was unreadable (event log; [device] is null for network problems).
+  void Function(FleetDevice? device, AppProblem problem)? onProblem;
+
+  /// Failed transactions in a row before an amp shows as
+  /// [FleetHealth.error] with [ProblemCode.devCommError].
+  static const int commFailuresBeforeError = 3;
+
+  /// Codes that mean "the amp did not answer or could not be reached".
+  static const Set<ProblemCode> commFailureCodes = {
+    ProblemCode.writeNoAck,
+    ProblemCode.writeNoReadback,
+    ProblemCode.netSendFailed,
+  };
 
   /// Undo/redo of the app's own confirmed writes in this session
   /// (addendum 8). Ends with the fleet.
@@ -417,12 +466,17 @@ class Fleet extends ChangeNotifier {
         ),
         config: parameterConfig,
       );
-    } on UnsupportedError {
+      d.supportProblem = null;
+    } on UnsupportedError catch (e) {
       d.parameters = null;
+      d.supportProblem =
+          info.identity.supportProblem ??
+          AppProblem(ProblemCode.devUnsupportedFirmware, technical: '${e.message}');
     }
     final monitor = DeviceMonitor(session, info.identity.generation, config: config, now: _now);
     d.monitor = monitor;
     d.state = monitor.state;
+    d._subs.add(monitor.problems.listen((p) => onProblem?.call(d, p)));
     final params = d.parameters;
     if (params != null) {
       d._subs.add(
@@ -459,7 +513,9 @@ class Fleet extends ChangeNotifier {
         monitor.telemetry.listen((t) => d.telemetry = t),
       );
     onMonitorCreated(d);
-    monitor.start();
+    // Nothing is sent to a device this app does not control, not even the
+    // heartbeat poll.
+    if (d.supportProblem == null) monitor.start();
     if (params != null) {
       // Connecting is read-only: one full state read, then the idle re-read
       // that finds changes made on the device (spec 7.4).
@@ -556,8 +612,9 @@ class Fleet extends ChangeNotifier {
       final r = ParameterWriteResult(
         ok: false,
         verified: false,
-        path: values.keys.first.writePath,
+        path: p.writePathOf(values.keys.first),
         error: e.message,
+        problem: e.problem,
       );
       onWrite?.call(d, kind, what, r);
       return r;
@@ -565,6 +622,7 @@ class Fleet extends ChangeNotifier {
     notifyListeners();
     final r = await future;
     if (_disposed) return r;
+    _trackComm(d, r);
     if (r.ok && before.length == values.length) {
       final after = <DeviceParameter, Object>{
         for (final k in values.keys) k: d.value(k) ?? values[k]!,
@@ -697,16 +755,54 @@ class Fleet extends ChangeNotifier {
             .setAll(values(d))
             .then<FleetMuteResult>(
               (r) => FleetMuteResult(d, r),
-              onError: (Object e) => FleetMuteResult(d, null, error: e.toString()),
+              onError: (Object e) => FleetMuteResult(
+                d,
+                null,
+                error: e.toString(),
+                problem: e is ProblemException
+                    ? e.problem
+                    : AppProblem(ProblemCode.muteAllPartial, technical: e.toString(), cause: e),
+              ),
             ),
     ]);
     if (_disposed) return results;
+    for (final r in results) {
+      final res = r.result;
+      if (res != null) _trackComm(r.device, res);
+    }
     for (final r in results) {
       final res = r.result;
       if (res != null) onWrite?.call(r.device, kind, '', res);
     }
     notifyListeners();
     return results;
+  }
+
+  /// Counts failed transactions in a row. After [commFailuresBeforeError]
+  /// the amp shows as [FleetHealth.error] with [ProblemCode.devCommError],
+  /// so the user sees that the connection, not the value, is the problem;
+  /// the next confirmed write clears it.
+  void _trackComm(FleetDevice d, ParameterWriteResult r) {
+    final m = d.monitor;
+    if (r.ok) {
+      d._commFailuresInRow = 0;
+      if (m != null && m.state.problem?.code == ProblemCode.devCommError) m.clearError();
+      return;
+    }
+    final code = r.problem?.code;
+    if (code == null || !commFailureCodes.contains(code)) return;
+    d._commFailuresInRow++;
+    if (d._commFailuresInRow == commFailuresBeforeError && m != null) {
+      m.reportProblem(
+        AppProblem(
+          ProblemCode.devCommError,
+          facts: {ProblemFact.host: d.host, ProblemFact.count: d._commFailuresInRow},
+          technical:
+              '${d._commFailuresInRow} writes in a row without an answer; last: '
+              '${r.problem?.technical ?? code.id}',
+        ),
+      );
+    }
   }
 
   void _closeDevice(FleetDevice d) {
@@ -732,6 +828,9 @@ class Fleet extends ChangeNotifier {
       _closeDevice(d);
     }
     unawaited(_discoverySub.cancel());
+    for (final s in _problemSubs) {
+      unawaited(s.cancel());
+    }
     unawaited(discovery.close());
     unawaited(router.close());
     unawaited(transport.close());

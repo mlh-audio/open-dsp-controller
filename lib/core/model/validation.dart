@@ -1,9 +1,20 @@
+import '../problem/problem.dart';
 import 'filter_band.dart';
+import 'float32.dart';
 
 /// Thrown before anything is sent when a value is not acceptable.
-class ValidationException implements Exception {
-  ValidationException(this.message);
+///
+/// [code] is [ProblemCode.writeInvalid] unless the throw site knows better;
+/// [facts] carry what the UI needs for its message (parameter, range).
+class ValidationException implements ProblemException {
+  ValidationException(this.message, {this.code = ProblemCode.writeInvalid, this.facts = const {}});
   final String message;
+  final ProblemCode code;
+  final Map<String, Object?> facts;
+
+  @override
+  AppProblem get problem => AppProblem(code, facts: facts, technical: message, cause: this);
+
   @override
   String toString() => 'ValidationException: $message';
 }
@@ -25,11 +36,22 @@ class ValueRange {
 
   /// Throws unless [v] is finite and inside the range.
   void check(num v) {
+    final facts = <String, Object?>{
+      ProblemFact.parameter: name,
+      ProblemFact.requested: v,
+      ProblemFact.min: min,
+      ProblemFact.max: max,
+      if (unit.isNotEmpty) ProblemFact.unit: unit.trim(),
+    };
     if (v is double && !v.isFinite) {
-      throw ValidationException('$name must be finite, got $v');
+      throw ValidationException('$name must be finite, got $v', facts: facts);
     }
     if (v < min || v > max) {
-      throw ValidationException('$name $v$unit out of range ${_fmt(min)}..${_fmt(max)}$unit');
+      throw ValidationException(
+        '$name $v$unit out of range ${_fmt(min)}..${_fmt(max)}$unit',
+        code: ProblemCode.writeOutOfRange,
+        facts: facts,
+      );
     }
   }
 
@@ -199,7 +221,8 @@ class ChannelLimits {
   final ValueRange delayMs;
   final ValueRange rmsAttackMs;
 
-  /// Stored as one byte; unit not documented.
+  /// Stored as one byte: a multiple of the attack time (the vendor software
+  /// shows "x Atk"), not milliseconds.
   final ValueRange rmsRelease;
   final ValueRange peakHoldMs;
   final ValueRange peakDecayMs;
@@ -240,11 +263,19 @@ class ChannelLimits {
   /// stores and other software shows.
   static void checkText(String name, String text, int maxBytes) {
     if (text.length > maxBytes) {
-      throw ValidationException('$name "$text" longer than $maxBytes characters');
+      throw ValidationException(
+        '$name "$text" longer than $maxBytes characters',
+        code: ProblemCode.writeNameInvalid,
+        facts: {ProblemFact.parameter: name, ProblemFact.max: maxBytes},
+      );
     }
     for (final c in text.codeUnits) {
       if (c < 0x20 || c > 0x7E) {
-        throw ValidationException('$name may only contain printable ASCII characters');
+        throw ValidationException(
+          '$name may only contain printable ASCII characters',
+          code: ProblemCode.writeNameInvalid,
+          facts: {ProblemFact.parameter: name, ProblemFact.max: maxBytes},
+        );
       }
     }
   }
@@ -276,8 +307,56 @@ class ChannelLimits {
     if (classMaxVolts != null) {
       HardLimits.positive('classMaxVolts', classMaxVolts);
       if (v > classMaxVolts) {
-        throw ValidationException('$name $v V above the class maximum $classMaxVolts V');
+        throw ValidationException(
+          '$name $v V above the class maximum $classMaxVolts V',
+          code: ProblemCode.limAboveClassMax,
+          facts: {
+            ProblemFact.parameter: name,
+            ProblemFact.requested: v,
+            ProblemFact.max: classMaxVolts,
+            ProblemFact.unit: 'V',
+          },
+        );
       }
+    }
+  }
+}
+
+/// Ranges of the newer platform's dynamic EQ single commands, as its
+/// emulator stored them (values outside were acknowledged but dropped; E1
+/// analysis, Dec 2026). Emulator, not hardware: [ValueRange.confirmed]
+/// stays false. What the values do is not known (see
+/// `DeviceParameter.unconfirmedFunction`).
+abstract final class DynamicEqLimits {
+  static const ValueRange attackMs = ValueRange('deqAttackMs', 1, 65535, unit: ' ms');
+  static const ValueRange holdMs = ValueRange('deqHoldMs', 1, 500, unit: ' ms');
+  static const ValueRange releaseMs = ValueRange('deqReleaseMs', 1, 2000, unit: ' ms');
+  static const ValueRange knee = ValueRange('deqKnee', 1, 100);
+
+  /// Band index. The firmware does not check it: band 4 and above write
+  /// into the next channel's block (emulator). Workaround: refused here.
+  static void checkBand(int band) {
+    if (band < 0 || band > 3) {
+      throw ValidationException(
+        'dynamic EQ band $band out of range 0..3',
+        code: ProblemCode.writeOutOfRange,
+        facts: {
+          ProblemFact.parameter: 'deqBand',
+          ProblemFact.requested: band,
+          ProblemFact.min: 0,
+          ProblemFact.max: 3,
+        },
+      );
+    }
+  }
+
+  static void checkPoints(List<double> points) {
+    if (points.length != 4) {
+      throw ValidationException('dynamic EQ band needs 4 values, got ${points.length}');
+    }
+    for (final v in points) {
+      HardLimits.finite('deqPoint', v);
+      if (!toFloat32(v).isFinite) throw ValidationException('deqPoint $v overflows float32');
     }
   }
 }

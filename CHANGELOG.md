@@ -26,6 +26,112 @@ tags start with that release.
   doc/emulator_integration.md explains which jobs must not share a Mac and
   how labels keep them apart.
 
+### M11: new device functions in the core (newer platform)
+
+Everything the emulator analysis E1 proved for the newer platform (v119),
+core only; the UI follows in U5 (network setup in U8). Proven in the
+newer-platform emulator (write + read-back), not on hardware.
+
+#### Added
+- Single commands with read-back on the newer platform for what needed a
+  full state import before: rotary/display lock (17), source (11, 0..3),
+  gain matching per source (62, level + delay together), source and
+  speaker names (77), input priorities (80, all four bytes together),
+  analog input (79, new parameter). `DeviceParameter.writePathOn(generation)`
+  picks the path; v118 keeps its verified import.
+- Read-only parameters: amplifier gain per output (`amplifierGain`, dB) and
+  the dynamic EQ crossover frequencies.
+- Dynamic EQ single commands (19-24) and block command (53) with the
+  firmware's ranges (attack 1-65535 ms, hold 1-500 ms, release 1-2000 ms,
+  knee 1-100). `DeviceParameter.unconfirmedFunction` marks the dynamic EQ:
+  the meaning of its four values per band is unverified, the UI keeps it
+  hidden.
+- RMS limiter auto (48): `LimiterTarget.rmsAuto`, `LimiterState.rmsAuto`.
+  Auto on also writes attack 16 ms and release 16; while auto is on,
+  attack and release are locked unless the same write turns it off.
+- Identify (83) with the explicit set form (status 0 + 0/1) and read-back;
+  `IdentifyControl` turns it off after 30 s (the emulated firmware has no
+  timeout).
+- Device info (71, read only): IP, MAC, serial, name, run time in minutes,
+  identifier. Customer name (60) read and verified write.
+- Network setup (4): `NetworkConfig` decode/encode with checks of static
+  addresses, `NetworkConfigurator` (broadcast with the MAC like the vendor
+  software, then discovery until the device answers at its new address).
+  When the device applies the setup and whether it keeps it is unverified.
+- Change notices decoded for the new single commands (static analysis).
+- Simulated amp (newer platform) models all of the above; `SimNetwork` can
+  move an amp to its new static address.
+
+#### Changed
+- RMS release is documented as a multiple of the attack time ("x attack",
+  2..32 on the newer platform), not milliseconds.
+- Workarounds for firmware behaviour: every new command sends its exact
+  body size (the firmware checks no lengths), dynamic EQ band index only
+  0..3 (band 4 writes into the next channel), analog input and source only
+  0..3, function 71 is never written, function 78 is not used (it forces a
+  /24 mask and .1 gateway).
+- Newer platform UI: the priority chain is writable now (single command)
+  instead of read only.
+
+### F1a: error codes in the core
+
+Base of the error management (error catalogue, doc in the project; UI,
+help pages, log on disk and diagnostics export follow in F1b).
+
+#### Added
+- `lib/core/problem/`: `ProblemCode` (72 stable codes such as
+  `NET_PORT_IN_USE`, `WRITE_NO_ACK`, `DEV_COMM_ERROR`, `CH_SHORT_OVERLOAD`,
+  `IMPORT_PLATFORM_MISMATCH`, with scope, default severity and whether it
+  is worth error reporting), `AppProblem` (code, typed facts, English
+  technical text), `ProblemException`, `DeviceCommException`.
+- Every result type with an `error` text now also carries `problem`:
+  `TransactionResult`, `ParameterWriteResult`, `ImportResult`,
+  `DeviceApplyReport`, `LimiterWriteResult`, `LimiterCheckReport`,
+  `PeakRefreshResult`, `PresetSlotResult`, `FirReadResult`,
+  `FirWriteResult`, `MemberResult`, `AmpSendResult`, `FleetMuteResult`.
+  The `error` texts stay unchanged.
+- `ValidationException` carries a code and facts (parameter, value,
+  range): `WRITE_OUT_OF_RANGE`, `WRITE_NAME_INVALID`,
+  `LIM_ABOVE_CLASS_MAX`, `IMPORT_PRESET_INVALID` (field paths only, never
+  values), `IMPORT_PLATFORM_MISMATCH`, otherwise `WRITE_INVALID`.
+- `SessionTimeoutException` carries `WRITE_NO_ACK` / `WRITE_NO_READBACK`
+  (or `FIR_NO_READBACK`, `SCENE_DIR_UNREADABLE`) with host and attempts.
+- `DeviceIdentity.supportProblem`: why a device is not controlled
+  (`DEV_UNSUPPORTED_FIRMWARE`, `DEV_UNSUPPORTED_LAYOUT`) with name,
+  firmware digits and issue kinds.
+- `DeviceMonitor.problems`, `MonitorStats` (heartbeats parsed, timed out,
+  failed, unreadable), `SessionStats.sendErrors` and
+  `transactionsFailed`, `DeviceDiscovery.problems` and `probeErrors`.
+- `Fleet.onProblem` and `Fleet.networkProblem`; the event log stores the
+  code of a problem (`LogEvent.code`, in the diagnostic line) and has
+  `EventLog.addProblem`; `AppController.transportProblem`.
+
+#### Fixed
+- A send the operating system refuses (no route, interface gone) no
+  longer escapes as an unhandled `SocketException` up to the control that
+  triggered it: the UDP transport throws `TransportException`
+  (`NET_SEND_FAILED`), the transaction stops at once with a failed result,
+  and discovery skips that target.
+- The UDP socket's own errors and its closing (interface gone, sleep) are
+  reported (`NET_SOCKET_LOST`) instead of being ignored.
+- Opening the network when another program holds port 45454 reports
+  `NET_PORT_IN_USE` (errno 48 / 98 / 10048) instead of a raw exception
+  text. The socket is now bound without address reuse, so a second
+  program on the same port is refused instead of silently sharing the
+  amps' replies.
+- Failed transactions reach the device state: three in a row (no answer,
+  refused send) show the amp as `error` with `DEV_COMM_ERROR`; the next
+  confirmed write clears it. `DeviceMonitor.reportError` was never called
+  before.
+- Heartbeat failures are counted instead of swallowed; a heartbeat of an
+  unknown length is accepted as a reply (the amp is there), counted, and
+  reported once after three in a row (`DEV_HEARTBEAT_MALFORMED`) instead
+  of silently timing out.
+- A device with a blocking identity issue but a known platform (for
+  example another flow letter) showed its channel table and was polled;
+  it now shows as unsupported with its reason, and nothing is sent to it,
+  not even the heartbeat poll.
+
 ### P2: live values repaint only their own cells (UI)
 
 #### Changed

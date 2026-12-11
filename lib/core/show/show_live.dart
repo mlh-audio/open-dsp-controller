@@ -10,6 +10,7 @@ import '../preset/preset_v118_codec.dart';
 import '../preset/preset_v119.dart';
 import 'show_editor.dart';
 import 'show_file.dart';
+import '../problem/problem.dart';
 
 // =============================================================================
 // Binding: show amps <-> discovered devices
@@ -305,7 +306,14 @@ abstract final class ShowDiff {
 
 /// Outcome of sending one show amp to its device.
 class AmpSendResult {
-  AmpSendResult({required this.ampId, this.refused, this.report, this.remaining, this.error});
+  AmpSendResult({
+    required this.ampId,
+    this.refused,
+    this.report,
+    this.remaining,
+    this.error,
+    this.problem,
+  });
 
   final String ampId;
 
@@ -320,6 +328,9 @@ class AmpSendResult {
   /// Device state read after the import, compared with the show.
   final AmpDiff? remaining;
   final String? error;
+
+  /// Why it failed, with a code (see [ProblemCode]); null when it worked.
+  final AppProblem? problem;
 
   bool get sent => report != null;
 
@@ -391,12 +402,18 @@ abstract final class ShowSync {
           applyFir: applyFir,
         );
       } on ValidationException catch (e) {
-        return AmpSendResult(ampId: amp.id, refused: e.message);
+        return AmpSendResult(ampId: amp.id, refused: e.message, problem: e.problem);
       }
       final after = (await adapter.session.read()).bytes;
       return AmpSendResult(ampId: amp.id, report: report, remaining: ShowDiff.compare(amp, after));
     } on Exception catch (e) {
-      return AmpSendResult(ampId: amp.id, error: e.toString());
+      return AmpSendResult(
+        ampId: amp.id,
+        error: e.toString(),
+        problem: e is ProblemException
+            ? e.problem
+            : AppProblem(ProblemCode.showSendPartial, technical: e.toString(), cause: e),
+      );
     }
   }
 
