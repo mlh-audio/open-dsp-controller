@@ -54,6 +54,14 @@ them on the self-hosted Mac (main and manual runs). By hand on a Mac:
    the pull request. The goldens load the bundled fonts
    (`test/ui/golden/flutter_test_config.dart`).
 
+## Shows and the start screen
+
+`testApp(..., mode: null)` starts on the start screen; `mode: AppMode.live`
+starts a new live show, the default `AppMode.demo` the demo show. Pass
+`library: () => MemoryShowLibrary()` to inspect saves (`saves`,
+`entries()`, `load()`). Each live fleet gets its own socket on the shared
+`SimNetwork`, so closing and reopening a show reaches the same amps.
+
 ## Live mode on a simulated network
 
 `discoveryNetwork()` in `test/ui/support/app_harness.dart` builds a

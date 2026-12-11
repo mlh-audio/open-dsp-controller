@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
@@ -6,6 +7,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'inline_name.dart';
 import 'panel.dart';
 import 'state_badges.dart';
 
@@ -69,11 +71,7 @@ class Sidebar extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpace.s, 0, AppSpace.s, AppSpace.l),
-                  child: Text(
-                    l10n.appTitle,
-                    style: AppText.cardHeader.copyWith(color: t.textSecondary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: _ShowHeader(controller: controller, enabled: enabled),
                 ),
                 _Heading(l10n.sidebarShow),
                 nav(
@@ -240,7 +238,8 @@ class SidebarItem extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (trailing != null)
+                    if (trailing != null) ...[
+                      const SizedBox(width: AppSpace.s),
                       Text(
                         trailing!,
                         style: AppText.label.copyWith(
@@ -248,6 +247,7 @@ class SidebarItem extends StatelessWidget {
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -255,6 +255,59 @@ class SidebarItem extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Show name (double-click or long press renames it) and its save state
+/// (addendum decision 3: autosave every 30 s; the demo show is not saved).
+class _ShowHeader extends StatelessWidget {
+  const _ShowHeader({required this.controller, required this.enabled});
+  final AppController controller;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final show = controller.show;
+    final saved = show?.savedAt;
+    final state = show == null
+        ? ''
+        : show.demo
+        ? l10n.showDemoNotSaved
+        : saved == null
+        ? l10n.showAutosave
+        : l10n.showSavedAt(
+            DateFormat.Hm(Localizations.localeOf(context).toLanguageTag()).format(saved.toLocal()),
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.appTitle.toUpperCase(),
+          style: AppText.sectionLabel.copyWith(color: t.textTertiary),
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: AppSpace.xs),
+        InlineName(
+          key: AppKeys.showName,
+          fieldKey: AppKeys.showNameField,
+          value: show == null ? '' : (show.demo ? l10n.connectionDemo : show.name),
+          enabled: enabled && show != null && !show.demo,
+          maxLength: 60,
+          semanticsLabel: l10n.showNameSemantics(show?.name ?? ''),
+          style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
+          onSubmit: controller.renameShow,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          state,
+          key: AppKeys.showSaveState,
+          style: AppText.label.copyWith(color: t.textTertiary),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 }

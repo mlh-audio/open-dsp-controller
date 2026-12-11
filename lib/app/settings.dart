@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 /// App language (section 14.1).
@@ -16,7 +19,7 @@ class AppSettings {
   const AppSettings({
     this.language = AppLanguage.system,
     this.theme = AppThemeChoice.dark,
-    this.manualHosts = const [],
+    this.showNextStepHints = true,
     this.showUnconfirmedFunctions = false,
     this.overviewOutputLevel = false,
     this.muteDuringFirLoad = true,
@@ -27,8 +30,9 @@ class AppSettings {
   final AppLanguage language;
   final AppThemeChoice theme;
 
-  /// Manual IPs (loopback allowed, for the emulator bridges).
-  final List<String> manualHosts;
+  /// One-line hint at the bottom of the work area (addendum section 3).
+  /// The amps (manual IPs too) belong to the show since U3a.
+  final bool showNextStepHints;
   final bool showUnconfirmedFunctions;
   final bool overviewOutputLevel;
   final bool muteDuringFirLoad;
@@ -40,7 +44,7 @@ class AppSettings {
   AppSettings copyWith({
     AppLanguage? language,
     AppThemeChoice? theme,
-    List<String>? manualHosts,
+    bool? showNextStepHints,
     bool? showUnconfirmedFunctions,
     bool? overviewOutputLevel,
     bool? muteDuringFirLoad,
@@ -49,7 +53,7 @@ class AppSettings {
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
-    manualHosts: manualHosts ?? this.manualHosts,
+    showNextStepHints: showNextStepHints ?? this.showNextStepHints,
     showUnconfirmedFunctions: showUnconfirmedFunctions ?? this.showUnconfirmedFunctions,
     overviewOutputLevel: overviewOutputLevel ?? this.overviewOutputLevel,
     muteDuringFirLoad: muteDuringFirLoad ?? this.muteDuringFirLoad,
@@ -60,7 +64,7 @@ class AppSettings {
   Map<String, Object?> toJson() => {
     'language': language.name,
     'theme': theme.name,
-    'manualHosts': manualHosts,
+    'showNextStepHints': showNextStepHints,
     'showUnconfirmedFunctions': showUnconfirmedFunctions,
     'overviewOutputLevel': overviewOutputLevel,
     'muteDuringFirLoad': muteDuringFirLoad,
@@ -77,12 +81,7 @@ class AppSettings {
     return AppSettings(
       language: pick(AppLanguage.values, j['language'], d.language),
       theme: pick(AppThemeChoice.values, j['theme'], d.theme),
-      manualHosts: j['manualHosts'] is List
-          ? [
-              for (final h in j['manualHosts'] as List)
-                if (h is String) h,
-            ]
-          : d.manualHosts,
+      showNextStepHints: flag('showNextStepHints', d.showNextStepHints),
       showUnconfirmedFunctions: flag('showUnconfirmedFunctions', d.showUnconfirmedFunctions),
       overviewOutputLevel: flag('overviewOutputLevel', d.overviewOutputLevel),
       muteDuringFirLoad: flag('muteDuringFirLoad', d.muteDuringFirLoad),
@@ -100,7 +99,7 @@ class AppSettings {
       other is AppSettings &&
       other.language == language &&
       other.theme == theme &&
-      listEquals(other.manualHosts, manualHosts) &&
+      other.showNextStepHints == showNextStepHints &&
       other.showUnconfirmedFunctions == showUnconfirmedFunctions &&
       other.overviewOutputLevel == overviewOutputLevel &&
       other.muteDuringFirLoad == muteDuringFirLoad &&
@@ -111,7 +110,7 @@ class AppSettings {
   int get hashCode => Object.hash(
     language,
     theme,
-    Object.hashAll(manualHosts),
+    showNextStepHints,
     showUnconfirmedFunctions,
     overviewOutputLevel,
     muteDuringFirLoad,
@@ -120,8 +119,7 @@ class AppSettings {
   );
 }
 
-/// Where settings live. U1 ships only the in-memory store; a file-backed
-/// store per platform follows (see CHANGELOG, open points).
+/// Where settings live: [FileSettingsStore] in the app, memory in tests.
 abstract class SettingsStore {
   Future<AppSettings> load();
   Future<void> save(AppSettings settings);
@@ -136,4 +134,33 @@ class MemorySettingsStore implements SettingsStore {
 
   @override
   Future<void> save(AppSettings settings) async => _settings = settings;
+}
+
+/// Settings as JSON in the app's support folder. A missing or broken file
+/// gives the defaults; writes go through a temporary file.
+class FileSettingsStore implements SettingsStore {
+  FileSettingsStore(this.file);
+  final File file;
+
+  @override
+  Future<AppSettings> load() async {
+    try {
+      final json = jsonDecode(await file.readAsString());
+      if (json is Map<String, Object?>) return AppSettings.fromJson(json);
+    } on Object {
+      // Defaults below.
+    }
+    return const AppSettings();
+  }
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    await file.parent.create(recursive: true);
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(
+      const JsonEncoder.withIndent('  ').convert(settings.toJson()),
+      flush: true,
+    );
+    await tmp.rename(file.path);
+  }
 }
