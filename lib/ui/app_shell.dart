@@ -10,6 +10,7 @@ import 'l10n_ext.dart';
 import 'screens/about_screen.dart';
 import 'screens/channel_workspace_screen.dart';
 import 'screens/groups_screen.dart';
+import 'screens/live_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
@@ -61,6 +62,9 @@ class AppShellState extends State<AppShell> {
 
   /// The group shown on the groups screen (null: the list).
   String? _groupId;
+
+  /// The group selected on the live page (its inspector shows).
+  String? _liveGroup;
 
   /// Overview multi-select (addendum 4.2).
   bool _picking = false;
@@ -164,6 +168,14 @@ class AppShellState extends State<AppShell> {
     });
     _closeDrawer();
   }
+
+  /// Selects [id] on the live page; the docked inspector shows the group.
+  /// Narrow windows keep the faders in view: the inspector button opens
+  /// the group as a sheet.
+  void selectLiveGroup(String id) => setState(() {
+    _liveGroup = id;
+    _inspectorOpen = true;
+  });
 
   /// The overview in selection mode (to build or fill a group).
   void selectOnOverview() {
@@ -285,6 +297,17 @@ class AppShellState extends State<AppShell> {
         group: group,
       );
     }
+    final live = _destination == ShellDestination.livePage && _liveGroup != null
+        ? _c.groups.group(_liveGroup!)
+        : null;
+    if (live != null) {
+      return GroupInspector(
+        key: ValueKey('group_inspector_${live.id}'),
+        controller: _c,
+        group: live,
+        onOpenGroup: () => openGroup(live.id),
+      );
+    }
     final sel = _selection;
     final fleet = _c.fleet;
     final device = sel == null ? null : fleet?.device(sel.host);
@@ -336,11 +359,13 @@ class AppShellState extends State<AppShell> {
       _workspace = null;
       _selection = null;
       _groupId = null;
+      _liveGroup = null;
       _picking = false;
       _picked.clear();
     }
     // A group deleted meanwhile (or undone show) drops back to the list.
     if (_groupId != null && _c.groups.group(_groupId!) == null) _groupId = null;
+    if (_liveGroup != null && _c.groups.group(_liveGroup!) == null) _liveGroup = null;
     final demo = _c.mode == AppMode.demo;
     final locked = _c.uiLocked;
     final fleet = _c.fleet;
@@ -362,6 +387,7 @@ class AppShellState extends State<AppShell> {
         dynamicEq: _dynamicEq(ws.host),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
+        onOpenGroup: openGroup,
       ),
       ShellDestination.overview => OverviewScreen(
         controller: _c,
@@ -376,11 +402,12 @@ class AppShellState extends State<AppShell> {
         ),
         onOpenGroup: openGroup,
       ),
-      ShellDestination.livePage => PlaceholderScreen(
-        key: AppKeys.screenLivePage,
-        icon: Icons.space_dashboard_outlined,
-        title: l10n.navLivePage,
-        message: l10n.livePageLater,
+      ShellDestination.livePage => LiveScreen(
+        controller: _c,
+        selectedGroup: _liveGroup,
+        onSelectGroup: selectLiveGroup,
+        onOpenGroup: openGroup,
+        onOverview: selectOnOverview,
       ),
       ShellDestination.scenes => PlaceholderScreen(
         key: AppKeys.screenScenes,

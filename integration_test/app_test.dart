@@ -71,6 +71,10 @@ void main() {
     await run(tester, AppMode.demo, groupsFlow);
   });
 
+  testWidgets('live page (U6)', (tester) async {
+    await run(tester, AppMode.demo, livePageFlow);
+  });
+
   testWidgets('network setup: static address and back (U8)', (tester) async {
     await run(tester, AppMode.demo, networkFlow);
   });

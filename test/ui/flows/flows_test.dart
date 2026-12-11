@@ -38,6 +38,8 @@ void main() {
   );
   testApp('dynamics, output and device page (U5)', dynamicsFlow);
   testApp('groups: select, relative level, mute, group EQ, undo (U6)', groupsFlow);
+  testApp('live page: group from suggestion, fader buttons, mute, EQ band (U6)', livePageFlow);
+  testApp('live page on an iPad-sized window', livePageFlow, size: TestSizes.ipad);
   testApp(
     'dynamics and device page on the newer platform, in German',
     (h) => dynamicsFlow(h, host: '192.0.2.14'),

@@ -441,4 +441,38 @@ abstract final class AppKeys {
   static const selectionAddToGroup = ValueKey('btn_selection_add_to_group');
   static const selectionCancel = ValueKey('btn_selection_cancel');
   static ValueKey<String> addToGroupItem(String id) => ValueKey('menu_add_to_group_$id');
+
+  // Live page (U6 part 2).
+  static const liveStatus = ValueKey('live_status');
+  static const liveUngrouped = ValueKey('live_ungrouped');
+  static const liveCreateGroup = ValueKey('btn_live_create_group');
+  static const liveEmpty = ValueKey('live_empty');
+  static const liveSelectChannels = ValueKey('btn_live_select_channels');
+  static const livePrevPage = ValueKey('btn_live_prev_page');
+  static const liveNextPage = ValueKey('btn_live_next_page');
+  static const livePageIndicator = ValueKey('live_page_indicator');
+  static ValueKey<String> liveColumn(String id) => ValueKey('live_column_$id');
+  static ValueKey<String> liveColumnHeader(String id) => ValueKey('live_column_header_$id');
+  static ValueKey<String> liveAddChannels(String id) => ValueKey('btn_live_add_channels_$id');
+  static ValueKey<String> liveMeter(String id) => ValueKey('live_meter_$id');
+  static ValueKey<String> liveFader(String id) => ValueKey('live_fader_$id');
+  static ValueKey<String> liveValue(String id) => ValueKey('field_live_value_$id');
+  static ValueKey<String> liveState(String id) => ValueKey('live_state_$id');
+  static ValueKey<String> liveMinus(String id) => ValueKey('btn_live_minus_$id');
+  static ValueKey<String> livePlus(String id) => ValueKey('btn_live_plus_$id');
+  static ValueKey<String> liveMute(String id) => ValueKey('btn_live_mute_$id');
+
+  // Show templates (start screen).
+  static const startTemplates = ValueKey('start_templates');
+  static const startTemplateTopSub = ValueKey('btn_start_template_top_sub');
+  static const startTemplateMonitor = ValueKey('btn_start_template_monitor');
+
+  // Group bands in the channel EQ.
+  static const eqGroupBanner = ValueKey('eq_group_banner');
+  static const eqGroupOpen = ValueKey('btn_eq_group_open');
+  static const eqGroupDetach = ValueKey('btn_eq_group_detach');
+  static const eqGroupAsk = ValueKey('dlg_eq_group_ask');
+  static const eqGroupAskGroup = ValueKey('btn_eq_group_ask_group');
+  static const eqGroupAskDetach = ValueKey('btn_eq_group_ask_detach');
+  static ValueKey<String> eqGroupTag(int slot) => ValueKey('eq_group_tag_$slot');
 }

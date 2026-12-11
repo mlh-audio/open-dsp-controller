@@ -595,7 +595,6 @@
   "sidebarNoAmps": "No amp in this show yet",
   "sidebarNoGroups": "No groups yet",
   "sidebarOpen": "Show sidebar",
-  "livePageLater": "The live page is built from your groups. Both follow in a later version.",
   "ampsInShow": "{count, plural, =0{No amps} =1{1 amp} other{{count} amps}}",
   "@ampsInShow": {
     "placeholders": {
@@ -2067,5 +2066,162 @@
     }
   },
   "sidebarAllGroups": "All groups",
-  "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”."
+  "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”.",
+  "groupSuggestionFill": "Add",
+  "startFromTemplate": "From a template:",
+  "templateTopSub": "Top/Sub",
+  "templateMonitor": "Monitor",
+  "templateGroupSubs": "Subs",
+  "@templateGroupSubs": {
+    "description": "Group name of the Top/Sub template"
+  },
+  "templateGroupTops": "Tops",
+  "@templateGroupTops": {
+    "description": "Group name of the Top/Sub template"
+  },
+  "templateGroupWedges": "Wedges",
+  "@templateGroupWedges": {
+    "description": "Group name of the Monitor template"
+  },
+  "templateGroupSidefills": "Sidefills",
+  "@templateGroupSidefills": {
+    "description": "Group name of the Monitor template"
+  },
+  "livePrevPage": "Previous groups",
+  "liveNextPage": "Next groups",
+  "livePage": "{page} / {pages}",
+  "@livePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNoAmps": "No amps in this show yet",
+  "liveAllAmpsOk": "{count, plural, =1{1 amp, no problems} other{All {count} amps, no problems}}",
+  "@liveAllAmpsOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveMoreProblems": "+{count} more",
+  "@liveMoreProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveUngrouped": "{count, plural, =1{1 channel without a group is not on the live page} other{{count} channels without a group are not on the live page}}",
+  "@liveUngrouped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveCreateGroup": "Create group",
+  "liveEmptyTitle": "The live page is built from your groups",
+  "liveEmptyBody": "Group the channels you move together during the show, for example all subs. Every group gets a fader here.",
+  "liveNoChannels": "No channels yet",
+  "liveColumnSemantics": "Group {name}",
+  "@liveColumnSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveFailed": "{count} not confirmed",
+  "@liveFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveDeviating": "{count} deviating",
+  "@liveDeviating": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveOffline": "{count} offline",
+  "@liveOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveLimiting": "Limiter active · {names}",
+  "@liveLimiting": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSending": "relative · sending",
+  "liveConfirmed": "relative · confirmed",
+  "eqGroupBanner": "{count, plural, =1{Band {list} of this channel belongs to group {group}.} other{Bands {list} of this channel belong to group {group}.}} A change there applies to the whole group.",
+  "@eqGroupBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eqGroupOpen": "Open group",
+  "eqGroupAskTitle": "Band {slot} belongs to group {group}",
+  "@eqGroupAskTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eqGroupAskBody": "{count, plural, =1{Change it for the group (1 channel), or leave this channel out of the group EQ and change it here only?} other{Change it for all {count} channels of the group, or leave this channel out of the group EQ and change it here only?}}",
+  "@eqGroupAskBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eqGroupAskGroup": "Whole group",
+  "eqGroupAskDetach": "Only this channel",
+  "eqGroupExcluded": "This channel is left out of the EQ of group {group}.",
+  "@eqGroupExcluded": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eqGroupAskBulkTitle": "Bands of this channel belong to group {group}",
+  "eqGroupAskBulkBody": "Paste and A/B change every band. Leave this channel out of the group EQ first and change it here only?",
+  "@eqGroupAskBulkTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

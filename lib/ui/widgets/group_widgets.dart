@@ -6,6 +6,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'panel.dart';
 
 /// Small tag with a group's name in the group colour (overview rows,
 /// inspector, member lists).
@@ -205,4 +206,65 @@ Future<String?> createGroupFlow(
   if (name == null || !context.mounted) return null;
   if (!await confirmMoveToGroup(context, groups, channels)) return null;
   return groups.create(name, channels)?.id;
+}
+
+/// One suggested group (channels with the same name stem): names the
+/// channels and offers `Create` or, for an empty group of the same name
+/// (show template), `Add`.
+class GroupSuggestionTile extends StatelessWidget {
+  const GroupSuggestionTile({
+    super.key,
+    required this.controller,
+    required this.suggestion,
+    required this.onAccepted,
+  });
+
+  final AppController controller;
+  final GroupSuggestion suggestion;
+  final ValueChanged<ShowGroup> onAccepted;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final s = suggestion;
+    final fills = s.groupId != null;
+    return Panel(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.s),
+      child: Row(
+        children: [
+          Icon(Icons.auto_awesome_outlined, size: 16, color: t.textTertiary),
+          const SizedBox(width: AppSpace.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.name,
+                  style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  [
+                    for (final c in s.members)
+                      controller.fleet?.device(c.host)?.speakerName(c.channel) ??
+                          l10n.channel(c.io, c.channel),
+                  ].join(' · '),
+                  style: AppText.label.copyWith(color: t.textTertiary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            key: AppKeys.groupSuggestion(s.name),
+            onPressed: () {
+              final g = controller.groups.accept(s);
+              if (g != null) onAccepted(g);
+            },
+            child: Text(fills ? l10n.groupSuggestionFill : l10n.groupCreate),
+          ),
+        ],
+      ),
+    );
+  }
 }

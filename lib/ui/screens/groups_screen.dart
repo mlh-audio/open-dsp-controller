@@ -210,45 +210,10 @@ class _GroupList extends StatelessWidget {
           for (final s in suggestions)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.s),
-              child: Panel(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.s),
-                child: Row(
-                  children: [
-                    Icon(Icons.auto_awesome_outlined, size: 16, color: t.textTertiary),
-                    const SizedBox(width: AppSpace.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.name,
-                            style: AppText.body.copyWith(
-                              color: t.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            [
-                              for (final c in s.members)
-                                controller.fleet?.device(c.host)?.speakerName(c.channel) ??
-                                    l10n.channel(c.io, c.channel),
-                            ].join(' · '),
-                            style: AppText.label.copyWith(color: t.textTertiary),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    TextButton(
-                      key: AppKeys.groupSuggestion(s.name),
-                      onPressed: () {
-                        final g = groups.create(s.name, s.members);
-                        if (g != null) onOpenGroup(g.id);
-                      },
-                      child: Text(l10n.groupCreate),
-                    ),
-                  ],
-                ),
+              child: GroupSuggestionTile(
+                controller: controller,
+                suggestion: s,
+                onAccepted: (g) => onOpenGroup(g.id),
               ),
             ),
         ],
@@ -377,7 +342,7 @@ class _GroupLevelControlsState extends State<GroupLevelControls> {
                 onSubmitted: (v) => groups.setVolume(g.id, v),
               ),
             ),
-            _MuteButton(
+            GroupMuteButton(
               key: AppKeys.groupMute(g.id),
               label: l10n.groupMuteSemantics(g.name),
               muted: muted,
@@ -446,19 +411,22 @@ class _GroupLevelControlsState extends State<GroupLevelControls> {
   }
 }
 
-class _MuteButton extends StatelessWidget {
-  const _MuteButton({
+/// Group mute: on, off or mixed (members differ).
+class GroupMuteButton extends StatelessWidget {
+  const GroupMuteButton({
     super.key,
     required this.label,
     required this.muted,
     required this.enabled,
     required this.onTap,
+    this.height = 40,
   });
 
   final String label;
   final bool? muted;
   final bool enabled;
   final VoidCallback onTap;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -475,7 +443,7 @@ class _MuteButton extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppRadii.control),
         child: Container(
-          height: 40,
+          height: height,
           constraints: const BoxConstraints(minWidth: 64),
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
           alignment: Alignment.center,

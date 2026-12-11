@@ -562,6 +562,50 @@ Future<void> groupsFlow(AppHarness h) async {
   expect((band(a2, 1, slot) as FilterBand?)?.enabled, isFalse);
 }
 
+/// Live page (U6 part 2): a suggested group from the empty live page,
+/// `−1 dB` on its column moves both amps' channels, mute, undo; then the
+/// group band of a member's channel EQ changed for the whole group.
+Future<void> livePageFlow(AppHarness h) async {
+  final a1 = DemoFleet.hosts[0];
+  await h.tap(find.byKey(AppKeys.navLivePage));
+  expect(find.byKey(AppKeys.liveEmpty), findsOneWidget);
+  await h.tap(find.byKey(AppKeys.groupSuggestion('Subs')));
+  await h.settle();
+  final g = h.controller.groups.groups.single;
+  final v0 = h.device(a1).outputVolume(0)!;
+  final v1 = h.device(a1).outputVolume(1)!;
+  await h.tap(find.byKey(AppKeys.liveMinus(g.id)));
+  await h.settle(const Duration(seconds: 1));
+  expect(h.device(a1).outputVolume(0), v0 - 1);
+  expect(h.device(a1).outputVolume(1), v1 - 1);
+  await h.tap(find.byKey(AppKeys.liveMute(g.id)));
+  await h.settle(const Duration(seconds: 1));
+  expect(h.device(a1).outputMuted(0), isTrue);
+  expect(h.device(a1).outputMuted(1), isTrue);
+  await h.tap(find.byKey(AppKeys.undo));
+  await h.settle(const Duration(seconds: 1));
+  expect(h.device(a1).outputMuted(1), isFalse);
+
+  // Group EQ on a free band, then changed from a member's channel EQ.
+  final reserve = h.controller.groups.reserve(g.id);
+  await h.settle(const Duration(seconds: 1));
+  await reserve;
+  final slot = g.peqSlots.first;
+  await h.tap(find.byKey(AppKeys.navOverview));
+  await h.tap(find.byKey(AppKeys.openChannel(a1, 1)));
+  await h.tap(find.byKey(AppKeys.block('peq')));
+  await h.settle(const Duration(seconds: 1));
+  expect(find.byKey(AppKeys.eqGroupBanner), findsOneWidget);
+  await h.tap(find.byKey(AppKeys.eqBand(slot)));
+  await h.tap(find.byKey(AppKeys.eqBandSwitch(slot)));
+  await h.tap(find.byKey(AppKeys.eqGroupAskGroup));
+  await h.settle(const Duration(seconds: 1));
+  for (final ch in [0, 1]) {
+    final b = h.device(a1).value(DeviceParameter.filterBand(ch, ChannelIo.output, slot));
+    expect((b as FilterBand?)?.enabled, isTrue, reason: 'out $ch');
+  }
+}
+
 /// Network setup (U8) on the newer-platform demo amp: static address,
 /// confirm, the amp answers at the new IP and the amp page follows it,
 /// then back to the old address the same way.

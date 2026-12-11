@@ -84,6 +84,7 @@ class ChannelWorkspaceScreen extends StatefulWidget {
     this.devicePage = false,
     this.onDevice,
     this.dynamicEq = false,
+    this.onOpenGroup,
   });
 
   final AppController controller;
@@ -102,6 +103,9 @@ class ChannelWorkspaceScreen extends StatefulWidget {
 
   /// Show the dynamic EQ block (see [ChainBlock.showsDynamicEq]).
   final bool dynamicEq;
+
+  /// Opens a group's page (EQ bands that belong to a group).
+  final ValueChanged<String>? onOpenGroup;
 
   @override
   State<ChannelWorkspaceScreen> createState() => _ChannelWorkspaceScreenState();
@@ -278,6 +282,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             device: device,
             channel: ref,
             initialSlot: block == ChainBlock.hpLp ? highPassSlot : _firstPeq(device, ref),
+            onOpenGroup: widget.onOpenGroup,
           ),
         );
       case ChainBlock.fir:

@@ -195,7 +195,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   /// A new, empty live show named [baseName] (numbered if the name is
   /// taken), saved right away. [findAmps] opens the discovery list.
-  Future<void> newShow(String baseName, {bool findAmps = true}) async {
+  /// [groups] are empty groups of a show template (addendum 4.1: Top/Sub,
+  /// Monitor); they fill when matching channels are found or picked.
+  Future<void> newShow(
+    String baseName, {
+    bool findAmps = true,
+    List<String> groups = const [],
+  }) async {
     await closeShow();
     final names = {for (final e in _recent) e.name};
     var name = baseName;
@@ -210,6 +216,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     session.dirty = true;
     await _openSession(session, AppMode.live);
     if (!findAmps) _fleet?.setDiscoveryOpen(false);
+    if (groups.isNotEmpty) this.groups.addEmptyGroups(groups);
     await saveShow();
   }
 

@@ -176,6 +176,27 @@ void main() {
     );
 
     testApp(
+      'workspace eq group $tag',
+      (h) async {
+        // U6 part 2: Top L in group Tops; band 8 belongs to the group
+        // (group colour, banner), band 3 was in use (conflict, stays its own).
+        await _demoGroups(h);
+        await h.tap(find.byKey(AppKeys.navOverview));
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('peq')));
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.eqBand(8)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_group_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace fir $tag',
       (h) async {
         // Output 3 of the first amp (Top L): demo FIR, active, curve.
@@ -273,6 +294,30 @@ void main() {
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/overview_groups_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'live $tag',
+      (h) async {
+        // U6 part 2: the fixed live page from the groups, Subs selected.
+        await _demoGroups(h);
+        final groups = h.controller.groups;
+        GroupChannel out(String host, int ch) => (host: host, io: ChannelIo.output, channel: ch);
+        final a2 = DemoFleet.hosts[1];
+        final a3 = DemoFleet.hosts[2];
+        groups.create('Delays', [out(a2, 1), out(a2, 2)]);
+        groups.create('Monitors', [out(a3, 0), out(a3, 1), out(a3, 2), out(a3, 3)]);
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.navLivePage));
+        await h.tap(find.byKey(AppKeys.liveColumnHeader(groups.groups.first.id)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/live_$tag.png'),
         );
       },
       settings: settings,
