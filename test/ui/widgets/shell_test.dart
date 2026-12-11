@@ -157,7 +157,7 @@ void main() {
       final ws = OpenDspApp.shellKey.currentState!.workspace!;
       expect(ws.channel, const WorkspaceChannel.output(2));
       expect(ws.block, ChainBlock.limiter);
-      expect(find.byKey(AppKeys.blockReadout('limiter')), findsOneWidget);
+      expect(find.byKey(AppKeys.limiterRmsThreshold(host, 2)), findsOneWidget);
     });
   });
 

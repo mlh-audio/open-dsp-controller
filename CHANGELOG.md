@@ -8,6 +8,62 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U5: dynamics, output and device
+
+Editors for the output chain's noise gate, limiters and output stage, and a
+`Device` page per amp (UI spec 5.5 and 9; placement agreed in the project
+thread, Dec 2026).
+
+#### Added
+- Output chain: `Noise gate` block after the matrix (the device has one
+  gate per output, none per input; where it sits in the DSP is not known),
+  `Limiter` and `Output` blocks with editors instead of read-outs, and a
+  `Dyn. EQ` block before the limiters on the newer platform when "Show
+  unconfirmed functions" is on.
+- Limiter panel: RMS threshold (Vrms), attack, release (× attack, as
+  stored), auto (newer platform; sets 16 ms / 16 and locks both fields),
+  bypass; peak threshold (Vp), hold, decay, bypass. Written by the core's
+  limiter engine, every field shows the read-back. Live gain reduction bar
+  from the heartbeat. Peak limiters marked unverified show `Write again`
+  (re-writes the stored threshold) and `Measured, fine` (nothing sent).
+  Peak overshoot hint. Value ranges labelled as placeholders.
+- Noise gate panel: on/off (both platforms), threshold in dB (newer
+  platform, single command 87); older platform says the threshold is fixed.
+- Output panel: output mode Low-Z / 70 V / 100 V with a confirmation that
+  names amp, channel and effects; 70 V and 100 V need the mode typed. Newer
+  platform: single command (70 V also sets the high-pass to 100 Hz,
+  emulator); older platform: full verified import (workaround), peak
+  limiters unverified afterwards. Load (Ω). Polarity shown with a pointer
+  to the level card, its one place.
+- Dynamic EQ panel (unconfirmed function): bypass, attack, hold, release
+  and knee per band (single commands, band index clamped to 0..3 as a
+  workaround for the firmware's missing check); points and crossovers shown
+  raw, read only.
+- `Device` page next to the channel selector: identify (newer platform,
+  app turns it off after 30 s), serial number, operating hours and MAC
+  (function 71, read only), rotary lock, standby (asks first while outputs
+  carry signal).
+- Inspector: `Limiter reducing · −x dB` in the live values while an
+  output's limiter reduces.
+- Core: `ParameterController.setLimiter`, `setOutputMode`,
+  `refreshPeakThreshold` keep the parameter model's sync states in step
+  with the adapter engines; `IdentifyControl.onAutoOff`;
+  `Fleet.setLimiter`, `refreshPeakThreshold`, `dismissPeakUnverified`,
+  `setOutputMode`, `readDeviceInfo`, `readIdentify`, `setIdentify`.
+- Demo amps: limiter, gate and load values; the first amp's Sub L limits a
+  little; the newer amp has a serial number; the unverified-peak scenario
+  marks the real model.
+
+#### Changed
+- Block chain tiles spread evenly over their rows and show two summary
+  lines, so summaries are no longer cut off.
+
+#### Not in this step
+- Threshold check against the amp class and expected real voltage (needs
+  the class maximum in the core and the expected-class setting).
+- Limiter, output mode and identify are not undo steps (own engines).
+- Bridge mode (meaning of the byte [derived]).
+
 ### U4 part 1: EQ editor
 
 High-pass, low-pass and the eight parametric bands of every input and

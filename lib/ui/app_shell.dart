@@ -57,6 +57,9 @@ class AppShellState extends State<AppShell> {
   late ShellDestination _destination = widget.initial;
   ShellWorkspace? _workspace;
   ShellSelection? _selection;
+
+  /// The amp page shows its `Device` page instead of a channel (U5).
+  bool _devicePage = false;
   bool _inspectorOpen = true;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -143,6 +146,7 @@ class AppShellState extends State<AppShell> {
   ShellDestination get destination => _destination;
   ShellWorkspace? get workspace => _workspace;
   ShellSelection? get selection => _selection;
+  bool get devicePage => _devicePage && _workspace != null;
   bool get inspectorOpen => _inspectorOpen;
 
   AppController get _c => widget.controller;
@@ -152,6 +156,7 @@ class AppShellState extends State<AppShell> {
     setState(() {
       _destination = d;
       _workspace = null;
+      _devicePage = false;
     });
     _closeDrawer();
   }
@@ -160,15 +165,39 @@ class AppShellState extends State<AppShell> {
   /// [block] open, or the channel's default block. Selects the channel.
   void openWorkspace(String host, WorkspaceChannel channel, {ChainBlock? block}) {
     final keep = _workspace?.block;
-    final chain = ChainBlock.chainOf(channel);
+    final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host));
     final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
     setState(() {
+      _devicePage = false;
       _destination = ShellDestination.overview;
       _workspace = (host: host, channel: channel, block: open ?? ChainBlock.defaultOf(channel));
       _selection = (host: host, channel: channel);
     });
     _closeDrawer();
   }
+
+  /// Opens the `Device` page of [host]'s amp page (identify, device info,
+  /// rotary lock, standby). Keeps the channel selection for the inspector.
+  void openDevice(String host) {
+    final ws = _workspace;
+    final channel = ws != null && ws.host == host ? ws.channel : const WorkspaceChannel.input(0);
+    setState(() {
+      _destination = ShellDestination.overview;
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: ws != null && ws.host == host ? ws.block : ChainBlock.defaultOf(channel),
+      );
+      _devicePage = true;
+    });
+    _closeDrawer();
+  }
+
+  /// The dynamic EQ block shows for [host] (newer platform + setting).
+  bool _dynamicEq(String host) => ChainBlock.showsDynamicEq(
+    _c.fleet?.device(host),
+    unconfirmed: _c.settings.showUnconfirmedFunctions,
+  );
 
   /// Selects a channel for the inspector without leaving the screen.
   void select(String host, WorkspaceChannel channel) =>
@@ -214,13 +243,23 @@ class AppShellState extends State<AppShell> {
       eq: _c.eq,
       device: device,
       channel: sel.channel,
-      openBlock: ws != null && ws.host == sel.host && ws.channel == sel.channel ? ws.block : null,
+      openBlock: ws != null && !_devicePage && ws.host == sel.host && ws.channel == sel.channel
+          ? ws.block
+          : null,
+      dynamicEq: _dynamicEq(sel.host),
       onOpenBlock: (b) {
         if (Navigator.of(context).canPop()) Navigator.of(context).maybePop();
         openWorkspace(sel.host, sel.channel, block: b);
       },
     );
   }
+
+  /// The open block, or the channel's default when the block left the
+  /// chain (dynamic EQ switched off in the settings).
+  ChainBlock _validBlock(ShellWorkspace ws) =>
+      ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
+      ? ws.block
+      : ChainBlock.defaultOf(ws.channel);
 
   @override
   Widget build(BuildContext context) {
@@ -254,8 +293,11 @@ class AppShellState extends State<AppShell> {
         controller: _c,
         host: ws.host,
         channel: ws.channel,
-        block: ws.block,
+        block: _validBlock(ws),
         inlineControls: !(docked && _inspectorOpen),
+        devicePage: _devicePage,
+        onDevice: () => openDevice(ws.host),
+        dynamicEq: _dynamicEq(ws.host),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
       ),

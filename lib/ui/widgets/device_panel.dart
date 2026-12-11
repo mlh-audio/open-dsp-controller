@@ -1,0 +1,320 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/fleet.dart';
+import '../../core/core.dart';
+import '../keys.dart';
+import '../l10n_ext.dart';
+import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
+import 'dynamics_panels.dart';
+import 'sync_toggle.dart';
+
+/// `Device` on the amp page (coordinator placement approved by Marvin,
+/// Dec 2026): what concerns the whole amp. Identify, serial number and run
+/// time exist on the newer platform only and are hidden on the older one.
+/// Opening it reads device info and identify state (read only).
+class DevicePanel extends StatefulWidget {
+  const DevicePanel({super.key, required this.fleet, required this.device});
+
+  final Fleet fleet;
+  final FleetDevice device;
+
+  @override
+  State<DevicePanel> createState() => _DevicePanelState();
+}
+
+class _DevicePanelState extends State<DevicePanel> {
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  @override
+  void didUpdateWidget(DevicePanel old) {
+    super.didUpdateWidget(old);
+    if (old.device.host != widget.device.host) _read();
+  }
+
+  /// After the first frame: the reads notify the fleet.
+  void _read() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final d = widget.device;
+    if (!d.hasDeviceFunctions) return;
+    widget.fleet.readDeviceInfo(d.host);
+    widget.fleet.readIdentify(d.host);
+  });
+
+  Future<void> _standby(bool on) async {
+    final d = widget.device;
+    final l10n = context.l10n;
+    // Spec 9: confirm standby when any output carries signal.
+    if (on && d.carriesSignal) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.standbyConfirmTitle(d.displayName)),
+          content: Text(l10n.standbyConfirmBody),
+          actions: [
+            TextButton(
+              key: AppKeys.standbyCancel,
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: AppKeys.standbyConfirm,
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.standby),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    await widget.fleet.setStandby(d.host, on);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final d = widget.device;
+    final fleet = widget.fleet;
+    final host = d.host;
+    final newer = d.hasDeviceFunctions;
+    final can = d.controllable;
+    final lock = DeviceParameter.rotaryLock;
+    final lockBlock = d.writeBlock(lock);
+
+    final sections = <Widget>[
+      if (newer) _identify(context),
+      if (newer) _info(context),
+      BlockSection(
+        title: l10n.deviceOperation,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BlockRow(
+              label: l10n.rotaryLock,
+              child: SyncToggle(
+                valueOnly: true,
+                key: AppKeys.rotaryLock(host),
+                label: l10n.rotaryLock,
+                semanticLabel: l10n.ampField(d.displayName, l10n.rotaryLock),
+                value: d.value(lock) as bool?,
+                state: d.stateOf(lock),
+                icon: Icons.lock_outline,
+                onText: l10n.rotaryLocked,
+                offText: l10n.rotaryFree,
+                enabled: d.canWrite(lock),
+                onChanged: (v) => fleet.setParameter(host, lock, v),
+              ),
+            ),
+            if (lockBlock == null && d.parameters?.writePathOf(lock) == WritePath.stateImport)
+              BlockNote(l10n.rotaryLockImportNote),
+            BlockRow(
+              label: l10n.standby,
+              child: SyncToggle(
+                valueOnly: true,
+                key: AppKeys.deviceStandby(host),
+                label: l10n.standby,
+                semanticLabel: l10n.ampField(d.displayName, l10n.standby),
+                value: d.standby,
+                state: d.stateOf(DeviceParameter.standby),
+                icon: Icons.power_settings_new_rounded,
+                activeColor: t.deviating,
+                enabled: d.canWrite(DeviceParameter.standby),
+                onChanged: _standby,
+              ),
+            ),
+            BlockNote(l10n.standbyNote),
+          ],
+        ),
+      ),
+    ];
+
+    return Column(
+      key: AppKeys.devicePanel(host),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(spacing: AppSpace.m, runSpacing: AppSpace.m, children: sections),
+        if (!can) BlockNote(l10n.deviceNotControllable, icon: Icons.cloud_off_outlined),
+      ],
+    );
+  }
+
+  Widget _identify(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final d = widget.device;
+    final on = d.identify == true;
+    final busy = d.identifyBusy;
+    final secs = widget.fleet.identifyAutoOff.inSeconds;
+    final status = d.identify == null
+        ? '–'
+        : on
+        ? (d.identifyTimerRunning ? l10n.identifyOnFor(secs) : l10n.identifyOn)
+        : l10n.identifyOff;
+    return BlockSection(
+      title: l10n.identifyTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Semantics(
+                label: l10n.identifySemantics(d.displayName, status),
+                button: true,
+                excludeSemantics: true,
+                child: FilledButton.tonalIcon(
+                  key: AppKeys.identify(d.host),
+                  onPressed: d.controllable && !busy
+                      ? () => widget.fleet.setIdentify(d.host, !on)
+                      : null,
+                  icon: Icon(on ? Icons.lightbulb : Icons.lightbulb_outline, size: 18),
+                  label: Text(on ? l10n.identifyStop : l10n.identifyStart),
+                ),
+              ),
+              const SizedBox(width: AppSpace.m),
+              Expanded(
+                child: Text(
+                  status,
+                  key: AppKeys.identifyState(d.host),
+                  style: AppText.label.copyWith(color: on ? t.accent : t.textTertiary),
+                ),
+              ),
+            ],
+          ),
+          BlockNote(l10n.identifyNote(secs)),
+          if (d.identifyProblem != null)
+            BlockNote(l10n.identifyFailed, icon: Icons.error_outline, color: t.error),
+        ],
+      ),
+    );
+  }
+
+  Widget _info(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final d = widget.device;
+    final info = d.deviceInfo;
+    final minutes = info?.runTimeMinutes;
+    final rows = <(Key, String, String)>[
+      (
+        AppKeys.deviceSerial(d.host),
+        l10n.deviceSerial,
+        info == null ? '–' : (info.serial ?? l10n.deviceSerialUnset),
+      ),
+      (
+        AppKeys.deviceRunTime(d.host),
+        l10n.deviceRunTime,
+        info == null
+            ? '–'
+            : (minutes == null
+                  ? l10n.deviceSerialUnset
+                  : l10n.runTime(minutes ~/ 60, minutes % 60)),
+      ),
+      (AppKeys.deviceMac(d.host), l10n.deviceMac, info?.macText ?? '–'),
+    ];
+    return BlockSection(
+      title: l10n.deviceInfoTitle,
+      trailing: IconButton(
+        key: AppKeys.deviceInfoRead(d.host),
+        tooltip: l10n.readAgain,
+        visualDensity: VisualDensity.compact,
+        onPressed: d.controllable && !d.deviceInfoReading
+            ? () => widget.fleet.readDeviceInfo(d.host)
+            : null,
+        icon: d.deviceInfoReading
+            ? const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.refresh_rounded, size: 18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (key, label, value) in rows)
+            Semantics(
+              label: '$label, $value',
+              excludeSemantics: true,
+              child: BlockRow(
+                label: label,
+                child: SelectableText(
+                  value,
+                  key: key,
+                  style: AppText.value.copyWith(color: t.textPrimary),
+                ),
+              ),
+            ),
+          if (d.deviceInfoProblem != null)
+            BlockNote(l10n.deviceInfoFailed, icon: Icons.error_outline, color: t.error),
+          BlockNote(l10n.deviceInfoNote),
+        ],
+      ),
+    );
+  }
+}
+
+/// `Device` segment next to the channel selector of the amp page.
+class DeviceSegment extends StatelessWidget {
+  const DeviceSegment({super.key, required this.selected, required this.onTap, required this.host});
+
+  final bool selected;
+  final VoidCallback onTap;
+  final String host;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    return Semantics(
+      label: l10n.deviceSegment,
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: t.bgSurface,
+          borderRadius: BorderRadius.circular(AppRadii.control + 1),
+          border: Border.all(color: t.borderHairline),
+        ),
+        child: InkWell(
+          key: AppKeys.deviceSelect(host),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadii.control - 2),
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+            decoration: BoxDecoration(
+              color: selected ? t.bgElevated : null,
+              borderRadius: BorderRadius.circular(AppRadii.control - 2),
+              border: selected ? Border.all(color: t.borderHairline) : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.memory_rounded,
+                  size: 15,
+                  color: selected ? t.textPrimary : t.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  l10n.deviceSegment,
+                  style: AppText.label.copyWith(
+                    color: selected ? t.textPrimary : t.textSecondary,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

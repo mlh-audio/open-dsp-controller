@@ -19,9 +19,16 @@ enum ChainBlock {
   /// Outputs: the inputs that feed this output.
   input,
   matrix,
+
+  /// Outputs: noise gate (on/off; newer platform also a threshold). The
+  /// device has one gate per output, none per input (Gesamtbericht 5.3).
+  noiseGate,
   hpLp,
   peq,
   fir,
+
+  /// Outputs, newer platform, only with "show unconfirmed functions".
+  dynamicEq,
   limiter,
   output;
 
@@ -30,10 +37,27 @@ enum ChainBlock {
 
   /// Inputs: source, HP/LP, PEQ, then the matrix they feed. Level, mute
   /// and delay are in the channel card (inspector), the one place for them.
-  /// Outputs: the full chain of the addendum.
-  static List<ChainBlock> chainOf(WorkspaceChannel ref) => ref.isInput
+  /// Outputs: the full chain of the addendum plus the noise gate after the
+  /// matrix (where it sits in the DSP is not known) and, with [dynamicEq],
+  /// the dynamic EQ before the limiters (U5).
+  static List<ChainBlock> chainOf(WorkspaceChannel ref, {bool dynamicEq = false}) => ref.isInput
       ? const [source, hpLp, peq, matrix]
-      : const [input, matrix, hpLp, peq, fir, limiter, output];
+      : [
+          input,
+          matrix,
+          noiseGate,
+          hpLp,
+          peq,
+          fir,
+          if (dynamicEq) ChainBlock.dynamicEq,
+          limiter,
+          output,
+        ];
+
+  /// The dynamic EQ block shows on [device] (newer platform) when the user
+  /// enabled unconfirmed functions.
+  static bool showsDynamicEq(FleetDevice? device, {required bool unconfirmed}) =>
+      unconfirmed && device?.generation == PlatformGeneration.v119;
 
   /// The block that opens first: routing for inputs, the matrix for
   /// outputs (as in U3).
@@ -56,6 +80,8 @@ class ChainSummary {
     ChainBlock.source => _l10n.blockSource,
     ChainBlock.input => _l10n.blockInput,
     ChainBlock.matrix => _l10n.blockMatrix,
+    ChainBlock.noiseGate => _l10n.blockNoiseGate,
+    ChainBlock.dynamicEq => _l10n.blockDynamicEq,
     ChainBlock.hpLp => _l10n.blockHpLp,
     ChainBlock.peq => _l10n.blockPeq,
     ChainBlock.fir => _l10n.blockFir,
@@ -95,8 +121,25 @@ class ChainSummary {
       ],
       ChainBlock.peq => [for (final s in peqSlots) DeviceParameter.filterBand(ch, io, s)],
       ChainBlock.fir => [DeviceParameter.firBypass(ch)],
+      ChainBlock.noiseGate => [
+        DeviceParameter.noiseGate(ch),
+        if (device.generation == PlatformGeneration.v119) DeviceParameter.noiseGateThreshold(ch),
+      ],
+      ChainBlock.dynamicEq => [
+        DeviceParameter.deq(ParameterKind.deqBypass, ch),
+        for (var b = 0; b < DeviceParameter.deqBandCount; b++)
+          for (final k in const [
+            ParameterKind.deqAttack,
+            ParameterKind.deqHold,
+            ParameterKind.deqRelease,
+            ParameterKind.deqKnee,
+            ParameterKind.deqPoints,
+          ])
+            DeviceParameter.deq(k, ch, b),
+      ],
       ChainBlock.limiter => [
-        for (final k in DeviceParameter.limiterKinds) DeviceParameter.limiter(k, ch),
+        for (final k in DeviceParameter.limiterKinds)
+          if (k != ParameterKind.rmsAuto || device.supportsRmsAuto) DeviceParameter.limiter(k, ch),
       ],
       ChainBlock.output => [DeviceParameter.outputMode(ch), DeviceParameter.load(ch)],
     };
@@ -177,6 +220,17 @@ class ChainSummary {
       case ChainBlock.fir:
         final bypassed = device.value(DeviceParameter.firBypass(ch)) as bool?;
         return bypassed == null ? '–' : (bypassed ? l.chainFirBypassed : l.chainFirActive);
+      case ChainBlock.noiseGate:
+        final on = device.value(DeviceParameter.noiseGate(ch)) as bool?;
+        if (on == null) return '–';
+        if (!on) return l.valueOff;
+        final thr = device.generation == PlatformGeneration.v119
+            ? device.value(DeviceParameter.noiseGateThreshold(ch)) as int?
+            : null;
+        return thr == null ? l.valueOn : '${l.valueOn} · ${_num(thr.toDouble())} dB';
+      case ChainBlock.dynamicEq:
+        final bypassed = device.value(DeviceParameter.deq(ParameterKind.deqBypass, ch)) as bool?;
+        return bypassed == null ? '–' : (bypassed ? l.chainFirBypassed : l.chainFirActive);
       case ChainBlock.limiter:
         String one(ParameterKind thr, ParameterKind byp) {
           final v = device.value(DeviceParameter.limiter(thr, ch)) as double?;
@@ -213,6 +267,7 @@ class BlockChainRow extends StatelessWidget {
     required this.channel,
     required this.open,
     required this.onOpen,
+    this.dynamicEq = false,
   });
 
   final FleetDevice device;
@@ -220,18 +275,26 @@ class BlockChainRow extends StatelessWidget {
   final ChainBlock open;
   final ValueChanged<ChainBlock> onOpen;
 
+  /// Show the dynamic EQ block (see [ChainBlock.showsDynamicEq]).
+  final bool dynamicEq;
+
   /// Narrower tiles than this wrap to a second line.
-  static const double minTile = 86;
+  static const double minTile = 124;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final sum = ChainSummary(context, device, channel);
-    final blocks = ChainBlock.chainOf(channel);
+    final blocks = ChainBlock.chainOf(channel, dynamicEq: dynamicEq);
     return LayoutBuilder(
       builder: (context, c) {
         const gap = 8.0;
-        final perRow = ((c.maxWidth + gap) / (minTile + gap)).floor().clamp(1, blocks.length);
+        // As many rows as needed, then the blocks spread evenly over them
+        // (9 output blocks: 5 + 4, not 7 + 2), so the tiles stay wide
+        // enough for their summaries.
+        final fit = ((c.maxWidth + gap) / (minTile + gap)).floor().clamp(1, blocks.length);
+        final rows = (blocks.length / fit).ceil();
+        final perRow = (blocks.length / rows).ceil();
         final width = (c.maxWidth - (perRow - 1) * gap) / perRow;
         return Wrap(
           spacing: gap,
@@ -255,7 +318,7 @@ class BlockChainRow extends StatelessWidget {
                     if (i < blocks.length - 1 && (i + 1) % perRow != 0)
                       Positioned(
                         right: -gap,
-                        top: 30,
+                        top: BlockTile.height / 2,
                         child: Container(width: gap, height: 1, color: t.borderStrong),
                       ),
                   ],
@@ -285,6 +348,9 @@ class BlockTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// Room for the title and two summary lines.
+  static const double height = 76;
+
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
@@ -303,8 +369,8 @@ class BlockTile extends StatelessWidget {
           child: AnimatedContainer(
             duration: AppMotion.of(context, AppMotion.short),
             curve: AppMotion.curve,
-            height: 60,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s + 2),
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
             decoration: BoxDecoration(
               borderRadius: r,
               gradient: LinearGradient(
@@ -345,7 +411,7 @@ class BlockTile extends StatelessWidget {
                     color: selected ? t.accent : t.textTertiary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -415,6 +481,8 @@ class BlockReadout extends StatelessWidget {
         }
       case ChainBlock.fir:
       case ChainBlock.output:
+      case ChainBlock.noiseGate:
+      case ChainBlock.dynamicEq:
         rows.add((sum.title(block), sum.summary(block), sum.state(block)));
       case ChainBlock.source:
       case ChainBlock.input:

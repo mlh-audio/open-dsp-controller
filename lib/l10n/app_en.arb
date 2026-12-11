@@ -1301,5 +1301,198 @@
   },
   "eqGestures": "Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values",
   "eqResponse": "Frequency response",
-  "eqIncludesDelay": "incl. delay and polarity"
+  "eqIncludesDelay": "incl. delay and polarity",
+  "blockNoiseGate": "Noise gate",
+  "blockDynamicEq": "Dyn. EQ",
+  "rangesPlaceholder": "Value ranges are placeholders (emulator or app limits), not confirmed on a device.",
+  "limiterActive": "active",
+  "limiterBypassed": "bypassed",
+  "limiterThresholdVrms": "Threshold",
+  "limiterThresholdVp": "Threshold",
+  "limiterAuto": "Auto",
+  "limiterAttack": "Attack",
+  "limiterRelease": "Release",
+  "limiterHold": "Hold",
+  "limiterDecay": "Decay",
+  "limiterAutoNote": "Auto sets attack {attack} ms and release {release} × attack; both are locked while auto is on.",
+  "@limiterAutoNote": {
+    "placeholders": {
+      "attack": {
+        "type": "int"
+      },
+      "release": {
+        "type": "int"
+      }
+    }
+  },
+  "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the device stores it.",
+  "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.",
+  "limiterNoClassCheck": "Thresholds are not yet checked against the amp class; the check follows with the device class setting.",
+  "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
+  "peakWriteAgain": "Write again",
+  "peakMeasured": "Measured, fine",
+  "limiterReduction": "Gain reduction",
+  "limiterReductionSemantics": "Gain reduction, {value}, {state}",
+  "@limiterReductionSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "limiting": "limiting",
+  "notLimiting": "not limiting",
+  "limiterReducing": "Limiter reducing · {value}",
+  "@limiterReducing": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "noiseGateSwitch": "Gate",
+  "noiseGateThreshold": "Threshold",
+  "noiseGateFixed": "Threshold and times are fixed in the amp (about −84 dBFS, derived) and cannot be set.",
+  "noiseGateFactory": "Factory state: on. Switch it off on subs and on channels with quiet decays.",
+  "outputMode": "Output mode",
+  "outputLoad": "Load",
+  "outputPolarityInfo": "{value} · set in the level card",
+  "@outputPolarityInfo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeImportNote": "A mode change on this amp is written through a full verified import (workaround): the amp is locked for about a second, peak limiters are unverified afterwards.",
+  "outputLoadNote": "Nominal speaker impedance as stored in the amp.",
+  "outputModeDone": "Output mode set and read back",
+  "outputModeFailed": "Output mode not confirmed: {reason}",
+  "@outputModeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeEffectLimiter": "Limiter thresholds stay in volts at the output; check them for the new mode.",
+  "outputModeEffectHp": "The amp also sets this output’s high-pass to 100 Hz (seen in the emulator).",
+  "outputModeEffectImport": "Written through a full verified import (workaround); peak limiters are unverified afterwards.",
+  "outputModeConfirmTitle": "Set {channel} of {amp} to {mode}?",
+  "@outputModeConfirmTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeTypeToConfirm": "Type {word} to confirm",
+  "@outputModeTypeToConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeApply": "Set {mode}",
+  "@outputModeApply": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "deqBand": "Band {n}",
+  "@deqBand": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deqUnconfirmed": "Unconfirmed function: the amp stores these values, but what they do is not checked on a device. Points and crossovers are shown raw.",
+  "deqPoints": "Points",
+  "deqCrossovers": "Crossovers (read only)",
+  "deqRelease": "Release",
+  "deqKnee": "Knee",
+  "deviceSegment": "Device",
+  "deviceOperation": "Operation",
+  "rotaryLock": "Rotary lock",
+  "rotaryLocked": "locked",
+  "rotaryFree": "free",
+  "rotaryLockImportNote": "Written through a full verified import on this amp (workaround).",
+  "ampField": "{amp} {field}",
+  "@ampField": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "standbyNote": "Standby silences all four outputs; settings stay as they are.",
+  "deviceNotControllable": "The amp cannot be changed right now (offline, locked or still connecting).",
+  "identifyTitle": "Identify",
+  "identifyStart": "Let the amp blink",
+  "identifyStop": "Stop blinking",
+  "identifyOn": "blinking",
+  "identifyOnFor": "blinking · off after {seconds} s",
+  "@identifyOnFor": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "identifyOff": "off",
+  "identifySemantics": "Identify {amp}, {status}",
+  "@identifySemantics": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "identifyNote": "The app turns it off after {seconds} s. What the amp shows is not checked on a device.",
+  "@identifyNote": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "identifyFailed": "The amp did not confirm identify.",
+  "deviceInfoTitle": "Device info",
+  "deviceSerial": "Serial number",
+  "deviceSerialUnset": "not set",
+  "deviceRunTime": "Operating hours",
+  "runTime": "{hours} h {minutes} min",
+  "@runTime": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceMac": "MAC",
+  "readAgain": "Read again",
+  "deviceInfoFailed": "Device info could not be read.",
+  "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open."
 }

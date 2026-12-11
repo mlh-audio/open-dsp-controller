@@ -10,9 +10,12 @@ import '../platform/platform_adapter.dart';
 /// [autoOff]. Every change is verified by reading the state back (see
 /// [PlatformAdapter.setIdentify]).
 class IdentifyControl {
-  IdentifyControl(this.adapter, {this.autoOff = const Duration(seconds: 30)});
+  IdentifyControl(this.adapter, {this.autoOff = const Duration(seconds: 30), this.onAutoOff});
 
   final PlatformAdapter adapter;
+
+  /// Called with the result of the automatic turn-off.
+  final void Function(DeviceValueResult<bool> result)? onAutoOff;
 
   /// Placeholder chosen by this project.
   final Duration autoOff;
@@ -27,7 +30,12 @@ class IdentifyControl {
   Future<DeviceValueResult<bool>> start() async {
     final r = await adapter.setIdentify(true);
     _timer?.cancel();
-    _timer = r.verified ? Timer(autoOff, () => unawaited(stop())) : null;
+    _timer = r.verified
+        ? Timer(autoOff, () async {
+            final off = await stop();
+            onAutoOff?.call(off);
+          })
+        : null;
     return r;
   }
 
