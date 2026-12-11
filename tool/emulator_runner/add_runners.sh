@@ -16,6 +16,7 @@
 #   labels                    self-hosted, macOS, ARM64 (+ open-dsp-ui on N=2)
 #   .env / .path              copied from ~/actions-runner (emulator settings,
 #                             PATH with Homebrew), plus its own PUB_CACHE
+#   Flutter SDK               cloned from ~/actions-runner's tool cache
 #   LaunchAgent service       ./svc.sh install + start (starts at login)
 # Runners that already exist are left alone, so it is safe to run again.
 #
@@ -76,6 +77,14 @@ for n in "${todo[@]}"; do
   if [ -f "$BASE/.env" ]; then grep -v '^PUB_CACHE=' "$BASE/.env" > .env || true; fi
   echo "PUB_CACHE=$dir/_pub-cache" >> .env
   [ -f "$BASE/.path" ] && cp "$BASE/.path" .path
+  # Start with a copy of the emulator runner's Flutter SDK instead of a fresh
+  # ~10 minute download on the first job (APFS clone: instant, no extra disk
+  # until files change). Each runner keeps its own SDK afterwards.
+  if [ -d "$BASE/_work/_tool/flutter" ] && [ ! -d "$dir/_work/_tool/flutter" ]; then
+    mkdir -p "$dir/_work/_tool"
+    cp -Rc "$BASE/_work/_tool/flutter" "$dir/_work/_tool/" 2>/dev/null \
+      || cp -R "$BASE/_work/_tool/flutter" "$dir/_work/_tool/"
+  fi
   ./svc.sh install
   ./svc.sh start
 done
