@@ -88,6 +88,8 @@ Map<DeviceParameter, Object> singleValues(int ch, int salt) => {
 };
 
 void main() {
+  group('filter bands', bandWriteTests);
+
   test('single-command writes converge on 8 amps with 15 % loss and jitter', () {
     for (var seed = 1; seed <= seeds; seed++) {
       fakeAsync((async) {
@@ -514,6 +516,106 @@ void main() {
       );
       rig.close();
       async.flushMicrotasks();
+    });
+  });
+}
+
+void bandWriteTests() {
+  const peak = FilterBand(type: 0, enabled: true, gainDb: 4.5, freqHz: 250, q: 1.4);
+
+  test('filter bands: only differing fields are sent, values before the type', () {
+    fakeAsync((async) {
+      final rig = Rig(async);
+      final p = DeviceParameter.filterBand(1, ChannelIo.output, 3);
+      final r = rig.run(rig.ctl.set(p, peak));
+      expect(r.ok, isTrue, reason: '$r');
+      expect(p.decode(rig.amp().image), peak);
+      expect(rig.store.stateOf(p), ParameterSyncState.confirmed);
+      // freq + boost (33), Q (34), then the type (30) switching it on.
+      final sent = (rig.net.clientLog[hostOf(0)] ?? const [])
+          .where((d) => d.length > 11 && d[10] == 0x55 && d[11] >= 30 && d[11] <= 34)
+          .map((d) => d[11])
+          .toList();
+      expect(sent, [FunctionCode.filterFreqBoost, FunctionCode.filterQ, FunctionCode.filterType]);
+      // Gain only.
+      final g = rig.run(
+        rig.ctl.set(p, const FilterBand(type: 0, enabled: true, gainDb: -2, freqHz: 250, q: 1.4)),
+      );
+      expect(g.ok, isTrue);
+      expect(rig.sentWithFunction(FunctionCode.filterBoost), 1);
+      expect(rig.sentWithFunction(FunctionCode.filterType), 1);
+      // Other slots untouched.
+      expect(rig.amp().state.band(1, ChannelIo.output, highPassSlot), SimulatedAmp.initialBand(0));
+      rig.close();
+    });
+  });
+
+  test('filter bands: a drag sends at most one waiting write, the last value wins', () {
+    fakeAsync((async) {
+      final rig = Rig(async);
+      final p = DeviceParameter.filterBand(0, ChannelIo.input, 2);
+      final results = <ParameterWriteResult>[];
+      for (var i = 0; i < 40; i++) {
+        rig.ctl
+            .set(p, FilterBand(type: 0, enabled: true, gainDb: i / 4, freqHz: 200.0 + i * 10, q: 1))
+            .then(results.add);
+      }
+      async.elapse(const Duration(seconds: 3));
+      expect(results, hasLength(40));
+      expect(results.every((r) => r.ok), isTrue);
+      expect(rig.ctl.coalescedWrites, greaterThanOrEqualTo(38));
+      expect(
+        p.decode(rig.amp().image),
+        const FilterBand(type: 0, enabled: true, gainDb: 39 / 4, freqHz: 590, q: 1),
+      );
+      rig.close();
+    });
+  });
+
+  test('filter bands: a clamped gain is deviating with both values', () {
+    fakeAsync((async) {
+      final rig = Rig(async);
+      rig.amp().clampFilterGainAboveDb = 6;
+      final p = DeviceParameter.filterBand(2, ChannelIo.output, 5);
+      final want = const FilterBand(type: 0, enabled: true, gainDb: 12, freqHz: 1000, q: 2);
+      final r = rig.run(rig.ctl.set(p, want), time: const Duration(minutes: 1));
+      expect(r.ok, isFalse);
+      expect((r.deviating[p] as FilterBand).gainDb, 6);
+      expect(rig.store.stateOf(p), ParameterSyncState.deviating);
+      expect(rig.store.entry(p).target, want);
+      rig.close();
+    });
+  });
+
+  test('filter bands: limits checked on changed fields only', () {
+    fakeAsync((async) {
+      final rig = Rig(async);
+      rig.run(rig.ctl.refresh());
+      final hp = DeviceParameter.filterBand(0, ChannelIo.output, highPassSlot);
+      // The device state may hold Q = 0 on HP/LP; a frequency change keeps it.
+      SdImageV118.writeBand(
+        rig.amp().image,
+        0,
+        ChannelIo.output,
+        highPassSlot,
+        const FilterBand(type: 4, enabled: true, gainDb: 0, freqHz: 38, q: 0),
+      );
+      rig.run(rig.ctl.refresh());
+      final ok = rig.run(
+        rig.ctl.set(hp, const FilterBand(type: 4, enabled: true, gainDb: 0, freqHz: 45, q: 0)),
+      );
+      expect(ok.ok, isTrue, reason: '$ok');
+      expect(rig.sentWithFunction(FunctionCode.filterQ), 0);
+      expect(
+        () => rig.ctl.set(hp, const FilterBand(type: 4, enabled: true, gainDb: 0, freqHz: 5, q: 0)),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(
+        () =>
+            rig.ctl.set(hp, const FilterBand(type: 11, enabled: true, gainDb: 0, freqHz: 45, q: 0)),
+        throwsA(isA<ValidationException>()),
+      );
+      rig.close();
     });
   });
 }

@@ -133,6 +133,31 @@ class DemoFleet extends Fleet {
       put(DeviceParameter.priorityThreshold(ch), -40);
       put(DeviceParameter.gainMatchingLevel(ch, 2), -2.0);
     }
+    // Filters (U4): inputs flat; outputs with a plausible tuning so the
+    // EQ editor has something to show. Subs and tops on the first amp.
+    FilterBand band(int type, double f, {double g = 0, double q = 0.707, bool on = true}) =>
+        FilterBand(type: type, enabled: on, gainDb: g, freqHz: f, q: q);
+    for (var ch = 0; ch < 4; ch++) {
+      put(DeviceParameter.filterBand(ch, ChannelIo.input, highPassSlot), band(4, 20, on: false));
+      put(DeviceParameter.filterBand(ch, ChannelIo.input, lowPassSlot), band(6, 20000, on: false));
+      final sub = index == 0 && ch < 2;
+      final top = index == 0 && ch >= 2;
+      final out = <int, FilterBand>{
+        highPassSlot: sub
+            ? band(PassType.bw24.code, 30)
+            : band(top ? PassType.lr24.code : PassType.bw24.code, top ? 100 : 60),
+        lowPassSlot: sub
+            ? band(PassType.lr24.code, 100)
+            : band(PassType.lr24.code, 20000, on: false),
+        if (sub) 1: band(PeqType.peaking.code, 55, g: 3, q: 2),
+        if (top) 1: band(PeqType.peaking.code, 250, g: -2.5, q: 1.4),
+        if (top) 2: band(PeqType.peaking.code, 3150, g: -3, q: 2),
+        if (top) 3: band(PeqType.highShelf.code, 10000, g: 2.5, q: 0.8),
+      };
+      for (final e in out.entries) {
+        put(DeviceParameter.filterBand(ch, ChannelIo.output, e.key), e.value);
+      }
+    }
     // Matrix: each output fed by its own input; on the first amp the subs
     // also get the other side 6 dB down. Unused cells muted at -80 dB.
     for (var out = 0; out < 4; out++) {

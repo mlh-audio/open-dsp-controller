@@ -159,6 +159,23 @@ void main() {
     );
 
     testApp(
+      'workspace eq $tag',
+      (h) async {
+        // Output 3 of the first amp (Top L): crossover, three bands, phase.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('peq')));
+        await h.tap(find.byKey(AppKeys.eqViewPhase));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'settings $tag',
       (h) async {
         await h.tap(find.byKey(AppKeys.navSettings));

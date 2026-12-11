@@ -1,0 +1,845 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/core.dart';
+import '../../keys.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
+
+/// Coordinates of the EQ graph: logarithmic frequency on x, dB on y. Tests
+/// use it to find the handles (they are painted, not widgets).
+class EqGeometry {
+  const EqGeometry(
+    this.size, {
+    this.fMin = 20,
+    this.fMax = 20000,
+    this.dbRange = 12,
+    this.padding = const EdgeInsets.fromLTRB(left, top, right, bottom),
+  });
+
+  /// Room for the dB labels left and the frequency labels below.
+  static const double left = 34;
+  static const double right = 8;
+  static const double top = 10;
+  static const double bottom = 22;
+
+  final Size size;
+  final double fMin;
+  final double fMax;
+  final double dbRange;
+  final EdgeInsets padding;
+
+  Rect get plot => padding.deflateRect(Offset.zero & size);
+
+  double xOf(double hz) {
+    final p = plot;
+    final t = (math.log(hz) - math.log(fMin)) / (math.log(fMax) - math.log(fMin));
+    return p.left + t * p.width;
+  }
+
+  double fOf(double x) {
+    final p = plot;
+    final t = (x - p.left) / p.width;
+    return math.exp(math.log(fMin) + t * (math.log(fMax) - math.log(fMin)));
+  }
+
+  double yOf(double db) {
+    final p = plot;
+    return p.center.dy - db / dbRange * p.height / 2;
+  }
+
+  double dbOf(double y) {
+    final p = plot;
+    return (p.center.dy - y) / (p.height / 2) * dbRange;
+  }
+
+  /// Where the handle of [slot] sits: parametric bands with gain at their
+  /// gain, every other band on the computed curve at its frequency.
+  Offset handle(int slot, FilterBand band, ChannelEqResponse r) {
+    final db = slot != highPassSlot && slot != lowPassSlot && _usesGain(band)
+        ? band.gainDb
+        : r.total.magnitudeAt(band.freqHz);
+    final p = plot;
+    return Offset(xOf(band.freqHz).clamp(p.left, p.right), yOf(db).clamp(p.top + 9, p.bottom - 9));
+  }
+
+  static bool _usesGain(FilterBand b) => PeqType.fromCode(b.type)?.usesGain ?? false;
+}
+
+/// Callbacks of the graph. All values are what the user asks for; the
+/// editor sends them and shows the read-back.
+class EqGraphCallbacks {
+  const EqGraphCallbacks({
+    required this.onSelect,
+    required this.onDrag,
+    required this.onDragEnd,
+    required this.onQ,
+    required this.onEditValues,
+    required this.onZoom,
+  });
+
+  final ValueChanged<int> onSelect;
+
+  /// A drag moved [slot] to [band] (preview; sent rate-limited).
+  final void Function(int slot, FilterBand band) onDrag;
+  final ValueChanged<int> onDragEnd;
+
+  /// Scroll on a handle (or the selected band) changed Q.
+  final void Function(int slot, FilterBand band) onQ;
+  final ValueChanged<int> onEditValues;
+
+  /// Ctrl/Cmd + scroll: new frequency window.
+  final void Function(double fMin, double fMax) onZoom;
+}
+
+/// The response graph (spec 5.3, addendum 9): grid, the computed curve
+/// with a soft glow and fill, the single bands faintly, numbered handles.
+/// Drag = frequency + gain, scroll or pinch = Q, Shift = fine, double-click
+/// = values,
+/// Ctrl/Cmd + scroll = frequency zoom.
+class EqGraph extends StatefulWidget {
+  const EqGraph({
+    super.key,
+    required this.response,
+    required this.bands,
+    required this.selected,
+    required this.states,
+    required this.callbacks,
+    required this.semanticLabel,
+    required this.formatCursor,
+    this.fMin = 20,
+    this.fMax = 20000,
+    this.dbRange = 12,
+    this.enabled = true,
+    this.height = 300,
+  });
+
+  final ChannelEqResponse response;
+
+  /// Bands as drawn (read-back plus the drag in progress).
+  final List<FilterBand?> bands;
+  final int selected;
+  final List<ParameterSyncState> states;
+  final EqGraphCallbacks callbacks;
+  final String semanticLabel;
+
+  /// Cursor read-out text for a frequency and a computed level.
+  final String Function(double hz, double db) formatCursor;
+  final double fMin;
+  final double fMax;
+  final double dbRange;
+  final bool enabled;
+  final double height;
+
+  @override
+  State<EqGraph> createState() => _EqGraphState();
+}
+
+class _EqGraphState extends State<EqGraph> {
+  int? _drag;
+  FilterBand? _dragStart;
+  Offset? _dragOrigin;
+  Offset? _hover;
+
+  EqGeometry _geo(Size size) =>
+      EqGeometry(size, fMin: widget.fMin, fMax: widget.fMax, dbRange: widget.dbRange);
+
+  int? _hit(Offset pos, Size size) {
+    final g = _geo(size);
+    int? best;
+    var bestD = 22.0;
+    // Selected band first, then the others (later bands on top).
+    final order = [widget.selected, for (var s = filterSlotCount - 1; s >= 0; s--) s];
+    for (final s in order) {
+      final b = widget.bands[s];
+      if (b == null || !b.enabled) continue;
+      final d = (g.handle(s, b, widget.response) - pos).distance;
+      if (d < bestD) {
+        bestD = d;
+        best = s;
+      }
+    }
+    return best;
+  }
+
+  static bool get _fine => HardwareKeyboard.instance.isShiftPressed;
+  static bool get _zoomKey =>
+      HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed;
+
+  bool _pinch = false;
+
+  void _panStart(ScaleStartDetails d, Size size) {
+    final s = _hit(d.localFocalPoint, size) ?? (d.pointerCount >= 2 ? widget.selected : null);
+    if (s == null) return;
+    widget.callbacks.onSelect(s);
+    setState(() {
+      _drag = s;
+      _dragStart = widget.bands[s];
+      _dragOrigin = d.localFocalPoint;
+      _pinch = false;
+    });
+  }
+
+  void _panUpdate(ScaleUpdateDetails d, Size size) {
+    final s = _drag, start = _dragStart, origin = _dragOrigin;
+    if (s == null || start == null || origin == null) return;
+    // Two fingers: pinch = Q (parametric bands only, spec 5.3).
+    if (d.pointerCount >= 2 || _pinch) {
+      _pinch = true;
+      if (s == highPassSlot || s == lowPassSlot || d.scale == 1) return;
+      final q = (start.q * d.scale).clamp(0.1, 20.0);
+      widget.callbacks.onDrag(
+        s,
+        FilterBand(
+          type: start.type,
+          enabled: start.enabled,
+          gainDb: start.gainDb,
+          freqHz: start.freqHz,
+          q: _round(q, 0.01),
+        ),
+      );
+      return;
+    }
+    final g = _geo(size);
+    final fine = _fine ? 0.1 : 1.0;
+    final dx = (d.localFocalPoint.dx - origin.dx) * fine;
+    final dy = (d.localFocalPoint.dy - origin.dy) * fine;
+    final f = (g.fOf(g.xOf(start.freqHz) + dx)).clamp(10.0, 24000.0);
+    var gain = start.gainDb;
+    if (s != highPassSlot &&
+        s != lowPassSlot &&
+        (PeqType.fromCode(start.type)?.usesGain ?? false)) {
+      gain = (g.dbOf(g.yOf(start.gainDb) + dy)).clamp(-30.0, 15.0);
+    }
+    widget.callbacks.onDrag(
+      s,
+      FilterBand(
+        type: start.type,
+        enabled: start.enabled,
+        gainDb: _round(gain, 0.1),
+        freqHz: _roundFreq(f),
+        q: start.q,
+      ),
+    );
+  }
+
+  void _panEnd() {
+    final s = _drag;
+    setState(() {
+      _drag = null;
+      _dragStart = null;
+      _dragOrigin = null;
+      _pinch = false;
+    });
+    if (s != null) widget.callbacks.onDragEnd(s);
+  }
+
+  void _scroll(PointerScrollEvent e, Size size) {
+    if (_zoomKey) {
+      final g = _geo(size);
+      final at = g.fOf(e.localPosition.dx);
+      final factor = e.scrollDelta.dy > 0 ? 1.25 : 0.8;
+      final lo = math.exp(math.log(at) - (math.log(at) - math.log(widget.fMin)) * factor);
+      final hi = math.exp(math.log(at) + (math.log(widget.fMax) - math.log(at)) * factor);
+      widget.callbacks.onZoom(math.max(10, lo), math.min(24000, hi));
+      return;
+    }
+    final s = _hit(e.localPosition, size) ?? widget.selected;
+    final b = widget.bands[s];
+    if (b == null || s == highPassSlot || s == lowPassSlot) return;
+    final step = _fine ? 1.02 : 1.12;
+    final q = (e.scrollDelta.dy < 0 ? b.q * step : b.q / step).clamp(0.1, 20.0);
+    widget.callbacks.onQ(
+      s,
+      FilterBand(
+        type: b.type,
+        enabled: b.enabled,
+        gainDb: b.gainDb,
+        freqHz: b.freqHz,
+        q: _round(q, 0.01),
+      ),
+    );
+  }
+
+  static double _round(double v, double step) => (v / step).roundToDouble() * step;
+
+  /// Three significant digits (20.3 Hz, 251 Hz, 3.15 kHz).
+  static double _roundFreq(double f) {
+    final mag = math.pow(10, (math.log(f) / math.ln10).floor() - 2).toDouble();
+    return _round(f, mag);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Semantics(
+      label: widget.semanticLabel,
+      image: true,
+      child: SizedBox(
+        height: widget.height,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final size = Size(c.maxWidth, widget.height);
+            final hoverText = _hover == null || !_geo(size).plot.contains(_hover!)
+                ? null
+                : () {
+                    final g = _geo(size);
+                    final hz = g.fOf(_hover!.dx);
+                    return widget.formatCursor(hz, widget.response.total.magnitudeAt(hz));
+                  }();
+            return MouseRegion(
+              cursor: _drag != null ? SystemMouseCursors.grabbing : SystemMouseCursors.precise,
+              onHover: (e) => setState(() => _hover = e.localPosition),
+              onExit: (_) => setState(() => _hover = null),
+              child: Listener(
+                onPointerSignal: widget.enabled
+                    ? (e) {
+                        if (e is PointerScrollEvent) {
+                          GestureBinding.instance.pointerSignalResolver.register(
+                            e,
+                            (e) => _scroll(e as PointerScrollEvent, size),
+                          );
+                        }
+                      }
+                    : null,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onScaleStart: widget.enabled ? (d) => _panStart(d, size) : null,
+                  onScaleUpdate: widget.enabled ? (d) => _panUpdate(d, size) : null,
+                  onScaleEnd: widget.enabled ? (_) => _panEnd() : null,
+                  onTapUp: (d) {
+                    final s = _hit(d.localPosition, size);
+                    if (s != null) widget.callbacks.onSelect(s);
+                  },
+                  onDoubleTapDown: widget.enabled
+                      ? (d) {
+                          final s = _hit(d.localPosition, size);
+                          if (s != null) widget.callbacks.onEditValues(s);
+                        }
+                      : null,
+                  onDoubleTap: () {},
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: EqGraphPainter(
+                              response: widget.response,
+                              bands: widget.bands,
+                              selected: widget.selected,
+                              states: widget.states,
+                              fMin: widget.fMin,
+                              fMax: widget.fMax,
+                              dbRange: widget.dbRange,
+                              tokens: t,
+                              hpLabel: 'HP',
+                              lpLabel: 'LP',
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (hoverText != null)
+                        Positioned(
+                          right: EqGeometry.right + 6,
+                          top: EqGeometry.top + 4,
+                          child: _CursorChip(text: hoverText),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _CursorChip extends StatelessWidget {
+  const _CursorChip({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Container(
+      key: AppKeys.eqCursor,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: t.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        border: Border.all(color: t.borderHairline),
+      ),
+      child: Text(text, style: AppText.value.copyWith(color: t.textPrimary, fontSize: 12)),
+    );
+  }
+}
+
+/// Labels of the frequency axis.
+const List<double> _freqLabels = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+
+String _freqLabel(double f) =>
+    f >= 1000 ? '${(f / 1000).toStringAsFixed(0)}k' : f.toStringAsFixed(0);
+
+void _paintFreqGrid(Canvas canvas, EqGeometry g, AppTokens t, {bool labels = true}) {
+  final p = g.plot;
+  final minor = Paint()
+    ..color = t.borderHairline.withValues(alpha: t.borderHairline.a * 0.6)
+    ..strokeWidth = 1;
+  final major = Paint()
+    ..color = t.borderHairline
+    ..strokeWidth = 1;
+  for (var decade = 1.0; decade <= 10000; decade *= 10) {
+    for (var m = 1; m < 10; m++) {
+      final f = decade * m;
+      if (f < g.fMin || f > g.fMax) continue;
+      final x = g.xOf(f);
+      canvas.drawLine(Offset(x, p.top), Offset(x, p.bottom), m == 1 ? major : minor);
+    }
+  }
+  if (!labels) return;
+  for (final f in _freqLabels) {
+    if (f < g.fMin || f > g.fMax) continue;
+    _text(canvas, _freqLabel(f), Offset(g.xOf(f), p.bottom + 5), t.textTertiary, center: true);
+  }
+}
+
+void _text(Canvas canvas, String s, Offset at, Color c, {bool center = false, bool right = false}) {
+  final tp = TextPainter(
+    text: TextSpan(
+      text: s,
+      style: AppText.label.copyWith(
+        color: c,
+        fontSize: 10,
+        fontFeatures: const [ui.FontFeature.tabularFigures()],
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  var o = at;
+  if (center) o = Offset(at.dx - tp.width / 2, at.dy);
+  if (right) o = Offset(at.dx - tp.width, at.dy - tp.height / 2);
+  tp.paint(canvas, o);
+}
+
+Path _curve(EqGeometry g, FrequencyResponse r, List<double> values) {
+  final path = Path();
+  final p = g.plot;
+  var started = false;
+  for (var i = 0; i < r.freqs.length; i++) {
+    final f = r.freqs[i];
+    if (f < g.fMin * 0.98 || f > g.fMax * 1.02) continue;
+    final y = values[i].clamp(-1000.0, 1000.0);
+    final o = Offset(g.xOf(f), y.clamp(p.top - 40, p.bottom + 40));
+    if (!started) {
+      path.moveTo(o.dx, o.dy);
+      started = true;
+    } else {
+      path.lineTo(o.dx, o.dy);
+    }
+  }
+  return path;
+}
+
+/// Paints the magnitude graph. Repaints only when its inputs change.
+class EqGraphPainter extends CustomPainter {
+  EqGraphPainter({
+    required this.response,
+    required this.bands,
+    required this.selected,
+    required this.states,
+    required this.fMin,
+    required this.fMax,
+    required this.dbRange,
+    required this.tokens,
+    required this.hpLabel,
+    required this.lpLabel,
+  });
+
+  final ChannelEqResponse response;
+  final List<FilterBand?> bands;
+  final int selected;
+  final List<ParameterSyncState> states;
+  final double fMin;
+  final double fMax;
+  final double dbRange;
+  final AppTokens tokens;
+  final String hpLabel;
+  final String lpLabel;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = tokens;
+    final g = EqGeometry(size, fMin: fMin, fMax: fMax, dbRange: dbRange);
+    final p = g.plot;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(p.inflate(1), const Radius.circular(AppRadii.tile)),
+      Paint()..color = t.bgCanvas.withValues(alpha: 0.55),
+    );
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, size.height));
+    _paintFreqGrid(canvas, g, t);
+    // dB grid.
+    final step = dbRange <= 3 ? 1.0 : (dbRange <= 6 ? 2.0 : (dbRange <= 12 ? 6.0 : 6.0));
+    for (var db = -dbRange; db <= dbRange + 0.01; db += step) {
+      final y = g.yOf(db);
+      canvas.drawLine(
+        Offset(p.left, y),
+        Offset(p.right, y),
+        Paint()
+          ..color = db.abs() < 0.01 ? t.textTertiary.withValues(alpha: 0.45) : t.borderHairline
+          ..strokeWidth = 1,
+      );
+      final label = db > 0 ? '+${db.toStringAsFixed(0)}' : db.toStringAsFixed(0);
+      _text(canvas, label, Offset(p.left - 6, y), t.textTertiary, right: true);
+    }
+    canvas.restore();
+
+    canvas.save();
+    canvas.clipRect(p);
+    // Single bands, faint; the selected one filled lightly.
+    for (var s = 0; s < response.perSlot.length; s++) {
+      final r = response.perSlot[s];
+      if (r == null) continue;
+      final ys = [for (final v in r.magnitudeDb) g.yOf(v)];
+      final path = _curve(g, r, ys);
+      final sel = s == selected;
+      if (sel) {
+        final fill = Path.from(path)
+          ..lineTo(g.xOf(math.min(fMax, r.freqs.last)), g.yOf(0))
+          ..lineTo(g.xOf(math.max(fMin, r.freqs.first)), g.yOf(0))
+          ..close();
+        canvas.drawPath(fill, Paint()..color = t.accent.withValues(alpha: 0.10));
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = sel ? 1.4 : 1
+          ..color = (sel ? t.accent : t.textTertiary).withValues(alpha: sel ? 0.7 : 0.35),
+      );
+    }
+
+    // Total: fill to 0 dB, glow, line.
+    final total = response.total;
+    final ys = [for (final v in total.magnitudeDb) g.yOf(v)];
+    final path = _curve(g, total, ys);
+    final zero = g.yOf(0);
+    final fill = Path.from(path)
+      ..lineTo(p.right, zero)
+      ..lineTo(p.left, zero)
+      ..close();
+    canvas.drawPath(
+      fill,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(0, p.top), Offset(0, p.bottom), [
+          t.accent.withValues(alpha: 0.16),
+          t.accent.withValues(alpha: 0.02),
+        ]),
+    );
+    final color = response.bypassed ? t.textTertiary : t.accent;
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..color = color.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+    canvas.restore();
+
+    // Handles.
+    for (final s in [
+      for (var i = 0; i < bands.length; i++)
+        if (i != selected) i,
+      selected,
+    ]) {
+      final b = bands[s];
+      if (b == null || !b.enabled) continue;
+      final o = g.handle(s, b, response);
+      final sel = s == selected;
+      final state = states[s];
+      final ring = state == ParameterSyncState.deviating
+          ? t.deviating
+          : (sel ? t.accent : t.textSecondary);
+      final isPass = s == highPassSlot || s == lowPassSlot;
+      if (sel) canvas.drawCircle(o, 15, Paint()..color = t.accent.withValues(alpha: 0.18));
+      if (isPass) {
+        final r = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: o, width: 24, height: 16),
+          const Radius.circular(4),
+        );
+        canvas.drawRRect(r, Paint()..color = t.bgElevated);
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2
+            ..color = ring,
+        );
+        _label(canvas, s == highPassSlot ? hpLabel : lpLabel, o, t.textPrimary, 9);
+      } else {
+        canvas.drawCircle(o, 9, Paint()..color = sel ? t.accent : t.bgElevated);
+        canvas.drawCircle(
+          o,
+          9,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4
+            ..color = ring,
+        );
+        _label(canvas, '$s', o, sel ? t.onAccent : t.textPrimary, 10);
+      }
+      if (state == ParameterSyncState.sending) {
+        canvas.drawCircle(
+          o,
+          12,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1
+            ..color = t.textSecondary.withValues(alpha: 0.6),
+        );
+      }
+    }
+  }
+
+  void _label(Canvas canvas, String s, Offset c, Color color, double size) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: s,
+        style: AppText.label.copyWith(color: color, fontSize: size, fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  @override
+  bool shouldRepaint(EqGraphPainter old) =>
+      !identical(old.response, response) ||
+      old.selected != selected ||
+      !_sameList(old.states, states) ||
+      !_sameList(old.bands, bands) ||
+      old.fMin != fMin ||
+      old.fMax != fMax ||
+      old.dbRange != dbRange ||
+      old.tokens != tokens;
+
+  static bool _sameList(List<Object?> a, List<Object?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
+/// Phase (−180…180°) or group delay (ms) of the computed response, same
+/// frequency axis as the magnitude graph (addendum 10).
+class EqPhaseGraph extends StatelessWidget {
+  const EqPhaseGraph({
+    super.key,
+    required this.response,
+    required this.groupDelay,
+    required this.semanticLabel,
+    this.fMin = 20,
+    this.fMax = 20000,
+    this.height = 120,
+  });
+
+  final ChannelEqResponse response;
+  final bool groupDelay;
+  final String semanticLabel;
+  final double fMin;
+  final double fMax;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Semantics(
+      label: semanticLabel,
+      image: true,
+      child: SizedBox(
+        height: height,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _PhasePainter(response, groupDelay, fMin, fMax, t),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhasePainter extends CustomPainter {
+  _PhasePainter(this.response, this.groupDelay, this.fMin, this.fMax, this.t);
+
+  final ChannelEqResponse response;
+  final bool groupDelay;
+  final double fMin;
+  final double fMax;
+  final AppTokens t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = EqGeometry(size, fMin: fMin, fMax: fMax);
+    final p = g.plot;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(p.inflate(1), const Radius.circular(AppRadii.tile)),
+      Paint()..color = t.bgCanvas.withValues(alpha: 0.55),
+    );
+    _paintFreqGrid(canvas, g, t);
+    final r = response.total;
+    final double lo, hi;
+    final List<double> ticks;
+    if (groupDelay) {
+      var maxGd = 1.0;
+      for (var i = 0; i < r.freqs.length; i++) {
+        if (r.freqs[i] >= fMin && r.freqs[i] <= fMax) maxGd = math.max(maxGd, r.groupDelayMs[i]);
+      }
+      final top = (maxGd * 1.15 / 2).ceilToDouble() * 2;
+      lo = 0;
+      hi = math.min(top, 200);
+      ticks = [0, hi / 2, hi];
+    } else {
+      lo = -180;
+      hi = 180;
+      ticks = const [-180, -90, 0, 90, 180];
+    }
+    double yOf(double v) => p.bottom - (v - lo) / (hi - lo) * p.height;
+    for (final v in ticks) {
+      final y = yOf(v);
+      canvas.drawLine(Offset(p.left, y), Offset(p.right, y), Paint()..color = t.borderHairline);
+      _text(
+        canvas,
+        groupDelay ? v.toStringAsFixed(v < 10 && v != 0 ? 1 : 0) : '${v.toStringAsFixed(0)}°',
+        Offset(p.left - 6, y),
+        t.textTertiary,
+        right: true,
+      );
+    }
+    canvas.save();
+    canvas.clipRect(p);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = t.hint;
+    if (groupDelay) {
+      canvas.drawPath(_curve(g, r, [for (final v in r.groupDelayMs) yOf(v)]), paint);
+    } else {
+      // Phase is wrapped: break the line where it jumps.
+      Path? path;
+      double? prev;
+      for (var i = 0; i < r.freqs.length; i++) {
+        final f = r.freqs[i];
+        if (f < fMin * 0.98 || f > fMax * 1.02) continue;
+        final v = r.phaseDeg[i];
+        final o = Offset(g.xOf(f), yOf(v));
+        if (path == null || (prev != null && (v - prev).abs() > 180)) {
+          if (path != null) canvas.drawPath(path, paint);
+          path = Path()..moveTo(o.dx, o.dy);
+        } else {
+          path.lineTo(o.dx, o.dy);
+        }
+        prev = v;
+      }
+      if (path != null) canvas.drawPath(path, paint);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PhasePainter old) =>
+      !identical(old.response, response) ||
+      old.groupDelay != groupDelay ||
+      old.fMin != fMin ||
+      old.fMax != fMax ||
+      old.t != t;
+}
+
+/// The small computed curve in the inspector (addendum 4.4).
+class EqMiniCurve extends StatelessWidget {
+  const EqMiniCurve({super.key, required this.response, this.height = 84});
+
+  final ChannelEqResponse response;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return SizedBox(
+      height: height,
+      child: RepaintBoundary(
+        child: CustomPaint(size: Size.infinite, painter: _MiniPainter(response, t)),
+      ),
+    );
+  }
+}
+
+class _MiniPainter extends CustomPainter {
+  _MiniPainter(this.response, this.t);
+  final ChannelEqResponse response;
+  final AppTokens t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = _MiniGeo(size);
+    final rect = Offset.zero & size;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)),
+      Paint()..color = t.bgCanvas.withValues(alpha: 0.55),
+    );
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)));
+    for (final f in const [100.0, 1000.0, 10000.0]) {
+      final x = g.geo.xOf(f);
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), Paint()..color = t.borderHairline);
+    }
+    canvas.drawLine(
+      Offset(0, g.geo.yOf(0)),
+      Offset(size.width, g.geo.yOf(0)),
+      Paint()..color = t.borderHairline,
+    );
+    final r = response.total;
+    final path = _curve(g.geo, r, [for (final v in r.magnitudeDb) g.geo.yOf(v)]);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = t.accent.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = response.bypassed ? t.textTertiary : t.accent,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MiniPainter old) => !identical(old.response, response) || old.t != t;
+}
+
+class _MiniGeo {
+  _MiniGeo(Size size) : geo = EqGeometry(size, dbRange: 15, padding: EdgeInsets.zero);
+  final EqGeometry geo;
+}

@@ -1,0 +1,163 @@
+import 'package:flutter/foundation.dart';
+
+import '../core/core.dart';
+import 'fleet.dart';
+
+/// One channel EQ of one amp.
+typedef EqChannel = ({String host, ChannelIo io, int channel});
+
+/// A/B of the parametric bands (slots 1–8) of one channel (addendum 8).
+/// The device has no A/B memory: the inactive set lives here, the active
+/// one is what the amp holds.
+class EqAb {
+  EqAb._(this.inactive, this.activeIsA);
+
+  /// The set that is not on the amp, slot order 1–8.
+  final List<FilterBand> inactive;
+
+  /// True while A is on the amp.
+  final bool activeIsA;
+}
+
+/// What a paste would change on one channel.
+class EqPastePlan {
+  EqPastePlan(this.bands);
+
+  /// Slots that differ, with the band from the clipboard.
+  final Map<DeviceParameter, FilterBand> bands;
+  bool get isEmpty => bands.isEmpty;
+}
+
+/// A copied channel EQ (app clipboard; copy/paste between channels).
+class EqClipboard {
+  const EqClipboard({required this.source, required this.bands});
+
+  /// `Amp 1 · Out 3` as the user saw it when copying.
+  final String source;
+
+  /// All 10 slots.
+  final List<FilterBand> bands;
+}
+
+/// App-side EQ tools (UI U4): the computed response per channel (cached
+/// here, never computed in a widget's build), A/B sets and the EQ
+/// clipboard. No I/O: writes go through [Fleet.setBands].
+class EqWorkbench extends ChangeNotifier {
+  final Map<EqChannel, ChannelEqResponse> _responses = {};
+  final Map<EqChannel, EqAb> _ab = {};
+  EqClipboard? _clipboard;
+
+  /// Response computations so far (tests prove the cache).
+  int computations = 0;
+
+  /// The read-back bands of [ch] (null before the first read).
+  static List<FilterBand?> bandsOf(FleetDevice d, ChannelIo io, int ch) => [
+    for (var s = 0; s < filterSlotCount; s++)
+      d.value(DeviceParameter.filterBand(ch, io, s)) as FilterBand?,
+  ];
+
+  /// The computed response of a channel EQ from the device's read-back
+  /// values, with the channel's bypass, delay and (outputs) polarity. With
+  /// [preview] the given slots replace the read-back (a drag in progress);
+  /// previews are not cached.
+  ChannelEqResponse response(FleetDevice d, ChannelIo io, int ch, {Map<int, FilterBand>? preview}) {
+    final bands = bandsOf(d, io, ch);
+    if (preview != null) {
+      for (final e in preview.entries) {
+        bands[e.key] = e.value;
+      }
+    }
+    final bypass = d.value(DeviceParameter.channelBypass(ch, io)) == true;
+    final delay = (d.value(DeviceParameter.delay(ch, io)) as double?) ?? 0;
+    final inverted = io == ChannelIo.output && d.value(DeviceParameter.polarity(ch)) == true;
+    final key = (host: d.host, io: io, channel: ch);
+    final cached = preview == null ? _responses[key] : null;
+    if (cached != null &&
+        listEquals(cached.bands, bands) &&
+        cached.bypassed == bypass &&
+        cached.delayMs == delay &&
+        cached.inverted == inverted) {
+      return cached;
+    }
+    computations++;
+    final r = ChannelEqResponse.of(bands, bypassed: bypass, delayMs: delay, inverted: inverted);
+    if (preview == null) _responses[key] = r;
+    return r;
+  }
+
+  // -- A/B -------------------------------------------------------------------
+
+  EqAb? ab(EqChannel key) => _ab[key];
+
+  /// Starts A/B: B is a copy of A (the amp's current bands), A is active.
+  void startAb(FleetDevice d, ChannelIo io, int ch) {
+    final bands = _peqOf(d, io, ch);
+    if (bands == null) return;
+    _ab[(host: d.host, io: io, channel: ch)] = EqAb._(bands, true);
+    notifyListeners();
+  }
+
+  /// Writes the inactive set to the amp (verified like every write) and
+  /// keeps the amp's current set as the inactive one. Not click-free: the
+  /// bands change one after the other.
+  Future<ParameterWriteResult?> switchAb(Fleet fleet, FleetDevice d, ChannelIo io, int ch) async {
+    final key = (host: d.host, io: io, channel: ch);
+    final state = _ab[key];
+    final current = _peqOf(d, io, ch);
+    if (state == null || current == null) return null;
+    final target = state.inactive;
+    _ab[key] = EqAb._(current, !state.activeIsA);
+    notifyListeners();
+    final changes = <DeviceParameter, FilterBand>{
+      for (final (i, s) in peqSlots.indexed)
+        if (current[i] != target[i]) DeviceParameter.filterBand(ch, io, s): target[i],
+    };
+    if (changes.isEmpty) return null;
+    return fleet.setBands(d.host, changes);
+  }
+
+  /// Ends A/B and keeps what the amp holds now.
+  void keepAb(EqChannel key) {
+    if (_ab.remove(key) != null) notifyListeners();
+  }
+
+  List<FilterBand>? _peqOf(FleetDevice d, ChannelIo io, int ch) {
+    final all = bandsOf(d, io, ch);
+    final out = [for (final s in peqSlots) all[s]];
+    return out.any((b) => b == null) ? null : out.cast<FilterBand>();
+  }
+
+  // -- Copy / paste -----------------------------------------------------------
+
+  EqClipboard? get clipboard => _clipboard;
+
+  /// Copies the read-back bands of a channel. False if not all are known.
+  bool copy(FleetDevice d, ChannelIo io, int ch, String source) {
+    final all = bandsOf(d, io, ch);
+    if (all.any((b) => b == null)) return false;
+    _clipboard = EqClipboard(source: source, bands: all.cast<FilterBand>());
+    notifyListeners();
+    return true;
+  }
+
+  /// The bands a paste onto [ch] would write. HP/LP only with
+  /// [includeHpLp] (a crossover is not copied by accident).
+  EqPastePlan pastePlan(FleetDevice d, ChannelIo io, int ch, {required bool includeHpLp}) {
+    final clip = _clipboard;
+    if (clip == null) return EqPastePlan(const {});
+    final now = bandsOf(d, io, ch);
+    return EqPastePlan({
+      for (var s = 0; s < filterSlotCount; s++)
+        if ((includeHpLp || peqSlots.contains(s)) && now[s] != clip.bands[s])
+          DeviceParameter.filterBand(ch, io, s): clip.bands[s],
+    });
+  }
+
+  /// Forgets everything of a closed show.
+  void clear() {
+    _responses.clear();
+    _ab.clear();
+    _clipboard = null;
+    notifyListeners();
+  }
+}

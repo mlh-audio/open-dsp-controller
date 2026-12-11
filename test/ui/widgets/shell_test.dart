@@ -143,7 +143,7 @@ void main() {
       expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
       await h.tap(find.byKey(AppKeys.block('hplp')));
       expect(find.byKey(AppKeys.blockDetail('hplp')), findsOneWidget);
-      expect(find.byKey(AppKeys.blockReadout('hplp')), findsOneWidget);
+      expect(find.byKey(AppKeys.eqEditor), findsOneWidget);
       expect(find.byKey(AppKeys.matrixPanel), findsNothing);
       // Switching the channel keeps the block when the chain has it.
       await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));

@@ -436,7 +436,9 @@ class DeviceParameter {
     ParameterKind.load ||
     ParameterKind.firBypass ||
     ParameterKind.noiseGateThreshold ||
-    ParameterKind.standby => WritePath.singleCommand,
+    ParameterKind.standby ||
+    // Filter bands: codes 30-34, only the fields that differ (U4).
+    ParameterKind.filterBand => WritePath.singleCommand,
     ParameterKind.source ||
     ParameterKind.sourceName ||
     ParameterKind.speakerName ||
@@ -450,8 +452,8 @@ class DeviceParameter {
     ParameterKind.analogInput ||
     ParameterKind.bridge ||
     ParameterKind.sceneName => WritePath.stateImport,
-    // Output mode has its own adapter path (setOutputMode); filters and
-    // limiters have their own engines.
+    // Output mode has its own adapter path (setOutputMode); limiters have
+    // their own engine.
     _ => WritePath.readOnly,
   };
 

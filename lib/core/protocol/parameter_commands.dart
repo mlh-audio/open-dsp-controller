@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../model/device_parameter.dart';
+import '../model/filter_band.dart';
 import '../model/float32.dart';
 import '../model/validation.dart';
 import '../problem/problem.dart';
@@ -53,9 +54,15 @@ import 'function_codes.dart';
 /// floats, values outside their storage type), also when the caller skipped
 /// validation.
 class ParameterCommands {
-  const ParameterCommands({this.limits = const ChannelLimits()});
+  const ParameterCommands({
+    this.limits = const ChannelLimits(),
+    this.filterLimits = const FilterLimits(),
+  });
 
   final ChannelLimits limits;
+
+  /// Ranges of filter band writes (app-side placeholders).
+  final FilterLimits filterLimits;
 
   /// Code 9: input or output volume in dB.
   Command volume(int channel, ChannelIo io, double db) {
@@ -300,6 +307,19 @@ class ParameterCommands {
   /// Parameters that share one command: a write of one of them sends the
   /// others too (from the pending values, else as stored). Null for
   /// parameters with a command of their own.
+  /// The fields of [next] that differ from [current] (float32 precision),
+  /// as a target for [planBandDelta].
+  static BandTarget bandDelta(FilterBand current, FilterBand next) {
+    bool same(double a, double b) => toFloat32(a) == toFloat32(b);
+    return BandTarget(
+      type: next.type == current.type ? null : next.type,
+      enabled: next.enabled == current.enabled ? null : next.enabled,
+      gainDb: same(next.gainDb, current.gainDb) ? null : next.gainDb,
+      freqHz: same(next.freqHz, current.freqHz) ? null : next.freqHz,
+      q: same(next.q, current.q) ? null : next.q,
+    );
+  }
+
   static Object? commandGroup(DeviceParameter p) => switch (p.kind) {
     ParameterKind.matrixGain || ParameterKind.matrixMute => ('matrix', p.channel, p.index),
     ParameterKind.gainMatchingLevel ||
@@ -372,6 +392,13 @@ class ParameterCommands {
         if (v is! int || v < 0 || v > 1) {
           throw ValidationException('${p.name} must be 0 or 1, got $v');
         }
+      case ParameterKind.filterBand:
+        // Only the fields that change are checked: the device's own state
+        // may hold values outside the placeholders (Q = 0 on a disabled
+        // HP/LP slot, milestone 5) that a write leaves alone.
+        final band = v as FilterBand;
+        final target = bandDelta(p.decode(current) as FilterBand, band);
+        if (!target.isEmpty) filterLimits.validate(target, slot: p.index!);
       case _ when p.writePath == WritePath.singleCommand:
         // Builds the command once against an empty state, which runs the
         // encoder's own range checks.

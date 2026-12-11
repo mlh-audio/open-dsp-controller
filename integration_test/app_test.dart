@@ -55,6 +55,10 @@ void main() {
     await run(tester, AppMode.demo, matrixFlow);
   });
 
+  testWidgets('EQ: band on, gain, drag, slope, undo', (tester) async {
+    await run(tester, AppMode.demo, eqFlow);
+  });
+
   testWidgets('discovery list on a simulated network', (tester) async {
     final net = discoveryNetwork();
     final h = await AppHarness.pump(tester, mode: AppMode.live, size: null, liveNetwork: net);

@@ -3,6 +3,7 @@
 // AppKeys and check the result in the controller, so they run in every
 // language and on every platform.
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
@@ -11,6 +12,7 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/widgets/eq/eq_graph.dart';
 
 import '../support/app_harness.dart';
 
@@ -357,4 +359,60 @@ Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   expect(find.byKey(AppKeys.matrixGain), findsNothing);
   expect(h.device(host).value(gainP), -11.0);
   expect(h.device(host).stateOf(gainP), ParameterSyncState.confirmed);
+}
+
+/// Demo: the EQ of Out 3 (U4). Switches a band on, types a gain, drags a
+/// handle (one undo step), changes the high-pass slope, then undoes the
+/// drag. Every value is checked in the simulated amp's memory.
+Future<void> eqFlow(AppHarness h, {String host = '192.0.2.11'}) async {
+  final amp = h.demo.amp(host);
+  DeviceParameter p(int slot) => DeviceParameter.filterBand(2, ChannelIo.output, slot);
+  FilterBand stored(int slot) => p(slot).decode(amp.image) as FilterBand;
+
+  await h.tap(find.byKey(AppKeys.openChannel(host, 2)));
+  await h.tap(find.byKey(AppKeys.block('peq')));
+  expect(find.byKey(AppKeys.eqGraph), findsOneWidget);
+
+  await h.tap(find.byKey(AppKeys.eqBandSwitch(4)));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(4).enabled, isTrue);
+
+  await h.tap(find.byKey(AppKeys.eqBand(4)));
+  await typeValue(h, AppKeys.eqGain, '3');
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(4).gainDb, 3);
+
+  // Drag band 4's handle to the right and up.
+  final graph = find.byKey(AppKeys.eqGraph);
+  await h.tester.ensureVisible(graph);
+  await h.tester.pump();
+  final box = h.tester.getRect(graph);
+  final d = h.device(host);
+  final r = h.controller.eq.response(d, ChannelIo.output, 2);
+  final at = box.topLeft + EqGeometry(box.size).handle(4, stored(4), r);
+  final undoBefore = h.controller.fleet!.history.undoCount;
+  final g = await h.tester.startGesture(at, kind: PointerDeviceKind.mouse);
+  for (var i = 0; i < 8; i++) {
+    await g.moveBy(const Offset(10, -5));
+    await h.tester.pump(const Duration(milliseconds: 16));
+  }
+  await g.up();
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(4).freqHz, greaterThan(700));
+  expect(stored(4).gainDb, greaterThan(3));
+  expect(h.controller.fleet!.history.undoCount, undoBefore + 1);
+
+  await h.tap(find.byKey(AppKeys.block('hplp')));
+  await h.choose(find.byKey(AppKeys.eqType), AppKeys.eqTypeItem(PassType.bw24.code));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(highPassSlot).type, PassType.bw24.code);
+
+  // Undo the slope, then the drag.
+  await h.tap(find.byKey(AppKeys.undo));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(highPassSlot).type, PassType.lr24.code);
+  await h.tap(find.byKey(AppKeys.undo));
+  await h.settle(const Duration(seconds: 1));
+  expect(stored(4).gainDb, 3);
+  expect(h.device(host).stateOf(p(4)), ParameterSyncState.confirmed);
 }

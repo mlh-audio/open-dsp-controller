@@ -211,6 +211,7 @@ class AppShellState extends State<AppShell> {
     return ChannelInspector(
       key: ValueKey('inspector_${sel.host}_${sel.channel.id}'),
       fleet: fleet,
+      eq: _c.eq,
       device: device,
       channel: sel.channel,
       openBlock: ws != null && ws.host == sel.host && ws.channel == sel.channel ? ws.block : null,

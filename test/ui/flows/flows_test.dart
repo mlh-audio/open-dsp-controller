@@ -27,6 +27,8 @@ void main() {
     settings: const AppSettings(language: AppLanguage.german),
   );
   testApp('matrix cell: type, step, mute', matrixFlow);
+  testApp('EQ: band on, gain, drag, slope, undo', eqFlow);
+  testApp('EQ on an iPad-sized window', eqFlow, size: TestSizes.ipad);
   testApp(
     'matrix on an iPad-sized window',
     (h) => matrixFlow(h, host: '192.0.2.14'),

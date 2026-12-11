@@ -3704,6 +3704,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'off'**
   String get factOff;
+
+  /// No description provided for @eqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parametric EQ'**
+  String get eqTitle;
+
+  /// No description provided for @eqActiveBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 8 bands active'**
+  String eqActiveBands(int count);
+
+  /// No description provided for @eqComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'computed · 48 kHz assumed'**
+  String get eqComputed;
+
+  /// No description provided for @eqComputedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'computed'**
+  String get eqComputedShort;
+
+  /// No description provided for @eqViewPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase'**
+  String get eqViewPhase;
+
+  /// No description provided for @eqViewGroupDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Group delay'**
+  String get eqViewGroupDelay;
+
+  /// No description provided for @eqBypass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass'**
+  String get eqBypass;
+
+  /// No description provided for @eqBypassed.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ bypassed: the curve shows the bands, the channel passes them by'**
+  String get eqBypassed;
+
+  /// No description provided for @eqRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range ±{db} dB'**
+  String eqRange(int db);
+
+  /// No description provided for @eqZoomReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset zoom'**
+  String get eqZoomReset;
+
+  /// No description provided for @eqHpShort.
+  ///
+  /// In en, this message translates to:
+  /// **'HP'**
+  String get eqHpShort;
+
+  /// No description provided for @eqLpShort.
+  ///
+  /// In en, this message translates to:
+  /// **'LP'**
+  String get eqLpShort;
+
+  /// No description provided for @eqType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get eqType;
+
+  /// No description provided for @eqFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get eqFreq;
+
+  /// No description provided for @eqGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain'**
+  String get eqGain;
+
+  /// No description provided for @eqQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Q'**
+  String get eqQ;
+
+  /// No description provided for @eqOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get eqOn;
+
+  /// No description provided for @eqNotInModel.
+  ///
+  /// In en, this message translates to:
+  /// **'No effect in the computed curve for this type (device use not confirmed yet)'**
+  String get eqNotInModel;
+
+  /// No description provided for @eqFamilyButterworth.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterworth'**
+  String get eqFamilyButterworth;
+
+  /// No description provided for @eqFamilyBessel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bessel'**
+  String get eqFamilyBessel;
+
+  /// No description provided for @eqFamilyLr.
+  ///
+  /// In en, this message translates to:
+  /// **'Linkwitz-Riley'**
+  String get eqFamilyLr;
+
+  /// No description provided for @eqPassName.
+  ///
+  /// In en, this message translates to:
+  /// **'{family} {slope} dB/oct'**
+  String eqPassName(String family, int slope);
+
+  /// No description provided for @eqPassShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{family} {slope}'**
+  String eqPassShort(String family, int slope);
+
+  /// No description provided for @eqPeqPeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaking'**
+  String get eqPeqPeaking;
+
+  /// No description provided for @eqPeqLowShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Low shelf'**
+  String get eqPeqLowShelf;
+
+  /// No description provided for @eqPeqHighShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'High shelf'**
+  String get eqPeqHighShelf;
+
+  /// No description provided for @eqPeqAllpass1.
+  ///
+  /// In en, this message translates to:
+  /// **'Allpass 1st order'**
+  String get eqPeqAllpass1;
+
+  /// No description provided for @eqPeqAllpass2.
+  ///
+  /// In en, this message translates to:
+  /// **'Allpass 2nd order'**
+  String get eqPeqAllpass2;
+
+  /// No description provided for @eqPeqGenericLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-pass (Q)'**
+  String get eqPeqGenericLow;
+
+  /// No description provided for @eqPeqGenericHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass (Q)'**
+  String get eqPeqGenericHigh;
+
+  /// No description provided for @eqPeqBwLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterworth low-pass'**
+  String get eqPeqBwLow;
+
+  /// No description provided for @eqPeqBwHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterworth high-pass'**
+  String get eqPeqBwHigh;
+
+  /// No description provided for @eqPeqBesselLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Bessel low-pass'**
+  String get eqPeqBesselLow;
+
+  /// No description provided for @eqPeqBesselHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Bessel high-pass'**
+  String get eqPeqBesselHigh;
+
+  /// No description provided for @eqDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {set} · amp keeps {amp}'**
+  String eqDeviating(String set, String amp);
+
+  /// No description provided for @eqUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'not read yet'**
+  String get eqUnknown;
+
+  /// No description provided for @eqAb.
+  ///
+  /// In en, this message translates to:
+  /// **'A/B'**
+  String get eqAb;
+
+  /// No description provided for @eqAbStartTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare two band sets: B starts as a copy of A'**
+  String get eqAbStartTip;
+
+  /// No description provided for @eqAbSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}'**
+  String eqAbSwitch(String name);
+
+  /// No description provided for @eqAbKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {name}'**
+  String eqAbKeep(String name);
+
+  /// No description provided for @eqAbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the amp. Switching writes the bands one after the other and reads them back; it is not click-free.'**
+  String eqAbHint(String name);
+
+  /// No description provided for @eqCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy EQ'**
+  String get eqCopy;
+
+  /// No description provided for @eqPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste EQ'**
+  String get eqPaste;
+
+  /// No description provided for @eqCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ of {source} copied'**
+  String eqCopied(String source);
+
+  /// No description provided for @eqPasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste EQ from {source}?'**
+  String eqPasteTitle(String source);
+
+  /// No description provided for @eqPasteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bands of {target} will be written and read back.'**
+  String eqPasteBody(int count, String target);
+
+  /// No description provided for @eqPasteHpLp.
+  ///
+  /// In en, this message translates to:
+  /// **'Include high-pass and low-pass (crossover)'**
+  String get eqPasteHpLp;
+
+  /// No description provided for @eqPasteNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The bands are already the same.'**
+  String get eqPasteNothing;
+
+  /// No description provided for @eqPasteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get eqPasteConfirm;
+
+  /// No description provided for @eqEditValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter values'**
+  String get eqEditValues;
+
+  /// No description provided for @eqGraphSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ curve of {channel}, computed, {count} bands active'**
+  String eqGraphSemantics(String channel, int count);
+
+  /// No description provided for @eqHandleSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{band}, {value}, {state}'**
+  String eqHandleSemantics(String band, String value, String state);
+
+  /// No description provided for @eqGestures.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values'**
+  String get eqGestures;
+
+  /// No description provided for @eqResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency response'**
+  String get eqResponse;
+
+  /// No description provided for @eqIncludesDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'incl. delay and polarity'**
+  String get eqIncludesDelay;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

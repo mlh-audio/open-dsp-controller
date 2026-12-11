@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import '../group/filter_engine.dart';
 import '../model/device_parameter.dart';
+import '../model/filter_band.dart';
 import '../model/sd_v118.dart';
 import '../model/validation.dart';
 import '../platform/device_identity.dart';
@@ -355,6 +357,23 @@ class ParameterController {
     for (final e in values.entries) {
       final p = e.key;
       if (p.holds(current, e.value)) continue;
+      if (p.kind == ParameterKind.filterBand) {
+        // Several commands per band, values before the type when it gets
+        // switched on (see planBandDelta).
+        out.addAll(
+          planBandDelta(
+            channel: p.channel!,
+            io: p.io!,
+            slot: p.index!,
+            current: p.decode(current) as FilterBand,
+            target: ParameterCommands.bandDelta(
+              p.decode(current) as FilterBand,
+              e.value as FilterBand,
+            ),
+          ),
+        );
+        continue;
+      }
       final group = ParameterCommands.commandGroup(p);
       if (group != null && !groups.add(group)) continue;
       out.add(commands.forParameter(p, e.value, current, pending: values));
