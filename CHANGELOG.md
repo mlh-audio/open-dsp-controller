@@ -8,6 +8,19 @@ tags start with that release.
 
 ## [Unreleased]
 
+### P2: live values repaint only their own cells (UI)
+
+#### Changed
+- Heartbeats no longer notify the fleet: `FleetDevice.telemetry` is backed
+  by a per-amp notifier (`telemetryListenable`), and only the live cells
+  listen to it (overview meters, GR/Vpk/temperature, channel status, the
+  PSU temperature in the amp header, the inspector's live values). Before,
+  every heartbeat (5 Hz per amp) rebuilt the whole app from the root.
+- Level meters paint on their own layer (`RepaintBoundary`).
+
+Measured in the widget test harness, 4 demo amps on the overview, one
+second: app notifications 20 → 0, element rebuilds ~13,000 → ~1,100.
+
 ### Documentation: README
 
 #### Changed

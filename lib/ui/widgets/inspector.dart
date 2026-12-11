@@ -525,9 +525,6 @@ class ChannelInspector extends StatelessWidget {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final sum = ChainSummary(context, device, channel);
-    final tel = channel.isInput || device.telemetry?.channels.length != 4
-        ? null
-        : device.telemetry!.channels[channel.index];
     final fresh =
         device.state?.telemetry == TelemetryFreshness.fresh && device.health != FleetHealth.offline;
     return ListView(
@@ -540,10 +537,20 @@ class ChannelInspector extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.xs),
         ChannelControls(fleet: fleet, device: device, channel: channel),
-        if (tel != null) ...[
-          const SizedBox(height: AppSpace.m),
-          _TelemetryCard(device: device, channel: channel.index, tel: tel, fresh: fresh),
-        ],
+        // Rebuilt per heartbeat of this amp only, not with the whole fleet.
+        ListenableBuilder(
+          listenable: device.telemetryListenable,
+          builder: (context, _) {
+            final tel = channel.isInput || device.telemetry?.channels.length != 4
+                ? null
+                : device.telemetry!.channels[channel.index];
+            if (tel == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: AppSpace.m),
+              child: _TelemetryCard(device: device, channel: channel.index, tel: tel, fresh: fresh),
+            );
+          },
+        ),
         const SizedBox(height: AppSpace.xl),
         SectionLabel(l10n.signalFlow),
         const SizedBox(height: AppSpace.s),

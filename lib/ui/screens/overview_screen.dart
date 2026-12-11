@@ -307,7 +307,6 @@ class _Header extends StatelessWidget {
     final health = device.health;
     final offline = health == FleetHealth.offline;
     final scene = device.sceneName;
-    final psu = device.telemetry?.supplyTemperature;
     final freshTelemetry = device.state?.telemetry == TelemetryFreshness.fresh;
     final since = offline ? controller.wallTime(device.state?.offlineSince) : null;
     // Amp names and locations belong to the show: known once the state is read.
@@ -318,7 +317,6 @@ class _Header extends StatelessWidget {
       if (id?.inputs != null && id?.outputs != null) l10n.ioLayout(id!.inputs!, id.outputs!),
       device.host,
       if (scene != null && scene.isNotEmpty) l10n.sceneLabel(scene),
-      if (psu != null && freshTelemetry) l10n.psuTemp(_fmt(context, psu, decimals: 0)),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -374,11 +372,23 @@ class _Header extends StatelessWidget {
                   ],
                 ],
               ),
-              Text(
-                parts.join(' · '),
-                key: AppKeys.deviceInfo(device.host),
-                style: AppText.label.copyWith(color: t.textTertiary),
-                overflow: TextOverflow.ellipsis,
+              // The PSU temperature is live: only this line follows the
+              // amp's heartbeats.
+              ListenableBuilder(
+                listenable: device.telemetryListenable,
+                builder: (context, _) {
+                  final psu = device.telemetry?.supplyTemperature;
+                  return Text(
+                    [
+                      ...parts,
+                      if (psu != null && freshTelemetry)
+                        l10n.psuTemp(_fmt(context, psu, decimals: 0)),
+                    ].join(' · '),
+                    key: AppKeys.deviceInfo(device.host),
+                    style: AppText.label.copyWith(color: t.textTertiary),
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
               ),
               if (since != null)
                 Text(
@@ -535,7 +545,6 @@ class _ChannelTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tel = device.telemetry;
     final stale = device.state?.telemetry != TelemetryFreshness.fresh;
     final offline = device.health == FleetHealth.offline;
     return Column(
@@ -546,8 +555,7 @@ class _ChannelTable extends StatelessWidget {
             controller: controller,
             device: device,
             channel: ch,
-            // Offline: values are not shown as live (spec 4, 7.2).
-            telemetry: offline || tel?.channels.length != 4 ? null : tel!.channels[ch],
+            offline: offline,
             stale: stale,
             table: table,
             selected: selected == ch,
@@ -610,7 +618,7 @@ class _ChannelRow extends StatelessWidget {
     required this.controller,
     required this.device,
     required this.channel,
-    required this.telemetry,
+    required this.offline,
     required this.stale,
     required this.table,
     this.selected = false,
@@ -621,7 +629,9 @@ class _ChannelRow extends StatelessWidget {
   final AppController controller;
   final FleetDevice device;
   final int channel;
-  final ChannelTelemetry? telemetry;
+
+  /// Offline: values are not shown as live (spec 4, 7.2).
+  final bool offline;
   final bool stale;
   final bool table;
 
@@ -642,15 +652,23 @@ class _ChannelRow extends StatelessWidget {
     final out = l10n.channelOut(channel + 1);
     final speaker = device.speakerName(channel);
     final name = speaker == null || speaker.isEmpty ? out : speaker;
-    final tel = telemetry;
     final valueColor = stale ? t.textSecondary : t.textPrimary;
     final valueStyle = AppText.value.copyWith(color: valueColor);
 
     String num(double? v, {int decimals = 1}) =>
         v == null ? '–' : _fmt(context, v, decimals: decimals);
-    final gr = tel?.limiterReductionDb;
-    final ohm = tel?.loadEstimateOhm;
-    final temp = tel?.temperature;
+
+    // Live values: rebuilt per heartbeat of this amp, each cell on its own,
+    // without rebuilding the row, the amp card or the fleet.
+    ChannelTelemetry? current() {
+      final tel = device.telemetry;
+      return offline || tel?.channels.length != 4 ? null : tel!.channels[channel];
+    }
+
+    Widget live(Widget Function(ChannelTelemetry? tel) build) => ListenableBuilder(
+      listenable: device.telemetryListenable,
+      builder: (context, _) => build(current()),
+    );
 
     Widget nameCell(double w) {
       final text = Text(
@@ -681,24 +699,30 @@ class _ChannelRow extends StatelessWidget {
       );
     }
 
-    Widget value(double w, String text, {Key? key}) => SizedBox(
+    Widget value(double w, String Function(ChannelTelemetry? tel) text, {Key? key}) => SizedBox(
       width: w,
-      child: Text(text, key: key, style: valueStyle, textAlign: TextAlign.right),
+      child: live(
+        (tel) => Text(text(tel), key: key, style: valueStyle, textAlign: TextAlign.right),
+      ),
     );
 
-    final meter = LevelMeter(
-      key: AppKeys.meter(host, channel),
-      level: tel?.signalLevel,
-      stale: stale,
-      clip:
-          tel?.status.condition == ChannelCondition.clip ||
-          (tel?.inputClip ?? false) ||
-          (tel?.overThreshold ?? false) && (tel?.signalLevel ?? 0) > 1.0,
-      semanticsLabel: l10n.meterSemantics(name),
+    final meter = live(
+      (tel) => LevelMeter(
+        key: AppKeys.meter(host, channel),
+        level: tel?.signalLevel,
+        stale: stale,
+        clip:
+            tel?.status.condition == ChannelCondition.clip ||
+            (tel?.inputClip ?? false) ||
+            (tel?.overThreshold ?? false) && (tel?.signalLevel ?? 0) > 1.0,
+        semanticsLabel: l10n.meterSemantics(name),
+      ),
     );
-    final status = tel == null
-        ? Text('–', style: AppText.label.copyWith(color: t.textSecondary))
-        : ChannelStatusChip(tel.status, key: AppKeys.channelStatus(host, channel));
+    final status = live(
+      (tel) => tel == null
+          ? Text('–', style: AppText.label.copyWith(color: t.textSecondary))
+          : ChannelStatusChip(tel.status, key: AppKeys.channelStatus(host, channel)),
+    );
     final volume = _VolumeField(
       device: device,
       channel: channel,
@@ -739,13 +763,20 @@ class _ChannelRow extends StatelessWidget {
                     nameCell(_Col.name),
                     Expanded(child: meter),
                     const SizedBox(width: AppSpace.m),
-                    value(_Col.gr, num(gr), key: AppKeys.gainReduction(host, channel)),
+                    value(
+                      _Col.gr,
+                      (tel) => num(tel?.limiterReductionDb),
+                      key: AppKeys.gainReduction(host, channel),
+                    ),
                     value(
                       _Col.vpk,
-                      num(tel?.outputVoltage),
+                      (tel) => num(tel?.outputVoltage),
                       key: AppKeys.outputVoltage(host, channel),
                     ),
-                    value(_Col.temp, temp == null ? '–' : '${num(temp, decimals: 0)}°'),
+                    value(_Col.temp, (tel) {
+                      final temp = tel?.temperature;
+                      return temp == null ? '–' : '${num(temp, decimals: 0)}°';
+                    }),
                     const SizedBox(width: AppSpace.m),
                     SizedBox(width: _Col.status, child: status),
                     SizedBox(width: _Col.volume, child: volume),
@@ -760,13 +791,18 @@ class _ChannelRow extends StatelessWidget {
     }
 
     // Compact card (iPad portrait): two lines per channel.
-    final details = [
-      '${l10n.colGr} ${num(gr)}',
-      '${num(tel?.outputVoltage)} V',
-      '${num(tel?.outputCurrent)} A',
-      if (ohm != null) '≈${num(ohm)} Ω',
-      if (temp != null) '${num(temp, decimals: 0)}°',
-    ].join(' · ');
+    String details(ChannelTelemetry? tel) {
+      final ohm = tel?.loadEstimateOhm;
+      final temp = tel?.temperature;
+      return [
+        '${l10n.colGr} ${num(tel?.limiterReductionDb)}',
+        '${num(tel?.outputVoltage)} V',
+        '${num(tel?.outputCurrent)} A',
+        if (ohm != null) '≈${num(ohm)} Ω',
+        if (temp != null) '${num(temp, decimals: 0)}°',
+      ].join(' · ');
+    }
+
     return Material(
       key: AppKeys.channelRow(host, channel),
       color: selected ? t.selectedFill : Colors.transparent,
@@ -790,10 +826,12 @@ class _ChannelRow extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      details,
-                      style: AppText.label.copyWith(color: valueColor),
-                      overflow: TextOverflow.ellipsis,
+                    child: live(
+                      (tel) => Text(
+                        details(tel),
+                        style: AppText.label.copyWith(color: valueColor),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                   volume,
