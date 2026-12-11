@@ -1,30 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_controller.dart';
 import '../../app/event_log.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'problems.dart' show saveDiagnostics;
 
-/// Bottom event log (section 3.2): collapsed by default, opens by itself on
-/// errors. Newest entry first.
+/// Bottom event log (section 3.2): collapsed by default. It does not open
+/// by itself (decision 2026-12-11): problems show at their spot and in the
+/// top bar counter, whose list opens the log ("Full log") through [open].
+/// Newest entry first.
 class EventLogPanel extends StatefulWidget {
-  const EventLogPanel({super.key, required this.log});
+  const EventLogPanel({super.key, required this.log, this.open, this.controller});
 
   final EventLog log;
+
+  /// Open state shared with the shell (the counter's "Full log").
+  final ValueNotifier<bool>? open;
+
+  /// For "save diagnostic file"; without it the button is hidden.
+  final AppController? controller;
 
   @override
   State<EventLogPanel> createState() => _EventLogPanelState();
 }
 
 class _EventLogPanelState extends State<EventLogPanel> {
-  bool _open = false;
+  final ValueNotifier<bool> _ownOpen = ValueNotifier(false);
   bool _onlyProblems = false;
+
+  ValueNotifier<bool> get _openState => widget.open ?? _ownOpen;
+  bool get _open => _openState.value;
+  set _open(bool v) => _openState.value = v;
 
   @override
   void initState() {
     super.initState();
     widget.log.addListener(_onLog);
+    _openState.addListener(_onLog);
   }
 
   @override
@@ -34,19 +49,21 @@ class _EventLogPanelState extends State<EventLogPanel> {
       old.log.removeListener(_onLog);
       widget.log.addListener(_onLog);
     }
+    if (old.open != widget.open) {
+      (old.open ?? _ownOpen).removeListener(_onLog);
+      _openState.addListener(_onLog);
+    }
   }
 
   @override
   void dispose() {
     widget.log.removeListener(_onLog);
+    _openState.removeListener(_onLog);
+    _ownOpen.dispose();
     super.dispose();
   }
 
   void _onLog() {
-    if (widget.log.openRequested) {
-      widget.log.acknowledgeOpenRequest();
-      _open = true;
-    }
     if (mounted) setState(() {});
   }
 
@@ -104,6 +121,15 @@ class _EventLogPanelState extends State<EventLogPanel> {
                           selected: _onlyProblems,
                           onSelected: (v) => setState(() => _onlyProblems = v),
                         ),
+                        if (widget.controller != null) ...[
+                          const SizedBox(width: 8),
+                          IconButton(
+                            key: AppKeys.eventLogDiagSave,
+                            tooltip: l10n.diagSave,
+                            onPressed: () => saveDiagnostics(context, widget.controller!),
+                            icon: const Icon(Icons.save_alt_rounded, size: 18),
+                          ),
+                        ],
                         const SizedBox(width: 8),
                         TextButton(
                           key: AppKeys.eventLogClear,

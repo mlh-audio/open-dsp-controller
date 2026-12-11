@@ -1,0 +1,221 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/diagnostics.dart';
+import 'package:open_dsp_controller/app/error_handlers.dart';
+import 'package:open_dsp_controller/app/event_log.dart';
+import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/demo_fleet.dart';
+import 'package:open_dsp_controller/l10n/app_localizations.dart';
+import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/problem_texts.dart';
+import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
+
+import '../support/app_harness.dart';
+
+void main() {
+  group('catalogue', () {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      test('every code has title, cause and next step (${locale.languageCode})', () {
+        final l10n = lookupAppLocalizations(locale);
+        for (final c in ProblemCode.values) {
+          expect(l10n.problemTitle(c).trim(), isNotEmpty, reason: c.id);
+          expect(l10n.problemCause(c).trim(), isNotEmpty, reason: c.id);
+          expect(l10n.problemAction(c).trim(), isNotEmpty, reason: c.id);
+          // A title is short enough for the list and the card.
+          expect(l10n.problemTitle(c).length, lessThanOrEqualTo(48), reason: c.id);
+        }
+      });
+    }
+
+    test('German texts are translated', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final de = lookupAppLocalizations(const Locale('de'));
+      for (final c in ProblemCode.values) {
+        expect(de.problemCause(c), isNot(en.problemCause(c)), reason: c.id);
+      }
+    });
+  });
+
+  testApp('no problems: the counter shows none and the list says so', (h) async {
+    expect(h.controller.problems.count, 0);
+    expect(find.byKey(AppKeys.problemCount), findsNothing);
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    expect(find.byKey(AppKeys.problemListEmpty), findsOneWidget);
+    expect(find.byKey(AppKeys.problemFullLog), findsOneWidget);
+  });
+
+  testApp('a channel fault is counted, jumps to its channel and drops off when gone', (h) async {
+    final host = DemoFleet.hosts[1];
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.channelStatus, 2));
+    await h.settle(const Duration(seconds: 1));
+    final key = 'ch:$host:1:${ProblemCode.chFault.id}';
+    expect(h.controller.problems.current.map((p) => p.key), contains(key));
+    expect(h.controller.problems.worst, ProblemSeverity.error);
+    expect(find.byKey(AppKeys.problemCount), findsOneWidget);
+
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    expect(find.byKey(AppKeys.problemItem(key)), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.problemItem(key)));
+    final ws = OpenDspApp.shellKey.currentState!.workspace!;
+    expect(ws.host, host);
+    expect(ws.channel, const WorkspaceChannel.output(1));
+
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.normal));
+    await h.settle(const Duration(seconds: 1));
+    expect(h.controller.problems.current.map((p) => p.key), isNot(contains(key)));
+    expect(find.byKey(AppKeys.problemCount), findsNothing);
+  });
+
+  testApp('an offline amp shows the problem at its card with help and retry', (h) async {
+    final host = DemoFleet.hosts[2];
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.offline));
+    await h.settle(const Duration(seconds: 5));
+    final key = 'dev:$host:${ProblemCode.devOffline.id}';
+    expect(h.controller.problems.current.map((p) => p.key), contains(key));
+    expect(find.byKey(AppKeys.problemNotice(host)), findsOneWidget);
+    expect(find.byKey(AppKeys.problemNoticeRetry(host)), findsOneWidget);
+
+    await h.tap(find.byKey(AppKeys.problemNoticeHelp(key)));
+    expect(find.byKey(AppKeys.problemHelpSheet), findsOneWidget);
+    expect(find.textContaining(ProblemCode.devOffline.id), findsOneWidget);
+    expect(find.byKey(AppKeys.problemRetry), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.problemHelpClose));
+    expect(find.byKey(AppKeys.problemHelpSheet), findsNothing);
+  });
+
+  testApp(
+    'live mode without network: the reason and a retry at the top',
+    (h) async {
+      expect(find.byKey(AppKeys.transportError), findsOneWidget);
+      expect(h.controller.problems.current.first.code, ProblemCode.netBindFailed);
+      expect(find.byKey(AppKeys.networkRetry), findsOneWidget);
+    },
+    mode: AppMode.live,
+    liveFails: true,
+  );
+
+  testApp('a deviating value can be accepted from its help page', (h) async {
+    final host = DemoFleet.hosts.first;
+    final fleet = h.controller.fleet!;
+    final d = fleet.device(host)!;
+    final store = d.parameters!.store;
+    final p = DeviceParameter.volume(0, ChannelIo.output);
+    store.beginWrite(p, -12.0);
+    store.finishWrite(p, image: store.image);
+    h.controller.problems.refresh();
+    await h.settle();
+    final key = 'par:$host:${p.name}:${ProblemCode.writeDeviating.id}';
+    final problem = h.controller.problems.current.firstWhere((x) => x.key == key);
+    expect(problem.problem.facts[ProblemFact.requested], -12.0);
+    expect(problem.channel, 0);
+
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    await h.tap(find.byKey(AppKeys.problemHelp(key)));
+    expect(find.byKey(AppKeys.problemSetAgain), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.problemAccept));
+    expect(store.stateOf(p), ParameterSyncState.confirmed);
+    expect(h.controller.problems.current.map((x) => x.key), isNot(contains(key)));
+  });
+
+  testApp('an unexpected error is listed once and can be cleared', (h) async {
+    h.controller.reportUnexpected(StateError('boom'), StackTrace.current);
+    h.controller.reportUnexpected(StateError('boom'), StackTrace.current);
+    await h.settle();
+    final listed = h.controller.problems.current.where((p) => p.code == ProblemCode.appUnexpected);
+    expect(listed, hasLength(1));
+    expect(
+      h.controller.eventLog.events.where((e) => e.code == ProblemCode.appUnexpected),
+      hasLength(1),
+    );
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    await h.tap(find.byKey(AppKeys.problemDismiss(listed.single.key)));
+    expect(
+      h.controller.problems.current.where((p) => p.code == ProblemCode.appUnexpected),
+      isEmpty,
+    );
+  });
+
+  testWidgets('resume after a pause reads the amps again and says so', (tester) async {
+    var now = DateTime(2026, 12, 11, 10);
+    final c = AppController(
+      fleetFactory: TestFleetFactory(),
+      eventLog: EventLog(clock: () => now),
+    );
+    final started = c.start(mode: AppMode.demo);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await started;
+    c.onPaused();
+    now = now.add(const Duration(seconds: 1));
+    c.onResumed();
+    expect(c.eventLog.events.where((e) => e.code == ProblemCode.devResumed), isEmpty);
+    c.onPaused();
+    now = now.add(const Duration(seconds: 30));
+    c.onResumed();
+    expect(c.eventLog.events.where((e) => e.code == ProblemCode.devResumed), hasLength(1));
+    final stop = c.shutdown();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await stop;
+    c.dispose();
+    // Re-reads still queued time out on their own (see AppHarness.dispose).
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+
+  testApp('diagnostics name amps by IP, never by label', (h) async {
+    h.demo.setScenario(DemoFleet.hosts[1], const DemoScenario(DemoScenarioKind.channelStatus, 2));
+    await h.settle(const Duration(seconds: 1));
+    final text = await h.controller.diagnosticsText();
+    expect(text, contains('== amps (${DemoFleet.hosts.length})'));
+    expect(text, contains(DemoFleet.hosts[1]));
+    expect(text, contains(ProblemCode.chFault.id));
+    expect(text, contains('== event log'));
+    expect(text, isNot(contains('Demo Amp')));
+    expect(
+      Diagnostics.fileName(DateTime(2026, 12, 11, 9, 5, 7)),
+      'open-dsp-diagnostics-20261211-090507.txt',
+    );
+  });
+
+  test('saveDiagnostics writes the file into the folder', () async {
+    final dir = await Directory.systemTemp.createTemp('diag');
+    addTearDown(() => dir.delete(recursive: true));
+    final c = AppController(fleetFactory: TestFleetFactory(), diagnosticsFolder: () async => dir);
+    final f = await c.saveDiagnostics();
+    expect(f, isNotNull);
+    expect(await f!.readAsString(), startsWith('Open DSP Controller diagnostics'));
+    c.dispose();
+  });
+
+  test('global handlers log framework and async errors', () async {
+    final c = AppController(fleetFactory: TestFleetFactory());
+    final flutterBefore = FlutterError.onError;
+    final platformBefore = PlatformDispatcher.instance.onError;
+    addTearDown(() {
+      FlutterError.onError = flutterBefore;
+      PlatformDispatcher.instance.onError = platformBefore;
+      c.dispose();
+    });
+    FlutterError.onError = (_) {};
+    installErrorHandlers(c);
+    FlutterError.onError!(FlutterErrorDetails(exception: StateError('in build')));
+    expect(
+      PlatformDispatcher.instance.onError!(ArgumentError('async'), StackTrace.current),
+      isTrue,
+    );
+    await Future<void>.delayed(Duration.zero);
+    final logged = c.eventLog.events.where((e) => e.code == ProblemCode.appUnexpected).toList();
+    expect(logged, hasLength(2));
+    expect(logged.first.detail, contains('in build'));
+    expect(c.problems.current.where((p) => p.code == ProblemCode.appUnexpected), hasLength(1));
+  });
+}

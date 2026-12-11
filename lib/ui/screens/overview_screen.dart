@@ -13,6 +13,7 @@ import '../widgets/inline_name.dart';
 import '../widgets/discovery_panel.dart';
 import '../widgets/level_meter.dart';
 import '../widgets/panel.dart';
+import '../widgets/problems.dart';
 import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
 import 'channel_workspace_screen.dart';
@@ -55,7 +56,6 @@ class OverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
     final l10n = context.l10n;
     final fleet = controller.fleet;
     final devices = fleet?.devices ?? const <FleetDevice>[];
@@ -64,15 +64,22 @@ class OverviewScreen extends StatelessWidget {
       key: AppKeys.screenOverview,
       padding: const EdgeInsets.all(AppSpace.xl),
       children: [
-        if (controller.transportError != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              l10n.transportFailed(controller.transportError!),
-              key: AppKeys.transportError,
-              style: AppText.body.copyWith(color: t.error),
+        // Network problems (port in use, socket lost) with what to do.
+        for (final p in controller.problems.current)
+          if (p.place == ProblemPlace.network)
+            Padding(
+              key: p.code == controller.transportProblem?.code
+                  ? AppKeys.transportError
+                  : AppKeys.networkProblem,
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ProblemNotice(
+                controller: controller,
+                problem: p,
+                actionLabel: live ? l10n.problemRetry : null,
+                actionKey: AppKeys.networkRetry,
+                onAction: live ? controller.retryNetwork : null,
+              ),
             ),
-          ),
         if (fleet != null && fleet.discoveryOpen) ...[
           DiscoveryPanel(controller: controller, fleet: fleet),
           const SizedBox(height: 16),
@@ -209,8 +216,7 @@ class _DeviceCard extends StatelessWidget {
         busy: true,
         text: l10n.connectingBody,
       ),
-      FleetHealth.noAnswer => _Message(text: l10n.noAnswerBody(device.host)),
-      FleetHealth.unsupported => _Message(text: l10n.evDeviceUnsupported),
+      FleetHealth.noAnswer || FleetHealth.unsupported => const SizedBox.shrink(),
       _ => _ChannelTable(
         controller: controller,
         device: device,
@@ -236,6 +242,22 @@ class _DeviceCard extends StatelessWidget {
               onOpenChannel: open,
             ),
             const SizedBox(height: 8),
+            // The amp's own problems at its card (F1b): what happened and
+            // what to do. Channel and value problems show at the channel.
+            for (final p in controller.problems.ofDevice(device.host))
+              if (p.place == ProblemPlace.device && p.code != ProblemCode.devTelemetryStale)
+                Padding(
+                  key: AppKeys.problemNotice(device.host),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ProblemNotice(
+                    controller: controller,
+                    problem: p,
+                    dense: table,
+                    actionLabel: _canRetry(p.code) ? l10n.problemRetry : null,
+                    actionKey: AppKeys.problemNoticeRetry(device.host),
+                    onAction: _canRetry(p.code) ? () => controller.fleet?.retry(device.host) : null,
+                  ),
+                ),
             body,
             if (demo != null && device.generation != null) ...[
               const SizedBox(height: 8),
@@ -253,6 +275,8 @@ class _DeviceCard extends StatelessWidget {
     );
   }
 }
+
+bool _canRetry(ProblemCode c) => c == ProblemCode.devNoAnswer || c == ProblemCode.devOffline;
 
 class _Message extends StatelessWidget {
   const _Message({super.key, required this.text, this.busy = false});

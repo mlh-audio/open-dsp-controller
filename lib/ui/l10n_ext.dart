@@ -6,6 +6,7 @@ import '../app/fleet.dart';
 import '../core/core.dart';
 import '../demo/demo_fleet.dart';
 import '../l10n/app_localizations.dart';
+import 'problem_texts.dart';
 
 export '../l10n/app_localizations.dart';
 
@@ -88,6 +89,8 @@ extension AppLocalizationsX on AppLocalizations {
 
   String event(LogEvent e) {
     final text = switch (e.kind) {
+      // A coded problem reads as its catalogue title.
+      EventKind.problem || EventKind.transportFailed when e.code != null => problemTitle(e.code!),
       EventKind.modeLive => evModeLive,
       EventKind.modeDemo => evModeDemo,
       EventKind.hostAdded => evHostAdded,

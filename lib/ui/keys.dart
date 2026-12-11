@@ -189,4 +189,31 @@ abstract final class AppKeys {
   static const aboutVersion = ValueKey('about_version');
   static const aboutCopyright = ValueKey('about_copyright');
   static const aboutLicences = ValueKey('btn_about_licences');
+
+  // Problems (error catalogue, F1b): top bar counter, list, help page,
+  // notices at the spot, diagnostics.
+  static const problemCounter = ValueKey('btn_problem_counter');
+  static const problemCount = ValueKey('problem_count');
+  static const problemList = ValueKey('problem_list');
+  static const problemListEmpty = ValueKey('problem_list_empty');
+  static const problemFullLog = ValueKey('btn_problem_full_log');
+  static ValueKey<String> problemItem(String key) => ValueKey('problem_item_$key');
+  static ValueKey<String> problemHelp(String key) => ValueKey('btn_problem_help_$key');
+  static ValueKey<String> problemDismiss(String key) => ValueKey('btn_problem_dismiss_$key');
+  static ValueKey<String> problemNoticeHelp(String key) => ValueKey('btn_problem_notice_help_$key');
+  static ValueKey<String> problemNotice(String host) => ValueKey('problem_notice_$host');
+  static const networkProblem = ValueKey('problem_notice_network');
+  static const problemHelpSheet = ValueKey('problem_help');
+  static const problemHelpClose = ValueKey('btn_problem_help_close');
+  static const problemCode = ValueKey('problem_code');
+  static const problemCopy = ValueKey('btn_problem_copy');
+  static const problemRetry = ValueKey('btn_problem_retry');
+  static const problemAccept = ValueKey('btn_problem_accept');
+  static const problemSetAgain = ValueKey('btn_problem_set_again');
+  static const problemShowMe = ValueKey('btn_problem_show_me');
+  static ValueKey<String> problemNoticeRetry(String host) => ValueKey('btn_problem_retry_$host');
+  static const networkRetry = ValueKey('btn_network_retry');
+  static const diagSave = ValueKey('btn_diag_save');
+  static const diagResult = ValueKey('diag_result');
+  static const eventLogDiagSave = ValueKey('btn_event_log_diag_save');
 }

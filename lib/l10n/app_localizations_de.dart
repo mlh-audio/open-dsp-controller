@@ -1150,4 +1150,1003 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get evProblem => 'Problem';
+
+  @override
+  String get problemNetPortInUseTitle => 'Netzwerk-Port belegt';
+
+  @override
+  String get problemNetPortInUseCause =>
+      'Ein anderes Programm auf diesem Rechner nutzt den Steuer-Port (UDP 45454) schon, oft die Software des Herstellers oder ein zweites Fenster dieser App.';
+
+  @override
+  String get problemNetPortInUseAction =>
+      'Beende das andere Programm und tippe dann auf Erneut versuchen.';
+
+  @override
+  String get problemNetBindFailedTitle => 'Netzwerk konnte nicht geöffnet werden';
+
+  @override
+  String get problemNetBindFailedCause =>
+      'Das Betriebssystem hat die Netzwerkverbindung zu den Verstärkern nicht geöffnet.';
+
+  @override
+  String get problemNetBindFailedAction =>
+      'Prüfe, ob ein Netzwerk verbunden ist, und tippe auf Erneut versuchen. Passiert es wieder, speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemNetNoInterfaceTitle => 'Kein Netzwerk verbunden';
+
+  @override
+  String get problemNetNoInterfaceCause =>
+      'Dieser Rechner hat keine aktive Netzwerkverbindung (Kabel oder WLAN), über die Verstärker erreichbar sind.';
+
+  @override
+  String get problemNetNoInterfaceAction =>
+      'Verbinde den Rechner mit dem Netzwerk der Verstärker und suche erneut.';
+
+  @override
+  String get problemNetPermissionDeniedTitle => 'Zugriff auf lokales Netzwerk nicht erlaubt';
+
+  @override
+  String get problemNetPermissionDeniedCause =>
+      'Das Betriebssystem sperrt diese App für das lokale Netzwerk.';
+
+  @override
+  String get problemNetPermissionDeniedAction =>
+      'Erlaube der App den Zugriff auf das lokale Netzwerk in den Systemeinstellungen (Datenschutz, Lokales Netzwerk) und starte die App neu.';
+
+  @override
+  String get problemNetSendFailedTitle => 'Nachricht konnte nicht gesendet werden';
+
+  @override
+  String get problemNetSendFailedCause =>
+      'Das Betriebssystem hat eine Nachricht an diesen Verstärker abgelehnt, zum Beispiel weil das Netzwerk gerade getrennt wurde.';
+
+  @override
+  String get problemNetSendFailedAction =>
+      'Prüfe die Netzwerkverbindung. Die App versucht es bei der nächsten Änderung erneut.';
+
+  @override
+  String get problemNetSocketLostTitle => 'Netzwerkverbindung verloren';
+
+  @override
+  String get problemNetSocketLostCause =>
+      'Das Betriebssystem hat die Netzwerkverbindung der App zu den Verstärkern geschlossen, zum Beispiel nach dem Ruhezustand oder einem Netzwerkwechsel.';
+
+  @override
+  String get problemNetSocketLostAction =>
+      'Tippe auf Erneut versuchen, um das Netzwerk neu zu öffnen. Deine Show bleibt offen.';
+
+  @override
+  String get problemDiscNothingFoundTitle => 'Keine Verstärker gefunden';
+
+  @override
+  String get problemDiscNothingFoundCause =>
+      'Die Suche hat keine Antwort bekommen. Verstärker antworten nur im selben Netzwerksegment und nur, wenn sie eingeschaltet sind.';
+
+  @override
+  String get problemDiscNothingFoundAction =>
+      'Prüfe Strom, Kabel und ob der Rechner im selben Netzwerk ist. Oder füge einen Verstärker über seine IP-Adresse hinzu.';
+
+  @override
+  String get problemDiscMultiNicTitle => 'Mehrere Netzwerke verbunden';
+
+  @override
+  String get problemDiscMultiNicCause =>
+      'Dieser Rechner ist mit mehr als einem Netzwerk verbunden. Die Suche erreicht eventuell nicht alle.';
+
+  @override
+  String get problemDiscMultiNicAction =>
+      'Fehlt ein Verstärker, füge ihn über seine IP-Adresse hinzu oder trenne das nicht benötigte Netzwerk.';
+
+  @override
+  String get problemDiscIpProblemTitle => 'Verstärker meldet IP-Problem';
+
+  @override
+  String get problemDiscIpProblemCause =>
+      'Der Verstärker meldet selbst, dass seine Netzwerkadresse nicht zum Netzwerk passt.';
+
+  @override
+  String get problemDiscIpProblemAction =>
+      'Prüfe die IP-Einstellungen am Gerät. Öffnen ist gesperrt, bis der Verstärker eine gültige Adresse meldet.';
+
+  @override
+  String get problemDiscDuplicateIpTitle => 'Zwei Verstärker mit derselben IP-Adresse';
+
+  @override
+  String get problemDiscDuplicateIpCause =>
+      'Zwei Geräte antworten mit derselben IP-Adresse. Nachrichten können beim falschen Verstärker ankommen.';
+
+  @override
+  String get problemDiscDuplicateIpAction =>
+      'Gib jedem Verstärker eine eigene IP-Adresse, bevor du Einstellungen änderst.';
+
+  @override
+  String get problemDiscInvalidIpTitle => 'Keine gültige IP-Adresse';
+
+  @override
+  String get problemDiscInvalidIpCause =>
+      'Die eingegebene Adresse ist keine IPv4-Adresse wie 192.168.1.20.';
+
+  @override
+  String get problemDiscInvalidIpAction =>
+      'Gib vier Zahlen von 0 bis 255 ein, getrennt durch Punkte.';
+
+  @override
+  String get problemDevNoAnswerTitle => 'Verstärker antwortet nicht';
+
+  @override
+  String get problemDevNoAnswerCause =>
+      'Der Verstärker unter dieser Adresse hat nicht geantwortet. Er ist vielleicht aus, in einem anderen Netzwerk oder hat eine andere IP-Adresse.';
+
+  @override
+  String get problemDevNoAnswerAction =>
+      'Prüfe Strom, Kabel und IP-Adresse und tippe dann auf Erneut versuchen.';
+
+  @override
+  String get problemDevConnectSlowTitle => 'Verbinden dauert lange';
+
+  @override
+  String get problemDevConnectSlowCause =>
+      'Der Verstärker antwortet, aber das Lesen seines Zustands dauert länger als üblich. Das Netzwerk ist vielleicht ausgelastet oder verliert Nachrichten.';
+
+  @override
+  String get problemDevConnectSlowAction =>
+      'Warte einen Moment. Bleibt es so, prüfe Kabel und Switches zwischen Rechner und Verstärker.';
+
+  @override
+  String get problemDevOfflineTitle => 'Verstärker offline';
+
+  @override
+  String get problemDevOfflineCause =>
+      'Der Verstärker antwortet nicht mehr. Er wurde ausgeschaltet, ausgesteckt oder das Netzwerk dazwischen ist unterbrochen.';
+
+  @override
+  String get problemDevOfflineAction =>
+      'Prüfe Strom und Kabel. Die App verbindet sich von selbst neu und liest den Zustand wieder, ohne etwas zu senden.';
+
+  @override
+  String get problemDevBackOnlineTitle => 'Verstärker wieder online';
+
+  @override
+  String get problemDevBackOnlineCause =>
+      'Der Verstärker antwortet wieder. Sein Zustand wurde neu gelesen; zwischendurch geänderte Werte sind als am Gerät geändert markiert.';
+
+  @override
+  String get problemDevBackOnlineAction => 'Nichts zu tun.';
+
+  @override
+  String get problemDevTelemetryStaleTitle => 'Live-Werte nicht aktuell';
+
+  @override
+  String get problemDevTelemetryStaleCause =>
+      'Der Verstärker antwortet, aber seine Live-Werte (Pegel, Temperatur) sind seit über einer Sekunde nicht aktualisiert.';
+
+  @override
+  String get problemDevTelemetryStaleAction =>
+      'Meist verschwindet das von selbst. Bleibt es, prüfe Netzwerklast und Kabel.';
+
+  @override
+  String get problemDevHeartbeatFailedTitle => 'Abfrage der Live-Werte fehlgeschlagen';
+
+  @override
+  String get problemDevHeartbeatFailedCause =>
+      'Eine Abfrage der Live-Werte blieb ohne Antwort. Einzelne Verluste sind in einem ausgelasteten Netzwerk normal.';
+
+  @override
+  String get problemDevHeartbeatFailedAction =>
+      'Nichts zu tun, solange der Verstärker nicht offline geht.';
+
+  @override
+  String get problemDevHeartbeatMalformedTitle => 'Live-Werte nicht lesbar';
+
+  @override
+  String get problemDevHeartbeatMalformedCause =>
+      'Der Verstärker sendet Live-Werte in einer Form, die diese App nicht lesen kann. Pegel und Kanalstatus werden nicht angezeigt.';
+
+  @override
+  String get problemDevHeartbeatMalformedAction =>
+      'Einstellungen funktionieren weiter. Speichere eine Diagnosedatei und schicke sie mit der Firmware-Version des Verstärkers an den Support.';
+
+  @override
+  String get problemDevUnsupportedFirmwareTitle => 'Firmware nicht unterstützt';
+
+  @override
+  String get problemDevUnsupportedFirmwareCause =>
+      'Dieser Verstärker hat eine Firmware, die diese App nicht kennt. Zum Schutz des Verstärkers sendet die App nichts an ihn.';
+
+  @override
+  String get problemDevUnsupportedFirmwareAction =>
+      'Nutze für diesen Verstärker die Software des Herstellers oder schicke eine Diagnosedatei, damit der Support die Firmware prüfen kann.';
+
+  @override
+  String get problemDevUnsupportedLayoutTitle => 'Verstärkermodell nicht unterstützt';
+
+  @override
+  String get problemDevUnsupportedLayoutCause =>
+      'Der Verstärker meldet einen Kanalaufbau oder ein Modell, das diese App nicht unterstützt. Zum Schutz des Verstärkers sendet die App nichts an ihn.';
+
+  @override
+  String get problemDevUnsupportedLayoutAction =>
+      'Nutze für diesen Verstärker die Software des Herstellers oder schicke eine Diagnosedatei an den Support.';
+
+  @override
+  String get problemDevClassMismatchTitle => 'Leistungsklasse passt nicht';
+
+  @override
+  String get problemDevClassMismatchCause =>
+      'Die Leistungsklasse des Verstärkers weicht von der in der Show oder im Preset ab. Limiter- und Gain-Werte passen eventuell nicht.';
+
+  @override
+  String get problemDevClassMismatchAction =>
+      'Prüfe, ob der richtige Verstärker unter dieser Adresse ist, und prüfe dann die Limiter.';
+
+  @override
+  String get problemDevLockedForeignTitle => 'Von anderem Steuerrechner belegt';
+
+  @override
+  String get problemDevLockedForeignCause =>
+      'Ein anderer Rechner überträgt gerade ein Preset oder FIR-Filter an diesen Verstärker. Änderungen von hier werden so lange zurückgehalten.';
+
+  @override
+  String get problemDevLockedForeignAction =>
+      'Warte, bis die andere Übertragung fertig ist. Die Sperre endet von selbst.';
+
+  @override
+  String get problemDevLockedOwnTitle => 'Übertragung läuft';
+
+  @override
+  String get problemDevLockedOwnCause =>
+      'Diese App überträgt gerade ein Preset oder FIR-Filter an den Verstärker. Andere Änderungen warten, bis sie fertig ist.';
+
+  @override
+  String get problemDevLockedOwnAction => 'Warte, bis die Übertragung fertig ist.';
+
+  @override
+  String get problemDevChangedOnDeviceTitle => 'Am Gerät geändert';
+
+  @override
+  String get problemDevChangedOnDeviceCause =>
+      'Dieser Wert wurde außerhalb dieser App geändert, am Verstärker selbst oder von einem anderen Steuerrechner. Die App zeigt den Wert des Verstärkers.';
+
+  @override
+  String get problemDevChangedOnDeviceAction =>
+      'Nichts zu tun. Setze den Wert hier neu, wenn du deinen alten Wert zurück willst.';
+
+  @override
+  String get problemDevCommErrorTitle => 'Kommunikationsproblem';
+
+  @override
+  String get problemDevCommErrorCause =>
+      'Mehrere Änderungen hintereinander blieben ohne Antwort, obwohl der Verstärker noch Live-Werte meldet. Nachrichten gehen unterwegs verloren.';
+
+  @override
+  String get problemDevCommErrorAction =>
+      'Prüfe Kabel und Switches und dass kein anderes Programm mit dem Verstärker spricht. Die Meldung verschwindet mit der nächsten bestätigten Änderung.';
+
+  @override
+  String get problemDevStateUndecodableTitle => 'Zustand des Verstärkers nicht lesbar';
+
+  @override
+  String get problemDevStateUndecodableCause =>
+      'Der Zustand, den der Verstärker geschickt hat, konnte nicht vollständig gelesen werden. Die App ändert nichts, was sie nicht lesen konnte.';
+
+  @override
+  String get problemDevStateUndecodableAction =>
+      'Tippe auf Erneut versuchen. Bleibt es, speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemDevResumedTitle => 'App fortgesetzt';
+
+  @override
+  String get problemDevResumedCause =>
+      'Die App war im Hintergrund. Die Zustände der Verstärker wurden neu gelesen, um zwischenzeitliche Änderungen zu erkennen.';
+
+  @override
+  String get problemDevResumedAction => 'Nichts zu tun.';
+
+  @override
+  String get problemWriteNoAckTitle => 'Änderung nicht bestätigt';
+
+  @override
+  String get problemWriteNoAckCause =>
+      'Der Verstärker hat die Änderung auch nach mehreren Versuchen nicht bestätigt. Sie ist vielleicht nicht angekommen.';
+
+  @override
+  String get problemWriteNoAckAction =>
+      'Prüfe die Verbindung und setze den Wert erneut. Das Feld zeigt, was der Verstärker wirklich hat.';
+
+  @override
+  String get problemWriteNoReadbackTitle => 'Wert konnte nicht zurückgelesen werden';
+
+  @override
+  String get problemWriteNoReadbackCause =>
+      'Die Änderung wurde gesendet, aber das Zurücklesen vom Verstärker ist fehlgeschlagen. Ob der Verstärker sie übernommen hat, ist unklar.';
+
+  @override
+  String get problemWriteNoReadbackAction =>
+      'Setze den Wert erneut oder warte auf das nächste automatische Lesen.';
+
+  @override
+  String get problemWriteDeviatingTitle => 'Verstärker hat anderen Wert';
+
+  @override
+  String get problemWriteDeviatingCause =>
+      'Nach der Änderung meldet der Verstärker einen anderen Wert als den gesetzten. Der Verstärker rundet den Wert vielleicht oder lehnt ihn ab.';
+
+  @override
+  String get problemWriteDeviatingAction =>
+      'Vergleiche die Werte unten. Setze den Wert erneut oder übernimm den Wert des Verstärkers.';
+
+  @override
+  String get problemWriteOutOfRangeTitle => 'Wert außerhalb des Bereichs';
+
+  @override
+  String get problemWriteOutOfRangeCause =>
+      'Der Wert liegt außerhalb des Bereichs, den dieser Verstärker annimmt. Es wurde nichts gesendet.';
+
+  @override
+  String get problemWriteOutOfRangeAction =>
+      'Gib einen Wert innerhalb des unten angezeigten Bereichs ein.';
+
+  @override
+  String get problemWriteInvalidTitle => 'Wert nicht angenommen';
+
+  @override
+  String get problemWriteInvalidCause =>
+      'Die App hat diesen Wert vor dem Senden abgelehnt, weil er nicht zu diesem Parameter passt. Es wurde nichts gesendet.';
+
+  @override
+  String get problemWriteInvalidAction =>
+      'Prüfe den Wert. Sieht er richtig aus, speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemWriteNameInvalidTitle => 'Name nicht möglich';
+
+  @override
+  String get problemWriteNameInvalidCause =>
+      'Der Name ist zu lang oder enthält Zeichen, die der Verstärker nicht speichern kann. Es wurde nichts gesendet.';
+
+  @override
+  String get problemWriteNameInvalidAction =>
+      'Verwende einen kürzeren Namen nur mit Buchstaben, Ziffern und einfachen Satzzeichen.';
+
+  @override
+  String get problemWriteBlockedPlatformTitle => 'Auf diesem Verstärker nicht verfügbar';
+
+  @override
+  String get problemWriteBlockedPlatformCause =>
+      'Diese Einstellung gibt es nur auf der anderen Verstärker-Plattform.';
+
+  @override
+  String get problemWriteBlockedPlatformAction => 'Nichts zu tun.';
+
+  @override
+  String get problemWriteNotTakenByImportTitle => 'Auf diesem Verstärker nur lesbar';
+
+  @override
+  String get problemWriteNotTakenByImportCause =>
+      'Diese Plattform übernimmt die Einstellung nicht aus einer Preset-Übertragung, und ein direkter Befehl dafür ist noch nicht bekannt. Die App zeigt den Wert, kann ihn aber nicht ändern.';
+
+  @override
+  String get problemWriteNotTakenByImportAction =>
+      'Ändere ihn am Verstärker selbst oder mit der Software des Herstellers.';
+
+  @override
+  String get problemWriteNotNowTitle => 'Gerade nicht möglich';
+
+  @override
+  String get problemWriteNotNowCause =>
+      'Der Verstärker ist offline, verbindet noch oder ist mit einer Übertragung beschäftigt, deshalb werden Änderungen zurückgehalten.';
+
+  @override
+  String get problemWriteNotNowAction =>
+      'Warte, bis der Verstärker synchron ist, und versuche es dann erneut.';
+
+  @override
+  String get problemWriteViaImportTitle => 'Als komplette Übertragung gesendet';
+
+  @override
+  String get problemWriteViaImportCause =>
+      'Für diese Einstellung gibt es keinen direkten Befehl, deshalb sendet die App den kompletten Zustand und prüft ihn danach. Das dauert einige Sekunden.';
+
+  @override
+  String get problemWriteViaImportAction =>
+      'Nichts zu tun. Schalte den Verstärker während der Übertragung nicht aus.';
+
+  @override
+  String get problemMuteAllPartialTitle => 'Nicht alle Verstärker stumm';
+
+  @override
+  String get problemMuteAllPartialCause =>
+      'Alle stumm hat nicht jeden Verstärker erreicht. Die unten genannten Verstärker spielen eventuell noch.';
+
+  @override
+  String get problemMuteAllPartialAction =>
+      'Schalte diese Verstärker sofort von Hand stumm oder prüfe ihre Verbindung.';
+
+  @override
+  String get problemLimPeakUnverifiedTitle => 'Peak-Limiter nicht geprüft';
+
+  @override
+  String get problemLimPeakUnverifiedCause =>
+      'Bekannte Einschränkung der älteren Plattform: eine Peak-Limiter-Änderung kann nicht zurückgelesen werden, deshalb kann die App nicht bestätigen, dass sie wirkt.';
+
+  @override
+  String get problemLimPeakUnverifiedAction =>
+      'Nutze Neu schreiben am Kanal, um den Limiter erneut zu senden. Prüfe die Ausgabe am Verstärker, wenn es darauf ankommt.';
+
+  @override
+  String get problemLimAboveClassMaxTitle => 'Limiter über dem Maximum';
+
+  @override
+  String get problemLimAboveClassMaxCause =>
+      'Der Limiter-Wert liegt über dem, was die Leistungsklasse dieses Verstärkers erlaubt. Es wurde nichts gesendet.';
+
+  @override
+  String get problemLimAboveClassMaxAction =>
+      'Gib einen Wert bis zum unten angezeigten Maximum ein.';
+
+  @override
+  String get problemOutModeKeptTitle => 'Ausgangsmodus nicht geändert';
+
+  @override
+  String get problemOutModeKeptCause =>
+      'Der Verstärker hat nach der Änderung seinen bisherigen Ausgangsmodus behalten.';
+
+  @override
+  String get problemOutModeKeptAction =>
+      'Prüfe den Modus am Verstärker und versuche es erneut. Bleibt es, speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemChFaultTitle => 'Kanalschutz aktiv';
+
+  @override
+  String get problemChFaultCause =>
+      'Der Verstärker hat diesen Kanal in den Schutz geschaltet. Er spielt nicht.';
+
+  @override
+  String get problemChFaultAction =>
+      'Prüfe Lautsprecher, Kabel und Last an diesem Ausgang. Der Verstärker erholt sich meist von selbst, wenn die Ursache weg ist.';
+
+  @override
+  String get problemChShortOverloadTitle => 'Kurzschluss oder Überlast';
+
+  @override
+  String get problemChShortOverloadCause =>
+      'Der Verstärker erkennt einen Kurzschluss oder eine zu niedrige Impedanz an diesem Ausgang.';
+
+  @override
+  String get problemChShortOverloadAction =>
+      'Prüfe das Lautsprecherkabel auf Kurzschluss und die Gesamtimpedanz der angeschlossenen Lautsprecher.';
+
+  @override
+  String get problemChDcProtectTitle => 'DC-Schutz';
+
+  @override
+  String get problemChDcProtectCause =>
+      'Der Verstärker hat Gleichspannung an diesem Ausgang erkannt und ihn zum Schutz der Lautsprecher abgeschaltet.';
+
+  @override
+  String get problemChDcProtectAction =>
+      'Trenne den Lautsprecher und lass den Verstärker prüfen, wenn das nicht verschwindet.';
+
+  @override
+  String get problemChPowerErrorTitle => 'Fehler im Netzteil';
+
+  @override
+  String get problemChPowerErrorCause =>
+      'Der Verstärker meldet ein Problem mit der Stromversorgung an diesem Kanal.';
+
+  @override
+  String get problemChPowerErrorAction =>
+      'Prüfe die Netzversorgung. Bleibt es, schalte den Verstärker aus und lass ihn prüfen.';
+
+  @override
+  String get problemChOverTempTitle => 'Übertemperatur';
+
+  @override
+  String get problemChOverTempCause =>
+      'Dieser Kanal ist zu heiß, der Verstärker hat die Ausgabe reduziert oder gestoppt.';
+
+  @override
+  String get problemChOverTempAction =>
+      'Prüfe Belüftung und Luftstrom und reduziere den Pegel. Der Kanal kommt zurück, wenn er abgekühlt ist.';
+
+  @override
+  String get problemChOpenLoadTitle => 'Kein Lautsprecher erkannt';
+
+  @override
+  String get problemChOpenLoadCause =>
+      'Der Verstärker erkennt keine Last an diesem Ausgang: kein Lautsprecher angeschlossen oder ein defektes Kabel.';
+
+  @override
+  String get problemChOpenLoadAction =>
+      'Soll hier ein Lautsprecher hängen, prüfe Stecker und Kabel.';
+
+  @override
+  String get problemChClipTitle => 'Übersteuerung';
+
+  @override
+  String get problemChClipCause =>
+      'Das Signal auf diesem Kanal ist zu laut und wird abgeschnitten.';
+
+  @override
+  String get problemChClipAction => 'Reduziere den Eingangspegel oder die Kanalverstärkung.';
+
+  @override
+  String get problemChLimitingTitle => 'Limiter aktiv';
+
+  @override
+  String get problemChLimitingCause =>
+      'Der Limiter dieses Kanals reduziert den Pegel, wie eingestellt.';
+
+  @override
+  String get problemChLimitingAction =>
+      'Nichts zu tun, außer er begrenzt dauernd; dann reduziere den Pegel.';
+
+  @override
+  String get problemChUnknownTitle => 'Unbekannter Kanalstatus';
+
+  @override
+  String get problemChUnknownCause =>
+      'Der Verstärker meldet einen Kanalstatus, den diese App nicht kennt.';
+
+  @override
+  String get problemChUnknownAction =>
+      'Sieh auf das Display des Verstärkers. Schicke eine Diagnosedatei, damit der Support diesen Status ergänzen kann.';
+
+  @override
+  String get problemImportPlatformMismatchTitle => 'Preset ist für die andere Plattform';
+
+  @override
+  String get problemImportPlatformMismatchCause =>
+      'Diese Preset-Datei wurde für die andere Verstärker-Plattform erstellt. Es wurde nichts gesendet.';
+
+  @override
+  String get problemImportPlatformMismatchAction =>
+      'Öffne ein Preset, das für die Plattform dieses Verstärkers erstellt wurde.';
+
+  @override
+  String get problemImportV119AsV118Title => 'Preset zu neu für diesen Verstärker';
+
+  @override
+  String get problemImportV119AsV118Cause =>
+      'Dieses Preset stammt von der neueren Plattform und kann nicht für die ältere umgewandelt werden. Es wurde nichts gesendet.';
+
+  @override
+  String get problemImportV119AsV118Action =>
+      'Nutze ein Preset, das für die ältere Plattform erstellt wurde.';
+
+  @override
+  String get problemImportPresetInvalidTitle => 'Preset enthält ungültige Werte';
+
+  @override
+  String get problemImportPresetInvalidCause =>
+      'Einige Werte im Preset liegen außerhalb dessen, was der Verstärker annimmt. Es wurde nichts gesendet.';
+
+  @override
+  String get problemImportPresetInvalidAction =>
+      'Prüfe die unten genannten Felder im Preset oder nutze ein anderes Preset.';
+
+  @override
+  String get problemImportReadFailedTitle => 'Zustand des Verstärkers nicht lesbar';
+
+  @override
+  String get problemImportReadFailedCause =>
+      'Vor oder nach der Übertragung konnte der Zustand des Verstärkers nicht gelesen werden, deshalb lässt sich die Übertragung nicht prüfen.';
+
+  @override
+  String get problemImportReadFailedAction => 'Prüfe die Verbindung und versuche es erneut.';
+
+  @override
+  String get problemImportReadbackDiffersTitle => 'Übertragung nicht vollständig übernommen';
+
+  @override
+  String get problemImportReadbackDiffersCause =>
+      'Nach der Übertragung meldet der Verstärker für die unten genannten Felder andere Werte als gesendet.';
+
+  @override
+  String get problemImportReadbackDiffersAction =>
+      'Versuche die Übertragung erneut. Weichen dieselben Felder wieder ab, speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemImportFieldsIgnoredTitle => 'Einige Felder werden nicht übertragen';
+
+  @override
+  String get problemImportFieldsIgnoredCause =>
+      'Diese Plattform ignoriert einige Felder einer Preset-Übertragung (bekannte Einschränkung). Sie behalten ihren aktuellen Wert am Verstärker.';
+
+  @override
+  String get problemImportFieldsIgnoredAction =>
+      'Nichts zu tun. Stelle diese Felder bei Bedarf am Verstärker ein.';
+
+  @override
+  String get problemImportConvertedTitle => 'Preset wurde umgewandelt';
+
+  @override
+  String get problemImportConvertedCause =>
+      'Das Preset stammt von der älteren Plattform und wurde für diesen Verstärker umgewandelt. Der Verstärker passt beim Übernehmen eventuell einige Pegel an.';
+
+  @override
+  String get problemImportConvertedAction => 'Prüfe Pegel und Limiter nach der Übertragung.';
+
+  @override
+  String get problemSceneDirUnreadableTitle => 'Szenenliste nicht lesbar';
+
+  @override
+  String get problemSceneDirUnreadableCause =>
+      'Die Liste der am Verstärker gespeicherten Szenen konnte nicht gelesen werden.';
+
+  @override
+  String get problemSceneDirUnreadableAction => 'Prüfe die Verbindung und versuche es erneut.';
+
+  @override
+  String get problemSceneSlotEmptyTitle => 'Szenenplatz ist leer';
+
+  @override
+  String get problemSceneSlotEmptyCause =>
+      'Auf diesem Platz ist am Verstärker keine Szene gespeichert. Es wurde nichts abgerufen.';
+
+  @override
+  String get problemSceneSlotEmptyAction => 'Wähle einen Platz mit gespeicherter Szene.';
+
+  @override
+  String get problemSceneSlotErasedRestoredTitle => 'Leere Szene, Zustand wiederhergestellt';
+
+  @override
+  String get problemSceneSlotErasedRestoredCause =>
+      'Der Platz enthielt eine gelöschte Szene, die die Limiter des Verstärkers geleert hätte. Die App hat den vorherigen Zustand wiederhergestellt.';
+
+  @override
+  String get problemSceneSlotErasedRestoredAction =>
+      'Prüfe die Limiter des Verstärkers und speichere dann eine gültige Szene auf diesen Platz.';
+
+  @override
+  String get problemSceneSlotErasedNotRestoredTitle => 'Leere Szene, Limiter evtl. aus';
+
+  @override
+  String get problemSceneSlotErasedNotRestoredCause =>
+      'Der Platz enthielt eine gelöschte Szene, und das Wiederherstellen des vorherigen Zustands ist fehlgeschlagen. Die Limiter des Verstärkers sind eventuell geleert.';
+
+  @override
+  String get problemSceneSlotErasedNotRestoredAction =>
+      'Schalte den Verstärker jetzt stumm und prüfe die Limiter, bevor wieder gespielt wird.';
+
+  @override
+  String get problemSceneSaveUnconfirmedTitle => 'Speichern der Szene nicht bestätigt';
+
+  @override
+  String get problemSceneSaveUnconfirmedCause =>
+      'Der Verstärker hat nicht bestätigt, dass die Szene gespeichert wurde.';
+
+  @override
+  String get problemSceneSaveUnconfirmedAction =>
+      'Speichere die Szene erneut und prüfe die Szenenliste.';
+
+  @override
+  String get problemFirFileInvalidTitle => 'FIR-Datei nicht nutzbar';
+
+  @override
+  String get problemFirFileInvalidCause =>
+      'Die Datei ist kein gültiges FIR-Filter für diesen Verstärker (falsches Format oder falsche Anzahl Taps).';
+
+  @override
+  String get problemFirFileInvalidAction =>
+      'Exportiere das Filter erneut mit der erwarteten Anzahl Taps und versuche es noch einmal.';
+
+  @override
+  String get problemFirNoReadbackTitle => 'FIR-Filter nicht geprüft';
+
+  @override
+  String get problemFirNoReadbackCause =>
+      'Das FIR-Filter wurde gesendet, aber das Zurücklesen ist fehlgeschlagen. Ob der Verstärker es nutzt, ist unklar.';
+
+  @override
+  String get problemFirNoReadbackAction =>
+      'Sende das Filter erneut. Lass den Kanal stumm, bis es geprüft ist.';
+
+  @override
+  String get problemFirReadbackDiffersTitle => 'FIR-Filter weicht am Verstärker ab';
+
+  @override
+  String get problemFirReadbackDiffersCause =>
+      'Das vom Verstärker zurückgelesene FIR-Filter weicht vom gesendeten ab.';
+
+  @override
+  String get problemFirReadbackDiffersAction =>
+      'Sende das Filter erneut. Weicht es weiter ab, speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemFileSdInvalidTitle => 'Preset-Datei nicht lesbar';
+
+  @override
+  String get problemFileSdInvalidCause =>
+      'Die Datei ist keine Preset-Datei, die diese App lesen kann, oder sie ist beschädigt.';
+
+  @override
+  String get problemFileSdInvalidAction =>
+      'Prüfe, ob du die richtige Datei gewählt hast, oder exportiere sie erneut.';
+
+  @override
+  String get problemFileShowInvalidTitle => 'Show-Datei beschädigt';
+
+  @override
+  String get problemFileShowInvalidCause =>
+      'Die Show-Datei konnte nicht gelesen werden. Sie ist vielleicht beschädigt oder unvollständig.';
+
+  @override
+  String get problemFileShowInvalidAction =>
+      'Öffne eine andere Show. Schicke eine Diagnosedatei an den Support, wenn die Show wichtig ist.';
+
+  @override
+  String get problemFileShowNewerTitle => 'Show aus neuerer App-Version';
+
+  @override
+  String get problemFileShowNewerCause =>
+      'Diese Show wurde mit einer neueren Version der App gespeichert. Einige Einstellungen fehlen hier eventuell.';
+
+  @override
+  String get problemFileShowNewerAction =>
+      'Aktualisiere die App, um die Show vollständig zu öffnen.';
+
+  @override
+  String get problemFileIoTitle => 'Datei nicht lesbar oder speicherbar';
+
+  @override
+  String get problemFileIoCause =>
+      'Das Betriebssystem hat das Lesen oder Schreiben der Datei abgelehnt, zum Beispiel weil der Speicher voll ist oder der Zugriff verweigert wurde.';
+
+  @override
+  String get problemFileIoAction =>
+      'Prüfe freien Speicherplatz und Zugriffsrechte und versuche es erneut.';
+
+  @override
+  String get problemAppUnexpectedTitle => 'Unerwarteter Fehler in der App';
+
+  @override
+  String get problemAppUnexpectedCause =>
+      'In der App ist etwas schiefgegangen, womit sie nicht gerechnet hat. Die Verstärker behalten ihre aktuellen Einstellungen.';
+
+  @override
+  String get problemAppUnexpectedAction =>
+      'Speichere eine Diagnosedatei und schicke sie an den Support. Verhält sich die App seltsam, starte sie neu; die Show wird automatisch gespeichert.';
+
+  @override
+  String get problemAppCrashNativeTitle => 'App wurde unerwartet beendet';
+
+  @override
+  String get problemAppCrashNativeCause =>
+      'Die App wurde beim letzten Mal unerwartet beendet. Die Verstärker haben ihre Einstellungen behalten.';
+
+  @override
+  String get problemAppCrashNativeAction =>
+      'Speichere eine Diagnosedatei und schicke sie an den Support.';
+
+  @override
+  String get problemAppSettingsResetTitle => 'Einstellungen zurückgesetzt';
+
+  @override
+  String get problemAppSettingsResetCause =>
+      'Die App-Einstellungen konnten nicht gelesen werden und wurden auf die Standardwerte gesetzt. Deine Shows sind nicht betroffen.';
+
+  @override
+  String get problemAppSettingsResetAction =>
+      'Prüfe Sprache, Darstellung und die übrigen Einstellungen.';
+
+  @override
+  String get problemAppAutosaveRecoveredTitle => 'Show wiederhergestellt';
+
+  @override
+  String get problemAppAutosaveRecoveredCause =>
+      'Die Show wurde nicht normal geschlossen. Die App hat die zuletzt automatisch gespeicherte Version geöffnet.';
+
+  @override
+  String get problemAppAutosaveRecoveredAction => 'Prüfe die letzten Änderungen der Show.';
+
+  @override
+  String get problemAppUiPinWrongTitle => 'Falsche PIN';
+
+  @override
+  String get problemAppUiPinWrongCause => 'Die PIN zum Entsperren der App war nicht richtig.';
+
+  @override
+  String get problemAppUiPinWrongAction => 'Gib die PIN erneut ein.';
+
+  @override
+  String get problemGroupMemberFailedTitle => 'Gruppenänderung nicht vollständig';
+
+  @override
+  String get problemGroupMemberFailedCause =>
+      'Eine Änderung für eine Gruppe hat nicht jeden Verstärker der Gruppe erreicht. Die unten genannten Verstärker haben andere Werte.';
+
+  @override
+  String get problemGroupMemberFailedAction =>
+      'Prüfe die Verbindung dieser Verstärker und setze den Wert erneut.';
+
+  @override
+  String get problemGroupBandConflictTitle => 'Gruppenfilter-Konflikt';
+
+  @override
+  String get problemGroupBandConflictCause =>
+      'Der Gruppenfilter kann nicht gesetzt werden, weil das nötige Filterband auf einem Kanal schon belegt ist.';
+
+  @override
+  String get problemGroupBandConflictAction =>
+      'Gib auf diesem Kanal ein Filterband frei oder nimm ihn aus der Gruppe.';
+
+  @override
+  String get problemShowAmpMissingTitle => 'Verstärker der Show fehlt';
+
+  @override
+  String get problemShowAmpMissingCause =>
+      'Ein in der Show gespeicherter Verstärker antwortet unter seiner Adresse nicht.';
+
+  @override
+  String get problemShowAmpMissingAction =>
+      'Prüfe, ob der Verstärker an ist und dieselbe IP-Adresse hat. Entferne ihn aus der Show, wenn er nicht mehr genutzt wird.';
+
+  @override
+  String get problemShowSendPartialTitle => 'Show nicht an alle Verstärker gesendet';
+
+  @override
+  String get problemShowSendPartialCause =>
+      'Das Senden der Show hat nicht auf jedem Verstärker geklappt. Die unten genannten Verstärker haben noch ihre alten Einstellungen.';
+
+  @override
+  String get problemShowSendPartialAction => 'Prüfe diese Verstärker und sende die Show erneut.';
+
+  @override
+  String get problemShowMacDuplicateTitle => 'Verstärker doppelt in der Show';
+
+  @override
+  String get problemShowMacDuplicateCause =>
+      'Derselbe Verstärker (gleiche Hardware-Adresse) steht zweimal in der Show, unter zwei IP-Adressen.';
+
+  @override
+  String get problemShowMacDuplicateAction => 'Entferne den alten Eintrag aus der Show.';
+
+  @override
+  String get problemReportQueuedTitle => 'Bericht wartet auf Versand';
+
+  @override
+  String get problemReportQueuedCause =>
+      'Der Problembericht ist gespeichert und wird gesendet, sobald eine Internetverbindung besteht.';
+
+  @override
+  String get problemReportQueuedAction => 'Nichts zu tun.';
+
+  @override
+  String get problemReportSentTitle => 'Bericht gesendet';
+
+  @override
+  String get problemReportSentCause => 'Der Problembericht wurde gesendet. Danke.';
+
+  @override
+  String get problemReportSentAction => 'Nichts zu tun.';
+
+  @override
+  String get problemReportFailedTitle => 'Bericht konnte nicht gesendet werden';
+
+  @override
+  String get problemReportFailedCause => 'Der Problembericht konnte nicht gesendet werden.';
+
+  @override
+  String get problemReportFailedAction =>
+      'Speichere eine Diagnosedatei und schicke sie per E-Mail an den Support.';
+
+  @override
+  String get problemsNone => 'Keine aktuellen Probleme';
+
+  @override
+  String problemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Probleme',
+      one: '1 Problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemsTitle => 'Aktuelle Probleme';
+
+  @override
+  String get problemsEmpty => 'Alles in Ordnung. Gelöste Probleme bleiben im Protokoll.';
+
+  @override
+  String get problemsFullLog => 'Ganzes Protokoll';
+
+  @override
+  String problemSince(String time) {
+    return 'seit $time';
+  }
+
+  @override
+  String get problemHelp => 'Hilfe';
+
+  @override
+  String get problemDismiss => 'Entfernen';
+
+  @override
+  String get problemWhatHappened => 'Was ist passiert';
+
+  @override
+  String get problemWhatToDo => 'Was du tun kannst';
+
+  @override
+  String get problemDetails => 'Details';
+
+  @override
+  String get problemTechnical => 'Für den Support';
+
+  @override
+  String get problemCopy => 'Kopieren';
+
+  @override
+  String get problemRetry => 'Erneut versuchen';
+
+  @override
+  String get problemShowMe => 'Zur Stelle';
+
+  @override
+  String get problemAcceptDevice => 'Wert des Verstärkers übernehmen';
+
+  @override
+  String get problemSetAgain => 'Erneut setzen';
+
+  @override
+  String get diagSave => 'Diagnosedatei speichern';
+
+  @override
+  String diagSaved(String path) {
+    return 'Diagnosedatei gespeichert: $path';
+  }
+
+  @override
+  String get diagCopied =>
+      'Kein Ordner zum Speichern. Die Diagnose wurde in die Zwischenablage kopiert.';
+
+  @override
+  String get factIp => 'IP-Adresse';
+
+  @override
+  String get factParameter => 'Einstellung';
+
+  @override
+  String get factRequested => 'Gesetzt';
+
+  @override
+  String get factDeviceValue => 'Verstärker meldet';
+
+  @override
+  String get factRange => 'Erlaubt';
+
+  @override
+  String get factAttempts => 'Versuche';
+
+  @override
+  String get factFirmware => 'Firmware';
+
+  @override
+  String get factFields => 'Felder';
+
+  @override
+  String get factSlot => 'Platz';
+
+  @override
+  String get factCount => 'Anzahl';
+
+  @override
+  String get factAmps => 'Verstärker';
+
+  @override
+  String get factStatusCode => 'Statuscode';
+
+  @override
+  String get factOn => 'an';
+
+  @override
+  String get factOff => 'aus';
 }
