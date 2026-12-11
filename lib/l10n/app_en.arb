@@ -2578,5 +2578,206 @@
         "type": "int"
       }
     }
+  },
+  "evSceneNamesCleared": "All scene names cleared",
+  "evPresetImported": "Preset file imported",
+  "evPresetExported": "Preset file exported",
+  "toolsTitle": "Tools",
+  "toolsIntro": "Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.",
+  "toolsSlots": "Device slots …",
+  "toolsExport": "Export .sd …",
+  "toolsImport": "Import .sd …",
+  "toolsOffline": "Not available offline: nothing is sent to amps.",
+  "slotsTitle": "Scene slots in {amp}",
+  "@slotsTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "slotsReading": "Reading slots …",
+  "slotsReadFailed": "The slot list could not be read.",
+  "slotsCountNote": "{count} slots as the amp reports them; not yet confirmed on real hardware.",
+  "@slotsCountNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slotEmpty": "empty",
+  "slotShowTag": "Show: {name}",
+  "@slotShowTag": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotRecall": "Recall",
+  "slotSave": "Save here",
+  "slotClearAll": "Clear all scene names …",
+  "slotRecallTitle": "Recall slot {slot} \"{name}\"?",
+  "@slotRecallTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotRecallBody": "The amp takes the whole stored scene and is locked for a moment. Afterwards the app reads back and checks the limiters.",
+  "slotSaveTitle": "Save the current state in slot {slot}?",
+  "@slotSaveTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "slotSaveOverwrite": "Slot {slot} holds \"{name}\": it will be overwritten.",
+  "@slotSaveOverwrite": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotSaveShowScene": "Show scene \"{name}\" uses this slot and has to be stored again afterwards.",
+  "@slotSaveShowScene": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotNameLabel": "Name in the amp",
+  "slotClearTitle": "Clear all scene names?",
+  "slotClearBody": "The amp cannot delete a single slot: this clears the names of ALL slots (the stored data stays). Slots without a name count as empty and cannot be recalled. These names go:",
+  "slotClearShowScenes": "Show scenes stored in this amp have to be stored again afterwards.",
+  "slotClearConfirm": "Clear all names",
+  "slotBusyRecall": "Recalling … amp locked",
+  "slotBusyClear": "Clearing names …",
+  "slotResultSaved": "Saved in slot {slot}.",
+  "@slotResultSaved": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "slotResultRecalled": "Slot {slot} recalled and checked.",
+  "@slotResultRecalled": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "slotResultErased": "Slot {slot} was empty: the previous state was restored.",
+  "@slotResultErased": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "slotResultCleared": "All scene names cleared.",
+  "slotResultFailed": "Not done: {reason}",
+  "@slotResultFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTitle": "Export {amp} as .sd",
+  "@exportTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "exportBody": "Reads the whole state of the amp and saves it in the form the vendor software writes. Nothing is sent.",
+  "exportWithFir": "Include FIR filters (4 outputs)",
+  "exportConfirm": "Export",
+  "exportBusy": "Reading the amp …",
+  "exportDone": "Preset file saved: {where}",
+  "@exportDone": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "The amp could not be read completely; nothing was saved.",
+  "importTitle": "Import {file}?",
+  "@importTitle": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "importInvalid": "{file} is not a preset file of a known form. Nothing was sent.",
+  "@importInvalid": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileDevice": "Device in file",
+  "importFileScene": "Scene",
+  "importFilePlatform": "Platform",
+  "importPlatformOlder": "older (2232 bytes)",
+  "importPlatformNewer": "newer (2687 bytes)",
+  "importFileFir": "FIR filters",
+  "importFirIncluded": "included",
+  "importFirNone": "none",
+  "importNewerOnOlder": "This file is for the newer platform; this amp cannot take it (no conversion).",
+  "importClassDiffers": "Class {file} in the file, this amp is class {amp}: limiter voltages would not fit.",
+  "@importClassDiffers": {
+    "placeholders": {
+      "file": {
+        "type": "int"
+      },
+      "amp": {
+        "type": "int"
+      }
+    }
+  },
+  "importClassConfirm": "Import anyway",
+  "importConvertsDevice": "Older file: converted like the vendor software does (noise gates −70 dB). The amp converts it itself and may change the input volumes (emulator: 0 → −18 dB); check them afterwards.",
+  "importConvertsLiteral": "Older file: values are taken literally (setting).",
+  "importNotTaken": "The newer platform does not take scene name, priorities, gain fields, rotary lock and limiter maximum from a file; set them on the amp.",
+  "importApplyFir": "Load the FIR filters too",
+  "importLocked": "The amp is locked during the import; afterwards everything is read back and the limiters are checked.",
+  "importConfirm": "Import",
+  "importBusy": "Importing … amp locked",
+  "importDone": "Imported and checked.",
+  "importDiffers": "{count, plural, =1{1 value differs} other{{count} values differ}} after the import.",
+  "@importDiffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFirFailed": "The FIR filters were not loaded correctly.",
+  "importFailed": "Import failed: {reason}",
+  "@importFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

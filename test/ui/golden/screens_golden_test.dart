@@ -426,6 +426,56 @@ void main() {
       size: size,
     );
 
+    // U7 part 3: Device › Tools, the amp's own slot list.
+    testApp(
+      'device slots $tag',
+      (h) async {
+        h.demo.amp(DemoFleet.hosts[0]).presetNames
+          ..[0] = 'Main'
+          ..[1] = 'Band'
+          ..[4] = 'DJ';
+        final stored = h.controller.scenes.store('Show A');
+        await h.settle(const Duration(seconds: 3));
+        await stored;
+        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[0])));
+        await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[0])));
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.toolsSlots(DemoFleet.hosts[0])));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/device_slots_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // U7 part 3: what an older .sd file holds, before it goes to a newer amp.
+    testApp(
+      'preset import $tag',
+      (h) async {
+        final f = h.controller.fleet!.exportPresetFile(DemoFleet.hosts[0], includeFir: false);
+        await h.settle(const Duration(seconds: 2));
+        final bytes = (await f)!.encode();
+        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[3])));
+        await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[3])));
+        await h.settle(const Duration(seconds: 1));
+        (h.controller.showFiles as MemoryShowFileSource).nextPreset = PickedFile(
+          'Stage left - Main.sd',
+          bytes,
+        );
+        await h.tap(find.byKey(AppKeys.toolsImport(DemoFleet.hosts[3])));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/preset_import_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     testApp(
       'settings $tag',
       (h) async {

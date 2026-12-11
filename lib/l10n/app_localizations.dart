@@ -6356,6 +6356,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{total, plural, =1{1 amp offline} other{{total} amps offline}}'**
   String summaryOffline(int total);
+
+  /// No description provided for @evSceneNamesCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All scene names cleared'**
+  String get evSceneNamesCleared;
+
+  /// No description provided for @evPresetImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset file imported'**
+  String get evPresetImported;
+
+  /// No description provided for @evPresetExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset file exported'**
+  String get evPresetExported;
+
+  /// No description provided for @toolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolsTitle;
+
+  /// No description provided for @toolsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.'**
+  String get toolsIntro;
+
+  /// No description provided for @toolsSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Device slots …'**
+  String get toolsSlots;
+
+  /// No description provided for @toolsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export .sd …'**
+  String get toolsExport;
+
+  /// No description provided for @toolsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import .sd …'**
+  String get toolsImport;
+
+  /// No description provided for @toolsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available offline: nothing is sent to amps.'**
+  String get toolsOffline;
+
+  /// No description provided for @slotsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene slots in {amp}'**
+  String slotsTitle(String amp);
+
+  /// No description provided for @slotsReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading slots …'**
+  String get slotsReading;
+
+  /// No description provided for @slotsReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The slot list could not be read.'**
+  String get slotsReadFailed;
+
+  /// No description provided for @slotsCountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} slots as the amp reports them; not yet confirmed on real hardware.'**
+  String slotsCountNote(int count);
+
+  /// No description provided for @slotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get slotEmpty;
+
+  /// No description provided for @slotShowTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Show: {name}'**
+  String slotShowTag(String name);
+
+  /// No description provided for @slotRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall'**
+  String get slotRecall;
+
+  /// No description provided for @slotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save here'**
+  String get slotSave;
+
+  /// No description provided for @slotClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all scene names …'**
+  String get slotClearAll;
+
+  /// No description provided for @slotRecallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall slot {slot} \"{name}\"?'**
+  String slotRecallTitle(int slot, String name);
+
+  /// No description provided for @slotRecallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp takes the whole stored scene and is locked for a moment. Afterwards the app reads back and checks the limiters.'**
+  String get slotRecallBody;
+
+  /// No description provided for @slotSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the current state in slot {slot}?'**
+  String slotSaveTitle(int slot);
+
+  /// No description provided for @slotSaveOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {slot} holds \"{name}\": it will be overwritten.'**
+  String slotSaveOverwrite(int slot, String name);
+
+  /// No description provided for @slotSaveShowScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scene \"{name}\" uses this slot and has to be stored again afterwards.'**
+  String slotSaveShowScene(String name);
+
+  /// No description provided for @slotNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the amp'**
+  String get slotNameLabel;
+
+  /// No description provided for @slotClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all scene names?'**
+  String get slotClearTitle;
+
+  /// No description provided for @slotClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp cannot delete a single slot: this clears the names of ALL slots (the stored data stays). Slots without a name count as empty and cannot be recalled. These names go:'**
+  String get slotClearBody;
+
+  /// No description provided for @slotClearShowScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scenes stored in this amp have to be stored again afterwards.'**
+  String get slotClearShowScenes;
+
+  /// No description provided for @slotClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all names'**
+  String get slotClearConfirm;
+
+  /// No description provided for @slotBusyRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalling … amp locked'**
+  String get slotBusyRecall;
+
+  /// No description provided for @slotBusyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing names …'**
+  String get slotBusyClear;
+
+  /// No description provided for @slotResultSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in slot {slot}.'**
+  String slotResultSaved(int slot);
+
+  /// No description provided for @slotResultRecalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {slot} recalled and checked.'**
+  String slotResultRecalled(int slot);
+
+  /// No description provided for @slotResultErased.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {slot} was empty: the previous state was restored.'**
+  String slotResultErased(int slot);
+
+  /// No description provided for @slotResultCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All scene names cleared.'**
+  String get slotResultCleared;
+
+  /// No description provided for @slotResultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done: {reason}'**
+  String slotResultFailed(String reason);
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export {amp} as .sd'**
+  String exportTitle(String amp);
+
+  /// No description provided for @exportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads the whole state of the amp and saves it in the form the vendor software writes. Nothing is sent.'**
+  String get exportBody;
+
+  /// No description provided for @exportWithFir.
+  ///
+  /// In en, this message translates to:
+  /// **'Include FIR filters (4 outputs)'**
+  String get exportWithFir;
+
+  /// No description provided for @exportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportConfirm;
+
+  /// No description provided for @exportBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the amp …'**
+  String get exportBusy;
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset file saved: {where}'**
+  String exportDone(String where);
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp could not be read completely; nothing was saved.'**
+  String get exportFailed;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {file}?'**
+  String importTitle(String file);
+
+  /// No description provided for @importInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is not a preset file of a known form. Nothing was sent.'**
+  String importInvalid(String file);
+
+  /// No description provided for @importFileDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device in file'**
+  String get importFileDevice;
+
+  /// No description provided for @importFileScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get importFileScene;
+
+  /// No description provided for @importFilePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get importFilePlatform;
+
+  /// No description provided for @importPlatformOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'older (2232 bytes)'**
+  String get importPlatformOlder;
+
+  /// No description provided for @importPlatformNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'newer (2687 bytes)'**
+  String get importPlatformNewer;
+
+  /// No description provided for @importFileFir.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR filters'**
+  String get importFileFir;
+
+  /// No description provided for @importFirIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'included'**
+  String get importFirIncluded;
+
+  /// No description provided for @importFirNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get importFirNone;
+
+  /// No description provided for @importNewerOnOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is for the newer platform; this amp cannot take it (no conversion).'**
+  String get importNewerOnOlder;
+
+  /// No description provided for @importClassDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Class {file} in the file, this amp is class {amp}: limiter voltages would not fit.'**
+  String importClassDiffers(int file, int amp);
+
+  /// No description provided for @importClassConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import anyway'**
+  String get importClassConfirm;
+
+  /// No description provided for @importConvertsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Older file: converted like the vendor software does (noise gates −70 dB). The amp converts it itself and may change the input volumes (emulator: 0 → −18 dB); check them afterwards.'**
+  String get importConvertsDevice;
+
+  /// No description provided for @importConvertsLiteral.
+  ///
+  /// In en, this message translates to:
+  /// **'Older file: values are taken literally (setting).'**
+  String get importConvertsLiteral;
+
+  /// No description provided for @importNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'The newer platform does not take scene name, priorities, gain fields, rotary lock and limiter maximum from a file; set them on the amp.'**
+  String get importNotTaken;
+
+  /// No description provided for @importApplyFir.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the FIR filters too'**
+  String get importApplyFir;
+
+  /// No description provided for @importLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp is locked during the import; afterwards everything is read back and the limiters are checked.'**
+  String get importLocked;
+
+  /// No description provided for @importConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importConfirm;
+
+  /// No description provided for @importBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing … amp locked'**
+  String get importBusy;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported and checked.'**
+  String get importDone;
+
+  /// No description provided for @importDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value differs} other{{count} values differ}} after the import.'**
+  String importDiffers(int count);
+
+  /// No description provided for @importFirFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR filters were not loaded correctly.'**
+  String get importFirFailed;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {reason}'**
+  String importFailed(String reason);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

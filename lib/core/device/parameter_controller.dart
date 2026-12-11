@@ -9,6 +9,7 @@ import '../model/validation.dart';
 import '../platform/device_identity.dart';
 import '../platform/platform_adapter.dart';
 import '../problem/problem.dart';
+import '../preset/preset_v119.dart' show V118Conversion;
 import '../preset/scene_directory.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
@@ -272,9 +273,19 @@ class ParameterController {
 
   /// Imports a preset file (state, FIR blocks only with [applyFir]) with
   /// the adapter's verified import; the model takes the result as own.
-  Future<DeviceApplyReport> importPreset(Uint8List file, {bool applyFir = false}) => _wholeState(
+  Future<DeviceApplyReport> importPreset(
+    Uint8List file, {
+    bool applyFir = false,
+    bool muteDuringFirTransfer = true,
+    V118Conversion? v118Conversion,
+  }) => _wholeState(
     'import',
-    () => adapter.importPreset(file, applyFir: applyFir),
+    () => adapter.importPreset(
+      file,
+      applyFir: applyFir,
+      muteDuringFirTransfer: muteDuringFirTransfer,
+      v118Conversion: v118Conversion,
+    ),
     'peak limiter written by a state import',
   );
 

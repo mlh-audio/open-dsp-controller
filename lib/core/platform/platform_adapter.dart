@@ -6,6 +6,7 @@ import '../preset/preset_file.dart';
 import '../preset/preset_import.dart';
 import '../preset/preset_v118.dart';
 import '../preset/preset_v118_codec.dart';
+import '../preset/preset_v119.dart' show V118Conversion;
 import '../preset/scene_directory.dart';
 import '../problem/problem.dart';
 import '../session/device_session.dart';
@@ -639,11 +640,14 @@ abstract interface class PlatformAdapter {
   /// Imports a preset file and checks the limiters afterwards. Takes both
   /// file forms (state only, state + FIR + trailer, see [PresetFile]). The
   /// FIR blocks are loaded only if [applyFir] is set, each verified like
-  /// [loadFir].
+  /// [loadFir]. [v118Conversion] overrides the adapter's configured
+  /// handling of older-platform files on the newer platform (ignored
+  /// elsewhere).
   Future<DeviceApplyReport> importPreset(
     Uint8List presetFile, {
     bool applyFir = false,
     bool muteDuringFirTransfer = true,
+    V118Conversion? v118Conversion,
   });
 
   /// Reads the device state and, if [includeFir], the FIR of every output,

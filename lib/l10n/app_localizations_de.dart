@@ -3930,4 +3930,255 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get evSceneNamesCleared => 'Alle Szenennamen gelöscht';
+
+  @override
+  String get evPresetImported => 'Preset-Datei importiert';
+
+  @override
+  String get evPresetExported => 'Preset-Datei exportiert';
+
+  @override
+  String get toolsTitle => 'Werkzeuge';
+
+  @override
+  String get toolsIntro =>
+      'Szenen-Slots im Amp und Preset-Dateien (.sd) wie in der Hersteller-Software. Show-Szenen findest du unter Szenen.';
+
+  @override
+  String get toolsSlots => 'Geräte-Slots …';
+
+  @override
+  String get toolsExport => '.sd exportieren …';
+
+  @override
+  String get toolsImport => '.sd importieren …';
+
+  @override
+  String get toolsOffline => 'Offline nicht verfügbar: an Amps wird nichts gesendet.';
+
+  @override
+  String slotsTitle(String amp) {
+    return 'Szenen-Slots in $amp';
+  }
+
+  @override
+  String get slotsReading => 'Slots werden gelesen …';
+
+  @override
+  String get slotsReadFailed => 'Die Slot-Liste konnte nicht gelesen werden.';
+
+  @override
+  String slotsCountNote(int count) {
+    return '$count Slots, wie der Amp sie meldet; am echten Gerät noch nicht bestätigt.';
+  }
+
+  @override
+  String get slotEmpty => 'leer';
+
+  @override
+  String slotShowTag(String name) {
+    return 'Show: $name';
+  }
+
+  @override
+  String get slotRecall => 'Abrufen';
+
+  @override
+  String get slotSave => 'Hier sichern';
+
+  @override
+  String get slotClearAll => 'Alle Szenennamen löschen …';
+
+  @override
+  String slotRecallTitle(int slot, String name) {
+    return 'Slot $slot „$name“ abrufen?';
+  }
+
+  @override
+  String get slotRecallBody =>
+      'Der Amp übernimmt die ganze gespeicherte Szene und ist kurz gesperrt. Danach liest die App zurück und prüft die Limiter.';
+
+  @override
+  String slotSaveTitle(int slot) {
+    return 'Aktuellen Stand in Slot $slot sichern?';
+  }
+
+  @override
+  String slotSaveOverwrite(int slot, String name) {
+    return 'Slot $slot enthält „$name“: wird überschrieben.';
+  }
+
+  @override
+  String slotSaveShowScene(String name) {
+    return 'Die Show-Szene „$name“ nutzt diesen Slot und muss danach neu gesichert werden.';
+  }
+
+  @override
+  String get slotNameLabel => 'Name im Amp';
+
+  @override
+  String get slotClearTitle => 'Alle Szenennamen löschen?';
+
+  @override
+  String get slotClearBody =>
+      'Der Amp kann keinen einzelnen Slot löschen: das löscht die Namen ALLER Slots (die Daten bleiben). Slots ohne Namen gelten als leer und lassen sich nicht abrufen. Diese Namen gehen:';
+
+  @override
+  String get slotClearShowScenes =>
+      'Show-Szenen, die in diesem Amp liegen, müssen danach neu gesichert werden.';
+
+  @override
+  String get slotClearConfirm => 'Alle Namen löschen';
+
+  @override
+  String get slotBusyRecall => 'Wird abgerufen … Amp gesperrt';
+
+  @override
+  String get slotBusyClear => 'Namen werden gelöscht …';
+
+  @override
+  String slotResultSaved(int slot) {
+    return 'In Slot $slot gesichert.';
+  }
+
+  @override
+  String slotResultRecalled(int slot) {
+    return 'Slot $slot abgerufen und geprüft.';
+  }
+
+  @override
+  String slotResultErased(int slot) {
+    return 'Slot $slot war leer: der vorherige Stand wurde wiederhergestellt.';
+  }
+
+  @override
+  String get slotResultCleared => 'Alle Szenennamen gelöscht.';
+
+  @override
+  String slotResultFailed(String reason) {
+    return 'Nicht erledigt: $reason';
+  }
+
+  @override
+  String exportTitle(String amp) {
+    return '$amp als .sd exportieren';
+  }
+
+  @override
+  String get exportBody =>
+      'Liest den ganzen Stand des Amps und speichert ihn in der Form, die die Hersteller-Software schreibt. Es wird nichts gesendet.';
+
+  @override
+  String get exportWithFir => 'FIR-Filter mitspeichern (4 Ausgänge)';
+
+  @override
+  String get exportConfirm => 'Exportieren';
+
+  @override
+  String get exportBusy => 'Amp wird gelesen …';
+
+  @override
+  String exportDone(String where) {
+    return 'Preset-Datei gespeichert: $where';
+  }
+
+  @override
+  String get exportFailed =>
+      'Der Amp konnte nicht vollständig gelesen werden; nichts wurde gespeichert.';
+
+  @override
+  String importTitle(String file) {
+    return '$file importieren?';
+  }
+
+  @override
+  String importInvalid(String file) {
+    return '$file ist keine Preset-Datei in bekannter Form. Es wurde nichts gesendet.';
+  }
+
+  @override
+  String get importFileDevice => 'Gerät in der Datei';
+
+  @override
+  String get importFileScene => 'Szene';
+
+  @override
+  String get importFilePlatform => 'Plattform';
+
+  @override
+  String get importPlatformOlder => 'ältere (2232 Byte)';
+
+  @override
+  String get importPlatformNewer => 'neuere (2687 Byte)';
+
+  @override
+  String get importFileFir => 'FIR-Filter';
+
+  @override
+  String get importFirIncluded => 'enthalten';
+
+  @override
+  String get importFirNone => 'keine';
+
+  @override
+  String get importNewerOnOlder =>
+      'Diese Datei ist für die neuere Plattform; dieser Amp kann sie nicht übernehmen (keine Umwandlung).';
+
+  @override
+  String importClassDiffers(int file, int amp) {
+    return 'Klasse $file in der Datei, dieser Amp ist Klasse $amp: Limiter-Spannungen würden nicht passen.';
+  }
+
+  @override
+  String get importClassConfirm => 'Trotzdem importieren';
+
+  @override
+  String get importConvertsDevice =>
+      'Ältere Datei: wird wie in der Hersteller-Software umgewandelt (Noise-Gates −70 dB). Der Amp wandelt selbst um und ändert eventuell die Eingangspegel (Emulator: 0 → −18 dB); prüfe sie danach.';
+
+  @override
+  String get importConvertsLiteral =>
+      'Ältere Datei: Werte werden wörtlich übernommen (Einstellung).';
+
+  @override
+  String get importNotTaken =>
+      'Die neuere Plattform übernimmt Szenenname, Prioritäten, Gain-Felder, Drehgeber-Sperre und Limiter-Maximum nicht aus einer Datei; stelle sie am Amp ein.';
+
+  @override
+  String get importApplyFir => 'FIR-Filter mitladen';
+
+  @override
+  String get importLocked =>
+      'Der Amp ist während des Imports gesperrt; danach wird alles zurückgelesen und die Limiter werden geprüft.';
+
+  @override
+  String get importConfirm => 'Importieren';
+
+  @override
+  String get importBusy => 'Wird importiert … Amp gesperrt';
+
+  @override
+  String get importDone => 'Importiert und geprüft.';
+
+  @override
+  String importDiffers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte weichen',
+      one: '1 Wert weicht',
+    );
+    return '$_temp0 nach dem Import ab.';
+  }
+
+  @override
+  String get importFirFailed => 'Die FIR-Filter wurden nicht korrekt geladen.';
+
+  @override
+  String importFailed(String reason) {
+    return 'Import fehlgeschlagen: $reason';
+  }
 }

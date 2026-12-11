@@ -221,7 +221,7 @@ enum WriteBlock {
 enum FirActivity { reading, loading, removing }
 
 /// A scene operation running on one amp (U7).
-enum SceneJob { saving, recalling, importing }
+enum SceneJob { saving, recalling, importing, clearing, exporting }
 
 /// What a control did, for the event log.
 enum FleetWriteKind {
@@ -769,6 +769,75 @@ class Fleet extends ChangeNotifier {
   /// import (workaround when the device slot does not hold the scene).
   Future<DeviceApplyReport?> importState(String host, Uint8List file) =>
       _sceneApply(host, SceneJob.importing, (p) => p.importPreset(file));
+
+  /// Imports a preset (.sd) file on [host] (Device › Tools, spec 8.2): the
+  /// verified import, FIR blocks only with [applyFir]. [v118Conversion]
+  /// decides how an older-platform file goes onto the newer platform.
+  Future<DeviceApplyReport?> importPresetFile(
+    String host,
+    Uint8List file, {
+    bool applyFir = false,
+    bool muteDuringFirTransfer = true,
+    V118Conversion? v118Conversion,
+  }) => _sceneApply(
+    host,
+    SceneJob.importing,
+    (p) => p.importPreset(
+      file,
+      applyFir: applyFir,
+      muteDuringFirTransfer: muteDuringFirTransfer,
+      v118Conversion: v118Conversion,
+    ),
+  );
+
+  /// Reads the state of [host] (and, with [includeFir], the FIR of every
+  /// output) as a preset file. Read only. Throws [ProblemException] when a
+  /// part cannot be read; null when the amp is busy or not controllable.
+  Future<PresetFile?> exportPresetFile(String host, {bool includeFir = true}) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.sceneJob != null) return null;
+    d.sceneJob = SceneJob.exporting;
+    notifyListeners();
+    try {
+      return await p.adapter.exportPresetFile(includeFir: includeFir);
+    } on ProblemException catch (e) {
+      onProblem?.call(d, e.problem);
+      rethrow;
+    } finally {
+      d.sceneJob = null;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// Clears the names of ALL scene slots of [host]; the device has no
+  /// single-slot delete and keeps the slot data (spec 8.1). Verified by the
+  /// directory read-back.
+  Future<PresetSlotResult?> clearSceneNames(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.sceneJob != null) return null;
+    d.sceneJob = SceneJob.clearing;
+    notifyListeners();
+    PresetSlotResult r;
+    try {
+      r = await p.clearPresetNames();
+    } on ProblemException catch (e) {
+      r = PresetSlotResult(
+        operation: 'clearNames',
+        slot: null,
+        acknowledged: false,
+        error: e.problem.technical ?? e.toString(),
+        problem: e.problem,
+      );
+    } finally {
+      d.sceneJob = null;
+    }
+    if (r.directory != null) d.sceneDirectory = r.directory;
+    if (!r.ok && r.problem != null) onProblem?.call(d, r.problem!);
+    if (!_disposed) notifyListeners();
+    return r;
+  }
 
   Future<DeviceApplyReport?> _sceneApply(
     String host,

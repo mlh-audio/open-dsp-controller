@@ -177,7 +177,7 @@ abstract class StateImageAdapter implements PlatformAdapter {
 
   /// Validates [file] for this platform and says what to send. Throws
   /// [ValidationException] or [FormatException] before anything is sent.
-  ImportPlan planFileImport(PresetFile file);
+  ImportPlan planFileImport(PresetFile file, {V118Conversion? v118Conversion});
 
   /// Plan for importing a state read from this device again (backup after
   /// an erased slot, state edits). Throws [ValidationException] if the
@@ -466,9 +466,10 @@ abstract class StateImageAdapter implements PlatformAdapter {
     Uint8List presetFile, {
     bool applyFir = false,
     bool muteDuringFirTransfer = true,
+    V118Conversion? v118Conversion,
   }) {
     final file = PresetFile.parse(presetFile);
-    final plan = planFileImport(file);
+    final plan = planFileImport(file, v118Conversion: v118Conversion);
     final firs = applyFir ? file.firs : null;
     if (applyFir && firs == null) {
       throw ValidationException('file has no FIR blocks to apply', code: ProblemCode.fileSdInvalid);
