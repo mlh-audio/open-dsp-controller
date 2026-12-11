@@ -21,6 +21,13 @@ tags start with that release.
 Measured in the widget test harness, 4 demo amps on the overview, one
 second: app notifications 20 → 0, element rebuilds ~13,000 → ~1,100.
 
+### Documentation: README
+
+#### Changed
+- README rewritten for the current state: product, status per track,
+  architecture, supported platforms, build/run/test, CI, docs index and
+  license. It no longer describes milestone 1 only.
+
 ### P1: write coalescing and urgent mute (core)
 
 #### Changed
