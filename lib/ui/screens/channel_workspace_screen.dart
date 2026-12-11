@@ -18,6 +18,7 @@ import '../widgets/inspector.dart';
 import '../widgets/matrix_panel.dart';
 import '../widgets/panel.dart';
 import '../widgets/routing_panel.dart';
+import '../widgets/speaker_preset_bar.dart';
 import '../widgets/state_badges.dart';
 
 /// One channel of one amp: input 0..3 or output 0..3.
@@ -214,7 +215,22 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
     ChainBlock block,
   ) {
     final t = AppTokens.of(context);
+    final lock = ref.io == ChannelIo.output
+        ? widget.controller.speakerPresets.lockOf(device.host, ref.index)
+        : null;
+    final locked = <ChainBlock>{
+      if (lock != null && lock.locked) ...[
+        ChainBlock.hpLp,
+        if (lock.preset.hasPeq) ChainBlock.peq,
+        if (lock.fir) ChainBlock.fir,
+        ChainBlock.limiter,
+      ],
+    };
     return [
+      if (ref.io == ChannelIo.output) ...[
+        const SizedBox(height: AppSpace.m),
+        SpeakerPresetBar(controller: widget.controller, device: device, channel: ref),
+      ],
       if (widget.inlineControls) ...[
         const SizedBox(height: AppSpace.m),
         ChannelControls(fleet: fleet, device: device, channel: ref, inline: true),
@@ -226,6 +242,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
         open: block,
         onOpen: widget.onBlock,
         dynamicEq: widget.dynamicEq,
+        locked: locked,
       ),
       const SizedBox(height: AppSpace.l),
       Panel(
@@ -313,10 +330,20 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           device: device,
           output: ref.index,
           ratedVrms: widget.controller.ratedVrmsOf(device.host),
+          lockedBy: _lockedBy(device, ref),
         );
       case ChainBlock.output:
         return OutputPanel(fleet: fleet, device: device, output: ref.index);
     }
+  }
+}
+
+/// Name of the locked speaker preset of an output (limiter lock).
+extension on _ChannelWorkspaceScreenState {
+  String? _lockedBy(FleetDevice device, WorkspaceChannel ref) {
+    if (ref.io != ChannelIo.output) return null;
+    final lock = widget.controller.speakerPresets.lockOf(device.host, ref.index);
+    return lock != null && lock.limiter ? lock.preset.name : null;
   }
 }
 

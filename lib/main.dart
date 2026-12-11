@@ -20,10 +20,12 @@ Future<void> main() async {
   SettingsStore? settings;
   ShowLibrary? library;
   FileLogStore? logs;
+  SpeakerPresetStore? presets;
   try {
     final dir = await getApplicationSupportDirectory();
     settings = FileSettingsStore(File('${dir.path}/settings.json'));
     library = FileShowLibrary(Directory('${dir.path}/shows'));
+    presets = FileSpeakerPresetStore(File('${dir.path}/speaker_presets.json'));
     // The event log on disk: 7 days, at most 5 MB (F1b).
     logs = FileLogStore(Directory('${dir.path}/logs'));
     await logs.open();
@@ -31,6 +33,7 @@ Future<void> main() async {
     settings = null;
     library = null;
     logs = null;
+    presets = null;
   }
   final controller = AppController(
     fleetFactory: const DefaultFleetFactory(),
@@ -39,6 +42,7 @@ Future<void> main() async {
     logStore: logs,
     diagnosticsFolder: _diagnosticsFolder,
     firFiles: const SystemFirFileSource(),
+    speakerPresetStore: presets,
   );
   installErrorHandlers(controller);
   runApp(OpenDspApp(controller: controller));

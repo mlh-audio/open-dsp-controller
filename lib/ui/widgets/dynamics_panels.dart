@@ -145,11 +145,15 @@ class LimiterPanel extends StatelessWidget {
     required this.device,
     required this.output,
     this.ratedVrms,
+    this.lockedBy,
   });
 
   final Fleet fleet;
   final FleetDevice device;
   final int output;
+
+  /// Name of the locked speaker preset that owns these limiters, if any.
+  final String? lockedBy;
 
   /// Rated output voltage the user entered for this Amp (class check).
   final double? ratedVrms;
@@ -163,7 +167,7 @@ class LimiterPanel extends StatelessWidget {
     final host = device.host;
     final limits = device.limits;
     final number = l10n.channel(ChannelIo.output, output);
-    final can = device.controllable;
+    final can = device.controllable && lockedBy == null;
 
     double? d(ParameterKind k) => switch (device.value(_p(k))) {
       final num v => v.toDouble(),
@@ -371,6 +375,12 @@ class LimiterPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LimiterReductionBar(device: device, output: output),
+        if (lockedBy != null)
+          BlockNote(
+            l10n.presetLimiterLocked(lockedBy!),
+            key: AppKeys.limiterPresetLocked(host, output),
+            icon: Icons.lock_rounded,
+          ),
         const SizedBox(height: AppSpace.m),
         Wrap(spacing: AppSpace.m, runSpacing: AppSpace.m, children: [rms, peak]),
         ?placeholderNote(context, [

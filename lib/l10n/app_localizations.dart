@@ -7112,6 +7112,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).'**
   String get limiterBridgeCheck;
+
+  /// No description provided for @evSpeakerPresetApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker preset applied'**
+  String get evSpeakerPresetApplied;
+
+  /// No description provided for @evSpeakerPresetUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker preset unlocked'**
+  String get evSpeakerPresetUnlocked;
+
+  /// No description provided for @evSpeakerPresetLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker preset locked'**
+  String get evSpeakerPresetLocked;
+
+  /// No description provided for @presetLockedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'locked by speaker preset'**
+  String get presetLockedShort;
+
+  /// No description provided for @presetBlockLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked by speaker preset \"{name}\". Unlock it in the preset bar to change it.'**
+  String presetBlockLocked(String name);
+
+  /// No description provided for @presetEqLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands of speaker preset \"{name}\" are locked.'**
+  String presetEqLocked(String name);
+
+  /// No description provided for @presetFirLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR belongs to speaker preset \"{name}\" and is locked.'**
+  String presetFirLocked(String name);
+
+  /// No description provided for @presetLimiterLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The limiters belong to speaker preset \"{name}\" and are locked.'**
+  String presetLimiterLocked(String name);
+
+  /// No description provided for @presetBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker preset'**
+  String get presetBarTitle;
+
+  /// No description provided for @presetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get presetNone;
+
+  /// No description provided for @presetStateLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'locked'**
+  String get presetStateLocked;
+
+  /// No description provided for @presetStateUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'unlocked'**
+  String get presetStateUnlocked;
+
+  /// No description provided for @presetMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'matches the Amp'**
+  String get presetMatches;
+
+  /// No description provided for @presetDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value differs from the preset} other{{count} values differ from the preset}}'**
+  String presetDiffers(int count);
+
+  /// No description provided for @presetReapply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply again'**
+  String get presetReapply;
+
+  /// No description provided for @presetLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load preset…'**
+  String get presetLoad;
+
+  /// No description provided for @presetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as preset…'**
+  String get presetSave;
+
+  /// No description provided for @presetUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get presetUnlock;
+
+  /// No description provided for @presetLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get presetLock;
+
+  /// No description provided for @presetDetach.
+  ///
+  /// In en, this message translates to:
+  /// **'Detach'**
+  String get presetDetach;
+
+  /// No description provided for @presetDetachTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the preset from this output. The values stay on the Amp.'**
+  String get presetDetachTip;
+
+  /// No description provided for @presetLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load speaker preset into {channel}'**
+  String presetLibraryTitle(String channel);
+
+  /// No description provided for @presetLibraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No presets yet. Set up an output and save it with \"Save as preset…\".'**
+  String get presetLibraryEmpty;
+
+  /// No description provided for @presetSumCrossover.
+  ///
+  /// In en, this message translates to:
+  /// **'HP {hp} · LP {lp}'**
+  String presetSumCrossover(String hp, String lp);
+
+  /// No description provided for @presetSumPeq.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{PEQ: 1 band on} other{PEQ: {count} bands on}}'**
+  String presetSumPeq(int count);
+
+  /// No description provided for @presetSumNoPeq.
+  ///
+  /// In en, this message translates to:
+  /// **'PEQ not included'**
+  String get presetSumNoPeq;
+
+  /// No description provided for @presetSumFir.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR: {name}'**
+  String presetSumFir(String name);
+
+  /// No description provided for @presetSumNoFir.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR not included'**
+  String get presetSumNoFir;
+
+  /// No description provided for @presetSumLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter {rms} Vrms / {peak} Vp'**
+  String presetSumLimiter(String rms, String peak);
+
+  /// No description provided for @presetApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply and lock'**
+  String get presetApply;
+
+  /// No description provided for @presetApplyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the values with read-back check and locks them on this output. Limiter thresholds are volts at the Amp output: check the Amp\'s class.'**
+  String get presetApplyNote;
+
+  /// No description provided for @presetDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get presetDelete;
+
+  /// No description provided for @presetDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\" from the library? Shows that use it keep their own copy.'**
+  String presetDeleteConfirm(String name);
+
+  /// No description provided for @presetSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {channel} as speaker preset'**
+  String presetSaveTitle(String channel);
+
+  /// No description provided for @presetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get presetName;
+
+  /// No description provided for @presetWithPeq.
+  ///
+  /// In en, this message translates to:
+  /// **'Include PEQ bands'**
+  String get presetWithPeq;
+
+  /// No description provided for @presetWithPeqHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the preset holds crossover and limiters, the PEQ stays free for room tuning.'**
+  String get presetWithPeqHint;
+
+  /// No description provided for @presetWithFir.
+  ///
+  /// In en, this message translates to:
+  /// **'Include FIR'**
+  String get presetWithFir;
+
+  /// No description provided for @presetSaveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all values of this output are known yet. Read the Amp first.'**
+  String get presetSaveUnknown;
+
+  /// No description provided for @presetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{name}\" in the library'**
+  String presetSaved(String name);
+
+  /// No description provided for @presetApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" applied and confirmed'**
+  String presetApplied(String name);
+
+  /// No description provided for @presetApplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" not fully confirmed. Check the values and apply it again.'**
+  String presetApplyFailed(String name);
+
+  /// No description provided for @presetNeedsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker presets need an open show and a connected Amp.'**
+  String get presetNeedsShow;
+
+  /// No description provided for @presetPasteLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{where}: parts locked by a speaker preset are skipped'**
+  String presetPasteLocked(String where);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

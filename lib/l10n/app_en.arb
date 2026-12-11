@@ -3036,5 +3036,167 @@
       }
     }
   },
-  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge)."
+  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).",
+  "evSpeakerPresetApplied": "Speaker preset applied",
+  "evSpeakerPresetUnlocked": "Speaker preset unlocked",
+  "evSpeakerPresetLocked": "Speaker preset locked",
+  "presetLockedShort": "locked by speaker preset",
+  "presetBlockLocked": "Locked by speaker preset \"{name}\". Unlock it in the preset bar to change it.",
+  "@presetBlockLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetEqLocked": "Bands of speaker preset \"{name}\" are locked.",
+  "@presetEqLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetFirLocked": "The FIR belongs to speaker preset \"{name}\" and is locked.",
+  "@presetFirLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetLimiterLocked": "The limiters belong to speaker preset \"{name}\" and are locked.",
+  "@presetLimiterLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetBarTitle": "Speaker preset",
+  "presetNone": "none",
+  "presetStateLocked": "locked",
+  "presetStateUnlocked": "unlocked",
+  "presetMatches": "matches the Amp",
+  "presetDiffers": "{count, plural, =1{1 value differs from the preset} other{{count} values differ from the preset}}",
+  "@presetDiffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetReapply": "Apply again",
+  "presetLoad": "Load preset…",
+  "presetSave": "Save as preset…",
+  "presetUnlock": "Unlock",
+  "presetLock": "Lock",
+  "presetDetach": "Detach",
+  "presetDetachTip": "Removes the preset from this output. The values stay on the Amp.",
+  "presetLibraryTitle": "Load speaker preset into {channel}",
+  "@presetLibraryTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "presetLibraryEmpty": "No presets yet. Set up an output and save it with \"Save as preset…\".",
+  "presetSumCrossover": "HP {hp} · LP {lp}",
+  "@presetSumCrossover": {
+    "placeholders": {
+      "hp": {
+        "type": "String"
+      },
+      "lp": {
+        "type": "String"
+      }
+    }
+  },
+  "presetSumPeq": "{count, plural, =1{PEQ: 1 band on} other{PEQ: {count} bands on}}",
+  "@presetSumPeq": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetSumNoPeq": "PEQ not included",
+  "presetSumFir": "FIR: {name}",
+  "@presetSumFir": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetSumNoFir": "FIR not included",
+  "presetSumLimiter": "Limiter {rms} Vrms / {peak} Vp",
+  "@presetSumLimiter": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "presetApply": "Apply and lock",
+  "presetApplyNote": "Sends the values with read-back check and locks them on this output. Limiter thresholds are volts at the Amp output: check the Amp's class.",
+  "presetDelete": "Delete",
+  "presetDeleteConfirm": "Delete \"{name}\" from the library? Shows that use it keep their own copy.",
+  "@presetDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetSaveTitle": "Save {channel} as speaker preset",
+  "@presetSaveTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "presetName": "Name",
+  "presetWithPeq": "Include PEQ bands",
+  "presetWithPeqHint": "Off: the preset holds crossover and limiters, the PEQ stays free for room tuning.",
+  "presetWithFir": "Include FIR",
+  "presetSaveUnknown": "Not all values of this output are known yet. Read the Amp first.",
+  "presetSaved": "Saved \"{name}\" in the library",
+  "@presetSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetApplied": "\"{name}\" applied and confirmed",
+  "@presetApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetApplyFailed": "\"{name}\" not fully confirmed. Check the values and apply it again.",
+  "@presetApplyFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "presetNeedsShow": "Speaker presets need an open show and a connected Amp.",
+  "presetPasteLocked": "{where}: parts locked by a speaker preset are skipped",
+  "@presetPasteLocked": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  }
 }

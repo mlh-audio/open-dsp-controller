@@ -4409,4 +4409,184 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get limiterBridgeCheck =>
       'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).';
+
+  @override
+  String get evSpeakerPresetApplied => 'Speaker preset applied';
+
+  @override
+  String get evSpeakerPresetUnlocked => 'Speaker preset unlocked';
+
+  @override
+  String get evSpeakerPresetLocked => 'Speaker preset locked';
+
+  @override
+  String get presetLockedShort => 'locked by speaker preset';
+
+  @override
+  String presetBlockLocked(String name) {
+    return 'Locked by speaker preset \"$name\". Unlock it in the preset bar to change it.';
+  }
+
+  @override
+  String presetEqLocked(String name) {
+    return 'Bands of speaker preset \"$name\" are locked.';
+  }
+
+  @override
+  String presetFirLocked(String name) {
+    return 'The FIR belongs to speaker preset \"$name\" and is locked.';
+  }
+
+  @override
+  String presetLimiterLocked(String name) {
+    return 'The limiters belong to speaker preset \"$name\" and are locked.';
+  }
+
+  @override
+  String get presetBarTitle => 'Speaker preset';
+
+  @override
+  String get presetNone => 'none';
+
+  @override
+  String get presetStateLocked => 'locked';
+
+  @override
+  String get presetStateUnlocked => 'unlocked';
+
+  @override
+  String get presetMatches => 'matches the Amp';
+
+  @override
+  String presetDiffers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values differ from the preset',
+      one: '1 value differs from the preset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get presetReapply => 'Apply again';
+
+  @override
+  String get presetLoad => 'Load preset…';
+
+  @override
+  String get presetSave => 'Save as preset…';
+
+  @override
+  String get presetUnlock => 'Unlock';
+
+  @override
+  String get presetLock => 'Lock';
+
+  @override
+  String get presetDetach => 'Detach';
+
+  @override
+  String get presetDetachTip => 'Removes the preset from this output. The values stay on the Amp.';
+
+  @override
+  String presetLibraryTitle(String channel) {
+    return 'Load speaker preset into $channel';
+  }
+
+  @override
+  String get presetLibraryEmpty =>
+      'No presets yet. Set up an output and save it with \"Save as preset…\".';
+
+  @override
+  String presetSumCrossover(String hp, String lp) {
+    return 'HP $hp · LP $lp';
+  }
+
+  @override
+  String presetSumPeq(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PEQ: $count bands on',
+      one: 'PEQ: 1 band on',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get presetSumNoPeq => 'PEQ not included';
+
+  @override
+  String presetSumFir(String name) {
+    return 'FIR: $name';
+  }
+
+  @override
+  String get presetSumNoFir => 'FIR not included';
+
+  @override
+  String presetSumLimiter(String rms, String peak) {
+    return 'Limiter $rms Vrms / $peak Vp';
+  }
+
+  @override
+  String get presetApply => 'Apply and lock';
+
+  @override
+  String get presetApplyNote =>
+      'Sends the values with read-back check and locks them on this output. Limiter thresholds are volts at the Amp output: check the Amp\'s class.';
+
+  @override
+  String get presetDelete => 'Delete';
+
+  @override
+  String presetDeleteConfirm(String name) {
+    return 'Delete \"$name\" from the library? Shows that use it keep their own copy.';
+  }
+
+  @override
+  String presetSaveTitle(String channel) {
+    return 'Save $channel as speaker preset';
+  }
+
+  @override
+  String get presetName => 'Name';
+
+  @override
+  String get presetWithPeq => 'Include PEQ bands';
+
+  @override
+  String get presetWithPeqHint =>
+      'Off: the preset holds crossover and limiters, the PEQ stays free for room tuning.';
+
+  @override
+  String get presetWithFir => 'Include FIR';
+
+  @override
+  String get presetSaveUnknown =>
+      'Not all values of this output are known yet. Read the Amp first.';
+
+  @override
+  String presetSaved(String name) {
+    return 'Saved \"$name\" in the library';
+  }
+
+  @override
+  String presetApplied(String name) {
+    return '\"$name\" applied and confirmed';
+  }
+
+  @override
+  String presetApplyFailed(String name) {
+    return '\"$name\" not fully confirmed. Check the values and apply it again.';
+  }
+
+  @override
+  String get presetNeedsShow => 'Speaker presets need an open show and a connected Amp.';
+
+  @override
+  String presetPasteLocked(String where) {
+    return '$where: parts locked by a speaker preset are skipped';
+  }
 }

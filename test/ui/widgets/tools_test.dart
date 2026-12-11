@@ -2,7 +2,9 @@
 // against the demo fleet's simulated amps. Proves the UI and the app's
 // write path against our own amp model, not the device.
 
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
@@ -109,6 +111,7 @@ void main() {
       final confirm = h.tester.widget(find.byKey(AppKeys.channelPasteConfirm));
       expect((confirm as dynamic).onPressed, isNull);
       await h.tap(find.byKey(AppKeys.channelPasteCancel));
+      expect(find.byKey(AppKeys.channelPasteDialog), findsNothing);
     });
 
     testApp('inputs paste only into inputs; Paste hides on outputs', (h) async {
@@ -244,6 +247,135 @@ void main() {
       expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.text('on (value 1)'), findsOneWidget);
+    });
+  });
+
+  group('Speaker presets', () {
+    Finder lockGlyph(ChainBlock b) => find.descendant(
+      of: find.byKey(AppKeys.block(b.id)),
+      matching: find.byIcon(Icons.lock_rounded),
+    );
+
+    Future<void> saveAs(AppHarness h, String name, {bool withPeq = false}) async {
+      await h.tap(find.byKey(AppKeys.presetSave));
+      expect(find.byKey(AppKeys.presetSaveDialog), findsOneWidget);
+      await h.tester.enterText(find.byKey(AppKeys.presetSaveName), name);
+      if (withPeq) await h.tap(find.byKey(AppKeys.presetSaveWithPeq));
+      await h.tap(find.byKey(AppKeys.presetSaveConfirm));
+    }
+
+    testApp('save an output as preset: bound, locked, unlock is logged, detach', (h) async {
+      await openPeq(h, topL);
+      expect(find.byKey(AppKeys.presetBar), findsOneWidget);
+      expect(find.text('none'), findsOneWidget);
+      h.demo.amp(host).applied.clear();
+      await saveAs(h, 'Top 12/1');
+      final presets = h.controller.speakerPresets;
+      expect(presets.library.single.name, 'Top 12/1');
+      expect(presets.library.single.hasPeq, isFalse);
+      expect(h.demo.amp(host).applied, isEmpty, reason: 'saving sends nothing');
+      expect(find.text('Saved "Top 12/1" in the library'), findsOneWidget);
+      final lock = presets.lockOf(host, topL)!;
+      expect(lock.locked, isTrue);
+      expect(lock.slots, {highPassSlot, lowPassSlot});
+      expect(h.controller.show!.show.speakerPresets.single.name, 'Top 12/1');
+      expect(find.byKey(AppKeys.presetState), findsOneWidget);
+      expect(find.text('matches the Amp'), findsOneWidget);
+      // HP/LP and limiter are locked, the PEQ stays free.
+      expect(lockGlyph(ChainBlock.hpLp), findsOneWidget);
+      expect(lockGlyph(ChainBlock.limiter), findsOneWidget);
+      expect(lockGlyph(ChainBlock.peq), findsNothing);
+      expect(find.byKey(AppKeys.eqPresetLocked), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      expect(find.byKey(AppKeys.limiterPresetLocked(host, topL)), findsOneWidget);
+
+      await h.tap(find.byKey(AppKeys.presetLockToggle));
+      expect(presets.lockOf(host, topL)!.locked, isFalse);
+      expect(find.byKey(AppKeys.limiterPresetLocked(host, topL)), findsNothing);
+      expect(lockGlyph(ChainBlock.limiter), findsNothing);
+      expect(
+        h.controller.eventLog.events.where((e) => e.kind == EventKind.speakerPresetUnlocked),
+        hasLength(1),
+      );
+      // Unlocked: the limiter can be changed again.
+      await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '30');
+      await h.settle(const Duration(seconds: 1));
+      expect(lim(ParameterKind.rmsThreshold, topL).decode(h.demo.amp(host).image), 30.0);
+      expect(find.text('1 value differs from the preset'), findsOneWidget);
+
+      await h.tap(find.byKey(AppKeys.presetDetach));
+      expect(presets.lockOf(host, topL), isNull);
+      expect(h.controller.show!.show.speakerPresets, isEmpty);
+      expect(presets.library, hasLength(1), reason: 'the library keeps it');
+      expect(find.text('none'), findsOneWidget);
+    });
+
+    testApp('apply from the library to another output, apply again, paste skips locked parts', (
+      h,
+    ) async {
+      await openPeq(h, topL);
+      await saveAs(h, 'Top 12/1', withPeq: true);
+      final presets = h.controller.speakerPresets;
+      final p = presets.library.single;
+      expect(p.hasPeq, isTrue);
+      final amp = h.demo.amp(host);
+
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+      await h.tap(find.byKey(AppKeys.presetLoad));
+      expect(find.byKey(AppKeys.presetLibraryDialog), findsOneWidget);
+      expect(find.textContaining('HP '), findsWidgets);
+      await h.tap(find.byKey(AppKeys.presetItem(p.id)));
+      await h.tap(find.byKey(AppKeys.presetApply));
+      await h.settle(const Duration(seconds: 4));
+      expect(find.text('"Top 12/1" applied and confirmed'), findsOneWidget);
+      for (var s = 0; s < filterSlotCount; s++) {
+        expect(band(s, subR).decode(amp.image), band(s, topL).decode(amp.image), reason: 'slot $s');
+      }
+      expect(lim(ParameterKind.rmsThreshold, subR).decode(amp.image), 28.0);
+      expect(lim(ParameterKind.peakThreshold, subR).decode(amp.image), 56.0);
+      expect(presets.lockOf(host, subR)!.locked, isTrue);
+      expect(lockGlyph(ChainBlock.peq), findsOneWidget);
+      expect(find.text('matches the Amp'), findsOneWidget);
+      expect(
+        h.controller.eventLog.events.where((e) => e.kind == EventKind.speakerPresetApplied),
+        hasLength(1),
+      );
+
+      // Paste from Sub L onto the locked Sub R: the locked parts stay.
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
+      await h.tap(find.byKey(AppKeys.channelCopy));
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+      await h.tap(find.byKey(AppKeys.channelPaste));
+      expect(find.textContaining('parts locked by a speaker preset are skipped'), findsOneWidget);
+      // Sub L differs from Sub R only in locked parts here: nothing to send.
+      await h.tap(find.byKey(AppKeys.channelPasteCancel));
+      expect(
+        band(highPassSlot, subR).decode(amp.image),
+        band(highPassSlot, topL).decode(amp.image),
+      );
+      expect(lim(ParameterKind.rmsThreshold, subR).decode(amp.image), 28.0);
+
+      // Unlock, change, apply again: back to the preset and locked again.
+      await h.tap(find.byKey(AppKeys.presetLockToggle));
+      expect(presets.lockOf(host, subR)!.locked, isFalse);
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      expect(find.byKey(AppKeys.limiterRmsThreshold(host, subR)), findsOneWidget);
+      await typeValue(h, AppKeys.limiterRmsThreshold(host, subR), '33');
+      await h.settle(const Duration(seconds: 1));
+      expect(find.text('1 value differs from the preset'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.presetReapply));
+      await h.settle(const Duration(seconds: 3));
+      expect(lim(ParameterKind.rmsThreshold, subR).decode(amp.image), 28.0);
+      expect(presets.lockOf(host, subR)!.locked, isTrue);
+      expect(find.text('matches the Amp'), findsOneWidget);
+
+      // Delete from the library (asks first); the show keeps its copy.
+      await h.tap(find.byKey(AppKeys.presetLoad));
+      await h.tap(find.byKey(AppKeys.presetDelete(p.id)));
+      await h.tap(find.byKey(AppKeys.presetDeleteConfirm));
+      expect(presets.library, isEmpty);
+      expect(find.byKey(AppKeys.presetItem(p.id)), findsOneWidget, reason: 'from the show');
+      expect(h.controller.show!.show.speakerPreset(p.id), isNotNull);
     });
   });
 }
