@@ -1,5 +1,6 @@
 import '../problem/problem.dart';
 import 'filter_band.dart';
+import 'float32.dart';
 
 /// Thrown before anything is sent when a value is not acceptable.
 ///
@@ -220,7 +221,8 @@ class ChannelLimits {
   final ValueRange delayMs;
   final ValueRange rmsAttackMs;
 
-  /// Stored as one byte; unit not documented.
+  /// Stored as one byte: a multiple of the attack time (the vendor software
+  /// shows "x Atk"), not milliseconds.
   final ValueRange rmsRelease;
   final ValueRange peakHoldMs;
   final ValueRange peakDecayMs;
@@ -316,6 +318,45 @@ class ChannelLimits {
           },
         );
       }
+    }
+  }
+}
+
+/// Ranges of the newer platform's dynamic EQ single commands, as its
+/// emulator stored them (values outside were acknowledged but dropped; E1
+/// analysis, Dec 2026). Emulator, not hardware: [ValueRange.confirmed]
+/// stays false. What the values do is not known (see
+/// `DeviceParameter.unconfirmedFunction`).
+abstract final class DynamicEqLimits {
+  static const ValueRange attackMs = ValueRange('deqAttackMs', 1, 65535, unit: ' ms');
+  static const ValueRange holdMs = ValueRange('deqHoldMs', 1, 500, unit: ' ms');
+  static const ValueRange releaseMs = ValueRange('deqReleaseMs', 1, 2000, unit: ' ms');
+  static const ValueRange knee = ValueRange('deqKnee', 1, 100);
+
+  /// Band index. The firmware does not check it: band 4 and above write
+  /// into the next channel's block (emulator). Workaround: refused here.
+  static void checkBand(int band) {
+    if (band < 0 || band > 3) {
+      throw ValidationException(
+        'dynamic EQ band $band out of range 0..3',
+        code: ProblemCode.writeOutOfRange,
+        facts: {
+          ProblemFact.parameter: 'deqBand',
+          ProblemFact.requested: band,
+          ProblemFact.min: 0,
+          ProblemFact.max: 3,
+        },
+      );
+    }
+  }
+
+  static void checkPoints(List<double> points) {
+    if (points.length != 4) {
+      throw ValidationException('dynamic EQ band needs 4 values, got ${points.length}');
+    }
+    for (final v in points) {
+      HardLimits.finite('deqPoint', v);
+      if (!toFloat32(v).isFinite) throw ValidationException('deqPoint $v overflows float32');
     }
   }
 }

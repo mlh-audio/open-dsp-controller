@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../fir/fir_filter.dart';
@@ -20,6 +21,7 @@ import '../protocol/limiter_commands.dart';
 import '../protocol/parameter_commands.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
+import 'device_info.dart';
 import 'platform_adapter.dart';
 
 /// Timing and policy of a platform adapter. Durations are placeholders with
@@ -206,15 +208,30 @@ abstract class StateImageAdapter implements PlatformAdapter {
   // ---------------------------------------------------------------------------
   // Single limiter writes
 
+  /// The platform has the RMS auto command (48). Off unless proven.
+  bool get supportsRmsAuto => false;
+
   @override
   Future<LimiterWriteResult> setLimiter(int channel, LimiterTarget target) {
     _validateTarget(channel, target);
-    return session.enqueue((ctx) => _writeLimiter(ctx, channel, target));
+    return session.enqueue((ctx) => _writeLimiter(ctx, channel, target.withAutoValues()));
   }
 
   void _validateTarget(int channel, LimiterTarget t) {
     final l = config.limits;
     l.checkChannel(channel);
+    if (t.rmsAuto != null && !supportsRmsAuto) {
+      throw UnsupportedError('RMS limiter auto is not known on this platform');
+    }
+    if (t.rmsAuto == true &&
+        ((t.rmsAttackMs != null && t.rmsAttackMs != LimiterTarget.autoAttackMs) ||
+            (t.rmsRelease != null && t.rmsRelease != LimiterTarget.autoRelease))) {
+      throw ValidationException(
+        'RMS auto sets attack ${LimiterTarget.autoAttackMs} ms and release '
+        '${LimiterTarget.autoRelease}; other values cannot be set with it',
+        facts: {ProblemFact.channel: channel, ProblemFact.parameter: 'rms.auto'},
+      );
+    }
     l.checkRmsLimiter(
       attackMs: t.rmsAttackMs,
       release: t.rmsRelease,
@@ -239,13 +256,16 @@ abstract class StateImageAdapter implements PlatformAdapter {
         'peak.decay' => commands.peakDecay(channel, t.peakDecayMs!),
         'peak.threshold' => commands.peakThreshold(channel, t.peakThresholdVp!),
         'peak.bypass' => commands.peakBypass(channel, t.peakBypass!),
+        'rms.auto' => commands.rmsAuto(channel, t.rmsAuto!),
         _ => throw StateError(f),
       };
       out.add((f, cmd));
     }
+    // Auto flag first, then attack/release (the vendor software's order).
     // Threshold last, after hold and decay, so the device has its final hold
     // value before the threshold is written.
-    out.sort((a, b) => (a.$1 == 'peak.threshold' ? 1 : 0) - (b.$1 == 'peak.threshold' ? 1 : 0));
+    int rank(String f) => f == 'rms.auto' ? -1 : (f == 'peak.threshold' ? 1 : 0);
+    out.sort((a, b) => rank(a.$1) - rank(b.$1));
     return out;
   }
 
@@ -271,6 +291,23 @@ abstract class StateImageAdapter implements PlatformAdapter {
       try {
         image ??= await ctx.readSyncImage();
         state = LimiterState.read(image, channel);
+        final locked = _lockedByAuto(state, target);
+        if (rounds == 1 && locked != null) {
+          return LimiterWriteResult(
+            channel: channel,
+            ok: false,
+            readBackVerified: true,
+            rounds: rounds,
+            mismatches: target.differences(state),
+            stored: state,
+            error: locked,
+            problem: AppProblem(
+              ProblemCode.writeInvalid,
+              facts: {ProblemFact.channel: channel, ProblemFact.parameter: 'rms.auto'},
+              technical: locked,
+            ),
+          );
+        }
         final todo = target.differences(state).where((f) => !adjusted.containsKey(f)).toList();
         if (todo.isEmpty) break;
         final before = state;
@@ -321,6 +358,16 @@ abstract class StateImageAdapter implements PlatformAdapter {
                   technical: 'limiter fields not stored: ${mismatches.join(', ')}',
                 )),
     );
+  }
+
+  /// While RMS auto is on, attack and release are locked like in the vendor
+  /// software: a change needs `rmsAuto: false` in the same target.
+  String? _lockedByAuto(LimiterState s, LimiterTarget t) {
+    if (!supportsRmsAuto || !s.rmsAuto || t.rmsAuto != null) return null;
+    final attack = t.rmsAttackMs != null && t.rmsAttackMs != s.rmsAttackMs;
+    final release = t.rmsRelease != null && t.rmsRelease != s.rmsRelease;
+    if (!attack && !release) return null;
+    return 'RMS auto is on: attack and release are locked (turn auto off in the same write)';
   }
 
   // ---------------------------------------------------------------------------
@@ -1090,4 +1137,158 @@ abstract class StateImageAdapter implements PlatformAdapter {
       return null;
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Device functions outside the state image
+
+  /// The platform has the device functions (identify, device info, customer
+  /// name, network setup). Off unless proven.
+  bool get hasDeviceFunctions => false;
+
+  void _requireDeviceFunctions(String what) {
+    if (!hasDeviceFunctions) throw UnsupportedError('$what is not known on this platform');
+  }
+
+  Future<ReceivedFrame?> _readFunction(SessionContext ctx, int fn, int length) => ctx.readFrame(
+    Command(function: fn, status: CommandStatus.read),
+    accept: (f) => f.header.function == fn && f.body.length == length,
+    attempts: session.config.maxReadAttempts,
+  );
+
+  Future<DeviceValueResult<T>> _readValue<T extends Object>(
+    String op,
+    int fn,
+    int length,
+    T Function(Uint8List body) decode,
+  ) {
+    _requireDeviceFunctions(op);
+    return session.enqueue((ctx) async {
+      final f = await _readFunction(ctx, fn, length);
+      if (f == null) {
+        return DeviceValueResult<T>(
+          operation: op,
+          error: 'no reply to $op',
+          problem: AppProblem(
+            ProblemCode.devNoAnswer,
+            facts: {ProblemFact.host: session.address.host},
+            technical: 'no $length-byte reply to function $fn',
+          ),
+        );
+      }
+      try {
+        return DeviceValueResult<T>(operation: op, value: decode(f.body));
+      } on FormatException catch (e) {
+        return DeviceValueResult<T>(
+          operation: op,
+          error: e.message,
+          problem: AppProblem(ProblemCode.devStateUndecodable, technical: e.message, cause: e),
+        );
+      }
+    });
+  }
+
+  /// Read, send [command] if the device does not hold the value yet, read
+  /// back; up to [AdapterConfig.maxLimiterRounds] rounds. Only the read-back
+  /// counts.
+  Future<DeviceValueResult<T>> _writeValue<T extends Object>(
+    String op,
+    Command command,
+    int length,
+    T Function(Uint8List body) decode,
+    bool Function(T value) holds,
+  ) => session.enqueue((ctx) async {
+    T? last;
+    var attempts = 0;
+    String? error;
+    AppProblem? problem;
+    for (var round = 0; round <= config.maxLimiterRounds; round++) {
+      try {
+        final f = await _readFunction(ctx, command.function, length);
+        if (f == null) {
+          error = 'no read-back of $op';
+          problem = AppProblem(ProblemCode.writeNoReadback, technical: error);
+        } else {
+          last = decode(f.body);
+          if (holds(last)) {
+            return DeviceValueResult<T>(
+              operation: op,
+              value: last,
+              verified: true,
+              attempts: attempts,
+            );
+          }
+          error = 'device kept $last';
+          problem = AppProblem(
+            ProblemCode.writeDeviating,
+            facts: {ProblemFact.parameter: op, ProblemFact.deviceValue: '$last'},
+            technical: error,
+          );
+        }
+        if (round == config.maxLimiterRounds) break;
+        await ctx.send(command);
+        attempts++;
+      } on DeviceCommException catch (e) {
+        error = e.message;
+        problem = e.problem;
+      }
+    }
+    return DeviceValueResult<T>(
+      operation: op,
+      value: last,
+      attempts: attempts,
+      error: error ?? 'not verified',
+      problem: problem,
+    );
+  });
+
+  static bool _flag(Uint8List b) => b[0] != 0;
+
+  static String _text(Uint8List b) {
+    final end = b.indexOf(0);
+    final used = end < 0 ? b : b.sublist(0, end);
+    return used.every((x) => x == 0xFF) ? '' : latin1.decode(used, allowInvalid: true);
+  }
+
+  @override
+  Future<DeviceValueResult<DeviceInfo>> readDeviceInfo() =>
+      _readValue('device info', FunctionCode.deviceInfo, DeviceInfo.length, DeviceInfo.decode);
+
+  @override
+  Future<DeviceValueResult<bool>> readIdentify() =>
+      _readValue('identify', FunctionCode.identify, 1, _flag);
+
+  @override
+  Future<DeviceValueResult<bool>> setIdentify(bool on) {
+    _requireDeviceFunctions('identify');
+    return _writeValue(
+      'identify',
+      Command(
+        function: FunctionCode.identify,
+        status: CommandStatus.assign,
+        body: Uint8List.fromList([on ? 1 : 0]),
+      ),
+      1,
+      _flag,
+      (v) => v == on,
+    );
+  }
+
+  @override
+  Future<DeviceValueResult<String>> readCustomerName() =>
+      _readValue('customer name', FunctionCode.customerName, 32, _text);
+
+  @override
+  Future<DeviceValueResult<String>> setCustomerName(String name) {
+    _requireDeviceFunctions('customer name');
+    final cmd = paramCommands.customerName(name);
+    return _writeValue('customer name', cmd, 32, _text, (v) => v == name);
+  }
+
+  @override
+  Future<DeviceValueResult<NetworkConfig>> readNetworkConfig() => _readValue(
+    'network setup',
+    FunctionCode.networkConfig,
+    NetworkConfig.length,
+    NetworkConfig.decode,
+  );
 }

@@ -67,6 +67,14 @@ class V119Adapter extends StateImageAdapter {
   @override
   PlatformGeneration get generation => PlatformGeneration.v119;
 
+  /// RMS auto (48): stored by the emulated firmware (E1).
+  @override
+  bool get supportsRmsAuto => true;
+
+  /// Identify, device info, customer name, network setup (E1).
+  @override
+  bool get hasDeviceFunctions => true;
+
   @override
   Set<KnownIssue> get knownIssues => const {
     KnownIssue.peakSafeloadTimingOpen,

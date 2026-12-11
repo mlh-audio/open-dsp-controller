@@ -92,6 +92,60 @@ abstract final class FunctionCode {
   /// progress. (Name in the vendor software: prompt message.) Other change
   /// notices reuse the function code of the write that caused them.
   static const int promptMessage = 86;
+
+  // ---------------------------------------------------------------------------
+  // Newer platform single commands. Proven by write + read-back in the
+  // newer-platform emulator and partly by the vendor software's packets
+  // against it (E1 analysis, Dec 2026). The firmware does not check body
+  // lengths: every encoder sends the exact size (workaround).
+
+  /// Rotary encoder / display lock, global, one byte (1 = locked).
+  static const int rotaryLock = 17;
+
+  /// Input source of a channel, one byte 0..3.
+  static const int source = 11;
+
+  /// Gain matching of one input source: segment = source (0 analog,
+  /// 1 network audio, 2 AES), body float32 dB + float32 ms.
+  static const int gainMatching = 62;
+
+  /// Source name (io = input) or speaker name (io = output), 16 bytes.
+  static const int channelName = 77;
+
+  /// Customer name of the device (the vendor software's "Name" column),
+  /// 32 bytes. Not part of the state image; read back with status 2.
+  static const int customerName = 60;
+
+  /// Analog input feeding a channel, one byte 0..3.
+  static const int analogInput = 79;
+
+  /// Input priorities of a channel: first, second, backup, threshold (s8).
+  static const int priorities = 80;
+
+  /// RMS limiter auto flag, one byte 0/1.
+  static const int rmsAuto = 48;
+
+  // Dynamic EQ: segment = band 0..3, see `DynamicEqCommands`.
+  static const int deqAttack = 19;
+  static const int deqHold = 20;
+  static const int deqRelease = 21;
+  static const int deqPoints = 22;
+  static const int deqKnee = 23;
+  static const int deqBypass = 24;
+  static const int deqBlock = 53;
+
+  /// Identify ("wink"). Status 0 sets the state from the body (0/1),
+  /// status 1 toggles it, status 2 reads it (one byte).
+  static const int identify = 83;
+
+  /// Device info, read only (93 bytes: IP, MAC, serial, name, run time,
+  /// identifier). A write is a factory function that overwrites serial and
+  /// run time: this app never sends one.
+  static const int deviceInfo = 71;
+
+  /// Network setup: status 2 reads 23 bytes, status 1 writes them (the
+  /// device takes a write only if its MAC matches the body).
+  static const int networkConfig = 4;
 }
 
 /// Header status byte.
@@ -101,6 +155,10 @@ abstract final class CommandStatus {
   /// that echoes the 34-byte body. Observed from another controller
   /// program against the emulator; confirm on a device.
   static const int store = 0;
+
+  /// Status 0 with a value body: "set to this value" where status 1
+  /// toggles (identify, function 83; newer-platform emulator).
+  static const int assign = 0;
   static const int write = 1;
   static const int read = 2;
 }

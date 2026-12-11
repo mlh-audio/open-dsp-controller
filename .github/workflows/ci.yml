@@ -2,7 +2,8 @@ name: CI
 
 # Minute budget (private repo, GitHub Free): Linux counts 1x, Windows 2x,
 # macOS 10x. Pull requests therefore only run analyze + tests on Linux.
-# Platform builds run after a merge to main, or by hand (workflow_dispatch).
+# Platform builds run after a merge to main that touches app or platform
+# files, or by hand (workflow_dispatch).
 # Documentation-only changes trigger nothing.
 
 on:
@@ -46,17 +47,54 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
-  build-apple:
-    # macOS and iOS share one runner. Runs on Marvin's self-hosted Mac (the
-    # emulator runner): GitHub-hosted macOS runners were not acquired for
-    # hours in Dec 2026 (capacity), and they cost 10x minutes. Never runs on
-    # pull_request events (self-hosted runner, private repo).
-    # No `needs: test`: it starts in parallel with the Linux tests (Marvin,
-    # Dec 2026). The self-hosted runner costs no Actions minutes, so a
-    # failing Linux job does not waste anything here.
-    name: Build macOS + iOS
-    if: github.event_name != 'pull_request'
-    runs-on: [self-hosted, macOS, open-dsp-emulator]
+  changes:
+    # After a push to main: do the platform builds need to run at all?
+    # Only app code, platform folders, assets, dependencies or this workflow
+    # matter; changes to test/, tool/ or the emulator workflow alone do not.
+    # Manual runs skip this job and always build. If this job fails, the
+    # builds run anyway (empty output counts as "changed").
+    name: Platform files changed?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      platform: ${{ steps.diff.outputs.platform }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "platform=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files="$(gh api "repos/${{ github.repository }}/compare/$BEFORE...$AFTER" --jq '.files[].filename')"
+          echo "$files"
+          if echo "$files" | grep -Eq '^(lib/|macos/|ios/|windows/|integration_test/|assets/|pubspec\.(yaml|lock)$|l10n\.yaml$|\.github/workflows/ci\.yml$)'; then
+            echo "platform=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "platform=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The Apple jobs run on Marvin's self-hosted Mac runners (Dec 2026:
+  # GitHub-hosted macOS runners were not acquired for hours, and they cost
+  # 10x minutes). Never on pull_request events (self-hosted, private repo).
+  # No `needs: test`: they start in parallel with the Linux tests; the
+  # self-hosted runners cost no Actions minutes.
+  #
+  # Several runners share that one Mac (doc/emulator_integration.md,
+  # "Several runners on one Mac"). Each has its own work folder, Flutter SDK
+  # and pub cache, so builds can run side by side. What must not run twice
+  # at once is pinned to a label that exactly one runner carries:
+  #   open-dsp-ui        UI integration tests (real app window, app data)
+  #   open-dsp-emulator  emulator tests (emulator.yml: fixed loopback IPs,
+  #                      controller port 45454, /tmp/emu)
+  build-ios:
+    name: Build iOS
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.changes.outputs.platform != 'false' }}
+    runs-on: [self-hosted, macOS]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -70,8 +108,27 @@ jobs:
           # runner's local tool cache (uploading it timed out, see emulator.yml).
           cache: false
       - run: flutter pub get
-      - run: flutter build macos --debug
       - run: flutter build ios --debug --no-codesign
+
+  build-macos:
+    name: Build macOS + UI tests
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.changes.outputs.platform != 'false' }}
+    # Only one runner has this label, so two UI test runs never share the
+    # screen or the app's data folder.
+    runs-on: [self-hosted, macOS, open-dsp-ui]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+      - run: flutter pub get
+      - run: flutter build macos --debug
       # UI flows in the real macOS app window against the built-in
       # simulated amps (UI spec 15); nothing goes to the network.
       - name: UI integration tests (macOS)
@@ -83,8 +140,8 @@ jobs:
 
   build-windows:
     name: Build Windows
-    if: github.event_name != 'pull_request'
-    needs: test
+    needs: [test, changes]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.test.result == 'success' && needs.changes.outputs.platform != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:

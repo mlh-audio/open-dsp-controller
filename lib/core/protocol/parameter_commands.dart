@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../model/device_parameter.dart';
 import '../model/float32.dart';
 import '../model/validation.dart';
+import '../problem/problem.dart';
 import 'frame.dart';
 import 'function_codes.dart';
 
@@ -23,6 +25,28 @@ import 'function_codes.dart';
 /// | 44 FIR bypass | u8, 1 = bypassed | channel, io = output | +368 |
 /// | 69 noise gate | u8, 0 = on | channel, io = output | +373 |
 /// | 72 load | f32 Ohm | channel | +374 |
+///
+/// Newer platform only (E1 analysis, newer-platform emulator write +
+/// read-back; the v118 adapter never sends these):
+///
+/// | Code | Body | Header | Stored at |
+/// |---|---|---|---|
+/// | 17 rotary lock | u8, 1 = locked | - | 33 |
+/// | 11 source | u8 0..3 | channel, io = input | +49 |
+/// | 62 gain matching | f32 dB + f32 ms | channel, segment = source 0..2 | +8 x source |
+/// | 77 name | 16 B | channel, io 0 = source / 1 = speaker | +378 / +394 |
+/// | 79 analog input | u8 0..3 | channel | 2196 + ch |
+/// | 80 priorities | first, second, backup, threshold (s8) | channel | 2200 + 4 ch |
+/// | 19/20/21 dyn. EQ attack/hold/release | u16 ms | channel, segment = band | +410/+418/+426 + 2 band |
+/// | 23 dyn. EQ knee | u8 | channel, segment = band | +434 + band |
+/// | 22 dyn. EQ points | 4 x f32 | channel, segment = band | +438 + 16 band |
+/// | 24 dyn. EQ bypass | u8 | channel | +514 |
+/// | 53 dyn. EQ block | 105 B | channel | +410 |
+///
+/// The firmware checks neither body lengths nor the band index of the
+/// dynamic EQ (band 4 writes into the next channel). Workarounds: every
+/// encoder sends the exact size, bands are refused outside 0..3, the analog
+/// input outside 0..3.
 ///
 /// Every encoder validates its value with [ChannelLimits] (placeholder
 /// ranges) and refuses values that must never reach the wire (non-finite
@@ -107,6 +131,186 @@ class ParameterCommands {
     );
   }
 
+  // -- Newer platform ---------------------------------------------------------
+
+  /// Code 17: rotary encoder / display lock of the whole amp.
+  Command rotaryLock({required bool locked}) => Command(
+    function: FunctionCode.rotaryLock,
+    status: CommandStatus.write,
+    body: _u8(locked ? 1 : 0),
+  );
+
+  /// Code 11: input source of [channel]. 0 = analog; 1 network audio,
+  /// 2 AES, 3 priority/backup are [derived] from the vendor software's
+  /// order (it disabled them for the emulated model).
+  Command source(int channel, int code) {
+    _code('source', code, 3);
+    return _ch(FunctionCode.source, channel, io: ChannelIo.input, body: _u8(code));
+  }
+
+  /// Code 79: analog input 0..3 feeding [channel] (vendor label
+  /// "Analog-1..4"). The firmware writes any byte into the DSP mux.
+  Command analogInput(int channel, int input) {
+    _code('analogInput', input, 3);
+    return _ch(FunctionCode.analogInput, channel, io: ChannelIo.input, body: _u8(input));
+  }
+
+  /// Code 62: gain matching of input [source] (0 analog, 1 network audio,
+  /// 2 AES) of [channel]. Level and delay always travel together.
+  Command gainMatching(
+    int channel,
+    int source, {
+    required double levelDb,
+    required double delayMs,
+  }) {
+    _code('gain matching source', source, 2);
+    limits.checkGainMatching(levelDb);
+    limits.checkGainMatchingDelay(delayMs);
+    return _ch(
+      FunctionCode.gainMatching,
+      channel,
+      io: ChannelIo.input,
+      segment: source,
+      body: Uint8List.fromList([
+        ..._f32('gainMatchingDb', levelDb),
+        ..._f32('gainMatchingDelayMs', delayMs),
+      ]),
+    );
+  }
+
+  /// Code 77, io = input: source name of [channel] (16 bytes, zero padded).
+  Command sourceName(int channel, String name) => _name(channel, ChannelIo.input, name);
+
+  /// Code 77, io = output: speaker name of [channel].
+  Command speakerName(int channel, String name) => _name(channel, ChannelIo.output, name);
+
+  Command _name(int channel, ChannelIo io, String name) {
+    ChannelLimits.checkText(io == ChannelIo.input ? 'sourceName' : 'speakerName', name, 16);
+    return _ch(FunctionCode.channelName, channel, io: io, body: textField(name, 16));
+  }
+
+  /// Code 60: customer name of the device (32 bytes, zero padded).
+  Command customerName(String name) {
+    ChannelLimits.checkText('customerName', name, 32);
+    return Command(
+      function: FunctionCode.customerName,
+      status: CommandStatus.write,
+      body: textField(name, 32),
+    );
+  }
+
+  /// Code 80: input priorities of [channel]. All four bytes travel
+  /// together. The source codes follow the order of [source].
+  Command priorities(
+    int channel, {
+    required int first,
+    required int second,
+    required int backup,
+    required int threshold,
+  }) {
+    for (final (n, v) in [('first', first), ('second', second), ('backup', backup)]) {
+      if (v < 0 || v > 255) throw ValidationException('priority $n $v does not fit a byte');
+    }
+    limits.checkPriorityThreshold(threshold);
+    return _ch(
+      FunctionCode.priorities,
+      channel,
+      io: ChannelIo.input,
+      body: Uint8List.fromList([first, second, backup, threshold & 0xFF]),
+    );
+  }
+
+  /// Code 19: dynamic EQ attack of [band], ms.
+  Command deqAttack(int channel, int band, int ms) {
+    DynamicEqLimits.attackMs.check(ms);
+    return _deq(FunctionCode.deqAttack, channel, band, _u16(ms));
+  }
+
+  /// Code 20: dynamic EQ hold of [band], ms.
+  Command deqHold(int channel, int band, int ms) {
+    DynamicEqLimits.holdMs.check(ms);
+    return _deq(FunctionCode.deqHold, channel, band, _u16(ms));
+  }
+
+  /// Code 21: dynamic EQ release of [band], ms.
+  Command deqRelease(int channel, int band, int ms) {
+    DynamicEqLimits.releaseMs.check(ms);
+    return _deq(FunctionCode.deqRelease, channel, band, _u16(ms));
+  }
+
+  /// Code 23: dynamic EQ knee of [band].
+  Command deqKnee(int channel, int band, int knee) {
+    DynamicEqLimits.knee.check(knee);
+    return _deq(FunctionCode.deqKnee, channel, band, _u8(knee));
+  }
+
+  /// Code 22: the four values of [band]. Meaning not known (the firmware
+  /// builds a level -> gain table from them); stored without a range
+  /// check by the firmware, so only finite floats are sent.
+  Command deqPoints(int channel, int band, List<double> points) {
+    DynamicEqLimits.checkPoints(points);
+    final body = Uint8List(16);
+    final b = ByteData.sublistView(body);
+    for (var i = 0; i < 4; i++) {
+      b.setFloat32(i * 4, points[i], Endian.little);
+    }
+    return _deq(FunctionCode.deqPoints, channel, band, body);
+  }
+
+  /// Code 24: bypass of the whole dynamic EQ of [channel] (one byte; the
+  /// firmware ignores the band).
+  Command deqBypass(int channel, {required bool bypassed}) =>
+      _deq(FunctionCode.deqBypass, channel, 0, _u8(bypassed ? 1 : 0));
+
+  /// Code 53: the whole 105-byte dynamic EQ block of [channel], for
+  /// example to restore it. Every field is checked like the single
+  /// commands; crossover frequencies only for being finite.
+  Command deqBlock(int channel, Uint8List block) {
+    if (block.length != DeviceParameter.deqBlockLength) {
+      throw ValidationException(
+        'dynamic EQ block must be ${DeviceParameter.deqBlockLength} bytes, got ${block.length}',
+      );
+    }
+    final b = ByteData.sublistView(block);
+    for (var band = 0; band < 4; band++) {
+      DynamicEqLimits.attackMs.check(b.getUint16(band * 2, Endian.little));
+      DynamicEqLimits.holdMs.check(b.getUint16(8 + band * 2, Endian.little));
+      DynamicEqLimits.releaseMs.check(b.getUint16(16 + band * 2, Endian.little));
+      DynamicEqLimits.knee.check(block[24 + band]);
+      DynamicEqLimits.checkPoints([
+        for (var i = 0; i < 4; i++) b.getFloat32(28 + band * 16 + i * 4, Endian.little),
+      ]);
+    }
+    for (var i = 0; i < 3; i++) {
+      HardLimits.finite('deqCrossover', b.getFloat32(92 + i * 4, Endian.little));
+    }
+    return _ch(
+      FunctionCode.deqBlock,
+      channel,
+      io: ChannelIo.output,
+      body: Uint8List.fromList(block),
+    );
+  }
+
+  Command _deq(int fn, int channel, int band, Uint8List body) {
+    DynamicEqLimits.checkBand(band);
+    return _ch(fn, channel, io: ChannelIo.output, segment: band, body: body);
+  }
+
+  /// Parameters that share one command: a write of one of them sends the
+  /// others too (from the pending values, else as stored). Null for
+  /// parameters with a command of their own.
+  static Object? commandGroup(DeviceParameter p) => switch (p.kind) {
+    ParameterKind.matrixGain || ParameterKind.matrixMute => ('matrix', p.channel, p.index),
+    ParameterKind.gainMatchingLevel ||
+    ParameterKind.gainMatchingDelay => ('gainMatching', p.channel, p.index),
+    ParameterKind.priorityFirst ||
+    ParameterKind.prioritySecond ||
+    ParameterKind.priorityBackup ||
+    ParameterKind.priorityThreshold => ('priorities', p.channel),
+    _ => null,
+  };
+
   /// Checks [v] for [p] without sending anything: type and storage first
   /// ([ValidationException] instead of [ArgumentError]), then the range
   /// checks of the parameter's encoder. [current] is the state the value
@@ -129,8 +333,32 @@ class ParameterCommands {
         l.checkPriorityThreshold(v as int);
       case ParameterKind.sourceName || ParameterKind.speakerName || ParameterKind.sceneName:
         ChannelLimits.checkText(p.name, v as String, p.length);
-      case ParameterKind.source ||
-          ParameterKind.priorityFirst ||
+      case ParameterKind.source || ParameterKind.analogInput:
+        // Source codes: 0 analog; 1 network audio, 2 AES, 3 priority/backup
+        // [derived]. Analog inputs 0..3 (vendor label Analog-1..4).
+        if (v is! int || v < 0 || v > 3) {
+          throw ValidationException(
+            '${p.name} must be 0..3, got $v',
+            code: ProblemCode.writeOutOfRange,
+            facts: {
+              ProblemFact.parameter: p.name,
+              ProblemFact.requested: v,
+              ProblemFact.min: 0,
+              ProblemFact.max: 3,
+            },
+          );
+        }
+      case ParameterKind.deqAttack:
+        DynamicEqLimits.attackMs.check(v as int);
+      case ParameterKind.deqHold:
+        DynamicEqLimits.holdMs.check(v as int);
+      case ParameterKind.deqRelease:
+        DynamicEqLimits.releaseMs.check(v as int);
+      case ParameterKind.deqKnee:
+        DynamicEqLimits.knee.check(v as int);
+      case ParameterKind.deqPoints:
+        DynamicEqLimits.checkPoints([for (final x in v as List) (x as num).toDouble()]);
+      case ParameterKind.priorityFirst ||
           ParameterKind.prioritySecond ||
           ParameterKind.priorityBackup:
         // Source codes 0..2 follow the documented order analog / network
@@ -159,25 +387,29 @@ class ParameterCommands {
   ///
   /// Throws [ArgumentError] for parameters without a single command and
   /// [ValidationException] for values outside the limits.
-  Command forParameter(DeviceParameter parameter, Object value, Uint8List current) {
+  ///
+  /// Parameters that share a command ([commandGroup]) take the other fields
+  /// from [pending] first, then from [current].
+  Command forParameter(
+    DeviceParameter parameter,
+    Object value,
+    Uint8List current, {
+    Map<DeviceParameter, Object> pending = const {},
+  }) {
     final ch = parameter.channel;
     final io = parameter.io;
+    final ix = parameter.index;
+    Object other(DeviceParameter q) => q == parameter ? value : (pending[q] ?? q.decode(current));
     return switch (parameter.kind) {
       ParameterKind.volume => volume(ch!, io!, _double(value)),
       ParameterKind.mute => mute(ch!, io!, muted: _bool(value)),
       ParameterKind.delay => delay(ch!, io!, _double(value)),
       ParameterKind.channelBypass => channelBypass(ch!, io!, bypassed: _bool(value)),
-      ParameterKind.matrixGain => matrix(
+      ParameterKind.matrixGain || ParameterKind.matrixMute => matrix(
         ch!,
-        parameter.index!,
-        gainDb: _double(value),
-        muted: DeviceParameter.matrixMute(ch, parameter.index!).decode(current) as bool,
-      ),
-      ParameterKind.matrixMute => matrix(
-        ch!,
-        parameter.index!,
-        gainDb: _storedGain(DeviceParameter.matrixGain(ch, parameter.index!), current),
-        muted: _bool(value),
+        ix!,
+        gainDb: _usable(DeviceParameter.matrixGain(ch, ix), other, 'matrix gain'),
+        muted: _bool(other(DeviceParameter.matrixMute(ch, ix))),
       ),
       ParameterKind.polarity => polarity(ch!, inverted: _bool(value)),
       ParameterKind.noiseGate => noiseGate(ch!, enabled: _bool(value)),
@@ -185,17 +417,44 @@ class ParameterCommands {
       ParameterKind.firBypass => firBypass(ch!, bypassed: _bool(value)),
       ParameterKind.load => load(ch!, _double(value)),
       ParameterKind.standby => standby(standby: _bool(value)),
+      ParameterKind.rotaryLock => rotaryLock(locked: _bool(value)),
+      ParameterKind.source => source(ch!, _intValue(value)),
+      ParameterKind.analogInput => analogInput(ch!, _intValue(value)),
+      ParameterKind.sourceName => sourceName(ch!, _text(value)),
+      ParameterKind.speakerName => speakerName(ch!, _text(value)),
+      ParameterKind.gainMatchingLevel || ParameterKind.gainMatchingDelay => gainMatching(
+        ch!,
+        ix!,
+        levelDb: _usable(DeviceParameter.gainMatchingLevel(ch, ix), other, 'gain matching level'),
+        delayMs: _usable(DeviceParameter.gainMatchingDelay(ch, ix), other, 'gain matching delay'),
+      ),
+      ParameterKind.priorityFirst ||
+      ParameterKind.prioritySecond ||
+      ParameterKind.priorityBackup ||
+      ParameterKind.priorityThreshold => priorities(
+        ch!,
+        first: _intValue(other(DeviceParameter.priorityFirst(ch))),
+        second: _intValue(other(DeviceParameter.prioritySecond(ch))),
+        backup: _intValue(other(DeviceParameter.priorityBackup(ch))),
+        threshold: _intValue(other(DeviceParameter.priorityThreshold(ch))),
+      ),
+      ParameterKind.deqAttack => deqAttack(ch!, ix!, _intValue(value)),
+      ParameterKind.deqHold => deqHold(ch!, ix!, _intValue(value)),
+      ParameterKind.deqRelease => deqRelease(ch!, ix!, _intValue(value)),
+      ParameterKind.deqKnee => deqKnee(ch!, ix!, _intValue(value)),
+      ParameterKind.deqPoints => deqPoints(ch!, ix!, _doubles(value)),
+      ParameterKind.deqBypass => deqBypass(ch!, bypassed: _bool(value)),
       _ => throw ArgumentError.value(parameter, 'parameter', 'has no single command'),
     };
   }
 
-  /// The matrix gain stored on the device, sent again with a mute change.
-  /// A stored value outside the limits (for example a factory -100 dB) is
-  /// refused: sending it would be a write the user never asked for.
-  double _storedGain(DeviceParameter p, Uint8List current) {
-    final v = p.decode(current) as double;
+  /// The other half of a shared command (matrix gain, gain matching), sent
+  /// again with a change of its partner. A stored value that is not finite
+  /// (erased memory reads as NaN) is refused: set both values together.
+  double _usable(DeviceParameter p, Object Function(DeviceParameter) valueOf, String what) {
+    final v = _double(valueOf(p));
     if (!v.isFinite) {
-      throw ValidationException('stored matrix gain is not finite; set the gain first');
+      throw ValidationException('stored $what is not finite; set it together with this value');
     }
     return v;
   }
@@ -213,6 +472,42 @@ class ParameterCommands {
   }
 
   static Uint8List _u8(int v) => Uint8List.fromList([v]);
+
+  static Uint8List _u16(int v) {
+    if (v < 0 || v > 65535) throw ValidationException('value $v does not fit 16 bits');
+    return (ByteData(2)..setUint16(0, v, Endian.little)).buffer.asUint8List();
+  }
+
+  static void _code(String name, int v, int max) {
+    if (v < 0 || v > max) {
+      throw ValidationException(
+        '$name $v out of range 0..$max',
+        code: ProblemCode.writeOutOfRange,
+        facts: {
+          ProblemFact.parameter: name,
+          ProblemFact.requested: v,
+          ProblemFact.min: 0,
+          ProblemFact.max: max,
+        },
+      );
+    }
+  }
+
+  /// [text] as a fixed Latin-1 field of [length] bytes, zero padded. The
+  /// firmware takes the body as it comes, so the full length is always
+  /// sent.
+  static Uint8List textField(String text, int length) {
+    final t = latin1.encode(text);
+    if (t.length > length) throw ValidationException('"$text" longer than $length bytes');
+    return Uint8List(length)..setRange(0, t.length, t);
+  }
+
+  static String _text(Object v) =>
+      v is String ? v : throw ValidationException('expected text, got $v');
+
+  static List<double> _doubles(Object v) => v is List && v.every((x) => x is num)
+      ? [for (final x in v) (x as num).toDouble()]
+      : throw ValidationException('expected a list of numbers, got $v');
 
   static Uint8List _f32(String name, double v) {
     if (!v.isFinite) throw ValidationException('$name must be finite, got $v');

@@ -105,13 +105,15 @@ class FleetDevice {
   /// Writability does not depend on the moment (offline, locked): that is
   /// [controllable].
   WriteBlock? writeBlock(DeviceParameter p) {
-    if (p.writePath == WritePath.readOnly) return WriteBlock.ownEditor;
     final g = generation;
+    if (p.writePathOn(g ?? PlatformGeneration.unknown) == WritePath.readOnly) {
+      return WriteBlock.ownEditor;
+    }
     if (p.newerPlatformOnly && g != PlatformGeneration.v119) return WriteBlock.notOnPlatform;
     // The newer platform does not take these fields from an import (emulator,
     // KnownIssue.importIgnoresFields) and has no known single command.
     if (g == PlatformGeneration.v119 &&
-        p.writePath == WritePath.stateImport &&
+        p.writePathOn(g!) == WritePath.stateImport &&
         PresetV119.importIgnores(p.offset)) {
       return WriteBlock.notTakenByImport;
     }
@@ -149,8 +151,8 @@ enum WriteBlock {
   notOnPlatform,
 
   /// This platform does not take the field from an import and no single
-  /// command is known for it (newer platform: priorities, rotary lock,
-  /// scene name).
+  /// command is known for it (newer platform: scene name; priorities and
+  /// the rotary lock have single commands there since M11).
   notTakenByImport,
 }
 
@@ -621,7 +623,7 @@ class Fleet extends ChangeNotifier {
       final r = ParameterWriteResult(
         ok: false,
         verified: false,
-        path: values.keys.first.writePath,
+        path: p.writePathOf(values.keys.first),
         error: e.message,
         problem: e.problem,
       );
