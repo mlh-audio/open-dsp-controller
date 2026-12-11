@@ -11,6 +11,7 @@ import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
+import 'package:open_dsp_controller/ui/app.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/widgets/eq/eq_graph.dart';
 
@@ -333,7 +334,15 @@ Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   final muteP = DeviceParameter.matrixMute(1, 0);
 
   await h.tap(find.byKey(AppKeys.openChannel(host, 1)));
-  expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+  expect(
+    find.byKey(AppKeys.matrixPanel),
+    findsOneWidget,
+    reason:
+        'workspace ${OpenDspApp.shellKey.currentState?.workspace}, '
+        'window ${h.tester.view.physicalSize / h.tester.view.devicePixelRatio}, '
+        'workspace screen ${find.byKey(AppKeys.screenWorkspace).evaluate().length}, '
+        'unavailable ${find.byKey(AppKeys.workspaceUnavailable).evaluate().length}',
+  );
   for (var i = 0; i < 4; i++) {
     for (var o = 0; o < 4; o++) {
       expect(find.byKey(AppKeys.matrixCell(host, i, o)), findsOneWidget);
