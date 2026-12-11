@@ -2486,4 +2486,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String eqFirCurve(String state) {
     return '··· FIR $state';
   }
+
+  @override
+  String get eqTitleCrossover => 'Weiche (HP/LP) und EQ';
+
+  @override
+  String eqFirLatency(String ms) {
+    return 'FIR-Latenz $ms ms in der Phase ausgeglichen';
+  }
 }

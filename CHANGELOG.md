@@ -38,6 +38,13 @@ from a file, remove, bypass, with read-back verification.
 - EQ graph of outputs: the FIR as a dotted curve (legend `··· FIR
   active/bypassed`), included in the total and the phase/group delay while
   active (`FrequencyResponse.fir`, `ChannelEqResponse.firTaps`).
+- The total phase and group delay leave the active FIR's latency (largest
+  tap) out, labelled `FIR latency … ms left out of phase`; otherwise a
+  linear-phase FIR wraps the phase every ~190 Hz.
+- Block chain tiles: summaries on two lines (`HP 30 Hz` / `LP 100 Hz`),
+  numbers kept with their unit, full text in a tooltip; an output's matrix
+  block lists only its inputs. The EQ editor opened from HP/LP is titled
+  `Crossover (HP/LP) and EQ`.
 - Demo: the tops of the first amp carry a linear-phase FIR, active; other
   outputs have the factory state (pass-through, bypassed).
 - Tests: FIR response maths, file reading, 10 widget tests, FIR flow

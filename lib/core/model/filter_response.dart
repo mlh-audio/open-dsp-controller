@@ -507,6 +507,7 @@ class ChannelEqResponse {
     required this.inverted,
     this.fir,
     this.firActive = false,
+    this.firLatencyMs = 0,
   });
 
   factory ChannelEqResponse.of(
@@ -534,7 +535,7 @@ class ChannelEqResponse {
       List.unmodifiable(bands),
       FrequencyResponse.of(
         bypassed ? const [] : all,
-        delayMs: delayMs,
+        delayMs: delayMs - (firActive && firTaps != null ? firLatencyOf(firTaps, fs) : 0),
         inverted: inverted,
         fs: fs,
         firTaps: firActive ? firTaps : null,
@@ -545,8 +546,25 @@ class ChannelEqResponse {
       inverted: inverted,
       fir: firTaps == null ? null : FrequencyResponse.fir(firTaps, fs: fs),
       firActive: firActive && firTaps != null,
+      firLatencyMs: firActive && firTaps != null ? firLatencyOf(firTaps, fs) : 0,
     );
   }
+
+  /// Latency of an FIR: the position of its largest tap (the centre of a
+  /// linear-phase filter), in ms at [fs]. The total phase and group delay
+  /// leave it out, like measurement software does, or a 512-tap
+  /// linear-phase FIR would wrap the phase every ~190 Hz.
+  static double firLatencyOf(List<double> taps, [double fs = assumedSampleRate]) {
+    var at = 0;
+    for (var i = 1; i < taps.length; i++) {
+      if (taps[i].abs() > taps[at].abs()) at = i;
+    }
+    return at / fs * 1000;
+  }
+
+  /// FIR latency left out of [total]'s phase and group delay (0 when no
+  /// FIR is active).
+  final double firLatencyMs;
 
   /// The output's FIR on its own (outputs with a FIR read from the
   /// device), null otherwise. Part of [total] only when [firActive]; the

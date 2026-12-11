@@ -4262,6 +4262,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'··· FIR {state}'**
   String eqFirCurve(String state);
+
+  /// No description provided for @eqTitleCrossover.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover (HP/LP) and EQ'**
+  String get eqTitleCrossover;
+
+  /// No description provided for @eqFirLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR latency {ms} ms left out of phase'**
+  String eqFirLatency(String ms);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

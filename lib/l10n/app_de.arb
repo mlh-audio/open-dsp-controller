@@ -695,5 +695,7 @@
   "firComputed": "Kurve aus den Taps berechnet · 48 kHz angenommen",
   "firStoredInAmp": "Im Verstärker gespeichert, unabhängig von Szenen.",
   "firStillBypassed": "Der FIR ist noch umgangen. Aktiviere ihn, damit er wirkt.",
-  "eqFirCurve": "··· FIR {state}"
+  "eqFirCurve": "··· FIR {state}",
+  "eqTitleCrossover": "Weiche (HP/LP) und EQ",
+  "eqFirLatency": "FIR-Latenz {ms} ms in der Phase ausgeglichen"
 }

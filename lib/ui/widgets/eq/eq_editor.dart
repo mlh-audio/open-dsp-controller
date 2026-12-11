@@ -231,7 +231,10 @@ class _EqEditorState extends State<EqEditor> {
           runSpacing: AppSpace.s,
           children: [
             Text(
-              l10n.eqTitle,
+              // Opened from the HP/LP block: say so; the bands share the curve.
+              widget.initialSlot == highPassSlot || widget.initialSlot == lowPassSlot
+                  ? l10n.eqTitleCrossover
+                  : l10n.eqTitle,
               style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
             ),
             Text(l10n.eqActiveBands(active), style: AppText.label.copyWith(color: t.textTertiary)),
@@ -373,7 +376,16 @@ class _EqEditorState extends State<EqEditor> {
             ),
             if (response.fir != null)
               Text(
-                l10n.eqFirCurve(response.firActive ? l10n.chainFirActive : l10n.chainFirBypassed),
+                [
+                  l10n.eqFirCurve(response.firActive ? l10n.chainFirActive : l10n.chainFirBypassed),
+                  if (response.firLatencyMs > 0)
+                    l10n.eqFirLatency(
+                      formatNumber(
+                        response.firLatencyMs,
+                        Localizations.localeOf(context).toString(),
+                      ),
+                    ),
+                ].join(' · '),
                 key: AppKeys.eqFirLegend,
                 style: AppText.label.copyWith(color: t.hint),
               ),

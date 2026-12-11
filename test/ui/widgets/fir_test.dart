@@ -198,7 +198,7 @@ void main() {
       await h.tap(find.byKey(AppKeys.block('peq')));
       await h.settle(const Duration(seconds: 1));
       expect(find.byKey(AppKeys.eqFirLegend), findsOneWidget);
-      expect(find.text('··· FIR active'), findsOneWidget);
+      expect(find.text('··· FIR active · FIR latency 5.3 ms left out of phase'), findsOneWidget);
       final r = h.controller.eq.response(h.device(host), ChannelIo.output, top);
       expect(r.fir, isNotNull);
       expect(r.firActive, isTrue);

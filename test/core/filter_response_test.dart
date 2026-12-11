@@ -193,6 +193,12 @@ void main() {
     expect(active.total.magnitudeAt(1000), closeTo(6 - 6.0206, 1e-2));
     expect(bypassed.total.magnitudeAt(1000), closeTo(6, 1e-2));
     expect(bypassed.firActive, isFalse);
+    // Latency (largest tap) is left out of the total's group delay.
+    final delayed = List<double>.filled(FirFilter.tapCount, 0)..[240] = 1;
+    final lat = ChannelEqResponse.of(peq, firTaps: delayed, firActive: true);
+    expect(lat.firLatencyMs, closeTo(5, 1e-9));
+    expect(lat.total.groupDelayAt(1000), closeTo(none.total.groupDelayAt(1000), 1e-3));
+    expect(lat.fir!.groupDelayAt(1000), closeTo(5, 1e-3));
     // The EQ bypass does not bypass the FIR (own switch).
     final eqOff = ChannelEqResponse.of(peq, bypassed: true, firTaps: taps, firActive: true);
     expect(eqOff.total.magnitudeAt(1000), closeTo(-6.0206, 1e-3));

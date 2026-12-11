@@ -2458,4 +2458,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String eqFirCurve(String state) {
     return '··· FIR $state';
   }
+
+  @override
+  String get eqTitleCrossover => 'Crossover (HP/LP) and EQ';
+
+  @override
+  String eqFirLatency(String ms) {
+    return 'FIR latency $ms ms left out of phase';
+  }
 }

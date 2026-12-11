@@ -1446,5 +1446,14 @@
         "type": "String"
       }
     }
+  },
+  "eqTitleCrossover": "Crossover (HP/LP) and EQ",
+  "eqFirLatency": "FIR latency {ms} ms left out of phase",
+  "@eqFirLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
   }
 }
