@@ -900,7 +900,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoveryIpProblemHint.
   ///
   /// In en, this message translates to:
-  /// **'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still opens it and never changes IP settings.'**
+  /// **'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; a newer-platform amp can get a new setup with “Set up network”.'**
   String get discoveryIpProblemHint;
 
   /// No description provided for @discoveryLastSeen.
@@ -2184,7 +2184,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemDiscIpProblemAction.
   ///
   /// In en, this message translates to:
-  /// **'Check the amp\'s IP settings on the device. Opening is blocked until the amp reports a valid address.'**
+  /// **'Give the amp an address that fits the network: on its device page (Network) or, if it cannot be opened, with “Set up network” in the discovery list (newer platform).'**
   String get problemDiscIpProblemAction;
 
   /// No description provided for @problemDiscDuplicateIpTitle.
@@ -4718,6 +4718,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FIR latency {ms} ms left out of phase'**
   String eqFirLatency(String ms);
+
+  /// No description provided for @networkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get networkTitle;
+
+  /// No description provided for @networkModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address mode'**
+  String get networkModeLabel;
+
+  /// No description provided for @networkModeDhcp.
+  ///
+  /// In en, this message translates to:
+  /// **'DHCP (automatic)'**
+  String get networkModeDhcp;
+
+  /// No description provided for @networkModeStatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Static'**
+  String get networkModeStatic;
+
+  /// No description provided for @networkModeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown ({code})'**
+  String networkModeUnknown(int code);
+
+  /// No description provided for @networkIp.
+  ///
+  /// In en, this message translates to:
+  /// **'IP address'**
+  String get networkIp;
+
+  /// No description provided for @networkMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Subnet mask'**
+  String get networkMask;
+
+  /// No description provided for @networkGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway'**
+  String get networkGateway;
+
+  /// No description provided for @networkEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change network …'**
+  String get networkEdit;
+
+  /// No description provided for @networkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent like the vendor software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not confirmed on a device yet.'**
+  String get networkNote;
+
+  /// No description provided for @networkReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The network setup could not be read. Changing it needs the current setup as the way back.'**
+  String get networkReadFailed;
+
+  /// No description provided for @networkIpProblemNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports an IP problem: its address does not fit the network.'**
+  String get networkIpProblemNote;
+
+  /// No description provided for @networkDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network setup · {amp}'**
+  String networkDialogTitle(String amp);
+
+  /// No description provided for @networkDhcpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not confirmed).'**
+  String get networkDhcpNote;
+
+  /// No description provided for @networkGatewayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0.0.0.0 = no gateway'**
+  String get networkGatewayHint;
+
+  /// No description provided for @networkErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not an IPv4 address (four numbers 0–255)'**
+  String get networkErrInvalid;
+
+  /// No description provided for @networkErrMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a usable subnet mask'**
+  String get networkErrMask;
+
+  /// No description provided for @networkErrNetOrBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Network or broadcast address of this subnet'**
+  String get networkErrNetOrBroadcast;
+
+  /// No description provided for @networkErrReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'This address cannot be used for a device'**
+  String get networkErrReserved;
+
+  /// No description provided for @networkErrGatewayOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway is outside the subnet'**
+  String get networkErrGatewayOutside;
+
+  /// No description provided for @networkErrGatewaySelf.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway is the amp\'s own address'**
+  String get networkErrGatewaySelf;
+
+  /// No description provided for @networkErrInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Already used by {amp}'**
+  String networkErrInUse(String amp);
+
+  /// No description provided for @networkSubnetWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer has no address in this subnet. The app may not reach the amp afterwards; it then sends the current setup back.'**
+  String get networkSubnetWarning;
+
+  /// No description provided for @networkUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the current setup.'**
+  String get networkUnchanged;
+
+  /// No description provided for @networkNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get networkNext;
+
+  /// No description provided for @networkBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get networkBack;
+
+  /// No description provided for @networkConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the network of {amp}?'**
+  String networkConfirmTitle(String amp);
+
+  /// No description provided for @networkNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get networkNow;
+
+  /// No description provided for @networkNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get networkNew;
+
+  /// No description provided for @networkUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'current setup unknown'**
+  String get networkUnknown;
+
+  /// No description provided for @networkConfirmLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the amp drops for a moment. The app then opens it at its new address.'**
+  String get networkConfirmLoss;
+
+  /// No description provided for @networkConfirmOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other control software, also on other computers, has to find the amp at its new address.'**
+  String get networkConfirmOthers;
+
+  /// No description provided for @networkConfirmWayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'If the app does not find the amp at the new address within {seconds} s, it sends the current setup back the same way.'**
+  String networkConfirmWayBack(int seconds);
+
+  /// No description provided for @networkConfirmUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed on a real amp yet: when it takes the setup (at once or only after a restart) and whether it keeps it.'**
+  String get networkConfirmUnconfirmed;
+
+  /// No description provided for @networkNoWayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'The current setup is not known, so the app cannot go back to it automatically.'**
+  String get networkNoWayBack;
+
+  /// No description provided for @networkDhcpLater.
+  ///
+  /// In en, this message translates to:
+  /// **'With DHCP the amp may get another address later; the discovery list then shows it under the new address.'**
+  String get networkDhcpLater;
+
+  /// No description provided for @networkApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Change network'**
+  String get networkApply;
+
+  /// No description provided for @networkNewAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'its new address'**
+  String get networkNewAddress;
+
+  /// No description provided for @networkPhaseWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Waiting for the amp at {address} …'**
+  String networkPhaseWaiting(String address);
+
+  /// No description provided for @networkPhaseVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Found. Reading the setup back …'**
+  String get networkPhaseVerifying;
+
+  /// No description provided for @networkPhaseReverting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found at the new address. Sending the previous setup back …'**
+  String get networkPhaseReverting;
+
+  /// No description provided for @networkPhaseSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the amp …'**
+  String get networkPhaseSearching;
+
+  /// No description provided for @networkAppliedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network changed'**
+  String get networkAppliedTitle;
+
+  /// No description provided for @networkAppliedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers at {host} and reports the new setup.'**
+  String networkAppliedBody(String host);
+
+  /// No description provided for @networkUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network changed, not read back'**
+  String get networkUnverifiedTitle;
+
+  /// No description provided for @networkUnverifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers at {host}, but its setup could not be read back or differs. Check it on the device page.'**
+  String networkUnverifiedBody(String host);
+
+  /// No description provided for @networkFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp found at its new address'**
+  String get networkFoundTitle;
+
+  /// No description provided for @networkFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers at {host}. Open it to work with it.'**
+  String networkFoundBody(String host);
+
+  /// No description provided for @networkRevertedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous setup sent back'**
+  String get networkRevertedTitle;
+
+  /// No description provided for @networkRevertedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp did not answer at the new address. The app sent the previous setup back; the amp answers at {host} again.'**
+  String networkRevertedBody(String host);
+
+  /// No description provided for @networkNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp not found'**
+  String get networkNotFoundTitle;
+
+  /// No description provided for @networkNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.'**
+  String get networkNotFoundBody;
+
+  /// No description provided for @networkNotFoundNoWayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp does not answer at the new address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.'**
+  String get networkNotFoundNoWayBack;
+
+  /// No description provided for @networkFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent'**
+  String get networkFailedTitle;
+
+  /// No description provided for @networkSearchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get networkSearchAgain;
+
+  /// No description provided for @networkOpenAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open amp'**
+  String get networkOpenAmp;
+
+  /// No description provided for @discoverySetupNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up network …'**
+  String get discoverySetupNetwork;
+
+  /// No description provided for @evNetworkChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Network setup changed'**
+  String get evNetworkChanged;
+
+  /// No description provided for @evNetworkReverted.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous network setup sent back'**
+  String get evNetworkReverted;
+
+  /// No description provided for @evNetworkNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp not found after network change'**
+  String get evNetworkNotFound;
+
+  /// No description provided for @evHostMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp moved to another address'**
+  String get evHostMoved;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

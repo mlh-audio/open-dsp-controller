@@ -80,7 +80,13 @@ class DemoFleet extends Fleet {
     );
     final fleet = DemoFleet._(net, now: now, animate: animate, seed: seed);
     for (var i = 0; i < hosts.length; i++) {
-      final amp = net.addAmp(hosts[i], ampSeed: seed * 10 + i, newerPlatform: i == 3);
+      // The newer-platform amp follows a network setup (U8 demo).
+      final amp = net.addAmp(
+        hosts[i],
+        ampSeed: seed * 10 + i,
+        newerPlatform: i == 3,
+        followNetworkSetup: i == 3,
+      );
       amp.discoveryMac = [0x02, 0, 0, 0, 0, i + 1];
       _prepare(amp, i);
       fleet.addHost(hosts[i]).label = 'Demo Amp ${i + 1}';
@@ -114,7 +120,14 @@ class DemoFleet extends Fleet {
   static void _prepare(SimulatedAmp amp, int index) {
     amp.setName(names[index]);
     // Newer platform: a neutral serial number for the device page.
-    if (index == 3) amp.serial = 'DEMO-0004';
+    if (index == 3) {
+      amp.serial = 'DEMO-0004';
+      // Static setup in the documentation range (U8 network page).
+      amp
+        ..networkMode = NetworkMode.staticIp.code
+        ..networkMask = const [255, 255, 255, 0]
+        ..networkGateway = const [192, 0, 2, 1];
+    }
     void put(DeviceParameter p, Object v) =>
         amp.image.setRange(p.offset, p.offset + p.length, p.encode(v));
     for (var ch = 0; ch < 4; ch++) {

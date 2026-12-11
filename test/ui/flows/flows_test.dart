@@ -42,6 +42,7 @@ void main() {
     (h) => dynamicsFlow(h, host: '192.0.2.14'),
     settings: const AppSettings(language: AppLanguage.german),
   );
+  testApp('network setup: static address and back (U8)', networkFlow);
   final net = discoveryNetwork();
   testApp(
     'live: discovery list, open an amp read-only',

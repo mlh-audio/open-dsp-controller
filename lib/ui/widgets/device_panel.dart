@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/fleet.dart';
 import '../../core/core.dart';
+import '../app_shell.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'dynamics_panels.dart';
+import 'network_setup_dialog.dart';
 import 'sync_toggle.dart';
 
 /// `Device` on the amp page (coordinator placement approved by Marvin,
@@ -43,7 +45,27 @@ class _DevicePanelState extends State<DevicePanel> {
     if (!d.hasDeviceFunctions) return;
     widget.fleet.readDeviceInfo(d.host);
     widget.fleet.readIdentify(d.host);
+    widget.fleet.readNetworkConfig(d.host);
   });
+
+  /// Opens the network setup (U8). When the amp answers at another
+  /// address afterwards, the amp page follows it.
+  Future<void> _editNetwork() async {
+    final d = widget.device;
+    final shell = context.findAncestorStateOfType<AppShellState>();
+    final controller = shell?.widget.controller;
+    final current = d.networkConfig;
+    if (controller == null || current == null) return;
+    final at = await showNetworkSetupDialog(
+      context,
+      controller: controller,
+      host: d.host,
+      name: d.displayName,
+      mac: current.mac,
+      current: current,
+    );
+    if (at != null && at != d.host && shell != null && shell.mounted) shell.openDevice(at);
+  }
 
   Future<void> _standby(bool on) async {
     final d = widget.device;
@@ -89,6 +111,7 @@ class _DevicePanelState extends State<DevicePanel> {
     final sections = <Widget>[
       if (newer) _identify(context),
       if (newer) _info(context),
+      if (newer) _network(context),
       BlockSection(
         title: l10n.deviceOperation,
         child: Column(
@@ -252,6 +275,89 @@ class _DevicePanelState extends State<DevicePanel> {
           if (d.deviceInfoProblem != null)
             BlockNote(l10n.deviceInfoFailed, icon: Icons.error_outline, color: t.error),
           BlockNote(l10n.deviceInfoNote),
+        ],
+      ),
+    );
+  }
+
+  Widget _network(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final d = widget.device;
+    final fleet = widget.fleet;
+    final cfg = d.networkConfig;
+    final mode = switch (cfg?.mode) {
+      null when cfg == null => '–',
+      NetworkMode.dhcp => l10n.networkModeDhcp,
+      NetworkMode.staticIp => l10n.networkModeStatic,
+      null => l10n.networkModeUnknown(cfg!.rawMode ?? 0),
+    };
+    final ipProblem = fleet.discovery[d.host]?.info?.ipProblem ?? false;
+    final rows = <(Key, String, String)>[
+      (AppKeys.networkMode(d.host), l10n.networkModeLabel, mode),
+      (AppKeys.networkIp(d.host), l10n.networkIp, cfg?.ipText ?? '–'),
+      (AppKeys.networkMask(d.host), l10n.networkMask, cfg?.maskText ?? '–'),
+      (AppKeys.networkGateway(d.host), l10n.networkGateway, cfg?.gatewayText ?? '–'),
+    ];
+    return BlockSection(
+      key: AppKeys.networkSection(d.host),
+      title: l10n.networkTitle,
+      trailing: IconButton(
+        key: AppKeys.networkRead(d.host),
+        tooltip: l10n.readAgain,
+        visualDensity: VisualDensity.compact,
+        onPressed: d.controllable && !d.networkReading
+            ? () => fleet.readNetworkConfig(d.host)
+            : null,
+        icon: d.networkReading
+            ? const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.refresh_rounded, size: 18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (key, label, value) in rows)
+            Semantics(
+              label: '$label, $value',
+              excludeSemantics: true,
+              child: BlockRow(
+                label: label,
+                child: SelectableText(
+                  value,
+                  key: key,
+                  style: AppText.value.copyWith(color: t.textPrimary),
+                ),
+              ),
+            ),
+          if (ipProblem)
+            BlockNote(
+              l10n.networkIpProblemNote,
+              key: AppKeys.networkIpProblem(d.host),
+              icon: Icons.warning_amber_rounded,
+              color: t.deviating,
+            ),
+          if (d.networkProblem != null)
+            BlockNote(l10n.networkReadFailed, icon: Icons.error_outline, color: t.error),
+          const SizedBox(height: AppSpace.s),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              label: l10n.ampField(d.displayName, l10n.networkEdit),
+              button: true,
+              excludeSemantics: true,
+              child: OutlinedButton.icon(
+                key: AppKeys.networkEdit(d.host),
+                onPressed: d.controllable && cfg != null && cfg.mode != null ? _editNetwork : null,
+                icon: const Icon(Icons.lan_outlined, size: 18),
+                label: Text(l10n.networkEdit),
+              ),
+            ),
+          ),
+          BlockNote(l10n.networkNote),
         ],
       ),
     );
