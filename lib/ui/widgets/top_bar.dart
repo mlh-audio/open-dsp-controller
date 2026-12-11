@@ -158,8 +158,8 @@ class TopBar extends StatelessWidget {
                 onSelected: (v) => switch (v) {
                   'about' => onAbout(),
                   'settings' => onSettings(),
-                  'demo' => c.setMode(AppMode.demo),
-                  'live' => c.setMode(AppMode.live),
+                  'demo' => c.openDemoShow(l10n.connectionDemo),
+                  'live' || 'close' => c.closeShow(),
                   _ => null,
                 },
                 itemBuilder: (context) => [
@@ -177,6 +177,13 @@ class TopBar extends StatelessWidget {
                       value: 'demo',
                       enabled: !locked,
                       child: Text(l10n.menuOpenDemo),
+                    ),
+                  if (c.mode != AppMode.demo)
+                    PopupMenuItem(
+                      key: AppKeys.menuCloseShow,
+                      value: 'close',
+                      enabled: !locked,
+                      child: Text(l10n.menuCloseShow),
                     ),
                   const PopupMenuDivider(),
                   PopupMenuItem(

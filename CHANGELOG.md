@@ -8,6 +8,41 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U3a: shell and design language (part 2)
+
+#### Added
+- Every session is a show (addendum decision 3): shows live in an app
+  library (`shows/` in the app's support folder, show file format v1 plus
+  `library.json`), are saved when created, every 30 s when something
+  changed, when the app goes to the background and when it quits. Writes
+  go through a temporary file. Opening a show opens its amps read only;
+  amp states in the show are snapshots of the last read. The demo show is
+  never saved. File dialog import/export follows with the offline mode
+  (U7).
+- Start screen (addendum 4.1): New show, Find amps (new show with the
+  discovery list), the shows of the library with date and amp/group/scene
+  counts, delete with confirmation, `Open demo show` link. Menu
+  `Close show` returns to it. Templates (Top/Sub, Monitor) follow with
+  groups in U6.
+- Inline renaming (addendum 4.2): double-click or long press on the show
+  name (sidebar), an amp name or its location (overview card) or a channel
+  name (overview row; written to the amp through the verified import
+  workaround). Enter keeps, Escape cancels, empty names are not taken.
+- Next-step hint (addendum 3): one line above the event log (find amps,
+  name amps, add locations, name outputs), `Hide` per show, setting
+  `Show next-step hints` (default on).
+- Settings are stored as `settings.json` in the app's support folder
+  (`path_provider`); a missing or broken file gives the defaults.
+
+#### Changed
+- Manual IPs belong to the open show instead of the settings; an amp
+  joins the show's amp list once its state is read (same MAC at a new IP
+  stays the same amp).
+- Sidebar header shows the show name and its save state.
+- Test harness: `mode: null` starts on the start screen, `library:`
+  injects a show library, each live fleet gets its own socket on the
+  shared simulated network.
+
 ### U3a: shell and design language (part 1)
 
 #### Added

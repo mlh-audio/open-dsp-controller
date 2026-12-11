@@ -142,7 +142,6 @@
   "settingsNetworkInterface": "Network interface for discovery",
   "settingsNetworkInterfaceAuto": "Automatic (selection follows)",
   "settingsManualHosts": "Manual IPs",
-  "settingsNoManualHosts": "No manual IPs",
   "settingsFunctions": "Functions",
   "settingsShowUnconfirmed": "Show unconfirmed functions",
   "settingsShowUnconfirmedHint": "For example the dynamic EQ editor. Off by default.",
@@ -743,5 +742,95 @@
     }
   },
   "limiterRms": "RMS limiter",
-  "limiterPeak": "Peak limiter"
+  "limiterPeak": "Peak limiter",
+  "untitledShow": "Untitled show",
+  "startSubtitle": "Start a new show or open one you worked on before.",
+  "newShow": "New show",
+  "newShowHint": "Empty show; add amps whenever you like.",
+  "findAmps": "Find amps",
+  "findAmpsHint": "New show that searches the network for amps right away.",
+  "recentShows": "Shows",
+  "noShowsYet": "No shows yet. Every show is saved automatically.",
+  "groupsInShow": "{count, plural, =0{no groups} =1{1 group} other{{count} groups}}",
+  "@groupsInShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scenesInShow": "{count, plural, =0{no scenes} =1{1 scene} other{{count} scenes}}",
+  "@scenesInShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteShow": "Delete show",
+  "deleteShowTitle": "Delete “{name}”?",
+  "@deleteShowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteShowBody": "The show is removed from this computer. The amps keep their settings.",
+  "menuCloseShow": "Close show",
+  "showDemoNotSaved": "Demo, not saved",
+  "showAutosave": "Saved automatically",
+  "showSavedAt": "Saved {time}",
+  "@showSavedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "showNameSemantics": "Show name, {name}. Double-click or long press to rename.",
+  "@showNameSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ampNameSemantics": "Amp name, {name}. Double-click or long press to rename.",
+  "@ampNameSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ampLocationSemantics": "Location, {location}. Double-click or long press to edit.",
+  "@ampLocationSemantics": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "addLocation": "Add location",
+  "nextStep": "Next step",
+  "nextStepSemantics": "Next step: {text}",
+  "@nextStepSemantics": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "nextStepDismiss": "Hide this hint",
+  "hintFindAmps": "add the amps of this show.",
+  "hintNameAmps": "give your amps names. Double-click a name to rename it.",
+  "hintAddLocations": "note where each amp is. Double-click “Add location”.",
+  "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
+  "settingsNextStepHints": "Show next-step hints",
+  "settingsNextStepHintsHint": "One line at the bottom of the work area",
+  "settingsHostsInShow": "Manual IPs belong to the open show (+ in the sidebar).",
+  "evShowOpened": "Show opened",
+  "evShowOpenFailed": "Show could not be opened",
+  "evShowSaveFailed": "Show could not be saved"
 }

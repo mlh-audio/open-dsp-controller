@@ -237,7 +237,7 @@ void main() {
         await h.settle(const Duration(seconds: 1));
         await h.tap(find.byKey(AppKeys.discoveryOpen('10.0.0.21')));
         await h.settle(const Duration(seconds: 2));
-        h.device('10.0.0.21').label = 'Stage left';
+        expect(h.controller.renameAmp('10.0.0.21', 'Stage left'), isTrue);
         net.amps['10.0.0.21']!.online = false;
         net.addAmp('10.0.0.31', ampSeed: 31).discoveryMac = [0x02, 0, 0, 0, 0, 0x21];
         await h.tap(find.byKey(AppKeys.discoveryScan));
@@ -247,7 +247,7 @@ void main() {
         await h.settle(const Duration(seconds: 2));
         expect(h.controller.fleet!.device('10.0.0.21'), isNull);
         expect(h.device('10.0.0.31').label, 'Stage left');
-        expect(h.controller.settings.manualHosts, ['10.0.0.31']);
+        expect(h.controller.show!.hosts, ['10.0.0.31']);
       },
       mode: AppMode.live,
       liveNetwork: discoveryNetwork,

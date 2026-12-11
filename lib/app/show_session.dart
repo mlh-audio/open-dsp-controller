@@ -1,0 +1,194 @@
+import 'dart:typed_data';
+
+import '../core/core.dart';
+import 'fleet.dart';
+import 'show_library.dart';
+
+/// The open show (addendum decision 3: every session is a show). Holds the
+/// show file and the app-side data of its library entry. Amp labels and
+/// locations live here; the show is their source of truth, the fleet shows
+/// them.
+///
+/// The device states in the show are snapshots of the last read: in live
+/// mode the device stays the authority (nothing is sent from the show in
+/// U3a; sending a show comes with U7).
+class ShowSession {
+  ShowSession({
+    required this.id,
+    required this.show,
+    this.demo = false,
+    List<String>? hosts,
+    Set<String>? dismissedHints,
+  }) : hosts = [...?hosts],
+       dismissedHints = {...?dismissedHints} {
+    for (final a in show.amps) {
+      final h = a.host;
+      if (h != null && !this.hosts.contains(h)) this.hosts.add(h);
+    }
+  }
+
+  /// Library id; demo shows are never saved.
+  final String id;
+  final ShowFile show;
+  final bool demo;
+
+  /// Every IP the show opens, in the order they were added.
+  final List<String> hosts;
+  final Set<String> dismissedHints;
+
+  /// Something changed since the last save.
+  bool dirty = false;
+  DateTime? savedAt;
+
+  String get name => show.name;
+
+  ShowAmp? ampOf(String host) => show.amps.where((a) => a.host == host).firstOrNull;
+
+  /// Takes the read state of every amp of [fleet] into the show: a new
+  /// [ShowAmp] for an amp read the first time (labelled with its fleet
+  /// label or device name), the latest state and MAC otherwise. Labels of
+  /// the show go to the fleet. Returns true if the show changed.
+  bool capture(Fleet fleet) {
+    var changed = false;
+    for (final d in fleet.devices) {
+      final image = d.parameters?.store.image;
+      final identity = d.identity;
+      final platform = identity == null ? null : ShowPlatform.of(identity.generation);
+      final mac = d.info?.macText?.toUpperCase();
+      final validMac = mac != null && ShowAmp.isValidMac(mac) ? mac : null;
+      var amp = ampOf(d.host);
+      if (amp == null && validMac != null) {
+        // Same MAC at a new IP: same amp (spec 3.1).
+        amp = show.amps.where((a) => a.mac == validMac).firstOrNull;
+        if (amp != null) {
+          amp.host = d.host;
+          changed = true;
+        }
+      }
+      if (image == null || platform == null || image.length != platform.stateLength) {
+        if (amp != null && amp.label != d.label) d.label = amp.label;
+        continue;
+      }
+      if (amp == null) {
+        amp = ShowAmp(
+          id: show.newId('amp'),
+          label: d.label ?? d.info?.name ?? d.host,
+          platform: platform,
+          state: image,
+          host: d.host,
+          mac: validMac,
+        );
+        show.amps.add(amp);
+        changed = true;
+      } else if (amp.platform == platform && !_same(amp.stateView, image)) {
+        amp.state = image;
+        changed = true;
+      }
+      if (validMac != null && amp.mac != validMac) {
+        amp.mac = validMac;
+        changed = true;
+      }
+      if (d.label != amp.label) d.label = amp.label;
+    }
+    if (changed) dirty = true;
+    return changed;
+  }
+
+  static bool _same(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  /// Renames the show. Empty names are refused.
+  bool rename(String name) {
+    final n = name.trim();
+    if (n.isEmpty || n == show.name) return false;
+    show.name = n;
+    dirty = true;
+    return true;
+  }
+
+  /// Renames the amp at [host] (app-side label; the device name with its
+  /// class and platform stays as it is). False before its state is read.
+  bool setAmpLabel(Fleet fleet, String host, String label) {
+    final l = label.trim();
+    capture(fleet);
+    final amp = ampOf(host);
+    if (amp == null || l.isEmpty) return false;
+    if (amp.label != l) {
+      amp.label = l;
+      dirty = true;
+    }
+    fleet.device(host)?.label = l;
+    return true;
+  }
+
+  /// Location of the amp at [host] (for example "Stage left"); may be empty.
+  bool setLocation(Fleet fleet, String host, String location) {
+    capture(fleet);
+    final amp = ampOf(host);
+    if (amp == null) return false;
+    final l = location.trim();
+    if (amp.location != l) {
+      amp.location = l;
+      dirty = true;
+    }
+    return true;
+  }
+
+  String locationOf(String host) => ampOf(host)?.location ?? '';
+
+  void addHost(String host) {
+    if (hosts.contains(host)) return;
+    hosts.add(host);
+    dirty = true;
+  }
+
+  /// Removes the amp at [host] from the show, also from groups and scenes.
+  void removeHost(String host) {
+    hosts.remove(host);
+    final amp = ampOf(host);
+    if (amp != null) {
+      show.amps.remove(amp);
+      for (final g in show.groups) {
+        g.members.removeWhere((m) => m.ampId == amp.id);
+      }
+      for (final s in show.scenes) {
+        s.amps.remove(amp.id);
+      }
+    }
+    dirty = true;
+  }
+
+  /// The same amp moved to another IP (discovery, same MAC): the show
+  /// entry follows.
+  void moveHost(String from, String to) {
+    final i = hosts.indexOf(from);
+    if (i >= 0) {
+      hosts[i] = to;
+    } else if (!hosts.contains(to)) {
+      hosts.add(to);
+    }
+    final amp = ampOf(from);
+    if (amp != null) amp.host = to;
+    dirty = true;
+  }
+
+  void dismissHint(String hint) {
+    if (dismissedHints.add(hint)) dirty = true;
+  }
+
+  ShowEntry entry(DateTime now) => ShowEntry(
+    id: id,
+    name: show.name,
+    modified: now,
+    ampCount: show.amps.length,
+    groupCount: show.groups.length,
+    sceneCount: show.scenes.length,
+    hosts: List.of(hosts),
+    dismissedHints: Set.of(dismissedHints),
+  );
+}

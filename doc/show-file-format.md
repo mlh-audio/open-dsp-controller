@@ -13,6 +13,19 @@ for backups. Code: `lib/core/show/`.
 - No vendor or product names are part of the format. The only device text in
   a file is the device name inside each state (as the device reports it).
 
+## Show library in the app (U3a)
+
+Every session is a show (UI design addendum, decision 3). The app keeps its
+shows in a library in its support folder: `shows/<id>.dspshow` (this
+format) and `shows/library.json` (app-side list: name, modified time,
+counts, every IP the show opens, also of amps that never answered and
+therefore have no amp entry yet, and the dismissed next-step hints). The
+open show is saved every 30 s when something changed, when the app goes to
+the background and when it quits; every write goes to a temporary file that
+then replaces the old one. Amp states in a live show are snapshots of the
+last read; the devices stay the authority. Opening and saving show files
+with a file dialog comes with the offline mode (U7).
+
 ## Versioning
 
 | Key | Value |

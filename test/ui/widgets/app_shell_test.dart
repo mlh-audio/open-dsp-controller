@@ -45,8 +45,11 @@ void main() {
     expect(find.byKey(AppKeys.screenAbout), findsOneWidget);
   });
 
-  testApp('menu: leaving the demo show shows the empty state and no banner', (h) async {
+  testApp('menu: leaving the demo show leads to the start screen; a new show is empty', (h) async {
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
+    expect(find.byKey(AppKeys.screenStart), findsOneWidget);
+    expect(h.controller.show, isNull);
+    await h.tap(find.byKey(AppKeys.startNewShow));
     expect(h.controller.mode, AppMode.live);
     expect(find.byKey(AppKeys.demoBanner), findsNothing);
     expect(find.byKey(AppKeys.emptyTryDemo), findsOneWidget);

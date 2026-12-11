@@ -31,6 +31,9 @@ enum EventKind {
   undone,
   redone,
   changedOnDevice,
+  showOpened,
+  showOpenFailed,
+  showSaveFailed,
 }
 
 @immutable

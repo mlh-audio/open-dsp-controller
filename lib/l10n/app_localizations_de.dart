@@ -268,9 +268,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsManualHosts => 'Manuelle IPs';
 
   @override
-  String get settingsNoManualHosts => 'Keine manuellen IPs';
-
-  @override
   String get settingsFunctions => 'Funktionen';
 
   @override
@@ -1013,4 +1010,141 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get limiterPeak => 'Peak-Limiter';
+
+  @override
+  String get untitledShow => 'Unbenannte Show';
+
+  @override
+  String get startSubtitle => 'Starte eine neue Show oder öffne eine frühere.';
+
+  @override
+  String get newShow => 'Neue Show';
+
+  @override
+  String get newShowHint => 'Leere Show; Verstärker fügst du jederzeit hinzu.';
+
+  @override
+  String get findAmps => 'Verstärker suchen';
+
+  @override
+  String get findAmpsHint => 'Neue Show, die sofort im Netzwerk nach Verstärkern sucht.';
+
+  @override
+  String get recentShows => 'Shows';
+
+  @override
+  String get noShowsYet => 'Noch keine Shows. Jede Show wird automatisch gespeichert.';
+
+  @override
+  String groupsInShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppen',
+      one: '1 Gruppe',
+      zero: 'keine Gruppen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scenesInShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Szenen',
+      one: '1 Szene',
+      zero: 'keine Szenen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteShow => 'Show löschen';
+
+  @override
+  String deleteShowTitle(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get deleteShowBody =>
+      'Die Show wird von diesem Computer entfernt. Die Verstärker behalten ihre Einstellungen.';
+
+  @override
+  String get menuCloseShow => 'Show schließen';
+
+  @override
+  String get showDemoNotSaved => 'Demo, wird nicht gespeichert';
+
+  @override
+  String get showAutosave => 'Wird automatisch gespeichert';
+
+  @override
+  String showSavedAt(String time) {
+    return 'Gespeichert $time';
+  }
+
+  @override
+  String showNameSemantics(String name) {
+    return 'Show-Name, $name. Doppelklick oder lange drücken zum Umbenennen.';
+  }
+
+  @override
+  String ampNameSemantics(String name) {
+    return 'Verstärkername, $name. Doppelklick oder lange drücken zum Umbenennen.';
+  }
+
+  @override
+  String ampLocationSemantics(String location) {
+    return 'Ort, $location. Doppelklick oder lange drücken zum Bearbeiten.';
+  }
+
+  @override
+  String get addLocation => 'Ort hinzufügen';
+
+  @override
+  String get nextStep => 'Nächster Schritt';
+
+  @override
+  String nextStepSemantics(String text) {
+    return 'Nächster Schritt: $text';
+  }
+
+  @override
+  String get nextStepDismiss => 'Hinweis ausblenden';
+
+  @override
+  String get hintFindAmps => 'füge die Verstärker dieser Show hinzu.';
+
+  @override
+  String get hintNameAmps =>
+      'gib deinen Verstärkern Namen. Doppelklick auf einen Namen benennt ihn um.';
+
+  @override
+  String get hintAddLocations =>
+      'notiere, wo jeder Verstärker steht. Doppelklick auf „Ort hinzufügen“.';
+
+  @override
+  String get hintNameOutputs =>
+      'benenne die Ausgänge, zum Beispiel „Sub L“. Doppelklick auf einen Kanalnamen.';
+
+  @override
+  String get settingsNextStepHints => 'Hinweise zum nächsten Schritt zeigen';
+
+  @override
+  String get settingsNextStepHintsHint => 'Eine Zeile unten im Arbeitsbereich';
+
+  @override
+  String get settingsHostsInShow =>
+      'Manuelle IPs gehören zur geöffneten Show (+ in der Seitenleiste).';
+
+  @override
+  String get evShowOpened => 'Show geöffnet';
+
+  @override
+  String get evShowOpenFailed => 'Show konnte nicht geöffnet werden';
+
+  @override
+  String get evShowSaveFailed => 'Show konnte nicht gespeichert werden';
 }
