@@ -2,6 +2,7 @@ import '../model/filter_band.dart';
 import '../model/float32.dart';
 import '../model/sd_v118.dart';
 import '../model/validation.dart';
+import '../problem/problem.dart';
 import '../protocol/filter_commands.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
@@ -25,6 +26,7 @@ class MemberResult {
   final TransactionResult transaction;
   bool get ok => transaction.ok;
   String? get error => transaction.error;
+  AppProblem? get problem => transaction.problem;
 
   @override
   String toString() => '$member: ${ok ? 'OK' : 'FAILED ($error)'}';

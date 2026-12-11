@@ -832,5 +832,6 @@
   "settingsHostsInShow": "Manual IPs belong to the open show (+ in the sidebar).",
   "evShowOpened": "Show opened",
   "evShowOpenFailed": "Show could not be opened",
-  "evShowSaveFailed": "Show could not be saved"
+  "evShowSaveFailed": "Show could not be saved",
+  "evProblem": "Problem"
 }

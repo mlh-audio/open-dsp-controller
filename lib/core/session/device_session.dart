@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../model/sd_v118.dart';
+import '../problem/problem.dart';
 import '../protocol/frame.dart';
 import '../protocol/function_codes.dart';
 import '../transport/datagram_transport.dart';
@@ -65,9 +66,30 @@ class SessionConfig {
 }
 
 /// A send or read ran out of attempts. Raised inside a session job only.
-class SessionTimeoutException implements Exception {
-  SessionTimeoutException(this.message);
-  final String message;
+///
+/// [code] says what was missing: [ProblemCode.writeNoAck] (a datagram was
+/// never acknowledged) or [ProblemCode.writeNoReadback] (no complete reply
+/// to a read); operation-specific reads use their own code.
+class SessionTimeoutException extends DeviceCommException {
+  SessionTimeoutException(
+    super.message, {
+    this.code = ProblemCode.writeNoAck,
+    this.host,
+    this.attempts,
+  });
+
+  final ProblemCode code;
+  final String? host;
+  final int? attempts;
+
+  @override
+  AppProblem get problem => AppProblem(
+    code,
+    facts: {ProblemFact.host: ?host, ProblemFact.attempts: ?attempts},
+    technical: message,
+    cause: this,
+  );
+
   @override
   String toString() => 'SessionTimeoutException: $message';
 }
@@ -101,6 +123,13 @@ class SessionStats {
   int transactions = 0;
   int verifyRounds = 0;
   int verifyMismatches = 0;
+
+  /// Datagrams the operating system refused to send (no route, interface
+  /// gone). See [TransportException].
+  int sendErrors = 0;
+
+  /// Transactions that ended without a confirmed read-back.
+  int transactionsFailed = 0;
 }
 
 /// Outcome of a verified transaction on one device.
@@ -112,6 +141,7 @@ class TransactionResult {
     required this.firstSeq,
     required this.lastSeq,
     this.error,
+    this.problem,
     this.finalImage,
   });
 
@@ -126,6 +156,9 @@ class TransactionResult {
   final int firstSeq;
   final int lastSeq;
   final String? error;
+
+  /// Why the transaction failed, with a code; null when [ok].
+  final AppProblem? problem;
   final SdImageV118? finalImage;
 
   @override
@@ -274,6 +307,7 @@ class DeviceSession implements SessionContext {
       var firstSeq = 0;
       var lastSeq = 0;
       String? reason;
+      AppProblem? problem;
       SdImageV118? current;
       while (rounds < config.maxVerifyRounds) {
         rounds++;
@@ -300,12 +334,21 @@ class DeviceSession implements SessionContext {
             );
           }
           stats.verifyMismatches++;
+          problem = AppProblem(
+            ProblemCode.writeDeviating,
+            facts: {ProblemFact.host: address.host, ProblemFact.attempts: rounds},
+            technical: reason,
+          );
           current = after;
-        } on SessionTimeoutException catch (e) {
+        } on DeviceCommException catch (e) {
           reason = e.message;
+          problem = e.problem.copyWith(facts: {ProblemFact.attempts: rounds});
           current = null;
+          // The operating system refuses to send: more rounds cannot help.
+          if (e is TransportException) break;
         }
       }
+      stats.transactionsFailed++;
       return TransactionResult(
         label: label,
         ok: false,
@@ -313,6 +356,7 @@ class DeviceSession implements SessionContext {
         firstSeq: firstSeq,
         lastSeq: lastSeq,
         error: reason,
+        problem: problem,
       );
     });
   }
@@ -340,6 +384,8 @@ class DeviceSession implements SessionContext {
       if (!acked) {
         throw SessionTimeoutException(
           'no ACK from $address for seq $seq ($command) after ${config.maxSendAttempts} attempts',
+          host: address.host,
+          attempts: config.maxSendAttempts,
         );
       }
     }
@@ -358,6 +404,9 @@ class DeviceSession implements SessionContext {
     if (frame == null) {
       throw SessionTimeoutException(
         'no complete sync image from $address after ${config.maxReadAttempts} requests',
+        code: ProblemCode.writeNoReadback,
+        host: address.host,
+        attempts: config.maxReadAttempts,
       );
     }
     return frame.body;
@@ -448,7 +497,13 @@ class DeviceSession implements SessionContext {
       return;
     }
     // Data from the device: acknowledge it like the reference client does.
-    _transmit(ackFor(data));
+    // A refused send here must not break the receive path; the device
+    // resends, and the next job reports the problem.
+    try {
+      _transmit(ackFor(data));
+    } on TransportException {
+      // Counted in _transmit.
+    }
     final assembler = _replyAssembler;
     final waiter = _replyWaiter;
     final accept = _replyAccept;
@@ -473,9 +528,17 @@ class DeviceSession implements SessionContext {
     return _unsolicited.close();
   }
 
+  /// Throws [TransportException] when the operating system refuses the
+  /// datagram; the job fails at once instead of waiting for an ACK that
+  /// cannot come.
   void _transmit(Uint8List datagram) {
     stats.datagramsSent++;
-    _sendRaw(address, datagram);
+    try {
+      _sendRaw(address, datagram);
+    } on TransportException {
+      stats.sendErrors++;
+      rethrow;
+    }
   }
 
   static Future<T> _waitFor<T>(Completer<T> c, Duration timeout, T onTimeout) {

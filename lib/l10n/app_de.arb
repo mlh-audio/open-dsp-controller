@@ -321,5 +321,6 @@
   "settingsHostsInShow": "Manuelle IPs gehören zur geöffneten Show (+ in der Seitenleiste).",
   "evShowOpened": "Show geöffnet",
   "evShowOpenFailed": "Show konnte nicht geöffnet werden",
-  "evShowSaveFailed": "Show konnte nicht gespeichert werden"
+  "evShowSaveFailed": "Show konnte nicht gespeichert werden",
+  "evProblem": "Problem"
 }

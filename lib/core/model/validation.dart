@@ -1,9 +1,19 @@
+import '../problem/problem.dart';
 import 'filter_band.dart';
 
 /// Thrown before anything is sent when a value is not acceptable.
-class ValidationException implements Exception {
-  ValidationException(this.message);
+///
+/// [code] is [ProblemCode.writeInvalid] unless the throw site knows better;
+/// [facts] carry what the UI needs for its message (parameter, range).
+class ValidationException implements ProblemException {
+  ValidationException(this.message, {this.code = ProblemCode.writeInvalid, this.facts = const {}});
   final String message;
+  final ProblemCode code;
+  final Map<String, Object?> facts;
+
+  @override
+  AppProblem get problem => AppProblem(code, facts: facts, technical: message, cause: this);
+
   @override
   String toString() => 'ValidationException: $message';
 }
@@ -25,11 +35,22 @@ class ValueRange {
 
   /// Throws unless [v] is finite and inside the range.
   void check(num v) {
+    final facts = <String, Object?>{
+      ProblemFact.parameter: name,
+      ProblemFact.requested: v,
+      ProblemFact.min: min,
+      ProblemFact.max: max,
+      if (unit.isNotEmpty) ProblemFact.unit: unit.trim(),
+    };
     if (v is double && !v.isFinite) {
-      throw ValidationException('$name must be finite, got $v');
+      throw ValidationException('$name must be finite, got $v', facts: facts);
     }
     if (v < min || v > max) {
-      throw ValidationException('$name $v$unit out of range ${_fmt(min)}..${_fmt(max)}$unit');
+      throw ValidationException(
+        '$name $v$unit out of range ${_fmt(min)}..${_fmt(max)}$unit',
+        code: ProblemCode.writeOutOfRange,
+        facts: facts,
+      );
     }
   }
 
@@ -240,11 +261,19 @@ class ChannelLimits {
   /// stores and other software shows.
   static void checkText(String name, String text, int maxBytes) {
     if (text.length > maxBytes) {
-      throw ValidationException('$name "$text" longer than $maxBytes characters');
+      throw ValidationException(
+        '$name "$text" longer than $maxBytes characters',
+        code: ProblemCode.writeNameInvalid,
+        facts: {ProblemFact.parameter: name, ProblemFact.max: maxBytes},
+      );
     }
     for (final c in text.codeUnits) {
       if (c < 0x20 || c > 0x7E) {
-        throw ValidationException('$name may only contain printable ASCII characters');
+        throw ValidationException(
+          '$name may only contain printable ASCII characters',
+          code: ProblemCode.writeNameInvalid,
+          facts: {ProblemFact.parameter: name, ProblemFact.max: maxBytes},
+        );
       }
     }
   }
@@ -276,7 +305,16 @@ class ChannelLimits {
     if (classMaxVolts != null) {
       HardLimits.positive('classMaxVolts', classMaxVolts);
       if (v > classMaxVolts) {
-        throw ValidationException('$name $v V above the class maximum $classMaxVolts V');
+        throw ValidationException(
+          '$name $v V above the class maximum $classMaxVolts V',
+          code: ProblemCode.limAboveClassMax,
+          facts: {
+            ProblemFact.parameter: name,
+            ProblemFact.requested: v,
+            ProblemFact.max: classMaxVolts,
+            ProblemFact.unit: 'V',
+          },
+        );
       }
     }
   }
