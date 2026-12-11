@@ -9,11 +9,12 @@ name: Emulator integration
 #
 # Triggers:
 # - by hand (workflow_dispatch), on any branch;
-# - after a push to main that touches the engine or these tests, but only if
-#   the repository variable OPEN_DSP_EMULATOR_AUTORUN is "true". The runner
-#   may be offline (laptop closed); a queued job then waits until it comes
-#   back, and a newer push replaces the queued run (concurrency below).
-#   Without the variable, pushes to main start nothing here.
+# - after a push to main that touches the engine (lib/core), these tests,
+#   the bridges or the runner scripts (paths below). UI-only, docs-only and
+#   test-only pushes start nothing here. Set the repository variable
+#   OPEN_DSP_EMULATOR_AUTORUN to "false" to switch this off. The runner may
+#   be offline (laptop closed); a queued job then waits until it comes back,
+#   and a newer push replaces the queued run (concurrency below).
 # Never on pull_request: a self-hosted runner must not run code from PRs it
 # has not been asked to run, and an offline runner would block PR checks.
 
@@ -32,6 +33,7 @@ on:
       - "test/integration/**"
       - "test/support/**"
       - "tool/emulator_bridge/**"
+      - "tool/emulator_runner/**"
       - "pubspec.yaml"
       - "pubspec.lock"
       - "dart_test.yaml"
@@ -47,7 +49,12 @@ env:
 jobs:
   emulator:
     name: Engine vs emulated v118 + v119 amps
-    if: github.event_name == 'workflow_dispatch' || vars.OPEN_DSP_EMULATOR_AUTORUN == 'true'
+    if: github.event_name == 'workflow_dispatch' || vars.OPEN_DSP_EMULATOR_AUTORUN != 'false'
+    # Exactly one runner may carry this label: the emulator bridges bind
+    # fixed loopback addresses (127.0.0.2-5, .20-23, .30) on the device port,
+    # the engine binds the controller port 45454, and the v118 emulator reads
+    # from the fixed path /tmp/emu. Two emulator jobs on one Mac would clash.
+    # With one labelled runner they queue instead (see ci.yml).
     runs-on: [self-hosted, macOS, open-dsp-emulator]
     timeout-minutes: 30
     env:

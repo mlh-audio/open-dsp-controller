@@ -15,8 +15,9 @@ Every screen of the app is tested automatically with Flutter's own tools
 
 `integration_test/` cannot run on the Linux runner (the app has no Linux
 target). It reuses `test/ui/flows/flows.dart`, so the flows that run there
-are the ones CI already runs headless. The "Build macOS + iOS" job runs
-them on the self-hosted Mac (main and manual runs). By hand on a Mac:
+are the ones CI already runs headless. The "Build macOS + UI tests" job runs
+them on the self-hosted Mac runner with the `open-dsp-ui` label (main and
+manual runs). By hand on a Mac:
 `flutter test integration_test -d macos`.
 
 ## Rules for new UI code

@@ -101,14 +101,17 @@ flutter test integration_test -d macos          # UI flows in the real app windo
 - **Firmware emulators (optional):** `flutter test --tags emulator` runs the
   engine over real UDP against emulated v118 and v119 firmware. The
   emulators and firmware images are not in this repository. In CI they run
-  only on the self-hosted Mac runner (manual dispatch). See
+  only on the self-hosted Mac runner (manual dispatch, and after pushes to
+  `main` that touch the engine). See
   [doc/emulator_integration.md](doc/emulator_integration.md).
 
 ## CI
 
-Pull requests run *Analyze + test* on Linux. The macOS/iOS and Windows
-builds run on pushes to `main` and on manual dispatch; the macOS job and
-the emulator workflow use the self-hosted Mac runner.
+Pull requests run *Analyze + test* on Linux. The macOS, iOS and Windows
+builds run on manual dispatch and on pushes to `main` that touch app or
+platform files. The Apple jobs and the emulator workflow use self-hosted
+runners on one Mac, three side by side (see
+[doc/emulator_integration.md](doc/emulator_integration.md)).
 
 ## Documentation
 

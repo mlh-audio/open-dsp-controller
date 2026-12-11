@@ -8,6 +8,24 @@ tags start with that release.
 
 ## [Unreleased]
 
+### CI: three Mac runners, path filters
+
+#### Changed
+- *Build macOS + iOS* is split into *Build iOS* (any self-hosted Mac
+  runner) and *Build macOS + UI tests* (only the runner labelled
+  `open-dsp-ui`), so they run in parallel.
+- Platform builds after a push to `main` run only if app or platform files
+  changed (`lib/`, `macos/`, `ios/`, `windows/`, `integration_test/`,
+  `assets/`, `pubspec.*`, `l10n.yaml`, `ci.yml`). Manual runs always build.
+- The emulator workflow now runs by itself after pushes to `main` that
+  touch `lib/core/`, its tests, bridges or runner scripts
+  (`OPEN_DSP_EMULATOR_AUTORUN=false` switches it off).
+
+#### Added
+- `tool/emulator_runner/add_runners.sh` adds runners 2 and 3 on the Mac;
+  doc/emulator_integration.md explains which jobs must not share a Mac and
+  how labels keep them apart.
+
 ### M11: new device functions in the core (newer platform)
 
 Everything the emulator analysis E1 proved for the newer platform (v119),
