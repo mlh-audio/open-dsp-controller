@@ -1,0 +1,290 @@
+// U3a: sidebar, inspector, block chain, tokens v2, mute all restore and
+// undo/redo (design addendum sections 3, 4.3, 8, 9).
+
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/event_log.dart';
+import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/demo_fleet.dart';
+import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
+import 'package:open_dsp_controller/ui/theme/tokens.dart';
+import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
+
+import '../flows/flows.dart' show muteAllHold, typeValue;
+import '../support/app_harness.dart';
+
+const host = '192.0.2.11';
+
+double _luminance(Color c) {
+  double ch(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+}
+
+/// WCAG contrast of [fg] (opaque) on [bg].
+double contrast(Color fg, Color bg) {
+  final a = _luminance(fg);
+  final b = _luminance(bg);
+  return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+}
+
+void main() {
+  group('tokens v2 (addendum 9, contrast rules of spec 11.1)', () {
+    for (final (name, t) in [('dark', AppTokens.dark), ('light', AppTokens.light)]) {
+      test('$name: text levels reach 4.5:1 on every layer', () {
+        for (final bg in [t.bgCanvas, t.bgBase, t.bgSurface, t.bgSurfaceTop, t.bgElevated]) {
+          for (final fg in [t.textPrimary, t.textSecondary, t.textTertiary]) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
+          }
+        }
+      });
+
+      test('$name: state colours reach 3:1 on cards', () {
+        for (final c in [t.accent, t.group, t.ok, t.deviating, t.error, t.unverified, t.hint]) {
+          expect(contrast(c, t.bgSurface), greaterThanOrEqualTo(3), reason: '$c');
+        }
+      });
+    }
+
+    test('dark values of the addendum where they pass the rules', () {
+      const t = AppTokens.dark;
+      expect(t.bgCanvas, const Color(0xFF0A0C0F));
+      expect(t.bgBase, const Color(0xFF101318));
+      expect(t.bgSurface, const Color(0xFF151920));
+      expect(t.bgElevated, const Color(0xFF1B2028));
+      expect(t.accent, const Color(0xFF34D3BF));
+      expect(t.group, const Color(0xFF6AA8FF));
+      expect(t.ok, const Color(0xFF34C77B));
+    });
+  });
+
+  group('sidebar and inspector', () {
+    testApp('sidebar lists every amp; a tap opens its page on In 1', (h) async {
+      for (final d in h.controller.fleet!.devices) {
+        expect(find.byKey(AppKeys.sidebarAmp(d.host)), findsOneWidget);
+      }
+      expect(find.bySemanticsLabel(RegExp(r'^Demo Amp 1, in sync$')), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.sidebarAmp(host)));
+      expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
+      final ws = OpenDspApp.shellKey.currentState!.workspace!;
+      expect(ws.host, host);
+      expect(ws.channel, const WorkspaceChannel.input(0));
+      expect(find.byKey(AppKeys.workspaceBack), findsOneWidget);
+    });
+
+    testApp('inspector: empty, then the channel picked in the overview', (h) async {
+      expect(find.byKey(AppKeys.inspectorEmpty), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 1)));
+      expect(find.byKey(AppKeys.inspector), findsOneWidget);
+      expect(find.byKey(AppKeys.channelVolume(host, 'out2')), findsOneWidget);
+      expect(find.byKey(AppKeys.channelFader(host, 'out2')), findsOneWidget);
+      expect(find.byKey(AppKeys.inspectorTelemetry(host, 1)), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Out 2 Level, −3\.0 dB, confirmed$')), findsOneWidget);
+      // Still the overview: selecting does not navigate.
+      expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
+    });
+
+    testApp('inspector toggle hides and shows the docked inspector', (h) async {
+      expect(find.byKey(AppKeys.inspectorEmpty), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.inspectorToggle));
+      expect(find.byKey(AppKeys.inspectorEmpty), findsNothing);
+      await h.tap(find.byKey(AppKeys.inspectorToggle));
+      expect(find.byKey(AppKeys.inspectorEmpty), findsOneWidget);
+    });
+
+    testApp('iPad portrait: inspector as a bottom sheet', (h) async {
+      expect(find.byKey(AppKeys.inspectorEmpty), findsNothing);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
+      await h.tap(find.byKey(AppKeys.inspectorToggle));
+      await h.settle(const Duration(milliseconds: 400));
+      expect(find.byKey(AppKeys.inspector), findsOneWidget);
+      expect(find.byKey(AppKeys.channelVolume(host, 'out1')), findsOneWidget);
+    }, size: TestSizes.ipad);
+
+    testApp('wide window: connection state of the demo show', (h) async {
+      expect(find.byKey(AppKeys.connectionState), findsOneWidget);
+      final state = h.tester.widget<Semantics>(find.byKey(AppKeys.connectionState));
+      expect(state.properties.label, 'Demo show');
+    }, size: TestSizes.wide);
+  });
+
+  group('block chain as navigation (addendum 4.3)', () {
+    testApp('outputs show the full chain, inputs the short one', (h) async {
+      await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+      for (final b in ChainBlock.chainOf(const WorkspaceChannel.output(0))) {
+        expect(find.byKey(AppKeys.block(b.id)), findsOneWidget, reason: b.id);
+      }
+      expect(find.byKey(AppKeys.block('source')), findsNothing);
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'in1')));
+      expect({
+        for (final b in ChainBlock.values)
+          if (find.byKey(AppKeys.block(b.id)).evaluate().isNotEmpty) b,
+      }, ChainBlock.chainOf(const WorkspaceChannel.input(0)).toSet());
+    });
+
+    testApp('summaries come from the read-back, with their state', (h) async {
+      await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+      expect(find.bySemanticsLabel(RegExp(r'^PEQ, \d of 8 on, confirmed$')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'^Output, Low-Z · \d+ Ω, confirmed$')), findsWidgets);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Matrix, In 1 \+ In 2 → Out 1, confirmed$')),
+        findsWidgets,
+      );
+    });
+
+    testApp('a block opens below the chain; later editors show read values', (h) async {
+      await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+      expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.block('hplp')));
+      expect(find.byKey(AppKeys.blockDetail('hplp')), findsOneWidget);
+      expect(find.byKey(AppKeys.blockReadout('hplp')), findsOneWidget);
+      expect(find.byKey(AppKeys.matrixPanel), findsNothing);
+      // Switching the channel keeps the block when the chain has it.
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+      expect(find.byKey(AppKeys.blockDetail('hplp')), findsOneWidget);
+      expect(h.demo.amp(host).applied, isEmpty, reason: 'navigation only reads');
+    });
+
+    testApp('the inspector signal flow opens a block on the amp page', (h) async {
+      await h.tap(find.byKey(AppKeys.channelRow(host, 2)));
+      await h.tap(find.byKey(AppKeys.inspectorBlock('limiter')));
+      final ws = OpenDspApp.shellKey.currentState!.workspace!;
+      expect(ws.channel, const WorkspaceChannel.output(2));
+      expect(ws.block, ChainBlock.limiter);
+      expect(find.byKey(AppKeys.blockReadout('limiter')), findsOneWidget);
+    });
+  });
+
+  group('undo / redo (addendum 8)', () {
+    final volP = DeviceParameter.volume(0, ChannelIo.output);
+
+    testApp('undo writes the confirmed value from before, redo again', (h) async {
+      final amp = h.demo.amp(host);
+      final fleet = h.controller.fleet!;
+      expect(fleet.history.canUndo, isFalse);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
+      await typeValue(h, AppKeys.channelVolume(host, 'out1'), '-9');
+      await h.settle(const Duration(seconds: 1));
+      expect(volP.decode(amp.image), -9.0);
+      expect(fleet.history.undoCount, 1);
+
+      await h.tap(find.byKey(AppKeys.undo));
+      await h.settle(const Duration(seconds: 1));
+      expect(volP.decode(amp.image), -3.0);
+      expect(h.device(host).stateOf(volP), ParameterSyncState.confirmed);
+      expect(fleet.history.canUndo, isFalse);
+      expect(fleet.history.canRedo, isTrue);
+
+      await h.tap(find.byKey(AppKeys.redo));
+      await h.settle(const Duration(seconds: 1));
+      expect(volP.decode(amp.image), -9.0);
+      final kinds = h.controller.eventLog.events.map((e) => e.kind);
+      expect(kinds, containsAll([EventKind.undone, EventKind.redone]));
+    });
+
+    testApp('a fader drag is one undo step', (h) async {
+      await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
+      await h.tester.drag(find.byKey(AppKeys.channelFader(host, 'out1')), const Offset(-60, 0));
+      await h.settle(const Duration(seconds: 1));
+      final fleet = h.controller.fleet!;
+      expect(fleet.history.undoCount, 1);
+      expect(h.device(host).outputVolume(0), lessThan(-3.0));
+      await h.tap(find.byKey(AppKeys.undo));
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(host).outputVolume(0), -3.0);
+    });
+
+    testApp('Ctrl+Z undoes; nothing to undo does nothing', (h) async {
+      await h.tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await h.tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await h.tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await h.settle();
+      expect(h.demo.amp(host).applied, isEmpty);
+
+      await h.tap(find.byKey(AppKeys.mute(host, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(host).outputMuted(0), isTrue);
+      await h.tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await h.tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await h.tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(host).outputMuted(0), isFalse);
+    });
+
+    testApp('changed on the device since: undo asks before it overwrites', (h) async {
+      final amp = h.demo.amp(host);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
+      await typeValue(h, AppKeys.channelVolume(host, 'out1'), '-9');
+      await h.settle(const Duration(seconds: 1));
+      // Front panel: someone turns it to -12 dB.
+      volP.writeInto(amp.image, -12.0);
+      // Fake clock: the read-back only completes while time is pumped.
+      unawaited(h.controller.fleet!.refresh(host));
+      await h.settle(const Duration(seconds: 2));
+      expect(h.device(host).outputVolume(0), -12.0);
+
+      await h.tap(find.byKey(AppKeys.undo));
+      expect(find.byKey(AppKeys.undoConflictOverwrite), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.undoConflictCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(volP.decode(amp.image), -12.0, reason: 'cancel sends nothing');
+      expect(h.controller.fleet!.history.canUndo, isTrue);
+
+      await h.tap(find.byKey(AppKeys.undo));
+      await h.tap(find.byKey(AppKeys.undoConflictOverwrite));
+      await h.settle(const Duration(seconds: 1));
+      expect(volP.decode(amp.image), -3.0);
+    });
+
+    testApp('UI lock: undo is off', (h) async {
+      await h.tap(find.byKey(AppKeys.mute(host, 0)));
+      await h.settle(const Duration(seconds: 1));
+      await h.tap(find.byKey(AppKeys.uiLock));
+      expect(await h.controller.undo(), UndoOutcome.unavailable);
+      expect(h.device(host).outputMuted(0), isTrue);
+    });
+  });
+
+  group('mute all restore (addendum 8)', () {
+    testApp('without a stored state the button says unmute all', (h) async {
+      for (final d in h.controller.fleet!.devices) {
+        for (var ch = 0; ch < 4; ch++) {
+          if (d.outputMuted(ch) == false) {
+            unawaited(h.controller.fleet!.setOutputMute(d.host, ch, true));
+            await h.settle(const Duration(seconds: 1));
+          }
+        }
+      }
+      await h.settle(const Duration(seconds: 1));
+      expect(h.controller.fleet!.canRestoreMutes, isFalse);
+      expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
+      expect(find.bySemanticsLabel('Hold 2 s to unmute all outputs'), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.unmuteAll), muteAllHold);
+      await h.settle(const Duration(seconds: 2));
+      expect(h.device(host).outputMuted(3), isFalse, reason: 'unmute all, nothing to restore');
+    });
+
+    testApp('restore keeps the stored state of an amp that is offline', (h) async {
+      const off = '192.0.2.13';
+      final fleet = h.controller.fleet!;
+      unawaited(fleet.muteAll());
+      await h.settle(const Duration(seconds: 2));
+      expect(fleet.canRestoreMutes, isTrue);
+      h.demo.setScenario(off, const DemoScenario(DemoScenarioKind.offline));
+      await h.settle(const Duration(milliseconds: 4500));
+      final pending = fleet.restoreMutes();
+      await h.settle(const Duration(seconds: 3));
+      final results = await pending;
+      expect(results.map((r) => r.device.host), isNot(contains(off)));
+      expect(fleet.canRestoreMutes, isTrue, reason: '$off still to restore');
+      expect(h.device(host).outputMuted(0), isFalse);
+      expect(h.device(host).outputMuted(3), isTrue, reason: 'muted before mute all');
+    });
+  });
+}

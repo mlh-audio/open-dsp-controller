@@ -60,8 +60,8 @@ class TopBar extends StatelessWidget {
       builder: (context, box) {
         // iPad portrait and small windows: pills without words.
         final narrow = box.maxWidth < 900;
-    // The connection state needs the room of a wide window.
-    final roomy = box.maxWidth >= 1080;
+        // The connection state needs the room of a wide window.
+        final roomy = box.maxWidth >= 1080;
         return Container(
           height: height,
           decoration: BoxDecoration(

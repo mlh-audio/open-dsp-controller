@@ -634,8 +634,9 @@ level only), `◌` sending, `▲` deviating, `?` unverified, `✕` error, `ⓘ` 
 ### 11.3 Typography
 
 - UI: Inter (bundled, OFL), fallback system font.
-- Numbers: JetBrains Mono (bundled, OFL) or Inter with tabular figures, so
-  live values do not jitter.
+- Numbers: Inter with tabular figures, so live values do not jitter
+  (tokens v2, addendum section 9; JetBrains Mono was removed in U3a).
+  Large values and titles from 20 pt: Inter Display (bundled, OFL).
 - Scale: screen title 18, card header 15, value 13 mono, label 12, section
   label 11 semibold uppercase (+0.5 letter spacing; the only text under 12).
 - iPad: same scale × 1.1 via text scaling; respects the system text size.

@@ -8,6 +8,55 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U3a: shell and design language (part 1)
+
+#### Added
+- Shell after the design addendum: sidebar (Show: live page, overview,
+  scenes; amps with health dot; groups; settings at the bottom; drawer
+  below 720 px), top bar with title, sync pill, undo/redo, connection
+  state (demo show / connected to n amps / no amp), mute all, UI lock,
+  inspector toggle and a menu (open/leave demo show, settings, about),
+  docked inspector from 1180 px (bottom sheet below). Live page and scenes
+  are placeholders that name their milestone (U6, U7).
+- Inspector: selected channel with large level value, fader (one write
+  and one undo step per drag), mute, delay in ms and metres, polarity,
+  live values of outputs (Vpk, A, estimated Ω, temperature, GR, status)
+  and the signal flow as a list that opens a block on the amp page.
+- Block chain on the amp page as navigation: inputs source → HP/LP → PEQ
+  → matrix, outputs input → matrix → HP/LP → PEQ → FIR → limiter →
+  output. Every tile shows a summary of the read-back with its state;
+  blocks without an editor yet (HP/LP, PEQ, FIR, limiter, output) show the
+  read values only.
+- Undo/redo (addendum 8): every confirmed write is one step (limit 200),
+  ⌘/Ctrl+Z, ⇧⌘Z / Ctrl+Y and top-bar buttons. Undo writes the value that
+  was confirmed before; if the amp shows a different value now, a dialog
+  asks before overwriting. Off while the UI is locked. Undo/redo events in
+  the log.
+- Mute all restore: the 2 s hold mutes all outputs and remembers the
+  previous states per amp (in memory until the app quits). The button then
+  reads "Muted · restore" and the next 2 s hold restores exactly those
+  states; amps that are offline keep their entry. Without stored states it
+  reads "Unmute all".
+- Widgets `Panel`, `SectionLabel`, `StatusDot`, `Pill`; level meter with
+  peak hold; tests for contrast, sidebar, inspector, block chain, undo and
+  restore (`test/ui/widgets/shell_test.dart`).
+
+#### Changed
+- Theme uses tokens v2 (graphite canvas, accent #34D3BF, layered surfaces,
+  spacing, radii and motion tokens); `text3` lightened to #828C9B to meet
+  4.5:1. Numbers use Inter tabular figures, large values and titles Inter
+  Display; JetBrains Mono removed (fonts, NOTICE, licence registry).
+- Mute all: 2 s hold with progress ring, compact pill in the top bar.
+- Overview: one shared column header, selectable rows that fill the
+  inspector, amp cards as panels with a health dot; current and load moved
+  to the inspector.
+- Channel workspace: tabs replaced by the block chain; channel selector
+  and health on top; quick controls move into the inspector when it is
+  docked.
+- Demo mode moved from the top-bar switch into the menu (addendum
+  decision 4).
+- Goldens regenerated.
+
 ### Design addendum (documentation)
 
 #### Added
