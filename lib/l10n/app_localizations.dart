@@ -567,12 +567,6 @@ abstract class AppLocalizations {
   /// **'Manual IPs'**
   String get settingsManualHosts;
 
-  /// No description provided for @settingsNoManualHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'No manual IPs'**
-  String get settingsNoManualHosts;
-
   /// No description provided for @settingsFunctions.
   ///
   /// In en, this message translates to:
@@ -1820,6 +1814,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Peak limiter'**
   String get limiterPeak;
+
+  /// No description provided for @untitledShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled show'**
+  String get untitledShow;
+
+  /// No description provided for @startSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new show or open one you worked on before.'**
+  String get startSubtitle;
+
+  /// No description provided for @newShow.
+  ///
+  /// In en, this message translates to:
+  /// **'New show'**
+  String get newShow;
+
+  /// No description provided for @newShowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty show; add amps whenever you like.'**
+  String get newShowHint;
+
+  /// No description provided for @findAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Find amps'**
+  String get findAmps;
+
+  /// No description provided for @findAmpsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New show that searches the network for amps right away.'**
+  String get findAmpsHint;
+
+  /// No description provided for @recentShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows'**
+  String get recentShows;
+
+  /// No description provided for @noShowsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No shows yet. Every show is saved automatically.'**
+  String get noShowsYet;
+
+  /// No description provided for @groupsInShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no groups} =1{1 group} other{{count} groups}}'**
+  String groupsInShow(int count);
+
+  /// No description provided for @scenesInShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no scenes} =1{1 scene} other{{count} scenes}}'**
+  String scenesInShow(int count);
+
+  /// No description provided for @deleteShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete show'**
+  String get deleteShow;
+
+  /// No description provided for @deleteShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteShowTitle(String name);
+
+  /// No description provided for @deleteShowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The show is removed from this computer. The amps keep their settings.'**
+  String get deleteShowBody;
+
+  /// No description provided for @menuCloseShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Close show'**
+  String get menuCloseShow;
+
+  /// No description provided for @showDemoNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo, not saved'**
+  String get showDemoNotSaved;
+
+  /// No description provided for @showAutosave.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved automatically'**
+  String get showAutosave;
+
+  /// No description provided for @showSavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {time}'**
+  String showSavedAt(String time);
+
+  /// No description provided for @showNameSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Show name, {name}. Double-click or long press to rename.'**
+  String showNameSemantics(String name);
+
+  /// No description provided for @ampNameSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp name, {name}. Double-click or long press to rename.'**
+  String ampNameSemantics(String name);
+
+  /// No description provided for @ampLocationSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Location, {location}. Double-click or long press to edit.'**
+  String ampLocationSemantics(String location);
+
+  /// No description provided for @addLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location'**
+  String get addLocation;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get nextStep;
+
+  /// No description provided for @nextStepSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step: {text}'**
+  String nextStepSemantics(String text);
+
+  /// No description provided for @nextStepDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this hint'**
+  String get nextStepDismiss;
+
+  /// No description provided for @hintFindAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'add the amps of this show.'**
+  String get hintFindAmps;
+
+  /// No description provided for @hintNameAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'give your amps names. Double-click a name to rename it.'**
+  String get hintNameAmps;
+
+  /// No description provided for @hintAddLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'note where each amp is. Double-click “Add location”.'**
+  String get hintAddLocations;
+
+  /// No description provided for @hintNameOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'name the outputs, for example “Sub L”. Double-click a channel name.'**
+  String get hintNameOutputs;
+
+  /// No description provided for @settingsNextStepHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Show next-step hints'**
+  String get settingsNextStepHints;
+
+  /// No description provided for @settingsNextStepHintsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One line at the bottom of the work area'**
+  String get settingsNextStepHintsHint;
+
+  /// No description provided for @settingsHostsInShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual IPs belong to the open show (+ in the sidebar).'**
+  String get settingsHostsInShow;
+
+  /// No description provided for @evShowOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Show opened'**
+  String get evShowOpened;
+
+  /// No description provided for @evShowOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show could not be opened'**
+  String get evShowOpenFailed;
+
+  /// No description provided for @evShowSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show could not be saved'**
+  String get evShowSaveFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

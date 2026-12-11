@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,11 +12,13 @@ import 'screens/channel_workspace_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/start_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
 import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
 import 'widgets/inspector.dart';
+import 'widgets/next_step_bar.dart';
 import 'widgets/sidebar.dart';
 import 'widgets/top_bar.dart';
 
@@ -54,6 +59,34 @@ class AppShellState extends State<AppShell> {
   ShellSelection? _selection;
   bool _inspectorOpen = true;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// The show the navigation state belongs to; another show starts fresh.
+  String? _showId;
+
+  /// Saves the show when the app goes to the background or quits
+  /// (addendum decision 3, in addition to the 30 s autosave).
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onHide: _save,
+    onPause: _save,
+    onExitRequested: () async {
+      await _c.saveShow();
+      return AppExitResponse.exit;
+    },
+  );
+
+  void _save() => unawaited(_c.saveShow());
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   ShellDestination get destination => _destination;
   ShellWorkspace? get workspace => _workspace;
@@ -143,6 +176,17 @@ class AppShellState extends State<AppShell> {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= AppShell.sidebarBreakpoint;
     final docked = width >= AppShell.inspectorBreakpoint;
+    final show = _c.show;
+    if (show == null) {
+      _showId = null;
+      return StartScreen(controller: _c);
+    }
+    if (show.id != _showId) {
+      _showId = show.id;
+      _destination = widget.initial;
+      _workspace = null;
+      _selection = null;
+    }
     final demo = _c.mode == AppMode.demo;
     final locked = _c.uiLocked;
     final fleet = _c.fleet;
@@ -241,6 +285,7 @@ class AppShellState extends State<AppShell> {
             child: ExcludeFocus(excluding: locked, child: screen),
           ),
         ),
+        NextStepBar(controller: _c),
         EventLogPanel(log: _c.eventLog),
       ],
     );
@@ -358,7 +403,9 @@ class AppShellState extends State<AppShell> {
       ].join(' · ');
     }
     if (_destination == ShellDestination.overview && fleet != null) {
-      return l10n.ampsInShow(fleet.devices.length);
+      final show = _c.show;
+      final name = show == null || show.demo ? null : show.name;
+      return [?name, l10n.ampsInShow(fleet.devices.length)].join(' · ');
     }
     return null;
   }

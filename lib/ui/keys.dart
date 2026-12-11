@@ -13,6 +13,29 @@ abstract final class AppKeys {
   static const sidebarToggle = ValueKey('btn_sidebar');
   static ValueKey<String> sidebarAmp(String host) => ValueKey('sidebar_amp_$host');
 
+  // Show (addendum decision 3, start screen 4.1, renaming 4.2, hint 3).
+  static const screenStart = ValueKey('screen_start');
+  static const startNewShow = ValueKey('btn_start_new_show');
+  static const startFindAmps = ValueKey('btn_start_find_amps');
+  static const startDemo = ValueKey('btn_start_demo');
+  static const startNoShows = ValueKey('start_no_shows');
+  static ValueKey<String> recentShow(String id) => ValueKey('recent_show_$id');
+  static ValueKey<String> recentShowDelete(String id) => ValueKey('btn_recent_show_delete_$id');
+  static const recentShowDeleteConfirm = ValueKey('btn_recent_show_delete_confirm');
+  static const showName = ValueKey('show_name');
+  static const showNameField = ValueKey('show_name_field');
+  static const showSaveState = ValueKey('show_save_state');
+  static const menuCloseShow = ValueKey('menu_close_show');
+  static ValueKey<String> ampName(String host) => ValueKey('amp_name_$host');
+  static ValueKey<String> ampNameField(String host) => ValueKey('amp_name_field_$host');
+  static ValueKey<String> ampLocation(String host) => ValueKey('amp_location_$host');
+  static ValueKey<String> ampLocationField(String host) => ValueKey('amp_location_field_$host');
+  static ValueKey<String> channelNameField(String host, int ch) =>
+      ValueKey('channel_name_field_${host}_$ch');
+  static const nextStepHint = ValueKey('next_step_hint');
+  static const nextStepAction = ValueKey('btn_next_step_action');
+  static const nextStepDismiss = ValueKey('btn_next_step_dismiss');
+
   // Top bar.
   static const topBarTitle = ValueKey('top_bar_title');
   static const connectionState = ValueKey('connection_state');
@@ -159,6 +182,7 @@ abstract final class AppKeys {
   static const settingsFirMute = ValueKey('settings_fir_mute');
   static const settingsLegacyConversion = ValueKey('settings_legacy_conversion');
   static const settingsKeepAwake = ValueKey('settings_keep_awake');
+  static const settingsNextStepHints = ValueKey('settings_next_step_hints');
   static const settingsCopyLog = ValueKey('settings_copy_log');
   static const settingsAbout = ValueKey('settings_about');
 

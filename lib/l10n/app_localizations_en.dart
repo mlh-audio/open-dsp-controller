@@ -266,9 +266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsManualHosts => 'Manual IPs';
 
   @override
-  String get settingsNoManualHosts => 'No manual IPs';
-
-  @override
   String get settingsFunctions => 'Functions';
 
   @override
@@ -1007,4 +1004,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limiterPeak => 'Peak limiter';
+
+  @override
+  String get untitledShow => 'Untitled show';
+
+  @override
+  String get startSubtitle => 'Start a new show or open one you worked on before.';
+
+  @override
+  String get newShow => 'New show';
+
+  @override
+  String get newShowHint => 'Empty show; add amps whenever you like.';
+
+  @override
+  String get findAmps => 'Find amps';
+
+  @override
+  String get findAmpsHint => 'New show that searches the network for amps right away.';
+
+  @override
+  String get recentShows => 'Shows';
+
+  @override
+  String get noShowsYet => 'No shows yet. Every show is saved automatically.';
+
+  @override
+  String groupsInShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+      zero: 'no groups',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scenesInShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scenes',
+      one: '1 scene',
+      zero: 'no scenes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteShow => 'Delete show';
+
+  @override
+  String deleteShowTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get deleteShowBody =>
+      'The show is removed from this computer. The amps keep their settings.';
+
+  @override
+  String get menuCloseShow => 'Close show';
+
+  @override
+  String get showDemoNotSaved => 'Demo, not saved';
+
+  @override
+  String get showAutosave => 'Saved automatically';
+
+  @override
+  String showSavedAt(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String showNameSemantics(String name) {
+    return 'Show name, $name. Double-click or long press to rename.';
+  }
+
+  @override
+  String ampNameSemantics(String name) {
+    return 'Amp name, $name. Double-click or long press to rename.';
+  }
+
+  @override
+  String ampLocationSemantics(String location) {
+    return 'Location, $location. Double-click or long press to edit.';
+  }
+
+  @override
+  String get addLocation => 'Add location';
+
+  @override
+  String get nextStep => 'Next step';
+
+  @override
+  String nextStepSemantics(String text) {
+    return 'Next step: $text';
+  }
+
+  @override
+  String get nextStepDismiss => 'Hide this hint';
+
+  @override
+  String get hintFindAmps => 'add the amps of this show.';
+
+  @override
+  String get hintNameAmps => 'give your amps names. Double-click a name to rename it.';
+
+  @override
+  String get hintAddLocations => 'note where each amp is. Double-click “Add location”.';
+
+  @override
+  String get hintNameOutputs =>
+      'name the outputs, for example “Sub L”. Double-click a channel name.';
+
+  @override
+  String get settingsNextStepHints => 'Show next-step hints';
+
+  @override
+  String get settingsNextStepHintsHint => 'One line at the bottom of the work area';
+
+  @override
+  String get settingsHostsInShow => 'Manual IPs belong to the open show (+ in the sidebar).';
+
+  @override
+  String get evShowOpened => 'Show opened';
+
+  @override
+  String get evShowOpenFailed => 'Show could not be opened';
+
+  @override
+  String get evShowSaveFailed => 'Show could not be saved';
 }

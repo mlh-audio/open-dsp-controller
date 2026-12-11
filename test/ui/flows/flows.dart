@@ -67,16 +67,20 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
 /// and can be removed.
 Future<void> manualIpFlow(AppHarness h) async {
   if (h.controller.mode != AppMode.live) {
+    // Leaving the demo show leads to the start screen; "Find amps" starts
+    // a new live show with the discovery list open.
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
+    expect(find.byKey(AppKeys.screenStart), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.startFindAmps));
   }
   await h.tester.enterText(find.byKey(AppKeys.manualIpField), '127.0.0');
   await h.tap(find.byKey(AppKeys.addHost));
-  expect(h.controller.settings.manualHosts, isEmpty);
+  expect(h.controller.show!.hosts, isEmpty);
 
   const host = '127.0.0.2';
   await h.tester.enterText(find.byKey(AppKeys.manualIpField), host);
   await h.tap(find.byKey(AppKeys.addHost));
-  expect(h.controller.settings.manualHosts, [host]);
+  expect(h.controller.show!.hosts, [host]);
   expect(find.byKey(AppKeys.device(host)), findsOneWidget);
   expect(h.health(host), FleetHealth.connecting);
 
@@ -92,7 +96,7 @@ Future<void> manualIpFlow(AppHarness h) async {
 
   await h.tap(find.byKey(AppKeys.removeHost(host)));
   expect(find.byKey(AppKeys.device(host)), findsNothing);
-  expect(h.controller.settings.manualHosts, isEmpty);
+  expect(h.controller.show!.hosts, isEmpty);
 }
 
 /// Lock, try a control, navigate, unlock by holding.
@@ -222,7 +226,7 @@ Future<void> discoveryFlow(AppHarness h, SimNetwork net) async {
   expect(find.byKey(AppKeys.device('10.0.0.21')), findsOneWidget);
   await h.settle(const Duration(seconds: 3));
   expect(h.health('10.0.0.21'), FleetHealth.inSync);
-  expect(h.controller.settings.manualHosts, ['10.0.0.21']);
+  expect(h.controller.show!.hosts, ['10.0.0.21']);
   // Connecting read the amp and wrote nothing (principle 6).
   expect(net.amps['10.0.0.21']!.applied, isEmpty);
   expect(net.amps['10.0.0.22']!.applied, isEmpty);

@@ -692,11 +692,14 @@ glyphs.
 
 ### 14.1 Settings
 
-App-side, stored per user (not in the show file unless noted):
+App-side, stored per user (not in the show file unless noted) as
+`settings.json` in the app's support folder (since U3a):
 
 - Language: system, English, German.
 - Theme: dark (default), light, follow system.
-- Network interface for discovery (Windows/macOS), manual IP list.
+- Network interface for discovery (Windows/macOS). Manual IPs belong to
+  the open show since U3a (addendum decision 3).
+- Show next-step hints (addendum section 3), on by default.
 - Show unconfirmed functions (dynamic EQ editor etc.), off by default.
 - Overview: optional output-level column (section 4).
 - FIR load: mute channel during transfer (default on).

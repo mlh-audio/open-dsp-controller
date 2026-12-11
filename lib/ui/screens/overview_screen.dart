@@ -9,6 +9,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/inline_name.dart';
 import '../widgets/discovery_panel.dart';
 import '../widgets/level_meter.dart';
 import '../widgets/panel.dart';
@@ -156,7 +157,7 @@ class _EmptyLive extends StatelessWidget {
                 ),
               OutlinedButton(
                 key: AppKeys.emptyTryDemo,
-                onPressed: () => controller.setMode(AppMode.demo),
+                onPressed: () => controller.openDemoShow(l10n.connectionDemo),
                 child: Text(l10n.emptyLiveTryDemo),
               ),
             ],
@@ -309,6 +310,9 @@ class _Header extends StatelessWidget {
     final psu = device.telemetry?.supplyTemperature;
     final freshTelemetry = device.state?.telemetry == TelemetryFreshness.fresh;
     final since = offline ? controller.wallTime(device.state?.offlineSince) : null;
+    // Amp names and locations belong to the show: known once the state is read.
+    final renamable = device.parameters?.store.image != null && controller.show != null;
+    final location = controller.locationOf(device.host);
     final parts = <String>[
       if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
       if (id?.inputs != null && id?.outputs != null) l10n.ioLayout(id!.inputs!, id.outputs!),
@@ -336,10 +340,39 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                device.displayName,
-                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
-                overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  Flexible(
+                    child: InlineName(
+                      key: AppKeys.ampName(device.host),
+                      fieldKey: AppKeys.ampNameField(device.host),
+                      value: device.displayName,
+                      enabled: renamable,
+                      maxLength: 40,
+                      semanticsLabel: l10n.ampNameSemantics(device.displayName),
+                      style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
+                      onSubmit: (v) => controller.renameAmp(device.host, v),
+                    ),
+                  ),
+                  if (renamable) ...[
+                    const SizedBox(width: AppSpace.m),
+                    Flexible(
+                      child: InlineName(
+                        key: AppKeys.ampLocation(device.host),
+                        fieldKey: AppKeys.ampLocationField(device.host),
+                        value: location,
+                        placeholder: l10n.addLocation,
+                        allowEmpty: true,
+                        maxLength: 40,
+                        semanticsLabel: l10n.ampLocationSemantics(
+                          location.isEmpty ? l10n.addLocation : location,
+                        ),
+                        style: AppText.body.copyWith(color: t.textSecondary),
+                        onSubmit: (v) => controller.setAmpLocation(device.host, v),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               Text(
                 parts.join(' · '),
@@ -625,21 +658,24 @@ class _ChannelRow extends StatelessWidget {
         style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
         overflow: TextOverflow.ellipsis,
       );
+      final p = DeviceParameter.speakerName(channel);
       return SizedBox(
         width: w,
         child: onOpen == null
             ? text
-            : Semantics(
-                label: l10n.openChannel(name),
-                button: true,
-                excludeSemantics: true,
-                child: InkWell(
-                  key: AppKeys.openChannel(host, channel),
-                  onTap: onOpen,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Align(alignment: Alignment.centerLeft, child: text),
-                  ),
+            : InlineName(
+                key: AppKeys.openChannel(host, channel),
+                fieldKey: AppKeys.channelNameField(host, channel),
+                value: speaker ?? '',
+                enabled: device.canWrite(p),
+                maxLength: p.length,
+                allowEmpty: true,
+                semanticsLabel: l10n.openChannel(name),
+                onTap: onOpen,
+                onSubmit: (v) => controller.fleet?.setParameter(host, p, v),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Align(alignment: Alignment.centerLeft, child: text),
                 ),
               ),
       );

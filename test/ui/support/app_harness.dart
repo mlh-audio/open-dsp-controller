@@ -18,6 +18,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
@@ -67,7 +68,9 @@ class TestFleetFactory implements FleetFactory {
     if (liveFails) throw const SocketLikeError('port 45454 in use');
     final net = liveNetwork;
     if (net != null) {
-      return Fleet(transport: net, broadcastAddresses: const ['10.0.0.255'], now: _now);
+      // Each fleet (each opened show) gets its own "socket" on the shared
+      // simulated network, as the app binds a new UDP socket.
+      return Fleet(transport: _SimSocket(net), broadcastAddresses: const ['10.0.0.255'], now: _now);
     }
     return Fleet(transport: liveTransport = NullTransport(), now: _now);
   }
@@ -124,8 +127,9 @@ class AppHarness {
   /// Pumps the app in [mode] with [settings] at [size].
   static Future<AppHarness> pump(
     WidgetTester tester, {
-    AppMode mode = AppMode.demo,
+    AppMode? mode = AppMode.demo,
     AppSettings settings = const AppSettings(language: AppLanguage.english),
+    ShowLibrary? library,
     Size? size = TestSizes.desktop,
     bool animate = false,
     bool liveFails = false,
@@ -151,6 +155,7 @@ class AppHarness {
     final controller = AppController(
       fleetFactory: factory,
       initialSettings: settings,
+      library: library,
       eventLog: EventLog(clock: () => harnessEpoch),
     );
     await tester.pumpWidget(OpenDspApp(controller: controller, nativeMenu: false));
@@ -259,8 +264,9 @@ class AppHarness {
 void testApp(
   String description,
   Future<void> Function(AppHarness h) body, {
-  AppMode mode = AppMode.demo,
+  AppMode? mode = AppMode.demo,
   AppSettings settings = const AppSettings(language: AppLanguage.english),
+  ShowLibrary Function()? library,
   Size size = TestSizes.desktop,
   bool liveFails = false,
   SimNetwork Function()? liveNetwork,
@@ -270,6 +276,7 @@ void testApp(
       tester,
       mode: mode,
       settings: settings,
+      library: library?.call(),
       size: size,
       liveFails: liveFails,
       liveNetwork: liveNetwork?.call(),
@@ -280,4 +287,30 @@ void testApp(
       await h.dispose();
     }
   });
+}
+
+/// A closable view of a shared [SimNetwork]: closing it stops this
+/// fleet's traffic and leaves the network (and its amps) running.
+class _SimSocket implements DatagramTransport {
+  _SimSocket(this.net) {
+    _sub = net.incoming.listen(_incoming.add);
+  }
+
+  final SimNetwork net;
+  final StreamController<Datagram> _incoming = StreamController.broadcast(sync: true);
+  late final StreamSubscription<Datagram> _sub;
+
+  @override
+  Stream<Datagram> get incoming => _incoming.stream;
+
+  @override
+  void send(DeviceAddress to, Uint8List data) {
+    if (!_incoming.isClosed) net.send(to, data);
+  }
+
+  @override
+  Future<void> close() async {
+    await _sub.cancel();
+    await _incoming.close();
+  }
 }

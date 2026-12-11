@@ -58,12 +58,7 @@ class SettingsScreen extends StatelessWidget {
           subtitle: Text(l10n.settingsNetworkInterfaceAuto),
           enabled: false,
         ),
-        ListTile(
-          title: Text(l10n.settingsManualHosts),
-          subtitle: Text(
-            s.manualHosts.isEmpty ? l10n.settingsNoManualHosts : s.manualHosts.join(', '),
-          ),
-        ),
+        ListTile(title: Text(l10n.settingsManualHosts), subtitle: Text(l10n.settingsHostsInShow)),
         _Section(l10n.settingsFunctions),
         SwitchListTile(
           key: AppKeys.settingsShowUnconfirmed,
@@ -72,6 +67,13 @@ class SettingsScreen extends StatelessWidget {
           secondary: const UnconfirmedMarker(),
           value: s.showUnconfirmedFunctions,
           onChanged: (v) => update(s.copyWith(showUnconfirmedFunctions: v)),
+        ),
+        SwitchListTile(
+          key: AppKeys.settingsNextStepHints,
+          title: Text(l10n.settingsNextStepHints),
+          subtitle: Text(l10n.settingsNextStepHintsHint),
+          value: s.showNextStepHints,
+          onChanged: (v) => update(s.copyWith(showNextStepHints: v)),
         ),
         SwitchListTile(
           key: AppKeys.settingsOutputLevel,

@@ -9,6 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/settings.dart';
+import 'package:open_dsp_controller/app/show_library.dart';
+import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
 
@@ -48,6 +50,20 @@ void main() {
       },
       settings: settings,
       size: size,
+    );
+
+    testApp(
+      'start $tag',
+      (h) async {
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/start_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: null,
+      library: _library,
     );
 
     testApp(
@@ -125,4 +141,31 @@ void main() {
       size: size,
     );
   }
+}
+
+/// Two shows with fixed dates for the start screen.
+MemoryShowLibrary _library() {
+  final lib = MemoryShowLibrary();
+  // MemoryShowLibrary.save completes synchronously.
+  lib.save(
+    ShowEntry(
+      id: 'show-1',
+      name: 'Stadtfest 2027',
+      modified: DateTime(2026, 12, 9, 21, 40),
+      ampCount: 4,
+      groupCount: 3,
+      sceneCount: 2,
+    ),
+    ShowFile(name: 'Stadtfest 2027'),
+  );
+  lib.save(
+    ShowEntry(
+      id: 'show-2',
+      name: 'Club Monitor',
+      modified: DateTime(2026, 11, 28, 18, 5),
+      ampCount: 2,
+    ),
+    ShowFile(name: 'Club Monitor'),
+  );
+  return lib;
 }
