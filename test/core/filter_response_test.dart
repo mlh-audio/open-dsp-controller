@@ -203,4 +203,54 @@ void main() {
     final eqOff = ChannelEqResponse.of(peq, bypassed: true, firTaps: taps, firActive: true);
     expect(eqOff.total.magnitudeAt(1000), closeTo(-6.0206, 1e-3));
   });
+
+  group('sum (crossover view)', () {
+    ChannelEqResponse side(
+      int slot, {
+      double delayMs = 0,
+      bool inverted = false,
+    }) => ChannelEqResponse.of(
+      [for (var s = 0; s < filterSlotCount; s++) s == slot ? band(PassType.lr24.code, 1000) : null],
+      delayMs: delayMs,
+      inverted: inverted,
+    );
+
+    test('LR24 high-pass + low-pass at the same frequency sum flat', () {
+      final hp = side(highPassSlot), lp = side(lowPassSlot);
+      final sum = FrequencyResponse.sum([
+        (response: hp.total, levelDb: 0, extraDelayMs: 0),
+        (response: lp.total, levelDb: 0, extraDelayMs: 0),
+      ]);
+      for (final f in [100.0, 500.0, 1000.0, 2000.0, 10000.0]) {
+        expect(sum.magnitudeAt(f), closeTo(0, 0.1), reason: '$f Hz');
+      }
+    });
+
+    test('inverted polarity cancels at the crossover; level and delay count', () {
+      final hp = side(highPassSlot), lp = side(lowPassSlot, inverted: true);
+      final sum = FrequencyResponse.sum([
+        (response: hp.total, levelDb: 0, extraDelayMs: 0),
+        (response: lp.total, levelDb: 0, extraDelayMs: 0),
+      ]);
+      expect(sum.magnitudeAt(1000), lessThan(-30));
+      // Same signal twice: +6 dB; with −6 dB on one part: +3.5 dB.
+      final flat = ChannelEqResponse.of(const []).total;
+      final twice = FrequencyResponse.sum([
+        (response: flat, levelDb: 0, extraDelayMs: 0),
+        (response: flat, levelDb: 0, extraDelayMs: 0),
+      ]);
+      expect(twice.magnitudeAt(1000), closeTo(6.02, 0.01));
+      final lower = FrequencyResponse.sum([
+        (response: flat, levelDb: 0, extraDelayMs: 0),
+        (response: flat, levelDb: -6, extraDelayMs: 0),
+      ]);
+      expect(lower.magnitudeAt(1000), closeTo(3.5, 0.05));
+      // 0.5 ms extra delay on one part: a notch at 1 kHz.
+      final comb = FrequencyResponse.sum([
+        (response: flat, levelDb: 0, extraDelayMs: 0),
+        (response: flat, levelDb: 0, extraDelayMs: 0.5),
+      ]);
+      expect(comb.magnitudeAt(1000), lessThan(-20));
+    });
+  });
 }

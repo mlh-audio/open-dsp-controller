@@ -4148,4 +4148,170 @@ class AppLocalizationsEn extends AppLocalizations {
   String importFailed(String reason) {
     return 'Import failed: $reason';
   }
+
+  @override
+  String get channelCopy => 'Copy channel';
+
+  @override
+  String get channelCopyTip =>
+      'Copy EQ, crossover, delay, polarity, gate and limiters of this channel';
+
+  @override
+  String channelCopied(String source) {
+    return 'Settings of $source copied';
+  }
+
+  @override
+  String get channelCopyUnknown =>
+      'Not all values of this channel are read yet. Try again in a moment.';
+
+  @override
+  String get channelPaste => 'Paste';
+
+  @override
+  String channelPasteTip(String source) {
+    return 'Paste the settings of $source';
+  }
+
+  @override
+  String channelPasteTitle(String source) {
+    return 'Paste settings of $source';
+  }
+
+  @override
+  String get channelPasteWhat => 'What';
+
+  @override
+  String get channelPasteWhere => 'Into';
+
+  @override
+  String get channelPasteSectionEq => 'EQ and crossover (all 10 filters)';
+
+  @override
+  String get channelPasteSectionLevel => 'Level';
+
+  @override
+  String get channelPasteSectionDelay => 'Delay';
+
+  @override
+  String get channelPasteSectionPolarity => 'Polarity';
+
+  @override
+  String get channelPasteSectionNoiseGate => 'Noise gate';
+
+  @override
+  String get channelPasteSectionLimiters => 'Limiters (RMS and peak)';
+
+  @override
+  String get channelPastePreview => 'Changes';
+
+  @override
+  String get channelPasteNothing => 'Nothing to change: the selected parts are already the same.';
+
+  @override
+  String get channelPasteNoTarget => 'Choose at least one channel.';
+
+  @override
+  String channelPasteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteBands(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters',
+      one: '1 filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteGroupBands(String channel) {
+    return 'Bands that a group writes on $channel stay as they are.';
+  }
+
+  @override
+  String channelPasteNotOnPlatform(String channel) {
+    return '$channel: this Amp has no gate threshold or RMS auto; those values are left out.';
+  }
+
+  @override
+  String get channelPasteHint =>
+      'Each Amp gets one verified write (one undo step); limiters are written and read back by their own engine and are not undo steps. Mute, names and routing are never pasted.';
+
+  @override
+  String channelPasteConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Paste into $count channels',
+      one: 'Paste into 1 channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pasted into $count channels',
+      one: 'Pasted into 1 channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteFailed(String channels) {
+    return 'Paste on $channels not confirmed. See the channel for details.';
+  }
+
+  @override
+  String channelPasteFromTo(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get eqCompare => 'Compare';
+
+  @override
+  String get eqCompareTip =>
+      'Show the curve of another output, for example the sub under the top, and their sum';
+
+  @override
+  String get eqCompareNone => 'No comparison';
+
+  @override
+  String eqCompareWith(String channel) {
+    return 'Compare: $channel';
+  }
+
+  @override
+  String get eqCompareSum => 'Sum';
+
+  @override
+  String get eqCompareSumTip =>
+      'Electrical sum of both outputs with EQ, crossover, FIR, delay, polarity and output level; computed, without input EQ, matrix, speakers and room';
+
+  @override
+  String eqCompareLegend(String channel) {
+    return '– – $channel (computed)';
+  }
+
+  @override
+  String get eqCompareSumLegend =>
+      '━ Sum (computed, electrical only: no input EQ, matrix, speakers or room)';
+
+  @override
+  String eqCompareUnknown(String channel) {
+    return '$channel is not read yet.';
+  }
 }

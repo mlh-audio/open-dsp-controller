@@ -118,10 +118,19 @@ class EqGraph extends StatefulWidget {
     this.enabled = true,
     this.height = 300,
     this.groupSlots = const {},
+    this.compare,
+    this.compareLevelDb = 0,
+    this.sum,
   });
 
   /// Slots owned by the channel's group: their handles get the group colour.
   final Set<int> groupSlots;
+
+  /// Another output drawn dashed under this curve (crossover view), its
+  /// level relative to this channel, and the computed sum of both.
+  final FrequencyResponse? compare;
+  final double compareLevelDb;
+  final FrequencyResponse? sum;
 
   final ChannelEqResponse response;
 
@@ -342,6 +351,9 @@ class _EqGraphState extends State<EqGraph> {
                               dbRange: widget.dbRange,
                               tokens: t,
                               groupSlots: widget.groupSlots,
+                              compare: widget.compare,
+                              compareLevelDb: widget.compareLevelDb,
+                              sum: widget.sum,
                               hpLabel: 'HP',
                               lpLabel: 'LP',
                             ),
@@ -462,6 +474,15 @@ void _dotted(Canvas canvas, Path path, Paint paint) {
   }
 }
 
+/// Dashes along [path]: 6 px on, 4 px off.
+void _dashed(Canvas canvas, Path path, Paint paint) {
+  for (final m in path.computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += 10) {
+      canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), paint);
+    }
+  }
+}
+
 /// Paints the magnitude graph. Repaints only when its inputs change.
 class EqGraphPainter extends CustomPainter {
   EqGraphPainter({
@@ -476,9 +497,15 @@ class EqGraphPainter extends CustomPainter {
     required this.hpLabel,
     required this.lpLabel,
     this.groupSlots = const {},
+    this.compare,
+    this.compareLevelDb = 0,
+    this.sum,
   });
 
   final Set<int> groupSlots;
+  final FrequencyResponse? compare;
+  final double compareLevelDb;
+  final FrequencyResponse? sum;
 
   final ChannelEqResponse response;
   final List<FilterBand?> bands;
@@ -552,6 +579,30 @@ class EqGraphPainter extends CustomPainter {
         canvas,
         firPath,
         Paint()..color = t.hint.withValues(alpha: response.firActive ? 0.9 : 0.4),
+      );
+    }
+
+    // Compared output: dashed; sum of both: thin solid line (computed).
+    final cmp = compare;
+    if (cmp != null) {
+      final path = _curve(g, cmp, [for (final v in cmp.magnitudeDb) g.yOf(v + compareLevelDb)]);
+      _dashed(
+        canvas,
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = t.textSecondary.withValues(alpha: 0.85),
+      );
+    }
+    final sm = sum;
+    if (sm != null) {
+      canvas.drawPath(
+        _curve(g, sm, [for (final v in sm.magnitudeDb) g.yOf(v)]),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = t.textPrimary.withValues(alpha: 0.75),
       );
     }
 
@@ -667,6 +718,9 @@ class EqGraphPainter extends CustomPainter {
       old.fMax != fMax ||
       old.dbRange != dbRange ||
       !setEquals(old.groupSlots, groupSlots) ||
+      !identical(old.compare, compare) ||
+      old.compareLevelDb != compareLevelDb ||
+      !identical(old.sum, sum) ||
       old.tokens != tokens;
 
   static bool _sameList(List<Object?> a, List<Object?> b) {

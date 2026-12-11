@@ -171,6 +171,23 @@ abstract final class AppKeys {
   static const eqPasteHpLp = ValueKey('eq_paste_hplp');
   static const eqPasteConfirm = ValueKey('btn_eq_paste_confirm');
   static const eqPasteCancel = ValueKey('btn_eq_paste_cancel');
+  // Channel copy/paste and EQ compare (tools package).
+  static const channelCopy = ValueKey('btn_channel_copy');
+  static const channelPaste = ValueKey('btn_channel_paste');
+  static const channelPasteDialog = ValueKey('channel_paste_dialog');
+  static ValueKey<String> channelPasteSection(String section) =>
+      ValueKey('channel_paste_section_$section');
+  static ValueKey<String> channelPasteTarget(String host, String channel) =>
+      ValueKey('channel_paste_target_${host}_$channel');
+  static const channelPastePreview = ValueKey('channel_paste_preview');
+  static const channelPasteConfirm = ValueKey('btn_channel_paste_confirm');
+  static const channelPasteCancel = ValueKey('btn_channel_paste_cancel');
+  static const eqCompare = ValueKey('btn_eq_compare');
+  static const eqCompareNone = ValueKey('eq_compare_none');
+  static ValueKey<String> eqCompareItem(String host, String channel) =>
+      ValueKey('eq_compare_${host}_$channel');
+  static const eqCompareSum = ValueKey('btn_eq_compare_sum');
+  static const eqCompareLegend = ValueKey('eq_compare_legend');
   static const eqValuesDialog = ValueKey('eq_values_dialog');
   static const eqValuesFreq = ValueKey('eq_values_freq');
   static const eqValuesGain = ValueKey('eq_values_gain');

@@ -294,6 +294,16 @@ class _EqEditorState extends State<EqEditor> {
     final zoomed = _fMin > 20.5 || _fMax < 19999;
     final owned = _owned;
     final group = _group;
+    // Crossover view: another output under this curve, and the sum.
+    final cmpKey = _io == ChannelIo.output ? eq.compareOf(key) : null;
+    final cmpDevice = cmpKey == null ? null : widget.fleet.device(cmpKey.host);
+    final cmp = cmpDevice == null || cmpDevice.parameters == null
+        ? null
+        : eq.compareView(d, _ch, cmpDevice, cmpKey!.channel, own: response, withSum: eq.sumOn(key));
+    final cmpName = cmpDevice == null
+        ? null
+        : '${cmpDevice.displayName} · '
+              '${channelDisplayName(context, cmpDevice, WorkspaceChannel.output(cmpKey!.channel))}';
 
     return Column(
       key: AppKeys.eqEditor,
@@ -394,6 +404,15 @@ class _EqEditorState extends State<EqEditor> {
                 }
               },
             ),
+            if (_io == ChannelIo.output) _compareMenu(context, key, cmpName),
+            if (cmpKey != null)
+              _Chip(
+                key: AppKeys.eqCompareSum,
+                label: l10n.eqCompareSum,
+                tooltip: l10n.eqCompareSumTip,
+                selected: eq.sumOn(key),
+                onTap: () => eq.setSum(key, !eq.sumOn(key)),
+              ),
             if (eq.clipboard != null)
               _Chip(
                 key: AppKeys.eqPaste,
@@ -427,6 +446,9 @@ class _EqEditorState extends State<EqEditor> {
           dbRange: _range.toDouble(),
           enabled: _canWrite,
           groupSlots: owned,
+          compare: cmp?.other.total,
+          compareLevelDb: cmp?.otherLevelDb ?? 0,
+          sum: cmp?.sum,
           semanticLabel: l10n.eqGraphSemantics(name, active),
           formatCursor: (hz, db) =>
               '${_hz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
@@ -465,6 +487,15 @@ class _EqEditorState extends State<EqEditor> {
                 ].join(' · '),
                 key: AppKeys.eqFirLegend,
                 style: AppText.label.copyWith(color: t.hint),
+              ),
+            if (cmpName != null)
+              Text(
+                [
+                  cmp == null ? l10n.eqCompareUnknown(cmpName) : l10n.eqCompareLegend(cmpName),
+                  if (cmp?.sum != null) l10n.eqCompareSumLegend,
+                ].join('   '),
+                key: AppKeys.eqCompareLegend,
+                style: AppText.label.copyWith(color: t.textSecondary),
               ),
             Text(l10n.eqGestures, style: AppText.label.copyWith(color: t.textTertiary)),
           ],
@@ -529,6 +560,56 @@ class _EqEditorState extends State<EqEditor> {
           onSet: (b) => _set(_selected, b),
         ),
       ],
+    );
+  }
+
+  /// `Compare`: picks another output (any Amp) to draw under this curve.
+  Widget _compareMenu(BuildContext context, EqChannel key, String? current) {
+    final l10n = context.l10n;
+    final eq = widget.controller.eq;
+    final items = <(EqChannel, String)>[
+      for (final od in widget.fleet.devices.where((x) => x.parameters != null))
+        for (var ch = 0; ch < PresetV118.channelCount; ch++)
+          if (!(od.host == key.host && ch == key.channel))
+            (
+              (host: od.host, io: ChannelIo.output, channel: ch),
+              '${od.displayName} · ${channelDisplayName(context, od, WorkspaceChannel.output(ch))}',
+            ),
+    ];
+    // A null item value reads as "menu closed"; "none" has its own value.
+    const none = (host: '', io: ChannelIo.output, channel: -1);
+    return PopupMenuButton<EqChannel>(
+      key: AppKeys.eqCompare,
+      tooltip: l10n.eqCompareTip,
+      onSelected: (v) {
+        if (v == none) {
+          eq.setCompare(key, null);
+          return;
+        }
+        eq.setCompare(key, v);
+        final od = widget.fleet.device(v.host);
+        if (od != null && od.firs[v.channel] == null && !od.firActivity.containsKey(v.channel)) {
+          widget.fleet.readFir(od.host, v.channel);
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<EqChannel>(
+          key: AppKeys.eqCompareNone,
+          value: none,
+          child: Text(l10n.eqCompareNone),
+        ),
+        for (final (k, label) in items)
+          PopupMenuItem<EqChannel>(
+            key: AppKeys.eqCompareItem(k.host, 'out${k.channel + 1}'),
+            value: k,
+            child: Text(label),
+          ),
+      ],
+      child: _ChipBody(
+        label: current == null ? l10n.eqCompare : l10n.eqCompareWith(current),
+        selected: current != null,
+        icon: Icons.stacked_line_chart,
+      ),
     );
   }
 

@@ -4181,4 +4181,170 @@ class AppLocalizationsDe extends AppLocalizations {
   String importFailed(String reason) {
     return 'Import fehlgeschlagen: $reason';
   }
+
+  @override
+  String get channelCopy => 'Kanal kopieren';
+
+  @override
+  String get channelCopyTip =>
+      'EQ, Weiche, Delay, Polarität, Gate und Limiter dieses Kanals kopieren';
+
+  @override
+  String channelCopied(String source) {
+    return 'Einstellungen von $source kopiert';
+  }
+
+  @override
+  String get channelCopyUnknown =>
+      'Noch nicht alle Werte dieses Kanals gelesen. Gleich noch einmal versuchen.';
+
+  @override
+  String get channelPaste => 'Einfügen';
+
+  @override
+  String channelPasteTip(String source) {
+    return 'Einstellungen von $source einfügen';
+  }
+
+  @override
+  String channelPasteTitle(String source) {
+    return 'Einstellungen von $source einfügen';
+  }
+
+  @override
+  String get channelPasteWhat => 'Was';
+
+  @override
+  String get channelPasteWhere => 'Wohin';
+
+  @override
+  String get channelPasteSectionEq => 'EQ und Weiche (alle 10 Filter)';
+
+  @override
+  String get channelPasteSectionLevel => 'Pegel';
+
+  @override
+  String get channelPasteSectionDelay => 'Delay';
+
+  @override
+  String get channelPasteSectionPolarity => 'Polarität';
+
+  @override
+  String get channelPasteSectionNoiseGate => 'Noise Gate';
+
+  @override
+  String get channelPasteSectionLimiters => 'Limiter (RMS und Spitze)';
+
+  @override
+  String get channelPastePreview => 'Änderungen';
+
+  @override
+  String get channelPasteNothing => 'Nichts zu ändern: die gewählten Teile sind schon gleich.';
+
+  @override
+  String get channelPasteNoTarget => 'Mindestens einen Kanal wählen.';
+
+  @override
+  String channelPasteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte',
+      one: '1 Wert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteBands(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Filter',
+      one: '1 Filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteGroupBands(String channel) {
+    return 'Bänder, die eine Gruppe auf $channel schreibt, bleiben, wie sie sind.';
+  }
+
+  @override
+  String channelPasteNotOnPlatform(String channel) {
+    return '$channel: dieser Amp hat keine Gate-Schwelle bzw. kein RMS-Auto; diese Werte entfallen.';
+  }
+
+  @override
+  String get channelPasteHint =>
+      'Jeder Amp bekommt einen geprüften Schreibvorgang (ein Rückgängig-Schritt); Limiter werden über ihren eigenen Weg geschrieben und zurückgelesen und sind kein Rückgängig-Schritt. Stummschaltung, Namen und Routing werden nie eingefügt.';
+
+  @override
+  String channelPasteConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count Kanäle einfügen',
+      one: 'In 1 Kanal einfügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count Kanäle eingefügt',
+      one: 'In 1 Kanal eingefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelPasteFailed(String channels) {
+    return 'Einfügen auf $channels nicht bestätigt. Details am Kanal.';
+  }
+
+  @override
+  String channelPasteFromTo(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get eqCompare => 'Vergleichen';
+
+  @override
+  String get eqCompareTip =>
+      'Kurve eines anderen Ausgangs zeigen, z. B. den Sub unter dem Top, und ihre Summe';
+
+  @override
+  String get eqCompareNone => 'Kein Vergleich';
+
+  @override
+  String eqCompareWith(String channel) {
+    return 'Vergleich: $channel';
+  }
+
+  @override
+  String get eqCompareSum => 'Summe';
+
+  @override
+  String get eqCompareSumTip =>
+      'Elektrische Summe beider Ausgänge mit EQ, Weiche, FIR, Delay, Polarität und Ausgangspegel; berechnet, ohne Eingangs-EQ, Matrix, Lautsprecher und Raum';
+
+  @override
+  String eqCompareLegend(String channel) {
+    return '– – $channel (berechnet)';
+  }
+
+  @override
+  String get eqCompareSumLegend =>
+      '━ Summe (berechnet, nur elektrisch: ohne Eingangs-EQ, Matrix, Lautsprecher und Raum)';
+
+  @override
+  String eqCompareUnknown(String channel) {
+    return '$channel ist noch nicht gelesen.';
+  }
 }

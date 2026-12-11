@@ -8,6 +8,34 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Tools part A: channel copy/paste, crossover view
+
+Working tools on the amp page (addendum 10); no new device functions.
+
+#### Added
+- `Copy channel` / `Paste` next to the channel selector: copies EQ and
+  crossover (all 10 filters), level, delay, polarity, noise gate and both
+  limiters of one channel. The paste dialog picks the parts (level off by
+  default) and any number of target channels on every Amp of the show
+  (same direction: inputs to inputs, outputs to outputs) and previews the
+  changes per channel. Each Amp gets one verified write (one undo step);
+  limiters go through their own engine with read-back. Mute, names and
+  routing are never pasted; EQ bands a group writes on a target stay as
+  they are; values a target platform lacks (gate threshold, RMS auto) are
+  left out and named.
+- EQ `Compare`: another output (any Amp) drawn dashed under the curve,
+  level relative to this channel, and `Sum`: the computed electrical sum
+  of both (EQ, crossover, FIR incl. its latency, delay, polarity, output
+  level; no input EQ, matrix, speakers or room), labelled as computed.
+  Core: `FrequencyResponse.sum`, `DeviceParameter.onChannel`,
+  `Fleet.setChannelValues`.
+
+#### Checked
+- The setting `Mute during FIR load` was already the default of the FIR
+  load, remove and restore dialogs and of `.sd` import with FIR; a test
+  now proves that switching it off starts the dialog unticked and sends no
+  mute commands.
+
 ### U7 part 3: Device › Tools (device scene slots, .sd files)
 
 The amp's own scene slots and the vendor's preset files, as tools on the
