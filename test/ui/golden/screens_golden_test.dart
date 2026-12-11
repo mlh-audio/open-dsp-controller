@@ -176,6 +176,47 @@ void main() {
     );
 
     testApp(
+      'workspace eq compare $tag',
+      (h) async {
+        // Tools package: Top L with Sub L under it and the computed sum.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.choose(
+          find.byKey(AppKeys.eqCompare),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out1'),
+        );
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_compare_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'channel paste $tag',
+      (h) async {
+        // Tools package: Top L copied, paste dialog on Sub R with a second
+        // target on Amp 2.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.channelCopy));
+        await h.settle(const Duration(seconds: 3));
+        await h.tap(find.byKey(AppKeys.channelSelect(DemoFleet.hosts[0], 'out2')));
+        await h.tap(find.byKey(AppKeys.channelPaste));
+        await h.tap(find.byKey(AppKeys.channelPasteTarget(DemoFleet.hosts[1], 'out1')));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/channel_paste_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace eq group $tag',
       (h) async {
         // U6 part 2: Top L in group Tops; band 8 belongs to the group

@@ -257,6 +257,14 @@ class DeviceParameter {
     return DeviceParameter._(kind, channel: _ch(channel), io: ChannelIo.output);
   }
 
+  /// The same field on channel [channel] (same kind, io and index); for
+  /// copying a channel's settings to another channel. Device-wide
+  /// parameters have no channel and are refused.
+  DeviceParameter onChannel(int channel) {
+    if (this.channel == null) throw ArgumentError('$name has no channel');
+    return DeviceParameter._(kind, channel: _ch(channel), io: io, index: index);
+  }
+
   // -- Device-wide ------------------------------------------------------------
 
   static const DeviceParameter standby = DeviceParameter._(ParameterKind.standby);

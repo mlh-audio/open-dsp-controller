@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import '../demo/demo_fleet.dart';
+import 'channel_clipboard.dart';
 import 'diagnostics.dart';
 import 'eq_workbench.dart';
 import 'fir_files.dart';
@@ -25,6 +26,7 @@ import 'show_library.dart';
 import 'show_session.dart';
 import 'undo_history.dart';
 
+export 'channel_clipboard.dart';
 export 'device_tools.dart';
 export 'eq_workbench.dart';
 export 'group_controller.dart';
@@ -165,6 +167,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   /// Computed EQ responses, A/B sets and the EQ clipboard (U4).
   final EqWorkbench eq = EqWorkbench();
+
+  /// Copied channel settings (copy/paste of a whole channel).
+  final ChannelClipboard clipboard = ChannelClipboard();
 
   final FleetFactory fleetFactory;
   final SettingsStore settingsStore;
@@ -671,6 +676,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await saveShow();
     _show = null;
     eq.clear();
+    clipboard.clear();
     groups.reset();
     scenes.reset();
     showSync.reset();
@@ -740,6 +746,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     final old = _fleet;
     _fleet = null;
     eq.clear();
+    clipboard.clear();
     groups.reset();
     scenes.reset();
     showSync.reset();
@@ -1208,6 +1215,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _disposed = true;
     problems.dispose();
     eq.dispose();
+    clipboard.dispose();
     groups.dispose();
     scenes.dispose();
     showSync.dispose();

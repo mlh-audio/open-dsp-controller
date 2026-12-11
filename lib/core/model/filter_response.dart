@@ -384,6 +384,34 @@ class FrequencyResponse {
     double fs = assumedSampleRate,
   }) => FrequencyResponse.of(const [], freqs: freqs, fs: fs, firTaps: taps);
 
+  /// Electrical sum of [parts] computed on the same grid (crossover view:
+  /// top + sub of a pair). Each part is taken as magnitude and phase, its
+  /// magnitude raised by `levelDb` and its phase moved by `extraDelayMs`
+  /// (for example an FIR latency the part's phase leaves out). The sum is
+  /// electrical only: no speaker, no room.
+  factory FrequencyResponse.sum(
+    List<({FrequencyResponse response, double levelDb, double extraDelayMs})> parts,
+  ) {
+    if (parts.isEmpty) throw ArgumentError('nothing to sum');
+    final f = parts.first.response.freqs;
+    for (final p in parts) {
+      if (p.response.freqs.length != f.length) throw ArgumentError('different grids');
+    }
+    return FrequencyResponse._build(f, delayMs: 0, inverted: false, (i) {
+      var re = 0.0, im = 0.0;
+      for (final p in parts) {
+        final r = p.response;
+        final m = r.magnitudeDb[i] <= -239
+            ? 0.0
+            : math.pow(10, (r.magnitudeDb[i] + p.levelDb) / 20);
+        final ph = r.phaseDeg[i] * math.pi / 180 - 2 * math.pi * f[i] * p.extraDelayMs / 1000;
+        re += m * math.cos(ph);
+        im += m * math.sin(ph);
+      }
+      return (re, im);
+    });
+  }
+
   static (double, double) _firAt(List<double> taps, double w) {
     // Recurrence for cos/sin(wn): exact enough for 512 taps in doubles.
     final c1 = math.cos(w), s1 = math.sin(w);

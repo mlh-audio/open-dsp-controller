@@ -2779,5 +2779,142 @@
         "type": "String"
       }
     }
+  },
+  "channelCopy": "Copy channel",
+  "channelCopyTip": "Copy EQ, crossover, delay, polarity, gate and limiters of this channel",
+  "channelCopied": "Settings of {source} copied",
+  "@channelCopied": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "channelCopyUnknown": "Not all values of this channel are read yet. Try again in a moment.",
+  "channelPaste": "Paste",
+  "channelPasteTip": "Paste the settings of {source}",
+  "@channelPasteTip": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "channelPasteTitle": "Paste settings of {source}",
+  "@channelPasteTitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "channelPasteWhat": "What",
+  "channelPasteWhere": "Into",
+  "channelPasteSectionEq": "EQ and crossover (all 10 filters)",
+  "channelPasteSectionLevel": "Level",
+  "channelPasteSectionDelay": "Delay",
+  "channelPasteSectionPolarity": "Polarity",
+  "channelPasteSectionNoiseGate": "Noise gate",
+  "channelPasteSectionLimiters": "Limiters (RMS and peak)",
+  "channelPastePreview": "Changes",
+  "channelPasteNothing": "Nothing to change: the selected parts are already the same.",
+  "channelPasteNoTarget": "Choose at least one channel.",
+  "channelPasteCount": "{count, plural, =1{1 value} other{{count} values}}",
+  "@channelPasteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelPasteBands": "{count, plural, =1{1 filter} other{{count} filters}}",
+  "@channelPasteBands": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelPasteGroupBands": "Bands that a group writes on {channel} stay as they are.",
+  "@channelPasteGroupBands": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "channelPasteNotOnPlatform": "{channel}: this Amp has no gate threshold or RMS auto; those values are left out.",
+  "@channelPasteNotOnPlatform": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "channelPasteHint": "Each Amp gets one verified write (one undo step); limiters are written and read back by their own engine and are not undo steps. Mute, names and routing are never pasted.",
+  "channelPasteConfirm": "{count, plural, =1{Paste into 1 channel} other{Paste into {count} channels}}",
+  "@channelPasteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelPasteDone": "{count, plural, =1{Pasted into 1 channel} other{Pasted into {count} channels}}",
+  "@channelPasteDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelPasteFailed": "Paste on {channels} not confirmed. See the channel for details.",
+  "@channelPasteFailed": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "channelPasteFromTo": "{from} → {to}",
+  "@channelPasteFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "eqCompare": "Compare",
+  "eqCompareTip": "Show the curve of another output, for example the sub under the top, and their sum",
+  "eqCompareNone": "No comparison",
+  "eqCompareWith": "Compare: {channel}",
+  "@eqCompareWith": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "eqCompareSum": "Sum",
+  "eqCompareSumTip": "Electrical sum of both outputs with EQ, crossover, FIR, delay, polarity and output level; computed, without input EQ, matrix, speakers and room",
+  "eqCompareLegend": "– – {channel} (computed)",
+  "@eqCompareLegend": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "eqCompareSumLegend": "━ Sum (computed, electrical only: no input EQ, matrix, speakers or room)",
+  "eqCompareUnknown": "{channel} is not read yet.",
+  "@eqCompareUnknown": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
   }
 }

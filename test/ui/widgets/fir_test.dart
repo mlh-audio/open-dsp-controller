@@ -6,7 +6,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show OutlinedButton;
+import 'package:material_ui/material_ui.dart' show CheckboxListTile, OutlinedButton;
+import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/core/core.dart';
@@ -108,6 +109,21 @@ void main() {
       expect(amp.firs[sub].name, 'x');
       expect(amp.applied.where((c) => c.header.function == FunctionCode.mute), isEmpty);
     });
+
+    testApp('setting "mute during FIR load" off: the dialog starts unticked, no mute commands', (
+      h,
+    ) async {
+      await openFir(h, ch: sub);
+      final amp = h.demo.amp(host);
+      offer(h, csv('y.txt', average8));
+      await h.tap(find.byKey(AppKeys.firLoad));
+      final box = h.tester.widget<CheckboxListTile>(find.byKey(AppKeys.firDialogMute));
+      expect(box.value, isFalse);
+      await h.tap(find.byKey(AppKeys.firConfirm));
+      await h.settle(const Duration(seconds: 3));
+      expect(amp.firs[sub].name, 'y');
+      expect(amp.applied.where((c) => c.header.function == FunctionCode.mute), isEmpty);
+    }, settings: const AppSettings(language: AppLanguage.english, muteDuringFirLoad: false));
 
     testApp('cancel and a cancelled file dialog send nothing', (h) async {
       await openFir(h, ch: sub);

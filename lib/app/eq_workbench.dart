@@ -181,11 +181,85 @@ class EqWorkbench extends ChangeNotifier {
   }
 
   /// Forgets everything of a closed show.
+  // -- Compare (crossover view) --------------------------------------------
+
+  final Map<EqChannel, EqChannel> _compare = {};
+  final Set<EqChannel> _sumOn = {};
+  final Map<EqChannel, (ChannelEqResponse, ChannelEqResponse, double, double, FrequencyResponse)>
+  _sums = {};
+
+  /// The output shown under [key]'s curve, or null.
+  EqChannel? compareOf(EqChannel key) => _compare[key];
+
+  /// Shows [other]'s curve under [key]'s (null: none). Set per channel and
+  /// kept for the show session.
+  void setCompare(EqChannel key, EqChannel? other) {
+    if (other == null || other == key) {
+      if (_compare.remove(key) == null) return;
+      _sumOn.remove(key);
+    } else {
+      _compare[key] = other;
+      _sumOn.add(key);
+    }
+    _sums.remove(key);
+    notifyListeners();
+  }
+
+  /// The sum of [key] and its compared channel is drawn.
+  bool sumOn(EqChannel key) => _sumOn.contains(key);
+
+  void setSum(EqChannel key, bool on) {
+    if (on == _sumOn.contains(key)) return;
+    on ? _sumOn.add(key) : _sumOn.remove(key);
+    notifyListeners();
+  }
+
+  /// The computed compare view of output [ch] of [d] (its response [own],
+  /// a drag preview included) against output [och] of [od]: the other curve with its level relative to this channel, and
+  /// (when [withSum]) the electrical sum of both, also relative to this
+  /// channel's level. Output level, delay, polarity and FIR are included;
+  /// input EQ, matrix, speakers and room are not. Null while values are
+  /// unknown.
+  ({ChannelEqResponse other, double otherLevelDb, FrequencyResponse? sum})? compareView(
+    FleetDevice d,
+    int ch,
+    FleetDevice od,
+    int och, {
+    required ChannelEqResponse own,
+    required bool withSum,
+  }) {
+    final a = own;
+    final b = response(od, ChannelIo.output, och);
+    final la = d.volume(ch, ChannelIo.output);
+    final lb = od.volume(och, ChannelIo.output);
+    if (la == null || lb == null) return null;
+    final rel = lb - la;
+    FrequencyResponse? sum;
+    if (withSum) {
+      final key = (host: d.host, io: ChannelIo.output, channel: ch);
+      final c = _sums[key];
+      if (c != null && identical(c.$1, a) && identical(c.$2, b) && c.$3 == la && c.$4 == lb) {
+        sum = c.$5;
+      } else {
+        computations++;
+        sum = FrequencyResponse.sum([
+          (response: a.total, levelDb: 0, extraDelayMs: a.firLatencyMs),
+          (response: b.total, levelDb: rel, extraDelayMs: b.firLatencyMs),
+        ]);
+        _sums[key] = (a, b, la, lb, sum);
+      }
+    }
+    return (other: b, otherLevelDb: rel, sum: sum);
+  }
+
   void clear() {
     _responses.clear();
     _firOf.clear();
     _ab.clear();
     _clipboard = null;
+    _compare.clear();
+    _sumOn.clear();
+    _sums.clear();
     notifyListeners();
   }
 }

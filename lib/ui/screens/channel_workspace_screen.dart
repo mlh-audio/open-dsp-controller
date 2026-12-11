@@ -9,6 +9,7 @@ import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/block_chain.dart';
+import '../widgets/channel_copy.dart';
 import '../widgets/device_panel.dart';
 import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
@@ -167,6 +168,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                         host: device.host,
                         selected: widget.devicePage,
                         onTap: widget.onDevice!,
+                      ),
+                    if (!widget.devicePage)
+                      ChannelCopyButtons(
+                        controller: widget.controller,
+                        device: device,
+                        channel: ref,
                       ),
                   ],
                 ),

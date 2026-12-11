@@ -1060,6 +1060,20 @@ class Fleet extends ChangeNotifier {
     return _write(host, FleetWriteKind.channel, {p: value});
   }
 
+  /// Sets several single-command values of [host] at once (channel paste,
+  /// speaker presets): one verified write and one undo step. Parameters the
+  /// amp cannot write here are left out.
+  Future<ParameterWriteResult?> setChannelValues(String host, Map<DeviceParameter, Object> values) {
+    final d = _devices[host];
+    if (d == null) return Future.value();
+    final ok = {
+      for (final e in values.entries)
+        if (d.writeBlock(e.key) == null) e.key: e.value,
+    };
+    if (ok.isEmpty) return Future.value();
+    return _write(host, FleetWriteKind.channel, ok);
+  }
+
   /// Sets filter bands of one or more channels of [host] (EQ editor, A/B,
   /// paste). Only the fields that differ are sent (codes 30–34), then the
   /// state is read back; the band shows the read-back only.

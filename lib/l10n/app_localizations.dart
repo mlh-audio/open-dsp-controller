@@ -6752,6 +6752,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import failed: {reason}'**
   String importFailed(String reason);
+
+  /// No description provided for @channelCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy channel'**
+  String get channelCopy;
+
+  /// No description provided for @channelCopyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy EQ, crossover, delay, polarity, gate and limiters of this channel'**
+  String get channelCopyTip;
+
+  /// No description provided for @channelCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings of {source} copied'**
+  String channelCopied(String source);
+
+  /// No description provided for @channelCopyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all values of this channel are read yet. Try again in a moment.'**
+  String get channelCopyUnknown;
+
+  /// No description provided for @channelPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get channelPaste;
+
+  /// No description provided for @channelPasteTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the settings of {source}'**
+  String channelPasteTip(String source);
+
+  /// No description provided for @channelPasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste settings of {source}'**
+  String channelPasteTitle(String source);
+
+  /// No description provided for @channelPasteWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What'**
+  String get channelPasteWhat;
+
+  /// No description provided for @channelPasteWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get channelPasteWhere;
+
+  /// No description provided for @channelPasteSectionEq.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ and crossover (all 10 filters)'**
+  String get channelPasteSectionEq;
+
+  /// No description provided for @channelPasteSectionLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get channelPasteSectionLevel;
+
+  /// No description provided for @channelPasteSectionDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get channelPasteSectionDelay;
+
+  /// No description provided for @channelPasteSectionPolarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarity'**
+  String get channelPasteSectionPolarity;
+
+  /// No description provided for @channelPasteSectionNoiseGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise gate'**
+  String get channelPasteSectionNoiseGate;
+
+  /// No description provided for @channelPasteSectionLimiters.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiters (RMS and peak)'**
+  String get channelPasteSectionLimiters;
+
+  /// No description provided for @channelPastePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get channelPastePreview;
+
+  /// No description provided for @channelPasteNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to change: the selected parts are already the same.'**
+  String get channelPasteNothing;
+
+  /// No description provided for @channelPasteNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one channel.'**
+  String get channelPasteNoTarget;
+
+  /// No description provided for @channelPasteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value} other{{count} values}}'**
+  String channelPasteCount(int count);
+
+  /// No description provided for @channelPasteBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 filter} other{{count} filters}}'**
+  String channelPasteBands(int count);
+
+  /// No description provided for @channelPasteGroupBands.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands that a group writes on {channel} stay as they are.'**
+  String channelPasteGroupBands(String channel);
+
+  /// No description provided for @channelPasteNotOnPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel}: this Amp has no gate threshold or RMS auto; those values are left out.'**
+  String channelPasteNotOnPlatform(String channel);
+
+  /// No description provided for @channelPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each Amp gets one verified write (one undo step); limiters are written and read back by their own engine and are not undo steps. Mute, names and routing are never pasted.'**
+  String get channelPasteHint;
+
+  /// No description provided for @channelPasteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Paste into 1 channel} other{Paste into {count} channels}}'**
+  String channelPasteConfirm(int count);
+
+  /// No description provided for @channelPasteDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pasted into 1 channel} other{Pasted into {count} channels}}'**
+  String channelPasteDone(int count);
+
+  /// No description provided for @channelPasteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste on {channels} not confirmed. See the channel for details.'**
+  String channelPasteFailed(String channels);
+
+  /// No description provided for @channelPasteFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String channelPasteFromTo(String from, String to);
+
+  /// No description provided for @eqCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get eqCompare;
+
+  /// No description provided for @eqCompareTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the curve of another output, for example the sub under the top, and their sum'**
+  String get eqCompareTip;
+
+  /// No description provided for @eqCompareNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No comparison'**
+  String get eqCompareNone;
+
+  /// No description provided for @eqCompareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare: {channel}'**
+  String eqCompareWith(String channel);
+
+  /// No description provided for @eqCompareSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get eqCompareSum;
+
+  /// No description provided for @eqCompareSumTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical sum of both outputs with EQ, crossover, FIR, delay, polarity and output level; computed, without input EQ, matrix, speakers and room'**
+  String get eqCompareSumTip;
+
+  /// No description provided for @eqCompareLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'– – {channel} (computed)'**
+  String eqCompareLegend(String channel);
+
+  /// No description provided for @eqCompareSumLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'━ Sum (computed, electrical only: no input EQ, matrix, speakers or room)'**
+  String get eqCompareSumLegend;
+
+  /// No description provided for @eqCompareUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} is not read yet.'**
+  String eqCompareUnknown(String channel);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
