@@ -73,3 +73,6 @@ fw/
 *.keystore
 secrets/
 **/credentials*.json
+
+# Golden test failure diffs (written by flutter test)
+test/ui/golden/failures/

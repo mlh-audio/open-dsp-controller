@@ -20,6 +20,8 @@ class ShowEntry {
     this.sceneCount = 0,
     this.hosts = const [],
     this.dismissedHints = const {},
+    this.offline = false,
+    this.pendingSend = const [],
   });
 
   final String id;
@@ -33,6 +35,13 @@ class ShowEntry {
   final List<String> hosts;
   final Set<String> dismissedHints;
 
+  /// The show was prepared offline and not connected since (U7): it opens
+  /// offline again, so the devices never overwrite the prepared states.
+  final bool offline;
+
+  /// Amps whose prepared state still waits for `Send` or `Take` (U7).
+  final List<String> pendingSend;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
@@ -42,6 +51,8 @@ class ShowEntry {
     'scenes': sceneCount,
     'hosts': hosts,
     'dismissedHints': dismissedHints.toList()..sort(),
+    if (offline) 'offline': true,
+    if (pendingSend.isNotEmpty) 'pendingSend': pendingSend,
   };
 
   /// Null for an entry that cannot be used (no id); other fields fall back.
@@ -66,6 +77,8 @@ class ShowEntry {
       sceneCount: count('scenes'),
       hosts: strings('hosts'),
       dismissedHints: strings('dismissedHints').toSet(),
+      offline: json['offline'] == true,
+      pendingSend: strings('pendingSend'),
     );
   }
 }

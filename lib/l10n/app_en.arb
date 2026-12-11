@@ -2464,5 +2464,119 @@
   "sceneRewritePeaks": "Write peak limiters again",
   "sceneRestorePrevious": "Back to previous state",
   "liveScenes": "Scenes",
-  "liveNoScenes": "No scenes yet: save them on the Scenes page."
+  "liveNoScenes": "No scenes yet: save them on the Scenes page.",
+  "evModeOffline": "Offline mode: nothing is sent",
+  "evShowSaved": "Show file saved",
+  "evShowSent": "Prepared show sent",
+  "evShowTaken": "Show took the amp's state",
+  "evSceneStored": "Scene stored",
+  "evSceneRecalled": "Scene recalled",
+  "offlineBanner": "OFFLINE – nothing is sent",
+  "offlineConnect": "Connect to amps",
+  "connectionOffline": "Offline",
+  "menuWorkOffline": "Work offline",
+  "menuSaveShowFile": "Save show file …",
+  "menuOpenShowFile": "Open show file …",
+  "showFileSaved": "Show file saved: {where}",
+  "@showFileSaved": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "showFileInvalid": "This file is not a show file this app can read.",
+  "showFileNewer": "This show file was written by a newer version of the app.",
+  "syncBanner": "{count, plural, =1{1 amp differs} other{{count} amps differ}} from the prepared show: nothing was sent",
+  "@syncBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncReview": "Compare",
+  "syncTitle": "Prepared show and amps",
+  "syncIntro": "Nothing was sent. For each amp, send the prepared state, or take the amp's state into the show.",
+  "syncDifferences": "{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}",
+  "@syncDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNotFound": "no amp answers at {host} yet",
+  "@syncNotFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "syncOtherDevice": "another device answers at this IP: not sent",
+  "syncMismatch": "platform or gain class differs: not sent",
+  "syncSend": "Send to amp",
+  "syncTake": "Take from amp",
+  "syncSendAll": "Send to all ({count})",
+  "@syncSendAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSendTitle": "Send the prepared show?",
+  "syncSendBody": "Each amp gets its whole prepared state by verified import; it is locked for a moment. FIR filters are not sent.",
+  "syncSendItem": "{amp}: {count, plural, =1{1 difference} other{{count} differences}}",
+  "@syncSendItem": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTakeTitle": "Take the state of {amp}?",
+  "@syncTakeTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncTakeBody": "The show drops its prepared state for this amp and keeps what the amp holds.",
+  "syncSending": "Sending …",
+  "syncResultOk": "{amp}: sent",
+  "@syncResultOk": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncResultFailed": "{amp}: {count, plural, =1{1 value differs} other{{count} values differ}}",
+  "@syncResultFailed": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAllDone": "Every amp holds the prepared show.",
+  "sceneAmpOfflineShow": "offline: the show changes, nothing is sent",
+  "sceneStoreOffline": "Offline: the scene is stored in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
+  "summaryOffline": "{total, plural, =1{1 amp offline} other{{total} amps offline}}",
+  "@summaryOffline": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

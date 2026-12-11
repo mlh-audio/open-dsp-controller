@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import '../app/fleet.dart';
 import '../core/core.dart';
@@ -64,9 +65,36 @@ class DemoScenario {
 /// The simulated amp is a model written from the protocol documentation,
 /// not the firmware (see [SimulatedAmp]).
 class DemoFleet extends Fleet {
-  DemoFleet._(this.network, {super.now, this.animate = true, int seed = 7})
+  DemoFleet._(this.network, {super.now, this.animate = true, int seed = 7, this.offline = false})
     : _rng = Random(seed),
       super(transport: network);
+
+  /// Offline mode (U7): stand-ins for the amps of a show, built from the
+  /// show's states, so the same screens edit the show file. No signal, no
+  /// meters; nothing goes to a real network.
+  factory DemoFleet.offline(
+    List<({String host, Uint8List state, bool newerPlatform, List<int>? mac})> amps, {
+    Duration Function()? now,
+  }) {
+    final net = SimNetwork(
+      seed: 1,
+      loss: 0,
+      duplicate: 0,
+      minLatency: const Duration(milliseconds: 1),
+      maxLatency: const Duration(milliseconds: 2),
+    );
+    final fleet = DemoFleet._(net, now: now, animate: false, seed: 1, offline: true);
+    for (final (i, a) in amps.indexed) {
+      final amp = net.addAmp(a.host, ampSeed: 100 + i, newerPlatform: a.newerPlatform);
+      amp.image.setRange(0, a.state.length, a.state);
+      amp.discoveryMac = a.mac ?? [0x02, 0x0F, 0, 0, 0, i + 1];
+      fleet.addHost(a.host);
+    }
+    return fleet;
+  }
+
+  /// Stand-ins of offline mode: no signal on any output.
+  final bool offline;
 
   /// Four amps: three on the older platform, one on the newer one, with
   /// documentation-range IPs (RFC 5737) and neutral labels.
@@ -331,9 +359,9 @@ class DemoFleet extends Fleet {
     final standby = DeviceParameter.standby.decode(a.image) as bool;
     bool muted(int ch) => DeviceParameter.mute(ch, ChannelIo.output).decode(a.image) as bool;
     // A muted output idles (code 8); standby shows on every channel.
-    final status = [for (var ch = 0; ch < 4; ch++) standby ? 1 : (muted(ch) ? 8 : 0)];
+    final status = [for (var ch = 0; ch < 4; ch++) standby ? 1 : (offline || muted(ch) ? 8 : 0)];
     if (s.kind == DemoScenarioKind.channelStatus) status[1] = s.statusCode!;
-    bool quiet(int ch) => status[ch] == 8 || status[ch] == 1;
+    bool quiet(int ch) => offline || status[ch] == 8 || status[ch] == 1;
     a.heartbeatBody = HeartbeatParser.encode(
       temperature: const [38, 39, 37, 36],
       supplyTemperature: 41,

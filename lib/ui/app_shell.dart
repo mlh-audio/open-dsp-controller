@@ -13,6 +13,7 @@ import 'screens/groups_screen.dart';
 import 'screens/live_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/scenes_screen.dart';
+import 'widgets/show_sync_dialog.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'theme/app_theme.dart';
@@ -452,6 +453,8 @@ class AppShellState extends State<AppShell> {
       },
     );
 
+    final offline = _c.mode == AppMode.offline;
+    final pending = _c.mode == AppMode.live ? _c.showSync.pending.length : 0;
     final centre = Column(
       children: [
         if (demo)
@@ -460,6 +463,30 @@ class AppShellState extends State<AppShell> {
             color: t.demoFrame,
             icon: Icons.science_outlined,
             text: l10n.demoBanner,
+          ),
+        if (offline)
+          _Banner(
+            key: AppKeys.offlineBanner,
+            color: t.offlineFrame,
+            icon: Icons.cloud_off_rounded,
+            text: l10n.offlineBanner,
+            action: TextButton(
+              key: AppKeys.offlineConnect,
+              onPressed: locked ? null : () => unawaited(_c.connectShow()),
+              child: Text(l10n.offlineConnect),
+            ),
+          ),
+        if (pending > 0)
+          _Banner(
+            key: AppKeys.syncBanner,
+            color: t.deviating,
+            icon: Icons.compare_arrows_rounded,
+            text: l10n.syncBanner(pending),
+            action: TextButton(
+              key: AppKeys.syncReview,
+              onPressed: () => ShowSyncDialog.open(context, _c),
+              child: Text(l10n.syncReview),
+            ),
           ),
         if (locked)
           _Banner(
@@ -546,7 +573,11 @@ class AppShellState extends State<AppShell> {
             // the sidebar and the inspector.
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
-              border: demo ? Border.all(color: t.demoFrame, width: 3) : null,
+              border: demo
+                  ? Border.all(color: t.demoFrame, width: 3)
+                  : offline
+                  ? Border.all(color: t.offlineFrame, width: 3)
+                  : null,
             ),
             child: wide
                 ? Row(
@@ -652,10 +683,17 @@ Future<void> runUndo(BuildContext context, bool undo) async {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({super.key, required this.color, required this.icon, required this.text});
+  const _Banner({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.text,
+    this.action,
+  });
   final Color color;
   final IconData icon;
   final String text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -670,6 +708,7 @@ class _Banner extends StatelessWidget {
           Expanded(
             child: Text(text, style: AppText.sectionLabel.copyWith(color: color)),
           ),
+          ?action,
         ],
       ),
     );

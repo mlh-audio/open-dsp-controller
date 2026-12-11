@@ -6128,6 +6128,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No scenes yet: save them on the Scenes page.'**
   String get liveNoScenes;
+
+  /// No description provided for @evModeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode: nothing is sent'**
+  String get evModeOffline;
+
+  /// No description provided for @evShowSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Show file saved'**
+  String get evShowSaved;
+
+  /// No description provided for @evShowSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared show sent'**
+  String get evShowSent;
+
+  /// No description provided for @evShowTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Show took the amp\'s state'**
+  String get evShowTaken;
+
+  /// No description provided for @evSceneStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene stored'**
+  String get evSceneStored;
+
+  /// No description provided for @evSceneRecalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene recalled'**
+  String get evSceneRecalled;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'OFFLINE – nothing is sent'**
+  String get offlineBanner;
+
+  /// No description provided for @offlineConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to amps'**
+  String get offlineConnect;
+
+  /// No description provided for @connectionOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get connectionOffline;
+
+  /// No description provided for @menuWorkOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Work offline'**
+  String get menuWorkOffline;
+
+  /// No description provided for @menuSaveShowFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save show file …'**
+  String get menuSaveShowFile;
+
+  /// No description provided for @menuOpenShowFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open show file …'**
+  String get menuOpenShowFile;
+
+  /// No description provided for @showFileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Show file saved: {where}'**
+  String showFileSaved(String where);
+
+  /// No description provided for @showFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a show file this app can read.'**
+  String get showFileInvalid;
+
+  /// No description provided for @showFileNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This show file was written by a newer version of the app.'**
+  String get showFileNewer;
+
+  /// No description provided for @syncBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 amp differs} other{{count} amps differ}} from the prepared show: nothing was sent'**
+  String syncBanner(int count);
+
+  /// No description provided for @syncReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get syncReview;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared show and amps'**
+  String get syncTitle;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was sent. For each amp, send the prepared state, or take the amp\'s state into the show.'**
+  String get syncIntro;
+
+  /// No description provided for @syncDifferences.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}'**
+  String syncDifferences(int count);
+
+  /// No description provided for @syncNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'no amp answers at {host} yet'**
+  String syncNotFound(String host);
+
+  /// No description provided for @syncOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'another device answers at this IP: not sent'**
+  String get syncOtherDevice;
+
+  /// No description provided for @syncMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'platform or gain class differs: not sent'**
+  String get syncMismatch;
+
+  /// No description provided for @syncSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to amp'**
+  String get syncSend;
+
+  /// No description provided for @syncTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take from amp'**
+  String get syncTake;
+
+  /// No description provided for @syncSendAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to all ({count})'**
+  String syncSendAll(int count);
+
+  /// No description provided for @syncSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the prepared show?'**
+  String get syncSendTitle;
+
+  /// No description provided for @syncSendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each amp gets its whole prepared state by verified import; it is locked for a moment. FIR filters are not sent.'**
+  String get syncSendBody;
+
+  /// No description provided for @syncSendItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp}: {count, plural, =1{1 difference} other{{count} differences}}'**
+  String syncSendItem(String amp, int count);
+
+  /// No description provided for @syncTakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the state of {amp}?'**
+  String syncTakeTitle(String amp);
+
+  /// No description provided for @syncTakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The show drops its prepared state for this amp and keeps what the amp holds.'**
+  String get syncTakeBody;
+
+  /// No description provided for @syncSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending …'**
+  String get syncSending;
+
+  /// No description provided for @syncResultOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp}: sent'**
+  String syncResultOk(String amp);
+
+  /// No description provided for @syncResultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp}: {count, plural, =1{1 value differs} other{{count} values differ}}'**
+  String syncResultFailed(String amp, int count);
+
+  /// No description provided for @syncAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every amp holds the prepared show.'**
+  String get syncAllDone;
+
+  /// No description provided for @sceneAmpOfflineShow.
+  ///
+  /// In en, this message translates to:
+  /// **'offline: the show changes, nothing is sent'**
+  String get sceneAmpOfflineShow;
+
+  /// No description provided for @sceneStoreOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: the scene is stored in the show only. It reaches the amps\' slots when it is updated or recalled while connected.'**
+  String get sceneStoreOffline;
+
+  /// No description provided for @summaryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{1 amp offline} other{{total} amps offline}}'**
+  String summaryOffline(int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

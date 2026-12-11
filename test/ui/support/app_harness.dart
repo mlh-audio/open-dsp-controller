@@ -77,6 +77,10 @@ class TestFleetFactory implements FleetFactory {
 
   @override
   DemoFleet demo() => DemoFleet.create(now: _now, animate: animate);
+
+  /// Offline stand-ins on the fake clock.
+  @override
+  DemoFleet offline(List<ShowAmp> amps) => offlineFleet(amps, now: _now);
 }
 
 /// A live network for discovery tests (documentation-range IPs). Amp .21

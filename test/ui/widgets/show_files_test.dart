@@ -1,0 +1,201 @@
+// Show files and offline mode (U7 part 2): save / open with the file
+// dialog, work offline on stand-ins, connect, compare, send or take.
+// Against SIMULATED amps on a simulated network (a model written from the
+// protocol documentation), so this proves the app's logic only.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/show_library.dart';
+import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
+import 'package:open_dsp_controller/ui/keys.dart';
+
+import '../support/app_harness.dart';
+
+const a1 = '10.0.0.21';
+final vol0 = DeviceParameter.volume(0, ChannelIo.output);
+
+MemoryShowFileSource files(AppHarness h) => h.controller.showFiles as MemoryShowFileSource;
+
+/// A live show with amp .21 read into it.
+Future<void> openLiveAmp(AppHarness h) async {
+  h.controller.addManualHost(a1);
+  await h.settle(const Duration(seconds: 2));
+  expect(h.controller.show!.ampOf(a1), isNotNull);
+}
+
+double? deviceVolume(SimNetwork net) => vol0.decode(net.amps[a1]!.image) as double;
+
+/// Work offline, change the level of output 1 on the stand-in, connect.
+Future<void> prepareOffline(AppHarness h, double db) async {
+  await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+  await h.settle(const Duration(seconds: 2));
+  expect(h.controller.mode, AppMode.offline);
+  expect(find.byKey(AppKeys.offlineBanner), findsOneWidget);
+  unawaited(h.controller.fleet!.setOutputVolume(a1, 0, db));
+  await h.settle(const Duration(seconds: 1));
+  await h.controller.saveShow();
+  expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), db);
+  await h.tap(find.byKey(AppKeys.offlineConnect));
+  await h.settle(const Duration(seconds: 3));
+  expect(h.controller.mode, AppMode.live);
+}
+
+void main() {
+  testApp('save show file: the file is the show; opening it adds it offline', (h) async {
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuSaveShowFile);
+    await h.settle();
+    final saved = files(h).saved;
+    expect(saved.keys, ['Demo show.dspshow']);
+    expect(find.text('Show file saved: Demo show.dspshow'), findsOneWidget);
+    final file = ShowFile.decode(files(h).text('Demo show.dspshow'));
+    expect(file.amps, hasLength(4));
+
+    // Open it again: a new show of the library, offline.
+    files(h).next = PickedFile('Demo show.dspshow', saved['Demo show.dspshow']!);
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuOpenShowFile);
+    await h.settle(const Duration(seconds: 2));
+    expect(h.controller.mode, AppMode.offline);
+    expect(h.controller.show!.demo, isFalse);
+    expect(h.controller.show!.preparedOffline, isTrue);
+    expect(find.byKey(AppKeys.offlineBanner), findsOneWidget);
+    // The stand-ins hold the file's states.
+    final amp = h.controller.show!.show.amps.first;
+    expect(h.device(amp.host!).parameters!.store.image, amp.stateView);
+    expect(h.controller.recentShows.single.offline, isTrue);
+  });
+
+  testApp('a file that is not a show, or from a newer app, is refused with a message', (h) async {
+    files(h).next = PickedFile('notes.txt', Uint8List.fromList(utf8.encode('hello')));
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuOpenShowFile);
+    expect(find.text('This file is not a show file this app can read.'), findsOneWidget);
+    expect(h.controller.mode, AppMode.demo);
+    expect(h.controller.problems.current.map((p) => p.code), contains(ProblemCode.fileShowInvalid));
+    final json = jsonDecode(ShowFile(name: 'X').encode()) as Map<String, Object?>;
+    json['formatVersion'] = 99;
+    files(h).next = PickedFile('x.dspshow', Uint8List.fromList(utf8.encode(jsonEncode(json))));
+    await h.settle(const Duration(seconds: 5));
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuOpenShowFile);
+    expect(find.text('This show file was written by a newer version of the app.'), findsOneWidget);
+  });
+
+  testApp(
+    'offline edits reach the amp only after compare and send',
+    (h) async {
+      final net = h.factory.liveNetwork!;
+      await openLiveAmp(h);
+      final before = deviceVolume(net)!;
+      await prepareOffline(h, -12);
+      // Connected: nothing sent, the show keeps its prepared state.
+      expect(deviceVolume(net), before);
+      expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), -12.0);
+      expect(find.byKey(AppKeys.syncBanner), findsOneWidget);
+      expect(find.text('1 amp differs from the prepared show: nothing was sent'), findsOneWidget);
+
+      await h.tap(find.byKey(AppKeys.syncReview));
+      final id = h.controller.show!.ampOf(a1)!.id;
+      expect(find.byKey(AppKeys.syncRow(id)), findsOneWidget);
+      expect(find.text('1 difference'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.syncSend(id)));
+      await h.tap(find.byKey(AppKeys.syncSendConfirm));
+      await h.settle(const Duration(seconds: 5));
+      expect(deviceVolume(net), -12.0);
+      expect(h.controller.show!.pendingSend, isEmpty);
+      expect(find.byKey(AppKeys.syncAllDone), findsOneWidget);
+      expect(find.byKey(AppKeys.syncResult(id)), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.syncClose));
+      expect(find.byKey(AppKeys.syncBanner), findsNothing);
+    },
+    mode: AppMode.live,
+    liveNetwork: discoveryNetwork,
+  );
+
+  testApp(
+    'take from amp drops the prepared state',
+    (h) async {
+      final net = h.factory.liveNetwork!;
+      await openLiveAmp(h);
+      final before = deviceVolume(net)!;
+      await prepareOffline(h, -20);
+      await h.tap(find.byKey(AppKeys.syncReview));
+      final id = h.controller.show!.ampOf(a1)!.id;
+      await h.tap(find.byKey(AppKeys.syncTake(id)));
+      await h.tap(find.byKey(AppKeys.syncTakeConfirm));
+      await h.settle();
+      expect(h.controller.show!.pendingSend, isEmpty);
+      expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), before);
+      expect(deviceVolume(net), before);
+    },
+    mode: AppMode.live,
+    liveNetwork: discoveryNetwork,
+  );
+
+  testApp(
+    'prepared states survive closing: the show opens offline again, pending amps stay',
+    (h) async {
+      await openLiveAmp(h);
+      await prepareOffline(h, -9);
+      final id = h.controller.show!.id;
+      expect(h.controller.show!.pendingSend, hasLength(1));
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+      expect(h.controller.recentShows.single.pendingSend, hasLength(1));
+      await h.tap(find.byKey(AppKeys.recentShow(id)));
+      await h.settle(const Duration(seconds: 2));
+      // Still compared, never overwritten by the device.
+      expect(h.controller.show!.pendingSend, hasLength(1));
+      expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), -9.0);
+      expect(find.byKey(AppKeys.syncBanner), findsOneWidget);
+
+      // Work offline and close: opens offline.
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+      await h.settle(const Duration(seconds: 1));
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+      await h.tap(find.byKey(AppKeys.recentShow(id)));
+      await h.settle(const Duration(seconds: 1));
+      expect(h.controller.mode, AppMode.offline);
+    },
+    mode: AppMode.live,
+    library: MemoryShowLibrary.new,
+    liveNetwork: discoveryNetwork,
+  );
+
+  testApp('start screen: open show file', (h) async {
+    final show = ShowFile(name: 'Halle B');
+    files(h).next = PickedFile('Halle B.dspshow', Uint8List.fromList(utf8.encode(show.encode())));
+    await h.tap(find.byKey(AppKeys.startOpenShowFile));
+    await h.settle();
+    expect(h.controller.show!.name, 'Halle B');
+    expect(h.controller.mode, AppMode.offline);
+  }, mode: null);
+
+  testApp('offline scenes live in the show only; recall changes the show', (h) async {
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuSaveShowFile);
+    files(h).next = PickedFile('d.dspshow', files(h).saved.values.first);
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuOpenShowFile);
+    await h.settle(const Duration(seconds: 2));
+    expect(h.controller.mode, AppMode.offline);
+    final scenes = h.controller.scenes;
+    final stored = scenes.store('Probe');
+    await h.settle(const Duration(seconds: 2));
+    final s = (await stored)!.sceneId;
+    final scene = scenes.scene(s)!;
+    expect(scene.slot, isNull);
+    expect(scene.storedIn, isEmpty);
+    final amp = h.controller.show!.show.amps.first;
+    final host = amp.host!;
+    final before = vol0.decode(amp.stateView) as double;
+    unawaited(h.controller.fleet!.setOutputVolume(host, 0, before - 10));
+    await h.settle(const Duration(seconds: 1));
+    final recalled = scenes.recall(s);
+    await h.settle(const Duration(seconds: 6));
+    final o = (await recalled)!;
+    expect(o.ok, isTrue);
+    expect(scene.storedIn, isEmpty, reason: 'stand-ins are no device slots');
+    await h.controller.saveShow();
+    expect(vol0.decode(h.controller.show!.show.amps.first.stateView), before);
+  });
+}

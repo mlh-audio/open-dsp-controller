@@ -9,6 +9,7 @@ enum EventSeverity { info, warning, error }
 enum EventKind {
   modeLive,
   modeDemo,
+  modeOffline,
   hostAdded,
   hostRemoved,
   transportFailed,
@@ -36,6 +37,15 @@ enum EventKind {
   showOpened,
   showOpenFailed,
   showSaveFailed,
+
+  /// Show files and scenes (U7): a show file saved, the prepared show
+  /// sent to an amp, the show took an amp's state, a scene stored or
+  /// recalled.
+  showSaved,
+  showSent,
+  showTaken,
+  sceneStored,
+  sceneRecalled,
   firLoaded,
   firRemoved,
   firFailed,

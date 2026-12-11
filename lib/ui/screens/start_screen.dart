@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
 import '../keys.dart';
+import '../widgets/show_sync_dialog.dart' show openShowFileWithMessage;
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -143,7 +144,15 @@ class StartScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpace.xl),
-                SectionLabel(l10n.recentShows),
+                SectionLabel(
+                  l10n.recentShows,
+                  trailing: TextButton.icon(
+                    key: AppKeys.startOpenShowFile,
+                    onPressed: () => unawaited(openShowFileWithMessage(context, controller)),
+                    icon: const Icon(Icons.file_open_outlined, size: 16),
+                    label: Text(l10n.menuOpenShowFile),
+                  ),
+                ),
                 const SizedBox(height: AppSpace.s),
                 if (shows.isEmpty)
                   Padding(

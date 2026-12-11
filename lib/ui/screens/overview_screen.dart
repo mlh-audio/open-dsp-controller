@@ -383,7 +383,7 @@ class _DeviceCard extends StatelessWidget {
     final health = device.health;
     final dimmed = health == FleetHealth.offline || health == FleetHealth.noAnswer;
     final error = health == FleetHealth.error;
-    final demo = controller.demoFleet;
+    final demo = controller.mode == AppMode.demo ? controller.demoFleet : null;
     // The workspace needs the device state (read once after connecting).
     final open = device.parameters?.store.image != null ? onOpenChannel : null;
     final Widget body = switch (health) {
@@ -531,7 +531,9 @@ class _Header extends StatelessWidget {
             message: l10n.health(health),
             child: Padding(
               padding: const EdgeInsets.all(AppSpace.xs),
-              child: StatusDot(healthLook(health, t).color),
+              child: StatusDot(
+                controller.mode == AppMode.offline ? t.textTertiary : healthLook(health, t).color,
+              ),
             ),
           ),
         ),
