@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../group/filter_engine.dart';
 import '../model/device_parameter.dart';
 import '../model/filter_band.dart';
+import '../model/float32.dart';
 import '../model/sd_v118.dart';
 import '../model/validation.dart';
 import '../platform/device_identity.dart';
@@ -196,6 +197,7 @@ class ParameterController {
   /// this device.
   Future<ParameterWriteResult> setAll(Map<DeviceParameter, Object> values) {
     if (values.isEmpty) throw ArgumentError('nothing to write');
+    values = _keepStoredPassQ(values);
     final g = adapter.generation;
     final paths = values.keys.map((p) => p.writePathOn(g)).toSet();
     if (paths.contains(WritePath.readOnly)) {
@@ -402,6 +404,37 @@ class ParameterController {
       error: result.error,
       problem: result.problem,
     );
+  }
+
+  /// High-pass and low-pass slots (0 and 9) take their shape from the type;
+  /// Q is not used there (see `FilterDesign.biquads`). Both emulated
+  /// firmwares acknowledge a single Q command to these slots but keep the
+  /// stored value (finding E2E-1). Workaround: a band written to slot 0 or
+  /// 9 keeps the device's stored Q, so no Q command is sent and the
+  /// read-back does not show a false difference.
+  Map<DeviceParameter, Object> _keepStoredPassQ(Map<DeviceParameter, Object> values) {
+    final image = store.image;
+    if (image == null) return values;
+    Map<DeviceParameter, Object>? out;
+    for (final e in values.entries) {
+      final p = e.key;
+      if (p.kind != ParameterKind.filterBand ||
+          (p.index != highPassSlot && p.index != lowPassSlot)) {
+        continue;
+      }
+      final v = e.value;
+      if (v is! FilterBand) continue;
+      final stored = (p.decode(image) as FilterBand).q;
+      if (toFloat32(stored) == toFloat32(v.q) || (stored.isNaN && v.q.isNaN)) continue;
+      (out ??= Map.of(values))[p] = FilterBand(
+        type: v.type,
+        enabled: v.enabled,
+        gainDb: v.gainDb,
+        freqHz: v.freqHz,
+        q: stored,
+      );
+    }
+    return out ?? values;
   }
 
   /// Commands for the values [current] does not hold yet. Parameters that

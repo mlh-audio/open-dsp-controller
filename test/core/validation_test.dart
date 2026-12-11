@@ -68,14 +68,16 @@ void main() {
       limits.validateBand(good, slot: 0);
     });
 
-    test('stored Q = 0 is accepted only on disabled HP/LP slots', () {
+    test('stored Q = 0 is accepted on HP/LP slots only (enabled or not, E2E-1)', () {
       const offHp = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: 0);
       const offLp = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 19900, q: 0);
       limits.validateBand(offHp, slot: highPassSlot);
       limits.validateBand(offLp, slot: lowPassSlot);
       const onHp = FilterBand(type: 0, enabled: true, gainDb: 0, freqHz: 20, q: 0);
-      expect(() => limits.validateBand(onHp, slot: highPassSlot), rejects);
+      limits.validateBand(onHp, slot: highPassSlot);
+      limits.validateBand(onHp, slot: lowPassSlot);
       expect(() => limits.validateBand(offHp, slot: 3), rejects, reason: 'PEQ slot');
+      expect(() => limits.validateBand(onHp, slot: 3), rejects, reason: 'PEQ slot');
       const negative = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: -1);
       expect(() => limits.validateBand(negative, slot: highPassSlot), rejects);
       const nan = FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: double.nan);

@@ -86,6 +86,9 @@ The bridge can also run alone, for manual experiments:
 
 A local run on a 4-core Linux container took about 70 s.
 
+The app-level end-to-end run (the app's controllers against both emulators
+in one show) is described in `doc/app-e2e-test.md`.
+
 ## Findings from the first runs (milestone 5)
 
 1. **The device's ACK does not echo the datagram.** The emulated firmware
@@ -103,7 +106,9 @@ A local run on a 4-core Linux container took about 70 s.
    imported back unchanged, which blocked the v118 output mode change and
    the restore after an erased preset slot. Decision: a stored Q = 0 is now
    accepted on disabled slots 0 and 9 only. Enabled slots, PEQ slots and
-   single-band writes still require Q > 0.
+   single-band writes still require Q > 0. Extended in December 2026
+   (finding E2E-1, `doc/app-e2e-test.md`): Q = 0 is accepted in slots 0
+   and 9 whether enabled or not, and the app no longer sends a Q there.
 
 ## CI: self-hosted runner on macOS
 

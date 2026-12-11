@@ -8,6 +8,42 @@ tags start with that release.
 
 ## [Unreleased]
 
+### E2E part 1: every app function against the emulators
+
+App-level end-to-end test (no widgets; screen tests follow after the design
+update). Details, coverage table and findings: `doc/app-e2e-test.md`.
+
+#### Added
+- `test/integration/e2e/`: one set of scenarios driven through the app's
+  controllers (connect, every writable parameter, quick controls, mute all,
+  undo, EQ, limiters, output mode, FIR, device slots, `.sd` files, channel
+  copy/paste, groups, show scenes, offline work and send, device functions,
+  network setup, error codes). Runs on the built-in simulated amps in every
+  CI run and against the v118 + v119 emulators (one mixed show) on the Mac
+  runner (new step in `emulator.yml`).
+
+#### Fixed (app bugs the run found)
+- A limiter value the core refuses (out of range, RMS auto on the older
+  platform) now ends as a failed write with its problem code instead of an
+  unhandled exception (E2E-2; for example a v118 limiter pasted onto a v119
+  amp).
+- Erased memory (NaN) no longer blocks EQ edits: erased band fields count
+  as unchanged and are not sent (E2E-4).
+
+#### Changed
+- Workaround for E2E-1: both emulated firmwares keep Q = 0 in the HP/LP
+  slots (0 and 9) for a single Q command. The app now keeps the stored Q in
+  these slots (no Q command, no false "deviating"), and the preset
+  validation accepts Q = 0 there also when the filter is on, so imports
+  (names, source, output mode, `.sd`, show send) keep working after an HP
+  is set. Q is not used by HP/LP (the type sets the shape); confirm on
+  device.
+
+#### Open findings
+- E2E-3 (v118 rotary lock not taken by import), E2E-5 (erased
+  gain matching), E2E-6 (same MAC merges two amps), E2E-7 (lock lingers
+  after own import). See `doc/app-e2e-test.md`.
+
 ### Tools part A: channel copy/paste, crossover view
 
 Working tools on the amp page (addendum 10); no new device functions.
