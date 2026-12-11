@@ -19,7 +19,16 @@ class FleetDevice {
   DiscoveryInfo? info;
   DeviceMonitor? monitor;
   DeviceState? state;
-  TelemetrySnapshot? telemetry;
+
+  /// Latest heartbeat values. A new snapshot notifies only
+  /// [telemetryListenable], not the fleet, so a heartbeat (5 Hz per amp)
+  /// repaints the live values of this amp and nothing else.
+  TelemetrySnapshot? get telemetry => _telemetry.value;
+  set telemetry(TelemetrySnapshot? t) => _telemetry.value = t;
+  final ValueNotifier<TelemetrySnapshot?> _telemetry = ValueNotifier(null);
+
+  /// Notifies on every new heartbeat snapshot of this amp.
+  ValueListenable<TelemetrySnapshot?> get telemetryListenable => _telemetry;
 
   /// Verified writes and the parameter model (read-back values). Null
   /// before the discovery reply and for unsupported devices.
@@ -445,10 +454,9 @@ class Fleet extends ChangeNotifier {
         }),
       )
       ..add(
-        monitor.telemetry.listen((t) {
-          d.telemetry = t;
-          notifyListeners();
-        }),
+        // Live values listen to the device's own notifier; the fleet (and
+        // with it the whole app) is not rebuilt per heartbeat.
+        monitor.telemetry.listen((t) => d.telemetry = t),
       );
     onMonitorCreated(d);
     monitor.start();

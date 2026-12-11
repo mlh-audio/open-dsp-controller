@@ -73,20 +73,24 @@ class _LevelMeterState extends State<LevelMeter> {
     return Semantics(
       label: w.semanticsLabel,
       excludeSemantics: true,
-      child: SizedBox(
-        height: w.height + 4,
-        child: CustomPaint(
-          painter: _MeterPainter(
-            value: value,
-            peak: peak,
-            barHeight: w.height,
-            threshold: 1.0 / w.maxLevel,
-            fill: fill,
-            track: t.bgCanvas,
-            edge: t.borderHairline,
-            mark: t.textTertiary,
-            peakColor: over || w.clip ? fill : t.textPrimary,
-            hatch: w.stale ? t.textSecondary.withValues(alpha: 0.35) : null,
+      // Own layer: a meter repaints at heartbeat rate without repainting
+      // the row around it.
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: w.height + 4,
+          child: CustomPaint(
+            painter: _MeterPainter(
+              value: value,
+              peak: peak,
+              barHeight: w.height,
+              threshold: 1.0 / w.maxLevel,
+              fill: fill,
+              track: t.bgCanvas,
+              edge: t.borderHairline,
+              mark: t.textTertiary,
+              peakColor: over || w.clip ? fill : t.textPrimary,
+              hatch: w.stale ? t.textSecondary.withValues(alpha: 0.35) : null,
+            ),
           ),
         ),
       ),
