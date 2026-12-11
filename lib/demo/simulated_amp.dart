@@ -538,6 +538,16 @@ class SimulatedAmp {
             q: b.getFloat32(0, Endian.little),
           );
       }
+      final clamp = clampFilterGainAboveDb;
+      if (next != null && clamp != null && next.gainDb > clamp) {
+        next = FilterBand(
+          type: next.type,
+          enabled: next.enabled,
+          gainDb: clamp,
+          freqHz: next.freqHz,
+          q: next.q,
+        );
+      }
       if (next != null) SdImageV118.writeBand(image, ch, io, h.segment, next);
     }
   }
@@ -608,6 +618,10 @@ class SimulatedAmp {
   /// Test knob: matrix gains below this value are acknowledged but not
   /// stored (models a device that rejects a value).
   double? rejectMatrixBelowDb;
+
+  /// Filter gains above this are stored as this value (models a device that
+  /// clamps a band; the app must show it as deviating).
+  double? clampFilterGainAboveDb;
 
   void _rollAllPeaks() {
     for (var ch = 0; ch < SdImageV118.channelCount; ch++) {

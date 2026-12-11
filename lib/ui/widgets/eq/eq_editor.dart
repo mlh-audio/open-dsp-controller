@@ -1,0 +1,1179 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/app_controller.dart';
+import '../../../app/fleet.dart';
+import '../../../core/core.dart';
+import '../../keys.dart';
+import '../../l10n_ext.dart';
+import '../../screens/channel_workspace_screen.dart' show WorkspaceChannel, channelDisplayName;
+import '../../theme/app_theme.dart';
+import '../../theme/tokens.dart';
+import '../state_badges.dart';
+import '../sync_parameter_field.dart';
+import '../sync_toggle.dart';
+import 'eq_graph.dart';
+
+/// Texts for filter types and values, shared by the editor and the block
+/// chain.
+extension EqTexts on AppLocalizations {
+  String passFamily(PassFamily f) => switch (f) {
+    PassFamily.butterworth => eqFamilyButterworth,
+    PassFamily.bessel => eqFamilyBessel,
+    PassFamily.linkwitzRiley => eqFamilyLr,
+  };
+
+  String passFamilyShort(PassFamily f) => switch (f) {
+    PassFamily.butterworth => 'BW',
+    PassFamily.bessel => 'BE',
+    PassFamily.linkwitzRiley => 'LR',
+  };
+
+  String peqType(PeqType t) => switch (t) {
+    PeqType.peaking => eqPeqPeaking,
+    PeqType.lowShelf => eqPeqLowShelf,
+    PeqType.highShelf => eqPeqHighShelf,
+    PeqType.allpass1 => eqPeqAllpass1,
+    PeqType.allpass2 => eqPeqAllpass2,
+    PeqType.genericLow => eqPeqGenericLow,
+    PeqType.genericHigh => eqPeqGenericHigh,
+    PeqType.butterworthLow => eqPeqBwLow,
+    PeqType.butterworthHigh => eqPeqBwHigh,
+    PeqType.besselLow => eqPeqBesselLow,
+    PeqType.besselHigh => eqPeqBesselHigh,
+  };
+
+  /// Type of [band] in [slot], long or short (`BW 24`).
+  String bandType(int slot, int type, {bool short = false}) {
+    if (slot == highPassSlot || slot == lowPassSlot) {
+      final t = PassType.fromCode(type);
+      if (t == null) return '#$type';
+      return short
+          ? eqPassShort(passFamilyShort(t.family), t.dbPerOctave)
+          : eqPassName(passFamily(t.family), t.dbPerOctave);
+    }
+    final t = PeqType.fromCode(type);
+    return t == null ? '#$type' : peqType(t);
+  }
+
+  /// `HP`, `1` … `8`, `LP` in tiles; `High-pass`, `Band 1` … in texts.
+  String slotShort(int slot) => slot == highPassSlot
+      ? eqHpShort
+      : slot == lowPassSlot
+      ? eqLpShort
+      : '$slot';
+
+  String slotName(int slot) => slot == highPassSlot
+      ? filterHighPass
+      : slot == lowPassSlot
+      ? filterLowPass
+      : filterBand(slot);
+}
+
+String _hz(double hz, String locale) => hz >= 1000
+    ? '${formatNumber(hz / 1000, locale, decimals: hz >= 10000 ? 1 : 2)} kHz'
+    : '${formatNumber(hz, locale, decimals: hz < 100 ? 1 : 0)} Hz';
+
+/// The EQ of one channel (U4, spec 5.3, addendum 9/10): the computed
+/// response with numbered handles, optional phase or group delay, and the
+/// band strip with on/off switches and exact entry. Every value shown is
+/// the read-back (principle 1); a drag shows the finger's value until its
+/// write is confirmed. HP/LP and the parametric bands share the graph.
+class EqEditor extends StatefulWidget {
+  const EqEditor({
+    super.key,
+    required this.controller,
+    required this.fleet,
+    required this.device,
+    required this.channel,
+    this.initialSlot = 1,
+  });
+
+  final AppController controller;
+  final Fleet fleet;
+  final FleetDevice device;
+  final WorkspaceChannel channel;
+  final int initialSlot;
+
+  @override
+  State<EqEditor> createState() => _EqEditorState();
+}
+
+enum _SecondView { none, phase, groupDelay }
+
+class _EqEditorState extends State<EqEditor> {
+  late int _selected = widget.initialSlot;
+
+  /// Values of a drag in progress, shown until their write is confirmed.
+  final Map<int, FilterBand> _preview = {};
+  final Map<int, FilterBand> _dragFrom = {};
+  Future<ParameterWriteResult?>? _inFlight;
+  bool _sendAgain = false;
+
+  _SecondView _view = _SecondView.none;
+  int _range = 12;
+  double _fMin = 20;
+  double _fMax = 20000;
+
+  ChannelIo get _io => widget.channel.io;
+  int get _ch => widget.channel.index;
+  DeviceParameter _p(int slot) => DeviceParameter.filterBand(_ch, _io, slot);
+  FilterBand? _band(int slot) => widget.device.value(_p(slot)) as FilterBand?;
+
+  bool get _canWrite => widget.device.canWrite(_p(0)) && !widget.controller.uiLocked;
+
+  // -- Writes ---------------------------------------------------------------
+
+  Future<ParameterWriteResult?> _set(int slot, FilterBand band) =>
+      widget.fleet.setBands(widget.device.host, {_p(slot): band});
+
+  void _drag(int slot, FilterBand band) {
+    _dragFrom.putIfAbsent(slot, () => _band(slot) ?? band);
+    setState(() => _preview[slot] = band);
+    _sendPreview(slot);
+  }
+
+  /// At most one intermediate write on its way; the latest value goes next.
+  void _sendPreview(int slot) {
+    if (_inFlight != null) {
+      _sendAgain = true;
+      return;
+    }
+    final band = _preview[slot];
+    if (band == null) return;
+    final f = widget.fleet.setBands(widget.device.host, {_p(slot): band}, record: false);
+    _inFlight = f;
+    f.whenComplete(() {
+      if (!mounted) return;
+      _inFlight = null;
+      if (_sendAgain && _dragFrom.containsKey(slot)) {
+        _sendAgain = false;
+        _sendPreview(slot);
+      }
+    });
+  }
+
+  void _dragEnd(int slot) {
+    final band = _preview[slot];
+    final from = _dragFrom.remove(slot);
+    _sendAgain = false;
+    if (band == null) return;
+    // The final value is one undo step from the value before the drag.
+    widget.fleet
+        .setBands(widget.device.host, {
+          _p(slot): band,
+        }, undoBefore: from == null ? null : {_p(slot): from})
+        .whenComplete(() {
+          if (mounted && identical(_preview[slot], band)) setState(() => _preview.remove(slot));
+        });
+  }
+
+  Future<void> _editValues(int slot) async {
+    final b = _band(slot);
+    if (b == null) return;
+    final next = await showDialog<FilterBand>(
+      context: context,
+      builder: (context) => _ValuesDialog(slot: slot, band: b),
+    );
+    if (next != null && next != b) await _set(slot, next);
+  }
+
+  // -- Build ----------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller.eq,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final d = widget.device;
+    final eq = widget.controller.eq;
+    final readBack = EqWorkbench.bandsOf(d, _io, _ch);
+    final drawn = [for (var s = 0; s < filterSlotCount; s++) _preview[s] ?? readBack[s]];
+    final response = eq.response(d, _io, _ch, preview: _preview.isEmpty ? null : _preview);
+    final states = [
+      for (var s = 0; s < filterSlotCount; s++)
+        _preview.containsKey(s) ? ParameterSyncState.sending : d.stateOf(_p(s)),
+    ];
+    final active = [for (final s in peqSlots) readBack[s]].where((b) => b?.enabled == true).length;
+    final name = channelDisplayName(context, d, widget.channel);
+    final bypassP = DeviceParameter.channelBypass(_ch, _io);
+    final key = (host: d.host, io: _io, channel: _ch);
+    final ab = eq.ab(key);
+    final zoomed = _fMin > 20.5 || _fMax < 19999;
+
+    return Column(
+      key: AppKeys.eqEditor,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpace.s,
+          runSpacing: AppSpace.s,
+          children: [
+            Text(
+              l10n.eqTitle,
+              style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
+            ),
+            Text(l10n.eqActiveBands(active), style: AppText.label.copyWith(color: t.textTertiary)),
+            const SizedBox(width: AppSpace.m),
+            _Chip(
+              key: AppKeys.eqViewPhase,
+              label: l10n.eqViewPhase,
+              selected: _view == _SecondView.phase,
+              onTap: () => setState(
+                () => _view = _view == _SecondView.phase ? _SecondView.none : _SecondView.phase,
+              ),
+            ),
+            _Chip(
+              key: AppKeys.eqViewGroupDelay,
+              label: l10n.eqViewGroupDelay,
+              selected: _view == _SecondView.groupDelay,
+              onTap: () => setState(
+                () => _view = _view == _SecondView.groupDelay
+                    ? _SecondView.none
+                    : _SecondView.groupDelay,
+              ),
+            ),
+            PopupMenuButton<int>(
+              key: AppKeys.eqRange,
+              tooltip: l10n.eqRange(_range),
+              initialValue: _range,
+              onSelected: (v) => setState(() => _range = v),
+              itemBuilder: (context) => [
+                for (final r in const [3, 6, 12, 24])
+                  PopupMenuItem(
+                    key: AppKeys.eqRangeItem(r),
+                    value: r,
+                    child: Text(l10n.eqRange(r)),
+                  ),
+              ],
+              child: _ChipBody(
+                label: l10n.eqRange(_range),
+                selected: false,
+                icon: Icons.unfold_more,
+              ),
+            ),
+            if (zoomed)
+              _Chip(
+                key: AppKeys.eqZoomReset,
+                label: l10n.eqZoomReset,
+                selected: false,
+                onTap: () => setState(() {
+                  _fMin = 20;
+                  _fMax = 20000;
+                }),
+              ),
+            SyncToggle(
+              key: AppKeys.eqBypass,
+              label: l10n.eqBypass,
+              semanticLabel: '$name ${l10n.eqBypass}',
+              value: d.value(bypassP) as bool?,
+              state: d.stateOf(bypassP),
+              enabled: d.canWrite(bypassP) && !widget.controller.uiLocked,
+              activeColor: t.deviating,
+              onChanged: (v) => widget.fleet.setParameter(d.host, bypassP, v),
+            ),
+            _Chip(
+              key: AppKeys.eqAb,
+              label: l10n.eqAb,
+              tooltip: l10n.eqAbStartTip,
+              selected: ab != null,
+              onTap: _canWrite && ab == null ? () => eq.startAb(d, _io, _ch) : null,
+            ),
+            _Chip(
+              key: AppKeys.eqCopy,
+              label: l10n.eqCopy,
+              icon: Icons.copy_outlined,
+              selected: false,
+              onTap: () {
+                final source = '${d.displayName} · ${l10n.channel(_io, _ch)}';
+                if (eq.copy(d, _io, _ch, source)) {
+                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.eqCopied(source)),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+              },
+            ),
+            if (eq.clipboard != null)
+              _Chip(
+                key: AppKeys.eqPaste,
+                label: l10n.eqPaste,
+                icon: Icons.content_paste_outlined,
+                selected: false,
+                onTap: _canWrite ? () => _paste(context) : null,
+              ),
+          ],
+        ),
+        if (ab != null) ...[
+          const SizedBox(height: AppSpace.s),
+          _AbBar(
+            ab: ab,
+            enabled: _canWrite,
+            onSwitch: () => eq.switchAb(widget.fleet, d, _io, _ch),
+            onKeep: () => eq.keepAb(key),
+          ),
+        ],
+        const SizedBox(height: AppSpace.m),
+        EqGraph(
+          key: AppKeys.eqGraph,
+          response: response,
+          bands: drawn,
+          selected: _selected,
+          states: states,
+          fMin: _fMin,
+          fMax: _fMax,
+          dbRange: _range.toDouble(),
+          enabled: _canWrite,
+          semanticLabel: l10n.eqGraphSemantics(name, active),
+          formatCursor: (hz, db) =>
+              '${_hz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
+          callbacks: EqGraphCallbacks(
+            onSelect: (s) => setState(() => _selected = s),
+            onDrag: _drag,
+            onDragEnd: _dragEnd,
+            onQ: (s, b) => _set(s, b),
+            onEditValues: _editValues,
+            onZoom: (lo, hi) => setState(() {
+              _fMin = lo;
+              _fMax = hi;
+            }),
+          ),
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Wrap(
+          spacing: AppSpace.m,
+          children: [
+            Text(
+              '${l10n.eqComputed}${_io == ChannelIo.output || (d.delay(_ch, _io) ?? 0) > 0 ? ' · ${l10n.eqIncludesDelay}' : ''}',
+              key: AppKeys.eqComputed,
+              style: AppText.label.copyWith(color: t.textTertiary),
+            ),
+            Text(l10n.eqGestures, style: AppText.label.copyWith(color: t.textTertiary)),
+          ],
+        ),
+        if (response.bypassed)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
+            child: Text(l10n.eqBypassed, style: AppText.label.copyWith(color: t.deviating)),
+          ),
+        if (_view != _SecondView.none) ...[
+          const SizedBox(height: AppSpace.s),
+          EqPhaseGraph(
+            key: AppKeys.eqPhaseGraph,
+            response: response,
+            groupDelay: _view == _SecondView.groupDelay,
+            fMin: _fMin,
+            fMax: _fMax,
+            semanticLabel:
+                '${_view == _SecondView.phase ? l10n.eqViewPhase : l10n.eqViewGroupDelay}, ${l10n.eqComputedShort}',
+          ),
+        ],
+        const SizedBox(height: AppSpace.m),
+        _BandStrip(
+          bands: drawn,
+          states: states,
+          selected: _selected,
+          enabled: _canWrite,
+          onSelect: (s) => setState(() => _selected = s),
+          onToggle: (s, on) {
+            final b = _band(s);
+            if (b == null) return;
+            _set(
+              s,
+              FilterBand(type: b.type, enabled: on, gainDb: b.gainDb, freqHz: b.freqHz, q: b.q),
+            );
+          },
+        ),
+        const SizedBox(height: AppSpace.m),
+        _BandDetail(
+          key: AppKeys.eqBandDetail,
+          fleet: widget.fleet,
+          device: d,
+          parameter: _p(_selected),
+          slot: _selected,
+          enabled: _canWrite,
+          channelName: name,
+          onSet: (b) => _set(_selected, b),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _paste(BuildContext context) async {
+    final eq = widget.controller.eq;
+    final clip = eq.clipboard;
+    if (clip == null) return;
+    final d = widget.device;
+    final l10n = context.l10n;
+    final target = '${d.displayName} · ${l10n.channel(_io, _ch)}';
+    final ok = await showDialog<EqPastePlan>(
+      context: context,
+      builder: (context) => _PasteDialog(
+        source: clip.source,
+        target: target,
+        plan: (hpLp) => eq.pastePlan(d, _io, _ch, includeHpLp: hpLp),
+      ),
+    );
+    if (ok == null || ok.isEmpty) return;
+    await widget.fleet.setBands(d.host, ok.bands);
+  }
+}
+
+class _ChipBody extends StatelessWidget {
+  const _ChipBody({required this.label, required this.selected, this.icon});
+  final String label;
+  final bool selected;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: selected ? t.selectedFill : t.bgElevated,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: selected ? t.accent : t.borderHairline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: t.textSecondary),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: AppText.label.copyWith(
+              color: selected ? t.textPrimary : t.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    this.tooltip,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final chip = Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Opacity(
+          opacity: onTap == null ? 0.5 : 1,
+          child: _ChipBody(label: label, selected: selected, icon: icon),
+        ),
+      ),
+    );
+    return tooltip == null ? chip : Tooltip(message: tooltip!, child: chip);
+  }
+}
+
+/// A/B bar: which set is on the amp, switch, keep (addendum 8).
+class _AbBar extends StatelessWidget {
+  const _AbBar({
+    required this.ab,
+    required this.enabled,
+    required this.onSwitch,
+    required this.onKeep,
+  });
+
+  final EqAb ab;
+  final bool enabled;
+  final VoidCallback onSwitch;
+  final VoidCallback onKeep;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final on = ab.activeIsA ? 'A' : 'B';
+    final other = ab.activeIsA ? 'B' : 'A';
+    return Container(
+      key: AppKeys.eqAbHint,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+      decoration: BoxDecoration(
+        color: t.selectedFill,
+        borderRadius: BorderRadius.circular(AppRadii.tile),
+        border: Border.all(color: t.borderHairline),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(l10n.eqAbHint(on), style: AppText.label.copyWith(color: t.textSecondary)),
+          ),
+          const SizedBox(width: AppSpace.s),
+          OutlinedButton(key: AppKeys.eqAbKeep, onPressed: onKeep, child: Text(l10n.eqAbKeep(on))),
+          const SizedBox(width: AppSpace.s),
+          FilledButton(
+            key: AppKeys.eqAbSwitch,
+            onPressed: enabled ? onSwitch : null,
+            child: Text(l10n.eqAbSwitch(other)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// HP, PEQ 1–8, LP as tiles with on/off (mockup F2).
+class _BandStrip extends StatelessWidget {
+  const _BandStrip({
+    required this.bands,
+    required this.states,
+    required this.selected,
+    required this.enabled,
+    required this.onSelect,
+    required this.onToggle,
+  });
+
+  final List<FilterBand?> bands;
+  final List<ParameterSyncState> states;
+  final int selected;
+  final bool enabled;
+  final ValueChanged<int> onSelect;
+  final void Function(int slot, bool on) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        const minTile = 96.0;
+        final fits = c.maxWidth / filterSlotCount >= minTile;
+        final tiles = [
+          for (var s = 0; s < filterSlotCount; s++)
+            _BandTile(
+              slot: s,
+              band: bands[s],
+              state: states[s],
+              selected: s == selected,
+              enabled: enabled,
+              onTap: () => onSelect(s),
+              onToggle: (on) => onToggle(s, on),
+            ),
+        ];
+        if (fits) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, w) in tiles.indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(child: w),
+                ],
+              ],
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, w) in tiles.indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  SizedBox(width: minTile, child: w),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _BandTile extends StatelessWidget {
+  const _BandTile({
+    required this.slot,
+    required this.band,
+    required this.state,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+    required this.onToggle,
+  });
+
+  final int slot;
+  final FilterBand? band;
+  final ParameterSyncState state;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final b = band;
+    final on = b?.enabled == true;
+    final isPass = slot == highPassSlot || slot == lowPassSlot;
+    final dim = on ? t.textPrimary : t.textTertiary;
+    final valueText = b == null
+        ? l10n.eqUnknown
+        : [
+            _hz(b.freqHz, locale),
+            if (!isPass) '${formatNumber(b.gainDb, locale, decimals: 1)} dB',
+            if (!isPass) 'Q ${formatNumber(b.q, locale, decimals: 2)}',
+          ].join(', ');
+    return Semantics(
+      label: l10n.eqHandleSemantics(
+        l10n.slotName(slot),
+        '${b == null ? '' : '${on ? l10n.valueOn : l10n.valueOff}, ${l10n.bandType(slot, b.type)}, '}$valueText',
+        l10n.parameterState(state),
+      ),
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      child: InkWell(
+        key: AppKeys.eqBand(slot),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.tile),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 6, 10),
+          decoration: BoxDecoration(
+            color: selected ? t.selectedFill : t.bgSurface,
+            borderRadius: BorderRadius.circular(AppRadii.tile),
+            border: Border.all(
+              color: state == ParameterSyncState.deviating
+                  ? t.deviating
+                  : (selected ? t.accent : t.borderHairline),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _SlotBadge(slot: slot, on: on, selected: selected),
+                  const Spacer(),
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        child: Switch(
+                          key: AppKeys.eqBandSwitch(slot),
+                          value: on,
+                          onChanged: enabled && b != null ? onToggle : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      b == null ? '–' : l10n.bandType(slot, b.type, short: true),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.label.copyWith(color: t.textSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      b == null ? '–' : _hz(b.freqHz, locale),
+                      maxLines: 1,
+                      style: AppText.value.copyWith(
+                        color: dim,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final line in [
+                                if (b != null && !isPass) ...[
+                                  '${formatNumber(b.gainDb, locale, decimals: 1)} dB',
+                                  'Q ${formatNumber(b.q, locale, decimals: 2)}',
+                                ] else ...[
+                                  '',
+                                  '',
+                                ],
+                              ])
+                                Text(
+                                  line,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade,
+                                  style: AppText.value.copyWith(
+                                    color: t.textTertiary,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        ParameterStateGlyph(state),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SlotBadge extends StatelessWidget {
+  const _SlotBadge({required this.slot, required this.on, required this.selected});
+  final int slot;
+  final bool on;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final isPass = slot == highPassSlot || slot == lowPassSlot;
+    final fg = selected && on ? t.onAccent : (on ? t.textPrimary : t.textTertiary);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 20),
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selected && on ? t.accent : null,
+        borderRadius: BorderRadius.circular(isPass ? 4 : 10),
+        border: Border.all(color: on ? (selected ? t.accent : t.textSecondary) : t.borderHairline),
+      ),
+      child: Text(
+        l10n.slotShort(slot),
+        style: AppText.label.copyWith(color: fg, fontSize: 10, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// The selected band: type, on/off, exact values with drag and entry, and
+/// the set-vs-amp comparison with Retry / Accept (error catalogue F1b).
+class _BandDetail extends StatelessWidget {
+  const _BandDetail({
+    super.key,
+    required this.fleet,
+    required this.device,
+    required this.parameter,
+    required this.slot,
+    required this.enabled,
+    required this.channelName,
+    required this.onSet,
+  });
+
+  final Fleet fleet;
+  final FleetDevice device;
+  final DeviceParameter parameter;
+  final int slot;
+  final bool enabled;
+  final String channelName;
+  final ValueChanged<FilterBand> onSet;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final b = device.value(parameter) as FilterBand?;
+    final state = device.stateOf(parameter);
+    final entry = device.parameters?.store.entry(parameter);
+    if (b == null) {
+      return Text(l10n.eqUnknown, style: AppText.body.copyWith(color: t.textSecondary));
+    }
+    final isPass = slot == highPassSlot || slot == lowPassSlot;
+    final peq = isPass ? null : PeqType.fromCode(b.type);
+    final types = isPass
+        ? [for (final p in PassType.byFamily) p.code]
+        : [for (final p in PeqType.values) p.code];
+    FilterBand withValues({int? type, double? gain, double? freq, double? q}) => FilterBand(
+      type: type ?? b.type,
+      enabled: b.enabled,
+      gainDb: gain ?? b.gainDb,
+      freqHz: freq ?? b.freqHz,
+      q: q ?? b.q,
+    );
+    final semName = '$channelName ${l10n.slotName(slot)}';
+    final gainUsed = peq?.usesGain ?? false;
+    final qUsed = peq?.usesQ ?? false;
+
+    Widget unused(bool used) => used
+        ? const SizedBox.shrink()
+        : Tooltip(
+            message: l10n.eqNotInModel,
+            child: Icon(Icons.info_outline, size: 14, color: t.textTertiary),
+          );
+
+    final target = entry?.target;
+    final deviating = state == ParameterSyncState.deviating && target is FilterBand;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpace.l,
+          runSpacing: AppSpace.xs,
+          children: [
+            Text(l10n.slotName(slot), style: AppText.cardHeader.copyWith(color: t.textPrimary)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.eqType, style: AppText.label.copyWith(color: t.textSecondary)),
+                const SizedBox(width: 8),
+                Semantics(
+                  label: '$semName ${l10n.eqType}, ${l10n.bandType(slot, b.type)}',
+                  button: true,
+                  excludeSemantics: true,
+                  child: DropdownButton<int>(
+                    key: AppKeys.eqType,
+                    value: b.type,
+                    isDense: true,
+                    underline: const SizedBox.shrink(),
+                    onChanged: enabled
+                        ? (v) => v == null ? null : onSet(withValues(type: v))
+                        : null,
+                    items: [
+                      for (final c in types)
+                        DropdownMenuItem(
+                          key: AppKeys.eqTypeItem(c),
+                          value: c,
+                          child: Text(l10n.bandType(slot, c), style: AppText.body),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SyncParameterField(
+                  key: AppKeys.eqFreq,
+                  label: l10n.eqFreq,
+                  semanticLabel: '$semName ${l10n.eqFreq}',
+                  value: b.freqHz,
+                  unit: 'Hz',
+                  decimals: b.freqHz < 100 ? 1 : 0,
+                  min: 10,
+                  max: 24000,
+                  state: state,
+                  enabled: enabled,
+                  onSubmitted: (v) => onSet(withValues(freq: v)),
+                ),
+              ],
+            ),
+            if (!isPass)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SyncParameterField(
+                    key: AppKeys.eqGain,
+                    label: l10n.eqGain,
+                    semanticLabel: '$semName ${l10n.eqGain}',
+                    value: b.gainDb,
+                    unit: 'dB',
+                    min: -30,
+                    max: 15,
+                    dragStep: 0.5,
+                    state: state,
+                    enabled: enabled,
+                    onSubmitted: (v) => onSet(withValues(gain: v)),
+                  ),
+                  unused(gainUsed),
+                ],
+              ),
+            if (!isPass)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SyncParameterField(
+                    key: AppKeys.eqQ,
+                    label: l10n.eqQ,
+                    semanticLabel: '$semName ${l10n.eqQ}',
+                    value: b.q,
+                    decimals: 2,
+                    min: 0.1,
+                    max: 20,
+                    dragStep: 0.05,
+                    state: state,
+                    enabled: enabled,
+                    onSubmitted: (v) => onSet(withValues(q: v)),
+                  ),
+                  unused(qUsed),
+                ],
+              ),
+          ],
+        ),
+        if (deviating)
+          Container(
+            key: AppKeys.eqDeviation,
+            margin: const EdgeInsets.only(top: AppSpace.s),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+            decoration: BoxDecoration(
+              color: t.deviating.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadii.tile),
+              border: Border.all(color: t.deviating.withValues(alpha: 0.5)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, size: 16, color: t.deviating),
+                const SizedBox(width: AppSpace.s),
+                Expanded(
+                  child: Text(
+                    l10n.eqDeviating(
+                      _bandText(context, target, locale),
+                      _bandText(context, b, locale),
+                    ),
+                    style: AppText.body.copyWith(color: t.textPrimary),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s),
+                OutlinedButton(
+                  key: AppKeys.eqAccept,
+                  onPressed: () => fleet.acceptDeviceValue(device.host, parameter),
+                  child: Text(l10n.problemAcceptDevice),
+                ),
+                const SizedBox(width: AppSpace.s),
+                FilledButton(
+                  key: AppKeys.eqRetry,
+                  onPressed: enabled ? () => onSet(target) : null,
+                  child: Text(l10n.problemSetAgain),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  String _bandText(BuildContext context, FilterBand b, String locale) {
+    final l10n = context.l10n;
+    return [
+      if (!b.enabled) l10n.valueOff,
+      l10n.bandType(slot, b.type, short: true),
+      _hz(b.freqHz, locale),
+      if (slot != highPassSlot && slot != lowPassSlot) ...[
+        '${formatNumber(b.gainDb, locale, decimals: 1)} dB',
+        'Q ${formatNumber(b.q, locale, decimals: 2)}',
+      ],
+    ].join(' · ');
+  }
+}
+
+/// Numeric entry of frequency, gain and Q (double-click on a handle).
+class _ValuesDialog extends StatefulWidget {
+  const _ValuesDialog({required this.slot, required this.band});
+  final int slot;
+  final FilterBand band;
+
+  @override
+  State<_ValuesDialog> createState() => _ValuesDialogState();
+}
+
+class _ValuesDialogState extends State<_ValuesDialog> {
+  late final TextEditingController _f;
+  late final TextEditingController _g;
+  late final TextEditingController _q;
+  String? _error;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String n(double v, int d) => formatNumber(v, locale, decimals: d).replaceAll('−', '-');
+    final b = widget.band;
+    _f = TextEditingController(text: n(b.freqHz, b.freqHz < 100 ? 1 : 0));
+    _g = TextEditingController(text: n(b.gainDb, 1));
+    _q = TextEditingController(text: n(b.q, 2));
+  }
+
+  @override
+  void dispose() {
+    _f.dispose();
+    _g.dispose();
+    _q.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final f = parseNumber(_f.text);
+    final g = parseNumber(_g.text);
+    final q = parseNumber(_q.text);
+    const lim = FilterLimits();
+    final b = widget.band;
+    final next = FilterBand(
+      type: b.type,
+      enabled: b.enabled,
+      gainDb: g ?? double.nan,
+      freqHz: f ?? double.nan,
+      q: q ?? double.nan,
+    );
+    try {
+      lim.validate(
+        BandTarget(
+          freqHz: next.freqHz,
+          gainDb: next.gainDb,
+          // A stored Q = 0 on HP/LP stays (not used there).
+          q: next.q == b.q ? null : next.q,
+        ),
+        slot: widget.slot,
+      );
+    } on ValidationException catch (e) {
+      setState(() => _error = e.message);
+      return;
+    }
+    Navigator.of(context).pop(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isPass = widget.slot == highPassSlot || widget.slot == lowPassSlot;
+    InputDecoration dec(String label, String unit, String range) =>
+        InputDecoration(labelText: label, suffixText: unit, helperText: range);
+    return AlertDialog(
+      key: AppKeys.eqValuesDialog,
+      title: Text('${l10n.slotName(widget.slot)} · ${l10n.eqEditValues}'),
+      content: SizedBox(
+        width: 320,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: AppKeys.eqValuesFreq,
+              controller: _f,
+              autofocus: true,
+              decoration: dec(l10n.eqFreq, 'Hz', '10 – 24000'),
+              onSubmitted: (_) => _save(),
+            ),
+            if (!isPass) ...[
+              TextField(
+                key: AppKeys.eqValuesGain,
+                controller: _g,
+                decoration: dec(l10n.eqGain, 'dB', '−30 – +15'),
+                onSubmitted: (_) => _save(),
+              ),
+              TextField(
+                key: AppKeys.eqValuesQ,
+                controller: _q,
+                decoration: dec(l10n.eqQ, '', '0,1 – 20'),
+                onSubmitted: (_) => _save(),
+              ),
+            ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.s),
+                child: Text(_error!, style: TextStyle(color: AppTokens.of(context).error)),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(key: AppKeys.eqValuesSave, onPressed: _save, child: Text(l10n.save)),
+      ],
+    );
+  }
+}
+
+class _PasteDialog extends StatefulWidget {
+  const _PasteDialog({required this.source, required this.target, required this.plan});
+  final String source;
+  final String target;
+  final EqPastePlan Function(bool includeHpLp) plan;
+
+  @override
+  State<_PasteDialog> createState() => _PasteDialogState();
+}
+
+class _PasteDialogState extends State<_PasteDialog> {
+  bool _hpLp = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final plan = widget.plan(_hpLp);
+    return AlertDialog(
+      title: Text(l10n.eqPasteTitle(widget.source)),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              plan.isEmpty
+                  ? l10n.eqPasteNothing
+                  : l10n.eqPasteBody(plan.bands.length, widget.target),
+            ),
+            const SizedBox(height: AppSpace.s),
+            CheckboxListTile(
+              key: AppKeys.eqPasteHpLp,
+              contentPadding: EdgeInsets.zero,
+              value: _hpLp,
+              onChanged: (v) => setState(() => _hpLp = v ?? false),
+              title: Text(l10n.eqPasteHpLp),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: AppKeys.eqPasteCancel,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: AppKeys.eqPasteConfirm,
+          onPressed: plan.isEmpty ? null : () => Navigator.of(context).pop(plan),
+          child: Text(l10n.eqPasteConfirm),
+        ),
+      ],
+    );
+  }
+}

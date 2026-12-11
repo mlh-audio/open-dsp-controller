@@ -9,6 +9,7 @@ import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/block_chain.dart';
+import '../widgets/eq/eq_editor.dart';
 import '../widgets/inspector.dart';
 import '../widgets/matrix_panel.dart';
 import '../widgets/panel.dart';
@@ -154,11 +155,14 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  ChainSummary(context, device, ref).title(block),
-                  style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
-                ),
-                const SizedBox(height: AppSpace.m),
+                // The EQ editor has its own header.
+                if (!_isEq(block)) ...[
+                  Text(
+                    ChainSummary(context, device, ref).title(block),
+                    style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
+                  ),
+                  const SizedBox(height: AppSpace.m),
+                ],
                 _blockBody(context, fleet, device, ref, block),
               ],
             ),
@@ -198,12 +202,35 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
         );
       case ChainBlock.hpLp:
       case ChainBlock.peq:
+        // One editor for HP/LP and the bands (they share the curve); the
+        // block decides which band is selected first.
+        return KeyedSubtree(
+          key: ValueKey('eq_${device.host}_${ref.id}_${block.id}'),
+          child: EqEditor(
+            controller: widget.controller,
+            fleet: fleet,
+            device: device,
+            channel: ref,
+            initialSlot: block == ChainBlock.hpLp ? highPassSlot : _firstPeq(device, ref),
+          ),
+        );
       case ChainBlock.fir:
       case ChainBlock.limiter:
       case ChainBlock.output:
         return BlockReadout(device: device, channel: ref, block: block);
     }
   }
+}
+
+bool _isEq(ChainBlock b) => b == ChainBlock.hpLp || b == ChainBlock.peq;
+
+/// The first switched-on parametric band, else band 1.
+int _firstPeq(FleetDevice d, WorkspaceChannel ref) {
+  for (final s in peqSlots) {
+    final b = d.value(DeviceParameter.filterBand(ref.index, ref.io, s)) as FilterBand?;
+    if (b?.enabled == true) return s;
+  }
+  return peqSlots.first;
 }
 
 /// `In 1 2 3 4 | Out 1 2 3 4`: segmented, names in the tooltip.

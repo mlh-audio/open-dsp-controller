@@ -157,7 +157,7 @@ enum WriteBlock {
 }
 
 /// What a control did, for the event log.
-enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel, undo, redo }
+enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel, eq, fir, undo, redo }
 
 /// Result of mute all / unmute all for one amp.
 class FleetMuteResult {
@@ -597,11 +597,34 @@ class Fleet extends ChangeNotifier {
     return _write(host, FleetWriteKind.channel, {p: value});
   }
 
+  /// Sets filter bands of one or more channels of [host] (EQ editor, A/B,
+  /// paste). Only the fields that differ are sent (codes 30–34), then the
+  /// state is read back; the band shows the read-back only.
+  ///
+  /// A curve drag calls this with [record] false for every intermediate
+  /// value (later calls replace queued ones, PR 26) and once more on
+  /// release with [undoBefore] = the bands at the start of the drag: the
+  /// whole drag is one undo step (addendum 8).
+  Future<ParameterWriteResult?> setBands(
+    String host,
+    Map<DeviceParameter, FilterBand> bands, {
+    bool record = true,
+    Map<DeviceParameter, Object>? undoBefore,
+  }) {
+    final d = _devices[host];
+    if (d == null || bands.isEmpty) return Future.value();
+    if (bands.keys.any((p) => p.kind != ParameterKind.filterBand)) {
+      throw ArgumentError('setBands takes filter bands only');
+    }
+    return _write(host, FleetWriteKind.eq, bands, record: record, undoBefore: undoBefore);
+  }
+
   Future<ParameterWriteResult?> _write(
     String host,
     FleetWriteKind kind,
     Map<DeviceParameter, Object> values, {
     bool record = true,
+    Map<DeviceParameter, Object>? undoBefore,
   }) async {
     final d = _devices[host];
     final p = d?.parameters;
@@ -612,7 +635,7 @@ class Fleet extends ChangeNotifier {
     final before = <DeviceParameter, Object>{};
     if (record && kind != FleetWriteKind.standby) {
       for (final k in values.keys) {
-        final v = d.value(k);
+        final v = undoBefore?[k] ?? d.value(k);
         if (v != null) before[k] = v;
       }
     }

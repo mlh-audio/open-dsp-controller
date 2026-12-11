@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../core/core.dart';
 import '../demo/demo_fleet.dart';
 import 'diagnostics.dart';
+import 'eq_workbench.dart';
 import 'event_log.dart';
 import 'log_store.dart';
 import 'fleet.dart';
@@ -16,6 +17,7 @@ import 'show_library.dart';
 import 'show_session.dart';
 import 'undo_history.dart';
 
+export 'eq_workbench.dart';
 export 'next_step.dart' show NextStep;
 export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
 export 'show_library.dart' show ShowEntry;
@@ -73,6 +75,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// The problems that are true right now (top bar counter and list,
   /// messages at the affected spot).
   late final ProblemCenter problems;
+
+  /// Computed EQ responses, A/B sets and the EQ clipboard (U4).
+  final EqWorkbench eq = EqWorkbench();
 
   final FleetFactory fleetFactory;
   final SettingsStore settingsStore;
@@ -264,6 +269,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _autosave = null;
     await saveShow();
     _show = null;
+    eq.clear();
     final old = _fleet;
     _fleet = null;
     _mode = null;
@@ -329,6 +335,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     if (_mode == mode && _fleet != null) return;
     final old = _fleet;
     _fleet = null;
+    eq.clear();
     if (old != null) {
       old.removeListener(notifyListeners);
       await old.shutdown();
@@ -694,6 +701,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
   void dispose() {
     _disposed = true;
     problems.dispose();
+    eq.dispose();
     unawaited(shutdown());
     super.dispose();
   }

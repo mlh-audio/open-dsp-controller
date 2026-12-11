@@ -8,6 +8,63 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U4 part 1: EQ editor
+
+High-pass, low-pass and the eight parametric bands of every input and
+output in one editor with an exact computed curve (UI spec 5.3, design
+addendum 8–10, mockup `doc/design/channel_eq.png`). FIR follows in part 2.
+
+#### Added
+- Computed response (`lib/core/model/filter_response.dart`): biquads for all
+  documented types by type code: HP/LP Butterworth 12/18/24/36/48, Bessel
+  12/24/48 (phase-matched), Linkwitz-Riley 12/24/48; parametric peaking,
+  low/high shelf, allpass 1st/2nd order, generic low/high (Q), Butterworth
+  and Bessel low/high (RBJ cookbook, bilinear transform with prewarping,
+  48 kHz assumed). Magnitude, phase (with channel delay and output
+  polarity) and group delay on a 384-point log grid. Labelled "computed"
+  everywhere; the parametric types and the Bessel normalisation are
+  [derived] until checked on hardware.
+- `EqWorkbench` (`lib/app/eq_workbench.dart`): the response per channel is
+  computed in the model and cached until the bands, bypass, delay or
+  polarity change (never in `build()`); A/B sets; EQ clipboard.
+- EQ editor (`lib/ui/widgets/eq/`): graph with grid, glowing total curve,
+  faint single bands, numbered handles (HP/LP labelled); drag = frequency
+  and gain, scroll or pinch = Q, Shift = fine, double-click = exact values,
+  Ctrl/Cmd + scroll = frequency zoom, range ±3/6/12/24 dB, cursor read-out;
+  optional phase or group-delay graph below; band strip with on/off
+  switches; band detail with type picker (HP/LP: only the 11 documented
+  slopes, grouped by family), frequency, gain and Q with drag and entry;
+  channel bypass.
+- Set vs amp per band: a value the amp did not take shows both values at
+  the band with "Set again" and "Accept amp value" (problem centre entry as
+  in F1b).
+- A/B of the parametric bands (B starts as a copy; switching writes the
+  other set band by band and reads it back; not click-free, said so).
+- Copy / paste EQ between channels and amps, with a confirmation that
+  names the number of bands; HP/LP only when ticked.
+- Inspector: small computed response curve; a tap opens the EQ.
+- Demo amps carry a plausible tuning (subs and tops on Demo Amp 1).
+- Sim amp: `clampFilterGainAboveDb` models a device that clamps a band.
+
+#### Changed
+- Filter bands are single-command parameters now (codes 30–34 through the
+  parameter controller): only fields that differ are sent, values before
+  the type when a band is switched on, verified by read-back, merged while
+  queued (P1 coalescing), so a curve drag keeps at most one write waiting.
+  Limits are checked on the changed fields only (a stored Q = 0 on a
+  disabled HP/LP stays). A drag is one undo step (`Fleet.setBands` with
+  `undoBefore`).
+- The HP/LP and PEQ blocks open the editor instead of the read-only list.
+
+#### Tests
+- `test/core/filter_response_test.dart`: −3 dB Butterworth corners and
+  slopes, Linkwitz-Riley −6 dB and flat LP+HP sum, Bessel poles and corner
+  phase (reference from numpy), every parametric type, delay/polarity.
+- Band writes in `test/parameter_controller_test.dart` (delta commands,
+  coalescing of 40 drag values, clamped gain = deviating, limits).
+- `test/ui/widgets/eq_test.dart` (15 tests), flow `eqFlow` (headless and
+  on the Mac runner), goldens `workspace_eq_*` in all eight variants.
+
 ### F1b: problems at the spot, counter, help pages, diagnostics
 
 The user always sees why something does not work and what to do

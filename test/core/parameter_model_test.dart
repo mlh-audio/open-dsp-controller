@@ -173,7 +173,7 @@ void main() {
       expect(DeviceParameter.source(0).writePath, WritePath.stateImport);
       expect(DeviceParameter.rotaryLock.writePath, WritePath.stateImport);
       expect(DeviceParameter.outputMode(0).writePath, WritePath.readOnly);
-      expect(DeviceParameter.filterBand(0, ChannelIo.input, 0).writePath, WritePath.readOnly);
+      expect(DeviceParameter.filterBand(0, ChannelIo.input, 0).writePath, WritePath.singleCommand);
       expect(DeviceParameter.matrixMute(0, 0).evidence, Evidence.derived);
       expect(DeviceParameter.volume(0, ChannelIo.output).evidence, Evidence.provenEmulator);
     });

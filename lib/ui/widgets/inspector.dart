@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/eq_workbench.dart';
 import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../keys.dart';
@@ -8,6 +9,7 @@ import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'block_chain.dart';
+import 'eq/eq_graph.dart';
 import 'panel.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
@@ -510,11 +512,15 @@ class ChannelInspector extends StatelessWidget {
     required this.channel,
     required this.onOpenBlock,
     this.openBlock,
+    this.eq,
   });
 
   final Fleet fleet;
   final FleetDevice device;
   final WorkspaceChannel channel;
+
+  /// Computed responses (small curve); without it the curve is left out.
+  final EqWorkbench? eq;
 
   /// The block open on the amp page, if it shows this channel.
   final ChainBlock? openBlock;
@@ -527,43 +533,83 @@ class ChannelInspector extends StatelessWidget {
     final sum = ChainSummary(context, device, channel);
     final fresh =
         device.state?.telemetry == TelemetryFreshness.fresh && device.health != FleetHealth.offline;
-    return ListView(
+    // Not lazy: every row stays built (keys reachable for tests and the
+    // keyboard focus order), like the amp page.
+    return SingleChildScrollView(
       key: AppKeys.inspector,
       padding: const EdgeInsets.all(AppSpace.l),
-      children: [
-        Text(
-          '${device.displayName} · ${l10n.channel(channel.io, channel.index)}',
-          style: AppText.label.copyWith(color: t.textTertiary),
-        ),
-        const SizedBox(height: AppSpace.xs),
-        ChannelControls(fleet: fleet, device: device, channel: channel),
-        // Rebuilt per heartbeat of this amp only, not with the whole fleet.
-        ListenableBuilder(
-          listenable: device.telemetryListenable,
-          builder: (context, _) {
-            final tel = channel.isInput || device.telemetry?.channels.length != 4
-                ? null
-                : device.telemetry!.channels[channel.index];
-            if (tel == null) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(top: AppSpace.m),
-              child: _TelemetryCard(device: device, channel: channel.index, tel: tel, fresh: fresh),
-            );
-          },
-        ),
-        const SizedBox(height: AppSpace.xl),
-        SectionLabel(l10n.signalFlow),
-        const SizedBox(height: AppSpace.s),
-        for (final b in ChainBlock.chainOf(channel))
-          _FlowRow(
-            key: AppKeys.inspectorBlock(b.id),
-            title: sum.title(b),
-            summary: sum.summary(b),
-            state: sum.state(b),
-            selected: b == openBlock,
-            onTap: () => onOpenBlock(b),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${device.displayName} · ${l10n.channel(channel.io, channel.index)}',
+            style: AppText.label.copyWith(color: t.textTertiary),
           ),
-      ],
+          const SizedBox(height: AppSpace.xs),
+          ChannelControls(fleet: fleet, device: device, channel: channel),
+          // Rebuilt per heartbeat of this amp only, not with the whole fleet.
+          ListenableBuilder(
+            listenable: device.telemetryListenable,
+            builder: (context, _) {
+              final tel = channel.isInput || device.telemetry?.channels.length != 4
+                  ? null
+                  : device.telemetry!.channels[channel.index];
+              if (tel == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpace.m),
+                child: _TelemetryCard(
+                  device: device,
+                  channel: channel.index,
+                  tel: tel,
+                  fresh: fresh,
+                ),
+              );
+            },
+          ),
+          if (eq != null &&
+              EqWorkbench.bandsOf(device, channel.io, channel.index).every((b) => b != null)) ...[
+            const SizedBox(height: AppSpace.m),
+            Panel(
+              padding: const EdgeInsets.all(AppSpace.m),
+              child: Semantics(
+                label: '${l10n.eqResponse}, ${l10n.eqComputedShort}',
+                button: true,
+                excludeSemantics: true,
+                child: InkWell(
+                  key: AppKeys.inspectorResponse,
+                  onTap: () => onOpenBlock(ChainBlock.peq),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionLabel(
+                        l10n.eqResponse,
+                        trailing: Text(
+                          l10n.eqComputedShort,
+                          style: AppText.label.copyWith(color: t.textTertiary),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.s),
+                      EqMiniCurve(response: eq!.response(device, channel.io, channel.index)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpace.xl),
+          SectionLabel(l10n.signalFlow),
+          const SizedBox(height: AppSpace.s),
+          for (final b in ChainBlock.chainOf(channel))
+            _FlowRow(
+              key: AppKeys.inspectorBlock(b.id),
+              title: sum.title(b),
+              summary: sum.summary(b),
+              state: sum.state(b),
+              selected: b == openBlock,
+              onTap: () => onOpenBlock(b),
+            ),
+        ],
+      ),
     );
   }
 }

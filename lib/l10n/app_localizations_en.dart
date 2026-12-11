@@ -2120,4 +2120,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get factOff => 'off';
+
+  @override
+  String get eqTitle => 'Parametric EQ';
+
+  @override
+  String eqActiveBands(int count) {
+    return '$count of 8 bands active';
+  }
+
+  @override
+  String get eqComputed => 'computed · 48 kHz assumed';
+
+  @override
+  String get eqComputedShort => 'computed';
+
+  @override
+  String get eqViewPhase => 'Phase';
+
+  @override
+  String get eqViewGroupDelay => 'Group delay';
+
+  @override
+  String get eqBypass => 'Bypass';
+
+  @override
+  String get eqBypassed => 'EQ bypassed: the curve shows the bands, the channel passes them by';
+
+  @override
+  String eqRange(int db) {
+    return 'Range ±$db dB';
+  }
+
+  @override
+  String get eqZoomReset => 'Reset zoom';
+
+  @override
+  String get eqHpShort => 'HP';
+
+  @override
+  String get eqLpShort => 'LP';
+
+  @override
+  String get eqType => 'Type';
+
+  @override
+  String get eqFreq => 'Frequency';
+
+  @override
+  String get eqGain => 'Gain';
+
+  @override
+  String get eqQ => 'Q';
+
+  @override
+  String get eqOn => 'On';
+
+  @override
+  String get eqNotInModel =>
+      'No effect in the computed curve for this type (device use not confirmed yet)';
+
+  @override
+  String get eqFamilyButterworth => 'Butterworth';
+
+  @override
+  String get eqFamilyBessel => 'Bessel';
+
+  @override
+  String get eqFamilyLr => 'Linkwitz-Riley';
+
+  @override
+  String eqPassName(String family, int slope) {
+    return '$family $slope dB/oct';
+  }
+
+  @override
+  String eqPassShort(String family, int slope) {
+    return '$family $slope';
+  }
+
+  @override
+  String get eqPeqPeaking => 'Peaking';
+
+  @override
+  String get eqPeqLowShelf => 'Low shelf';
+
+  @override
+  String get eqPeqHighShelf => 'High shelf';
+
+  @override
+  String get eqPeqAllpass1 => 'Allpass 1st order';
+
+  @override
+  String get eqPeqAllpass2 => 'Allpass 2nd order';
+
+  @override
+  String get eqPeqGenericLow => 'Low-pass (Q)';
+
+  @override
+  String get eqPeqGenericHigh => 'High-pass (Q)';
+
+  @override
+  String get eqPeqBwLow => 'Butterworth low-pass';
+
+  @override
+  String get eqPeqBwHigh => 'Butterworth high-pass';
+
+  @override
+  String get eqPeqBesselLow => 'Bessel low-pass';
+
+  @override
+  String get eqPeqBesselHigh => 'Bessel high-pass';
+
+  @override
+  String eqDeviating(String set, String amp) {
+    return 'Set $set · amp keeps $amp';
+  }
+
+  @override
+  String get eqUnknown => 'not read yet';
+
+  @override
+  String get eqAb => 'A/B';
+
+  @override
+  String get eqAbStartTip => 'Compare two band sets: B starts as a copy of A';
+
+  @override
+  String eqAbSwitch(String name) {
+    return 'Switch to $name';
+  }
+
+  @override
+  String eqAbKeep(String name) {
+    return 'Keep $name';
+  }
+
+  @override
+  String eqAbHint(String name) {
+    return '$name is on the amp. Switching writes the bands one after the other and reads them back; it is not click-free.';
+  }
+
+  @override
+  String get eqCopy => 'Copy EQ';
+
+  @override
+  String get eqPaste => 'Paste EQ';
+
+  @override
+  String eqCopied(String source) {
+    return 'EQ of $source copied';
+  }
+
+  @override
+  String eqPasteTitle(String source) {
+    return 'Paste EQ from $source?';
+  }
+
+  @override
+  String eqPasteBody(int count, String target) {
+    return '$count bands of $target will be written and read back.';
+  }
+
+  @override
+  String get eqPasteHpLp => 'Include high-pass and low-pass (crossover)';
+
+  @override
+  String get eqPasteNothing => 'The bands are already the same.';
+
+  @override
+  String get eqPasteConfirm => 'Paste';
+
+  @override
+  String get eqEditValues => 'Enter values';
+
+  @override
+  String eqGraphSemantics(String channel, int count) {
+    return 'EQ curve of $channel, computed, $count bands active';
+  }
+
+  @override
+  String eqHandleSemantics(String band, String value, String state) {
+    return '$band, $value, $state';
+  }
+
+  @override
+  String get eqGestures =>
+      'Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values';
+
+  @override
+  String get eqResponse => 'Frequency response';
+
+  @override
+  String get eqIncludesDelay => 'incl. delay and polarity';
 }

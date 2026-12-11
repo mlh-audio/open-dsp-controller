@@ -139,6 +139,45 @@ abstract final class AppKeys {
   static const nameSave = ValueKey('btn_name_save');
   static const nameCancel = ValueKey('btn_name_cancel');
 
+  // EQ editor (U4). Slots 0..9 (0 = HP, 1..8 = PEQ 1..8, 9 = LP).
+  static const eqEditor = ValueKey('eq_editor');
+  static const eqGraph = ValueKey('eq_graph');
+  static const eqPhaseGraph = ValueKey('eq_phase_graph');
+  static const eqViewPhase = ValueKey('btn_eq_view_phase');
+  static const eqViewGroupDelay = ValueKey('btn_eq_view_gd');
+  static const eqBypass = ValueKey('btn_eq_bypass');
+  static const eqRange = ValueKey('btn_eq_range');
+  static ValueKey<String> eqRangeItem(int db) => ValueKey('eq_range_$db');
+  static const eqZoomReset = ValueKey('btn_eq_zoom_reset');
+  static const eqCursor = ValueKey('eq_cursor');
+  static const eqComputed = ValueKey('eq_computed');
+  static ValueKey<String> eqBand(int slot) => ValueKey('eq_band_$slot');
+  static ValueKey<String> eqBandSwitch(int slot) => ValueKey('eq_band_switch_$slot');
+  static const eqBandDetail = ValueKey('eq_band_detail');
+  static const eqType = ValueKey('eq_type');
+  static ValueKey<String> eqTypeItem(int code) => ValueKey('eq_type_$code');
+  static const eqFreq = ValueKey('eq_freq');
+  static const eqGain = ValueKey('eq_gain');
+  static const eqQ = ValueKey('eq_q');
+  static const eqDeviation = ValueKey('eq_deviation');
+  static const eqRetry = ValueKey('btn_eq_retry');
+  static const eqAccept = ValueKey('btn_eq_accept');
+  static const eqAb = ValueKey('btn_eq_ab');
+  static const eqAbSwitch = ValueKey('btn_eq_ab_switch');
+  static const eqAbKeep = ValueKey('btn_eq_ab_keep');
+  static const eqAbHint = ValueKey('eq_ab_hint');
+  static const eqCopy = ValueKey('btn_eq_copy');
+  static const eqPaste = ValueKey('btn_eq_paste');
+  static const eqPasteHpLp = ValueKey('eq_paste_hplp');
+  static const eqPasteConfirm = ValueKey('btn_eq_paste_confirm');
+  static const eqPasteCancel = ValueKey('btn_eq_paste_cancel');
+  static const eqValuesDialog = ValueKey('eq_values_dialog');
+  static const eqValuesFreq = ValueKey('eq_values_freq');
+  static const eqValuesGain = ValueKey('eq_values_gain');
+  static const eqValuesQ = ValueKey('eq_values_q');
+  static const eqValuesSave = ValueKey('btn_eq_values_save');
+  static const inspectorResponse = ValueKey('insp_response');
+
   // Matrix 4x4 (spec 15 naming: matrix_<amp>_<in>_<out>, 1-based).
   static const matrixPanel = ValueKey('matrix_panel');
   static ValueKey<String> matrixCell(String host, int input, int output) =>

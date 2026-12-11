@@ -18,6 +18,7 @@ export 'fir/fir_filter.dart';
 export 'group/filter_engine.dart';
 export 'model/device_parameter.dart';
 export 'model/filter_band.dart';
+export 'model/filter_response.dart';
 export 'model/float32.dart';
 export 'model/sd_v118.dart';
 export 'model/validation.dart';

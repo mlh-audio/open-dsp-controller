@@ -1134,5 +1134,172 @@
   "factAmps": "Amps",
   "factStatusCode": "Status code",
   "factOn": "on",
-  "factOff": "off"
+  "factOff": "off",
+  "eqTitle": "Parametric EQ",
+  "eqActiveBands": "{count} of 8 bands active",
+  "@eqActiveBands": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eqComputed": "computed · 48 kHz assumed",
+  "eqComputedShort": "computed",
+  "eqViewPhase": "Phase",
+  "eqViewGroupDelay": "Group delay",
+  "eqBypass": "Bypass",
+  "eqBypassed": "EQ bypassed: the curve shows the bands, the channel passes them by",
+  "eqRange": "Range ±{db} dB",
+  "@eqRange": {
+    "placeholders": {
+      "db": {
+        "type": "int"
+      }
+    }
+  },
+  "eqZoomReset": "Reset zoom",
+  "eqHpShort": "HP",
+  "eqLpShort": "LP",
+  "eqType": "Type",
+  "eqFreq": "Frequency",
+  "eqGain": "Gain",
+  "eqQ": "Q",
+  "eqOn": "On",
+  "eqNotInModel": "No effect in the computed curve for this type (device use not confirmed yet)",
+  "eqFamilyButterworth": "Butterworth",
+  "eqFamilyBessel": "Bessel",
+  "eqFamilyLr": "Linkwitz-Riley",
+  "eqPassName": "{family} {slope} dB/oct",
+  "@eqPassName": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      },
+      "slope": {
+        "type": "int"
+      }
+    }
+  },
+  "eqPassShort": "{family} {slope}",
+  "@eqPassShort": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      },
+      "slope": {
+        "type": "int"
+      }
+    }
+  },
+  "eqPeqPeaking": "Peaking",
+  "eqPeqLowShelf": "Low shelf",
+  "eqPeqHighShelf": "High shelf",
+  "eqPeqAllpass1": "Allpass 1st order",
+  "eqPeqAllpass2": "Allpass 2nd order",
+  "eqPeqGenericLow": "Low-pass (Q)",
+  "eqPeqGenericHigh": "High-pass (Q)",
+  "eqPeqBwLow": "Butterworth low-pass",
+  "eqPeqBwHigh": "Butterworth high-pass",
+  "eqPeqBesselLow": "Bessel low-pass",
+  "eqPeqBesselHigh": "Bessel high-pass",
+  "eqDeviating": "Set {set} · amp keeps {amp}",
+  "@eqDeviating": {
+    "placeholders": {
+      "set": {
+        "type": "String"
+      },
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "eqUnknown": "not read yet",
+  "eqAb": "A/B",
+  "eqAbStartTip": "Compare two band sets: B starts as a copy of A",
+  "eqAbSwitch": "Switch to {name}",
+  "@eqAbSwitch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAbKeep": "Keep {name}",
+  "@eqAbKeep": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAbHint": "{name} is on the amp. Switching writes the bands one after the other and reads them back; it is not click-free.",
+  "@eqAbHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eqCopy": "Copy EQ",
+  "eqPaste": "Paste EQ",
+  "eqCopied": "EQ of {source} copied",
+  "@eqCopied": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "eqPasteTitle": "Paste EQ from {source}?",
+  "@eqPasteTitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "eqPasteBody": "{count} bands of {target} will be written and read back.",
+  "@eqPasteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "eqPasteHpLp": "Include high-pass and low-pass (crossover)",
+  "eqPasteNothing": "The bands are already the same.",
+  "eqPasteConfirm": "Paste",
+  "eqEditValues": "Enter values",
+  "eqGraphSemantics": "EQ curve of {channel}, computed, {count} bands active",
+  "@eqGraphSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eqHandleSemantics": "{band}, {value}, {state}",
+  "@eqHandleSemantics": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "eqGestures": "Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values",
+  "eqResponse": "Frequency response",
+  "eqIncludesDelay": "incl. delay and polarity"
 }
