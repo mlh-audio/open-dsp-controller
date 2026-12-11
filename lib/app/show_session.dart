@@ -155,6 +155,8 @@ class ShowSession {
       show.amps.remove(amp);
       for (final g in show.groups) {
         g.members.removeWhere((m) => m.ampId == amp.id);
+        g.peqExcluded.removeWhere((m) => m.ampId == amp.id);
+        g.peqConflicts.removeWhere((c) => c.member.ampId == amp.id);
       }
       for (final s in show.scenes) {
         s.amps.remove(amp.id);

@@ -288,14 +288,21 @@ class ShowEditor {
   /// with the fewest conflicts.
   List<int> proposePeqSlots(String groupId) {
     final g = show.group(groupId);
+    return (rankPeqSlots(groupId).take(g.peqBandCount).toList()..sort());
+  }
+
+  /// Every PEQ slot, best first for the group: fewest conflicts on its
+  /// members, then the highest slot. A band the group already owns is no
+  /// conflict.
+  List<int> rankPeqSlots(String groupId) {
+    final g = show.group(groupId);
     final active = g.members.where((m) => !g.peqExcluded.contains(m)).toList();
-    int conflicts(int s) => active.where((m) => _conflictFor(g, m, s) != null).length;
-    final ranked = [...peqSlots.reversed]
-      ..sort((a, b) {
-        final c = conflicts(a).compareTo(conflicts(b));
-        return c != 0 ? c : b.compareTo(a);
-      });
-    return (ranked.take(g.peqBandCount).toList()..sort());
+    int conflicts(int s) =>
+        active.where((m) => !g.owns(m, s) && _conflictFor(g, m, s) != null).length;
+    return [...peqSlots.reversed]..sort((a, b) {
+      final c = conflicts(a).compareTo(conflicts(b));
+      return c != 0 ? c : b.compareTo(a);
+    });
   }
 
   /// Reserves [slots] for the group's PEQ and records, per member, the

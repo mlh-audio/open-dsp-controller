@@ -225,6 +225,44 @@ void main() {
       size: size,
     );
 
+    // Groups (U6): a group page with relative level, reserved bands and a
+    // conflict; the overview with group tags and the selection bar.
+    testApp(
+      'groups $tag',
+      (h) async {
+        await _demoGroups(h);
+        final tops = h.controller.groups.groups.last;
+        await h.tap(find.byKey(AppKeys.sidebarGroup(tops.id)));
+        // Down to the group EQ with its conflict.
+        await h.tester.drag(find.byKey(AppKeys.screenGroups), const Offset(0, -330));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/groups_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'overview groups $tag',
+      (h) async {
+        await _demoGroups(h);
+        await h.tap(find.byKey(AppKeys.overviewSelect));
+        await h.tap(find.byKey(AppKeys.rowSelect(DemoFleet.hosts[1], 1)));
+        await h.tap(find.byKey(AppKeys.rowSelect(DemoFleet.hosts[1], 2)));
+        await h.tester.drag(find.byKey(AppKeys.screenOverview), const Offset(0, 2000));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/overview_groups_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     testApp(
       'settings $tag',
       (h) async {
@@ -252,6 +290,38 @@ void main() {
       size: size,
     );
   }
+}
+
+/// Subs (−2 dB, band 8 low shelf) and Tops + Front fill (bands 3 and 8;
+/// band 3 is in use on the tops: conflict).
+Future<void> _demoGroups(AppHarness h) async {
+  final groups = h.controller.groups;
+  final a1 = DemoFleet.hosts[0];
+  final a2 = DemoFleet.hosts[1];
+  GroupChannel out(String host, int ch) => (host: host, io: ChannelIo.output, channel: ch);
+  final subs = groups.create('Subs', [out(a1, 0), out(a1, 1)])!;
+  final tops = groups.create('Tops', [out(a1, 2), out(a1, 3), out(a2, 0)])!;
+  final pending = [
+    groups.setVolume(subs.id, -2),
+    groups.reserve(subs.id),
+    groups.reserve(tops.id, [3, 8]),
+  ];
+  await h.settle(const Duration(seconds: 1));
+  await Future.wait(pending);
+  final more = [
+    groups.setBand(
+      subs.id,
+      8,
+      const FilterBand(type: 1, enabled: true, gainDb: 3, freqHz: 45, q: 0.7),
+    ),
+    groups.setBand(
+      tops.id,
+      3,
+      const FilterBand(type: 0, enabled: true, gainDb: -2, freqHz: 2500, q: 1.4),
+    ),
+  ];
+  await h.settle(const Duration(seconds: 1));
+  await Future.wait(more);
 }
 
 /// Two shows with fixed dates for the start screen.

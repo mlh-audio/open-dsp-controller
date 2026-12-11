@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/inline_name.dart';
 import '../widgets/discovery_panel.dart';
+import '../widgets/group_widgets.dart';
 import '../widgets/level_meter.dart';
 import '../widgets/panel.dart';
 import '../widgets/problems.dart';
@@ -23,6 +25,25 @@ typedef OpenChannel = void Function(String host, WorkspaceChannel channel);
 
 /// Selects a channel for the inspector.
 typedef SelectChannel = void Function(String host, WorkspaceChannel channel);
+
+/// Multi-select of output channels (addendum 4.2): on with the `Select`
+/// button (iPad) or ⌘/Ctrl/Shift-click on a row; an action bar offers
+/// `Group from selection`, `Add to group` and `Cancel`.
+class OverviewSelection {
+  const OverviewSelection({
+    required this.active,
+    required this.picked,
+    required this.onToggle,
+    required this.onActive,
+  });
+
+  final bool active;
+  final Set<GroupChannel> picked;
+  final ValueChanged<GroupChannel> onToggle;
+
+  /// Turns selection mode on or off (off clears the selection).
+  final ValueChanged<bool> onActive;
+}
 
 /// Fleet overview, the start screen (UI spec section 4): discovery list,
 /// one card per opened amp with live telemetry, channel status and the
@@ -37,9 +58,17 @@ class OverviewScreen extends StatelessWidget {
     this.onOpenChannel,
     this.selected,
     this.onSelectChannel,
+    this.selection,
+    this.onOpenGroup,
   });
 
   final AppController controller;
+
+  /// Multi-select state (kept by the shell); null: no multi-select.
+  final OverviewSelection? selection;
+
+  /// Tap on a group tag, or a group made from the selection.
+  final ValueChanged<String>? onOpenGroup;
 
   /// Tap on a channel name or the workspace button of a card.
   final OpenChannel? onOpenChannel;
@@ -60,7 +89,9 @@ class OverviewScreen extends StatelessWidget {
     final fleet = controller.fleet;
     final devices = fleet?.devices ?? const <FleetDevice>[];
     final live = controller.mode == AppMode.live;
-    return ListView(
+    final sel = selection;
+    final canPick = sel != null && devices.any((d) => d.parameters?.store.image != null);
+    final list = ListView(
       key: AppKeys.screenOverview,
       padding: const EdgeInsets.all(AppSpace.xl),
       children: [
@@ -94,7 +125,16 @@ class OverviewScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // One header for every card (addendum 9: small capitals).
-                if (table && devices.isNotEmpty) const _TableHeader(),
+                if (table && devices.isNotEmpty)
+                  _TableHeader(
+                    groups: controller.groups.groups.isNotEmpty,
+                    selectButton: canPick ? _SelectButton(selection: sel, compact: true) : null,
+                  )
+                else if (canPick)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _SelectButton(selection: sel, compact: false),
+                  ),
                 Wrap(
                   spacing: AppSpace.m,
                   runSpacing: AppSpace.m,
@@ -114,6 +154,8 @@ class OverviewScreen extends StatelessWidget {
                           onSelect: onSelectChannel == null
                               ? null
                               : (ch) => onSelectChannel!(d.host, WorkspaceChannel.output(ch)),
+                          selection: sel,
+                          onOpenGroup: onOpenGroup,
                         ),
                       ),
                   ],
@@ -123,6 +165,136 @@ class OverviewScreen extends StatelessWidget {
           },
         ),
       ],
+    );
+    if (sel == null || !sel.active) return list;
+    return Column(
+      children: [
+        Expanded(child: list),
+        _SelectionBar(controller: controller, selection: sel, onOpenGroup: onOpenGroup),
+      ],
+    );
+  }
+}
+
+/// `Select` / `Done` (addendum 4.2; iPad has no ⌘-click).
+class _SelectButton extends StatelessWidget {
+  const _SelectButton({required this.selection, required this.compact});
+  final OverviewSelection selection;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final on = selection.active;
+    final icon = Icon(on ? Icons.close_rounded : Icons.checklist_rounded, size: 18);
+    final label = on ? l10n.selectDone : l10n.selectChannels;
+    if (compact) {
+      return IconButton(
+        key: AppKeys.overviewSelect,
+        tooltip: label,
+        visualDensity: VisualDensity.compact,
+        isSelected: on,
+        onPressed: () => selection.onActive(!on),
+        icon: icon,
+      );
+    }
+    return TextButton.icon(
+      key: AppKeys.overviewSelect,
+      onPressed: () => selection.onActive(!on),
+      icon: icon,
+      label: Text(label),
+    );
+  }
+}
+
+/// `n channels selected · Group from selection · Add to group · Cancel`.
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({required this.controller, required this.selection, this.onOpenGroup});
+
+  final AppController controller;
+  final OverviewSelection selection;
+  final ValueChanged<String>? onOpenGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final picked = selection.picked.toList()
+      ..sort((a, b) {
+        final h = a.host.compareTo(b.host);
+        return h != 0 ? h : a.channel.compareTo(b.channel);
+      });
+    final groups = controller.groups;
+    final none = picked.isEmpty;
+    return Container(
+      key: AppKeys.selectionBar,
+      margin: const EdgeInsets.fromLTRB(AppSpace.xl, 0, AppSpace.xl, AppSpace.m),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+      decoration: BoxDecoration(
+        color: t.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: t.borderHairline),
+      ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        spacing: AppSpace.s,
+        runSpacing: AppSpace.s,
+        children: [
+          Text(
+            l10n.channelsSelected(picked.length),
+            style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+          ),
+          Wrap(
+            spacing: AppSpace.s,
+            runSpacing: AppSpace.s,
+            children: [
+              FilledButton.icon(
+                key: AppKeys.selectionGroup,
+                onPressed: none
+                    ? null
+                    : () async {
+                        final id = await createGroupFlow(context, controller, picked);
+                        if (id == null) return;
+                        selection.onActive(false);
+                        onOpenGroup?.call(id);
+                      },
+                icon: const Icon(Icons.layers_outlined, size: 18),
+                label: Text(l10n.groupFromSelection),
+              ),
+              MenuAnchor(
+                menuChildren: [
+                  for (final g in groups.groups)
+                    MenuItemButton(
+                      key: AppKeys.addToGroupItem(g.id),
+                      onPressed: () async {
+                        if (!await confirmMoveToGroup(context, groups, picked, except: g.id)) {
+                          return;
+                        }
+                        groups.addMembers(g.id, picked);
+                        selection.onActive(false);
+                      },
+                      child: Text(g.name),
+                    ),
+                ],
+                builder: (context, menu, _) => OutlinedButton.icon(
+                  key: AppKeys.selectionAddToGroup,
+                  onPressed: none || groups.groups.isEmpty
+                      ? null
+                      : () => menu.isOpen ? menu.close() : menu.open(),
+                  icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                  label: Text(l10n.addToGroup),
+                ),
+              ),
+              TextButton(
+                key: AppKeys.selectionCancel,
+                onPressed: () => selection.onActive(false),
+                child: Text(l10n.cancel),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -190,6 +362,8 @@ class _DeviceCard extends StatelessWidget {
     this.onOpenChannel,
     this.selected,
     this.onSelect,
+    this.selection,
+    this.onOpenGroup,
   });
 
   final AppController controller;
@@ -199,6 +373,8 @@ class _DeviceCard extends StatelessWidget {
   final OpenChannel? onOpenChannel;
   final int? selected;
   final ValueChanged<int>? onSelect;
+  final OverviewSelection? selection;
+  final ValueChanged<String>? onOpenGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -224,6 +400,8 @@ class _DeviceCard extends StatelessWidget {
         onOpenChannel: open,
         selected: selected,
         onSelect: device.parameters?.store.image != null ? onSelect : null,
+        selection: device.parameters?.store.image != null ? selection : null,
+        onOpenGroup: onOpenGroup,
       ),
     };
     return Opacity(
@@ -538,6 +716,10 @@ class _StandbyButton extends StatelessWidget {
 abstract final class _Col {
   static const double ch = 24;
   static const double name = 110;
+
+  /// With groups the name column gives 10 px to the group column.
+  static const double nameWithGroups = 100;
+  static const double group = 68;
   static const double gr = 44;
   static const double vpk = 48;
   static const double temp = 40;
@@ -558,6 +740,8 @@ class _ChannelTable extends StatelessWidget {
     this.onOpenChannel,
     this.selected,
     this.onSelect,
+    this.selection,
+    this.onOpenGroup,
   });
 
   final AppController controller;
@@ -566,6 +750,8 @@ class _ChannelTable extends StatelessWidget {
   final OpenChannel? onOpenChannel;
   final int? selected;
   final ValueChanged<int>? onSelect;
+  final OverviewSelection? selection;
+  final ValueChanged<String>? onOpenGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -584,6 +770,8 @@ class _ChannelTable extends StatelessWidget {
             table: table,
             selected: selected == ch,
             onSelect: onSelect == null ? null : () => onSelect!(ch),
+            selection: selection,
+            onOpenGroup: onOpenGroup,
             onOpen: onOpenChannel == null
                 ? null
                 : () => onOpenChannel!(device.host, WorkspaceChannel.output(ch)),
@@ -594,7 +782,13 @@ class _ChannelTable extends StatelessWidget {
 }
 
 class _TableHeader extends StatelessWidget {
-  const _TableHeader();
+  const _TableHeader({required this.groups, this.selectButton});
+
+  /// The show has groups: the group column shows.
+  final bool groups;
+
+  /// `Select` in the mute column's header.
+  final Widget? selectButton;
 
   @override
   Widget build(BuildContext context) {
@@ -609,29 +803,47 @@ class _TableHeader extends StatelessWidget {
       );
     }
 
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(_Col.inset, 0, _Col.inset, AppSpace.s),
-        child: Row(
-          children: [
-            cell(_Col.ch, '#', tip: l10n.colChannel),
-            cell(_Col.name, l10n.colName.toUpperCase()),
-            Expanded(child: Text(l10n.colSignal.toUpperCase(), style: style)),
-            const SizedBox(width: AppSpace.m),
-            cell(_Col.gr, l10n.colGr.toUpperCase(), tip: l10n.grHint, align: TextAlign.right),
-            cell(_Col.vpk, l10n.colVpk.toUpperCase(), align: TextAlign.right),
-            cell(
-              _Col.temp,
-              l10n.colTemp.toUpperCase(),
-              tip: l10n.tempUnitHint,
-              align: TextAlign.right,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_Col.inset, 0, _Col.inset, AppSpace.s),
+      child: Row(
+        children: [
+          Expanded(
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  cell(_Col.ch, '#', tip: l10n.colChannel),
+                  cell(groups ? _Col.nameWithGroups : _Col.name, l10n.colName.toUpperCase()),
+                  if (groups) ...[
+                    cell(_Col.group, l10n.colGroup.toUpperCase()),
+                    const SizedBox(width: AppSpace.s),
+                  ],
+                  Expanded(
+                    child: Text(
+                      l10n.colSignal.toUpperCase(),
+                      style: style,
+                      maxLines: 1,
+                      overflow: TextOverflow.fade,
+                      softWrap: false,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.m),
+                  cell(_Col.gr, l10n.colGr.toUpperCase(), tip: l10n.grHint, align: TextAlign.right),
+                  cell(_Col.vpk, l10n.colVpk.toUpperCase(), align: TextAlign.right),
+                  cell(
+                    _Col.temp,
+                    l10n.colTemp.toUpperCase(),
+                    tip: l10n.tempUnitHint,
+                    align: TextAlign.right,
+                  ),
+                  const SizedBox(width: AppSpace.m),
+                  cell(_Col.status, l10n.colStatus.toUpperCase()),
+                  cell(_Col.volume, l10n.colVolume.toUpperCase(), align: TextAlign.right),
+                ],
+              ),
             ),
-            const SizedBox(width: AppSpace.m),
-            cell(_Col.status, l10n.colStatus.toUpperCase()),
-            cell(_Col.volume, l10n.colVolume.toUpperCase(), align: TextAlign.right),
-            cell(_Col.mute, ''),
-          ],
-        ),
+          ),
+          SizedBox(width: _Col.mute, child: selectButton),
+        ],
       ),
     );
   }
@@ -648,7 +860,12 @@ class _ChannelRow extends StatelessWidget {
     this.selected = false,
     this.onSelect,
     this.onOpen,
+    this.selection,
+    this.onOpenGroup,
   });
+
+  final OverviewSelection? selection;
+  final ValueChanged<String>? onOpenGroup;
 
   final AppController controller;
   final FleetDevice device;
@@ -755,21 +972,65 @@ class _ChannelRow extends StatelessWidget {
     );
     final mute = _MuteButton(device: device, channel: channel, name: out, fleet: controller.fleet);
 
+    // Group tag and multi-select (U6, addendum 4.2).
+    final ref = (host: host, io: ChannelIo.output, channel: channel);
+    final group = controller.groups.groupOf(ref);
+    final sel = selection;
+    final picking = sel?.active ?? false;
+    final picked = sel?.picked.contains(ref) ?? false;
+    final groupTag = group == null
+        ? const SizedBox.shrink()
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: GroupTag(
+              group.name,
+              key: AppKeys.rowGroup(host, channel),
+              onTap: onOpenGroup == null ? null : () => onOpenGroup!(group.id),
+            ),
+          );
+    final pickBox = Semantics(
+      label: l10n.selectChannelSemantics(name),
+      checked: picked,
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 28,
+        child: Checkbox(
+          key: AppKeys.rowSelect(host, channel),
+          value: picked,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onChanged: (_) => sel!.onToggle(ref),
+        ),
+      ),
+    );
+    // ⌘/Ctrl/Shift-click picks the row instead of selecting it.
+    final VoidCallback? tap = sel == null
+        ? onSelect
+        : () {
+            final k = HardwareKeyboard.instance;
+            if (picking || k.isMetaPressed || k.isControlPressed || k.isShiftPressed) {
+              if (!picking) sel.onActive(true);
+              sel.onToggle(ref);
+            } else {
+              onSelect?.call();
+            }
+          };
+
     if (table) {
       final r = BorderRadius.circular(AppRadii.control);
       return Padding(
         key: AppKeys.channelRow(host, channel),
         padding: const EdgeInsets.symmetric(vertical: 1),
         child: Material(
-          color: selected ? t.selectedFill : Colors.transparent,
+          color: selected || picked ? t.selectedFill : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: r,
             side: BorderSide(
-              color: selected ? t.accent.withValues(alpha: 0.6) : Colors.transparent,
+              color: selected || picked ? t.accent.withValues(alpha: 0.6) : Colors.transparent,
             ),
           ),
           child: InkWell(
-            onTap: onSelect,
+            onTap: tap,
             borderRadius: r,
             child: SizedBox(
               height: 40,
@@ -777,14 +1038,24 @@ class _ChannelRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: _Col.ch,
-                      child: Text(
-                        '${channel + 1}',
-                        style: AppText.label.copyWith(color: t.textTertiary),
+                    if (picking)
+                      SizedBox(
+                        width: _Col.ch,
+                        child: OverflowBox(maxWidth: 28, child: pickBox),
+                      )
+                    else
+                      SizedBox(
+                        width: _Col.ch,
+                        child: Text(
+                          '${channel + 1}',
+                          style: AppText.label.copyWith(color: t.textTertiary),
+                        ),
                       ),
-                    ),
-                    nameCell(_Col.name),
+                    nameCell(controller.groups.groups.isEmpty ? _Col.name : _Col.nameWithGroups),
+                    if (controller.groups.groups.isNotEmpty) ...[
+                      SizedBox(width: _Col.group, child: groupTag),
+                      const SizedBox(width: AppSpace.s),
+                    ],
                     Expanded(child: meter),
                     const SizedBox(width: AppSpace.m),
                     value(
@@ -829,10 +1100,10 @@ class _ChannelRow extends StatelessWidget {
 
     return Material(
       key: AppKeys.channelRow(host, channel),
-      color: selected ? t.selectedFill : Colors.transparent,
+      color: selected || picked ? t.selectedFill : Colors.transparent,
       borderRadius: BorderRadius.circular(AppRadii.control),
       child: InkWell(
-        onTap: onSelect,
+        onTap: tap,
         borderRadius: BorderRadius.circular(AppRadii.control),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: AppSpace.xs),
@@ -841,7 +1112,15 @@ class _ChannelRow extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  if (picking) pickBox,
                   nameCell(96),
+                  if (group != null) ...[
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 72),
+                      child: groupTag,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
                   Expanded(child: meter),
                   const SizedBox(width: 8),
                   Flexible(child: status),

@@ -235,7 +235,10 @@ void main() {
       expect(h.controller.nextStep, NextStep.addLocations);
       expect(find.bySemanticsLabel(RegExp(r'^Next step: note where each amp is')), findsOneWidget);
       await h.tap(find.byKey(AppKeys.nextStepDismiss));
-      expect(h.controller.nextStep, isNull, reason: 'demo outputs all have names');
+      // Demo outputs all have names: groups are next (U6).
+      expect(h.controller.nextStep, NextStep.buildGroups);
+      await h.tap(find.byKey(AppKeys.nextStepDismiss));
+      expect(h.controller.nextStep, isNull);
       expect(find.byKey(AppKeys.nextStepHint), findsNothing);
     });
 

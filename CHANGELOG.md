@@ -8,6 +8,55 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U6 part 1: groups
+
+Groups across amps with relative level, mute and a group EQ on reserved
+bands (UI spec 6, design addendum 4.2 and 6; decisions of December 2026:
+relative volume, 1-4 reserved bands per group with 2 as default, bands in
+use are never overwritten, at most one group per channel). The fixed live
+page and the show templates follow in part 2.
+
+#### Added
+- Overview: `Select` (iPad) or ⌘/Ctrl/Shift-click picks output rows; the
+  action bar offers `Group from selection` (name suggested from the channel
+  names: `Sub L`, `Sub R` → `Subs`), `Add to group` and `Cancel`. A group
+  column tags every grouped channel; the tag opens the group.
+- At most one group per channel: a channel that is in another group moves
+  only after a confirmation that lists it.
+- Groups screen: list of groups with members and relative level, groups
+  suggested from channel names (two or more channels with the same stem),
+  new empty group. Group page: inline name, delete (member values stay),
+  relative level with exact entry, fader, `−1 dB` / `+1 dB`, group mute
+  (shows `Mixed` when the members differ), members with their level and
+  result (`confirmed`, `sending`, `deviating · set / amp`, `not reached`,
+  `offline · nothing sent`, `at range end`), `Retry` per member and
+  `Retry all`.
+- Group EQ: band count 1-4 (default 2), `Reserve bands` takes the highest
+  bands free on every member, `Bands … · change` picks others and shows per
+  band on how many members it is in use. Per reserved band: on/off,
+  peaking / low shelf / high shelf, frequency, gain, Q; computed curve of
+  the group's bands. Bands in use on a member (or owned by another group)
+  are listed and never written until the user takes them over (the
+  confirmation shows the old value) or leaves the member out of the group
+  EQ. HP/LP and all other bands are never written by a group.
+- Sidebar: groups with their relative level (order = live page order),
+  `+` for a new group, `All groups`.
+- Inspector: group page shows the members with level, mute and state and
+  the group EQ curve; a grouped channel shows its group and relative level.
+- Next-step hint `build groups` once the amps are named and placed.
+
+#### Changed
+- Group writes go through the fleet's verified writes: one transaction per
+  amp, all amps in parallel, each member read back on its own. A fader move
+  is relative to where every member stood when the move started; a member
+  at the end of its range is clamped and flagged. Device function 93
+  ("group volume" in the vendor's function list) is not used: its payload
+  is not documented.
+- Undo: a group change over several amps is ONE undo step (compound step);
+  undoing it also brings the group's offset and mute back.
+- Overview table: with groups in the show the name column is 10 px
+  narrower and the signal header no longer wraps.
+
 ### U5: dynamics, output and device
 
 Editors for the output chain's noise gate, limiters and output stage, and a

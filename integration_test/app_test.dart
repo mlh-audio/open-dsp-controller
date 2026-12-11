@@ -63,6 +63,10 @@ void main() {
     await run(tester, AppMode.demo, (h) => dynamicsFlow(h, host: '192.0.2.14'));
   });
 
+  testWidgets('groups (U6)', (tester) async {
+    await run(tester, AppMode.demo, groupsFlow);
+  });
+
   testWidgets('discovery list on a simulated network', (tester) async {
     final net = discoveryNetwork();
     final h = await AppHarness.pump(tester, mode: AppMode.live, size: null, liveNetwork: net);

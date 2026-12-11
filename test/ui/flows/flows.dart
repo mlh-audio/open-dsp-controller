@@ -473,3 +473,55 @@ Future<void> dynamicsFlow(AppHarness h, {String host = '192.0.2.11'}) async {
     expect(find.byKey(AppKeys.identify(host)), findsNothing);
   }
 }
+
+/// Groups (U6): pick two outputs on the overview, group them, move the
+/// group by −1 dB (both amps' channels follow), mute it, reserve the group
+/// EQ and switch a band on; HP/LP stay untouched; undo is one step.
+Future<void> groupsFlow(AppHarness h) async {
+  final a1 = DemoFleet.hosts[0];
+  final a2 = DemoFleet.hosts[1];
+  await h.tap(find.byKey(AppKeys.navOverview));
+  await h.tap(find.byKey(AppKeys.overviewSelect));
+  await h.tap(find.byKey(AppKeys.rowSelect(a1, 0)));
+  await h.tap(find.byKey(AppKeys.rowSelect(a2, 1)));
+  await h.tap(find.byKey(AppKeys.selectionGroup));
+  await h.tester.enterText(find.byKey(AppKeys.groupNameField), 'Flow');
+  await h.tap(find.byKey(AppKeys.groupNameConfirm));
+  await h.settle();
+  final g = h.controller.groups.groups.single;
+  expect(g.members, hasLength(2));
+  final v1 = h.device(a1).outputVolume(0)!;
+  final v2 = h.device(a2).outputVolume(1)!;
+  await h.tap(find.byKey(AppKeys.groupMinus(g.id)));
+  await h.settle(const Duration(seconds: 1));
+  expect(h.device(a1).outputVolume(0), v1 - 1);
+  expect(h.device(a2).outputVolume(1), v2 - 1);
+  await h.tap(find.byKey(AppKeys.groupMute(g.id)));
+  await h.settle(const Duration(seconds: 1));
+  expect(h.device(a1).outputMuted(0), isTrue);
+  expect(h.device(a2).outputMuted(1), isTrue);
+  await h.tap(find.byKey(AppKeys.groupMute(g.id)));
+  await h.settle(const Duration(seconds: 1));
+  expect(h.device(a2).outputMuted(1), isFalse);
+
+  Object? band(String host, int ch, int slot) =>
+      h.device(host).value(DeviceParameter.filterBand(ch, ChannelIo.output, slot));
+  final hp = band(a1, 0, highPassSlot);
+  final lp = band(a1, 0, lowPassSlot);
+  await h.tap(find.byKey(AppKeys.groupEqReserve(g.id)));
+  await h.settle(const Duration(seconds: 1));
+  expect(g.peqSlots, isNotEmpty);
+  final slot = g.peqSlots.last;
+  await h.tap(find.byKey(AppKeys.groupBandOn(g.id, slot)));
+  await h.settle(const Duration(seconds: 1));
+  expect((band(a1, 0, slot) as FilterBand?)?.enabled, isTrue);
+  expect((band(a2, 1, slot) as FilterBand?)?.enabled, isTrue);
+  expect(band(a1, 0, highPassSlot), hp);
+  expect(band(a1, 0, lowPassSlot), lp);
+
+  // Undo the band: one step over both amps.
+  await h.tap(find.byKey(AppKeys.undo));
+  await h.settle(const Duration(seconds: 1));
+  expect((band(a1, 0, slot) as FilterBand?)?.enabled, isFalse);
+  expect((band(a2, 1, slot) as FilterBand?)?.enabled, isFalse);
+}

@@ -1494,5 +1494,293 @@
   "deviceMac": "MAC",
   "readAgain": "Read again",
   "deviceInfoFailed": "Device info could not be read.",
-  "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open."
+  "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open.",
+  "groupTagSemantics": "Group {name}",
+  "@groupTagSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberConfirmed": "confirmed",
+  "memberSending": "sending",
+  "memberDeviatingValues": "deviating · set {set} / amp {device} dB",
+  "@memberDeviatingValues": {
+    "placeholders": {
+      "set": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "memberDeviating": "deviating",
+  "memberFailed": "not reached",
+  "memberOffline": "offline · nothing sent",
+  "memberClamped": "at range end",
+  "groupNewTitle": "New group",
+  "groupNameLabel": "Name",
+  "groupCreate": "Create",
+  "groupMoveTitle": "Move channels to this group?",
+  "groupMoveBody": "A channel can be in one group only. These channels leave their group: {list}.",
+  "@groupMoveBody": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMove": "Move",
+  "groupDefaultName": "Group {n}",
+  "@groupDefaultName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsEmptyTitle": "No groups yet",
+  "groupsEmptyBody": "Groups move several channels together, across amps. Select channels on the overview and choose “Group from selection”, or take a suggestion below.",
+  "groupMembersOnAmps": "{count, plural, =0{no channels} =1{1 channel} other{{count} channels}} on {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}",
+  "@groupMembersOnAmps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsSelectOnOverview": "Select channels on the overview",
+  "groupNewEmpty": "New empty group",
+  "groupsSuggested": "Suggested from channel names",
+  "groupNameSemantics": "Group name {name}, double-click to rename",
+  "@groupNameSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupRelativeHint": "the fader moves every channel by the same step",
+  "groupDelete": "Delete group",
+  "groupDeleteTitle": "Delete group “{name}”?",
+  "@groupDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupDeleteBody": "The channels keep their current values on the amps. Bands the group reserved stay as they are.",
+  "groupLevel": "Group level",
+  "groupLevelSemantics": "{name} group level, relative",
+  "@groupLevelSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMuteSemantics": "{name} group mute",
+  "@groupMuteSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupFaderSemantics": "{name} group fader, relative",
+  "@groupFaderSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupRelative": "relative",
+  "groupClamped": "At the end of its level range, difference not kept: {list}",
+  "@groupClamped": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMuteMixed": "some muted",
+  "groupMuteMixedShort": "Mixed",
+  "groupMuteButton": "Mute",
+  "groupMembers": "Members",
+  "groupRetryAll": "Retry all ({count})",
+  "@groupRetryAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupRetry": "Retry",
+  "groupNoMembers": "No channels yet. Select channels on the overview and choose “Add to group”.",
+  "groupNoMembersShort": "No channels yet.",
+  "groupMemberRemove": "Remove {name} from the group",
+  "@groupMemberRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupAddChannels": "Add channels",
+  "groupEq": "Group EQ",
+  "groupEqReserved": "{count, plural, =1{1 band reserved} other{{count} bands reserved}}",
+  "@groupEqReserved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupEqNone": "no bands reserved",
+  "groupEqBandCount": "Bands for this group",
+  "groupEqReserve": "Reserve bands",
+  "groupEqSlots": "Bands {list} · change",
+  "@groupEqSlots": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupEqInfo": "The group writes only its reserved bands. HP/LP and the other bands stay per channel.",
+  "groupEqConflicts": "Not written by the group",
+  "groupConflictInUse": "{name}: band {slot} is in use ({value}).",
+  "@groupConflictInUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "groupConflictOtherGroup": "{name}: band {slot} belongs to group “{group}”.",
+  "@groupConflictOtherGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "int"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "groupTakeOver": "Take over",
+  "groupTakeOverTitle": "Take over band for the group?",
+  "groupTakeOverBody": "Band {slot} of {name} is now: {value}. The group “{group}” will write its own value there; the old value is overwritten.",
+  "@groupTakeOverBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLeaveOut": "Leave out of group EQ",
+  "groupExcluded": "{name} is left out of the group EQ.",
+  "@groupExcluded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupTakeBackIn": "Take back in",
+  "groupChooseTitle": "Bands for the group EQ",
+  "groupChooseBody": "Choose up to {count}. Bands in use stay untouched on those channels until you take them over.",
+  "@groupChooseBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupSlotFree": "free on every channel",
+  "groupSlotUsed": "{count, plural, =1{in use on 1 channel} other{in use on {count} channels}}",
+  "@groupSlotUsed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupChooseApply": "Use these bands",
+  "groupTagCount": "{count, plural, =1{Group · 1 channel} other{Group · {count} channels}}",
+  "@groupTagCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupOpen": "Open group",
+  "groupOffsetRelative": "{value} dB relative",
+  "@groupOffsetRelative": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "selectDone": "Done",
+  "selectChannels": "Select",
+  "channelsSelected": "{count, plural, =0{No channels selected} =1{1 channel selected} other{{count} channels selected}}",
+  "@channelsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupFromSelection": "Group from selection",
+  "addToGroup": "Add to group",
+  "colGroup": "Group",
+  "selectChannelSemantics": "Select {name}",
+  "@selectChannelSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarGroupSemantics": "Group {name}, {value} dB relative",
+  "@sidebarGroupSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarAllGroups": "All groups",
+  "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”."
 }

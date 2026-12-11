@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/eq_workbench.dart';
+import '../../app/group_controller.dart';
 import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../keys.dart';
@@ -11,6 +12,7 @@ import '../theme/tokens.dart';
 import 'block_chain.dart';
 import 'dynamics_panels.dart' show LimiterReductionBar;
 import 'eq/eq_graph.dart';
+import 'group_widgets.dart';
 import 'panel.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
@@ -515,7 +517,13 @@ class ChannelInspector extends StatelessWidget {
     this.dynamicEq = false,
     this.openBlock,
     this.eq,
+    this.groups,
+    this.onOpenGroup,
   });
+
+  /// The show's groups: the channel's group and its relative level (U6).
+  final GroupController? groups;
+  final ValueChanged<String>? onOpenGroup;
 
   final Fleet fleet;
   final FleetDevice device;
@@ -552,6 +560,39 @@ class ChannelInspector extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.xs),
           ChannelControls(fleet: fleet, device: device, channel: channel),
+          if (groups?.groupOf((host: device.host, io: channel.io, channel: channel.index))
+              case final g?) ...[
+            const SizedBox(height: AppSpace.m),
+            Panel(
+              key: AppKeys.inspectorGroup,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        l10n.colGroup.toUpperCase(),
+                        style: AppText.sectionLabel.copyWith(color: t.textTertiary),
+                      ),
+                      const SizedBox(width: AppSpace.m),
+                      Flexible(
+                        child: GroupTag(
+                          g.name,
+                          onTap: onOpenGroup == null ? null : () => onOpenGroup!(g.id),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.xs),
+                  Text(
+                    l10n.groupOffsetRelative(formatOffset(context, g.volumeOffsetDb)),
+                    style: AppText.label.copyWith(color: t.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
           // Rebuilt per heartbeat of this amp only, not with the whole fleet.
           ListenableBuilder(
             listenable: device.telemetryListenable,

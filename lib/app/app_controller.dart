@@ -10,6 +10,7 @@ import 'eq_workbench.dart';
 import 'event_log.dart';
 import 'log_store.dart';
 import 'fleet.dart';
+import 'group_controller.dart';
 import 'next_step.dart';
 import 'problem_center.dart';
 import 'settings.dart';
@@ -18,6 +19,7 @@ import 'show_session.dart';
 import 'undo_history.dart';
 
 export 'eq_workbench.dart';
+export 'group_controller.dart';
 export 'next_step.dart' show NextStep;
 export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
 export 'show_library.dart' show ShowEntry;
@@ -68,6 +70,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
        eventLog = eventLog ?? EventLog(),
        _settings = initialSettings {
     problems = ProblemCenter(this, clock: this.eventLog.now);
+    groups = GroupController(session: () => _show, fleet: () => _fleet)
+      ..addListener(notifyListeners);
     final store = logStore;
     if (store != null) this.eventLog.sink = store.append;
   }
@@ -75,6 +79,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// The problems that are true right now (top bar counter and list,
   /// messages at the affected spot).
   late final ProblemCenter problems;
+
+  /// Groups of the open show: create, relative volume, mute, group PEQ
+  /// with per-member results (U6).
+  late final GroupController groups;
 
   /// Computed EQ responses, A/B sets and the EQ clipboard (U4).
   final EqWorkbench eq = EqWorkbench();
@@ -270,6 +278,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await saveShow();
     _show = null;
     eq.clear();
+    groups.reset();
     final old = _fleet;
     _fleet = null;
     _mode = null;
@@ -336,6 +345,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     final old = _fleet;
     _fleet = null;
     eq.clear();
+    groups.reset();
     if (old != null) {
       old.removeListener(notifyListeners);
       await old.shutdown();
@@ -702,6 +712,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _disposed = true;
     problems.dispose();
     eq.dispose();
+    groups.dispose();
     unawaited(shutdown());
     super.dispose();
   }

@@ -185,7 +185,19 @@ enum WriteBlock {
 }
 
 /// What a control did, for the event log.
-enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel, eq, fir, undo, redo }
+enum FleetWriteKind {
+  volume,
+  mute,
+  standby,
+  muteAll,
+  unmuteAll,
+  channel,
+  eq,
+  fir,
+  group,
+  undo,
+  redo,
+}
 
 /// Result of mute all / unmute all for one amp.
 class FleetMuteResult {
@@ -896,28 +908,86 @@ class Fleet extends ChangeNotifier {
   /// Parameters of the next undo (or redo) step changed outside the app.
   List<DeviceParameter> conflictsOf({required bool undo}) {
     final step = undo ? history.nextUndo : history.nextRedo;
-    final d = step == null ? null : _devices[step.host];
-    if (step == null || d == null) return const [];
-    return UndoStep.changedSince(undo ? step.after : step.before, d.value);
+    if (step == null) return const [];
+    return [
+      for (final part in step.isCompound ? step.parts : [step])
+        if (_devices[part.host] case final d?)
+          ...UndoStep.changedSince(undo ? part.after : part.before, d.value),
+    ];
   }
 
   Future<UndoOutcome> _travel({required bool undo, required bool force}) async {
     final step = undo ? history.nextUndo : history.nextRedo;
     if (step == null) return UndoOutcome.empty;
-    final d = _devices[step.host];
-    if (d == null || !d.controllable) return UndoOutcome.unavailable;
+    final parts = step.isCompound ? step.parts : [step];
+    for (final part in parts) {
+      final d = _devices[part.host];
+      if (d == null || !d.controllable) return UndoOutcome.unavailable;
+    }
     if (!force && conflictsOf(undo: undo).isNotEmpty) return UndoOutcome.conflict;
-    final r = await _write(
-      step.host,
-      undo ? FleetWriteKind.undo : FleetWriteKind.redo,
-      undo ? step.before : step.after,
-      record: false,
-    );
-    if (r == null) return UndoOutcome.unavailable;
-    if (!r.ok) return UndoOutcome.failed;
+    final results = await Future.wait([
+      for (final part in parts)
+        _write(
+          part.host,
+          undo ? FleetWriteKind.undo : FleetWriteKind.redo,
+          undo ? part.before : part.after,
+          record: false,
+        ),
+    ]);
+    if (results.any((r) => r == null)) return UndoOutcome.unavailable;
+    if (results.any((r) => !r!.ok)) return UndoOutcome.failed;
     undo ? history.undone() : history.redone();
+    step.onTravel?.call(undo);
     notifyListeners();
     return UndoOutcome.done;
+  }
+
+  /// Writes the values of a group change (U6) to several amps: one
+  /// verified transaction per amp, all amps in parallel. Amps that are not
+  /// controllable get no write (null result). With [record] the confirmed
+  /// changes of all amps become ONE undo step named [name] · [what];
+  /// [undoBefore] replaces the values before (fader drags: the values at
+  /// the start of the drag).
+  Future<Map<String, ParameterWriteResult?>> setGroupValues(
+    Map<String, Map<DeviceParameter, Object>> byHost, {
+    required String name,
+    required String what,
+    bool record = true,
+    Map<String, Map<DeviceParameter, Object>>? undoBefore,
+    void Function(bool undo)? onTravel,
+  }) async {
+    final before = <String, Map<DeviceParameter, Object>>{};
+    if (record) {
+      for (final e in byHost.entries) {
+        final d = _devices[e.key];
+        if (d == null) continue;
+        before[e.key] = {for (final k in e.value.keys) k: ?(undoBefore?[e.key]?[k] ?? d.value(k))};
+      }
+    }
+    final hosts = byHost.keys.toList();
+    final results = await Future.wait([
+      for (final h in hosts) _write(h, FleetWriteKind.group, byHost[h]!, record: false),
+    ]);
+    final out = {for (var i = 0; i < hosts.length; i++) hosts[i]: results[i]};
+    if (record && !_disposed) {
+      final parts = <UndoStep>[];
+      for (final h in hosts) {
+        final r = out[h];
+        final d = _devices[h];
+        final b = before[h];
+        if (r == null || !r.ok || d == null || b == null || b.length != byHost[h]!.length) {
+          continue;
+        }
+        final after = {for (final k in byHost[h]!.keys) k: d.value(k) ?? byHost[h]![k]!};
+        if (UndoStep.changedSince(b, (k) => after[k]).isEmpty) continue;
+        parts.add(UndoStep(host: h, deviceName: d.displayName, before: b, after: after));
+      }
+      if (parts.isNotEmpty) {
+        history.record(UndoStep.compound(name: name, what: what, parts: parts, onTravel: onTravel));
+        notifyListeners();
+      }
+    }
+    return out;
   }
 
   /// Devices mute all / unmute all acts on: online, state known, not

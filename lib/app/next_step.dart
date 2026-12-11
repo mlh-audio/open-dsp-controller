@@ -3,8 +3,8 @@ import 'fleet.dart';
 import 'show_session.dart';
 
 /// The next-step hint (addendum section 3): one line at the bottom of the
-/// work area, never a dialog. Only steps the app can do today; groups and
-/// the live page join with U6.
+/// work area, never a dialog. Only steps the app can do today; the live
+/// page joins with U6 part 2.
 enum NextStep {
   /// The show has no amp yet.
   findAmps,
@@ -17,6 +17,9 @@ enum NextStep {
 
   /// An output has no name on the device.
   nameOutputs,
+
+  /// The show has amps but no group yet (U6).
+  buildGroups,
 }
 
 /// The first open step of [session], skipping the ones the user dismissed;
@@ -42,6 +45,9 @@ NextStep? nextStepOf(ShowSession session, Fleet fleet) {
                 .any((n) => n != null && n.trim().isEmpty),
       )) {
     return NextStep.nameOutputs;
+  }
+  if (open(NextStep.buildGroups) && read.isNotEmpty && session.show.groups.isEmpty) {
+    return NextStep.buildGroups;
   }
   return null;
 }

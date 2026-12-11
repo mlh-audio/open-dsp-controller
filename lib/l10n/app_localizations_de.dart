@@ -2607,4 +2607,328 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deviceInfoNote =>
       'Vom Gerät gelesen, nie geschrieben (Werksdaten). Ob die Stunden im Standby weiterzählen, ist offen.';
+
+  @override
+  String groupTagSemantics(String name) {
+    return 'Gruppe $name';
+  }
+
+  @override
+  String get memberConfirmed => 'bestätigt';
+
+  @override
+  String get memberSending => 'wird gesendet';
+
+  @override
+  String memberDeviatingValues(String set, String device) {
+    return 'weicht ab · gesetzt $set / Amp $device dB';
+  }
+
+  @override
+  String get memberDeviating => 'weicht ab';
+
+  @override
+  String get memberFailed => 'nicht erreicht';
+
+  @override
+  String get memberOffline => 'offline · nichts gesendet';
+
+  @override
+  String get memberClamped => 'am Bereichsende';
+
+  @override
+  String get groupNewTitle => 'Neue Gruppe';
+
+  @override
+  String get groupNameLabel => 'Name';
+
+  @override
+  String get groupCreate => 'Anlegen';
+
+  @override
+  String get groupMoveTitle => 'Kanäle in diese Gruppe verschieben?';
+
+  @override
+  String groupMoveBody(String list) {
+    return 'Ein Kanal kann nur in einer Gruppe sein. Diese Kanäle verlassen ihre Gruppe: $list.';
+  }
+
+  @override
+  String get groupMove => 'Verschieben';
+
+  @override
+  String groupDefaultName(int n) {
+    return 'Gruppe $n';
+  }
+
+  @override
+  String get groupsEmptyTitle => 'Noch keine Gruppen';
+
+  @override
+  String get groupsEmptyBody =>
+      'Gruppen bewegen mehrere Kanäle gemeinsam, auch über mehrere Amps. Wähle Kanäle in der Übersicht und dann „Gruppe aus Auswahl“, oder nimm einen Vorschlag unten.';
+
+  @override
+  String groupMembersOnAmps(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle',
+      one: '1 Kanal',
+      zero: 'keine Kanäle',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+      zero: 'keinem Amp',
+    );
+    return '$_temp0 auf $_temp1';
+  }
+
+  @override
+  String get groupsSelectOnOverview => 'Kanäle in der Übersicht wählen';
+
+  @override
+  String get groupNewEmpty => 'Neue leere Gruppe';
+
+  @override
+  String get groupsSuggested => 'Vorschläge aus den Kanalnamen';
+
+  @override
+  String groupNameSemantics(String name) {
+    return 'Gruppenname $name, Doppelklick zum Umbenennen';
+  }
+
+  @override
+  String get groupRelativeHint => 'der Fader bewegt jeden Kanal um denselben Schritt';
+
+  @override
+  String get groupDelete => 'Gruppe löschen';
+
+  @override
+  String groupDeleteTitle(String name) {
+    return 'Gruppe „$name“ löschen?';
+  }
+
+  @override
+  String get groupDeleteBody =>
+      'Die Kanäle behalten ihre aktuellen Werte auf den Amps. Von der Gruppe reservierte Bänder bleiben, wie sie sind.';
+
+  @override
+  String get groupLevel => 'Gruppenpegel';
+
+  @override
+  String groupLevelSemantics(String name) {
+    return '$name Gruppenpegel, relativ';
+  }
+
+  @override
+  String groupMuteSemantics(String name) {
+    return '$name Gruppe stumm';
+  }
+
+  @override
+  String groupFaderSemantics(String name) {
+    return '$name Gruppenfader, relativ';
+  }
+
+  @override
+  String get groupRelative => 'relativ';
+
+  @override
+  String groupClamped(String list) {
+    return 'Am Ende des Pegelbereichs, Abstand nicht gehalten: $list';
+  }
+
+  @override
+  String get groupMuteMixed => 'teilweise stumm';
+
+  @override
+  String get groupMuteMixedShort => 'Gemischt';
+
+  @override
+  String get groupMuteButton => 'Stumm';
+
+  @override
+  String get groupMembers => 'Mitglieder';
+
+  @override
+  String groupRetryAll(int count) {
+    return 'Alle wiederholen ($count)';
+  }
+
+  @override
+  String get groupRetry => 'Wiederholen';
+
+  @override
+  String get groupNoMembers =>
+      'Noch keine Kanäle. Wähle Kanäle in der Übersicht und dann „Zu Gruppe hinzufügen“.';
+
+  @override
+  String get groupNoMembersShort => 'Noch keine Kanäle.';
+
+  @override
+  String groupMemberRemove(String name) {
+    return '$name aus der Gruppe entfernen';
+  }
+
+  @override
+  String get groupAddChannels => 'Kanäle hinzufügen';
+
+  @override
+  String get groupEq => 'Gruppen-EQ';
+
+  @override
+  String groupEqReserved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bänder reserviert',
+      one: '1 Band reserviert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupEqNone => 'keine Bänder reserviert';
+
+  @override
+  String get groupEqBandCount => 'Bänder für diese Gruppe';
+
+  @override
+  String get groupEqReserve => 'Bänder reservieren';
+
+  @override
+  String groupEqSlots(String list) {
+    return 'Bänder $list · ändern';
+  }
+
+  @override
+  String get groupEqInfo =>
+      'Die Gruppe schreibt nur ihre reservierten Bänder. HP/LP und die anderen Bänder bleiben pro Kanal.';
+
+  @override
+  String get groupEqConflicts => 'Von der Gruppe nicht geschrieben';
+
+  @override
+  String groupConflictInUse(String name, int slot, String value) {
+    return '$name: Band $slot ist belegt ($value).';
+  }
+
+  @override
+  String groupConflictOtherGroup(String name, int slot, String group) {
+    return '$name: Band $slot gehört zur Gruppe „$group“.';
+  }
+
+  @override
+  String get groupTakeOver => 'Übernehmen';
+
+  @override
+  String get groupTakeOverTitle => 'Band für die Gruppe übernehmen?';
+
+  @override
+  String groupTakeOverBody(String name, int slot, String value, String group) {
+    return 'Band $slot von $name ist jetzt: $value. Die Gruppe „$group“ schreibt dort ihren eigenen Wert; der alte Wert wird überschrieben.';
+  }
+
+  @override
+  String get groupLeaveOut => 'Aus Gruppen-EQ herausnehmen';
+
+  @override
+  String groupExcluded(String name) {
+    return '$name ist aus dem Gruppen-EQ herausgenommen.';
+  }
+
+  @override
+  String get groupTakeBackIn => 'Wieder aufnehmen';
+
+  @override
+  String get groupChooseTitle => 'Bänder für den Gruppen-EQ';
+
+  @override
+  String groupChooseBody(int count) {
+    return 'Wähle bis zu $count. Belegte Bänder bleiben auf diesen Kanälen unberührt, bis du sie übernimmst.';
+  }
+
+  @override
+  String get groupSlotFree => 'auf allen Kanälen frei';
+
+  @override
+  String groupSlotUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'auf $count Kanälen belegt',
+      one: 'auf 1 Kanal belegt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupChooseApply => 'Diese Bänder nutzen';
+
+  @override
+  String groupTagCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gruppe · $count Kanäle',
+      one: 'Gruppe · 1 Kanal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupOpen => 'Gruppe öffnen';
+
+  @override
+  String groupOffsetRelative(String value) {
+    return '$value dB relativ';
+  }
+
+  @override
+  String get selectDone => 'Fertig';
+
+  @override
+  String get selectChannels => 'Auswählen';
+
+  @override
+  String channelsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle ausgewählt',
+      one: '1 Kanal ausgewählt',
+      zero: 'Keine Kanäle ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupFromSelection => 'Gruppe aus Auswahl';
+
+  @override
+  String get addToGroup => 'Zu Gruppe hinzufügen';
+
+  @override
+  String get colGroup => 'Gruppe';
+
+  @override
+  String selectChannelSemantics(String name) {
+    return '$name auswählen';
+  }
+
+  @override
+  String sidebarGroupSemantics(String name, String value) {
+    return 'Gruppe $name, $value dB relativ';
+  }
+
+  @override
+  String get sidebarAllGroups => 'Alle Gruppen';
+
+  @override
+  String get hintBuildGroups =>
+      'Gruppen bilden. Wähle Kanäle in der Übersicht und dann „Gruppe aus Auswahl“.';
 }
