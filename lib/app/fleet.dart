@@ -41,6 +41,23 @@ class FleetDevice {
   /// or layout), or null. Nothing is sent to such a device.
   AppProblem? supportProblem;
 
+  /// FIR of each output as last read from the device, by channel (U4). The
+  /// FIR is not part of the state image: it is read when its panel opens.
+  final Map<int, FirReadResult> firs = {};
+
+  /// Why the last FIR read of a channel failed, by channel.
+  final Map<int, AppProblem> firReadProblems = {};
+
+  /// Result of the last FIR load or remove, by channel.
+  final Map<int, FirWriteResult> firResults = {};
+
+  /// The FIR in place before the last load or remove, by channel; the panel
+  /// offers to load it again (undo with the same confirmation, addendum 8).
+  final Map<int, FirFilter> firBefore = {};
+
+  /// Outputs with a FIR read or transfer running.
+  final Map<int, FirActivity> firActivity = {};
+
   /// Device info (serial, run time; newer platform, function 71) as last
   /// read, and why the last read failed (U5).
   DeviceInfo? deviceInfo;
@@ -184,6 +201,9 @@ enum WriteBlock {
   notTakenByImport,
 }
 
+/// A FIR operation running on one output.
+enum FirActivity { reading, loading, removing }
+
 /// What a control did, for the event log.
 enum FleetWriteKind { volume, mute, standby, muteAll, unmuteAll, channel, eq, fir, undo, redo }
 
@@ -310,6 +330,9 @@ class Fleet extends ChangeNotifier {
   /// Called after every quick-control write (event log).
   void Function(FleetDevice device, FleetWriteKind kind, String what, ParameterWriteResult result)?
   onWrite;
+
+  /// Called after every FIR load or remove (event log, problems).
+  void Function(FleetDevice device, FirWriteResult result)? onFirWrite;
 
   /// Called when an amp came back online and was read again (event log).
   void Function(FleetDevice device, List<ExternalChange> changes)? onReconnected;
@@ -828,6 +851,132 @@ class Fleet extends ChangeNotifier {
       throw ArgumentError('setBands takes filter bands only');
     }
     return _write(host, FleetWriteKind.eq, bands, record: record, undoBefore: undoBefore);
+  }
+
+  /// Switches the FIR of output [ch] active (false) or bypassed (true);
+  /// verified by read-back like any single command.
+  Future<ParameterWriteResult?> setFirBypass(String host, int ch, bool bypassed) =>
+      _write(host, FleetWriteKind.fir, {DeviceParameter.firBypass(ch): bypassed});
+
+  /// Reads the FIR (name, taps) and FIR bypass of output [ch]. Returns null
+  /// when the amp cannot be reached right now or a FIR operation is
+  /// already running on that output.
+  Future<FirReadResult?> readFir(String host, int ch) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.firActivity.containsKey(ch)) return null;
+    return _readFir(d, p, ch);
+  }
+
+  Future<FirReadResult> _readFir(FleetDevice d, ParameterController p, int ch) async {
+    d.firActivity[ch] = FirActivity.reading;
+    notifyListeners();
+    FirReadResult r;
+    try {
+      r = await p.adapter.readFir(ch);
+    } on DeviceCommException catch (e) {
+      r = FirReadResult(
+        channel: ch,
+        error: e.message,
+        problem: e.problem.copyWith(facts: {ProblemFact.channel: ch}),
+      );
+    }
+    if (_disposed) return r;
+    d.firActivity.remove(ch);
+    if (r.filter != null) {
+      d.firs[ch] = r;
+      d.firReadProblems.remove(ch);
+    } else {
+      final problem =
+          r.problem ??
+          AppProblem(
+            ProblemCode.firNoReadback,
+            facts: {ProblemFact.channel: ch},
+            technical: r.error,
+          );
+      d.firReadProblems[ch] = problem;
+      onProblem?.call(d, problem);
+    }
+    notifyListeners();
+    return r;
+  }
+
+  /// Loads [filter] into output [ch] and reads it back (spec 5.4). With
+  /// [mute] the output is muted for the transfer and its mute restored
+  /// afterwards. Does not change the FIR bypass. A filter the core refuses
+  /// is reported as a failed result; nothing is sent.
+  Future<FirWriteResult?> loadFir(String host, int ch, FirFilter filter, {bool mute = true}) =>
+      _firWrite(host, ch, FirActivity.loading, filter, mute);
+
+  /// Resets output [ch] to pass-through (unit impulse, name "---"),
+  /// verified like [loadFir].
+  Future<FirWriteResult?> removeFir(String host, int ch, {bool mute = true}) =>
+      _firWrite(host, ch, FirActivity.removing, FirFilter.unitImpulse(), mute);
+
+  Future<FirWriteResult?> _firWrite(
+    String host,
+    int ch,
+    FirActivity activity,
+    FirFilter filter,
+    bool mute,
+  ) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.firActivity.containsKey(ch)) return null;
+    final op = activity == FirActivity.loading ? 'load' : 'remove';
+    final previous = d.firs[ch]?.filter;
+    d.firActivity[ch] = activity;
+    d.firResults.remove(ch);
+    notifyListeners();
+    FirWriteResult r;
+    try {
+      r = activity == FirActivity.loading
+          ? await p.adapter.loadFir(ch, filter, muteDuringTransfer: mute)
+          : await p.adapter.removeFir(ch, muteDuringTransfer: mute);
+    } on ValidationException catch (e) {
+      r = FirWriteResult(
+        operation: op,
+        channel: ch,
+        attempts: 0,
+        error: e.message,
+        problem: e.problem,
+      );
+    } on DeviceCommException catch (e) {
+      r = FirWriteResult(
+        operation: op,
+        channel: ch,
+        attempts: 0,
+        error: e.message,
+        problem: e.problem.copyWith(facts: {ProblemFact.channel: ch}),
+      );
+    }
+    if (_disposed) return r;
+    d.firActivity.remove(ch);
+    d.firResults[ch] = r;
+    if (r.attempts > 0 && previous != null) d.firBefore[ch] = previous;
+    if (r.verified) {
+      // The read-back matched what was sent (within tolerance): that is the
+      // device's FIR now. The bypass did not change.
+      d.firs[ch] = FirReadResult(
+        channel: ch,
+        filter: filter,
+        bypassed: d.value(DeviceParameter.firBypass(ch)) as bool? ?? d.firs[ch]?.bypassed,
+      );
+      d.firReadProblems.remove(ch);
+    } else {
+      d.firs.remove(ch);
+    }
+    onFirWrite?.call(d, r);
+    notifyListeners();
+    // The transfer muted and unmuted the output: read the state again so the
+    // mute shows the device's value.
+    if (r.mutedForTransfer) unawaited(refresh(host));
+    // Without a verified read-back the app does not know the FIR: read it.
+    // (The device still shows as locked by the transfer that just ended.)
+    if (!r.verified && r.attempts > 0 && d.health != FleetHealth.offline) {
+      unawaited(_readFir(d, p, ch));
+    }
+    return r;
   }
 
   Future<ParameterWriteResult?> _write(

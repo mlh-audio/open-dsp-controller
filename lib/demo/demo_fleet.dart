@@ -160,6 +160,14 @@ class DemoFleet extends Fleet {
         put(DeviceParameter.filterBand(ch, ChannelIo.output, e.key), e.value);
       }
     }
+    // FIR (U4): the tops of the first amp carry a linear-phase correction,
+    // active; every other output has the factory state (pass-through,
+    // bypassed).
+    for (var ch = 0; ch < 4; ch++) {
+      final withFir = index == 0 && ch >= 2;
+      if (withFir) amp.firs[ch] = demoTopFir;
+      put(DeviceParameter.firBypass(ch), !withFir);
+    }
     // Limiters and noise gate (U5): plausible values; the first amp's
     // Sub L limits a little (see the heartbeat). Gate off on the subs.
     for (var ch = 0; ch < 4; ch++) {
@@ -188,6 +196,34 @@ class DemoFleet extends Fleet {
       }
     }
   }
+
+  /// A plausible linear-phase correction for the demo tops: a broad dip
+  /// around 1.2 kHz and a lift above 8 kHz (frequency sampling, 512 taps,
+  /// Hann window). Demo data only.
+  static final FirFilter demoTopFir = () {
+    const n = FirFilter.tapCount;
+    const fs = 48000.0;
+    double db(double f) {
+      if (f <= 0) return 0;
+      final o = log(f) / ln2;
+      final dip = -1.5 * exp(-pow((o - log(1200) / ln2) / 0.7, 2));
+      final lift = 2.0 / (1 + exp(-(o - log(8000) / ln2) * 3));
+      return dip + lift;
+    }
+
+    const d = (n - 1) / 2;
+    final taps = List<double>.filled(n, 0);
+    for (var i = 0; i < n; i++) {
+      var acc = pow(10, db(0) / 20).toDouble();
+      for (var k = 1; k < n ~/ 2; k++) {
+        final mag = pow(10, db(k * fs / n) / 20).toDouble();
+        acc += 2 * mag * cos(2 * pi * k * (i - d) / n);
+      }
+      final w = 0.5 - 0.5 * cos(2 * pi * (i + 0.5) / n);
+      taps[i] = acc / n * w;
+    }
+    return FirFilter(name: 'Top LinPhase v2', taps: taps);
+  }();
 
   static const List<String> sourceNames = ['Mix L', 'Mix R', 'Playback', 'Spare'];
 

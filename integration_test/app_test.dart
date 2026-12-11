@@ -59,6 +59,10 @@ void main() {
     await run(tester, AppMode.demo, eqFlow);
   });
 
+  testWidgets('FIR: load, activate, remove', (tester) async {
+    await run(tester, AppMode.demo, firFlow);
+  });
+
   testWidgets('dynamics, output and device page (U5)', (tester) async {
     await run(tester, AppMode.demo, (h) => dynamicsFlow(h, host: '192.0.2.14'));
   });

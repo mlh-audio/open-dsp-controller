@@ -25,6 +25,11 @@ Shipped with the app (pub packages from pubspec.lock, plus the SDK)
 - path_provider 2.1.6, path_provider_platform_interface 2.1.3,
   path_provider_foundation 2.6.0, path_provider_windows 2.3.0: BSD-3-Clause
   (settings and show library folder, U3a)
+- file_selector 1.1.0 with file_selector_platform_interface 2.7.0,
+  file_selector_macos 0.9.5+2, file_selector_windows 0.9.3+6,
+  file_selector_ios 0.5.3+7 (and the unused android/linux/web
+  implementations), cross_file 0.3.5+5, http 1.7.0, http_parser 4.1.3,
+  typed_data 1.4.0: BSD-3-Clause (FIR file dialog, U4)
 - plugin_platform_interface 2.1.8, platform 3.2.0, path 1.9.1, ffi 2.2.0,
   objective_c 9.6.4 (with code_assets 2.2.0, hooks 2.2.0): BSD-3-Clause
 

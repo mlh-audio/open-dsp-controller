@@ -176,6 +176,22 @@ void main() {
     );
 
     testApp(
+      'workspace fir $tag',
+      (h) async {
+        // Output 3 of the first amp (Top L): demo FIR, active, curve.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_fir_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace limiter $tag',
       (h) async {
         // Sub L of the first amp limits a little; its peak limiter is

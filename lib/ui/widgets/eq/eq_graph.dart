@@ -446,6 +446,16 @@ Path _curve(EqGeometry g, FrequencyResponse r, List<double> values) {
   return path;
 }
 
+/// Dots along [path], every 5 px.
+void _dotted(Canvas canvas, Path path, Paint paint) {
+  for (final m in path.computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += 5) {
+      final tan = m.getTangentForOffset(d);
+      if (tan != null) canvas.drawCircle(tan.position, 1.1, paint);
+    }
+  }
+}
+
 /// Paints the magnitude graph. Repaints only when its inputs change.
 class EqGraphPainter extends CustomPainter {
   EqGraphPainter({
@@ -522,6 +532,17 @@ class EqGraphPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = sel ? 1.4 : 1
           ..color = (sel ? t.accent : t.textTertiary).withValues(alpha: sel ? 0.7 : 0.35),
+      );
+    }
+
+    // FIR (outputs): dotted, faint when bypassed (spec 5.3 legend).
+    final fir = response.fir;
+    if (fir != null) {
+      final firPath = _curve(g, fir, [for (final v in fir.magnitudeDb) g.yOf(v)]);
+      _dotted(
+        canvas,
+        firPath,
+        Paint()..color = t.hint.withValues(alpha: response.firActive ? 0.9 : 0.4),
       );
     }
 

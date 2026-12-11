@@ -8,6 +8,54 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U4 part 2: FIR panel
+
+FIR of every output (UI spec 5.4, dangerous actions spec 9): read, load
+from a file, remove, bypass, with read-back verification.
+
+#### Added
+- FIR panel in the amp page (FIR block of outputs): name from the device,
+  `512 taps · 10.7 ms at 48 kHz (assumed)`, computed magnitude curve,
+  active/bypassed switch (verified single command), `Load file…`,
+  `Remove`, `Read back`, and `Load previous` (the FIR in place before the
+  last load or remove, same confirmation: undo per addendum 8). The FIR is
+  read when the panel or an output's EQ editor opens.
+- Load is confirmed in a dialog: amp and output, file name and number of
+  values (zero padding shown), preview curve, editable name (printable
+  ASCII, max. 32), "mute the output during the transfer" (default from
+  settings). Then: progress with status text, read-back compared with
+  tolerance 1e-6, result `loaded and read back: matches (largest
+  difference …)` or the coded problem at the spot with `Send again`. A
+  freshly loaded FIR stays bypassed (factory state); the panel says so.
+- Coefficient files (`lib/app/fir_files.dart`): .txt/.text/.csv through
+  the system file dialog (`file_selector`, new dependency; macOS
+  entitlement `files.user-selected.read-only`). Unusable files show
+  `FIR_FILE_INVALID` with the reason (line number); Excel files get "save
+  as CSV". No file names in problems or diagnostics.
+- `Fleet.readFir/loadFir/removeFir/setFirBypass`; FIR failures are derived
+  problems in the problem center (top bar counter) and clear with the next
+  good read or transfer; event log entries `FIR loaded/removed/failed`.
+- EQ graph of outputs: the FIR as a dotted curve (legend `··· FIR
+  active/bypassed`), included in the total and the phase/group delay while
+  active (`FrequencyResponse.fir`, `ChannelEqResponse.firTaps`).
+- The total phase and group delay leave the active FIR's latency (largest
+  tap) out, labelled `FIR latency … ms left out of phase`; otherwise a
+  linear-phase FIR wraps the phase every ~190 Hz.
+- Block chain tiles: summary parts on their own line (`HP 30 Hz` /
+  `LP 100 Hz`), numbers kept with their unit, full text in a tooltip; an
+  output's matrix block lists only its inputs. The EQ editor opened from HP/LP is titled
+  `Crossover (HP/LP) and EQ`.
+- Demo: the tops of the first amp carry a linear-phase FIR, active; other
+  outputs have the factory state (pass-through, bypassed).
+- Tests: FIR response maths, file reading, 10 widget tests, FIR flow
+  (desktop, iPad, on-device integration), golden `workspace fir` (8
+  variants); EQ goldens regenerated (FIR curve).
+
+#### Not in this step
+- .xls import: the only pure-Dart BIFF reader found (`excel2003` 1.0.0, MIT)
+  is very new and could not be vetted here; save as CSV instead.
+- The progress bar is indeterminate: the transfer reports no percentage.
+
 ### U5: dynamics, output and device
 
 Editors for the output chain's noise gate, limiters and output stage, and a
