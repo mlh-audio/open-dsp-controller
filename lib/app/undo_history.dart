@@ -10,17 +10,45 @@ class UndoStep {
     required Map<DeviceParameter, Object> before,
     required Map<DeviceParameter, Object> after,
   }) : before = Map.unmodifiable(before),
-       after = Map.unmodifiable(after);
+       after = Map.unmodifiable(after),
+       parts = const [],
+       onTravel = null,
+       _what = null;
+
+  /// One step over several amps (a group change, U6): undo and redo write
+  /// every part, each verified on its own amp. [name] is the group name,
+  /// [what] what changed (`volume`, `mute`, `PEQ`).
+  UndoStep.compound({
+    required String name,
+    required String this._what,
+    required List<UndoStep> parts,
+    this.onTravel,
+  }) : host = '',
+       deviceName = name,
+       before = const {},
+       after = const {},
+       parts = List.unmodifiable(parts);
 
   final String host;
 
-  /// Amp name when the step was made, for tooltips and the event log.
+  /// Amp name when the step was made, for tooltips and the event log
+  /// (group name for a compound step).
   final String deviceName;
   final Map<DeviceParameter, Object> before;
   final Map<DeviceParameter, Object> after;
 
+  /// The per-amp steps of a compound step; empty for a single-amp step.
+  final List<UndoStep> parts;
+
+  /// Called after undo (true) or redo (false) of a compound step was
+  /// confirmed, so app-side values (the group's offset) follow.
+  final void Function(bool undo)? onTravel;
+  final String? _what;
+
+  bool get isCompound => parts.isNotEmpty;
+
   /// `out1.volume, out1.mute` (field names as in the event log).
-  String get what => before.keys.map((p) => p.name).join(', ');
+  String get what => _what ?? before.keys.map((p) => p.name).join(', ');
 
   /// The parameters whose value on the device is no longer [expected]
   /// (changed outside the app, spec 7.4). Empty: safe to write.

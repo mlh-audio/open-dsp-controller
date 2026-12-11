@@ -67,6 +67,10 @@ void main() {
     await run(tester, AppMode.demo, (h) => dynamicsFlow(h, host: '192.0.2.14'));
   });
 
+  testWidgets('groups (U6)', (tester) async {
+    await run(tester, AppMode.demo, groupsFlow);
+  });
+
   testWidgets('network setup: static address and back (U8)', (tester) async {
     await run(tester, AppMode.demo, networkFlow);
   });

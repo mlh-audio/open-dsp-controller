@@ -7,6 +7,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'group_widgets.dart';
 import 'inline_name.dart';
 import 'panel.dart';
 import 'state_badges.dart';
@@ -27,7 +28,15 @@ class Sidebar extends StatelessWidget {
     required this.onGo,
     required this.onOpenAmp,
     required this.enabled,
+    this.selectedGroup,
+    this.onOpenGroup,
   });
+
+  /// The group open on the groups screen.
+  final String? selectedGroup;
+
+  /// Opens a group (null: the list of groups).
+  final ValueChanged<String?>? onOpenGroup;
 
   final AppController controller;
 
@@ -121,15 +130,61 @@ class Sidebar extends StatelessWidget {
                       onTap: () => onOpenAmp(d.host),
                     ),
                 const SizedBox(height: AppSpace.l),
-                _Heading(l10n.navGroups),
-                SidebarItem(
-                  key: AppKeys.navGroups,
-                  icon: const Icon(Icons.layers_outlined, size: 18),
-                  label: l10n.sidebarNoGroups,
-                  muted: true,
-                  selected: selected == SidebarTarget.groups,
-                  onTap: () => onGo(SidebarTarget.groups),
+                _Heading(
+                  l10n.navGroups,
+                  action: IconButton(
+                    key: AppKeys.sidebarNewGroup,
+                    tooltip: l10n.groupNewEmpty,
+                    iconSize: 16,
+                    visualDensity: VisualDensity.compact,
+                    color: t.textTertiary,
+                    icon: const Icon(Icons.add_rounded),
+                    onPressed: !enabled || controller.show == null
+                        ? null
+                        : () async {
+                            final groups = controller.groups;
+                            final name = await askGroupName(
+                              context,
+                              suggested: l10n.groupDefaultName(groups.groups.length + 1),
+                            );
+                            if (name == null) return;
+                            final g = groups.create(name, const []);
+                            if (g != null) onOpenGroup?.call(g.id);
+                          },
+                  ),
                 ),
+                if (controller.groups.groups.isEmpty)
+                  SidebarItem(
+                    key: AppKeys.navGroups,
+                    icon: const Icon(Icons.layers_outlined, size: 18),
+                    label: l10n.sidebarNoGroups,
+                    muted: true,
+                    selected: selected == SidebarTarget.groups,
+                    onTap: () => onGo(SidebarTarget.groups),
+                  )
+                else
+                  for (final g in controller.groups.groups)
+                    SidebarItem(
+                      key: AppKeys.sidebarGroup(g.id),
+                      icon: const Icon(Icons.layers_outlined, size: 18),
+                      label: g.name,
+                      trailing: formatOffset(context, g.volumeOffsetDb),
+                      selected: selectedGroup == g.id,
+                      semanticsLabel: l10n.sidebarGroupSemantics(
+                        g.name,
+                        formatOffset(context, g.volumeOffsetDb),
+                      ),
+                      onTap: () => onOpenGroup?.call(g.id),
+                    ),
+                if (controller.groups.groups.isNotEmpty)
+                  SidebarItem(
+                    key: AppKeys.navGroups,
+                    icon: const Icon(Icons.more_horiz_rounded, size: 18),
+                    label: l10n.sidebarAllGroups,
+                    muted: true,
+                    selected: selected == SidebarTarget.groups && selectedGroup == null,
+                    onTap: () => onOpenGroup?.call(null),
+                  ),
               ],
             ),
           ),

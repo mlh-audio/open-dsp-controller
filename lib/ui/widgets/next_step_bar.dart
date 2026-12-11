@@ -25,6 +25,7 @@ class NextStepBar extends StatelessWidget {
       NextStep.nameAmps => l10n.hintNameAmps,
       NextStep.addLocations => l10n.hintAddLocations,
       NextStep.nameOutputs => l10n.hintNameOutputs,
+      NextStep.buildGroups => l10n.hintBuildGroups,
     };
     final VoidCallback? action = switch (step) {
       NextStep.findAmps when controller.mode == AppMode.live && fleet != null =>

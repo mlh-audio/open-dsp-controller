@@ -37,6 +37,7 @@ void main() {
     size: TestSizes.ipad,
   );
   testApp('dynamics, output and device page (U5)', dynamicsFlow);
+  testApp('groups: select, relative level, mute, group EQ, undo (U6)', groupsFlow);
   testApp(
     'dynamics and device page on the newer platform, in German',
     (h) => dynamicsFlow(h, host: '192.0.2.14'),

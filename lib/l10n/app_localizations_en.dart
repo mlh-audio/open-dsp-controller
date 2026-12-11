@@ -2947,4 +2947,328 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get evHostMoved => 'Amp moved to another address';
+
+  @override
+  String groupTagSemantics(String name) {
+    return 'Group $name';
+  }
+
+  @override
+  String get memberConfirmed => 'confirmed';
+
+  @override
+  String get memberSending => 'sending';
+
+  @override
+  String memberDeviatingValues(String set, String device) {
+    return 'deviating · set $set / amp $device dB';
+  }
+
+  @override
+  String get memberDeviating => 'deviating';
+
+  @override
+  String get memberFailed => 'not reached';
+
+  @override
+  String get memberOffline => 'offline · nothing sent';
+
+  @override
+  String get memberClamped => 'at range end';
+
+  @override
+  String get groupNewTitle => 'New group';
+
+  @override
+  String get groupNameLabel => 'Name';
+
+  @override
+  String get groupCreate => 'Create';
+
+  @override
+  String get groupMoveTitle => 'Move channels to this group?';
+
+  @override
+  String groupMoveBody(String list) {
+    return 'A channel can be in one group only. These channels leave their group: $list.';
+  }
+
+  @override
+  String get groupMove => 'Move';
+
+  @override
+  String groupDefaultName(int n) {
+    return 'Group $n';
+  }
+
+  @override
+  String get groupsEmptyTitle => 'No groups yet';
+
+  @override
+  String get groupsEmptyBody =>
+      'Groups move several channels together, across amps. Select channels on the overview and choose “Group from selection”, or take a suggestion below.';
+
+  @override
+  String groupMembersOnAmps(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+      zero: 'no channels',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+      zero: 'no amp',
+    );
+    return '$_temp0 on $_temp1';
+  }
+
+  @override
+  String get groupsSelectOnOverview => 'Select channels on the overview';
+
+  @override
+  String get groupNewEmpty => 'New empty group';
+
+  @override
+  String get groupsSuggested => 'Suggested from channel names';
+
+  @override
+  String groupNameSemantics(String name) {
+    return 'Group name $name, double-click to rename';
+  }
+
+  @override
+  String get groupRelativeHint => 'the fader moves every channel by the same step';
+
+  @override
+  String get groupDelete => 'Delete group';
+
+  @override
+  String groupDeleteTitle(String name) {
+    return 'Delete group “$name”?';
+  }
+
+  @override
+  String get groupDeleteBody =>
+      'The channels keep their current values on the amps. Bands the group reserved stay as they are.';
+
+  @override
+  String get groupLevel => 'Group level';
+
+  @override
+  String groupLevelSemantics(String name) {
+    return '$name group level, relative';
+  }
+
+  @override
+  String groupMuteSemantics(String name) {
+    return '$name group mute';
+  }
+
+  @override
+  String groupFaderSemantics(String name) {
+    return '$name group fader, relative';
+  }
+
+  @override
+  String get groupRelative => 'relative';
+
+  @override
+  String groupClamped(String list) {
+    return 'At the end of its level range, difference not kept: $list';
+  }
+
+  @override
+  String get groupMuteMixed => 'some muted';
+
+  @override
+  String get groupMuteMixedShort => 'Mixed';
+
+  @override
+  String get groupMuteButton => 'Mute';
+
+  @override
+  String get groupMembers => 'Members';
+
+  @override
+  String groupRetryAll(int count) {
+    return 'Retry all ($count)';
+  }
+
+  @override
+  String get groupRetry => 'Retry';
+
+  @override
+  String get groupNoMembers =>
+      'No channels yet. Select channels on the overview and choose “Add to group”.';
+
+  @override
+  String get groupNoMembersShort => 'No channels yet.';
+
+  @override
+  String groupMemberRemove(String name) {
+    return 'Remove $name from the group';
+  }
+
+  @override
+  String get groupAddChannels => 'Add channels';
+
+  @override
+  String get groupEq => 'Group EQ';
+
+  @override
+  String groupEqReserved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bands reserved',
+      one: '1 band reserved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupEqNone => 'no bands reserved';
+
+  @override
+  String get groupEqBandCount => 'Bands for this group';
+
+  @override
+  String get groupEqReserve => 'Reserve bands';
+
+  @override
+  String groupEqSlots(String list) {
+    return 'Bands $list · change';
+  }
+
+  @override
+  String get groupEqInfo =>
+      'The group writes only its reserved bands. HP/LP and the other bands stay per channel.';
+
+  @override
+  String get groupEqConflicts => 'Not written by the group';
+
+  @override
+  String groupConflictInUse(String name, int slot, String value) {
+    return '$name: band $slot is in use ($value).';
+  }
+
+  @override
+  String groupConflictOtherGroup(String name, int slot, String group) {
+    return '$name: band $slot belongs to group “$group”.';
+  }
+
+  @override
+  String get groupTakeOver => 'Take over';
+
+  @override
+  String get groupTakeOverTitle => 'Take over band for the group?';
+
+  @override
+  String groupTakeOverBody(String name, int slot, String value, String group) {
+    return 'Band $slot of $name is now: $value. The group “$group” will write its own value there; the old value is overwritten.';
+  }
+
+  @override
+  String get groupLeaveOut => 'Leave out of group EQ';
+
+  @override
+  String groupExcluded(String name) {
+    return '$name is left out of the group EQ.';
+  }
+
+  @override
+  String get groupTakeBackIn => 'Take back in';
+
+  @override
+  String get groupChooseTitle => 'Bands for the group EQ';
+
+  @override
+  String groupChooseBody(int count) {
+    return 'Choose up to $count. Bands in use stay untouched on those channels until you take them over.';
+  }
+
+  @override
+  String get groupSlotFree => 'free on every channel';
+
+  @override
+  String groupSlotUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in use on $count channels',
+      one: 'in use on 1 channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupChooseApply => 'Use these bands';
+
+  @override
+  String groupTagCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Group · $count channels',
+      one: 'Group · 1 channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupOpen => 'Open group';
+
+  @override
+  String groupOffsetRelative(String value) {
+    return '$value dB relative';
+  }
+
+  @override
+  String get selectDone => 'Done';
+
+  @override
+  String get selectChannels => 'Select';
+
+  @override
+  String channelsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels selected',
+      one: '1 channel selected',
+      zero: 'No channels selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupFromSelection => 'Group from selection';
+
+  @override
+  String get addToGroup => 'Add to group';
+
+  @override
+  String get colGroup => 'Group';
+
+  @override
+  String selectChannelSemantics(String name) {
+    return 'Select $name';
+  }
+
+  @override
+  String sidebarGroupSemantics(String name, String value) {
+    return 'Group $name, $value dB relative';
+  }
+
+  @override
+  String get sidebarAllGroups => 'All groups';
+
+  @override
+  String get hintBuildGroups =>
+      'build groups. Select channels on the overview and choose “Group from selection”.';
 }

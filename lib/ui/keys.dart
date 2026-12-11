@@ -368,4 +368,77 @@ abstract final class AppKeys {
   static const diagSave = ValueKey('btn_diag_save');
   static const diagResult = ValueKey('diag_result');
   static const eventLogDiagSave = ValueKey('btn_event_log_diag_save');
+
+  // Groups (U6, spec 6, addendum 6).
+  static ValueKey<String> sidebarGroup(String id) => ValueKey('sidebar_group_$id');
+  static const sidebarNewGroup = ValueKey('btn_sidebar_new_group');
+  static const groupsEmpty = ValueKey('groups_empty');
+  static ValueKey<String> groupListItem(String id) => ValueKey('group_list_$id');
+  static const groupsSelectOnOverview = ValueKey('btn_groups_select_on_overview');
+  static const groupsNewEmpty = ValueKey('btn_groups_new_empty');
+  static ValueKey<String> groupSuggestion(String name) => ValueKey('btn_group_suggestion_$name');
+  static const groupNameField = ValueKey('field_group_name');
+  static const groupNameCancel = ValueKey('btn_group_name_cancel');
+  static const groupNameConfirm = ValueKey('btn_group_name_confirm');
+  static const groupMoveCancel = ValueKey('btn_group_move_cancel');
+  static const groupMoveConfirm = ValueKey('btn_group_move_confirm');
+  static const groupName = ValueKey('group_name');
+  static const groupNameInline = ValueKey('group_name_inline');
+  static const groupDelete = ValueKey('btn_group_delete');
+  static const groupDeleteCancel = ValueKey('btn_group_delete_cancel');
+  static const groupDeleteConfirm = ValueKey('btn_group_delete_confirm');
+  static ValueKey<String> groupOffset(String id) => ValueKey('group_offset_$id');
+  static ValueKey<String> groupMute(String id) => ValueKey('btn_group_mute_$id');
+  static ValueKey<String> groupFader(String id) => ValueKey('group_fader_$id');
+  static ValueKey<String> groupMinus(String id) => ValueKey('btn_group_minus_$id');
+  static ValueKey<String> groupPlus(String id) => ValueKey('btn_group_plus_$id');
+  static ValueKey<String> groupClamped(String id) => ValueKey('group_clamped_$id');
+  static ValueKey<String> groupRetryAll(String id) => ValueKey('btn_group_retry_all_$id');
+  static ValueKey<String> groupMember(String id, String m) => ValueKey('group_member_${id}_$m');
+  static ValueKey<String> groupMemberState(String id, String m) =>
+      ValueKey('group_member_state_${id}_$m');
+  static ValueKey<String> groupMemberRetry(String id, String m) =>
+      ValueKey('btn_group_member_retry_${id}_$m');
+  static ValueKey<String> groupMemberRemove(String id, String m) =>
+      ValueKey('btn_group_member_remove_${id}_$m');
+  static ValueKey<String> groupAddChannels(String id) => ValueKey('btn_group_add_channels_$id');
+  static ValueKey<String> groupEq(String id) => ValueKey('group_eq_$id');
+  static ValueKey<String> groupEqCount(String id) => ValueKey('group_eq_count_$id');
+  static ValueKey<String> groupEqReserve(String id) => ValueKey('btn_group_eq_reserve_$id');
+  static ValueKey<String> groupEqChoose(String id) => ValueKey('btn_group_eq_choose_$id');
+  static const groupEqInfo = ValueKey('group_eq_info');
+  static ValueKey<String> groupBand(String id, int slot) => ValueKey('group_band_${id}_$slot');
+  static ValueKey<String> groupBandOn(String id, int slot) => ValueKey('group_band_on_${id}_$slot');
+  static ValueKey<String> groupBandType(String id, int slot) =>
+      ValueKey('group_band_type_${id}_$slot');
+  static ValueKey<String> groupBandFreq(String id, int slot) =>
+      ValueKey('group_band_freq_${id}_$slot');
+  static ValueKey<String> groupBandGain(String id, int slot) =>
+      ValueKey('group_band_gain_${id}_$slot');
+  static ValueKey<String> groupBandQ(String id, int slot) => ValueKey('group_band_q_${id}_$slot');
+  static ValueKey<String> groupConflict(String id, String c) => ValueKey('group_conflict_${id}_$c');
+  static ValueKey<String> groupConflictTakeOver(String id, String c) =>
+      ValueKey('btn_group_conflict_take_${id}_$c');
+  static ValueKey<String> groupConflictLeaveOut(String id, String c) =>
+      ValueKey('btn_group_conflict_leave_${id}_$c');
+  static const groupTakeOverCancel = ValueKey('btn_group_take_over_cancel');
+  static const groupTakeOverConfirm = ValueKey('btn_group_take_over_confirm');
+  static ValueKey<String> groupTakeBackIn(String id, String m) =>
+      ValueKey('btn_group_take_back_${id}_$m');
+  static ValueKey<String> groupSlotOption(int slot) => ValueKey('group_slot_option_$slot');
+  static const groupSlotCancel = ValueKey('btn_group_slot_cancel');
+  static const groupSlotConfirm = ValueKey('btn_group_slot_confirm');
+  static const groupInspector = ValueKey('group_inspector');
+  static const groupInspectorOpen = ValueKey('btn_group_inspector_open');
+  static const inspectorGroup = ValueKey('insp_group');
+
+  // Overview selection (addendum 4.2).
+  static const overviewSelect = ValueKey('btn_overview_select');
+  static ValueKey<String> rowSelect(String host, int ch) => ValueKey('row_select_${host}_$ch');
+  static ValueKey<String> rowGroup(String host, int ch) => ValueKey('row_group_${host}_$ch');
+  static const selectionBar = ValueKey('selection_bar');
+  static const selectionGroup = ValueKey('btn_selection_group');
+  static const selectionAddToGroup = ValueKey('btn_selection_add_to_group');
+  static const selectionCancel = ValueKey('btn_selection_cancel');
+  static ValueKey<String> addToGroupItem(String id) => ValueKey('menu_add_to_group_$id');
 }

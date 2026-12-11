@@ -5084,6 +5084,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amp moved to another address'**
   String get evHostMoved;
+
+  /// No description provided for @groupTagSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {name}'**
+  String groupTagSemantics(String name);
+
+  /// No description provided for @memberConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed'**
+  String get memberConfirmed;
+
+  /// No description provided for @memberSending.
+  ///
+  /// In en, this message translates to:
+  /// **'sending'**
+  String get memberSending;
+
+  /// No description provided for @memberDeviatingValues.
+  ///
+  /// In en, this message translates to:
+  /// **'deviating · set {set} / amp {device} dB'**
+  String memberDeviatingValues(String set, String device);
+
+  /// No description provided for @memberDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'deviating'**
+  String get memberDeviating;
+
+  /// No description provided for @memberFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'not reached'**
+  String get memberFailed;
+
+  /// No description provided for @memberOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'offline · nothing sent'**
+  String get memberOffline;
+
+  /// No description provided for @memberClamped.
+  ///
+  /// In en, this message translates to:
+  /// **'at range end'**
+  String get memberClamped;
+
+  /// No description provided for @groupNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get groupNewTitle;
+
+  /// No description provided for @groupNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get groupNameLabel;
+
+  /// No description provided for @groupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get groupCreate;
+
+  /// No description provided for @groupMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move channels to this group?'**
+  String get groupMoveTitle;
+
+  /// No description provided for @groupMoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A channel can be in one group only. These channels leave their group: {list}.'**
+  String groupMoveBody(String list);
+
+  /// No description provided for @groupMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get groupMove;
+
+  /// No description provided for @groupDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {n}'**
+  String groupDefaultName(int n);
+
+  /// No description provided for @groupsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet'**
+  String get groupsEmptyTitle;
+
+  /// No description provided for @groupsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups move several channels together, across amps. Select channels on the overview and choose “Group from selection”, or take a suggestion below.'**
+  String get groupsEmptyBody;
+
+  /// No description provided for @groupMembersOnAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no channels} =1{1 channel} other{{count} channels}} on {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}'**
+  String groupMembersOnAmps(int count, int amps);
+
+  /// No description provided for @groupsSelectOnOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Select channels on the overview'**
+  String get groupsSelectOnOverview;
+
+  /// No description provided for @groupNewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'New empty group'**
+  String get groupNewEmpty;
+
+  /// No description provided for @groupsSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from channel names'**
+  String get groupsSuggested;
+
+  /// No description provided for @groupNameSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name {name}, double-click to rename'**
+  String groupNameSemantics(String name);
+
+  /// No description provided for @groupRelativeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'the fader moves every channel by the same step'**
+  String get groupRelativeHint;
+
+  /// No description provided for @groupDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get groupDelete;
+
+  /// No description provided for @groupDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group “{name}”?'**
+  String groupDeleteTitle(String name);
+
+  /// No description provided for @groupDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The channels keep their current values on the amps. Bands the group reserved stay as they are.'**
+  String get groupDeleteBody;
+
+  /// No description provided for @groupLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group level'**
+  String get groupLevel;
+
+  /// No description provided for @groupLevelSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} group level, relative'**
+  String groupLevelSemantics(String name);
+
+  /// No description provided for @groupMuteSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} group mute'**
+  String groupMuteSemantics(String name);
+
+  /// No description provided for @groupFaderSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} group fader, relative'**
+  String groupFaderSemantics(String name);
+
+  /// No description provided for @groupRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'relative'**
+  String get groupRelative;
+
+  /// No description provided for @groupClamped.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of its level range, difference not kept: {list}'**
+  String groupClamped(String list);
+
+  /// No description provided for @groupMuteMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'some muted'**
+  String get groupMuteMixed;
+
+  /// No description provided for @groupMuteMixedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get groupMuteMixedShort;
+
+  /// No description provided for @groupMuteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get groupMuteButton;
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get groupMembers;
+
+  /// No description provided for @groupRetryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry all ({count})'**
+  String groupRetryAll(int count);
+
+  /// No description provided for @groupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get groupRetry;
+
+  /// No description provided for @groupNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No channels yet. Select channels on the overview and choose “Add to group”.'**
+  String get groupNoMembers;
+
+  /// No description provided for @groupNoMembersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No channels yet.'**
+  String get groupNoMembersShort;
+
+  /// No description provided for @groupMemberRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the group'**
+  String groupMemberRemove(String name);
+
+  /// No description provided for @groupAddChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Add channels'**
+  String get groupAddChannels;
+
+  /// No description provided for @groupEq.
+  ///
+  /// In en, this message translates to:
+  /// **'Group EQ'**
+  String get groupEq;
+
+  /// No description provided for @groupEqReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 band reserved} other{{count} bands reserved}}'**
+  String groupEqReserved(int count);
+
+  /// No description provided for @groupEqNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no bands reserved'**
+  String get groupEqNone;
+
+  /// No description provided for @groupEqBandCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands for this group'**
+  String get groupEqBandCount;
+
+  /// No description provided for @groupEqReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve bands'**
+  String get groupEqReserve;
+
+  /// No description provided for @groupEqSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands {list} · change'**
+  String groupEqSlots(String list);
+
+  /// No description provided for @groupEqInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The group writes only its reserved bands. HP/LP and the other bands stay per channel.'**
+  String get groupEqInfo;
+
+  /// No description provided for @groupEqConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Not written by the group'**
+  String get groupEqConflicts;
+
+  /// No description provided for @groupConflictInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: band {slot} is in use ({value}).'**
+  String groupConflictInUse(String name, int slot, String value);
+
+  /// No description provided for @groupConflictOtherGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: band {slot} belongs to group “{group}”.'**
+  String groupConflictOtherGroup(String name, int slot, String group);
+
+  /// No description provided for @groupTakeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over'**
+  String get groupTakeOver;
+
+  /// No description provided for @groupTakeOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over band for the group?'**
+  String get groupTakeOverTitle;
+
+  /// No description provided for @groupTakeOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {slot} of {name} is now: {value}. The group “{group}” will write its own value there; the old value is overwritten.'**
+  String groupTakeOverBody(String name, int slot, String value, String group);
+
+  /// No description provided for @groupLeaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out of group EQ'**
+  String get groupLeaveOut;
+
+  /// No description provided for @groupExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is left out of the group EQ.'**
+  String groupExcluded(String name);
+
+  /// No description provided for @groupTakeBackIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back in'**
+  String get groupTakeBackIn;
+
+  /// No description provided for @groupChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands for the group EQ'**
+  String get groupChooseTitle;
+
+  /// No description provided for @groupChooseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to {count}. Bands in use stay untouched on those channels until you take them over.'**
+  String groupChooseBody(int count);
+
+  /// No description provided for @groupSlotFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free on every channel'**
+  String get groupSlotFree;
+
+  /// No description provided for @groupSlotUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{in use on 1 channel} other{in use on {count} channels}}'**
+  String groupSlotUsed(int count);
+
+  /// No description provided for @groupChooseApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these bands'**
+  String get groupChooseApply;
+
+  /// No description provided for @groupTagCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Group · 1 channel} other{Group · {count} channels}}'**
+  String groupTagCount(int count);
+
+  /// No description provided for @groupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open group'**
+  String get groupOpen;
+
+  /// No description provided for @groupOffsetRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} dB relative'**
+  String groupOffsetRelative(String value);
+
+  /// No description provided for @selectDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get selectDone;
+
+  /// No description provided for @selectChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectChannels;
+
+  /// No description provided for @channelsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No channels selected} =1{1 channel selected} other{{count} channels selected}}'**
+  String channelsSelected(int count);
+
+  /// No description provided for @groupFromSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Group from selection'**
+  String get groupFromSelection;
+
+  /// No description provided for @addToGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to group'**
+  String get addToGroup;
+
+  /// No description provided for @colGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get colGroup;
+
+  /// No description provided for @selectChannelSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {name}'**
+  String selectChannelSemantics(String name);
+
+  /// No description provided for @sidebarGroupSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {name}, {value} dB relative'**
+  String sidebarGroupSemantics(String name, String value);
+
+  /// No description provided for @sidebarAllGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'All groups'**
+  String get sidebarAllGroups;
+
+  /// No description provided for @hintBuildGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'build groups. Select channels on the overview and choose “Group from selection”.'**
+  String get hintBuildGroups;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

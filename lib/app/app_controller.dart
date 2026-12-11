@@ -11,6 +11,7 @@ import 'fir_files.dart';
 import 'event_log.dart';
 import 'log_store.dart';
 import 'fleet.dart';
+import 'group_controller.dart';
 import 'network_change.dart';
 import 'next_step.dart';
 import 'problem_center.dart';
@@ -20,6 +21,7 @@ import 'show_session.dart';
 import 'undo_history.dart';
 
 export 'eq_workbench.dart';
+export 'group_controller.dart';
 export 'fir_files.dart';
 export 'network_change.dart';
 export 'next_step.dart' show NextStep;
@@ -88,6 +90,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
        eventLog = eventLog ?? EventLog(),
        _settings = initialSettings {
     problems = ProblemCenter(this, clock: this.eventLog.now);
+    groups = GroupController(session: () => _show, fleet: () => _fleet)
+      ..addListener(notifyListeners);
     final store = logStore;
     if (store != null) this.eventLog.sink = store.append;
   }
@@ -99,6 +103,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// Where FIR coefficient files come from (system dialog in the app, a
   /// prepared file in tests).
   final FirFileSource firFiles;
+
+  /// Groups of the open show: create, relative volume, mute, group PEQ
+  /// with per-member results (U6).
+  late final GroupController groups;
 
   /// Computed EQ responses, A/B sets and the EQ clipboard (U4).
   final EqWorkbench eq = EqWorkbench();
@@ -294,6 +302,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await saveShow();
     _show = null;
     eq.clear();
+    groups.reset();
     final old = _fleet;
     _fleet = null;
     _mode = null;
@@ -360,6 +369,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     final old = _fleet;
     _fleet = null;
     eq.clear();
+    groups.reset();
     if (old != null) {
       old.removeListener(notifyListeners);
       await old.shutdown();
@@ -822,6 +832,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _disposed = true;
     problems.dispose();
     eq.dispose();
+    groups.dispose();
     unawaited(shutdown());
     super.dispose();
   }

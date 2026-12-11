@@ -9,6 +9,7 @@ import 'keys.dart';
 import 'l10n_ext.dart';
 import 'screens/about_screen.dart';
 import 'screens/channel_workspace_screen.dart';
+import 'screens/groups_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/settings_screen.dart';
@@ -57,6 +58,13 @@ class AppShellState extends State<AppShell> {
   late ShellDestination _destination = widget.initial;
   ShellWorkspace? _workspace;
   ShellSelection? _selection;
+
+  /// The group shown on the groups screen (null: the list).
+  String? _groupId;
+
+  /// Overview multi-select (addendum 4.2).
+  bool _picking = false;
+  final Set<GroupChannel> _picked = {};
 
   /// The amp page shows its `Device` page instead of a channel (U5).
   bool _devicePage = false;
@@ -144,6 +152,38 @@ class AppShellState extends State<AppShell> {
   }
 
   ShellDestination get destination => _destination;
+  String? get groupId => _groupId;
+
+  /// Opens the groups screen on [id] (null: the list of groups).
+  void openGroup(String? id) {
+    setState(() {
+      _destination = ShellDestination.groups;
+      _workspace = null;
+      _devicePage = false;
+      _groupId = id;
+    });
+    _closeDrawer();
+  }
+
+  /// The overview in selection mode (to build or fill a group).
+  void selectOnOverview() {
+    setState(() {
+      _destination = ShellDestination.overview;
+      _workspace = null;
+      _devicePage = false;
+      _picking = true;
+    });
+    _closeDrawer();
+  }
+
+  void _setPicking(bool on) => setState(() {
+    _picking = on;
+    if (!on) _picked.clear();
+  });
+
+  void _togglePick(GroupChannel c) => setState(() {
+    if (!_picked.remove(c)) _picked.add(c);
+  });
   ShellWorkspace? get workspace => _workspace;
   ShellSelection? get selection => _selection;
   bool get devicePage => _devicePage && _workspace != null;
@@ -154,6 +194,11 @@ class AppShellState extends State<AppShell> {
   /// Navigating (also to the overview itself) closes the amp page.
   void go(ShellDestination d) {
     setState(() {
+      if (d != ShellDestination.overview) {
+        _picking = false;
+        _picked.clear();
+      }
+      if (d == ShellDestination.groups && _destination != ShellDestination.groups) _groupId = null;
       _destination = d;
       _workspace = null;
       _devicePage = false;
@@ -230,6 +275,16 @@ class AppShellState extends State<AppShell> {
   }
 
   Widget _inspectorContent() {
+    final group = _destination == ShellDestination.groups && _workspace == null && _groupId != null
+        ? _c.groups.group(_groupId!)
+        : null;
+    if (group != null) {
+      return GroupInspector(
+        key: ValueKey('group_inspector_${group.id}'),
+        controller: _c,
+        group: group,
+      );
+    }
     final sel = _selection;
     final fleet = _c.fleet;
     final device = sel == null ? null : fleet?.device(sel.host);
@@ -247,6 +302,8 @@ class AppShellState extends State<AppShell> {
           ? ws.block
           : null,
       dynamicEq: _dynamicEq(sel.host),
+      groups: _c.groups,
+      onOpenGroup: openGroup,
       onOpenBlock: (b) {
         if (Navigator.of(context).canPop()) Navigator.of(context).maybePop();
         openWorkspace(sel.host, sel.channel, block: b);
@@ -278,7 +335,12 @@ class AppShellState extends State<AppShell> {
       _destination = widget.initial;
       _workspace = null;
       _selection = null;
+      _groupId = null;
+      _picking = false;
+      _picked.clear();
     }
+    // A group deleted meanwhile (or undone show) drops back to the list.
+    if (_groupId != null && _c.groups.group(_groupId!) == null) _groupId = null;
     final demo = _c.mode == AppMode.demo;
     final locked = _c.uiLocked;
     final fleet = _c.fleet;
@@ -306,6 +368,13 @@ class AppShellState extends State<AppShell> {
         onOpenChannel: openWorkspace,
         selected: _selection,
         onSelectChannel: select,
+        selection: OverviewSelection(
+          active: _picking,
+          picked: _picked,
+          onToggle: _togglePick,
+          onActive: _setPicking,
+        ),
+        onOpenGroup: openGroup,
       ),
       ShellDestination.livePage => PlaceholderScreen(
         key: AppKeys.screenLivePage,
@@ -318,10 +387,12 @@ class AppShellState extends State<AppShell> {
         icon: Icons.history_rounded,
         title: l10n.navScenes,
       ),
-      ShellDestination.groups => PlaceholderScreen(
-        key: AppKeys.screenGroups,
-        icon: Icons.layers_outlined,
-        title: l10n.navGroups,
+      ShellDestination.groups => GroupsScreen(
+        controller: _c,
+        groupId: _groupId,
+        onOpenGroup: openGroup,
+        onOpenChannel: openWorkspace,
+        onOverview: selectOnOverview,
       ),
       ShellDestination.settings => SettingsScreen(controller: _c),
     };
@@ -339,6 +410,8 @@ class AppShellState extends State<AppShell> {
               ShellDestination.settings => SidebarTarget.settings,
             },
       selectedHost: ws?.host,
+      selectedGroup: ws == null && _destination == ShellDestination.groups ? _groupId : null,
+      onOpenGroup: openGroup,
       onGo: (target) => go(switch (target) {
         SidebarTarget.livePage => ShellDestination.livePage,
         SidebarTarget.overview => ShellDestination.overview,
@@ -480,7 +553,10 @@ class AppShellState extends State<AppShell> {
       ShellDestination.livePage => l10n.navLivePage,
       ShellDestination.overview => l10n.navOverview,
       ShellDestination.scenes => l10n.navScenes,
-      ShellDestination.groups => l10n.navGroups,
+      ShellDestination.groups => switch (_groupId) {
+        final id? => _c.groups.group(id)?.name ?? l10n.navGroups,
+        null => l10n.navGroups,
+      },
       ShellDestination.settings => l10n.navSettings,
     };
   }

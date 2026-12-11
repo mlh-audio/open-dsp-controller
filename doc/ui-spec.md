@@ -354,6 +354,11 @@ channel block unless noted):
   old values), or leave the member out of the group EQ. All other bands and **HP/LP are never written by a group**
   [core: `applyGroupEq`]. The info line says so: "HP/LP and the other bands
   stay per channel."
+- Group level and mute are written as ordinary channel writes (volume,
+  mute) to every member, one verified transaction per amp, all amps in
+  parallel. The vendor's function list names a "group volume" command
+  (93); its payload is not documented, so the app does not use it. A
+  group change over several amps is one undo step.
 - **Per-member result** list: `confirmed`, `sending`, `deviating (set −2.5,
   device −4.0)`, `offline`, with `Retry` per member and `Retry all failed`.
   No sequence numbers here (they go to the log).
