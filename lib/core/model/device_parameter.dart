@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../platform/device_identity.dart';
 import '../protocol/function_codes.dart';
 import 'filter_band.dart';
 import 'sd_v118.dart';
@@ -83,6 +84,42 @@ enum ParameterKind {
   peakDecay,
   peakThreshold,
   peakBypass,
+
+  /// RMS limiter "auto" flag (byte +67 of the channel block; 1 = auto).
+  /// Newer-platform emulator: the device only stores it, the vendor
+  /// software then sets attack 16 ms and release 16 itself. Written by the
+  /// limiter engine (`LimiterTarget.rmsAuto`).
+  rmsAuto,
+
+  /// Selected analog input 0..3 of a channel (2196 + channel). The vendor
+  /// software labels them "Analog-1..4"; the firmware writes any byte into
+  /// the DSP input mux unchecked (newer-platform emulator).
+  analogInput,
+
+  /// Amplifier gain in dB per output (2216 + 4 x channel), set by the device
+  /// from its power class. Read only: the newer-platform emulator stored
+  /// neither an import nor the gain command (8) here.
+  amplifierGain,
+
+  // Dynamic EQ of a channel (block at +410, 105 bytes). index = band 0..3
+  // (crossover: 0..2). The firmware ignores the header io; it does not
+  // check the band index (see `DynamicEqCommands`).
+  deqAttack,
+  deqHold,
+  deqRelease,
+  deqKnee,
+
+  /// Four float32 values per band that the firmware turns into a level ->
+  /// gain table. Their meaning (threshold, ratio, range?) is not known.
+  deqPoints,
+
+  /// Three float32 crossover frequencies; stored by the block command 53
+  /// only, no DSP write seen in the emulator. Read only.
+  deqCrossover,
+
+  /// One byte for the whole block, 1 = bypassed (factory state). Every
+  /// value is stored by the firmware.
+  deqBypass,
 
   // Device-wide.
   standby,
@@ -179,6 +216,33 @@ class DeviceParameter {
     io: ChannelIo.input,
   );
 
+  /// Analog input (0..3) feeding [channel] (see [ParameterKind.analogInput]).
+  factory DeviceParameter.analogInput(int channel) =>
+      DeviceParameter._(ParameterKind.analogInput, channel: _ch(channel), io: ChannelIo.input);
+
+  /// Amplifier gain of output [channel] (read only).
+  factory DeviceParameter.amplifierGain(int channel) =>
+      DeviceParameter._(ParameterKind.amplifierGain, channel: _ch(channel), io: ChannelIo.output);
+
+  /// One field of a channel's dynamic EQ. [kind] must be one of
+  /// [deqKinds]; [band] is 0..3 (0..2 for [ParameterKind.deqCrossover]) and
+  /// null for [ParameterKind.deqBypass].
+  factory DeviceParameter.deq(ParameterKind kind, int channel, [int? band]) {
+    if (!deqKinds.contains(kind)) throw ArgumentError.value(kind, 'kind', 'not a dynamic EQ field');
+    if (kind == ParameterKind.deqBypass) {
+      if (band != null) throw ArgumentError.value(band, 'band', 'bypass is one byte per channel');
+      return DeviceParameter._(kind, channel: _ch(channel), io: ChannelIo.output);
+    }
+    if (band == null) throw ArgumentError.notNull('band');
+    final count = kind == ParameterKind.deqCrossover ? deqCrossoverCount : deqBandCount;
+    return DeviceParameter._(
+      kind,
+      channel: _ch(channel),
+      io: ChannelIo.output,
+      index: _idx(band, count, 'band'),
+    );
+  }
+
   factory DeviceParameter.filterBand(int channel, ChannelIo io, int slot) => DeviceParameter._(
     ParameterKind.filterBand,
     channel: _ch(channel),
@@ -210,6 +274,50 @@ class DeviceParameter {
     ParameterKind.peakDecay,
     ParameterKind.peakThreshold,
     ParameterKind.peakBypass,
+    ParameterKind.rmsAuto,
+  };
+
+  static const Set<ParameterKind> deqKinds = {
+    ParameterKind.deqAttack,
+    ParameterKind.deqHold,
+    ParameterKind.deqRelease,
+    ParameterKind.deqKnee,
+    ParameterKind.deqPoints,
+    ParameterKind.deqCrossover,
+    ParameterKind.deqBypass,
+  };
+
+  /// Bands of the dynamic EQ. The firmware does not check the band index of
+  /// its single commands: band 4 and above land in the next channel's
+  /// block (newer-platform emulator). Workaround: never more than this.
+  static const int deqBandCount = 4;
+  static const int deqCrossoverCount = 3;
+
+  /// Offset of the dynamic EQ block in a channel block, and its length.
+  static const int deqBlockOffset = 410;
+  static const int deqBlockLength = 105;
+
+  /// Kinds the newer platform writes with a single command of its own
+  /// (newer-platform emulator, write + read-back; E1 analysis Dec 2026).
+  /// On v118 they keep [writePath].
+  static const Set<ParameterKind> newerPlatformSingleCommands = {
+    ParameterKind.source,
+    ParameterKind.sourceName,
+    ParameterKind.speakerName,
+    ParameterKind.gainMatchingLevel,
+    ParameterKind.gainMatchingDelay,
+    ParameterKind.priorityFirst,
+    ParameterKind.prioritySecond,
+    ParameterKind.priorityBackup,
+    ParameterKind.priorityThreshold,
+    ParameterKind.rotaryLock,
+    ParameterKind.analogInput,
+    ParameterKind.deqAttack,
+    ParameterKind.deqHold,
+    ParameterKind.deqRelease,
+    ParameterKind.deqKnee,
+    ParameterKind.deqPoints,
+    ParameterKind.deqBypass,
   };
 
   static const int channelCount = SdImageV118.channelCount;
@@ -264,6 +372,16 @@ class DeviceParameter {
     ParameterKind.peakDecay => _c + 74,
     ParameterKind.peakThreshold => _c + 76,
     ParameterKind.peakBypass => _c + 80,
+    ParameterKind.rmsAuto => _c + 67,
+    ParameterKind.analogInput => 2196 + channel!,
+    ParameterKind.amplifierGain => 2216 + channel! * 4,
+    ParameterKind.deqAttack => _c + deqBlockOffset + index! * 2,
+    ParameterKind.deqHold => _c + deqBlockOffset + 8 + index! * 2,
+    ParameterKind.deqRelease => _c + deqBlockOffset + 16 + index! * 2,
+    ParameterKind.deqKnee => _c + deqBlockOffset + 24 + index!,
+    ParameterKind.deqPoints => _c + deqBlockOffset + 28 + index! * 16,
+    ParameterKind.deqCrossover => _c + deqBlockOffset + 92 + index! * 4,
+    ParameterKind.deqBypass => _c + deqBlockOffset + 104,
     ParameterKind.standby => 32,
     ParameterKind.rotaryLock => 33,
     ParameterKind.bridge => 34 + index!,
@@ -279,8 +397,16 @@ class DeviceParameter {
     ParameterKind.gainMatchingLevel ||
     ParameterKind.gainMatchingDelay ||
     ParameterKind.rmsThreshold ||
-    ParameterKind.peakThreshold => 4,
-    ParameterKind.rmsAttack || ParameterKind.peakHold || ParameterKind.peakDecay => 2,
+    ParameterKind.peakThreshold ||
+    ParameterKind.amplifierGain ||
+    ParameterKind.deqCrossover => 4,
+    ParameterKind.rmsAttack ||
+    ParameterKind.peakHold ||
+    ParameterKind.peakDecay ||
+    ParameterKind.deqAttack ||
+    ParameterKind.deqHold ||
+    ParameterKind.deqRelease => 2,
+    ParameterKind.deqPoints => 16,
     ParameterKind.sourceName || ParameterKind.speakerName => 16,
     ParameterKind.sceneName => 32,
     // Type byte + 3 floats; the reset byte after it is not part of the band.
@@ -288,6 +414,16 @@ class DeviceParameter {
     _ => 1,
   };
 
+  /// How this app writes the parameter on a device of generation [g]: the
+  /// newer platform has single commands for [newerPlatformSingleCommands];
+  /// everything else follows [writePath].
+  WritePath writePathOn(PlatformGeneration g) =>
+      g == PlatformGeneration.v119 && newerPlatformSingleCommands.contains(kind)
+      ? WritePath.singleCommand
+      : writePath;
+
+  /// How the v118 platform writes the parameter (see [writePathOn] for the
+  /// newer platform).
   WritePath get writePath => switch (kind) {
     ParameterKind.volume ||
     ParameterKind.mute ||
@@ -311,6 +447,7 @@ class DeviceParameter {
     ParameterKind.priorityBackup ||
     ParameterKind.priorityThreshold ||
     ParameterKind.rotaryLock ||
+    ParameterKind.analogInput ||
     ParameterKind.bridge ||
     ParameterKind.sceneName => WritePath.stateImport,
     // Output mode has its own adapter path (setOutputMode); filters and
@@ -340,7 +477,21 @@ class DeviceParameter {
     ParameterKind.noiseGate ||
     ParameterKind.firBypass ||
     ParameterKind.noiseGateThreshold ||
-    ParameterKind.mute => Evidence.provenEmulator,
+    ParameterKind.mute ||
+    // Newer-platform emulator, single write + read-back (E1, Dec 2026).
+    ParameterKind.rmsAuto ||
+    ParameterKind.analogInput ||
+    ParameterKind.amplifierGain ||
+    ParameterKind.rotaryLock ||
+    ParameterKind.sourceName ||
+    ParameterKind.speakerName ||
+    ParameterKind.gainMatchingLevel ||
+    ParameterKind.gainMatchingDelay ||
+    ParameterKind.deqAttack ||
+    ParameterKind.deqHold ||
+    ParameterKind.deqRelease ||
+    ParameterKind.deqKnee ||
+    ParameterKind.deqBypass => Evidence.provenEmulator,
     // Byte value meaning only from our own preset builder or field order.
     ParameterKind.matrixMute ||
     ParameterKind.source ||
@@ -348,10 +499,17 @@ class DeviceParameter {
     ParameterKind.prioritySecond ||
     ParameterKind.priorityBackup ||
     ParameterKind.priorityThreshold ||
-    ParameterKind.rotaryLock ||
-    ParameterKind.bridge => Evidence.derived,
+    ParameterKind.bridge ||
+    // Stored as sent; what the values do is not known.
+    ParameterKind.deqPoints ||
+    ParameterKind.deqCrossover => Evidence.derived,
     _ => Evidence.documented,
   };
+
+  /// True for functions the app keeps behind "unconfirmed functions" until
+  /// a device check: the dynamic EQ (the vendor software shows none for the
+  /// emulated model, so the meaning of its values is open).
+  bool get unconfirmedFunction => deqKinds.contains(kind);
 
   /// Field name in the style of the preset codec's diff output.
   String get name {
@@ -380,8 +538,17 @@ class DeviceParameter {
       ParameterKind.rmsBypass ||
       ParameterKind.peakBypass ||
       ParameterKind.standby ||
-      ParameterKind.rotaryLock => b.getUint8(0) != 0,
+      ParameterKind.rotaryLock ||
+      ParameterKind.deqBypass => b.getUint8(0) != 0,
       ParameterKind.firBypass => b.getUint8(0) != 0,
+      // 0xFF (erased EEPROM) reads as off.
+      ParameterKind.rmsAuto => b.getUint8(0) == 1,
+      ParameterKind.deqAttack ||
+      ParameterKind.deqHold ||
+      ParameterKind.deqRelease => b.getUint16(0, Endian.little),
+      ParameterKind.deqPoints => List<double>.unmodifiable([
+        for (var i = 0; i < 4; i++) b.getFloat32(i * 4, Endian.little),
+      ]),
       ParameterKind.priorityThreshold || ParameterKind.noiseGateThreshold => b.getInt8(0),
       ParameterKind.rmsAttack ||
       ParameterKind.peakHold ||
@@ -419,8 +586,19 @@ class DeviceParameter {
           ParameterKind.peakBypass ||
           ParameterKind.standby ||
           ParameterKind.rotaryLock ||
-          ParameterKind.firBypass:
+          ParameterKind.firBypass ||
+          ParameterKind.rmsAuto ||
+          ParameterKind.deqBypass:
         flag(_bool(value));
+      case ParameterKind.deqAttack || ParameterKind.deqHold || ParameterKind.deqRelease:
+        b.setUint16(0, _int(value, 0, 65535), Endian.little);
+      case ParameterKind.deqPoints:
+        if (value is! List || value.length != 4 || value.any((v) => v is! num)) {
+          throw ArgumentError.value(value, name, 'not four numbers');
+        }
+        for (var i = 0; i < 4; i++) {
+          b.setFloat32(i * 4, (value[i] as num).toDouble(), Endian.little);
+        }
       case ParameterKind.priorityThreshold || ParameterKind.noiseGateThreshold:
         b.setInt8(0, _int(value, -128, 127));
       case ParameterKind.rmsAttack || ParameterKind.peakHold || ParameterKind.peakDecay:
@@ -493,7 +671,9 @@ class DeviceParameter {
         ..add(DeviceParameter.priorityFirst(ch))
         ..add(DeviceParameter.prioritySecond(ch))
         ..add(DeviceParameter.priorityBackup(ch))
-        ..add(DeviceParameter.priorityThreshold(ch));
+        ..add(DeviceParameter.priorityThreshold(ch))
+        ..add(DeviceParameter.analogInput(ch))
+        ..add(DeviceParameter.amplifierGain(ch));
       for (var s = 0; s < 3; s++) {
         out
           ..add(DeviceParameter.gainMatchingLevel(ch, s))
@@ -514,6 +694,21 @@ class DeviceParameter {
       for (final k in limiterKinds) {
         out.add(DeviceParameter.limiter(k, ch));
       }
+      for (var band = 0; band < deqBandCount; band++) {
+        for (final k in [
+          ParameterKind.deqAttack,
+          ParameterKind.deqHold,
+          ParameterKind.deqRelease,
+          ParameterKind.deqKnee,
+          ParameterKind.deqPoints,
+        ]) {
+          out.add(DeviceParameter.deq(k, ch, band));
+        }
+      }
+      for (var i = 0; i < deqCrossoverCount; i++) {
+        out.add(DeviceParameter.deq(ParameterKind.deqCrossover, ch, i));
+      }
+      out.add(DeviceParameter.deq(ParameterKind.deqBypass, ch));
     }
     return out;
   }

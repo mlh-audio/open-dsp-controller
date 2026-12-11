@@ -10,6 +10,7 @@ import '../preset/scene_directory.dart';
 import '../problem/problem.dart';
 import '../session/device_session.dart';
 import 'device_identity.dart';
+import 'device_info.dart';
 import 'state_image_adapter.dart';
 import 'v118_adapter.dart';
 import 'v119_adapter.dart';
@@ -73,9 +74,18 @@ class LimiterTarget {
     this.peakDecayMs,
     this.peakThresholdVp,
     this.peakBypass,
+    this.rmsAuto,
   });
 
-  /// All limiter fields of one channel of a preset.
+  /// RMS limiter "auto" values of the vendor software (newer-platform
+  /// emulator, E1): with auto on it sends attack 16 ms and release 16 (x
+  /// attack) and locks both fields. The device itself only stores the flag.
+  static const int autoAttackMs = 16;
+  static const int autoRelease = 16;
+
+  /// All limiter fields of one channel of a preset. [rmsAuto] stays null:
+  /// an import carries the byte with the whole state, and whether the v118
+  /// firmware uses it is not known.
   factory LimiterTarget.fromPreset(ChannelPresetV118 ch) => LimiterTarget(
     rmsAttackMs: ch.rmsLimiter.attackMs,
     rmsRelease: ch.rmsLimiter.release,
@@ -96,6 +106,27 @@ class LimiterTarget {
   final double? peakThresholdVp;
   final bool? peakBypass;
 
+  /// RMS limiter auto flag (single command 48, newer platform only). True
+  /// also sets attack and release to [autoAttackMs] / [autoRelease] (see
+  /// [withAutoValues]); other values for them are refused.
+  final bool? rmsAuto;
+
+  /// This target with the values auto mode implies: attack and release are
+  /// filled in when [rmsAuto] is true.
+  LimiterTarget withAutoValues() => rmsAuto != true
+      ? this
+      : LimiterTarget(
+          rmsAttackMs: rmsAttackMs ?? autoAttackMs,
+          rmsRelease: rmsRelease ?? autoRelease,
+          rmsThresholdVrms: rmsThresholdVrms,
+          rmsBypass: rmsBypass,
+          peakHoldMs: peakHoldMs,
+          peakDecayMs: peakDecayMs,
+          peakThresholdVp: peakThresholdVp,
+          peakBypass: peakBypass,
+          rmsAuto: rmsAuto,
+        );
+
   bool get isEmpty =>
       rmsAttackMs == null &&
       rmsRelease == null &&
@@ -104,7 +135,8 @@ class LimiterTarget {
       peakHoldMs == null &&
       peakDecayMs == null &&
       peakThresholdVp == null &&
-      peakBypass == null;
+      peakBypass == null &&
+      rmsAuto == null;
 
   /// Field names (as in [LimiterState.fields]) whose stored value differs
   /// from this target. Floats are compared as stored (float32).
@@ -124,6 +156,7 @@ class LimiterTarget {
     cmp('peak.decay', peakDecayMs, s.peakDecayMs);
     cmp('peak.threshold', peakThresholdVp, s.peakThresholdVp);
     cmp('peak.bypass', peakBypass, s.peakBypass);
+    cmp('rms.auto', rmsAuto, s.rmsAuto);
     return out;
   }
 }
@@ -135,6 +168,7 @@ class LimiterState {
     required this.rmsRelease,
     required this.rmsThresholdVrms,
     required this.rmsBypass,
+    this.rmsAuto = false,
     required this.rmsMax,
     required this.peakHoldMs,
     required this.peakDecayMs,
@@ -158,6 +192,7 @@ class LimiterState {
       rmsRelease: b.getUint8(c + 61),
       rmsThresholdVrms: b.getFloat32(c + 62, Endian.little),
       rmsBypass: b.getUint8(c + 66) != 0,
+      rmsAuto: b.getUint8(c + 67) == 1,
       rmsMax: b.getFloat32(c + 68, Endian.little),
       peakHoldMs: b.getInt16(c + 72, Endian.little),
       peakDecayMs: b.getInt16(c + 74, Endian.little),
@@ -172,6 +207,10 @@ class LimiterState {
   final int rmsRelease;
   final double rmsThresholdVrms;
   final bool rmsBypass;
+
+  /// Byte +67 == 1: RMS auto on (newer-platform emulator; 0xFF from erased
+  /// memory reads as off).
+  final bool rmsAuto;
 
   /// Float the device keeps next to the threshold. Our documentation reads
   /// it as the device's own maximum; not interpreted for control.
@@ -209,6 +248,7 @@ class LimiterState {
     'peak.decay' => peakDecayMs,
     'peak.threshold' => peakThresholdVp,
     'peak.bypass' => peakBypass,
+    'rms.auto' => rmsAuto,
     _ => throw ArgumentError.value(field, 'field'),
   };
 
@@ -221,6 +261,7 @@ class LimiterState {
     'peak.decay',
     'peak.threshold',
     'peak.bypass',
+    'rms.auto',
   ];
 }
 
@@ -659,6 +700,36 @@ abstract interface class PlatformAdapter {
 
   /// Resets output [channel] to pass-through (unit impulse, name "---").
   Future<FirWriteResult> removeFir(int channel, {bool muteDuringTransfer = true});
+
+  // -- Device functions outside the state image (newer platform) -------------
+  //
+  // Proven in the newer-platform emulator (E1 analysis, Dec 2026). Other
+  // platforms throw [UnsupportedError] before anything is sent.
+
+  /// Reads serial number, run time and identifier (function 71). Never
+  /// written: that is a factory function.
+  Future<DeviceValueResult<DeviceInfo>> readDeviceInfo();
+
+  /// Reads whether identify ("wink") is on (function 83).
+  Future<DeviceValueResult<bool>> readIdentify();
+
+  /// Sets identify on or off with the explicit "set" form (status 0 + 0/1,
+  /// idempotent; the vendor software's button toggles instead) and reads
+  /// it back. The emulator has no timeout: callers turn it off again (see
+  /// `IdentifyControl`). What the device shows is not verified.
+  Future<DeviceValueResult<bool>> setIdentify(bool on);
+
+  /// Reads the customer name (function 60, 32 bytes; not in the state).
+  Future<DeviceValueResult<String>> readCustomerName();
+
+  /// Writes the customer name (printable ASCII, up to 32 characters) and
+  /// reads it back.
+  Future<DeviceValueResult<String>> setCustomerName(String name);
+
+  /// Reads the network setup (function 4). Writing it goes through
+  /// `NetworkConfigurator` (broadcast with the MAC, like the vendor
+  /// software), because the device may not be reachable afterwards.
+  Future<DeviceValueResult<NetworkConfig>> readNetworkConfig();
 }
 
 /// Picks the adapter for a device.

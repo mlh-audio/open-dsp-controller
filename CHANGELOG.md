@@ -8,6 +8,53 @@ tags start with that release.
 
 ## [Unreleased]
 
+### M11: new device functions in the core (newer platform)
+
+Everything the emulator analysis E1 proved for the newer platform (v119),
+core only; the UI follows in U5 (network setup in U8). Proven in the
+newer-platform emulator (write + read-back), not on hardware.
+
+#### Added
+- Single commands with read-back on the newer platform for what needed a
+  full state import before: rotary/display lock (17), source (11, 0..3),
+  gain matching per source (62, level + delay together), source and
+  speaker names (77), input priorities (80, all four bytes together),
+  analog input (79, new parameter). `DeviceParameter.writePathOn(generation)`
+  picks the path; v118 keeps its verified import.
+- Read-only parameters: amplifier gain per output (`amplifierGain`, dB) and
+  the dynamic EQ crossover frequencies.
+- Dynamic EQ single commands (19-24) and block command (53) with the
+  firmware's ranges (attack 1-65535 ms, hold 1-500 ms, release 1-2000 ms,
+  knee 1-100). `DeviceParameter.unconfirmedFunction` marks the dynamic EQ:
+  the meaning of its four values per band is unverified, the UI keeps it
+  hidden.
+- RMS limiter auto (48): `LimiterTarget.rmsAuto`, `LimiterState.rmsAuto`.
+  Auto on also writes attack 16 ms and release 16; while auto is on,
+  attack and release are locked unless the same write turns it off.
+- Identify (83) with the explicit set form (status 0 + 0/1) and read-back;
+  `IdentifyControl` turns it off after 30 s (the emulated firmware has no
+  timeout).
+- Device info (71, read only): IP, MAC, serial, name, run time in minutes,
+  identifier. Customer name (60) read and verified write.
+- Network setup (4): `NetworkConfig` decode/encode with checks of static
+  addresses, `NetworkConfigurator` (broadcast with the MAC like the vendor
+  software, then discovery until the device answers at its new address).
+  When the device applies the setup and whether it keeps it is unverified.
+- Change notices decoded for the new single commands (static analysis).
+- Simulated amp (newer platform) models all of the above; `SimNetwork` can
+  move an amp to its new static address.
+
+#### Changed
+- RMS release is documented as a multiple of the attack time ("x attack",
+  2..32 on the newer platform), not milliseconds.
+- Workarounds for firmware behaviour: every new command sends its exact
+  body size (the firmware checks no lengths), dynamic EQ band index only
+  0..3 (band 4 writes into the next channel), analog input and source only
+  0..3, function 71 is never written, function 78 is not used (it forces a
+  /24 mask and .1 gateway).
+- Newer platform UI: the priority chain is writable now (single command)
+  instead of read only.
+
 ### F1a: error codes in the core
 
 Base of the error management (error catalogue, doc in the project; UI,

@@ -6,7 +6,7 @@ import '../preset/scene_directory.dart';
 import 'frame.dart';
 import 'function_codes.dart';
 
-/// Encoders for the single limiter commands (function codes 37-42, 46, 47)
+/// Encoders for the single limiter commands (function codes 37-42, 46-48)
 /// in the documented platform-005 (v118) layout.
 ///
 /// The header addresses one output channel (`channel`, `io` = output). Every
@@ -25,7 +25,9 @@ class LimiterCommands {
     return _cmd(FunctionCode.rmsAttack, channel, _i16('attackMs', attackMs));
   }
 
-  /// Code 38: RMS release, one byte (unit not documented).
+  /// Code 38: RMS release, one byte. A multiple of the attack time ("x
+  /// attack" in the vendor software; newer-platform emulator range 2..32),
+  /// not milliseconds.
   Command rmsRelease(int channel, int release) {
     limits.checkRmsLimiter(release: release);
     return _cmd(FunctionCode.rmsRelease, channel, _u8('release', release));
@@ -58,6 +60,12 @@ class LimiterCommands {
     limits.checkPeakLimiter(thresholdVp: vp);
     return _cmd(FunctionCode.peakThreshold, channel, _f32('thresholdVp', vp));
   }
+
+  /// Code 48: RMS limiter auto flag, one byte (1 = auto). Newer platform
+  /// only (emulator: 0 and 1 stored at channel block +67, other values
+  /// dropped; the device does nothing else with it).
+  Command rmsAuto(int channel, bool auto) =>
+      _cmd(FunctionCode.rmsAuto, channel, Uint8List.fromList([auto ? 1 : 0]));
 
   /// Code 47: peak bypass, one byte (1 = bypassed).
   Command peakBypass(int channel, bool bypass) =>

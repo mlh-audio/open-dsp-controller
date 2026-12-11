@@ -40,17 +40,32 @@ class SimNetwork implements DatagramTransport {
   final Map<String, List<Uint8List>> clientLog = {};
   int duplicated = 0;
 
-  SimulatedAmp addAmp(String host, {int ampSeed = 1, bool newerPlatform = false}) =>
-      amps[host] = SimulatedAmp(
-        DeviceAddress(host),
-        seed: ampSeed,
-        newerPlatform: newerPlatform,
-        (amp, data) => _carry(data, (d) {
-          if (!_incoming.isClosed) {
-            _incoming.add(Datagram(DeviceAddress(amp.address.host, devicePort), d));
-          }
-        }),
-      );
+  /// Adds an amp. With [followNetworkSetup], a static network setup the
+  /// amp takes moves it to its new address at once (the real device's
+  /// timing is not known).
+  SimulatedAmp addAmp(
+    String host, {
+    int ampSeed = 1,
+    bool newerPlatform = false,
+    bool followNetworkSetup = false,
+  }) => amps[host] = SimulatedAmp(
+    DeviceAddress(host),
+    seed: ampSeed,
+    newerPlatform: newerPlatform,
+    onNetworkConfig: followNetworkSetup ? _move : null,
+    (amp, data) => _carry(data, (d) {
+      if (!_incoming.isClosed) {
+        _incoming.add(Datagram(DeviceAddress(amp.address.host, devicePort), d));
+      }
+    }),
+  );
+
+  void _move(SimulatedAmp amp, NetworkConfig config) {
+    if (config.mode != NetworkMode.staticIp) return;
+    amps.remove(amp.address.host);
+    amp.address = DeviceAddress(config.ipText);
+    amps[config.ipText] = amp;
+  }
 
   @override
   Stream<Datagram> get incoming => _incoming.stream;
