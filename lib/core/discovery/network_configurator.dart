@@ -57,9 +57,9 @@ class NetworkConfigResult {
 /// restart. In the emulator a matching write changed the mode at once; IP,
 /// mask and gateway are handed to the main loop, which the emulator does
 /// not run. Function 78 (sets only the IP and forces a /24 mask and .1
-/// gateway) is deliberately not used. The UI for this (with confirmation
-/// and a way back) is milestone U8; until a hardware check this stays a
-/// core function.
+/// gateway) is deliberately not used. The app's flow around it (confirm,
+/// read back, send the previous setup again when the device is not found)
+/// is `NetworkChange` (U8).
 class NetworkConfigurator {
   NetworkConfigurator(
     this.discovery, {
@@ -98,8 +98,12 @@ class NetworkConfigurator {
 
   /// Sends [config] and waits for the device to answer discovery at its new
   /// address. A static setup is checked first ([ValidationException],
-  /// nothing sent).
-  Future<NetworkConfigResult> apply(NetworkConfig config) async {
+  /// nothing sent). Besides the broadcast, discovery also asks the new
+  /// static IP directly and every address in [alsoProbe].
+  Future<NetworkConfigResult> apply(
+    NetworkConfig config, {
+    Iterable<String> alsoProbe = const [],
+  }) async {
     if (config.mode == null) {
       throw ValidationException('network mode ${config.rawMode} is not known');
     }
@@ -137,8 +141,9 @@ class NetworkConfigurator {
       }
     }
     final mac = config.macText;
+    final also = {if (config.mode == NetworkMode.staticIp) config.ipText, ...alsoProbe};
     for (var waited = Duration.zero; waited < timeout; waited += scanWindow) {
-      final answered = await discovery.scan(window: scanWindow);
+      final answered = await discovery.scan(window: scanWindow, also: also);
       for (final d in answered) {
         if (d.info?.macText != mac) continue;
         if (config.mode == NetworkMode.staticIp && d.host != config.ipText) continue;
@@ -155,5 +160,22 @@ class NetworkConfigurator {
         technical: 'no discovery reply from $mac after the network setup',
       ),
     );
+  }
+
+  /// Looks for the device with [mac] at any address for [within] (no write).
+  /// Returns the entry that answered, or null.
+  Future<DiscoveredDevice?> find(
+    List<int> mac, {
+    Duration within = const Duration(seconds: 6),
+    Iterable<String> alsoProbe = const [],
+  }) async {
+    final text = formatMac(mac);
+    for (var waited = Duration.zero; waited < within; waited += scanWindow) {
+      final answered = await discovery.scan(window: scanWindow, also: alsoProbe);
+      for (final d in answered) {
+        if (d.info?.macText == text) return d;
+      }
+    }
+    return null;
   }
 }

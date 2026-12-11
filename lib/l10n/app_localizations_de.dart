@@ -442,7 +442,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get discoveryIpProblemHint =>
-      'Der Verstärker meldet ein Problem mit seiner IP-Adresse (z. B. link-lokale Adresse oder anderes Subnetz). Die App öffnet ihn trotzdem und ändert nie IP-Einstellungen.';
+      'Der Verstärker meldet ein Problem mit seiner IP-Adresse (z. B. link-lokale Adresse oder anderes Subnetz). Die App versucht trotzdem, ihn zu öffnen; ein Verstärker der neueren Plattform kann mit „Netzwerk einrichten“ eine neue Einstellung bekommen.';
 
   @override
   String discoveryLastSeen(int seconds) {
@@ -1248,7 +1248,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemDiscIpProblemAction =>
-      'Prüfe die IP-Einstellungen am Gerät. Öffnen ist gesperrt, bis der Verstärker eine gültige Adresse meldet.';
+      'Gib dem Verstärker eine Adresse, die zum Netzwerk passt: auf seiner Geräteseite (Netzwerk) oder, wenn er sich nicht öffnen lässt, mit „Netzwerk einrichten“ in der Suche (neuere Plattform).';
 
   @override
   String get problemDiscDuplicateIpTitle => 'Zwei Verstärker mit derselben IP-Adresse';
@@ -2607,4 +2607,220 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deviceInfoNote =>
       'Vom Gerät gelesen, nie geschrieben (Werksdaten). Ob die Stunden im Standby weiterzählen, ist offen.';
+
+  @override
+  String get networkTitle => 'Netzwerk';
+
+  @override
+  String get networkModeLabel => 'Adressvergabe';
+
+  @override
+  String get networkModeDhcp => 'DHCP (automatisch)';
+
+  @override
+  String get networkModeStatic => 'Statisch';
+
+  @override
+  String networkModeUnknown(int code) {
+    return 'Unbekannt ($code)';
+  }
+
+  @override
+  String get networkIp => 'IP-Adresse';
+
+  @override
+  String get networkMask => 'Subnetzmaske';
+
+  @override
+  String get networkGateway => 'Gateway';
+
+  @override
+  String get networkEdit => 'Netzwerk ändern …';
+
+  @override
+  String get networkNote =>
+      'Wird wie in der Herstellersoftware gesendet: als Broadcast, den nur der Verstärker mit dieser MAC übernimmt. Wann der Verstärker die Einstellung anwendet und ob sie nach einem Neustart bleibt, ist an keinem Gerät bestätigt.';
+
+  @override
+  String get networkReadFailed =>
+      'Die Netzwerkeinstellung konnte nicht gelesen werden. Zum Ändern braucht die App die aktuelle Einstellung als Weg zurück.';
+
+  @override
+  String get networkIpProblemNote =>
+      'Der Verstärker meldet ein IP-Problem: Seine Adresse passt nicht zum Netzwerk.';
+
+  @override
+  String networkDialogTitle(String amp) {
+    return 'Netzwerk · $amp';
+  }
+
+  @override
+  String get networkDhcpNote =>
+      'Der Verstärker holt sich eine Adresse vom DHCP-Server im Netzwerk. Ohne DHCP-Server bekommt er eventuell eine link-lokale Adresse (169.254.x.x, unbestätigt).';
+
+  @override
+  String get networkGatewayHint => '0.0.0.0 = kein Gateway';
+
+  @override
+  String get networkErrInvalid => 'Keine IPv4-Adresse (vier Zahlen 0–255)';
+
+  @override
+  String get networkErrMask => 'Keine verwendbare Subnetzmaske';
+
+  @override
+  String get networkErrNetOrBroadcast => 'Netz- oder Broadcastadresse dieses Subnetzes';
+
+  @override
+  String get networkErrReserved => 'Diese Adresse kann kein Gerät haben';
+
+  @override
+  String get networkErrGatewayOutside => 'Das Gateway liegt außerhalb des Subnetzes';
+
+  @override
+  String get networkErrGatewaySelf => 'Das Gateway ist die eigene Adresse des Verstärkers';
+
+  @override
+  String networkErrInUse(String amp) {
+    return 'Schon vergeben an $amp';
+  }
+
+  @override
+  String get networkSubnetWarning =>
+      'Dieser Computer hat keine Adresse in diesem Subnetz. Die App erreicht den Verstärker danach eventuell nicht; dann sendet sie die aktuelle Einstellung zurück.';
+
+  @override
+  String get networkUnchanged => 'Das ist die aktuelle Einstellung.';
+
+  @override
+  String get networkNext => 'Weiter';
+
+  @override
+  String get networkBack => 'Zurück';
+
+  @override
+  String networkConfirmTitle(String amp) {
+    return 'Netzwerk von $amp ändern?';
+  }
+
+  @override
+  String get networkNow => 'Jetzt';
+
+  @override
+  String get networkNew => 'Neu';
+
+  @override
+  String get networkUnknown => 'aktuelle Einstellung unbekannt';
+
+  @override
+  String get networkConfirmLoss =>
+      'Die Verbindung zum Verstärker ist kurz weg. Danach öffnet die App ihn unter der neuen Adresse.';
+
+  @override
+  String get networkConfirmOthers =>
+      'Andere Steuersoftware, auch auf anderen Computern, muss den Verstärker unter der neuen Adresse finden.';
+
+  @override
+  String networkConfirmWayBack(int seconds) {
+    return 'Findet die App den Verstärker nicht innerhalb von $seconds s unter der neuen Adresse, sendet sie die aktuelle Einstellung auf demselben Weg zurück.';
+  }
+
+  @override
+  String get networkConfirmUnconfirmed =>
+      'An einem echten Verstärker noch nicht bestätigt: wann er die Einstellung übernimmt (sofort oder erst nach einem Neustart) und ob er sie behält.';
+
+  @override
+  String get networkNoWayBack =>
+      'Die aktuelle Einstellung ist unbekannt, deshalb kann die App nicht automatisch dorthin zurück.';
+
+  @override
+  String get networkDhcpLater =>
+      'Mit DHCP kann der Verstärker später eine andere Adresse bekommen; die Suche zeigt ihn dann unter der neuen Adresse.';
+
+  @override
+  String get networkApply => 'Netzwerk ändern';
+
+  @override
+  String get networkNewAddress => 'seiner neuen Adresse';
+
+  @override
+  String networkPhaseWaiting(String address) {
+    return 'Gesendet. Warte auf den Verstärker unter $address …';
+  }
+
+  @override
+  String get networkPhaseVerifying => 'Gefunden. Lese die Einstellung zurück …';
+
+  @override
+  String get networkPhaseReverting =>
+      'Unter der neuen Adresse nicht gefunden. Sende die vorherige Einstellung zurück …';
+
+  @override
+  String get networkPhaseSearching => 'Suche den Verstärker …';
+
+  @override
+  String get networkAppliedTitle => 'Netzwerk geändert';
+
+  @override
+  String networkAppliedBody(String host) {
+    return 'Der Verstärker antwortet unter $host und meldet die neue Einstellung.';
+  }
+
+  @override
+  String get networkUnverifiedTitle => 'Netzwerk geändert, nicht zurückgelesen';
+
+  @override
+  String networkUnverifiedBody(String host) {
+    return 'Der Verstärker antwortet unter $host, aber seine Einstellung konnte nicht zurückgelesen werden oder weicht ab. Prüfe sie auf der Geräteseite.';
+  }
+
+  @override
+  String get networkFoundTitle => 'Verstärker unter neuer Adresse gefunden';
+
+  @override
+  String networkFoundBody(String host) {
+    return 'Der Verstärker antwortet unter $host. Öffne ihn, um mit ihm zu arbeiten.';
+  }
+
+  @override
+  String get networkRevertedTitle => 'Vorherige Einstellung zurückgesendet';
+
+  @override
+  String networkRevertedBody(String host) {
+    return 'Der Verstärker hat unter der neuen Adresse nicht geantwortet. Die App hat die vorherige Einstellung zurückgesendet; der Verstärker antwortet wieder unter $host.';
+  }
+
+  @override
+  String get networkNotFoundTitle => 'Verstärker nicht gefunden';
+
+  @override
+  String get networkNotFoundBody =>
+      'Der Verstärker antwortet weder unter der neuen noch unter der alten Adresse. Eventuell übernimmt er eine Einstellung erst nach einem Neustart (unbestätigt). Starte ihn neu und suche dann erneut.';
+
+  @override
+  String get networkNotFoundNoWayBack =>
+      'Der Verstärker antwortet nicht unter der neuen Adresse. Eventuell übernimmt er eine Einstellung erst nach einem Neustart (unbestätigt). Starte ihn neu und suche dann erneut.';
+
+  @override
+  String get networkFailedTitle => 'Nichts gesendet';
+
+  @override
+  String get networkSearchAgain => 'Erneut suchen';
+
+  @override
+  String get networkOpenAmp => 'Verstärker öffnen';
+
+  @override
+  String get discoverySetupNetwork => 'Netzwerk einrichten …';
+
+  @override
+  String get evNetworkChanged => 'Netzwerkeinstellung geändert';
+
+  @override
+  String get evNetworkReverted => 'Vorherige Netzwerkeinstellung zurückgesendet';
+
+  @override
+  String get evNetworkNotFound => 'Verstärker nach Netzwerkänderung nicht gefunden';
+
+  @override
+  String get evHostMoved => 'Verstärker unter anderer Adresse';
 }

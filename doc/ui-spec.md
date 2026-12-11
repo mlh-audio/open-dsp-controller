@@ -100,7 +100,9 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
     (byte 75 == 6) as a small badge.
   - **IP problem flag** (byte 76): `⚠ Check IP configuration` with a one-line
     hint (link-local address, other subnet). The app still tries to open the
-    amp; it does not change IP settings (section 9).
+    amp. A newer-platform amp with a MAC that is not open in the show gets
+    `Set up network …` right in the list (section 9.1), since it may not be
+    reachable for opening.
   - An amp no longer heard stays in the list as `not seen since …`.
 - **Empty state** (nothing found after 2 scans): checklist with same subnet,
   firewall / local network permission (section 13), cable, and `+ Manual IP`.
@@ -564,9 +566,47 @@ One table, mapped per platform by the adapter. Severity drives the colour.
 | Peak limiter "write again" | per channel, no confirm needed (re-writes the stored value) |
 | Rotary lock | simple toggle, state shown on the card |
 | Factory reset | **not in the app** (the command exists in the core, unused). |
-| Firmware update, network settings (IP change) | **not in the app.** The update command is never sent. A later version may add it behind an advanced setting with several confirmations. |
+| Firmware update | **not in the app.** The update command is never sent. |
+| Network setup (DHCP / static IP, newer platform) | `Device` page section `Network`, or `Set up network …` in the discovery list for an amp with the IP problem flag. Two steps: form with checks, then a confirmation with now / new and the effects; then the flow of section 9.1. Never the single IP command (function 78: forces a /24 mask and a .1 gateway). |
 | Identify amp | `Device` page, newer platform only: set form (status 0) with read-back; the app turns it off after 30 s [proven-emu; what the amp shows is open] |
 | UI lock / unlock | press-and-hold to unlock (optional PIN); app-side only |
+
+### 9.1 Network setup (U8)
+
+The newer platform takes a network setup (function 4, status 1, 23 bytes:
+MAC, mode 1 = DHCP / 2 = static, IP, mask, gateway, 4 zero bytes). Like the
+vendor software the app sends it **as a broadcast**; only the amp with that
+MAC takes it [proven-emu]. A broadcast reaches the amp whatever address it
+has, which is also the app's way back.
+
+1. **Read**: opening the `Device` page reads the current setup (function 4,
+   read only). Changing it needs that read: it is the setup to go back to.
+   From the discovery list the current setup is usually not readable; the
+   confirmation then says that there is no automatic way back.
+2. **Form**: DHCP or static. Static checks: four numbers 0–255, contiguous
+   mask /1–/30, not the network or broadcast address, not 0.x / 127.x /
+   multicast, gateway inside the subnet and not the amp itself (0.0.0.0 =
+   none), and not an address another amp (other MAC) answers at. Warning
+   only: this computer has no address in the new subnet. The current setup
+   cannot be sent as "new".
+3. **Confirm**: now → new, the connection drops for a moment, other control
+   software must find the amp at the new address, the way back (or that
+   there is none), and that apply timing and persistence are not confirmed.
+4. **Run**: send twice, then discovery (broadcast, the new static IP and the
+   old address) until the amp's MAC answers at the new address (static) or
+   anywhere (DHCP). Timeout 15 s [placeholder]. Found: the amp moves to the
+   new address in the show (label kept, read again read-only) and the setup
+   is read back (`Network changed`, or `not read back` when the read fails
+   or differs). Not found and the previous setup known: that setup is sent
+   back the same way and the amp looked for at its old address (`Previous
+   setup sent back`). Otherwise `Amp not found` with `Search again`
+   (discovery only, nothing sent): an amp that only applies a setup after a
+   restart shows up there. The dialog cannot be closed while it runs.
+5. Each outcome goes to the event log.
+
+Open on hardware: when the amp applies a setup (the emulator applies IP,
+mask and gateway only in the main loop it does not run), whether it keeps
+it after a restart, and what it does without a DHCP server.
 
 ---
 
@@ -783,6 +823,7 @@ the stated fallback.
 | Payloads of single commands for priorities, rotary lock, names, source | written only through the verified import (older platform); listed as not applied after a newer-platform import |
 | Real timings (offline 3.5 s, ACK wait, import and recall settle) | values observed against emulators |
 | Discovery IP problem flag on a valid static IP | hint only, never blocks opening |
+| Network setup: apply timing, persistence, DHCP without a server | found at the new address = proof; otherwise the previous setup is sent back (9.1) |
 | Switch-over threshold unit | dB, labelled |
 | Number of scene slots | as reported by the directory read |
 | Dynamic EQ point meaning | hidden unless "show unconfirmed functions" |
@@ -851,6 +892,7 @@ PR #12, M10 PR #16; observed values PR #15).
 | U5 | Dynamics & protection: limiters with expected voltage and class check, unverified peak + write again, noise gate, output mode dialog, device settings | M7 |
 | U6 | Groups with reserved PEQ bands, conflict handling and per-member retry | M7 |
 | U7 | Presets & files, show file and offline mode, binding status, multi-amp send, show scenes, autosave/recovery | M8, M10 (M9 for the newer platform) |
+| U8 | Network setup of newer-platform amps (DHCP / static, confirm, way back by broadcast), section 9.1 | M11 |
 
 After U7 and a hardware check of the open points: first runnable release
 `v0.1.0`.

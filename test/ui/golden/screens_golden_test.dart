@@ -226,6 +226,27 @@ void main() {
     );
 
     testApp(
+      'network confirm $tag',
+      (h) async {
+        // U8: the confirm step of a static change, before / after.
+        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[3])));
+        await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[3])));
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.networkEdit(DemoFleet.hosts[3])));
+        await h.tester.enterText(find.byKey(AppKeys.networkIpField), '192.0.2.40');
+        await h.settle(const Duration(milliseconds: 200));
+        await h.tap(find.byKey(AppKeys.networkNext));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/network_confirm_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'settings $tag',
       (h) async {
         await h.tap(find.byKey(AppKeys.navSettings));

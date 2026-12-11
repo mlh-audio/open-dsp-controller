@@ -438,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoveryIpProblemHint =>
-      'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still opens it and never changes IP settings.';
+      'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; a newer-platform amp can get a new setup with “Set up network”.';
 
   @override
   String discoveryLastSeen(int seconds) {
@@ -1238,7 +1238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemDiscIpProblemAction =>
-      'Check the amp\'s IP settings on the device. Opening is blocked until the amp reports a valid address.';
+      'Give the amp an address that fits the network: on its device page (Network) or, if it cannot be opened, with “Set up network” in the discovery list (newer platform).';
 
   @override
   String get problemDiscDuplicateIpTitle => 'Two amps with the same IP address';
@@ -2578,4 +2578,220 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deviceInfoNote =>
       'Read from the amp, never written (factory data). Whether the hours count during standby is open.';
+
+  @override
+  String get networkTitle => 'Network';
+
+  @override
+  String get networkModeLabel => 'Address mode';
+
+  @override
+  String get networkModeDhcp => 'DHCP (automatic)';
+
+  @override
+  String get networkModeStatic => 'Static';
+
+  @override
+  String networkModeUnknown(int code) {
+    return 'Unknown ($code)';
+  }
+
+  @override
+  String get networkIp => 'IP address';
+
+  @override
+  String get networkMask => 'Subnet mask';
+
+  @override
+  String get networkGateway => 'Gateway';
+
+  @override
+  String get networkEdit => 'Change network …';
+
+  @override
+  String get networkNote =>
+      'Sent like the vendor software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not confirmed on a device yet.';
+
+  @override
+  String get networkReadFailed =>
+      'The network setup could not be read. Changing it needs the current setup as the way back.';
+
+  @override
+  String get networkIpProblemNote =>
+      'The amp reports an IP problem: its address does not fit the network.';
+
+  @override
+  String networkDialogTitle(String amp) {
+    return 'Network setup · $amp';
+  }
+
+  @override
+  String get networkDhcpNote =>
+      'The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not confirmed).';
+
+  @override
+  String get networkGatewayHint => '0.0.0.0 = no gateway';
+
+  @override
+  String get networkErrInvalid => 'Not an IPv4 address (four numbers 0–255)';
+
+  @override
+  String get networkErrMask => 'Not a usable subnet mask';
+
+  @override
+  String get networkErrNetOrBroadcast => 'Network or broadcast address of this subnet';
+
+  @override
+  String get networkErrReserved => 'This address cannot be used for a device';
+
+  @override
+  String get networkErrGatewayOutside => 'The gateway is outside the subnet';
+
+  @override
+  String get networkErrGatewaySelf => 'The gateway is the amp\'s own address';
+
+  @override
+  String networkErrInUse(String amp) {
+    return 'Already used by $amp';
+  }
+
+  @override
+  String get networkSubnetWarning =>
+      'This computer has no address in this subnet. The app may not reach the amp afterwards; it then sends the current setup back.';
+
+  @override
+  String get networkUnchanged => 'This is the current setup.';
+
+  @override
+  String get networkNext => 'Next';
+
+  @override
+  String get networkBack => 'Back';
+
+  @override
+  String networkConfirmTitle(String amp) {
+    return 'Change the network of $amp?';
+  }
+
+  @override
+  String get networkNow => 'Now';
+
+  @override
+  String get networkNew => 'New';
+
+  @override
+  String get networkUnknown => 'current setup unknown';
+
+  @override
+  String get networkConfirmLoss =>
+      'The connection to the amp drops for a moment. The app then opens it at its new address.';
+
+  @override
+  String get networkConfirmOthers =>
+      'Other control software, also on other computers, has to find the amp at its new address.';
+
+  @override
+  String networkConfirmWayBack(int seconds) {
+    return 'If the app does not find the amp at the new address within $seconds s, it sends the current setup back the same way.';
+  }
+
+  @override
+  String get networkConfirmUnconfirmed =>
+      'Not confirmed on a real amp yet: when it takes the setup (at once or only after a restart) and whether it keeps it.';
+
+  @override
+  String get networkNoWayBack =>
+      'The current setup is not known, so the app cannot go back to it automatically.';
+
+  @override
+  String get networkDhcpLater =>
+      'With DHCP the amp may get another address later; the discovery list then shows it under the new address.';
+
+  @override
+  String get networkApply => 'Change network';
+
+  @override
+  String get networkNewAddress => 'its new address';
+
+  @override
+  String networkPhaseWaiting(String address) {
+    return 'Sent. Waiting for the amp at $address …';
+  }
+
+  @override
+  String get networkPhaseVerifying => 'Found. Reading the setup back …';
+
+  @override
+  String get networkPhaseReverting =>
+      'Not found at the new address. Sending the previous setup back …';
+
+  @override
+  String get networkPhaseSearching => 'Looking for the amp …';
+
+  @override
+  String get networkAppliedTitle => 'Network changed';
+
+  @override
+  String networkAppliedBody(String host) {
+    return 'The amp answers at $host and reports the new setup.';
+  }
+
+  @override
+  String get networkUnverifiedTitle => 'Network changed, not read back';
+
+  @override
+  String networkUnverifiedBody(String host) {
+    return 'The amp answers at $host, but its setup could not be read back or differs. Check it on the device page.';
+  }
+
+  @override
+  String get networkFoundTitle => 'Amp found at its new address';
+
+  @override
+  String networkFoundBody(String host) {
+    return 'The amp answers at $host. Open it to work with it.';
+  }
+
+  @override
+  String get networkRevertedTitle => 'Previous setup sent back';
+
+  @override
+  String networkRevertedBody(String host) {
+    return 'The amp did not answer at the new address. The app sent the previous setup back; the amp answers at $host again.';
+  }
+
+  @override
+  String get networkNotFoundTitle => 'Amp not found';
+
+  @override
+  String get networkNotFoundBody =>
+      'The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.';
+
+  @override
+  String get networkNotFoundNoWayBack =>
+      'The amp does not answer at the new address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.';
+
+  @override
+  String get networkFailedTitle => 'Nothing sent';
+
+  @override
+  String get networkSearchAgain => 'Search again';
+
+  @override
+  String get networkOpenAmp => 'Open amp';
+
+  @override
+  String get discoverySetupNetwork => 'Set up network …';
+
+  @override
+  String get evNetworkChanged => 'Network setup changed';
+
+  @override
+  String get evNetworkReverted => 'Previous network setup sent back';
+
+  @override
+  String get evNetworkNotFound => 'Amp not found after network change';
+
+  @override
+  String get evHostMoved => 'Amp moved to another address';
 }

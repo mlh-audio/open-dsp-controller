@@ -217,7 +217,7 @@
   "discoveryNetOnline": "network online",
   "discoveryNetOffline": "network offline",
   "discoveryIpProblem": "Check IP configuration",
-  "discoveryIpProblemHint": "The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still opens it and never changes IP settings.",
+  "discoveryIpProblemHint": "The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; a newer-platform amp can get a new setup with “Set up network”.",
   "discoveryLastSeen": "seen {seconds} s ago",
   "@discoveryLastSeen": {
     "placeholders": {
@@ -860,7 +860,7 @@
   "problemDiscMultiNicAction": "If an amp is missing, add it by its IP address or disconnect the network you do not need.",
   "problemDiscIpProblemTitle": "Amp reports an IP problem",
   "problemDiscIpProblemCause": "The amp itself reports that its network address does not fit the network.",
-  "problemDiscIpProblemAction": "Check the amp's IP settings on the device. Opening is blocked until the amp reports a valid address.",
+  "problemDiscIpProblemAction": "Give the amp an address that fits the network: on its device page (Network) or, if it cannot be opened, with “Set up network” in the discovery list (newer platform).",
   "problemDiscDuplicateIpTitle": "Two amps with the same IP address",
   "problemDiscDuplicateIpCause": "Two devices answer with the same IP address. Messages may reach the wrong amp.",
   "problemDiscDuplicateIpAction": "Give each amp its own IP address before you change any settings.",
@@ -1494,5 +1494,136 @@
   "deviceMac": "MAC",
   "readAgain": "Read again",
   "deviceInfoFailed": "Device info could not be read.",
-  "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open."
+  "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open.",
+  "networkTitle": "Network",
+  "networkModeLabel": "Address mode",
+  "networkModeDhcp": "DHCP (automatic)",
+  "networkModeStatic": "Static",
+  "networkModeUnknown": "Unknown ({code})",
+  "@networkModeUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "networkIp": "IP address",
+  "networkMask": "Subnet mask",
+  "networkGateway": "Gateway",
+  "networkEdit": "Change network …",
+  "networkNote": "Sent like the vendor software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not confirmed on a device yet.",
+  "networkReadFailed": "The network setup could not be read. Changing it needs the current setup as the way back.",
+  "networkIpProblemNote": "The amp reports an IP problem: its address does not fit the network.",
+  "networkDialogTitle": "Network setup · {amp}",
+  "@networkDialogTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "networkDhcpNote": "The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not confirmed).",
+  "networkGatewayHint": "0.0.0.0 = no gateway",
+  "networkErrInvalid": "Not an IPv4 address (four numbers 0–255)",
+  "networkErrMask": "Not a usable subnet mask",
+  "networkErrNetOrBroadcast": "Network or broadcast address of this subnet",
+  "networkErrReserved": "This address cannot be used for a device",
+  "networkErrGatewayOutside": "The gateway is outside the subnet",
+  "networkErrGatewaySelf": "The gateway is the amp's own address",
+  "networkErrInUse": "Already used by {amp}",
+  "@networkErrInUse": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "networkSubnetWarning": "This computer has no address in this subnet. The app may not reach the amp afterwards; it then sends the current setup back.",
+  "networkUnchanged": "This is the current setup.",
+  "networkNext": "Next",
+  "networkBack": "Back",
+  "networkConfirmTitle": "Change the network of {amp}?",
+  "@networkConfirmTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "networkNow": "Now",
+  "networkNew": "New",
+  "networkUnknown": "current setup unknown",
+  "networkConfirmLoss": "The connection to the amp drops for a moment. The app then opens it at its new address.",
+  "networkConfirmOthers": "Other control software, also on other computers, has to find the amp at its new address.",
+  "networkConfirmWayBack": "If the app does not find the amp at the new address within {seconds} s, it sends the current setup back the same way.",
+  "@networkConfirmWayBack": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "networkConfirmUnconfirmed": "Not confirmed on a real amp yet: when it takes the setup (at once or only after a restart) and whether it keeps it.",
+  "networkNoWayBack": "The current setup is not known, so the app cannot go back to it automatically.",
+  "networkDhcpLater": "With DHCP the amp may get another address later; the discovery list then shows it under the new address.",
+  "networkApply": "Change network",
+  "networkNewAddress": "its new address",
+  "networkPhaseWaiting": "Sent. Waiting for the amp at {address} …",
+  "@networkPhaseWaiting": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPhaseVerifying": "Found. Reading the setup back …",
+  "networkPhaseReverting": "Not found at the new address. Sending the previous setup back …",
+  "networkPhaseSearching": "Looking for the amp …",
+  "networkAppliedTitle": "Network changed",
+  "networkAppliedBody": "The amp answers at {host} and reports the new setup.",
+  "@networkAppliedBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "networkUnverifiedTitle": "Network changed, not read back",
+  "networkUnverifiedBody": "The amp answers at {host}, but its setup could not be read back or differs. Check it on the device page.",
+  "@networkUnverifiedBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "networkFoundTitle": "Amp found at its new address",
+  "networkFoundBody": "The amp answers at {host}. Open it to work with it.",
+  "@networkFoundBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "networkRevertedTitle": "Previous setup sent back",
+  "networkRevertedBody": "The amp did not answer at the new address. The app sent the previous setup back; the amp answers at {host} again.",
+  "@networkRevertedBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "networkNotFoundTitle": "Amp not found",
+  "networkNotFoundBody": "The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.",
+  "networkNotFoundNoWayBack": "The amp does not answer at the new address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.",
+  "networkFailedTitle": "Nothing sent",
+  "networkSearchAgain": "Search again",
+  "networkOpenAmp": "Open amp",
+  "discoverySetupNetwork": "Set up network …",
+  "evNetworkChanged": "Network setup changed",
+  "evNetworkReverted": "Previous network setup sent back",
+  "evNetworkNotFound": "Amp not found after network change",
+  "evHostMoved": "Amp moved to another address"
 }

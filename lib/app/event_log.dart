@@ -37,6 +37,13 @@ enum EventKind {
   showOpenFailed,
   showSaveFailed,
 
+  /// Network setup (U8): sent and found at the new address, sent back to
+  /// the previous setup, or not found; an amp moved to another address.
+  networkChanged,
+  networkReverted,
+  networkNotFound,
+  hostMoved,
+
   /// A coded problem that is not a device state change or a write result
   /// (socket lost, probe not sent, unreadable heartbeat). The UI shows the
   /// code's text (error catalogue, F1b).

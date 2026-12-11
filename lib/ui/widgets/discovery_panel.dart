@@ -8,11 +8,14 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'network_setup_dialog.dart';
 
 /// Discovery list (UI spec 3.1): every amp that answered a probe, keyed by
 /// MAC, with list status, network online, IP problem flag and last seen;
 /// manual IPs below. Refreshes every 4 s while shown. Opening an amp only
-/// reads (principle 6); the app never changes IP settings.
+/// reads (principle 6). A newer-platform amp that reports an IP problem
+/// offers the network setup (U8) right here, since it may not be reachable
+/// for opening.
 class DiscoveryPanel extends StatelessWidget {
   const DiscoveryPanel({super.key, required this.controller, required this.fleet});
 
@@ -159,6 +162,16 @@ class _Entry extends StatelessWidget {
     final net = info.networkOnline;
     final ipProblem = info.ipProblem ?? false;
     final faded = age != null && age > DiscoveryPanel.notSeenAfter;
+    final mac = info.mac;
+    // Network setup from the list: newer platform (function 4), MAC known,
+    // not open in the show (open amps use their device page).
+    final canSetUp =
+        ipProblem &&
+        opened == null &&
+        info.hasMac &&
+        mac != null &&
+        info.identity.generation == PlatformGeneration.v119 &&
+        controller.fleet != null;
 
     Widget badge(Key key, String text, Color color) => Container(
       key: key,
@@ -241,6 +254,27 @@ class _Entry extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
+                    ),
+                  if (canSetUp)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: TextButton.icon(
+                        key: AppKeys.discoverySetupNetwork(host),
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                        ),
+                        onPressed: () => showNetworkSetupDialog(
+                          context,
+                          controller: controller,
+                          host: host,
+                          name: info.name,
+                          mac: mac,
+                          opened: false,
+                        ),
+                        icon: const Icon(Icons.lan_outlined, size: 16),
+                        label: Text(l10n.discoverySetupNetwork),
                       ),
                     ),
                   if (previous != null)

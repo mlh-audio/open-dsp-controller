@@ -120,6 +120,10 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.showOpened => evShowOpened,
       EventKind.showOpenFailed => evShowOpenFailed,
       EventKind.showSaveFailed => evShowSaveFailed,
+      EventKind.networkChanged => evNetworkChanged,
+      EventKind.networkReverted => evNetworkReverted,
+      EventKind.networkNotFound => evNetworkNotFound,
+      EventKind.hostMoved => evHostMoved,
       EventKind.problem => evProblem,
     };
     return e.detail == null ? text : '$text: ${e.detail}';

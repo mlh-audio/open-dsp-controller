@@ -267,6 +267,35 @@ abstract final class AppKeys {
   static ValueKey<String> discoveryIpProblem(String host) => ValueKey('disc_ip_problem_$host');
   static ValueKey<String> discoveryIpChanged(String host) => ValueKey('disc_ip_changed_$host');
   static ValueKey<String> discoveryMac(String host) => ValueKey('disc_mac_$host');
+  static ValueKey<String> discoverySetupNetwork(String host) => ValueKey('btn_disc_network_$host');
+
+  // Network setup (U8): device page section and dialog.
+  static ValueKey<String> networkSection(String host) => ValueKey('network_section_$host');
+  static ValueKey<String> networkMode(String host) => ValueKey('network_mode_$host');
+  static ValueKey<String> networkIp(String host) => ValueKey('network_ip_$host');
+  static ValueKey<String> networkMask(String host) => ValueKey('network_mask_$host');
+  static ValueKey<String> networkGateway(String host) => ValueKey('network_gateway_$host');
+  static ValueKey<String> networkRead(String host) => ValueKey('btn_network_read_$host');
+  static ValueKey<String> networkEdit(String host) => ValueKey('btn_network_edit_$host');
+  static ValueKey<String> networkIpProblem(String host) => ValueKey('network_ip_problem_$host');
+  static const networkDialog = ValueKey('network_dialog');
+  static const networkModeDhcp = ValueKey('btn_network_mode_dhcp');
+  static const networkModeStatic = ValueKey('btn_network_mode_static');
+  static const networkIpField = ValueKey('field_network_ip');
+  static const networkMaskField = ValueKey('field_network_mask');
+  static const networkGatewayField = ValueKey('field_network_gateway');
+  static const networkSubnetWarning = ValueKey('network_subnet_warning');
+  static const networkCancel = ValueKey('btn_network_cancel');
+  static const networkNext = ValueKey('btn_network_next');
+  static const networkBack = ValueKey('btn_network_back');
+  static const networkConfirmSummary = ValueKey('network_confirm_summary');
+  static const networkNoWayBack = ValueKey('network_no_way_back');
+  static const networkApply = ValueKey('btn_network_apply');
+  static const networkProgress = ValueKey('network_progress');
+  static const networkResult = ValueKey('network_result');
+  static const networkSearchAgain = ValueKey('btn_network_search_again');
+  static const networkOpenAmp = ValueKey('btn_network_open_amp');
+  static const networkClose = ValueKey('btn_network_close');
 
   static const eventLogToggle = ValueKey('event_log_toggle');
   static const eventLogPanel = ValueKey('event_log_panel');

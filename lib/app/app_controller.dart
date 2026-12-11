@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Directory, File;
+import 'dart:io' show Directory, File, InternetAddressType, NetworkInterface;
 
 import 'package:flutter/foundation.dart';
 
@@ -10,6 +10,7 @@ import 'eq_workbench.dart';
 import 'event_log.dart';
 import 'log_store.dart';
 import 'fleet.dart';
+import 'network_change.dart';
 import 'next_step.dart';
 import 'problem_center.dart';
 import 'settings.dart';
@@ -18,6 +19,7 @@ import 'show_session.dart';
 import 'undo_history.dart';
 
 export 'eq_workbench.dart';
+export 'network_change.dart';
 export 'next_step.dart' show NextStep;
 export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
 export 'show_library.dart' show ShowEntry;
@@ -44,7 +46,21 @@ class DefaultFleetFactory implements FleetFactory {
     // Discovery probes (read only) go to the limited broadcast and to every
     // manual IP. Amps found this way are only listed; the user opens them.
     broadcastAddresses: const ['255.255.255.255'],
-  );
+  )..localAddresses = localIpv4Addresses;
+
+  /// This computer's IPv4 addresses (network setup subnet check, U8).
+  static Future<List<String>> localIpv4Addresses() async {
+    try {
+      final list = await NetworkInterface.list(type: InternetAddressType.IPv4);
+      return [
+        for (final i in list)
+          for (final a in i.addresses)
+            if (!a.isLoopback) a.address,
+      ];
+    } on Object {
+      return const [];
+    }
+  }
 
   @override
   DemoFleet demo() => DemoFleet.create();
@@ -652,6 +668,81 @@ class AppController extends ChangeNotifier implements ProblemSource {
     addManualHost(host);
     final d = _fleet?.device(host);
     if (d != null && label != null) d.label = label;
+  }
+
+  /// The same amp (same MAC) now answers at [to]: the show entry, the
+  /// label and the open amp move over; the amp is read again there (read
+  /// only). Live and demo mode.
+  void moveAmp(String from, String to) {
+    if (from == to) return;
+    final f = _fleet;
+    final label = f?.device(from)?.label;
+    _show?.moveHost(from, to);
+    if (f != null && f.device(from) != null) {
+      f.removeHost(from);
+      f.addHost(to).label ??= label;
+    }
+    eventLog.add(EventKind.hostMoved, EventSeverity.info, detail: '$from → $to');
+    notifyListeners();
+  }
+
+  /// Starts changing the network setup of the amp at [host] (U8) to
+  /// [target]. [previous] is the setup read before (the way back);
+  /// [opened] is false when started from the discovery list for an amp
+  /// that is not in the show. The caller shows the returned change and
+  /// disposes it.
+  NetworkChange startNetworkChange(
+    String host,
+    NetworkConfig target, {
+    NetworkConfig? previous,
+    bool opened = true,
+  }) {
+    final f = _fleet!;
+    final name = f.device(host)?.displayName ?? host;
+    final change = NetworkChange(
+      fleet: f,
+      host: host,
+      target: target,
+      previous: previous,
+      opened: opened,
+      onMoved: moveAmp,
+      onFinished: (c) {
+        final what = c.target.mode == NetworkMode.staticIp ? c.target.ipText : 'DHCP';
+        switch (c.outcome) {
+          case NetworkChangeOutcome.applied || NetworkChangeOutcome.found:
+            eventLog.add(
+              EventKind.networkChanged,
+              EventSeverity.info,
+              device: name,
+              detail: '$what (${c.currentHost})',
+            );
+          case NetworkChangeOutcome.appliedUnverified:
+            eventLog.add(
+              EventKind.networkChanged,
+              EventSeverity.warning,
+              device: name,
+              detail: '$what (${c.currentHost}), not read back',
+            );
+          case NetworkChangeOutcome.reverted:
+            eventLog.add(
+              EventKind.networkReverted,
+              EventSeverity.warning,
+              device: name,
+              detail: c.currentHost,
+            );
+          case NetworkChangeOutcome.notFound || NetworkChangeOutcome.failed || null:
+            eventLog.add(
+              EventKind.networkNotFound,
+              EventSeverity.error,
+              device: name,
+              detail: what,
+              code: c.problem?.code,
+            );
+        }
+      },
+    );
+    unawaited(change.run());
+    return change;
   }
 
   /// Removes an amp from the show (live mode).
