@@ -36,6 +36,9 @@ enum EventKind {
   showOpened,
   showOpenFailed,
   showSaveFailed,
+  firLoaded,
+  firRemoved,
+  firFailed,
 
   /// A coded problem that is not a device state change or a write result
   /// (socket lost, probe not sent, unreadable heartbeat). The UI shows the

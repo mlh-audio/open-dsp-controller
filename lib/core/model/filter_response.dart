@@ -354,15 +354,10 @@ class FrequencyResponse {
     double delayMs = 0,
     bool inverted = false,
     double fs = assumedSampleRate,
+    List<double>? firTaps,
   }) {
     final f = freqs ?? defaultGrid;
-    final n = f.length;
-    final mag = Float64List(n);
-    final phase = Float64List(n);
-    final unwrapped = Float64List(n);
-    var prev = 0.0;
-    var offset = 0.0;
-    for (var i = 0; i < n; i++) {
+    return FrequencyResponse._build(f, delayMs: delayMs, inverted: inverted, (i) {
       final w = 2 * math.pi * f[i] / fs;
       var re = 1.0, im = 0.0;
       for (final s in sections) {
@@ -371,6 +366,55 @@ class FrequencyResponse {
         im = re * bi + im * br;
         re = tr;
       }
+      if (firTaps != null) {
+        final (fr, fi) = _firAt(firTaps, w);
+        final tr = re * fr - im * fi;
+        im = re * fi + im * fr;
+        re = tr;
+      }
+      return (re, im);
+    });
+  }
+
+  /// Response of an FIR filter ([taps], tap 0 first) at [freqs]
+  /// (H(w) = sum h[n]·e^(−jwn)); the sample rate is assumed ([fs]).
+  factory FrequencyResponse.fir(
+    List<double> taps, {
+    Float64List? freqs,
+    double fs = assumedSampleRate,
+  }) => FrequencyResponse.of(const [], freqs: freqs, fs: fs, firTaps: taps);
+
+  static (double, double) _firAt(List<double> taps, double w) {
+    // Recurrence for cos/sin(wn): exact enough for 512 taps in doubles.
+    final c1 = math.cos(w), s1 = math.sin(w);
+    var c = 1.0, s = 0.0, re = 0.0, im = 0.0;
+    for (var n = 0; n < taps.length; n++) {
+      final h = taps[n];
+      if (h != 0) {
+        re += h * c;
+        im -= h * s;
+      }
+      final nc = c * c1 - s * s1;
+      s = s * c1 + c * s1;
+      c = nc;
+    }
+    return (re, im);
+  }
+
+  factory FrequencyResponse._build(
+    Float64List f,
+    (double, double) Function(int i) response, {
+    required double delayMs,
+    required bool inverted,
+  }) {
+    final n = f.length;
+    final mag = Float64List(n);
+    final phase = Float64List(n);
+    final unwrapped = Float64List(n);
+    var prev = 0.0;
+    var offset = 0.0;
+    for (var i = 0; i < n; i++) {
+      final (re, im) = response(i);
       final m = math.sqrt(re * re + im * im);
       mag[i] = m <= 1e-12 ? -240 : 20 * math.log(m) / math.ln10;
       var ph = math.atan2(im, re);
@@ -461,6 +505,8 @@ class ChannelEqResponse {
     required this.bypassed,
     required this.delayMs,
     required this.inverted,
+    this.fir,
+    this.firActive = false,
   });
 
   factory ChannelEqResponse.of(
@@ -469,6 +515,8 @@ class ChannelEqResponse {
     double delayMs = 0,
     bool inverted = false,
     double fs = assumedSampleRate,
+    List<double>? firTaps,
+    bool firActive = false,
   }) {
     final per = <FrequencyResponse?>[];
     final all = <Biquad>[];
@@ -484,13 +532,27 @@ class ChannelEqResponse {
     }
     return ChannelEqResponse._(
       List.unmodifiable(bands),
-      FrequencyResponse.of(bypassed ? const [] : all, delayMs: delayMs, inverted: inverted, fs: fs),
+      FrequencyResponse.of(
+        bypassed ? const [] : all,
+        delayMs: delayMs,
+        inverted: inverted,
+        fs: fs,
+        firTaps: firActive ? firTaps : null,
+      ),
       List.unmodifiable(per),
       bypassed: bypassed,
       delayMs: delayMs,
       inverted: inverted,
+      fir: firTaps == null ? null : FrequencyResponse.fir(firTaps, fs: fs),
+      firActive: firActive && firTaps != null,
     );
   }
+
+  /// The output's FIR on its own (outputs with a FIR read from the
+  /// device), null otherwise. Part of [total] only when [firActive]; the
+  /// channel EQ bypass does not bypass it (it has its own switch).
+  final FrequencyResponse? fir;
+  final bool firActive;
 
   final bool bypassed;
   final double delayMs;

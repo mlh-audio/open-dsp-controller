@@ -2342,4 +2342,148 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eqIncludesDelay => 'inkl. Delay und Polarität';
+
+  @override
+  String get evFirLoaded => 'FIR geladen';
+
+  @override
+  String get evFirRemoved => 'FIR entfernt';
+
+  @override
+  String get evFirFailed => 'FIR-Übertragung fehlgeschlagen';
+
+  @override
+  String get firNone => 'Kein FIR (Durchlass)';
+
+  @override
+  String get firUnknown => 'Noch nicht gelesen';
+
+  @override
+  String firTaps(int taps, String ms) {
+    return '$taps Taps · $ms ms bei 48 kHz (angenommen)';
+  }
+
+  @override
+  String get firBypassedHint => 'Umgangen: Der geladene FIR wirkt erst, wenn du ihn aktivierst.';
+
+  @override
+  String get firLoadFile => 'Datei laden …';
+
+  @override
+  String get firRemove => 'Entfernen';
+
+  @override
+  String get firReadBack => 'Zurücklesen';
+
+  @override
+  String firRestore(String name) {
+    return 'Vorherigen laden: $name';
+  }
+
+  @override
+  String get firReading => 'FIR wird vom Verstärker gelesen …';
+
+  @override
+  String get firLoading => 'FIR wird gesendet und zurückgelesen …';
+
+  @override
+  String get firRemoving => 'Wird auf Durchlass zurückgesetzt und zurückgelesen …';
+
+  @override
+  String get firMutedDuring => 'Ausgang während der Übertragung stumm';
+
+  @override
+  String firResultLoaded(String error) {
+    return 'Geladen und zurückgelesen: stimmt überein (größte Abweichung $error).';
+  }
+
+  @override
+  String get firResultRemoved => 'Entfernt und zurückgelesen: Durchlass.';
+
+  @override
+  String firResultDiffers(int count) {
+    return 'Rücklesen weicht von der Datei ab ($count von 512 Taps).';
+  }
+
+  @override
+  String get firResend => 'Erneut senden';
+
+  @override
+  String get firFileHelp =>
+      'Text oder CSV: ein Koeffizient pro Zeile oder durch Kommas getrennt, bis 512 Werte.';
+
+  @override
+  String firFileError(String file) {
+    return '$file kann nicht geladen werden';
+  }
+
+  @override
+  String firFileDetail(String reason) {
+    return 'Details: $reason';
+  }
+
+  @override
+  String get firExcelHint =>
+      'Excel-Dateien kann die App noch nicht lesen. Speichere die Tabelle als CSV (eine Spalte mit Koeffizienten) und lade diese Datei.';
+
+  @override
+  String firConfirmTitle(String channel) {
+    return 'FIR in $channel laden?';
+  }
+
+  @override
+  String firConfirmBody(String device, String channel) {
+    return '$device · $channel. Der FIR im Verstärker wird ersetzt; Szenen ändern ihn nicht.';
+  }
+
+  @override
+  String get firNameField => 'FIR-Name';
+
+  @override
+  String get firNameInvalid => 'Nur Buchstaben, Ziffern und einfache Zeichen, höchstens 32';
+
+  @override
+  String firValues(int count) {
+    return '$count Werte';
+  }
+
+  @override
+  String firPadded(int count) {
+    return '$count Werte, mit Nullen auf 512 aufgefüllt';
+  }
+
+  @override
+  String get firMuteDuring => 'Ausgang während der Übertragung stummschalten';
+
+  @override
+  String get firConfirmLoad => 'Laden';
+
+  @override
+  String firRemoveTitle(String channel) {
+    return 'FIR aus $channel entfernen?';
+  }
+
+  @override
+  String firRemoveBody(String device, String channel) {
+    return '$device · $channel. Der Ausgang wird auf Durchlass zurückgesetzt (kein FIR).';
+  }
+
+  @override
+  String firRestoreTitle(String channel) {
+    return 'Vorherigen FIR in $channel laden?';
+  }
+
+  @override
+  String get firComputed => 'Kurve aus den Taps berechnet · 48 kHz angenommen';
+
+  @override
+  String get firStoredInAmp => 'Im Verstärker gespeichert, unabhängig von Szenen.';
+
+  @override
+  String get firStillBypassed => 'Der FIR ist noch umgangen. Aktiviere ihn, damit er wirkt.';
+
+  @override
+  String eqFirCurve(String state) {
+    return '··· FIR $state';
+  }
 }

@@ -161,4 +161,40 @@ void main() {
     expect(inverted.total.phaseAt(1000).abs(), closeTo(180, 1e-6));
     expect(inverted.total.magnitudeAt(1000), closeTo(0, 1e-9));
   });
+
+  test('FIR response: unit impulse is flat, a delayed half tap is −6 dB with its delay', () {
+    final unit = FirFilter.unitImpulse().taps;
+    final flat = FrequencyResponse.fir(unit);
+    for (final f in [20.0, 1000.0, 19000.0]) {
+      expect(flat.magnitudeAt(f), closeTo(0, 1e-9));
+      expect(flat.groupDelayAt(f), closeTo(0, 1e-6));
+    }
+    // h[48] = 0.5: −6.02 dB and 48 samples = 1 ms at the assumed 48 kHz.
+    final taps = List<double>.filled(FirFilter.tapCount, 0)..[48] = 0.5;
+    final r = FrequencyResponse.fir(taps);
+    expect(r.magnitudeAt(1000), closeTo(-6.0206, 1e-3));
+    expect(r.groupDelayAt(1000), closeTo(1.0, 1e-3));
+    // Two taps: a comb with a null at fs / (2 · 24) = 1 kHz.
+    final comb = List<double>.filled(FirFilter.tapCount, 0)
+      ..[0] = 0.5
+      ..[24] = 0.5;
+    final c = FrequencyResponse.fir(comb, freqs: FrequencyResponse.logGrid(1000, 1000.01, 2));
+    expect(c.magnitudeDb[0], lessThan(-60));
+  });
+
+  test('channel response includes the FIR only while it is active', () {
+    final taps = List<double>.filled(FirFilter.tapCount, 0)..[0] = 0.5;
+    final peq = [null, band(PeqType.peaking.code, 1000, gain: 6, q: 1), null];
+    final active = ChannelEqResponse.of(peq, firTaps: taps, firActive: true);
+    final bypassed = ChannelEqResponse.of(peq, firTaps: taps);
+    final none = ChannelEqResponse.of(peq);
+    expect(none.fir, isNull);
+    expect(active.fir!.magnitudeAt(1000), closeTo(-6.0206, 1e-3));
+    expect(active.total.magnitudeAt(1000), closeTo(6 - 6.0206, 1e-2));
+    expect(bypassed.total.magnitudeAt(1000), closeTo(6, 1e-2));
+    expect(bypassed.firActive, isFalse);
+    // The EQ bypass does not bypass the FIR (own switch).
+    final eqOff = ChannelEqResponse.of(peq, bypassed: true, firTaps: taps, firActive: true);
+    expect(eqOff.total.magnitudeAt(1000), closeTo(-6.0206, 1e-3));
+  });
 }

@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/block_chain.dart';
 import '../widgets/eq/eq_editor.dart';
+import '../widgets/fir_panel.dart';
 import '../widgets/inspector.dart';
 import '../widgets/matrix_panel.dart';
 import '../widgets/panel.dart';
@@ -215,6 +216,16 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           ),
         );
       case ChainBlock.fir:
+        return KeyedSubtree(
+          key: ValueKey('fir_${device.host}_${ref.id}'),
+          child: FirPanel(
+            controller: widget.controller,
+            fleet: fleet,
+            device: device,
+            channel: ref.index,
+            channelName: channelDisplayName(context, device, ref),
+          ),
+        );
       case ChainBlock.limiter:
       case ChainBlock.output:
         return BlockReadout(device: device, channel: ref, block: block);

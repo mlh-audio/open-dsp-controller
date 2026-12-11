@@ -29,6 +29,8 @@ void main() {
   testApp('matrix cell: type, step, mute', matrixFlow);
   testApp('EQ: band on, gain, drag, slope, undo', eqFlow);
   testApp('EQ on an iPad-sized window', eqFlow, size: TestSizes.ipad);
+  testApp('FIR: load, activate, remove', firFlow);
+  testApp('FIR on an iPad-sized window', firFlow, size: TestSizes.ipad);
   testApp(
     'matrix on an iPad-sized window',
     (h) => matrixFlow(h, host: '192.0.2.14'),

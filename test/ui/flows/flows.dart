@@ -3,6 +3,9 @@
 // AppKeys and check the result in the controller, so they run in every
 // language and on every platform.
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -424,4 +427,37 @@ Future<void> eqFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   await h.settle(const Duration(seconds: 1));
   expect(stored(4).gainDb, 3);
   expect(h.device(host).stateOf(p(4)), ParameterSyncState.confirmed);
+}
+
+/// FIR (U4 part 2): load a coefficient file into Out 1 with confirmation,
+/// read-back, then switch it active; remove it again.
+Future<void> firFlow(AppHarness h, {String host = '192.0.2.11'}) async {
+  final amp = h.demo.amp(host);
+  (h.controller.firFiles as MemoryFirFileSource).next = PickedFile(
+    'Sub Align.csv',
+    Uint8List.fromList(utf8.encode('0.25\n0.5\n0.25\n')),
+  );
+  await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+  await h.tap(find.byKey(AppKeys.block('fir')));
+  await h.settle(const Duration(seconds: 1));
+  expect(find.byKey(AppKeys.firPanel), findsOneWidget);
+
+  await h.tap(find.byKey(AppKeys.firLoad));
+  expect(find.byKey(AppKeys.firDialog), findsOneWidget);
+  await h.tap(find.byKey(AppKeys.firConfirm));
+  await h.settle(const Duration(seconds: 3));
+  expect(amp.firs[0].name, 'Sub Align');
+  expect(find.byKey(AppKeys.firResult), findsOneWidget);
+  // Factory state is bypassed: the panel says so until it is switched on.
+  expect(find.byKey(AppKeys.firBypassHint), findsOneWidget);
+
+  await h.tap(find.byKey(AppKeys.firBypass));
+  await h.settle(const Duration(seconds: 1));
+  expect(DeviceParameter.firBypass(0).decode(amp.image), isFalse);
+  expect(find.byKey(AppKeys.firBypassHint), findsNothing);
+
+  await h.tap(find.byKey(AppKeys.firRemove));
+  await h.tap(find.byKey(AppKeys.firConfirm));
+  await h.settle(const Duration(seconds: 3));
+  expect(amp.firs[0].isUnitImpulse, isTrue);
 }

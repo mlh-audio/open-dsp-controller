@@ -4034,6 +4034,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'incl. delay and polarity'**
   String get eqIncludesDelay;
+
+  /// No description provided for @evFirLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR loaded'**
+  String get evFirLoaded;
+
+  /// No description provided for @evFirRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR removed'**
+  String get evFirRemoved;
+
+  /// No description provided for @evFirFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR transfer failed'**
+  String get evFirFailed;
+
+  /// No description provided for @firNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No FIR (pass-through)'**
+  String get firNone;
+
+  /// No description provided for @firUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get firUnknown;
+
+  /// No description provided for @firTaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{taps} taps · {ms} ms at 48 kHz (assumed)'**
+  String firTaps(int taps, String ms);
+
+  /// No description provided for @firBypassedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypassed: the loaded FIR has no effect until you switch it active.'**
+  String get firBypassedHint;
+
+  /// No description provided for @firLoadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Load file…'**
+  String get firLoadFile;
+
+  /// No description provided for @firRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get firRemove;
+
+  /// No description provided for @firReadBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Read back'**
+  String get firReadBack;
+
+  /// No description provided for @firRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load previous: {name}'**
+  String firRestore(String name);
+
+  /// No description provided for @firReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the FIR from the amp…'**
+  String get firReading;
+
+  /// No description provided for @firLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the FIR, then reading it back…'**
+  String get firLoading;
+
+  /// No description provided for @firRemoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting to pass-through, then reading it back…'**
+  String get firRemoving;
+
+  /// No description provided for @firMutedDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'output muted during the transfer'**
+  String get firMutedDuring;
+
+  /// No description provided for @firResultLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded and read back: matches (largest difference {error}).'**
+  String firResultLoaded(String error);
+
+  /// No description provided for @firResultRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed and read back: pass-through.'**
+  String get firResultRemoved;
+
+  /// No description provided for @firResultDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Read back differs from the file ({count} of 512 taps).'**
+  String firResultDiffers(int count);
+
+  /// No description provided for @firResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get firResend;
+
+  /// No description provided for @firFileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Text or CSV: one coefficient per line or separated by commas, up to 512 values.'**
+  String get firFileHelp;
+
+  /// No description provided for @firFileError.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} cannot be loaded'**
+  String firFileError(String file);
+
+  /// No description provided for @firFileDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Details: {reason}'**
+  String firFileDetail(String reason);
+
+  /// No description provided for @firExcelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel files cannot be read yet. Save the sheet as CSV (one column of coefficients) and load that file.'**
+  String get firExcelHint;
+
+  /// No description provided for @firConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load FIR into {channel}?'**
+  String firConfirmTitle(String channel);
+
+  /// No description provided for @firConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} · {channel}. The FIR in the amp is replaced; scenes do not change it.'**
+  String firConfirmBody(String device, String channel);
+
+  /// No description provided for @firNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR name'**
+  String get firNameField;
+
+  /// No description provided for @firNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, digits and plain characters only, at most 32'**
+  String get firNameInvalid;
+
+  /// No description provided for @firValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} values'**
+  String firValues(int count);
+
+  /// No description provided for @firPadded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} values, filled up to 512 with zeros'**
+  String firPadded(int count);
+
+  /// No description provided for @firMuteDuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute the output during the transfer'**
+  String get firMuteDuring;
+
+  /// No description provided for @firConfirmLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get firConfirmLoad;
+
+  /// No description provided for @firRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove FIR from {channel}?'**
+  String firRemoveTitle(String channel);
+
+  /// No description provided for @firRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} · {channel}. The output is reset to pass-through (no FIR).'**
+  String firRemoveBody(String device, String channel);
+
+  /// No description provided for @firRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load previous FIR into {channel}?'**
+  String firRestoreTitle(String channel);
+
+  /// No description provided for @firComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'curve computed from the taps · 48 kHz assumed'**
+  String get firComputed;
+
+  /// No description provided for @firStoredInAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored in the amp, independent of scenes.'**
+  String get firStoredInAmp;
+
+  /// No description provided for @firStillBypassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is still bypassed. Switch it active to hear it.'**
+  String get firStillBypassed;
+
+  /// No description provided for @eqFirCurve.
+  ///
+  /// In en, this message translates to:
+  /// **'··· FIR {state}'**
+  String eqFirCurve(String state);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_controller.dart';
@@ -120,6 +122,18 @@ class _EqEditorState extends State<EqEditor> {
   FilterBand? _band(int slot) => widget.device.value(_p(slot)) as FilterBand?;
 
   bool get _canWrite => widget.device.canWrite(_p(0)) && !widget.controller.uiLocked;
+
+  @override
+  void initState() {
+    super.initState();
+    // Outputs: the FIR curve belongs on the graph; read it once if unknown.
+    final d = widget.device;
+    if (_io == ChannelIo.output && d.firs[_ch] == null && !d.firActivity.containsKey(_ch)) {
+      scheduleMicrotask(() {
+        if (mounted) widget.fleet.readFir(d.host, _ch);
+      });
+    }
+  }
 
   // -- Writes ---------------------------------------------------------------
 
@@ -357,6 +371,12 @@ class _EqEditorState extends State<EqEditor> {
               key: AppKeys.eqComputed,
               style: AppText.label.copyWith(color: t.textTertiary),
             ),
+            if (response.fir != null)
+              Text(
+                l10n.eqFirCurve(response.firActive ? l10n.chainFirActive : l10n.chainFirBypassed),
+                key: AppKeys.eqFirLegend,
+                style: AppText.label.copyWith(color: t.hint),
+              ),
             Text(l10n.eqGestures, style: AppText.label.copyWith(color: t.textTertiary)),
           ],
         ),
