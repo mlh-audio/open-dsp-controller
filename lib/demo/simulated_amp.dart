@@ -866,7 +866,11 @@ class SimulatedAmp {
           networkMask = cfg.mask;
           networkGateway = cfg.gateway;
         }
-        onNetworkConfig?.call(this, cfg);
+        if (onNetworkConfig != null) {
+          // A setup the amp follows is taken as fitting the network.
+          discoveryIpProblem = false;
+          onNetworkConfig!.call(this, cfg);
+        }
       case FunctionCode.deqAttack when chOk && body.length >= 2:
         if (b.getUint16(0, Endian.little) >= 1) put(deq + band * 2, body.sublist(0, 2));
       case FunctionCode.deqHold when chOk && body.length >= 2:

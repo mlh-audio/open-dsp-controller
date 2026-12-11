@@ -561,3 +561,32 @@ Future<void> groupsFlow(AppHarness h) async {
   expect((band(a1, 0, slot) as FilterBand?)?.enabled, isFalse);
   expect((band(a2, 1, slot) as FilterBand?)?.enabled, isFalse);
 }
+
+/// Network setup (U8) on the newer-platform demo amp: static address,
+/// confirm, the amp answers at the new IP and the amp page follows it,
+/// then back to the old address the same way.
+Future<void> networkFlow(AppHarness h, {String host = '192.0.2.14'}) async {
+  const moved = '192.0.2.44';
+  Future<void> change(String from, String to) async {
+    await h.tap(find.byKey(AppKeys.networkEdit(from)));
+    await h.tester.enterText(find.byKey(AppKeys.networkIpField), to);
+    await h.settle(const Duration(milliseconds: 200));
+    await h.tap(find.byKey(AppKeys.networkNext));
+    expect(find.byKey(AppKeys.networkConfirmSummary), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.networkApply));
+    for (var i = 0; i < 40 && find.byKey(AppKeys.networkResult).evaluate().isEmpty; i++) {
+      await h.settle(const Duration(milliseconds: 500));
+    }
+    expect(find.byKey(AppKeys.networkResult), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.networkClose));
+    await h.settle(const Duration(seconds: 1));
+    expect(find.byKey(AppKeys.networkSection(to)), findsOneWidget);
+    expect(h.demo.amp(to).address.host, to);
+  }
+
+  await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+  await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+  await h.settle(const Duration(seconds: 1));
+  await change(host, moved);
+  await change(moved, host);
+}

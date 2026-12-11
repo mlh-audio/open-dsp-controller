@@ -57,6 +57,44 @@ page and the show templates follow in part 2.
 - Overview table: with groups in the show the name column is 10 px
   narrower and the signal header no longer wraps.
 
+### U8: network setup
+
+Network setup of newer-platform amps (DHCP or static IP) with a confirm
+step and an app-side way back (UI spec 9.1). Apply timing and persistence
+on real amps are not confirmed yet.
+
+#### Added
+- `Device` page section `Network` (newer platform): address mode, IP,
+  subnet mask and gateway as read from the amp (function 4, read only),
+  `Read again`, `Change network …`, and a note when the amp reports an IP
+  problem.
+- Network setup dialog: DHCP or static with field checks (address format,
+  contiguous mask, network/broadcast address, reserved ranges, gateway in
+  the subnet, address already used by another amp) and a warning when this
+  computer has no address in the new subnet; then a confirmation with now
+  → new and the effects.
+- `NetworkChange` (app layer): sends the setup as a broadcast with the
+  amp's MAC (as the vendor software does), waits for the amp at its new
+  address, moves it in the show (label kept, read again read-only) and
+  reads the setup back. Not found within 15 s (placeholder): sends the
+  previous setup back the same way. `Search again` looks for the MAC
+  without sending anything. Outcomes in the event log.
+- Discovery list: `Set up network …` for a newer-platform amp with the IP
+  problem flag that is not open (no known setup, so no automatic way back;
+  the confirmation says so), and `Open amp` once it answers.
+- Discovery probes can include extra addresses once (the new static IP),
+  without adding them as manual IPs.
+- Demo: the newer-platform demo amp has a static setup and follows a
+  network change.
+- Tests: flow unit tests (moved, DHCP, sent back, not found + search again,
+  no way back, invalid), widget tests (section, form checks, change and
+  page follows, discovery list), flow `network setup` (also on the Mac
+  runner), goldens of the confirmation in all eight variants.
+
+#### Changed
+- UI spec: network settings are no longer excluded (section 9 and new 9.1),
+  discovery hint and the IP problem help text point to the setup.
+
 ### U4 part 2: FIR panel
 
 FIR of every output (UI spec 5.4, dangerous actions spec 9): read, load

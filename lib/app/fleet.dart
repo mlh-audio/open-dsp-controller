@@ -64,6 +64,13 @@ class FleetDevice {
   AppProblem? deviceInfoProblem;
   bool deviceInfoReading = false;
 
+  /// Network setup (newer platform, function 4) as last read, and why the
+  /// last read failed (U8). The network setup dialog needs it as the
+  /// setup to go back to.
+  NetworkConfig? networkConfig;
+  AppProblem? networkProblem;
+  bool networkReading = false;
+
   /// Identify ("wink") as last read back; null before the first read.
   bool? identify;
   AppProblem? identifyProblem;
@@ -735,6 +742,45 @@ class Fleet extends ChangeNotifier {
     d.deviceInfoProblem = r.ok ? null : r.problem;
     notifyListeners();
   }
+
+  /// Reads the network setup (function 4, newer platform).
+  Future<NetworkConfig?> readNetworkConfig(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.hasDeviceFunctions || d.networkReading) return null;
+    if (!d.controllable) return null;
+    d.networkReading = true;
+    notifyListeners();
+    DeviceValueResult<NetworkConfig> r;
+    try {
+      r = await p.adapter.readNetworkConfig();
+    } on DeviceCommException catch (e) {
+      r = DeviceValueResult(operation: 'network setup', error: e.message, problem: e.problem);
+    }
+    if (_disposed) return null;
+    d.networkReading = false;
+    d.networkConfig = r.value ?? d.networkConfig;
+    d.networkProblem = r.ok ? null : r.problem;
+    notifyListeners();
+    return r.value;
+  }
+
+  /// Where a network setup write goes (broadcast with the MAC in the body,
+  /// like the vendor software).
+  List<String> networkSetupTargets = const ['255.255.255.255'];
+
+  /// How long the network setup waits for the amp at its new address before
+  /// it sends the previous setup again. Placeholder: the real device's
+  /// timing is not known.
+  Duration networkChangeTimeout = const Duration(seconds: 15);
+
+  /// This computer's IPv4 addresses, for the "same subnet" check of the
+  /// network setup. Null where they are not known (demo, tests).
+  Future<List<String>> Function()? localAddresses;
+
+  /// The configurator for a network setup change (U8).
+  NetworkConfigurator networkConfigurator() =>
+      NetworkConfigurator(discovery, targets: networkSetupTargets, timeout: networkChangeTimeout);
 
   /// Reads whether identify is on (function 83, newer platform).
   Future<void> readIdentify(String host) async {

@@ -273,13 +273,15 @@ class DeviceDiscovery {
   }
 
   /// Sends one discovery request to every broadcast address and every
-  /// manual IP.
+  /// manual IP, plus [also] (addresses probed once, not kept as manual IPs:
+  /// the network setup asks the address it just gave an amp).
   ///
   /// A target the system refuses to send to (no route, interface gone) is
   /// skipped and reported on [problems]; the others are still probed.
-  void probe() {
+  void probe({Iterable<String> also = const []}) {
     final datagrams = request.encodeDatagrams();
-    for (final target in [...broadcastAddresses, ...manualHosts]) {
+    final targets = {...broadcastAddresses, ...manualHosts, ...also};
+    for (final target in targets) {
       try {
         for (final d in datagrams) {
           transport.send(DeviceAddress(target), d);
@@ -301,16 +303,17 @@ class DeviceDiscovery {
 
   /// Probes [repeats] times, [gap] apart, then waits until [window] has
   /// passed since the first probe. Returns the devices that answered during
-  /// the scan.
+  /// the scan. [also] as in [probe].
   Future<List<DiscoveredDevice>> scan({
     int repeats = 3,
     Duration gap = const Duration(milliseconds: 250),
     Duration window = const Duration(milliseconds: 1500),
+    Iterable<String> also = const [],
   }) async {
     final start = _now();
     for (var i = 0; i < repeats; i++) {
       if (i > 0) await Future<void>.delayed(gap);
-      probe();
+      probe(also: also);
     }
     final rest = window - (_now() - start);
     if (rest > Duration.zero) await Future<void>.delayed(rest);

@@ -71,6 +71,10 @@ void main() {
     await run(tester, AppMode.demo, groupsFlow);
   });
 
+  testWidgets('network setup: static address and back (U8)', (tester) async {
+    await run(tester, AppMode.demo, networkFlow);
+  });
+
   testWidgets('discovery list on a simulated network', (tester) async {
     final net = discoveryNetwork();
     final h = await AppHarness.pump(tester, mode: AppMode.live, size: null, liveNetwork: net);
