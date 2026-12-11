@@ -1,93 +1,137 @@
 # Open DSP Controller
 
-Cross-platform controller (Flutter: macOS, Windows, iPadOS) for networked DSP
-power amplifiers that speak the UDP protocol documented in this project.
+Controller app for networked DSP power amplifiers, built with Flutter for
+**macOS, iPadOS and Windows**. It finds amplifiers on the local network,
+shows their state live and changes EQ, crossover, limiter, routing, scenes
+and presets on one amp or on groups of amps.
 
-**Status: milestone 1, control engine only.** No UI yet, and nothing in this
-repository has been run against real hardware.
+This is a **commercial, closed-source product** for professional (B2B)
+users. "Open DSP Controller" is a working title. The source code is
+proprietary, see [License](#license).
 
-## What is in milestone 1
+> Nothing in this repository has been run against real amplifier hardware
+> yet. All tests run against simulated amps and firmware emulators.
 
-`lib/core/` is pure Dart (no Flutter dependency) and contains:
+## Status
 
-| Part | File | What it does |
+Pre-release. Version tags start with the first runnable release (`v0.1.0`).
+Until then [CHANGELOG.md](CHANGELOG.md) is grouped by milestone.
+
+| Track | Done | In progress / next |
 |---|---|---|
-| Framing | `protocol/frame.dart`, `protocol/checksum.dart` | 10-byte transport header, 10-byte command header, 3-byte checksum, 450-byte split. Byte-compatible with the documented v118 sender, including its packet-count quirk. Reassembly tolerates reordering. |
-| Per-device session | `session/device_session.dart` | One session per device: own target address, own FIFO job queue, one datagram in flight, ACK per datagram with resend **to the same device only**, client-side monotonic sequence numbers. |
-| Read-back verification | `DeviceSession.transact` | Read state, write only what differs, read back, compare. Repeats on mismatch or timeout. A write counts as done only when the read-back matches. |
-| Routing | `session/device_router.dart` | One shared socket; incoming datagrams go to the session of their source host. |
-| Filter commands | `protocol/filter_commands.dart` | Encoders for single-band filter writes (codes 30-34). Refuse non-finite floats and invalid slots as a last line of defence. |
-| Validation | `model/validation.dart` | Rejects NaN/Inf and out-of-range values before anything is sent: filter freq/gain/Q/type, plus channel index, volume, matrix gain, delay, limiter and load. Hard rules (finite, Q > 0, 0 < freq <= 24 kHz) always apply; the ranges themselves are app-side placeholders until confirmed on real devices. |
-| Non-destructive group EQ | `group/filter_engine.dart` | Writes only the changed fields (freq / gain / Q / type) of PEQ slots 1-8 per member. Never writes high-pass (slot 0) or low-pass (slot 9); the read-back must show them unchanged. Honest result per member. |
+| Core engine | M1–M10: framing, per-device sessions, read-back verified writes, validation, presets, platform adapters, emulator tests, discovery and heartbeat, parameter model, FIR and scenes, v119 adapter, show file | — |
+| UI | U1 shell, U2 fleet overview, U3 channel workspace, U3a shell and design language | U4 and later, see [doc/ui-spec.md](doc/ui-spec.md) |
+| Performance | P1 write coalescing and urgent mute | P2 repaint only changed live values |
+| Error handling | — | F1a error codes in the core, then F1b UI, help and diagnostics |
 
-### Why the session works this way
+## Architecture
 
-The device's ACK carries no sequence number, so an ACK cannot be tied to the
-command that caused it. The engine mitigates this, it cannot remove it:
+```
+lib/
+  core/     pure Dart, no Flutter: protocol, sessions, platform adapters,
+            parameter model, presets, groups, shows
+  app/      app state: AppController, fleet, settings, show library, undo
+  demo/     simulated amps on a simulated network (demo mode and tests)
+  ui/       Flutter screens, widgets, theme; no I/O in widgets
+  l10n/     English and German strings (ARB, generated Dart committed)
+```
 
-1. Each device has its own session, so ACKs and retries never cross devices.
-2. Only one datagram per device is in flight, and any ACK from that device
-   confirms it. Against the v118 emulator the device's ACK is a fixed header
-   that does not echo the acknowledged datagram at all (milestone 5 finding),
-   so nothing better is possible.
-3. A late or duplicated ACK can therefore confirm the wrong datagram. That is
-   why **every write is confirmed by read-back**, and the read-back is the
-   only thing that marks a write as done.
+Key rules of the engine:
+
+- **One session per device.** Each amp has its own job queue, one datagram
+  in flight, retries only to that amp. One shared UDP socket routes replies
+  by source address.
+- **Every write is verified by read-back.** The device's ACK carries no
+  sequence number, so it cannot prove which command arrived. A write counts
+  as done only when the read-back matches; otherwise it is repeated or
+  reported honestly per device.
+- **Validation before sending.** NaN, infinity and out-of-range values are
+  refused before anything goes on the wire. Value ranges are app-side
+  placeholders until confirmed on real devices.
+- **Non-destructive group changes.** Group EQ writes only the fields that
+  changed and never touches a member's high-pass or low-pass.
+- **Platform adapters.** Device-specific behaviour lives behind
+  `PlatformAdapter`. Documented firmware behaviour is handled by
+  workarounds (mitigations), never described as fixed.
+
+## Supported device platforms
+
+The app identifies a device by its name block and talks only to platforms
+it knows. Unknown platforms get no adapter, and nothing is sent to them.
+
+| Platform | Firmware | Adapter |
+|---|---|---|
+| Older platform (`005`) | v118 | `V118Adapter` |
+| Newer platform (`106`) | v119 | `V119Adapter` (adds noise gate thresholds) |
+
+Protocol and file formats are rebuilt clean-room from the project's own
+documentation. No vendor code, names or logos are part of this product.
+
+## Build and run
+
+Requirements: the Flutter version pinned in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`FLUTTER_VERSION`),
+Xcode for macOS/iPadOS, Visual Studio with the C++ desktop workload for
+Windows.
+
+```sh
+flutter pub get
+flutter run -d macos      # or: -d windows, or an iPad device id
+```
+
+**Demo mode:** on the start screen choose *Open demo show*. It runs a fleet
+of simulated amps inside the app, so every screen can be used without
+hardware. The demo show is never saved.
 
 ## Tests
 
 ```sh
-flutter test
+flutter test                                    # everything that runs on Linux CI
+flutter test --update-goldens test/ui/golden    # refresh golden images, review the diff
+flutter test integration_test -d macos          # UI flows in the real app window
 ```
 
-`test/sync_harness_test.dart` runs 8 **simulated** amps on a virtual network
-with 15 % packet loss in both directions, random latency (reordering), and 2 %
-duplication. Group EQ changes and per-channel high-pass changes run
-concurrently. Over 25 seeds it checks 100 % convergence, an honest per-member
-result, and that no group operation ever wrote high-pass or low-pass. A second
-run uses latency up to 400 ms so ACKs arrive after the timeout and get
-misattributed; the read-back catches and repairs those. A negative control
-shows that a fire-and-forget client sending the full EQ block loses writes and
-wipes high-pass filters, so the harness does detect failures.
+- **Core and sync harness:** 8 simulated amps on a lossy, reordering,
+  duplicating virtual network; checks convergence, honest per-device
+  results and that group operations never write high-pass or low-pass.
+  This proves the engine against simulated amps only, not real hardware.
+- **Protocol vectors:** framing and encoders checked byte for byte.
+- **UI:** widget, flow and golden tests (dark/light × English/German ×
+  desktop/iPad), headless. See [doc/ui-testing.md](doc/ui-testing.md).
+- **Firmware emulators (optional):** `flutter test --tags emulator` runs the
+  engine over real UDP against emulated v118 and v119 firmware. The
+  emulators and firmware images are not in this repository. In CI they run
+  only on the self-hosted Mac runner (manual dispatch). See
+  [doc/emulator_integration.md](doc/emulator_integration.md).
 
-`test/core/protocol_vectors_test.dart` checks the framing, ACKs, reassembly
-and filter command encoders byte for byte against vectors in
-`test/vectors/protocol_v118.json`. The vectors come from the project's Python
-reference framing script via `tool/protocol_vectors/generate.py` (the script
-itself is in the project documentation, not in this repository). They prove
-parity with that reference, not hardware behaviour. The receiver differs from
-the reference in two documented places: it accepts empty-body frames, and it
-completes a 450-byte frame that announces two datagrams but sends one.
+## CI
 
-**What the harness proves, and what it does not:** it proves that this engine
-converges against simulated amps written from our protocol documentation. It
-does not prove anything about real hardware or the vendor firmware (its
-timing, its handling of interleaved packets, or its own quirks). Firmware
-quirks are handled by workarounds in later milestones, not fixed.
+Pull requests run *Analyze + test* on Linux. The macOS/iOS and Windows
+builds run on pushes to `main` and on manual dispatch; the macOS job and
+the emulator workflow use the self-hosted Mac runner.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [doc/ui-spec.md](doc/ui-spec.md) | UI specification and milestone plan |
+| [doc/ui-design-addendum.md](doc/ui-design-addendum.md) | Design language, shell, live page, scenes ([doc/design/](doc/design/) has the mockups) |
+| [doc/ui-testing.md](doc/ui-testing.md) | How the UI is tested and rules for new UI code |
+| [doc/show-file-format.md](doc/show-file-format.md) | Show file format v1 |
+| [doc/emulator_integration.md](doc/emulator_integration.md) | Emulator tests and the Mac runner |
+| [CHANGELOG.md](CHANGELOG.md) | Changes per milestone; every milestone PR adds an entry |
 
 ## Repository rules
 
-- Clean-room: protocol and file formats are rebuilt from our own documentation.
-  No decompiled vendor code, no vendor names or logos in the product.
+- Clean-room: no decompiled vendor code, no vendor names or logos, no
+  calibration constants that are not needed.
 - Never commit firmware images, emulator snapshots, memory dumps, Python
   pickles or credentials. `.gitignore` blocks the usual file types.
-
-## Changelog
-
-See `CHANGELOG.md`. Every milestone PR adds its entry there.
+- One small PR per milestone, each with a CHANGELOG entry.
 
 ## License
 
 Proprietary. Copyright (c) 2026 Marvin Luca Hannas. All rights reserved.
-No use, copying or distribution without written permission, see `LICENSE`.
-Third-party dependencies keep their own licenses, see `NOTICE`.
-
-## Integration tests against the emulator (optional)
-
-`test/integration/` runs the engine over real UDP sockets against an
-**emulated** v118 amplifier: the firmware executed on a CPU emulator with
-software models of network chip, EEPROM and DSP. The emulator, the firmware
-image and its snapshots are not in this repository and must never be
-committed. Without `OPEN_DSP_EMULATOR_DIR` these tests are skipped. See
-[doc/emulator_integration.md](doc/emulator_integration.md).
-
+No use, copying or distribution without written permission, see
+[LICENSE](LICENSE). Third-party dependencies keep their own open-source
+licenses, see [NOTICE](NOTICE); the app lists them on its About screen.

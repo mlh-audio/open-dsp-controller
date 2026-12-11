@@ -8,6 +8,13 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Documentation: README
+
+#### Changed
+- README rewritten for the current state: product, status per track,
+  architecture, supported platforms, build/run/test, CI, docs index and
+  license. It no longer describes milestone 1 only.
+
 ### P1: write coalescing and urgent mute (core)
 
 #### Changed
