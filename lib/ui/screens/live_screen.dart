@@ -15,6 +15,7 @@ import '../widgets/panel.dart';
 import '../widgets/problems.dart';
 import '../widgets/sync_parameter_field.dart';
 import 'groups_screen.dart' show GroupMuteButton;
+import 'scenes_screen.dart' show LiveSceneBar;
 
 /// The fixed live page (addendum 5): built from the show's groups, one
 /// column per group in sidebar order with its relative fader, level and
@@ -95,6 +96,8 @@ class _LiveScreenState extends State<LiveScreen> {
               ),
             Expanded(child: _columns(context, list)),
           ],
+          const SizedBox(height: AppSpace.s),
+          LiveSceneBar(controller: c),
         ],
       ),
     );

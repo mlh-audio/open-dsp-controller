@@ -475,4 +475,35 @@ abstract final class AppKeys {
   static const eqGroupAskGroup = ValueKey('btn_eq_group_ask_group');
   static const eqGroupAskDetach = ValueKey('btn_eq_group_ask_detach');
   static ValueKey<String> eqGroupTag(int slot) => ValueKey('eq_group_tag_$slot');
+
+  // Show scenes (U7).
+  static const scenesStore = ValueKey('btn_scenes_store');
+  static const scenesEmpty = ValueKey('scenes_empty');
+  static const scenesBusy = ValueKey('scenes_busy');
+  static const sceneNameField = ValueKey('field_scene_name');
+  static const sceneStoreDialog = ValueKey('dlg_scene_store');
+  static const sceneStoreConfirm = ValueKey('btn_scene_store_confirm');
+  static const sceneStoreCancel = ValueKey('btn_scene_store_cancel');
+  static const sceneOverwrites = ValueKey('scene_overwrites');
+  static const sceneUpdateConfirm = ValueKey('btn_scene_update_confirm');
+  static const sceneDeleteConfirm = ValueKey('btn_scene_delete_confirm');
+  static const sceneRecallSheet = ValueKey('dlg_scene_recall');
+  static const sceneRecallHold = ValueKey('btn_scene_recall_hold');
+  static const sceneRecallCancel = ValueKey('btn_scene_recall_cancel');
+  static const sceneSignalNote = ValueKey('scene_signal_note');
+  static const sceneOutcome = ValueKey('scene_outcome');
+  static const sceneOutcomeDismiss = ValueKey('btn_scene_outcome_dismiss');
+  static const sceneRewritePeaks = ValueKey('btn_scene_rewrite_peaks');
+  static const sceneRestorePrevious = ValueKey('btn_scene_restore_previous');
+  static ValueKey<String> sceneItem(String id) => ValueKey('scene_item_$id');
+  static ValueKey<String> sceneRecall(String id) => ValueKey('btn_scene_recall_$id');
+  static ValueKey<String> sceneMenu(String id) => ValueKey('btn_scene_menu_$id');
+  static ValueKey<String> sceneUpdate(String id) => ValueKey('menu_scene_update_$id');
+  static ValueKey<String> sceneRename(String id) => ValueKey('menu_scene_rename_$id');
+  static ValueKey<String> sceneDelete(String id) => ValueKey('menu_scene_delete_$id');
+  static ValueKey<String> sceneStatus(String id) => ValueKey('scene_status_$id');
+  static ValueKey<String> sceneRecallAmp(String ampId) => ValueKey('scene_recall_amp_$ampId');
+  static ValueKey<String> sceneOutcomeAmp(String ampId) => ValueKey('scene_outcome_amp_$ampId');
+  static const liveScenes = ValueKey('live_scenes');
+  static ValueKey<String> liveScene(String id) => ValueKey('btn_live_scene_$id');
 }

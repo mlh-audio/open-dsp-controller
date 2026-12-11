@@ -2223,5 +2223,246 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scenesTitle": "Scenes of the show",
+  "scenesIntro": "Each scene is kept in the show and in a fixed memory slot of every amp. Recall uses the amps' own fast scene recall.",
+  "scenesStore": "Save current state as scene",
+  "scenesEmptyTitle": "No scenes yet",
+  "scenesEmptyBody": "Set the amps the way you want them, then save that state as a scene. You recall it later in one step, also from the live page.",
+  "sceneDefaultName": "Scene {number}",
+  "@sceneDefaultName": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneStoreTitle": "Save scene",
+  "sceneNameLabel": "Name",
+  "sceneStoreWhere": "Stored in the show and in slot {slot} of {count, plural, =1{1 amp} other{{count} amps}}.",
+  "@sceneStoreWhere": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneStoreShowOnly": "No amp is connected: the scene is stored in the show only.",
+  "sceneOverwrites": "This overwrites scenes that were stored with other software:",
+  "sceneOverwriteItem": "{amp}: “{name}”",
+  "@sceneOverwriteItem": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scenePowerWarning": "Do not switch the amps off while saving.",
+  "sceneSave": "Save",
+  "sceneUpdateTitle": "Update “{name}”?",
+  "@sceneUpdateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneUpdateBody": "The scene takes the current state and is stored in its slot on every connected amp again.",
+  "sceneUpdate": "Update",
+  "sceneRename": "Rename",
+  "sceneRenameTitle": "Rename scene",
+  "sceneDelete": "Delete",
+  "sceneDeleteTitle": "Delete “{name}”?",
+  "@sceneDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneDeleteBody": "The scene leaves the show. The amps keep their memory slot as it is (they cannot delete a single slot); the next new scene uses the slot.",
+  "sceneMore": "More for this scene",
+  "sceneRecall": "Recall",
+  "sceneActive": "active",
+  "sceneMeta": "{count, plural, =0{no amps} =1{1 amp} other{{count} amps}} · saved {time}",
+  "@sceneMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneStoredIn": "in {count, plural, =1{1 amp} other{{count} amps}} · slot {slot}",
+  "@sceneStoredIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneStoredPartly": "in {count} of {total} amps · slot {slot}",
+  "@sceneStoredPartly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneNotStored": "not stored in any amp yet",
+  "sceneDifferences": "{count, plural, =0{same as now} =1{1 difference to now} other{{count} differences to now}}",
+  "@sceneDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneRecallTitle": "Recall scene “{name}”?",
+  "@sceneRecallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneRecallSummary": "{amps, plural, =1{1 amp} other{{amps} amps}} · {count, plural, =0{no differences} =1{1 difference} other{{count} differences}} to the current state",
+  "@sceneRecallSummary": {
+    "placeholders": {
+      "amps": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneGroupMuted": "muted",
+  "sceneGroupUnmuted": "not muted",
+  "sceneGroupLevel": "{to} dB instead of {from} dB",
+  "@sceneGroupLevel": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneGroupEq": "group EQ changes",
+  "sceneGroupUnchanged": "unchanged",
+  "sceneAmpViaSlot": "device recall from slot {slot}",
+  "@sceneAmpViaSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneAmpViaImport": "not in its slot: sent by import, then stored in the slot",
+  "sceneAmpSkipped": "offline or busy: skipped",
+  "sceneSignalNote": "Signal is present. Whether recall briefly interrupts audio is not yet confirmed on real amps.",
+  "sceneHoldToRecall": "Hold to recall",
+  "sceneRecallNoAmp": "No connected amp: nothing can be recalled now.",
+  "sceneBusySaving": "Saving scene … do not switch the amps off.",
+  "sceneBusyRecalling": "Recalling scene … the amps are locked meanwhile.",
+  "sceneBusyRestoring": "Restoring the previous state …",
+  "sceneResultStored": "“{name}” stored in slot {slot} of {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}",
+  "@sceneResultStored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneResultShowOnly": "“{name}” stored in the show (no amp connected)",
+  "@sceneResultShowOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneResultNoSlot": "Every memory slot is used by scenes of this show: “{name}” is stored in the show only.",
+  "@sceneResultNoSlot": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneResultRecalled": "“{name}” recalled",
+  "@sceneResultRecalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneResultRestored": "State before “{name}” restored",
+  "@sceneResultRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneResultFailed": "{count, plural, =1{1 amp} other{{count} amps}} not done",
+  "@sceneResultFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneAmpOk": "done",
+  "sceneAmpCorrected": "slot held something else: corrected by import",
+  "sceneAmpImported": "sent by import",
+  "sceneAmpSlotStored": "slot stored",
+  "sceneAmpOffline": "offline or busy, skipped",
+  "sceneAmpRemaining": "{count, plural, =1{1 value differs} other{{count} values differ}}",
+  "@sceneAmpRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneAmpFailed": "failed",
+  "scenePeaks": "The amps wrote the peak limiters of {count, plural, =1{1 output} other{{count} outputs}} themselves: not verified.",
+  "@scenePeaks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneRewritePeaks": "Write peak limiters again",
+  "sceneRestorePrevious": "Back to previous state",
+  "liveScenes": "Scenes",
+  "liveNoScenes": "No scenes yet: save them on the Scenes page."
 }

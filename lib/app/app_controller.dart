@@ -15,6 +15,7 @@ import 'group_controller.dart';
 import 'network_change.dart';
 import 'next_step.dart';
 import 'problem_center.dart';
+import 'scene_controller.dart';
 import 'settings.dart';
 import 'show_library.dart';
 import 'show_session.dart';
@@ -26,6 +27,7 @@ export 'fir_files.dart';
 export 'network_change.dart';
 export 'next_step.dart' show NextStep;
 export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
+export 'scene_controller.dart';
 export 'show_library.dart' show ShowEntry;
 export 'undo_history.dart' show UndoOutcome, UndoStep;
 
@@ -92,6 +94,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
     problems = ProblemCenter(this, clock: this.eventLog.now);
     groups = GroupController(session: () => _show, fleet: () => _fleet)
       ..addListener(notifyListeners);
+    scenes = SceneController(
+      session: () => _show,
+      fleet: () => _fleet,
+      uiLocked: () => _uiLocked,
+      clock: this.eventLog.now,
+    )..addListener(notifyListeners);
     final store = logStore;
     if (store != null) this.eventLog.sink = store.append;
   }
@@ -107,6 +115,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// Groups of the open show: create, relative volume, mute, group PEQ
   /// with per-member results (U6).
   late final GroupController groups;
+
+  /// Show scenes stored in and recalled from device slots (U7).
+  late final SceneController scenes;
 
   /// Computed EQ responses, A/B sets and the EQ clipboard (U4).
   final EqWorkbench eq = EqWorkbench();
@@ -310,6 +321,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _show = null;
     eq.clear();
     groups.reset();
+    scenes.reset();
     final old = _fleet;
     _fleet = null;
     _mode = null;
@@ -377,6 +389,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _fleet = null;
     eq.clear();
     groups.reset();
+    scenes.reset();
     if (old != null) {
       old.removeListener(notifyListeners);
       await old.shutdown();
@@ -840,6 +853,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     problems.dispose();
     eq.dispose();
     groups.dispose();
+    scenes.dispose();
     unawaited(shutdown());
     super.dispose();
   }

@@ -5744,6 +5744,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste and A/B change every band. Leave this channel out of the group EQ first and change it here only?'**
   String get eqGroupAskBulkBody;
+
+  /// No description provided for @scenesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes of the show'**
+  String get scenesTitle;
+
+  /// No description provided for @scenesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each scene is kept in the show and in a fixed memory slot of every amp. Recall uses the amps\' own fast scene recall.'**
+  String get scenesIntro;
+
+  /// No description provided for @scenesStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current state as scene'**
+  String get scenesStore;
+
+  /// No description provided for @scenesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenes yet'**
+  String get scenesEmptyTitle;
+
+  /// No description provided for @scenesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the amps the way you want them, then save that state as a scene. You recall it later in one step, also from the live page.'**
+  String get scenesEmptyBody;
+
+  /// No description provided for @sceneDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene {number}'**
+  String sceneDefaultName(int number);
+
+  /// No description provided for @sceneStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save scene'**
+  String get sceneStoreTitle;
+
+  /// No description provided for @sceneNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sceneNameLabel;
+
+  /// No description provided for @sceneStoreWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored in the show and in slot {slot} of {count, plural, =1{1 amp} other{{count} amps}}.'**
+  String sceneStoreWhere(int slot, int count);
+
+  /// No description provided for @sceneStoreShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'No amp is connected: the scene is stored in the show only.'**
+  String get sceneStoreShowOnly;
+
+  /// No description provided for @sceneOverwrites.
+  ///
+  /// In en, this message translates to:
+  /// **'This overwrites scenes that were stored with other software:'**
+  String get sceneOverwrites;
+
+  /// No description provided for @sceneOverwriteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp}: “{name}”'**
+  String sceneOverwriteItem(String amp, String name);
+
+  /// No description provided for @scenePowerWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not switch the amps off while saving.'**
+  String get scenePowerWarning;
+
+  /// No description provided for @sceneSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get sceneSave;
+
+  /// No description provided for @sceneUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update “{name}”?'**
+  String sceneUpdateTitle(String name);
+
+  /// No description provided for @sceneUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scene takes the current state and is stored in its slot on every connected amp again.'**
+  String get sceneUpdateBody;
+
+  /// No description provided for @sceneUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get sceneUpdate;
+
+  /// No description provided for @sceneRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get sceneRename;
+
+  /// No description provided for @sceneRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename scene'**
+  String get sceneRenameTitle;
+
+  /// No description provided for @sceneDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sceneDelete;
+
+  /// No description provided for @sceneDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String sceneDeleteTitle(String name);
+
+  /// No description provided for @sceneDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scene leaves the show. The amps keep their memory slot as it is (they cannot delete a single slot); the next new scene uses the slot.'**
+  String get sceneDeleteBody;
+
+  /// No description provided for @sceneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More for this scene'**
+  String get sceneMore;
+
+  /// No description provided for @sceneRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall'**
+  String get sceneRecall;
+
+  /// No description provided for @sceneActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get sceneActive;
+
+  /// No description provided for @sceneMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no amps} =1{1 amp} other{{count} amps}} · saved {time}'**
+  String sceneMeta(int count, String time);
+
+  /// No description provided for @sceneStoredIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count, plural, =1{1 amp} other{{count} amps}} · slot {slot}'**
+  String sceneStoredIn(int count, int slot);
+
+  /// No description provided for @sceneStoredPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} of {total} amps · slot {slot}'**
+  String sceneStoredPartly(int count, int total, int slot);
+
+  /// No description provided for @sceneNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'not stored in any amp yet'**
+  String get sceneNotStored;
+
+  /// No description provided for @sceneDifferences.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{same as now} =1{1 difference to now} other{{count} differences to now}}'**
+  String sceneDifferences(int count);
+
+  /// No description provided for @sceneRecallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall scene “{name}”?'**
+  String sceneRecallTitle(String name);
+
+  /// No description provided for @sceneRecallSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{amps, plural, =1{1 amp} other{{amps} amps}} · {count, plural, =0{no differences} =1{1 difference} other{{count} differences}} to the current state'**
+  String sceneRecallSummary(int amps, int count);
+
+  /// No description provided for @sceneGroupMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'muted'**
+  String get sceneGroupMuted;
+
+  /// No description provided for @sceneGroupUnmuted.
+  ///
+  /// In en, this message translates to:
+  /// **'not muted'**
+  String get sceneGroupUnmuted;
+
+  /// No description provided for @sceneGroupLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'{to} dB instead of {from} dB'**
+  String sceneGroupLevel(String to, String from);
+
+  /// No description provided for @sceneGroupEq.
+  ///
+  /// In en, this message translates to:
+  /// **'group EQ changes'**
+  String get sceneGroupEq;
+
+  /// No description provided for @sceneGroupUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'unchanged'**
+  String get sceneGroupUnchanged;
+
+  /// No description provided for @sceneAmpViaSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'device recall from slot {slot}'**
+  String sceneAmpViaSlot(int slot);
+
+  /// No description provided for @sceneAmpViaImport.
+  ///
+  /// In en, this message translates to:
+  /// **'not in its slot: sent by import, then stored in the slot'**
+  String get sceneAmpViaImport;
+
+  /// No description provided for @sceneAmpSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'offline or busy: skipped'**
+  String get sceneAmpSkipped;
+
+  /// No description provided for @sceneSignalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal is present. Whether recall briefly interrupts audio is not yet confirmed on real amps.'**
+  String get sceneSignalNote;
+
+  /// No description provided for @sceneHoldToRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to recall'**
+  String get sceneHoldToRecall;
+
+  /// No description provided for @sceneRecallNoAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'No connected amp: nothing can be recalled now.'**
+  String get sceneRecallNoAmp;
+
+  /// No description provided for @sceneBusySaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving scene … do not switch the amps off.'**
+  String get sceneBusySaving;
+
+  /// No description provided for @sceneBusyRecalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalling scene … the amps are locked meanwhile.'**
+  String get sceneBusyRecalling;
+
+  /// No description provided for @sceneBusyRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the previous state …'**
+  String get sceneBusyRestoring;
+
+  /// No description provided for @sceneResultStored.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” stored in slot {slot} of {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}'**
+  String sceneResultStored(String name, int slot, int count);
+
+  /// No description provided for @sceneResultShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” stored in the show (no amp connected)'**
+  String sceneResultShowOnly(String name);
+
+  /// No description provided for @sceneResultNoSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Every memory slot is used by scenes of this show: “{name}” is stored in the show only.'**
+  String sceneResultNoSlot(String name);
+
+  /// No description provided for @sceneResultRecalled.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” recalled'**
+  String sceneResultRecalled(String name);
+
+  /// No description provided for @sceneResultRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'State before “{name}” restored'**
+  String sceneResultRestored(String name);
+
+  /// No description provided for @sceneResultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 amp} other{{count} amps}} not done'**
+  String sceneResultFailed(int count);
+
+  /// No description provided for @sceneAmpOk.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get sceneAmpOk;
+
+  /// No description provided for @sceneAmpCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'slot held something else: corrected by import'**
+  String get sceneAmpCorrected;
+
+  /// No description provided for @sceneAmpImported.
+  ///
+  /// In en, this message translates to:
+  /// **'sent by import'**
+  String get sceneAmpImported;
+
+  /// No description provided for @sceneAmpSlotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'slot stored'**
+  String get sceneAmpSlotStored;
+
+  /// No description provided for @sceneAmpOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'offline or busy, skipped'**
+  String get sceneAmpOffline;
+
+  /// No description provided for @sceneAmpRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value differs} other{{count} values differ}}'**
+  String sceneAmpRemaining(int count);
+
+  /// No description provided for @sceneAmpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get sceneAmpFailed;
+
+  /// No description provided for @scenePeaks.
+  ///
+  /// In en, this message translates to:
+  /// **'The amps wrote the peak limiters of {count, plural, =1{1 output} other{{count} outputs}} themselves: not verified.'**
+  String scenePeaks(int count);
+
+  /// No description provided for @sceneRewritePeaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Write peak limiters again'**
+  String get sceneRewritePeaks;
+
+  /// No description provided for @sceneRestorePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to previous state'**
+  String get sceneRestorePrevious;
+
+  /// No description provided for @liveScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get liveScenes;
+
+  /// No description provided for @liveNoScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenes yet: save them on the Scenes page.'**
+  String get liveNoScenes;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

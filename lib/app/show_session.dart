@@ -160,6 +160,7 @@ class ShowSession {
       }
       for (final s in show.scenes) {
         s.amps.remove(amp.id);
+        s.storedIn.remove(amp.id);
       }
     }
     dirty = true;

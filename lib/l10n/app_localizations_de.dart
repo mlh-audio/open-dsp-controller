@@ -3455,4 +3455,310 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get eqGroupAskBulkBody =>
       'Einfügen und A/B ändern alle Bänder. Diesen Kanal zuerst aus dem Gruppen-EQ herausnehmen und nur hier ändern?';
+
+  @override
+  String get scenesTitle => 'Szenen der Show';
+
+  @override
+  String get scenesIntro =>
+      'Jede Szene liegt in der Show und in jedem Amp auf einem festen Speicherplatz. Der Abruf nutzt den schnellen Geräte-Abruf.';
+
+  @override
+  String get scenesStore => 'Aktuellen Stand als Szene sichern';
+
+  @override
+  String get scenesEmptyTitle => 'Noch keine Szenen';
+
+  @override
+  String get scenesEmptyBody =>
+      'Stelle die Amps so ein, wie du sie brauchst, und sichere den Stand als Szene. Später rufst du sie mit einem Schritt ab, auch von der Live-Seite.';
+
+  @override
+  String sceneDefaultName(int number) {
+    return 'Szene $number';
+  }
+
+  @override
+  String get sceneStoreTitle => 'Szene sichern';
+
+  @override
+  String get sceneNameLabel => 'Name';
+
+  @override
+  String sceneStoreWhere(int slot, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps',
+      one: '1 Amp',
+    );
+    return 'Wird in der Show und auf Platz $slot in $_temp0 gespeichert.';
+  }
+
+  @override
+  String get sceneStoreShowOnly =>
+      'Kein Amp verbunden: Die Szene wird nur in der Show gespeichert.';
+
+  @override
+  String get sceneOverwrites =>
+      'Damit werden Szenen überschrieben, die mit anderer Software gespeichert wurden:';
+
+  @override
+  String sceneOverwriteItem(String amp, String name) {
+    return '$amp: „$name“';
+  }
+
+  @override
+  String get scenePowerWarning => 'Amps während des Speicherns nicht ausschalten.';
+
+  @override
+  String get sceneSave => 'Sichern';
+
+  @override
+  String sceneUpdateTitle(String name) {
+    return '„$name“ aktualisieren?';
+  }
+
+  @override
+  String get sceneUpdateBody =>
+      'Die Szene übernimmt den aktuellen Stand und wird in jedem verbundenen Amp wieder auf ihrem Platz gespeichert.';
+
+  @override
+  String get sceneUpdate => 'Aktualisieren';
+
+  @override
+  String get sceneRename => 'Umbenennen';
+
+  @override
+  String get sceneRenameTitle => 'Szene umbenennen';
+
+  @override
+  String get sceneDelete => 'Löschen';
+
+  @override
+  String sceneDeleteTitle(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get sceneDeleteBody =>
+      'Die Szene wird aus der Show entfernt. Die Amps behalten ihren Speicherplatz, wie er ist (einzelne Plätze lassen sich am Gerät nicht löschen); die nächste neue Szene nutzt den Platz.';
+
+  @override
+  String get sceneMore => 'Mehr zu dieser Szene';
+
+  @override
+  String get sceneRecall => 'Abrufen';
+
+  @override
+  String get sceneActive => 'aktiv';
+
+  @override
+  String sceneMeta(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps',
+      one: '1 Amp',
+      zero: 'keine Amps',
+    );
+    return '$_temp0 · gesichert $time';
+  }
+
+  @override
+  String sceneStoredIn(int count, int slot) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps',
+      one: '1 Amp',
+    );
+    return 'in $_temp0 · Platz $slot';
+  }
+
+  @override
+  String sceneStoredPartly(int count, int total, int slot) {
+    return 'in $count von $total Amps · Platz $slot';
+  }
+
+  @override
+  String get sceneNotStored => 'noch in keinem Amp gespeichert';
+
+  @override
+  String sceneDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterschiede zu jetzt',
+      one: '1 Unterschied zu jetzt',
+      zero: 'wie jetzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneRecallTitle(String name) {
+    return 'Szene „$name“ abrufen?';
+  }
+
+  @override
+  String sceneRecallSummary(int amps, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterschiede',
+      one: '1 Unterschied',
+      zero: 'keine Unterschiede',
+    );
+    return '$_temp0 · $_temp1 zum aktuellen Stand';
+  }
+
+  @override
+  String get sceneGroupMuted => 'stumm';
+
+  @override
+  String get sceneGroupUnmuted => 'nicht stumm';
+
+  @override
+  String sceneGroupLevel(String to, String from) {
+    return '$to dB statt $from dB';
+  }
+
+  @override
+  String get sceneGroupEq => 'Gruppen-EQ ändert sich';
+
+  @override
+  String get sceneGroupUnchanged => 'unverändert';
+
+  @override
+  String sceneAmpViaSlot(int slot) {
+    return 'Geräte-Abruf von Platz $slot';
+  }
+
+  @override
+  String get sceneAmpViaImport =>
+      'nicht im Speicherplatz: per Import gesendet, danach im Platz gespeichert';
+
+  @override
+  String get sceneAmpSkipped => 'offline oder beschäftigt: wird übersprungen';
+
+  @override
+  String get sceneSignalNote =>
+      'Signal läuft gerade. Ob der Abruf kurz unterbricht, ist am echten Amp noch nicht geprüft.';
+
+  @override
+  String get sceneHoldToRecall => 'Halten zum Abrufen';
+
+  @override
+  String get sceneRecallNoAmp => 'Kein verbundener Amp: Jetzt kann nichts abgerufen werden.';
+
+  @override
+  String get sceneBusySaving => 'Szene wird gespeichert … Amps nicht ausschalten.';
+
+  @override
+  String get sceneBusyRecalling => 'Szene wird abgerufen … die Amps sind solange gesperrt.';
+
+  @override
+  String get sceneBusyRestoring => 'Vorheriger Stand wird wiederhergestellt …';
+
+  @override
+  String sceneResultStored(String name, int slot, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps',
+      one: '1 Amp',
+      zero: 'keinem Amp',
+    );
+    return '„$name“ auf Platz $slot in $_temp0 gespeichert';
+  }
+
+  @override
+  String sceneResultShowOnly(String name) {
+    return '„$name“ in der Show gespeichert (kein Amp verbunden)';
+  }
+
+  @override
+  String sceneResultNoSlot(String name) {
+    return 'Alle Speicherplätze sind von Szenen dieser Show belegt: „$name“ ist nur in der Show gespeichert.';
+  }
+
+  @override
+  String sceneResultRecalled(String name) {
+    return '„$name“ abgerufen';
+  }
+
+  @override
+  String sceneResultRestored(String name) {
+    return 'Stand vor „$name“ wiederhergestellt';
+  }
+
+  @override
+  String sceneResultFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 nicht erledigt';
+  }
+
+  @override
+  String get sceneAmpOk => 'erledigt';
+
+  @override
+  String get sceneAmpCorrected => 'Platz enthielt anderes: per Import korrigiert';
+
+  @override
+  String get sceneAmpImported => 'per Import gesendet';
+
+  @override
+  String get sceneAmpSlotStored => 'Platz gespeichert';
+
+  @override
+  String get sceneAmpOffline => 'offline oder beschäftigt, übersprungen';
+
+  @override
+  String sceneAmpRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte weichen ab',
+      one: '1 Wert weicht ab',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sceneAmpFailed => 'fehlgeschlagen';
+
+  @override
+  String scenePeaks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ausgängen',
+      one: '1 Ausgang',
+    );
+    return 'Die Amps haben die Peak-Limiter von $_temp0 selbst geschrieben: nicht geprüft.';
+  }
+
+  @override
+  String get sceneRewritePeaks => 'Peak-Limiter neu schreiben';
+
+  @override
+  String get sceneRestorePrevious => 'Zurück zum vorherigen Stand';
+
+  @override
+  String get liveScenes => 'Szenen';
+
+  @override
+  String get liveNoScenes => 'Noch keine Szenen: auf der Seite Szenen sichern.';
 }

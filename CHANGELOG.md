@@ -8,6 +8,59 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U7 part 1: show scenes in device slots
+
+Show scenes (design addendum, decision 2 and section 7): stored in the show
+and in a fixed device scene slot of every amp; recalled with the device's
+own scene recall.
+
+#### Added
+- Scenes page (sidebar `Scenes`): `Scenes of the show` with `Save current
+  state as scene`. Each entry shows its amps, saved time, `in n amps ·
+  slot k` (or `not stored in any amp yet`), the differences to now or
+  `active`, `Recall`, and in its menu `Update`, `Rename`, `Delete`.
+- Storing or updating a scene saves the amps' current state in the scene's
+  slot on every connected amp (device scene save, verified by the slot
+  directory read-back). The dialog names the slot and warns not to switch
+  the amps off while saving. A new scene takes the lowest slot that is empty
+  on every amp, so scenes stored with other software stay; if none is free,
+  the dialog lists what would be overwritten. The slot name is the scene
+  name in printable ASCII (`Übergang` → `Uebergang`).
+- Recall sheet: scene name, amps and number of differences, what changes
+  per group (`−6.0 dB instead of 0.0 dB`, `muted`, `group EQ changes`), how
+  each amp gets the scene, a note while signal is present (`Whether recall
+  briefly interrupts audio is not yet confirmed on real amps`) and a 2 s
+  press-and-hold button.
+- Recall: device scene recall from the slot (device locked meanwhile,
+  limiter check afterwards), then the read-back is compared with the scene.
+  An amp whose slot does not hold the scene (added later, names cleared,
+  scene renamed or updated while the amp was away) or whose recall left
+  differences gets the scene by verified import (workaround), then its slot
+  is stored. Offline or busy amps are skipped and listed.
+- Result panel per amp (`done`, `sent by import · slot stored`, `n values
+  differ`, `offline or busy, skipped`), `Write peak limiters again` for the
+  outputs whose peak limiter the firmware wrote, and `Back to previous
+  state` after a recall (the states read before it, same verified import).
+- Live page: scene buttons at the bottom; each opens the recall sheet.
+- Show file: scenes carry `slot` and `storedIn` (optional keys, format
+  version stays 1; `doc/show-file-format.md`).
+- Core: `ParameterController.recallPreset`, `importPreset` and
+  `readSceneDirectory` keep the parameter model in step;
+  `ShowEditor.assignSlot`, `renameScene`, `deviceSlotName`.
+
+#### Removed
+- The placeholder screen (no sidebar entry leads to an unbuilt screen any
+  more).
+
+#### Not yet (U7 part 2)
+- Show file open/save with a file dialog, offline mode, binding, diff and
+  send to amps, take from device; device slot list and `.sd` import/export
+  under `Amp page › Device › Tools`.
+
+[open] Whether recall interrupts audio, the real slot count (24 / 40 from
+emulator and analysis) and scene save on the newer platform (not run in its
+emulator) need a real amp.
+
 ### U6 part 2: live page, templates, group bands in the channel EQ
 
 The fixed live page built from the groups (design addendum 5), the show

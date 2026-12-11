@@ -71,6 +71,15 @@ class FleetDevice {
   AppProblem? networkProblem;
   bool networkReading = false;
 
+  /// Scene slot directory as last read, why the last read failed, and
+  /// whether a read runs (U7).
+  SceneDirectory? sceneDirectory;
+  AppProblem? sceneDirectoryProblem;
+  bool sceneDirectoryReading = false;
+
+  /// A scene save, recall or import runs on this amp (U7).
+  SceneJob? sceneJob;
+
   /// Identify ("wink") as last read back; null before the first read.
   bool? identify;
   AppProblem? identifyProblem;
@@ -210,6 +219,9 @@ enum WriteBlock {
 
 /// A FIR operation running on one output.
 enum FirActivity { reading, loading, removing }
+
+/// A scene operation running on one amp (U7).
+enum SceneJob { saving, recalling, importing }
 
 /// What a control did, for the event log.
 enum FleetWriteKind {
@@ -687,6 +699,96 @@ class Fleet extends ChangeNotifier {
       'out${ch + 1}.peakThreshold again',
       _asWrite(r.ok, r.error, r.problem),
     );
+    notifyListeners();
+    return r;
+  }
+
+  // -- Device scene slots (U7) ------------------------------------------------
+
+  /// Reads the scene slot directory of [host] (read only).
+  Future<SceneDirectory?> readSceneDirectory(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.sceneDirectoryReading) {
+      return d?.sceneDirectory;
+    }
+    d.sceneDirectoryReading = true;
+    notifyListeners();
+    try {
+      d.sceneDirectory = await p.readSceneDirectory();
+      d.sceneDirectoryProblem = null;
+    } on ProblemException catch (e) {
+      d.sceneDirectoryProblem = e.problem;
+      onProblem?.call(d, e.problem);
+    } finally {
+      d.sceneDirectoryReading = false;
+    }
+    if (!_disposed) notifyListeners();
+    return d.sceneDirectory;
+  }
+
+  /// Stores the current state of [host] in scene [slot] under [name]
+  /// (verified by the directory read-back).
+  Future<PresetSlotResult?> saveScene(String host, int slot, String name) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.sceneJob != null) return null;
+    d.sceneJob = SceneJob.saving;
+    notifyListeners();
+    PresetSlotResult r;
+    try {
+      r = await p.savePreset(slot, name);
+    } on ProblemException catch (e) {
+      r = PresetSlotResult(
+        operation: 'save',
+        slot: slot,
+        acknowledged: false,
+        error: e.problem.technical ?? e.toString(),
+        problem: e.problem,
+      );
+    } finally {
+      d.sceneJob = null;
+    }
+    if (r.directory != null) d.sceneDirectory = r.directory;
+    if (!r.ok && r.problem != null) onProblem?.call(d, r.problem!);
+    if (!_disposed) notifyListeners();
+    return r;
+  }
+
+  /// Recalls device scene [slot] on [host] (device locked meanwhile, limiter
+  /// check afterwards). [expectedFile] is the scene the app believes is in
+  /// the slot.
+  Future<DeviceApplyReport?> recallScene(String host, int slot, {Uint8List? expectedFile}) =>
+      _sceneApply(
+        host,
+        SceneJob.recalling,
+        (p) => p.recallPreset(slot, expectedFile: expectedFile),
+      );
+
+  /// Sends a whole state (preset file form) to [host] with the verified
+  /// import (workaround when the device slot does not hold the scene).
+  Future<DeviceApplyReport?> importState(String host, Uint8List file) =>
+      _sceneApply(host, SceneJob.importing, (p) => p.importPreset(file));
+
+  Future<DeviceApplyReport?> _sceneApply(
+    String host,
+    SceneJob job,
+    Future<DeviceApplyReport> Function(ParameterController p) run,
+  ) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.controllable || d.sceneJob != null) return null;
+    d.sceneJob = job;
+    notifyListeners();
+    final DeviceApplyReport r;
+    try {
+      r = await run(p);
+    } finally {
+      d.sceneJob = null;
+    }
+    if (_disposed) return r;
+    if (r.problem != null) onProblem?.call(d, r.problem!);
+    _reportCounts(d);
     notifyListeners();
     return r;
   }
