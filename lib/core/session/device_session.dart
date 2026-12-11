@@ -130,6 +130,11 @@ class SessionStats {
 
   /// Transactions that ended without a confirmed read-back.
   int transactionsFailed = 0;
+
+  /// Jobs queued as urgent ([DeviceSession.enqueue]), and how many of them
+  /// were placed ahead of at least one queued normal job.
+  int urgentJobs = 0;
+  int urgentJobsAdvanced = 0;
 }
 
 /// Outcome of a verified transaction on one device.
@@ -223,8 +228,9 @@ class DeviceSession implements SessionContext {
   Packetisation packetisation = Packetisation.v118;
 
   int _lastSeq = 0;
+  final List<_Job> _queue = [];
+  bool _running = false;
   int _pendingJobs = 0;
-  Future<void> _tail = Future.value();
 
   Uint8List? _inFlight;
 
@@ -250,6 +256,7 @@ class DeviceSession implements SessionContext {
   /// Last sequence number handed out (monotonic, starts at 1).
   int get lastSequence => _lastSeq;
 
+  /// Jobs queued or running.
   int get pendingJobs => _pendingJobs;
 
   String? _lockedBy;
@@ -259,20 +266,33 @@ class DeviceSession implements SessionContext {
   String? get lockedBy => _lockedBy;
 
   /// Runs [job] after all previously queued jobs of this device.
-  Future<T> enqueue<T>(Future<T> Function(SessionContext ctx) job) => _enqueue(null, job);
+  ///
+  /// An [urgent] job (mute, standby) runs right after the job that is
+  /// running now, ahead of queued normal jobs, but never ahead of a queued
+  /// exclusive job (an import or recall may itself set the same parameter,
+  /// so passing it could leave the older value on the device). Urgent jobs
+  /// keep their order among themselves. A running job is never interrupted.
+  Future<T> enqueue<T>(Future<T> Function(SessionContext ctx) job, {bool urgent = false}) =>
+      _enqueue(null, job, urgent: urgent);
 
   /// Like [enqueue], but marks the queue as locked by [label] while [job]
   /// runs. Jobs are already strictly serialized, so nothing of this device
   /// can interleave with [job]; the lock makes that visible ([lockedBy]) to
-  /// callers that want to tell the user why their change waits.
+  /// callers that want to tell the user why their change waits. Urgent jobs
+  /// queued later do not pass an exclusive job.
   Future<T> enqueueExclusive<T>(String label, Future<T> Function(SessionContext ctx) job) =>
       _enqueue(label, job);
 
-  Future<T> _enqueue<T>(String? lockLabel, Future<T> Function(SessionContext ctx) job) {
+  Future<T> _enqueue<T>(
+    String? lockLabel,
+    Future<T> Function(SessionContext ctx) job, {
+    bool urgent = false,
+  }) {
     final done = Completer<T>();
     _pendingJobs++;
-    _tail = _tail.then((_) async {
+    final entry = _Job(lockLabel, urgent, () async {
       _lockedBy = lockLabel;
+      // Count and lock are released before anyone waiting on [done] runs.
       try {
         done.complete(await job(this));
       } catch (e, st) {
@@ -282,7 +302,32 @@ class DeviceSession implements SessionContext {
         _pendingJobs--;
       }
     });
+    if (urgent) {
+      // After the last queued job that is urgent or exclusive, ahead of
+      // every normal job behind it.
+      var at = 0;
+      for (var i = 0; i < _queue.length; i++) {
+        if (_queue[i].urgent || _queue[i].lockLabel != null) at = i + 1;
+      }
+      _queue.insert(at, entry);
+      stats.urgentJobs++;
+      if (at < _queue.length - 1) stats.urgentJobsAdvanced++;
+    } else {
+      _queue.add(entry);
+    }
+    if (!_running) _pump();
     return done.future;
+  }
+
+  Future<void> _pump() async {
+    _running = true;
+    // Start asynchronously, like the former future chain, so a caller can
+    // queue several jobs in one go before the first one starts.
+    await Future<void>.value();
+    while (_queue.isNotEmpty) {
+      await _queue.removeAt(0).run();
+    }
+    _running = false;
   }
 
   /// Queues a write that is only confirmed by ACK, not by read-back.
@@ -295,13 +340,15 @@ class DeviceSession implements SessionContext {
   /// accepts the read-back or [SessionConfig.maxVerifyRounds] is used up.
   ///
   /// The whole transaction is one job, so no other job of this device can
-  /// interleave between its read, its writes and its read-back.
+  /// interleave between its read, its writes and its read-back. [urgent]
+  /// queues it like [enqueue] does.
   Future<TransactionResult> transact({
     required String label,
     required TransactionPlanner plan,
     required TransactionVerifier verify,
+    bool urgent = false,
   }) {
-    return enqueue((ctx) async {
+    return enqueue(urgent: urgent, (ctx) async {
       stats.transactions++;
       var rounds = 0;
       var firstSeq = 0;
@@ -547,4 +594,11 @@ class DeviceSession implements SessionContext {
     });
     return c.future.whenComplete(timer.cancel);
   }
+}
+
+class _Job {
+  _Job(this.lockLabel, this.urgent, this.run);
+  final String? lockLabel;
+  final bool urgent;
+  final Future<void> Function() run;
 }

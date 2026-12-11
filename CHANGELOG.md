@@ -67,6 +67,35 @@ help pages, log on disk and diagnostics export follow in F1b).
   it now shows as unsupported with its reason, and nothing is sent to it,
   not even the heartbeat poll.
 
+### Documentation: README
+
+#### Changed
+- README rewritten for the current state: product, status per track,
+  architecture, supported platforms, build/run/test, CI, docs index and
+  license. It no longer describes milestone 1 only.
+
+### P1: write coalescing and urgent mute (core)
+
+#### Changed
+- Latest value wins: a single-command write for a parameter set that has
+  not planned its commands yet takes the newest value instead of queuing
+  another transaction; merged calls share one result. A 60 Hz fader drag
+  now keeps at most one transaction running and one waiting per parameter
+  set; every value that is sent is still verified by read-back.
+- Minimum gap of 50 ms (placeholder, `ParameterControllerConfig
+  .minWriteInterval`) between writes of the same parameter set, so one
+  drag gives about 20 verified transactions per second on a fast network
+  (was one per event).
+- Device queue with an urgent lane: writes that include a mute or standby
+  run right after the running job, ahead of queued normal jobs, but never
+  ahead of a queued import or recall (those may set the same value).
+  Urgent writes keep their order among themselves and skip the gap.
+
+Measured against the simulated amp, one second of 60 Hz drag with a mute
+in the middle, latency 1-5 ms / 1-40 ms: transactions 61 → 28 / 61 → 7;
+mute confirmed after 167 ms → 5 ms / 4.5 s → 0.1 s; last drag value
+confirmed 0.3 s → 24 ms / 8.2 s → 0.13 s after release. Real-device timing is not known.
+
 ### U3a: shell and design language (part 2)
 
 #### Added

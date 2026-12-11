@@ -19,6 +19,7 @@ class ParameterControllerConfig {
     this.idleRefresh = const Duration(seconds: 10),
     this.noticeRefreshDelay = const Duration(milliseconds: 500),
     this.foreignImportRefreshDelay = const Duration(seconds: 2),
+    this.minWriteInterval = const Duration(milliseconds: 50),
   });
 
   /// Re-read of the full state while the device is idle, to find changes
@@ -32,6 +33,14 @@ class ParameterControllerConfig {
 
   /// After another controller's import notice, re-read after this delay.
   final Duration foreignImportRefreshDelay;
+
+  /// Shortest time between the end of one single-command write and the
+  /// start of the next write of the same parameter set; values set in
+  /// between are merged (latest wins). Limits a fader drag to about 20
+  /// verified transactions per second on a fast network. Urgent writes
+  /// (mute, standby) do not wait. Placeholder: the real device's load limit
+  /// is not known.
+  final Duration minWriteInterval;
 }
 
 /// Outcome of [ParameterController.set] / [ParameterController.setAll].
@@ -122,6 +131,17 @@ class ParameterController {
   bool _refreshQueued = false;
   bool _closed = false;
 
+  /// Single-command writes that are queued but have not planned their
+  /// commands yet, by parameter set (see [setAll]).
+  final Map<String, _QueuedWrite> _queuedWrites = {};
+
+  /// Calls of [setAll] that were merged into an already queued write.
+  int coalescedWrites = 0;
+
+  /// Per parameter set: completes when [ParameterControllerConfig
+  /// .minWriteInterval] after its last write has passed.
+  final Map<String, Future<void>> _cooldowns = {};
+
   /// Reads the full state and updates the model. Returns the changes made
   /// outside this app since the previous read.
   Future<List<ExternalChange>> refresh() {
@@ -159,6 +179,17 @@ class ParameterController {
   /// anything is queued ([ValidationException]); parameters that cannot be
   /// written throw [ArgumentError]. Single-command and state-import
   /// parameters cannot be mixed in one call.
+  ///
+  /// Latest value wins: while a single-command write for the same parameter
+  /// set is still queued (it has not sent anything yet), a new call replaces
+  /// its values instead of queuing another transaction, and both calls get
+  /// the same result, which reports the latest values. So a fader drag keeps
+  /// at most one transaction running and one waiting per parameter set, and
+  /// every value that is sent is still verified by read-back.
+  ///
+  /// Writes that include an output or input mute or standby are queued as
+  /// urgent ([DeviceSession.enqueue]): they run before queued normal jobs of
+  /// this device.
   Future<ParameterWriteResult> setAll(Map<DeviceParameter, Object> values) {
     if (values.isEmpty) throw ArgumentError('nothing to write');
     final paths = values.keys.map((p) => p.writePath).toSet();
@@ -182,8 +213,36 @@ class ParameterController {
     for (final e in values.entries) {
       store.beginWrite(e.key, e.value);
     }
-    return paths.single == WritePath.singleCommand ? _writeSingle(values) : _writeByImport(values);
+    if (paths.single != WritePath.singleCommand) return _writeByImport(values);
+    final key = _keyOf(values.keys);
+    final queued = _queuedWrites[key];
+    if (queued != null) {
+      queued.values = values;
+      coalescedWrites++;
+      return queued.result;
+    }
+    final write = _QueuedWrite(values);
+    _queuedWrites[key] = write;
+    write.result = _writeSingle(key, write);
+    return write.result;
   }
+
+  void _startCooldown(String key, bool urgent) {
+    final interval = config.minWriteInterval;
+    if (urgent || interval <= Duration.zero || _closed) return;
+    final done = Completer<void>();
+    _cooldowns[key] = done.future;
+    Timer(interval, () {
+      if (identical(_cooldowns[key], done.future)) _cooldowns.remove(key);
+      done.complete();
+    });
+  }
+
+  static String _keyOf(Iterable<DeviceParameter> ps) =>
+      (ps.map((p) => p.toString()).toList()..sort()).join('|');
+
+  static bool _isUrgent(Iterable<DeviceParameter> ps) =>
+      ps.any((p) => p.kind == ParameterKind.mute || p.kind == ParameterKind.standby);
 
   /// Saves the device's current state in a preset slot; verified by the
   /// slot directory read-back.
@@ -204,16 +263,30 @@ class ParameterController {
   void _validate(DeviceParameter p, Object v) =>
       commands.validateValue(p, v, store.image ?? Uint8List(SdImageV118.length));
 
-  Future<ParameterWriteResult> _writeSingle(Map<DeviceParameter, Object> values) async {
-    final own = values.keys.toSet();
+  Future<ParameterWriteResult> _writeSingle(String key, _QueuedWrite write) async {
+    final own = write.values.keys.toSet();
     final found = <ExternalChange>[];
     var round = 0;
+    // The values are taken when the transaction plans its first commands;
+    // until then later calls may replace them (see [setAll]).
+    var values = write.values;
+    void take() {
+      if (identical(_queuedWrites[key], write)) _queuedWrites.remove(key);
+      values = write.values;
+    }
+
+    final urgent = _isUrgent(own);
+    final cooldown = urgent ? null : _cooldowns[key];
+    if (cooldown != null) await cooldown;
+
     TransactionResult result;
     try {
       result = await session.transact(
-        label: 'set ${values.keys.join(', ')}',
+        label: 'set ${own.join(', ')}',
+        urgent: urgent,
         plan: (current) {
           round++;
+          if (round == 1) take();
           // The first image of the transaction shows the device as it was
           // before our writes: differences are external. Later images
           // follow our own writes.
@@ -229,6 +302,7 @@ class ParameterController {
         },
       );
     } on ValidationException catch (e) {
+      take();
       // A stored value the plan needs (matrix half) is not usable.
       for (final p in own) {
         store.finishWrite(p, error: e.message);
@@ -241,6 +315,10 @@ class ParameterController {
         problem: e.problem,
       );
     }
+    // No read succeeded, so nothing was planned: later calls must not join
+    // this finished write.
+    take();
+    _startCooldown(key, urgent);
     final image = result.finalImage?.bytes;
     if (image != null) found.addAll(store.ingest(image, ownWrites: own));
     for (final p in own) {
@@ -433,4 +511,10 @@ class ParameterController {
     await _noticeSub.cancel();
     await store.close();
   }
+}
+
+class _QueuedWrite {
+  _QueuedWrite(this.values);
+  Map<DeviceParameter, Object> values;
+  late final Future<ParameterWriteResult> result;
 }

@@ -205,7 +205,9 @@ void main() {
         final results = <ParameterWriteResult?>[];
         for (var i = 0; i < Fleet.commFailuresBeforeError; i++) {
           fleet.setOutputVolume(host, 0, -1.0 - i).then(results.add);
-          async.flushMicrotasks();
+          // Past the write cooldown, so the writes are not coalesced into
+          // one (merged writes share one result).
+          async.elapse(const Duration(milliseconds: 100));
         }
         expect(results, hasLength(Fleet.commFailuresBeforeError));
         expect(results.every((r) => r!.problem?.code == ProblemCode.netSendFailed), isTrue);
