@@ -7,6 +7,7 @@ import '../core/core.dart';
 import '../demo/demo_fleet.dart';
 import 'diagnostics.dart';
 import 'eq_workbench.dart';
+import 'fir_files.dart';
 import 'event_log.dart';
 import 'log_store.dart';
 import 'fleet.dart';
@@ -20,6 +21,7 @@ import 'undo_history.dart';
 
 export 'eq_workbench.dart';
 export 'group_controller.dart';
+export 'fir_files.dart';
 export 'next_step.dart' show NextStep;
 export 'problem_center.dart' show ActiveProblem, ProblemCenter, ProblemPlace;
 export 'show_library.dart' show ShowEntry;
@@ -65,7 +67,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
     this.autosaveEvery = const Duration(seconds: 30),
     this.logStore,
     this.diagnosticsFolder,
-  }) : settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
+    FirFileSource? firFiles,
+  }) : firFiles = firFiles ?? MemoryFirFileSource(),
+       settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
        library = library ?? MemoryShowLibrary(),
        eventLog = eventLog ?? EventLog(),
        _settings = initialSettings {
@@ -79,6 +83,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// The problems that are true right now (top bar counter and list,
   /// messages at the affected spot).
   late final ProblemCenter problems;
+
+  /// Where FIR coefficient files come from (system dialog in the app, a
+  /// prepared file in tests).
+  final FirFileSource firFiles;
 
   /// Groups of the open show: create, relative volume, mute, group PEQ
   /// with per-member results (U6).
@@ -382,6 +390,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
       next
         ..onHealthChanged = _logHealth
         ..onWrite = _logWrite
+        ..onFirWrite = _logFirWrite
         ..onReconnected = _logReconnected
         ..onExternalChanges = _logExternalChanges
         ..onProblem = _logProblem;
@@ -469,6 +478,26 @@ class AppController extends ChangeNotifier implements ProblemSource {
       device: d.displayName,
       detail: '$what$attempts$why',
       code: r.ok ? null : r.problem?.code,
+    );
+  }
+
+  void _logFirWrite(FleetDevice d, FirWriteResult r) {
+    final out = 'Out ${r.channel + 1}';
+    if (r.ok) {
+      eventLog.add(
+        r.operation == 'remove' ? EventKind.firRemoved : EventKind.firLoaded,
+        EventSeverity.info,
+        device: d.displayName,
+        detail: r.operation == 'remove' ? out : '$out "${d.firs[r.channel]?.filter?.name ?? ''}"',
+      );
+      return;
+    }
+    eventLog.add(
+      EventKind.firFailed,
+      EventSeverity.warning,
+      device: d.displayName,
+      detail: '$out ${r.operation}: ${r.error ?? 'not verified'}',
+      code: r.problem?.code,
     );
   }
 

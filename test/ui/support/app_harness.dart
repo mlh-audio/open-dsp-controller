@@ -213,7 +213,13 @@ class AppHarness {
     await tester.ensureVisible(f);
     await tester.pump();
     await tester.tap(f);
-    await settle(const Duration(milliseconds: 300));
+    // A single tap on a control that also takes a double tap (inline
+    // names: tap opens, double tap renames) fires only after the
+    // double-tap timeout (300 ms). In fake time 300 ms reach it exactly;
+    // on a device (real time, a busy runner) a margin is needed, or the
+    // next check runs before the tap took effect (matrix flow on the Mac
+    // runner: "workspace null").
+    await settle(_realTime ? const Duration(milliseconds: 700) : const Duration(milliseconds: 300));
   }
 
   /// Opens a dropdown or popup and picks the item with [itemKey]; scrolls

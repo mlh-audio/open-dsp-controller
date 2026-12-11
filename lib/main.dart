@@ -38,6 +38,7 @@ Future<void> main() async {
     library: library,
     logStore: logs,
     diagnosticsFolder: _diagnosticsFolder,
+    firFiles: const SystemFirFileSource(),
   );
   installErrorHandlers(controller);
   runApp(OpenDspApp(controller: controller));

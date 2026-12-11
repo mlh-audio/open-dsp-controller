@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_controller.dart';
@@ -121,6 +123,18 @@ class _EqEditorState extends State<EqEditor> {
 
   bool get _canWrite => widget.device.canWrite(_p(0)) && !widget.controller.uiLocked;
 
+  @override
+  void initState() {
+    super.initState();
+    // Outputs: the FIR curve belongs on the graph; read it once if unknown.
+    final d = widget.device;
+    if (_io == ChannelIo.output && d.firs[_ch] == null && !d.firActivity.containsKey(_ch)) {
+      scheduleMicrotask(() {
+        if (mounted) widget.fleet.readFir(d.host, _ch);
+      });
+    }
+  }
+
   // -- Writes ---------------------------------------------------------------
 
   Future<ParameterWriteResult?> _set(int slot, FilterBand band) =>
@@ -217,7 +231,10 @@ class _EqEditorState extends State<EqEditor> {
           runSpacing: AppSpace.s,
           children: [
             Text(
-              l10n.eqTitle,
+              // Opened from the HP/LP block: say so; the bands share the curve.
+              widget.initialSlot == highPassSlot || widget.initialSlot == lowPassSlot
+                  ? l10n.eqTitleCrossover
+                  : l10n.eqTitle,
               style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
             ),
             Text(l10n.eqActiveBands(active), style: AppText.label.copyWith(color: t.textTertiary)),
@@ -357,6 +374,21 @@ class _EqEditorState extends State<EqEditor> {
               key: AppKeys.eqComputed,
               style: AppText.label.copyWith(color: t.textTertiary),
             ),
+            if (response.fir != null)
+              Text(
+                [
+                  l10n.eqFirCurve(response.firActive ? l10n.chainFirActive : l10n.chainFirBypassed),
+                  if (response.firLatencyMs > 0)
+                    l10n.eqFirLatency(
+                      formatNumber(
+                        response.firLatencyMs,
+                        Localizations.localeOf(context).toString(),
+                      ),
+                    ),
+                ].join(' · '),
+                key: AppKeys.eqFirLegend,
+                style: AppText.label.copyWith(color: t.hint),
+              ),
             Text(l10n.eqGestures, style: AppText.label.copyWith(color: t.textTertiary)),
           ],
         ),

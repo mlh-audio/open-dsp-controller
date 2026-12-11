@@ -176,6 +176,29 @@ abstract final class AppKeys {
   static const eqValuesGain = ValueKey('eq_values_gain');
   static const eqValuesQ = ValueKey('eq_values_q');
   static const eqValuesSave = ValueKey('btn_eq_values_save');
+  static const eqFirLegend = ValueKey('eq_fir_legend');
+
+  /// FIR panel (outputs, U4 part 2, spec 5.4).
+  static const firPanel = ValueKey('fir_panel');
+  static const firName = ValueKey('fir_name');
+  static const firInfo = ValueKey('fir_info');
+  static const firCurve = ValueKey('fir_curve');
+  static const firBypass = ValueKey('btn_fir_bypass');
+  static const firBypassHint = ValueKey('fir_bypass_hint');
+  static const firLoad = ValueKey('btn_fir_load');
+  static const firRemove = ValueKey('btn_fir_remove');
+  static const firReadBack = ValueKey('btn_fir_read_back');
+  static const firRestore = ValueKey('btn_fir_restore');
+  static const firProgress = ValueKey('fir_progress');
+  static const firResult = ValueKey('fir_result');
+  static const firResend = ValueKey('btn_fir_resend');
+  static const firFileError = ValueKey('fir_file_error');
+  static const firDialog = ValueKey('fir_dialog');
+  static const firDialogName = ValueKey('fir_dialog_name');
+  static const firDialogMute = ValueKey('fir_dialog_mute');
+  static const firDialogValues = ValueKey('fir_dialog_values');
+  static const firConfirm = ValueKey('btn_fir_confirm');
+  static const firCancel = ValueKey('btn_fir_cancel');
   static const inspectorResponse = ValueKey('insp_response');
 
   // Matrix 4x4 (spec 15 naming: matrix_<amp>_<in>_<out>, 1-based).

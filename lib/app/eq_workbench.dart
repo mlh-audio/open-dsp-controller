@@ -44,6 +44,7 @@ class EqClipboard {
 /// clipboard. No I/O: writes go through [Fleet.setBands].
 class EqWorkbench extends ChangeNotifier {
   final Map<EqChannel, ChannelEqResponse> _responses = {};
+  final Map<EqChannel, FirFilter?> _firOf = {};
   final Map<EqChannel, EqAb> _ab = {};
   EqClipboard? _clipboard;
 
@@ -70,20 +71,46 @@ class EqWorkbench extends ChangeNotifier {
     final bypass = d.value(DeviceParameter.channelBypass(ch, io)) == true;
     final delay = (d.value(DeviceParameter.delay(ch, io)) as double?) ?? 0;
     final inverted = io == ChannelIo.output && d.value(DeviceParameter.polarity(ch)) == true;
+    // Outputs: the FIR as last read (or verified after a load). A unit
+    // impulse is pass-through and not drawn.
+    final firFilter = io == ChannelIo.output ? d.firs[ch]?.filter : null;
+    final fir = firFilter == null || firFilter.isUnitImpulse ? null : firFilter;
+    final firActive = fir != null && d.value(DeviceParameter.firBypass(ch)) == false;
     final key = (host: d.host, io: io, channel: ch);
     final cached = preview == null ? _responses[key] : null;
     if (cached != null &&
         listEquals(cached.bands, bands) &&
         cached.bypassed == bypass &&
         cached.delayMs == delay &&
-        cached.inverted == inverted) {
+        cached.inverted == inverted &&
+        identical(_firOf[key], fir) &&
+        cached.firActive == firActive) {
       return cached;
     }
     computations++;
-    final r = ChannelEqResponse.of(bands, bypassed: bypass, delayMs: delay, inverted: inverted);
-    if (preview == null) _responses[key] = r;
+    final r = ChannelEqResponse.of(
+      bands,
+      bypassed: bypass,
+      delayMs: delay,
+      inverted: inverted,
+      firTaps: fir?.taps,
+      firActive: firActive,
+    );
+    if (preview == null) {
+      _responses[key] = r;
+      _firOf[key] = fir;
+    }
     return r;
   }
+
+  final Expando<ChannelEqResponse> _firCurves = Expando('firCurve');
+
+  /// The computed magnitude of [filter] alone (FIR panel, load dialog);
+  /// cached per filter object.
+  ChannelEqResponse firCurve(FirFilter filter) => _firCurves[filter] ??= () {
+    computations++;
+    return ChannelEqResponse.of(const [], firTaps: filter.taps, firActive: true);
+  }();
 
   // -- A/B -------------------------------------------------------------------
 
@@ -156,6 +183,7 @@ class EqWorkbench extends ChangeNotifier {
   /// Forgets everything of a closed show.
   void clear() {
     _responses.clear();
+    _firOf.clear();
     _ab.clear();
     _clipboard = null;
     notifyListeners();
