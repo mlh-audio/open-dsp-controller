@@ -5,6 +5,7 @@ import '../model/validation.dart';
 import '../preset/preset_file.dart';
 import '../preset/preset_v118.dart';
 import '../preset/preset_v118_codec.dart';
+import '../preset/preset_v119.dart' show V118Conversion;
 import '../preset/preset_validation.dart';
 import '../preset/scene_directory.dart';
 import 'device_identity.dart';
@@ -64,7 +65,7 @@ class V118Adapter extends StateImageAdapter {
   KnownIssue get peakRaceIssue => KnownIssue.peakThresholdSafeloadRace;
 
   @override
-  ImportPlan planFileImport(PresetFile file) {
+  ImportPlan planFileImport(PresetFile file, {V118Conversion? v118Conversion}) {
     if (file.isV119State) {
       throw ValidationException(
         'file holds the newer platform\'s ${file.state.length}-byte state; converting it to '

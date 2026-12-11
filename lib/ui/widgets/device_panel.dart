@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_controller.dart';
 import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../app_shell.dart';
@@ -7,6 +8,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'device_tools.dart';
 import 'dynamics_panels.dart';
 import 'network_setup_dialog.dart';
 import 'sync_toggle.dart';
@@ -16,10 +18,14 @@ import 'sync_toggle.dart';
 /// time exist on the newer platform only and are hidden on the older one.
 /// Opening it reads device info and identify state (read only).
 class DevicePanel extends StatefulWidget {
-  const DevicePanel({super.key, required this.fleet, required this.device});
+  const DevicePanel({super.key, required this.fleet, required this.device, this.controller});
 
   final Fleet fleet;
   final FleetDevice device;
+
+  /// For `Tools` (scene slots, .sd files); without it the section is left
+  /// out.
+  final AppController? controller;
 
   @override
   State<DevicePanel> createState() => _DevicePanelState();
@@ -154,6 +160,7 @@ class _DevicePanelState extends State<DevicePanel> {
           ],
         ),
       ),
+      if (widget.controller != null) DeviceToolsSection(controller: widget.controller!, device: d),
     ];
 
     return Column(

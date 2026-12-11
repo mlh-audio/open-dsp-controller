@@ -19,11 +19,13 @@ import 'problem_center.dart';
 import 'scene_controller.dart';
 import 'show_files.dart';
 import 'show_sync_controller.dart';
+import 'device_tools.dart';
 import 'settings.dart';
 import 'show_library.dart';
 import 'show_session.dart';
 import 'undo_history.dart';
 
+export 'device_tools.dart';
 export 'eq_workbench.dart';
 export 'group_controller.dart';
 export 'fir_files.dart';
@@ -402,6 +404,144 @@ class AppController extends ChangeNotifier implements ProblemSource {
       return null;
     }
   }
+
+  // -- Device › Tools: scene slots and preset (.sd) files (U7, spec 8) -----
+
+  /// Lets the user pick a preset file for [host] and reads what it holds;
+  /// nothing is sent. Null when cancelled.
+  Future<PresetFileInfo?> pickPresetFile(String host) async {
+    final d = _fleet?.devices.where((x) => x.host == host).firstOrNull;
+    if (d == null) return null;
+    final PickedFile? picked;
+    try {
+      picked = await showFiles.openPreset();
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'open preset file: $e', e);
+      return null;
+    }
+    if (picked == null) return null;
+    return PresetFileInfo.describe(
+      picked.name,
+      picked.bytes,
+      ampNewer: d.hasDeviceFunctions,
+      ampClass: d.identity?.gainClass,
+    );
+  }
+
+  /// Imports [info] on [host] with the verified import (device locked
+  /// meanwhile). Older-platform files on the newer platform follow the
+  /// setting `legacyFileConversion`.
+  Future<DeviceApplyReport?> importPresetFile(
+    String host,
+    PresetFileInfo info, {
+    bool applyFir = false,
+  }) async {
+    final f = _fleet;
+    if (f == null || !info.importable || _mode == AppMode.offline) return null;
+    final r = await f.importPresetFile(
+      host,
+      info.bytes,
+      applyFir: applyFir && info.hasFir,
+      muteDuringFirTransfer: _settings.muteDuringFirLoad,
+      v118Conversion: _settings.legacyFileConversion == LegacyFileConversion.takeLiterally
+          ? V118Conversion.literal
+          : V118Conversion.deviceConverts,
+    );
+    if (r != null) {
+      eventLog.add(
+        EventKind.presetImported,
+        r.ok ? EventSeverity.info : EventSeverity.warning,
+        device: _label(host),
+        detail: [info.fileName, if (!r.ok) r.error ?? 'differs'].join(', '),
+      );
+    }
+    return r;
+  }
+
+  /// Reads [host] (and with [includeFir] its FIR filters) and saves it as a
+  /// preset file the user picks. Returns where it went; null when cancelled
+  /// or failed (the problem list says why).
+  Future<String?> exportPresetFile(String host, {bool includeFir = true}) async {
+    final f = _fleet;
+    final d = f?.devices.where((x) => x.host == host).firstOrNull;
+    if (f == null || d == null || _mode == AppMode.offline) return null;
+    final PresetFile? file;
+    try {
+      file = await f.exportPresetFile(host, includeFir: includeFir);
+    } on ProblemException {
+      return null; // reported by the fleet
+    }
+    if (file == null) return null;
+    try {
+      final where = await showFiles.savePreset(
+        presetFileName(d.displayName, d.sceneName),
+        file.encode(includeFir: includeFir),
+      );
+      if (where != null) {
+        eventLog.add(
+          EventKind.presetExported,
+          EventSeverity.info,
+          device: _label(host),
+          detail: where,
+        );
+      }
+      return where;
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'save preset file: $e', e);
+      return null;
+    }
+  }
+
+  /// Stores the current state of [host] in device slot [slot] (Tools).
+  Future<PresetSlotResult?> saveDeviceSlot(String host, int slot, String name) async {
+    final f = _fleet;
+    if (f == null || _mode == AppMode.offline) return null;
+    final r = await f.saveScene(host, slot, name);
+    if (r != null) {
+      eventLog.add(
+        EventKind.sceneStored,
+        r.ok ? EventSeverity.info : EventSeverity.warning,
+        device: _label(host),
+        detail: '"$name", device slot ${slot + 1}${r.ok ? '' : ', ${r.error ?? 'not verified'}'}',
+      );
+    }
+    return r;
+  }
+
+  /// Recalls device slot [slot] on [host] (Tools).
+  Future<DeviceApplyReport?> recallDeviceSlot(String host, int slot, String name) async {
+    final f = _fleet;
+    if (f == null || _mode == AppMode.offline) return null;
+    final r = await f.recallScene(host, slot);
+    if (r != null) {
+      eventLog.add(
+        EventKind.sceneRecalled,
+        r.ok ? EventSeverity.info : EventSeverity.warning,
+        device: _label(host),
+        detail: '"$name", device slot ${slot + 1}${r.ok ? '' : ', ${r.error ?? 'differs'}'}',
+      );
+    }
+    return r;
+  }
+
+  /// Clears the names of all device slots of [host] (Tools).
+  Future<PresetSlotResult?> clearDeviceSlotNames(String host) async {
+    final f = _fleet;
+    if (f == null || _mode == AppMode.offline) return null;
+    final r = await f.clearSceneNames(host);
+    if (r != null) {
+      eventLog.add(
+        EventKind.sceneNamesCleared,
+        r.ok ? EventSeverity.info : EventSeverity.warning,
+        device: _label(host),
+        detail: r.ok ? null : r.error ?? 'not verified',
+      );
+    }
+    return r;
+  }
+
+  String _label(String host) =>
+      _fleet?.devices.where((x) => x.host == host).firstOrNull?.displayName ?? host;
 
   /// Live show → offline (U7): the amps are closed, the show keeps their
   /// last read states and stand-ins take the edits. Not for the demo show

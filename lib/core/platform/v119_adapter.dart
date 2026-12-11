@@ -101,7 +101,7 @@ class V119Adapter extends StateImageAdapter {
       'scene name, input priorities, gain fields, limiter maximum values';
 
   @override
-  ImportPlan planFileImport(PresetFile file) {
+  ImportPlan planFileImport(PresetFile file, {V118Conversion? v118Conversion}) {
     if (file.isV119State) {
       final p = PresetV119.platformOf(file.state);
       if (p != PresetV119.platform) {
@@ -116,10 +116,10 @@ class V119Adapter extends StateImageAdapter {
       }
       return planStateImport(file.state);
     }
-    return _planV118File(file.state);
+    return _planV118File(file.state, v118Conversion ?? config.v118Conversion);
   }
 
-  ImportPlan _planV118File(Uint8List v118State) {
+  ImportPlan _planV118File(Uint8List v118State, V118Conversion conversion) {
     final preset = PresetV118Codec.decode(v118State);
     if (preset.platformId != PlatformId.v118) {
       throw ValidationException(
@@ -130,7 +130,7 @@ class V119Adapter extends StateImageAdapter {
       );
     }
     final state = PresetV119.fromV118(v118State);
-    final literal = config.v118Conversion == V118Conversion.literal;
+    final literal = conversion == V118Conversion.literal;
     if (literal) {
       final name = latin1.encode(identity.name);
       if (name.length > 32) {

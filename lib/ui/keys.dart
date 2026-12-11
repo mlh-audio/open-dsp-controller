@@ -528,4 +528,37 @@ abstract final class AppKeys {
   static ValueKey<String> syncSend(String ampId) => ValueKey('btn_sync_send_$ampId');
   static ValueKey<String> syncTake(String ampId) => ValueKey('btn_sync_take_$ampId');
   static ValueKey<String> syncResult(String ampId) => ValueKey('sync_result_$ampId');
+
+  // -- Device › Tools (U7 part 3) --
+  static ValueKey<String> toolsSection(String host) => ValueKey('tools_section_$host');
+  static ValueKey<String> toolsSlots(String host) => ValueKey('tools_slots_$host');
+  static ValueKey<String> toolsExport(String host) => ValueKey('tools_export_$host');
+  static ValueKey<String> toolsImport(String host) => ValueKey('tools_import_$host');
+  static ValueKey<String> toolsBusy(String host) => ValueKey('tools_busy_$host');
+  static const toolsMessage = ValueKey('tools_message');
+  static const slotsDialog = ValueKey('slots_dialog');
+  static const slotsClose = ValueKey('slots_close');
+  static const slotResult = ValueKey('slot_result');
+  static ValueKey<String> slotRow(int slot) => ValueKey('slot_row_$slot');
+  static ValueKey<String> slotRecall(int slot) => ValueKey('slot_recall_$slot');
+  static ValueKey<String> slotSave(int slot) => ValueKey('slot_save_$slot');
+  static const slotRecallDialog = ValueKey('slot_recall_dialog');
+  static const slotRecallConfirm = ValueKey('slot_recall_confirm');
+  static const slotSaveDialog = ValueKey('slot_save_dialog');
+  static const slotNameField = ValueKey('slot_name_field');
+  static const slotSaveConfirm = ValueKey('slot_save_confirm');
+  static const slotClearAll = ValueKey('slot_clear_all');
+  static const slotClearDialog = ValueKey('slot_clear_dialog');
+  static const slotClearConfirm = ValueKey('slot_clear_confirm');
+  static const exportDialog = ValueKey('export_dialog');
+  static const exportWithFir = ValueKey('export_with_fir');
+  static const exportConfirm = ValueKey('export_confirm');
+  static const importDialog = ValueKey('import_dialog');
+  static const importRefused = ValueKey('import_refused');
+  static const importClassConfirm = ValueKey('import_class_confirm');
+  static const importApplyFir = ValueKey('import_apply_fir');
+  static const importConfirm = ValueKey('import_confirm');
+  static const importCancel = ValueKey('import_cancel');
+  static const importClose = ValueKey('import_close');
+  static const importResult = ValueKey('import_result');
 }

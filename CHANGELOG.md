@@ -8,6 +8,37 @@ tags start with that release.
 
 ## [Unreleased]
 
+### U7 part 3: Device › Tools (device scene slots, .sd files)
+
+The amp's own scene slots and the vendor's preset files, as tools on the
+amp page (spec 8.1, 8.2; addendum 4.3). Show scenes stay under Scenes.
+
+#### Added
+- `Device › Tools` section with `Device slots …`, `Export .sd …` and
+  `Import .sd …`. Offline it sends nothing and says so.
+- Slot list as the amp reports it (24 / 40 slots, marked unconfirmed on
+  hardware): name or `empty`, `Show: <scene>` where a show scene lives.
+  `Recall` (confirmed, signal note; read-back and limiter check; an empty
+  slot cannot be recalled, an erased one is reported and undone),
+  `Save here` (ASCII name, overwrite and show-scene notes, power warning;
+  verified by the directory read-back), `Clear all scene names …` (the
+  device has no single-slot delete: confirmation lists every name that
+  goes and warns about show scenes).
+- `.sd` export: whole state, optionally with the 4 FIR filters in the
+  vendor form (state + FIR blocks + trailer). Read only.
+- `.sd` import: shows device name, scene, platform, FIR before anything is
+  sent; refuses newer-platform files on older amps; another gain class
+  needs `Import anyway`; older files on newer amps say how they are
+  converted; the newer platform's fields not taken from files are listed.
+  Verified import, FIR optional; result `imported and checked` / `n values
+  differ` / `failed`.
+- Event log: `Scene stored` / `Scene recalled` for device slots,
+  `All scene names cleared`, `Preset file imported` / `exported`.
+
+#### Changed
+- The setting `Older files on newer amps` now reaches the import
+  (`importPreset(v118Conversion:)` in the core, per import).
+
 ### U7 part 2: show files and offline mode
 
 Open and save show files with the system file dialog, work on a show

@@ -3899,4 +3899,253 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get evSceneNamesCleared => 'All scene names cleared';
+
+  @override
+  String get evPresetImported => 'Preset file imported';
+
+  @override
+  String get evPresetExported => 'Preset file exported';
+
+  @override
+  String get toolsTitle => 'Tools';
+
+  @override
+  String get toolsIntro =>
+      'Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.';
+
+  @override
+  String get toolsSlots => 'Device slots …';
+
+  @override
+  String get toolsExport => 'Export .sd …';
+
+  @override
+  String get toolsImport => 'Import .sd …';
+
+  @override
+  String get toolsOffline => 'Not available offline: nothing is sent to amps.';
+
+  @override
+  String slotsTitle(String amp) {
+    return 'Scene slots in $amp';
+  }
+
+  @override
+  String get slotsReading => 'Reading slots …';
+
+  @override
+  String get slotsReadFailed => 'The slot list could not be read.';
+
+  @override
+  String slotsCountNote(int count) {
+    return '$count slots as the amp reports them; not yet confirmed on real hardware.';
+  }
+
+  @override
+  String get slotEmpty => 'empty';
+
+  @override
+  String slotShowTag(String name) {
+    return 'Show: $name';
+  }
+
+  @override
+  String get slotRecall => 'Recall';
+
+  @override
+  String get slotSave => 'Save here';
+
+  @override
+  String get slotClearAll => 'Clear all scene names …';
+
+  @override
+  String slotRecallTitle(int slot, String name) {
+    return 'Recall slot $slot \"$name\"?';
+  }
+
+  @override
+  String get slotRecallBody =>
+      'The amp takes the whole stored scene and is locked for a moment. Afterwards the app reads back and checks the limiters.';
+
+  @override
+  String slotSaveTitle(int slot) {
+    return 'Save the current state in slot $slot?';
+  }
+
+  @override
+  String slotSaveOverwrite(int slot, String name) {
+    return 'Slot $slot holds \"$name\": it will be overwritten.';
+  }
+
+  @override
+  String slotSaveShowScene(String name) {
+    return 'Show scene \"$name\" uses this slot and has to be stored again afterwards.';
+  }
+
+  @override
+  String get slotNameLabel => 'Name in the amp';
+
+  @override
+  String get slotClearTitle => 'Clear all scene names?';
+
+  @override
+  String get slotClearBody =>
+      'The amp cannot delete a single slot: this clears the names of ALL slots (the stored data stays). Slots without a name count as empty and cannot be recalled. These names go:';
+
+  @override
+  String get slotClearShowScenes =>
+      'Show scenes stored in this amp have to be stored again afterwards.';
+
+  @override
+  String get slotClearConfirm => 'Clear all names';
+
+  @override
+  String get slotBusyRecall => 'Recalling … amp locked';
+
+  @override
+  String get slotBusyClear => 'Clearing names …';
+
+  @override
+  String slotResultSaved(int slot) {
+    return 'Saved in slot $slot.';
+  }
+
+  @override
+  String slotResultRecalled(int slot) {
+    return 'Slot $slot recalled and checked.';
+  }
+
+  @override
+  String slotResultErased(int slot) {
+    return 'Slot $slot was empty: the previous state was restored.';
+  }
+
+  @override
+  String get slotResultCleared => 'All scene names cleared.';
+
+  @override
+  String slotResultFailed(String reason) {
+    return 'Not done: $reason';
+  }
+
+  @override
+  String exportTitle(String amp) {
+    return 'Export $amp as .sd';
+  }
+
+  @override
+  String get exportBody =>
+      'Reads the whole state of the amp and saves it in the form the vendor software writes. Nothing is sent.';
+
+  @override
+  String get exportWithFir => 'Include FIR filters (4 outputs)';
+
+  @override
+  String get exportConfirm => 'Export';
+
+  @override
+  String get exportBusy => 'Reading the amp …';
+
+  @override
+  String exportDone(String where) {
+    return 'Preset file saved: $where';
+  }
+
+  @override
+  String get exportFailed => 'The amp could not be read completely; nothing was saved.';
+
+  @override
+  String importTitle(String file) {
+    return 'Import $file?';
+  }
+
+  @override
+  String importInvalid(String file) {
+    return '$file is not a preset file of a known form. Nothing was sent.';
+  }
+
+  @override
+  String get importFileDevice => 'Device in file';
+
+  @override
+  String get importFileScene => 'Scene';
+
+  @override
+  String get importFilePlatform => 'Platform';
+
+  @override
+  String get importPlatformOlder => 'older (2232 bytes)';
+
+  @override
+  String get importPlatformNewer => 'newer (2687 bytes)';
+
+  @override
+  String get importFileFir => 'FIR filters';
+
+  @override
+  String get importFirIncluded => 'included';
+
+  @override
+  String get importFirNone => 'none';
+
+  @override
+  String get importNewerOnOlder =>
+      'This file is for the newer platform; this amp cannot take it (no conversion).';
+
+  @override
+  String importClassDiffers(int file, int amp) {
+    return 'Class $file in the file, this amp is class $amp: limiter voltages would not fit.';
+  }
+
+  @override
+  String get importClassConfirm => 'Import anyway';
+
+  @override
+  String get importConvertsDevice =>
+      'Older file: converted like the vendor software does (noise gates −70 dB). The amp converts it itself and may change the input volumes (emulator: 0 → −18 dB); check them afterwards.';
+
+  @override
+  String get importConvertsLiteral => 'Older file: values are taken literally (setting).';
+
+  @override
+  String get importNotTaken =>
+      'The newer platform does not take scene name, priorities, gain fields, rotary lock and limiter maximum from a file; set them on the amp.';
+
+  @override
+  String get importApplyFir => 'Load the FIR filters too';
+
+  @override
+  String get importLocked =>
+      'The amp is locked during the import; afterwards everything is read back and the limiters are checked.';
+
+  @override
+  String get importConfirm => 'Import';
+
+  @override
+  String get importBusy => 'Importing … amp locked';
+
+  @override
+  String get importDone => 'Imported and checked.';
+
+  @override
+  String importDiffers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values differ',
+      one: '1 value differs',
+    );
+    return '$_temp0 after the import.';
+  }
+
+  @override
+  String get importFirFailed => 'The FIR filters were not loaded correctly.';
+
+  @override
+  String importFailed(String reason) {
+    return 'Import failed: $reason';
+  }
 }

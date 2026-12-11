@@ -188,7 +188,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                     style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
                   ),
                   const SizedBox(height: AppSpace.m),
-                  DevicePanel(fleet: fleet, device: device),
+                  DevicePanel(fleet: fleet, device: device, controller: widget.controller),
                 ],
               ),
             ),
