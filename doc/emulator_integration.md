@@ -86,6 +86,9 @@ The bridge can also run alone, for manual experiments:
 
 A local run on a 4-core Linux container took about 70 s.
 
+The app-level end-to-end run (the app's controllers against both emulators
+in one show) is described in `doc/app-e2e-test.md`.
+
 ## Findings from the first runs (milestone 5)
 
 1. **The device's ACK does not echo the datagram.** The emulated firmware

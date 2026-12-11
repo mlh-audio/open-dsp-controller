@@ -310,7 +310,13 @@ class ParameterCommands {
   /// The fields of [next] that differ from [current] (float32 precision),
   /// as a target for [planBandDelta].
   static BandTarget bandDelta(FilterBand current, FilterBand next) {
-    bool same(double a, double b) => toFloat32(a) == toFloat32(b);
+    // Erased memory reads as NaN; NaN never equals itself, so without this
+    // an erased field would count as changed and be sent (and refused).
+    bool same(double a, double b) {
+      final x = toFloat32(a), y = toFloat32(b);
+      return x == y || (x.isNaN && y.isNaN);
+    }
+
     return BandTarget(
       type: next.type == current.type ? null : next.type,
       enabled: next.enabled == current.enabled ? null : next.enabled,

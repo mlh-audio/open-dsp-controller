@@ -254,4 +254,20 @@ void main() {
       expect(() => c.forParameter(DeviceParameter.outputMode(0), 1, img), throwsArgumentError);
     });
   });
+
+  test('band delta: erased (NaN) fields count as unchanged', () {
+    const erased = FilterBand(
+      type: 0,
+      enabled: false,
+      gainDb: 0,
+      freqHz: double.nan,
+      q: double.nan,
+    );
+    const next = FilterBand(type: 0, enabled: false, gainDb: 2, freqHz: double.nan, q: double.nan);
+    final t = ParameterCommands.bandDelta(erased, next);
+    expect(t.gainDb, 2);
+    expect(t.freqHz, isNull);
+    expect(t.q, isNull);
+    expect(ParameterCommands.bandDelta(erased, erased).isEmpty, isTrue);
+  });
 }
