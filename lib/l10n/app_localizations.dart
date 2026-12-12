@@ -4119,12 +4119,6 @@ abstract class AppLocalizations {
   /// **'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.'**
   String get limiterPeakOvershoot;
 
-  /// No description provided for @limiterNoClassCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Thresholds are not yet checked against the amp class; the check follows with the device class setting.'**
-  String get limiterNoClassCheck;
-
   /// No description provided for @peakUnverifiedText.
   ///
   /// In en, this message translates to:
@@ -6968,6 +6962,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{channel} is not read yet.'**
   String eqCompareUnknown(String channel);
+
+  /// No description provided for @classTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power class and bridge'**
+  String get classTitle;
+
+  /// No description provided for @classFromName.
+  ///
+  /// In en, this message translates to:
+  /// **'Class (from the Amp name)'**
+  String get classFromName;
+
+  /// No description provided for @classValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{cls} · max. gain {gain} dB'**
+  String classValue(int cls, int gain);
+
+  /// No description provided for @classHighVoltage.
+  ///
+  /// In en, this message translates to:
+  /// **'70 V / 100 V variant'**
+  String get classHighVoltage;
+
+  /// No description provided for @classUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'not readable from the name'**
+  String get classUnknown;
+
+  /// No description provided for @classMaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter maximum (as the Amp reports)'**
+  String get classMaxLabel;
+
+  /// No description provided for @classMaxValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{rms} Vrms · {peak} Vp'**
+  String classMaxValue(String rms, String peak);
+
+  /// No description provided for @classRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated voltage (data sheet)'**
+  String get classRated;
+
+  /// No description provided for @classRatedEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter …'**
+  String get classRatedEnter;
+
+  /// No description provided for @classRatedDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated output voltage of {amp}'**
+  String classRatedDialogTitle(String amp);
+
+  /// No description provided for @classRatedDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The output voltage (Vrms) from the data sheet of this Amp model. The app compares it with the class the Amp works with. Stored in the show, never sent to the Amp. Leave empty to remove.'**
+  String get classRatedDialogBody;
+
+  /// No description provided for @classRatedInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a voltage between 10 and 400 V.'**
+  String get classRatedInvalid;
+
+  /// No description provided for @classMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits the class the Amp works with.'**
+  String get classMatches;
+
+  /// No description provided for @classMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The class in the Amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the Amp name corrected and measure the limiters with a meter.'**
+  String classMismatch(String max, String rated, String set, String real);
+
+  /// No description provided for @classNoMax.
+  ///
+  /// In en, this message translates to:
+  /// **'The Amp reports no usable limiter maximum; thresholds are only checked against the app ranges.'**
+  String get classNoMax;
+
+  /// No description provided for @bridgePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge Out {a}+{b}'**
+  String bridgePair(int a, int b);
+
+  /// No description provided for @bridgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off (stereo)'**
+  String get bridgeOff;
+
+  /// No description provided for @bridgeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on (value {value})'**
+  String bridgeOn(int value);
+
+  /// No description provided for @bridgeDerived.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge values as the Amp stores them; their meaning is derived and not yet checked on a device. Switching the bridge is not in the app yet.'**
+  String get bridgeDerived;
+
+  /// No description provided for @bridgeWiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge cable and bridge setting must match. With a bridge cable plugged in but the Amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).'**
+  String get bridgeWiring;
+
+  /// No description provided for @limiterClassMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum of this Amp: {rms} Vrms · {peak} Vp (as the Amp reports, class {cls}). Higher thresholds are refused.'**
+  String limiterClassMax(String rms, String peak, String cls);
+
+  /// No description provided for @limiterClassMaxUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The Amp reports no usable maximum for this output; thresholds are only checked against the app ranges.'**
+  String get limiterClassMaxUnknown;
+
+  /// No description provided for @limiterRealEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Class does not fit the rated voltage: real ≈ {rms} Vrms · {peak} Vp (estimate, measure it).'**
+  String limiterRealEstimate(String rms, String peak);
+
+  /// No description provided for @limiterBridged.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {a}+{b} bridged: the speaker sees up to twice the channel voltage, ≈ {rms} Vrms (computed).'**
+  String limiterBridged(int a, int b, String rms);
+
+  /// No description provided for @limiterBridgeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).'**
+  String get limiterBridgeCheck;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

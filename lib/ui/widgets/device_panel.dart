@@ -160,6 +160,7 @@ class _DevicePanelState extends State<DevicePanel> {
           ],
         ),
       ),
+      _classAndBridge(context),
       if (widget.controller != null) DeviceToolsSection(controller: widget.controller!, device: d),
     ];
 
@@ -171,6 +172,98 @@ class _DevicePanelState extends State<DevicePanel> {
         if (!can) BlockNote(l10n.deviceNotControllable, icon: Icons.cloud_off_outlined),
       ],
     );
+  }
+
+  /// Power class (from the name), the limiter maxima the Amp reports, the
+  /// rated voltage the user enters, and the bridge state with the wiring
+  /// warning (tools package). Read only towards the Amp.
+  Widget _classAndBridge(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final d = widget.device;
+    final locale = Localizations.localeOf(context).toString();
+    String v(double x) => formatNumber(x, locale);
+    final id = d.identity;
+    final cls = d.classMaximum(0);
+    final rated = widget.controller?.ratedVrmsOf(d.host);
+    final gain = id?.maxGainDb;
+    Widget text(String s, {Key? key, Color? color}) => Text(
+      s,
+      key: key,
+      style: AppText.body.copyWith(color: color ?? t.textPrimary),
+    );
+    return BlockSection(
+      key: AppKeys.classSection(d.host),
+      title: l10n.classTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BlockRow(
+            label: l10n.classFromName,
+            child: text(
+              id?.gainClass == null || gain == null
+                  ? l10n.classUnknown
+                  : [
+                      l10n.classValue(id!.gainClass!, gain),
+                      if (id.isHighVoltageVariant) l10n.classHighVoltage,
+                    ].join(' · '),
+            ),
+          ),
+          BlockRow(
+            label: l10n.classMaxLabel,
+            child: text(cls == null ? '–' : l10n.classMaxValue(v(cls.rmsVolts), v(cls.peakVolts))),
+          ),
+          BlockRow(
+            label: l10n.classRated,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: AppKeys.classRated(d.host),
+                onPressed: widget.controller == null ? null : () => _editRated(context, rated),
+                child: Text(rated == null ? l10n.classRatedEnter : '${v(rated)} Vrms'),
+              ),
+            ),
+          ),
+          if (cls == null)
+            BlockNote(l10n.classNoMax)
+          else if (rated != null && cls.mismatches(rated))
+            BlockNote(
+              l10n.classMismatch(v(cls.rmsVolts), v(rated), v(80), v(cls.estimateReal(80, rated))),
+              key: AppKeys.classMismatch(d.host),
+              icon: Icons.warning_amber_rounded,
+              color: t.error,
+            )
+          else if (rated != null)
+            BlockNote(l10n.classMatches, icon: Icons.check_circle_outline, color: t.ok),
+          for (var pair = 0; pair < 2; pair++)
+            BlockRow(
+              label: l10n.bridgePair(pair * 2 + 1, pair * 2 + 2),
+              child: text(
+                switch (d.bridge(pair)) {
+                  null => '–',
+                  0 => l10n.bridgeOff,
+                  final b => l10n.bridgeOn(b),
+                },
+                key: AppKeys.bridgeState(d.host, pair),
+                color: (d.bridge(pair) ?? 0) != 0 ? t.deviating : null,
+              ),
+            ),
+          BlockNote(l10n.bridgeWiring, icon: Icons.cable_rounded, color: t.deviating),
+          BlockNote(l10n.bridgeDerived, icon: Icons.help_outline, color: t.unverified),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editRated(BuildContext context, double? current) async {
+    final c = widget.controller;
+    if (c == null) return;
+    final result = await showDialog<(double?,)>(
+      context: context,
+      builder: (_) => _RatedDialog(amp: widget.device.displayName, current: current),
+    );
+    if (result == null) return;
+    c.setRatedVrms(widget.device.host, result.$1);
   }
 
   Widget _identify(BuildContext context) {
@@ -428,6 +521,78 @@ class DeviceSegment extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Entry of the rated output voltage (Vrms, 10–400; empty removes it).
+/// Returns `(volts,)` or null when cancelled.
+class _RatedDialog extends StatefulWidget {
+  const _RatedDialog({required this.amp, required this.current});
+  final String amp;
+  final double? current;
+
+  @override
+  State<_RatedDialog> createState() => _RatedDialogState();
+}
+
+class _RatedDialogState extends State<_RatedDialog> {
+  late final TextEditingController _field = TextEditingController();
+  bool _init = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_init) return;
+    _init = true;
+    final v = widget.current;
+    if (v != null) _field.text = formatNumber(v, Localizations.localeOf(context).toString());
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final raw = _field.text.trim();
+    final parsed = raw.isEmpty ? null : parseNumber(raw);
+    final ok = raw.isEmpty || (parsed != null && parsed >= 10 && parsed <= 400);
+    return AlertDialog(
+      title: Text(l10n.classRatedDialogTitle(widget.amp)),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.classRatedDialogBody),
+            const SizedBox(height: AppSpace.m),
+            TextField(
+              key: AppKeys.classRatedField,
+              controller: _field,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                suffixText: 'Vrms',
+                errorText: ok ? null : l10n.classRatedInvalid,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(
+          key: AppKeys.classRatedSave,
+          onPressed: ok ? () => Navigator.of(context).pop((parsed,)) : null,
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

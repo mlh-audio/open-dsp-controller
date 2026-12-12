@@ -217,6 +217,27 @@ void main() {
     );
 
     testApp(
+      'device class $tag',
+      (h) async {
+        // Tools package: power class and bridge on the first amp, with a
+        // rated voltage that does not fit the class (warning + estimate).
+        final host = DemoFleet.hosts[0];
+        await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+        await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+        h.controller.setRatedVrms(host, 126.5);
+        await h.settle(const Duration(seconds: 1));
+        await h.tester.ensureVisible(find.byKey(AppKeys.classSection(host)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/device_class_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace eq group $tag',
       (h) async {
         // U6 part 2: Top L in group Tops; band 8 belongs to the group

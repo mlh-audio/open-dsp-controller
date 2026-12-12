@@ -171,6 +171,19 @@ abstract final class AppKeys {
   static const eqPasteHpLp = ValueKey('eq_paste_hplp');
   static const eqPasteConfirm = ValueKey('btn_eq_paste_confirm');
   static const eqPasteCancel = ValueKey('btn_eq_paste_cancel');
+  // Power class and bridge (tools package).
+  static ValueKey<String> classSection(String host) => ValueKey('class_section_$host');
+  static ValueKey<String> classRated(String host) => ValueKey('btn_class_rated_$host');
+  static const classRatedField = ValueKey('class_rated_field');
+  static const classRatedSave = ValueKey('btn_class_rated_save');
+  static ValueKey<String> classMismatch(String host) => ValueKey('class_mismatch_$host');
+  static ValueKey<String> bridgeState(String host, int pair) => ValueKey('bridge_${host}_$pair');
+  static ValueKey<String> limiterClassMax(String host, int ch) =>
+      ValueKey('limiter_class_max_${host}_$ch');
+  static ValueKey<String> limiterRealEstimate(String host, int ch) =>
+      ValueKey('limiter_real_${host}_$ch');
+  static ValueKey<String> limiterBridged(String host, int ch) =>
+      ValueKey('limiter_bridged_${host}_$ch');
   // Channel copy/paste and EQ compare (tools package).
   static const channelCopy = ValueKey('btn_channel_copy');
   static const channelPaste = ValueKey('btn_channel_paste');

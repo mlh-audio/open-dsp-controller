@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../group/filter_engine.dart';
+import '../model/class_maximum.dart';
 import '../model/device_parameter.dart';
 import '../model/filter_band.dart';
 import '../model/float32.dart';
@@ -548,9 +549,21 @@ class ParameterController {
   /// read: the fields show `sending`, then `confirmed` or `deviating`.
   /// Throws [ValidationException] / [UnsupportedError] before anything is
   /// sent, like [PlatformAdapter.setLimiter].
-  Future<LimiterWriteResult> setLimiter(int channel, LimiterTarget target) async {
+  Future<LimiterWriteResult> setLimiter(int channel, LimiterTarget target) {
+    // Checks run before anything is sent and throw synchronously
+    // (ValidationException), so callers can report a refused value.
+    final image = store.image;
+    if (image != null) ClassMaximum.fromImage(image, channel)?.check(target);
     final values = limiterValues(channel, target);
     final future = adapter.setLimiter(channel, target);
+    return _finishLimiter(channel, values, future);
+  }
+
+  Future<LimiterWriteResult> _finishLimiter(
+    int channel,
+    Map<DeviceParameter, Object> values,
+    Future<LimiterWriteResult> future,
+  ) async {
     for (final e in values.entries) {
       store.beginWrite(e.key, e.value);
     }

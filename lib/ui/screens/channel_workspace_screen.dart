@@ -308,7 +308,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
       case ChainBlock.dynamicEq:
         return DynamicEqPanel(fleet: fleet, device: device, output: ref.index);
       case ChainBlock.limiter:
-        return LimiterPanel(fleet: fleet, device: device, output: ref.index);
+        return LimiterPanel(
+          fleet: fleet,
+          device: device,
+          output: ref.index,
+          ratedVrms: widget.controller.ratedVrmsOf(device.host),
+        );
       case ChainBlock.output:
         return OutputPanel(fleet: fleet, device: device, output: ref.index);
     }

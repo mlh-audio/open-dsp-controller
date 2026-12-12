@@ -628,6 +628,14 @@ Future<void> networkFlow(AppHarness h, {String host = '192.0.2.14'}) async {
     expect(h.demo.amp(to).address.host, to);
   }
 
+  // The amp page opens once the amp is read (slower on a busy runner).
+  for (var i = 0; i < 40 && !h.device(host).controllable; i++) {
+    await h.settle(const Duration(milliseconds: 500));
+  }
+  expect(h.device(host).controllable, isTrue);
+  // A short window can leave the card under the top bar.
+  await h.tester.ensureVisible(find.byKey(AppKeys.openWorkspace(host)));
+  await h.settle(const Duration(milliseconds: 300));
   await h.tap(find.byKey(AppKeys.openWorkspace(host)));
   await h.tap(find.byKey(AppKeys.deviceSelect(host)));
   await h.settle(const Duration(seconds: 1));

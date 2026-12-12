@@ -66,6 +66,7 @@ ShowFile sampleShow() {
       id: 'a1',
       label: 'Left top',
       location: 'Rack 1',
+      ratedVrms: 126.5,
       platform: ShowPlatform.v118,
       state: withFreeUpperBands(v118State()),
       firs: [for (var ch = 0; ch < 4; ch++) testFir(ch)],

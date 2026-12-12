@@ -139,11 +139,20 @@ Widget? placeholderNote(BuildContext context, Iterable<ValueRange> ranges, {Key?
 /// the newer platform only. Active peak limiters after a load are
 /// `unverified` with `Write again`.
 class LimiterPanel extends StatelessWidget {
-  const LimiterPanel({super.key, required this.fleet, required this.device, required this.output});
+  const LimiterPanel({
+    super.key,
+    required this.fleet,
+    required this.device,
+    required this.output,
+    this.ratedVrms,
+  });
 
   final Fleet fleet;
   final FleetDevice device;
   final int output;
+
+  /// Rated output voltage the user entered for this Amp (class check).
+  final double? ratedVrms;
 
   DeviceParameter _p(ParameterKind k) => DeviceParameter.limiter(k, output);
 
@@ -165,6 +174,24 @@ class LimiterPanel extends StatelessWidget {
 
     final auto = device.supportsRmsAuto ? b(ParameterKind.rmsAuto) : null;
     final autoOn = auto == true;
+    // Class check: the Amp's own maxima cap the threshold fields.
+    final cls = device.classMaximum(output);
+    final rmsRange = cls == null
+        ? limits.thresholdVolts
+        : ValueRange(
+            limits.thresholdVolts.name,
+            limits.thresholdVolts.min,
+            cls.rmsVolts < limits.thresholdVolts.max ? cls.rmsVolts : limits.thresholdVolts.max,
+            unit: limits.thresholdVolts.unit,
+          );
+    final peakRange = cls == null
+        ? limits.thresholdVolts
+        : ValueRange(
+            limits.thresholdVolts.name,
+            limits.thresholdVolts.min,
+            cls.peakVolts < limits.thresholdVolts.max ? cls.peakVolts : limits.thresholdVolts.max,
+            unit: limits.thresholdVolts.unit,
+          );
     final peakState = device.stateOf(_p(ParameterKind.peakThreshold));
 
     SyncParameterField field(
@@ -229,7 +256,7 @@ class LimiterPanel extends StatelessWidget {
               AppKeys.limiterRmsThreshold(host, output),
               l10n.limiterThresholdVrms,
               ParameterKind.rmsThreshold,
-              limits.thresholdVolts,
+              rmsRange,
               'Vrms',
               (v) => write(LimiterTarget(rmsThresholdVrms: v)),
               decimals: 1,
@@ -300,7 +327,7 @@ class LimiterPanel extends StatelessWidget {
               AppKeys.limiterPeakThreshold(host, output),
               l10n.limiterThresholdVp,
               ParameterKind.peakThreshold,
-              limits.thresholdVolts,
+              peakRange,
               'Vp',
               (v) => write(LimiterTarget(peakThresholdVp: v)),
               decimals: 1,
@@ -353,9 +380,57 @@ class LimiterPanel extends StatelessWidget {
           limits.peakHoldMs,
           limits.peakDecayMs,
         ], key: AppKeys.limiterRanges),
-        BlockNote(l10n.limiterNoClassCheck),
+        ..._classNotes(context, cls),
       ],
     );
+  }
+
+  /// Class maximum, real-voltage estimate, bridged pair and the bridge
+  /// cable reminder (tools package, user videos).
+  List<Widget> _classNotes(BuildContext context, ClassMaximum? cls) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    String v(double x) => formatNumber(x, locale);
+    final host = device.host;
+    final rms =
+        device.value(DeviceParameter.limiter(ParameterKind.rmsThreshold, output)) as double?;
+    final peak =
+        device.value(DeviceParameter.limiter(ParameterKind.peakThreshold, output)) as double?;
+    final rated = ratedVrms;
+    final pair = output ~/ 2;
+    final bridge = device.bridge(pair);
+    return [
+      if (cls == null)
+        BlockNote(l10n.limiterClassMaxUnknown, key: AppKeys.limiterClassMax(host, output))
+      else
+        BlockNote(
+          l10n.limiterClassMax(
+            v(cls.rmsVolts),
+            v(cls.peakVolts),
+            device.identity?.gainClass?.toString() ?? '?',
+          ),
+          key: AppKeys.limiterClassMax(host, output),
+        ),
+      if (cls != null && rated != null && cls.mismatches(rated) && rms != null && peak != null)
+        BlockNote(
+          l10n.limiterRealEstimate(
+            v(cls.estimateReal(rms, rated)),
+            v(cls.estimateReal(peak, rated)),
+          ),
+          key: AppKeys.limiterRealEstimate(host, output),
+          icon: Icons.warning_amber_rounded,
+          color: t.error,
+        ),
+      if (bridge != null && bridge != 0 && rms != null)
+        BlockNote(
+          l10n.limiterBridged(pair * 2 + 1, pair * 2 + 2, v(rms * 2)),
+          key: AppKeys.limiterBridged(host, output),
+          icon: Icons.link_rounded,
+          color: t.deviating,
+        ),
+      BlockNote(l10n.limiterBridgeCheck, icon: Icons.cable_rounded),
+    ];
   }
 }
 

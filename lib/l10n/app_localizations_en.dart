@@ -2361,10 +2361,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.';
 
   @override
-  String get limiterNoClassCheck =>
-      'Thresholds are not yet checked against the amp class; the check follows with the device class setting.';
-
-  @override
   String get peakUnverifiedText =>
       'The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.';
 
@@ -4314,4 +4310,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String eqCompareUnknown(String channel) {
     return '$channel is not read yet.';
   }
+
+  @override
+  String get classTitle => 'Power class and bridge';
+
+  @override
+  String get classFromName => 'Class (from the Amp name)';
+
+  @override
+  String classValue(int cls, int gain) {
+    return '$cls · max. gain $gain dB';
+  }
+
+  @override
+  String get classHighVoltage => '70 V / 100 V variant';
+
+  @override
+  String get classUnknown => 'not readable from the name';
+
+  @override
+  String get classMaxLabel => 'Limiter maximum (as the Amp reports)';
+
+  @override
+  String classMaxValue(String rms, String peak) {
+    return '$rms Vrms · $peak Vp';
+  }
+
+  @override
+  String get classRated => 'Rated voltage (data sheet)';
+
+  @override
+  String get classRatedEnter => 'Enter …';
+
+  @override
+  String classRatedDialogTitle(String amp) {
+    return 'Rated output voltage of $amp';
+  }
+
+  @override
+  String get classRatedDialogBody =>
+      'The output voltage (Vrms) from the data sheet of this Amp model. The app compares it with the class the Amp works with. Stored in the show, never sent to the Amp. Leave empty to remove.';
+
+  @override
+  String get classRatedInvalid => 'Enter a voltage between 10 and 400 V.';
+
+  @override
+  String get classMatches => 'Fits the class the Amp works with.';
+
+  @override
+  String classMismatch(String max, String rated, String set, String real) {
+    return 'The class in the Amp name does not fit the rated voltage ($max V instead of $rated V). Every limiter then acts at a different voltage than set: $set V set ≈ $real V real (estimate). Have the Amp name corrected and measure the limiters with a meter.';
+  }
+
+  @override
+  String get classNoMax =>
+      'The Amp reports no usable limiter maximum; thresholds are only checked against the app ranges.';
+
+  @override
+  String bridgePair(int a, int b) {
+    return 'Bridge Out $a+$b';
+  }
+
+  @override
+  String get bridgeOff => 'off (stereo)';
+
+  @override
+  String bridgeOn(int value) {
+    return 'on (value $value)';
+  }
+
+  @override
+  String get bridgeDerived =>
+      'Bridge values as the Amp stores them; their meaning is derived and not yet checked on a device. Switching the bridge is not in the app yet.';
+
+  @override
+  String get bridgeWiring =>
+      'Bridge cable and bridge setting must match. With a bridge cable plugged in but the Amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).';
+
+  @override
+  String limiterClassMax(String rms, String peak, String cls) {
+    return 'Maximum of this Amp: $rms Vrms · $peak Vp (as the Amp reports, class $cls). Higher thresholds are refused.';
+  }
+
+  @override
+  String get limiterClassMaxUnknown =>
+      'The Amp reports no usable maximum for this output; thresholds are only checked against the app ranges.';
+
+  @override
+  String limiterRealEstimate(String rms, String peak) {
+    return 'Class does not fit the rated voltage: real ≈ $rms Vrms · $peak Vp (estimate, measure it).';
+  }
+
+  @override
+  String limiterBridged(int a, int b, String rms) {
+    return 'Out $a+$b bridged: the speaker sees up to twice the channel voltage, ≈ $rms Vrms (computed).';
+  }
+
+  @override
+  String get limiterBridgeCheck =>
+      'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).';
 }

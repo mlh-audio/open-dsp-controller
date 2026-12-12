@@ -188,6 +188,7 @@ class ShowAmp {
     this.location = '',
     this.mac,
     this.host,
+    this.ratedVrms,
   }) : _state = Uint8List.fromList(state),
        _firs = firs == null ? null : List.of(firs) {
     if (state.length != platform.stateLength) {
@@ -222,6 +223,10 @@ class ShowAmp {
   /// reply (bytes 64-69, `AA:BB:CC:DD:EE:FF`), and the last known IP.
   String? mac;
   String? host;
+
+  /// Rated output voltage (Vrms) from the amp's data sheet, entered by the
+  /// user for the class check (optional, app-side only).
+  double? ratedVrms;
 
   Uint8List _state;
   List<FirFilter>? _firs;
@@ -266,7 +271,17 @@ class ShowAmp {
     firs: _firs,
     mac: mac,
     host: host,
+    ratedVrms: ratedVrms,
   );
+
+  static double? _optRated(Map<String, Object?> m, String id) {
+    final v = m['ratedVrms'];
+    if (v == null) return null;
+    if (v is! num || !v.isFinite || v <= 0 || v > 1000) {
+      throw ShowFormatException('amp "$id": invalid ratedVrms "$v"');
+    }
+    return v.toDouble();
+  }
 
   static final RegExp _macPattern = RegExp(r'^[0-9A-F]{2}(:[0-9A-F]{2}){5}$');
 
@@ -278,6 +293,7 @@ class ShowAmp {
     'id': id,
     'label': label,
     if (location.isNotEmpty) 'location': location,
+    if (ratedVrms != null) 'ratedVrms': ratedVrms,
     'mac': mac,
     'host': host,
     'platform': platform.name,
@@ -296,6 +312,7 @@ class ShowAmp {
       id: id,
       label: _string(m, 'label'),
       location: m['location'] as String? ?? '',
+      ratedVrms: _optRated(m, id),
       mac: _optString(m, 'mac'),
       host: _optString(m, 'host'),
       platform: platform,
