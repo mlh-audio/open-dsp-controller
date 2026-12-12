@@ -31,6 +31,10 @@ no new device writes.
   pair the computed speaker voltage (≈ 2 × channel). Every limiter panel
   reminds to check the bridge cable.
 
+#### Fixed
+- Live page: in a short window the group columns scroll instead of
+  overflowing (found by the macOS UI test).
+
 #### Not added
 - Switching the bridge: the meaning of the bridge byte values is derived
   only, so the app does not write it yet (open item for the hardware

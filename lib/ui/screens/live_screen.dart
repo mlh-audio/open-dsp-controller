@@ -489,150 +489,177 @@ class _LiveGroupColumnState extends State<LiveGroupColumn> {
           ),
         ),
         padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InkWell(
-              key: AppKeys.liveColumnHeader(g.id),
-              onTap: widget.onSelect,
-              borderRadius: BorderRadius.circular(AppRadii.control),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            g.name,
-                            style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+        child: _ScrollWhenShort(
+          minHeight: _minColumnHeight,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InkWell(
+                key: AppKeys.liveColumnHeader(g.id),
+                onTap: widget.onSelect,
+                borderRadius: BorderRadius.circular(AppRadii.control),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              g.name,
+                              style: AppText.cardHeader.copyWith(
+                                color: t.textPrimary,
+                                fontSize: 15,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        _StateDot(states: states),
-                      ],
-                    ),
-                    Text(
-                      empty ? l10n.liveNoChannels : memberNames.join(' · '),
-                      style: AppText.label.copyWith(color: t.textTertiary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpace.s),
-            Expanded(
-              child: empty
-                  ? Center(
-                      child: TextButton(
-                        key: AppKeys.liveAddChannels(g.id),
-                        onPressed: locked ? null : widget.onAddChannels,
-                        child: Text(l10n.groupAddChannels, textAlign: TextAlign.center),
+                          _StateDot(states: states),
+                        ],
                       ),
-                    )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ListenableBuilder(
-                          listenable: live,
-                          builder: (context, _) {
-                            final s = _GroupLive.of(groups, g);
-                            return _VerticalMeters(
-                              key: AppKeys.liveMeter(g.id),
-                              level: s.level,
-                              reductionDb: s.reductionDb,
-                              stale: s.stale,
-                              semanticsLabel: l10n.meterSemantics(g.name),
-                            );
-                          },
-                        ),
-                        const SizedBox(width: AppSpace.s),
-                        Expanded(
-                          child: _VerticalFader(
-                            key: AppKeys.liveFader(g.id),
-                            value: value,
-                            enabled: enabled,
-                            semanticsLabel: l10n.groupFaderSemantics(g.name),
-                            onStart: _start,
-                            onChanged: _move,
-                            onEnd: _end,
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-            const SizedBox(height: AppSpace.s),
-            SyncParameterField(
-              key: AppKeys.liveValue(g.id),
-              label: l10n.groupLevel,
-              semanticLabel: l10n.groupLevelSemantics(g.name),
-              showLabel: false,
-              value: value,
-              state: busy ? ParameterSyncState.sending : ParameterSyncState.confirmed,
-              unit: 'dB',
-              min: groupOffsetRange.min,
-              max: groupOffsetRange.max,
-              enabled: enabled,
-              valueStyle: AppText.displayValue,
-              onSubmitted: (v) => groups.setVolume(g.id, v),
-            ),
-            ListenableBuilder(
-              listenable: live,
-              builder: (context, _) => _StateLine(
-                key: AppKeys.liveState(g.id),
-                controller: widget.controller,
-                group: g,
-                states: states,
-                busy: busy,
-                limiting: _GroupLive.of(groups, g).limiting,
+                      Text(
+                        empty ? l10n.liveNoChannels : memberNames.join(' · '),
+                        style: AppText.label.copyWith(color: t.textTertiary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpace.s),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: AppKeys.liveMinus(g.id),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: EdgeInsets.zero,
-                    ),
-                    onPressed: enabled ? () => groups.nudge(g.id, -1) : null,
-                    child: const Text('−1 dB', maxLines: 1),
-                  ),
+              const SizedBox(height: AppSpace.s),
+              Expanded(
+                child: empty
+                    ? Center(
+                        child: TextButton(
+                          key: AppKeys.liveAddChannels(g.id),
+                          onPressed: locked ? null : widget.onAddChannels,
+                          child: Text(l10n.groupAddChannels, textAlign: TextAlign.center),
+                        ),
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ListenableBuilder(
+                            listenable: live,
+                            builder: (context, _) {
+                              final s = _GroupLive.of(groups, g);
+                              return _VerticalMeters(
+                                key: AppKeys.liveMeter(g.id),
+                                level: s.level,
+                                reductionDb: s.reductionDb,
+                                stale: s.stale,
+                                semanticsLabel: l10n.meterSemantics(g.name),
+                              );
+                            },
+                          ),
+                          const SizedBox(width: AppSpace.s),
+                          Expanded(
+                            child: _VerticalFader(
+                              key: AppKeys.liveFader(g.id),
+                              value: value,
+                              enabled: enabled,
+                              semanticsLabel: l10n.groupFaderSemantics(g.name),
+                              onStart: _start,
+                              onChanged: _move,
+                              onEnd: _end,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: AppSpace.s),
+              SyncParameterField(
+                key: AppKeys.liveValue(g.id),
+                label: l10n.groupLevel,
+                semanticLabel: l10n.groupLevelSemantics(g.name),
+                showLabel: false,
+                value: value,
+                state: busy ? ParameterSyncState.sending : ParameterSyncState.confirmed,
+                unit: 'dB',
+                min: groupOffsetRange.min,
+                max: groupOffsetRange.max,
+                enabled: enabled,
+                valueStyle: AppText.displayValue,
+                onSubmitted: (v) => groups.setVolume(g.id, v),
+              ),
+              ListenableBuilder(
+                listenable: live,
+                builder: (context, _) => _StateLine(
+                  key: AppKeys.liveState(g.id),
+                  controller: widget.controller,
+                  group: g,
+                  states: states,
+                  busy: busy,
+                  limiting: _GroupLive.of(groups, g).limiting,
                 ),
-                const SizedBox(width: AppSpace.xs),
-                Expanded(
-                  child: OutlinedButton(
-                    key: AppKeys.livePlus(g.id),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: AppSpace.s),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: AppKeys.liveMinus(g.id),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: enabled ? () => groups.nudge(g.id, -1) : null,
+                      child: const Text('−1 dB', maxLines: 1),
                     ),
-                    onPressed: enabled ? () => groups.nudge(g.id, 1) : null,
-                    child: const Text('+1 dB', maxLines: 1),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.s),
-            GroupMuteButton(
-              key: AppKeys.liveMute(g.id),
-              label: l10n.groupMuteSemantics(g.name),
-              muted: muted,
-              enabled: enabled,
-              height: 44,
-              onTap: () => groups.setMute(g.id, muted: muted != true),
-            ),
-          ],
+                  const SizedBox(width: AppSpace.xs),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: AppKeys.livePlus(g.id),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: enabled ? () => groups.nudge(g.id, 1) : null,
+                      child: const Text('+1 dB', maxLines: 1),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.s),
+              GroupMuteButton(
+                key: AppKeys.liveMute(g.id),
+                label: l10n.groupMuteSemantics(g.name),
+                muted: muted,
+                enabled: enabled,
+                height: 44,
+                onTap: () => groups.setMute(g.id, muted: muted != true),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// Header, value, buttons and mute need about 250 px; the rest is fader.
+  static const double _minColumnHeight = 380;
+}
+
+/// Lays [child] out at [minHeight] and scrolls it when the window is
+/// shorter (a short window must not overflow the live columns).
+class _ScrollWhenShort extends StatelessWidget {
+  const _ScrollWhenShort({required this.minHeight, required this.child});
+
+  final double minHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => c.maxHeight >= minHeight
+        ? child
+        : SingleChildScrollView(
+            child: SizedBox(height: minHeight, child: child),
+          ),
+  );
 }
 
 class _StateDot extends StatelessWidget {
