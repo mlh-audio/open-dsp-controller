@@ -41,7 +41,7 @@ class ChannelCopyButtons extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _ToolChip(
+            ToolChip(
               key: AppKeys.channelCopy,
               label: l10n.channelCopy,
               tooltip: l10n.channelCopyTip,
@@ -50,7 +50,7 @@ class ChannelCopyButtons extends StatelessWidget {
             ),
             if (copy != null && copy.io == channel.io) ...[
               const SizedBox(width: AppSpace.s),
-              _ToolChip(
+              ToolChip(
                 key: AppKeys.channelPaste,
                 label: l10n.channelPaste,
                 tooltip: l10n.channelPasteTip(copy.source),
@@ -160,7 +160,19 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
     for (final c in _targets) {
       final d = widget.fleet.device(c.host);
       if (d == null || !d.controllable) continue;
-      out.add(clip.plan(d, c.channel, _sections, reservedSlots: _reserved(c)));
+      final lock = c.io == ChannelIo.output
+          ? widget.controller.speakerPresets.lockOf(c.host, c.channel)
+          : null;
+      out.add(
+        clip.plan(
+          d,
+          c.channel,
+          _sections,
+          reservedSlots: _reserved(c),
+          lockedSlots: lock?.slots ?? const {},
+          limiterLocked: lock?.limiter ?? false,
+        ),
+      );
     }
     return out;
   }
@@ -368,14 +380,16 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
       ),
       if (p.skips.contains(PasteSkip.groupBands))
         Text(l10n.channelPasteGroupBands(where), style: AppText.label.copyWith(color: t.hint)),
+      if (p.skips.contains(PasteSkip.presetLocked))
+        Text(l10n.presetPasteLocked(where), style: AppText.label.copyWith(color: t.hint)),
       if (p.skips.contains(PasteSkip.notOnPlatform))
         Text(l10n.channelPasteNotOnPlatform(where), style: AppText.label.copyWith(color: t.hint)),
     ];
   }
 }
 
-class _ToolChip extends StatelessWidget {
-  const _ToolChip({super.key, required this.label, required this.icon, this.onTap, this.tooltip});
+class ToolChip extends StatelessWidget {
+  const ToolChip({super.key, required this.label, required this.icon, this.onTap, this.tooltip});
 
   final String label;
   final IconData icon;

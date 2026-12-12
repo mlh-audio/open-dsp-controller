@@ -54,6 +54,32 @@ FirFilter testFir(int seed) {
   );
 }
 
+SpeakerPreset samplePreset({bool withPeq = true, bool withFir = true}) => SpeakerPreset(
+  id: 'sp1',
+  name: 'Top 12/1',
+  highPass: const FilterBand(type: 4, enabled: true, gainDb: 0, freqHz: 90, q: 0.7),
+  lowPass: const FilterBand(type: 4, enabled: false, gainDb: 0, freqHz: 20000, q: 0.7),
+  peq: withPeq
+      ? [
+          for (var i = 0; i < SpeakerPreset.peqSlotCount; i++)
+            FilterBand(type: 0, enabled: i < 2, gainDb: -1.5 * i, freqHz: 250.0 * (i + 1), q: 1.4),
+        ]
+      : null,
+  fir: withFir ? testFir(7) : null,
+  note: 'from the data sheet',
+  modified: DateTime.utc(2026, 12, 11, 8),
+  limiter: const SpeakerLimiter(
+    rmsThresholdVrms: 40,
+    rmsAttackMs: 20,
+    rmsRelease: 16,
+    rmsBypass: false,
+    peakThresholdVp: 80,
+    peakHoldMs: 10,
+    peakDecayMs: 200,
+    peakBypass: false,
+  ),
+);
+
 ShowFile sampleShow() {
   final show = ShowFile(
     name: 'Hall A',
@@ -72,6 +98,7 @@ ShowFile sampleShow() {
       firs: [for (var ch = 0; ch < 4; ch++) testFir(ch)],
       mac: '02:00:00:00:00:01',
       host: '10.0.9.11',
+      outputPresets: {2: PresetBinding(presetId: 'sp1', locked: true)},
     ),
   );
   e.addAmp(
@@ -89,6 +116,7 @@ ShowFile sampleShow() {
     8: const FilterBand(type: 0, enabled: true, gainDb: -2, freqHz: 4000, q: 2),
   });
   e.storeScene('Soundcheck');
+  show.speakerPresets.add(samplePreset());
   return show;
 }
 
@@ -113,6 +141,35 @@ void main() {
       expect(back.groups.single.peqBands[8], show.groups.single.peqBands[8]);
       expect(back.scenes.single.amps.keys, ['a1', 'a2']);
       expect(back.modified, DateTime.utc(2026, 12, 10, 10));
+      final sp = back.speakerPreset('sp1')!;
+      expect(sp.sameSettings(samplePreset()), isTrue);
+      expect(sp.note, 'from the data sheet');
+      expect(SpeakerPreset.sameFir(sp.fir!, testFir(7)), isTrue);
+      expect(back.amp('a1').outputPresets[2]?.presetId, 'sp1');
+      expect(back.amp('a1').outputPresets[2]?.locked, isTrue);
+      expect(back.amp('a2').outputPresets, isEmpty);
+    });
+
+    test('speaker presets: PEQ and FIR are optional, unknown preset refused', () {
+      final p = SpeakerPreset.fromJson(
+        jsonDecode(jsonEncode(samplePreset(withPeq: false, withFir: false).toJson())),
+      );
+      expect(p.hasPeq, isFalse);
+      expect(p.hasFir, isFalse);
+      expect(p.bands.keys, [SpeakerPreset.highPassSlot, SpeakerPreset.lowPassSlot]);
+      expect(samplePreset().bands.length, 10);
+      final j = jsonDecode(sampleShow().encode()) as Map<String, Object?>;
+      j.remove('speakerPresets');
+      expect(
+        () => ShowFile.fromJson(j),
+        throwsA(
+          isA<ShowFormatException>().having(
+            (e) => e.message,
+            'm',
+            contains('unknown speaker preset'),
+          ),
+        ),
+      );
     });
 
     test('header names the format and version, no vendor names', () {

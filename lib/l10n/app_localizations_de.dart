@@ -4442,4 +4442,185 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get limiterBridgeCheck =>
       'Brückenkabel gesteckt? Dann muss das Paar auch im Amp gebrückt sein, sonst schützt der Limiter den Lautsprecher nicht (Gerät › Leistungsklasse und Brücke).';
+
+  @override
+  String get evSpeakerPresetApplied => 'Lautsprecher-Preset angewendet';
+
+  @override
+  String get evSpeakerPresetUnlocked => 'Lautsprecher-Preset entsperrt';
+
+  @override
+  String get evSpeakerPresetLocked => 'Lautsprecher-Preset gesperrt';
+
+  @override
+  String get presetLockedShort => 'durch Lautsprecher-Preset gesperrt';
+
+  @override
+  String presetBlockLocked(String name) {
+    return 'Gesperrt durch Lautsprecher-Preset „$name“. Zum Ändern oben in der Preset-Leiste entsperren.';
+  }
+
+  @override
+  String presetEqLocked(String name) {
+    return 'Die Bänder des Lautsprecher-Presets „$name“ sind gesperrt.';
+  }
+
+  @override
+  String presetFirLocked(String name) {
+    return 'Das FIR gehört zum Lautsprecher-Preset „$name“ und ist gesperrt.';
+  }
+
+  @override
+  String presetLimiterLocked(String name) {
+    return 'Die Limiter gehören zum Lautsprecher-Preset „$name“ und sind gesperrt.';
+  }
+
+  @override
+  String get presetBarTitle => 'Lautsprecher-Preset';
+
+  @override
+  String get presetNone => 'keins';
+
+  @override
+  String get presetStateLocked => 'gesperrt';
+
+  @override
+  String get presetStateUnlocked => 'entsperrt';
+
+  @override
+  String get presetMatches => 'stimmt mit dem Amp überein';
+
+  @override
+  String presetDiffers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte weichen vom Preset ab',
+      one: '1 Wert weicht vom Preset ab',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get presetReapply => 'Erneut anwenden';
+
+  @override
+  String get presetLoad => 'Preset laden…';
+
+  @override
+  String get presetSave => 'Als Preset speichern…';
+
+  @override
+  String get presetUnlock => 'Entsperren';
+
+  @override
+  String get presetLock => 'Sperren';
+
+  @override
+  String get presetDetach => 'Lösen';
+
+  @override
+  String get presetDetachTip => 'Entfernt das Preset von diesem Ausgang. Die Werte bleiben im Amp.';
+
+  @override
+  String presetLibraryTitle(String channel) {
+    return 'Lautsprecher-Preset in $channel laden';
+  }
+
+  @override
+  String get presetLibraryEmpty =>
+      'Noch keine Presets. Richte einen Ausgang ein und speichere ihn mit „Als Preset speichern…“.';
+
+  @override
+  String presetSumCrossover(String hp, String lp) {
+    return 'HP $hp · LP $lp';
+  }
+
+  @override
+  String presetSumPeq(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PEQ: $count Bänder an',
+      one: 'PEQ: 1 Band an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get presetSumNoPeq => 'PEQ nicht enthalten';
+
+  @override
+  String presetSumFir(String name) {
+    return 'FIR: $name';
+  }
+
+  @override
+  String get presetSumNoFir => 'FIR nicht enthalten';
+
+  @override
+  String presetSumLimiter(String rms, String peak) {
+    return 'Limiter $rms Vrms / $peak Vp';
+  }
+
+  @override
+  String get presetApply => 'Anwenden und sperren';
+
+  @override
+  String get presetApplyNote =>
+      'Sendet die Werte mit Rückleseprüfung und sperrt sie auf diesem Ausgang. Limiter-Schwellen sind Volt am Amp-Ausgang: Klasse des Amps prüfen.';
+
+  @override
+  String get presetDelete => 'Löschen';
+
+  @override
+  String presetDeleteConfirm(String name) {
+    return '„$name“ aus der Bibliothek löschen? Shows, die es nutzen, behalten ihre eigene Kopie.';
+  }
+
+  @override
+  String presetSaveTitle(String channel) {
+    return '$channel als Lautsprecher-Preset speichern';
+  }
+
+  @override
+  String get presetName => 'Name';
+
+  @override
+  String get presetWithPeq => 'PEQ-Bänder mitnehmen';
+
+  @override
+  String get presetWithPeqHint =>
+      'Aus: Das Preset enthält Weiche und Limiter, der PEQ bleibt frei für die Raumanpassung.';
+
+  @override
+  String get presetWithFir => 'FIR mitnehmen';
+
+  @override
+  String get presetSaveUnknown =>
+      'Noch nicht alle Werte dieses Ausgangs bekannt. Bitte erst vom Amp lesen.';
+
+  @override
+  String presetSaved(String name) {
+    return '„$name“ in der Bibliothek gespeichert';
+  }
+
+  @override
+  String presetApplied(String name) {
+    return '„$name“ angewendet und bestätigt';
+  }
+
+  @override
+  String presetApplyFailed(String name) {
+    return '„$name“ nicht vollständig bestätigt. Werte prüfen und erneut anwenden.';
+  }
+
+  @override
+  String get presetNeedsShow =>
+      'Lautsprecher-Presets brauchen eine offene Show und einen verbundenen Amp.';
+
+  @override
+  String presetPasteLocked(String where) {
+    return '$where: durch Lautsprecher-Preset gesperrte Teile werden übersprungen';
+  }
 }

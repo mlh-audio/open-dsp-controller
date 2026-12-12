@@ -2,11 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../fir/fir_filter.dart';
+import '../model/device_parameter.dart';
 import '../model/filter_band.dart';
 import '../platform/device_identity.dart';
+import '../platform/platform_adapter.dart';
 import '../preset/preset_file.dart';
 import '../preset/preset_v118.dart';
 import '../protocol/function_codes.dart';
+
+part 'speaker_preset.dart';
 
 /// A show file could not be read: wrong format, unsupported version, or
 /// contents that do not fit together. Nothing of the file is used then.
@@ -35,11 +39,13 @@ class ShowFile {
     List<ShowAmp>? amps,
     List<ShowGroup>? groups,
     List<ShowScene>? scenes,
+    List<SpeakerPreset>? speakerPresets,
     this.created,
     this.modified,
   }) : amps = amps ?? [],
        groups = groups ?? [],
-       scenes = scenes ?? [];
+       scenes = scenes ?? [],
+       speakerPresets = speakerPresets ?? [];
 
   /// Identifies the format in the JSON (`format` key).
   static const String formatId = 'open-dsp-show';
@@ -52,6 +58,10 @@ class ShowFile {
   final List<ShowAmp> amps;
   final List<ShowGroup> groups;
   final List<ShowScene> scenes;
+
+  /// Copies of the speaker presets this show uses (addendum 4.4); output
+  /// channels refer to them through [ShowAmp.outputPresets].
+  final List<SpeakerPreset> speakerPresets;
   DateTime? created;
   DateTime? modified;
 
@@ -62,6 +72,8 @@ class ShowFile {
 
   ShowGroup group(String id) =>
       groups.firstWhere((g) => g.id == id, orElse: () => throw ArgumentError.value(id, 'group id'));
+
+  SpeakerPreset? speakerPreset(String id) => speakerPresets.where((p) => p.id == id).firstOrNull;
 
   ShowScene scene(String id) =>
       scenes.firstWhere((s) => s.id == id, orElse: () => throw ArgumentError.value(id, 'scene id'));
@@ -81,6 +93,17 @@ class ShowFile {
     _unique('amp', amps.map((a) => a.id));
     _unique('group', groups.map((g) => g.id));
     _unique('scene', scenes.map((s) => s.id));
+    _unique('speaker preset', speakerPresets.map((p) => p.id));
+    final presetIds = {for (final p in speakerPresets) p.id};
+    for (final a in amps) {
+      for (final e in a.outputPresets.entries) {
+        if (!presetIds.contains(e.value.presetId)) {
+          throw ShowFormatException(
+            'amp "${a.id}" output ${e.key + 1} refers to unknown speaker preset "${e.value.presetId}"',
+          );
+        }
+      }
+    }
     final macs = [for (final a in amps) ?a.mac];
     _unique('MAC', macs);
     final ampIds = {for (final a in amps) a.id};
@@ -119,6 +142,7 @@ class ShowFile {
     'amps': [for (final a in amps) a.toJson()],
     'groups': [for (final g in groups) g.toJson()],
     'scenes': [for (final s in scenes) s.toJson()],
+    if (speakerPresets.isNotEmpty) 'speakerPresets': [for (final p in speakerPresets) p.toJson()],
   };
 
   /// Pretty-printed JSON text (UTF-8 when written to disk).
@@ -158,6 +182,9 @@ class ShowFile {
       amps: [for (final a in _list(m, 'amps')) ShowAmp.fromJson(a)],
       groups: [for (final g in _list(m, 'groups')) ShowGroup.fromJson(g)],
       scenes: [for (final s in _list(m, 'scenes')) ShowScene.fromJson(s)],
+      speakerPresets: m['speakerPresets'] == null
+          ? null
+          : [for (final p in _list(m, 'speakerPresets')) SpeakerPreset.fromJson(p)],
     );
     show.checkConsistency();
     return show;
@@ -189,8 +216,15 @@ class ShowAmp {
     this.mac,
     this.host,
     this.ratedVrms,
+    Map<int, PresetBinding>? outputPresets,
   }) : _state = Uint8List.fromList(state),
-       _firs = firs == null ? null : List.of(firs) {
+       _firs = firs == null ? null : List.of(firs),
+       outputPresets = {...?outputPresets} {
+    for (final ch in this.outputPresets.keys) {
+      if (ch < 0 || ch >= PresetFile.outputCount) {
+        throw ShowFormatException('amp "$id": speaker preset on unknown output ${ch + 1}');
+      }
+    }
     if (state.length != platform.stateLength) {
       throw ShowFormatException(
         'amp "$id": a ${platform.name} state has ${platform.stateLength} bytes, got ${state.length}',
@@ -227,6 +261,9 @@ class ShowAmp {
   /// Rated output voltage (Vrms) from the amp's data sheet, entered by the
   /// user for the class check (optional, app-side only).
   double? ratedVrms;
+
+  /// Output channel (0–3) -> the speaker preset it uses, and its lock.
+  final Map<int, PresetBinding> outputPresets;
 
   Uint8List _state;
   List<FirFilter>? _firs;
@@ -272,7 +309,23 @@ class ShowAmp {
     mac: mac,
     host: host,
     ratedVrms: ratedVrms,
+    outputPresets: {
+      for (final e in outputPresets.entries)
+        e.key: PresetBinding(presetId: e.value.presetId, locked: e.value.locked),
+    },
   );
+
+  static Map<int, PresetBinding>? _optPresets(Map<String, Object?> m, String id) {
+    final v = m['outputPresets'];
+    if (v == null) return null;
+    final map = _map(v, 'amp "$id" outputPresets');
+    return {
+      for (final e in map.entries)
+        (int.tryParse(e.key) ??
+                (throw ShowFormatException('amp "$id": invalid output "${e.key}"'))):
+            PresetBinding.fromJson(e.value, 'amp "$id" output ${e.key}'),
+    };
+  }
 
   static double? _optRated(Map<String, Object?> m, String id) {
     final v = m['ratedVrms'];
@@ -294,6 +347,8 @@ class ShowAmp {
     'label': label,
     if (location.isNotEmpty) 'location': location,
     if (ratedVrms != null) 'ratedVrms': ratedVrms,
+    if (outputPresets.isNotEmpty)
+      'outputPresets': {for (final e in outputPresets.entries) '${e.key}': e.value.toJson()},
     'mac': mac,
     'host': host,
     'platform': platform.name,
@@ -313,6 +368,7 @@ class ShowAmp {
       label: _string(m, 'label'),
       location: m['location'] as String? ?? '',
       ratedVrms: _optRated(m, id),
+      outputPresets: _optPresets(m, id),
       mac: _optString(m, 'mac'),
       host: _optString(m, 'host'),
       platform: platform,

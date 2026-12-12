@@ -269,12 +269,16 @@ class BlockChainRow extends StatelessWidget {
     required this.open,
     required this.onOpen,
     this.dynamicEq = false,
+    this.locked = const {},
   });
 
   final FleetDevice device;
   final WorkspaceChannel channel;
   final ChainBlock open;
   final ValueChanged<ChainBlock> onOpen;
+
+  /// Blocks locked by the channel's speaker preset (lock glyph).
+  final Set<ChainBlock> locked;
 
   /// Show the dynamic EQ block (see [ChainBlock.showsDynamicEq]).
   final bool dynamicEq;
@@ -313,6 +317,7 @@ class BlockChainRow extends StatelessWidget {
                       summary: sum.summary(b),
                       state: sum.state(b),
                       selected: b == open,
+                      locked: locked.contains(b),
                       onTap: () => onOpen(b),
                     ),
                     // Connector to the next block on the same line.
@@ -341,6 +346,7 @@ class BlockTile extends StatelessWidget {
     required this.state,
     required this.selected,
     required this.onTap,
+    this.locked = false,
   });
 
   final String title;
@@ -348,6 +354,9 @@ class BlockTile extends StatelessWidget {
   final ParameterSyncState state;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Belongs to the channel's speaker preset and is locked.
+  final bool locked;
 
   /// Room for the title and two summary lines.
   static const double height = 76;
@@ -358,7 +367,10 @@ class BlockTile extends StatelessWidget {
     final l10n = context.l10n;
     final r = BorderRadius.circular(AppRadii.tile);
     return Semantics(
-      label: l10n.blockSemantics(title, summary, l10n.parameterState(state)),
+      label: [
+        l10n.blockSemantics(title, summary, l10n.parameterState(state)),
+        if (locked) l10n.presetLockedShort,
+      ].join(', '),
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -401,6 +413,11 @@ class BlockTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (locked)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Icon(Icons.lock_rounded, size: 13, color: t.textTertiary),
+                      ),
                     if (state != ParameterSyncState.confirmed)
                       SizedBox(width: 16, height: 16, child: ParameterStateGlyph(state)),
                   ],

@@ -88,7 +88,10 @@ class _FirPanelState extends State<FirPanel> {
     final filter = read?.filter;
     final activity = d.firActivity[_ch];
     final busy = activity != null;
-    final usable = d.controllable && !busy;
+    // A locked speaker preset owns this FIR (addendum 4.4).
+    final presetLock = widget.controller.speakerPresets.lockOf(d.host, _ch);
+    final presetLocked = presetLock?.fir ?? false;
+    final usable = d.controllable && !busy && !presetLocked;
     final bypassP = DeviceParameter.firBypass(_ch);
     final bypassed = d.value(bypassP) as bool?;
     final loaded = filter != null && !filter.isUnitImpulse;
@@ -137,7 +140,7 @@ class _FirPanelState extends State<FirPanel> {
               onText: l10n.chainFirBypassed,
               offText: l10n.chainFirActive,
               activeColor: t.deviating,
-              enabled: d.canWrite(bypassP) && !busy,
+              enabled: d.canWrite(bypassP) && !busy && !presetLocked,
               onChanged: (v) => widget.fleet.setFirBypass(d.host, _ch, v),
             ),
           ],
@@ -195,6 +198,14 @@ class _FirPanelState extends State<FirPanel> {
             ],
           ),
         ),
+        if (presetLocked) ...[
+          const SizedBox(height: AppSpace.s),
+          Text(
+            l10n.presetFirLocked(presetLock!.preset.name),
+            key: AppKeys.firPresetLocked,
+            style: AppText.label.copyWith(color: t.textSecondary),
+          ),
+        ],
         if (_fileError != null) ...[
           const SizedBox(height: AppSpace.s),
           _FileError(error: _fileError!),
@@ -217,7 +228,7 @@ class _FirPanelState extends State<FirPanel> {
             ),
             TextButton(
               key: AppKeys.firReadBack,
-              onPressed: usable ? () => widget.fleet.readFir(d.host, _ch) : null,
+              onPressed: d.controllable && !busy ? () => widget.fleet.readFir(d.host, _ch) : null,
               child: Text(l10n.firReadBack),
             ),
             if (before != null)

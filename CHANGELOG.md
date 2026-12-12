@@ -8,6 +8,33 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Tools part C: speaker presets
+
+Speaker presets as in the design addendum 4.4 (mockup G3): one setup per
+speaker model, applied to an output with read-back check and locked there.
+
+#### Added
+- Core `SpeakerPreset` (crossover HP/LP, optional 8 PEQ bands, optional
+  FIR, RMS and peak limiter) and `PresetBinding`; show file keys
+  `speakerPresets` and `outputPresets` (optional, format v1 kept; see
+  `doc/show-file-format.md`).
+- App library `speaker_presets.json` (`SpeakerPresetController`): save an
+  output as preset (PEQ off by default so it stays free for the room, FIR
+  optional), apply from the library or from the open show, delete with a
+  question (shows keep their copy).
+- Applying sends the filter bands in one verified write (one undo step),
+  the limiters through the limiter engine (RMS auto is switched off so the
+  preset's attack and release count), the FIR muted during the transfer as
+  set; then the output is bound and locked.
+- Preset bar on every output page: preset name, lock state, "matches the
+  Amp" or "n values differ from the preset" (read-back against the preset)
+  with `Apply again`, `Load preset…`, `Save as preset…`, `Unlock`/`Lock`,
+  `Detach`. Unlocking and locking are logged.
+- Lock (app-side): locked HP/LP, PEQ, FIR and limiter blocks show a lock in
+  the chain and refuse changes (EQ handles, band fields, A/B, EQ paste, FIR
+  load/remove/bypass, limiter fields) with a note; channel paste skips the
+  locked parts and says so.
+
 ### Tools part B: power class check and bridge display
 
 Limiter safety from the user videos and the class findings (report 4.3);

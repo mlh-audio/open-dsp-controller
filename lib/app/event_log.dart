@@ -60,6 +60,11 @@ enum EventKind {
   networkNotFound,
   hostMoved,
 
+  /// Speaker presets (tools package): applied to an output, unlocked, locked.
+  speakerPresetApplied,
+  speakerPresetUnlocked,
+  speakerPresetLocked,
+
   /// A coded problem that is not a device state change or a write result
   /// (socket lost, probe not sent, unreadable heartbeat). The UI shows the
   /// code's text (error catalogue, F1b).

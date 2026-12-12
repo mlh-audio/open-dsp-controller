@@ -163,6 +163,21 @@ class _EqEditorState extends State<EqEditor> {
     };
   }
 
+  /// Slots locked by the channel's speaker preset (outputs only).
+  Set<int> get _locked => _io == ChannelIo.output
+      ? widget.controller.speakerPresets.lockOf(widget.device.host, _ch)?.slots ?? const {}
+      : const {};
+
+  void _sayLocked() {
+    final lock = widget.controller.speakerPresets.lockOf(widget.device.host, _ch);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.presetBlockLocked(lock?.preset.name ?? '')),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   Future<_GroupChoice?> _askGroup(int slot) {
     final g = _group!;
     return showDialog<_GroupChoice>(
@@ -186,6 +201,10 @@ class _EqEditorState extends State<EqEditor> {
   }
 
   Future<ParameterWriteResult?> _set(int slot, FilterBand band) async {
+    if (_locked.contains(slot)) {
+      _sayLocked();
+      return null;
+    }
     if (_owned.contains(slot)) {
       final choice = await _askGroup(slot);
       final g = _group, m = _member;
@@ -200,6 +219,7 @@ class _EqEditorState extends State<EqEditor> {
   }
 
   void _drag(int slot, FilterBand band) {
+    if (_locked.contains(slot)) return;
     _dragFrom.putIfAbsent(slot, () => _band(slot) ?? band);
     setState(() => _preview[slot] = band);
     // A group band is only previewed; the question comes on release.
@@ -227,6 +247,10 @@ class _EqEditorState extends State<EqEditor> {
   }
 
   Future<void> _dragEnd(int slot) async {
+    if (_locked.contains(slot)) {
+      _sayLocked();
+      return;
+    }
     final band = _preview[slot];
     final from = _dragFrom.remove(slot);
     _sendAgain = false;
@@ -268,7 +292,11 @@ class _EqEditorState extends State<EqEditor> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.controller.eq, widget.controller.groups]),
+      listenable: Listenable.merge([
+        widget.controller.eq,
+        widget.controller.groups,
+        widget.controller.speakerPresets,
+      ]),
       builder: (context, _) => _build(context),
     );
   }
@@ -385,7 +413,9 @@ class _EqEditorState extends State<EqEditor> {
               label: l10n.eqAb,
               tooltip: l10n.eqAbStartTip,
               selected: ab != null,
-              onTap: _canWrite && ab == null ? () => eq.startAb(d, _io, _ch) : null,
+              onTap: _canWrite && ab == null && !peqSlots.any(_locked.contains)
+                  ? () => eq.startAb(d, _io, _ch)
+                  : null,
             ),
             _Chip(
               key: AppKeys.eqCopy,
@@ -517,6 +547,16 @@ class _EqEditorState extends State<EqEditor> {
                 '${_view == _SecondView.phase ? l10n.eqViewPhase : l10n.eqViewGroupDelay}, ${l10n.eqComputedShort}',
           ),
         ],
+        if (_locked.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s),
+          Text(
+            l10n.presetEqLocked(
+              widget.controller.speakerPresets.lockOf(d.host, _ch)?.preset.name ?? '',
+            ),
+            key: AppKeys.eqPresetLocked,
+            style: AppText.label.copyWith(color: t.textSecondary),
+          ),
+        ],
         if (group != null && group.peqSlots.isNotEmpty) ...[
           const SizedBox(height: AppSpace.m),
           _GroupBanner(
@@ -555,7 +595,7 @@ class _EqEditorState extends State<EqEditor> {
           device: d,
           parameter: _p(_selected),
           slot: _selected,
-          enabled: _canWrite,
+          enabled: _canWrite && !_locked.contains(_selected),
           channelName: name,
           onSet: (b) => _set(_selected, b),
         ),
@@ -629,8 +669,15 @@ class _EqEditorState extends State<EqEditor> {
       ),
     );
     if (ok == null || ok.isEmpty) return;
-    if (ok.bands.keys.any((p) => _owned.contains(p.index)) && !await _detachFirst()) return;
-    await widget.fleet.setBands(d.host, ok.bands);
+    final locked = _locked;
+    final bands = {
+      for (final e in ok.bands.entries)
+        if (!locked.contains(e.key.index)) e.key: e.value,
+    };
+    if (bands.length != ok.bands.length) _sayLocked();
+    if (bands.isEmpty) return;
+    if (bands.keys.any((p) => _owned.contains(p.index)) && !await _detachFirst()) return;
+    await widget.fleet.setBands(d.host, bands);
   }
 }
 

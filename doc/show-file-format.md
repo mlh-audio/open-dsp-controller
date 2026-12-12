@@ -85,6 +85,7 @@ readers and not written back.
 | `host` | Last known IPv4 address, or `null`. |
 | `platform` | `"v118"` (state 2232 bytes) or `"v119"` (state 2687 bytes). Must match the platform digits of the device name in the state. |
 | `state` | The device state image, base64. Same layout as the device's sync read and the preset file's state part. Expected gain class and platform come from the device name in its first 32 bytes. |
+| `outputPresets` | Optional object: output channel (`"0"`–`"3"`) → `{ "preset": "<speaker preset id>", "locked": true }`. The preset must be in `speakerPresets`. App-side only. |
 | `firs` | `null` (the show does not manage FIR for this amp; sending leaves the device's FIR alone) or exactly 4 entries, one per output: `name` (up to 32 printable ASCII characters) and `taps` = 512 float32 little-endian (2048 bytes) base64. |
 
 ## Group
@@ -170,3 +171,32 @@ it, and amps added after the scene was stored stay as they are.
   automatically.
 - **Take from device** and **backup** (`ShowSync.takeFromDevice`, `capture`,
   `backup`) read the device's state (and FIR) into the show.
+
+## Speaker preset
+
+Optional top-level list `speakerPresets`: copies of the speaker presets the
+show's outputs use (the app library lives in `speaker_presets.json`, same
+entry format). Presets no output uses are dropped when the show is saved.
+
+```json
+{
+  "id": "sp1",
+  "name": "Top 12/1",
+  "modified": "2026-12-11T08:00:00.000Z",
+  "highPass": { "type": 4, "on": true, "gainDb": 0, "freqHz": 90, "q": 0.7 },
+  "lowPass": { "type": 4, "on": false, "gainDb": 0, "freqHz": 20000, "q": 0.7 },
+  "peq": [ ... 8 bands ... ],
+  "fir": { "name": "Horn EQ", "taps": "<base64>" },
+  "limiter": { "rmsThresholdVrms": 40, "rmsAttackMs": 20, "rmsRelease": 16, "rmsBypass": false,
+               "peakThresholdVp": 80, "peakHoldMs": 10, "peakDecayMs": 200, "peakBypass": false }
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `id`, `name` | Unique id inside the file; name shown in the app (not empty). |
+| `note`, `modified` | Optional user note and last change (ISO 8601 UTC). |
+| `highPass`, `lowPass` | Filter slots 0 and 9 of the output (type code, on, gain dB, frequency Hz, Q). |
+| `peq` | Optional: exactly 8 bands (slots 1–8). Missing: the preset leaves the PEQ alone (room tuning). |
+| `fir` | Optional: FIR as in `firs`. Missing: the preset leaves the FIR alone. |
+| `limiter` | RMS and peak limiter values; thresholds are volts at the amp output, so they need an amp of the right class. |

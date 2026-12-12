@@ -159,6 +159,9 @@ enum PasteSkip {
   /// The source has a value the target amp does not have (noise gate
   /// threshold, RMS auto on the older platform).
   notOnPlatform,
+
+  /// Parts a locked speaker preset owns on the target (EQ slots, limiters).
+  presetLocked,
 }
 
 /// What a paste would do on one target channel: only values that differ
@@ -215,12 +218,15 @@ class ChannelClipboard extends ChangeNotifier {
   }
 
   /// The changes pasting [sections] onto output/input [ch] of [target]
-  /// would make. [reservedSlots] are EQ slots a group writes there.
+  /// would make. [reservedSlots] are EQ slots a group writes there;
+  /// [lockedSlots] and [limiterLocked] are owned by a locked speaker preset.
   ChannelPastePlan plan(
     FleetDevice target,
     int ch,
     Set<ChannelSection> sections, {
     Set<int> reservedSlots = const {},
+    Set<int> lockedSlots = const {},
+    bool limiterLocked = false,
   }) {
     final c = _copy;
     final changes = <PasteChange>[];
@@ -236,6 +242,10 @@ class ChannelClipboard extends ChangeNotifier {
           skips.add(PasteSkip.notOnPlatform);
           continue;
         }
+        if (p.kind == ParameterKind.filterBand && lockedSlots.contains(p.index)) {
+          if (target.value(p) != e.value) skips.add(PasteSkip.presetLocked);
+          continue;
+        }
         if (p.kind == ParameterKind.filterBand && reservedSlots.contains(p.index)) {
           if (target.value(p) != e.value) skips.add(PasteSkip.groupBands);
           continue;
@@ -248,7 +258,12 @@ class ChannelClipboard extends ChangeNotifier {
     }
     LimiterTarget? limiter;
     final lim = c.limiter;
-    if (sections.contains(ChannelSection.limiters) && lim != null) {
+    if (sections.contains(ChannelSection.limiters) && lim != null && limiterLocked) {
+      final differs = lim.entries.any(
+        (e) => target.value(DeviceParameter.limiter(e.key, ch)) != e.value,
+      );
+      if (differs) skips.add(PasteSkip.presetLocked);
+    } else if (sections.contains(ChannelSection.limiters) && lim != null) {
       final diff = <ParameterKind, Object>{};
       for (final e in lim.entries) {
         final now = target.value(DeviceParameter.limiter(e.key, ch));

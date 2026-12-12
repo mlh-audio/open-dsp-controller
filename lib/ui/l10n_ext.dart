@@ -136,6 +136,9 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.firLoaded => evFirLoaded,
       EventKind.firRemoved => evFirRemoved,
       EventKind.firFailed => evFirFailed,
+      EventKind.speakerPresetApplied => evSpeakerPresetApplied,
+      EventKind.speakerPresetUnlocked => evSpeakerPresetUnlocked,
+      EventKind.speakerPresetLocked => evSpeakerPresetLocked,
       EventKind.problem => evProblem,
     };
     return e.detail == null ? text : '$text: ${e.detail}';

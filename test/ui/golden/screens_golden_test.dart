@@ -13,6 +13,7 @@ import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
 
 import '../support/app_harness.dart';
 
@@ -210,6 +211,56 @@ void main() {
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/channel_paste_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'speaker preset locked $tag',
+      (h) async {
+        // Tools package: Top L saved as speaker preset (locked); limiter
+        // block open with the lock note and lock glyphs in the chain.
+        final host = DemoFleet.hosts[0];
+        await h.tap(find.byKey(AppKeys.openChannel(host, 2)));
+        await h.settle(const Duration(seconds: 2));
+        final presets = h.controller.speakerPresets;
+        final p = presets.capture(h.device(host), 2, 'Top 12/1', withPeq: false, withFir: false)!;
+        await presets.saveToLibrary(p);
+        presets.attach(host, 2, p);
+        await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/speaker_preset_locked_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'speaker preset library $tag',
+      (h) async {
+        // Tools package: library dialog on Sub R with one preset selected.
+        final host = DemoFleet.hosts[0];
+        await h.tap(find.byKey(AppKeys.openChannel(host, 2)));
+        await h.settle(const Duration(seconds: 2));
+        final presets = h.controller.speakerPresets;
+        await presets.saveToLibrary(
+          presets.capture(h.device(host), 2, 'Top 12/1', withPeq: true, withFir: false)!,
+        );
+        await presets.saveToLibrary(
+          presets.capture(h.device(host), 0, 'Sub 18', withPeq: false, withFir: false)!,
+        );
+        await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+        await h.tap(find.byKey(AppKeys.presetLoad));
+        await h.tap(find.byKey(AppKeys.presetItem(presets.library.last.id)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/speaker_preset_library_$tag.png'),
         );
       },
       settings: settings,

@@ -201,6 +201,32 @@ abstract final class AppKeys {
       ValueKey('eq_compare_${host}_$channel');
   static const eqCompareSum = ValueKey('btn_eq_compare_sum');
   static const eqCompareLegend = ValueKey('eq_compare_legend');
+  static const eqPresetLocked = ValueKey('eq_preset_locked');
+  static const firPresetLocked = ValueKey('fir_preset_locked');
+  static ValueKey<String> limiterPresetLocked(String host, int ch) =>
+      ValueKey('limiter_preset_locked_${host}_$ch');
+
+  // Speaker presets (tools package).
+  static const presetBar = ValueKey('preset_bar');
+  static const presetName = ValueKey('preset_name');
+  static const presetState = ValueKey('preset_state');
+  static const presetDiff = ValueKey('preset_diff');
+  static const presetReapply = ValueKey('preset_reapply');
+  static const presetLoad = ValueKey('preset_load');
+  static const presetSave = ValueKey('preset_save');
+  static const presetLockToggle = ValueKey('preset_lock_toggle');
+  static const presetDetach = ValueKey('preset_detach');
+  static const presetLibraryDialog = ValueKey('preset_library_dialog');
+  static ValueKey<String> presetItem(String id) => ValueKey('preset_item_$id');
+  static ValueKey<String> presetDelete(String id) => ValueKey('preset_delete_$id');
+  static const presetDeleteConfirm = ValueKey('preset_delete_confirm');
+  static const presetMuteFir = ValueKey('preset_mute_fir');
+  static const presetApply = ValueKey('preset_apply');
+  static const presetSaveDialog = ValueKey('preset_save_dialog');
+  static const presetSaveName = ValueKey('preset_save_name');
+  static const presetSaveWithPeq = ValueKey('preset_save_with_peq');
+  static const presetSaveWithFir = ValueKey('preset_save_with_fir');
+  static const presetSaveConfirm = ValueKey('preset_save_confirm');
   static const eqValuesDialog = ValueKey('eq_values_dialog');
   static const eqValuesFreq = ValueKey('eq_values_freq');
   static const eqValuesGain = ValueKey('eq_values_gain');

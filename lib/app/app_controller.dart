@@ -24,9 +24,11 @@ import 'device_tools.dart';
 import 'settings.dart';
 import 'show_library.dart';
 import 'show_session.dart';
+import 'speaker_presets.dart';
 import 'undo_history.dart';
 
 export 'channel_clipboard.dart';
+export 'speaker_presets.dart';
 export 'device_tools.dart';
 export 'eq_workbench.dart';
 export 'group_controller.dart';
@@ -117,6 +119,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     this.diagnosticsFolder,
     FirFileSource? firFiles,
     ShowFileSource? showFiles,
+    SpeakerPresetStore? speakerPresetStore,
   }) : firFiles = firFiles ?? MemoryFirFileSource(),
        showFiles = showFiles ?? MemoryShowFileSource(),
        settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
@@ -139,9 +142,20 @@ class AppController extends ChangeNotifier implements ProblemSource {
       fleet: () => _mode == AppMode.live ? _fleet : null,
       uiLocked: () => _uiLocked,
     )..addListener(notifyListeners);
+    speakerPresets = SpeakerPresetController(
+      store: speakerPresetStore ?? MemorySpeakerPresetStore(),
+      session: () => _show,
+      fleet: () => _fleet,
+      log: this.eventLog,
+      uiLocked: () => _uiLocked,
+      clock: this.eventLog.now,
+    )..addListener(notifyListeners);
     final store = logStore;
     if (store != null) this.eventLog.sink = store.append;
   }
+
+  /// Speaker presets: library, show copies, apply, lock (tools package).
+  late final SpeakerPresetController speakerPresets;
 
   /// The problems that are true right now (top bar counter and list,
   /// messages at the affected spot).
@@ -234,6 +248,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
   Future<void> start({AppMode? mode, String newShowName = 'Untitled show'}) async {
     _settings = await settingsStore.load();
     await _reloadLibrary();
+    await speakerPresets.load();
     switch (mode) {
       case AppMode.demo:
         await openDemoShow('Demo show');
@@ -1232,6 +1247,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     groups.dispose();
     scenes.dispose();
     showSync.dispose();
+    speakerPresets.dispose();
     unawaited(shutdown());
     super.dispose();
   }
