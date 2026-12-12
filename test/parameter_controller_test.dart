@@ -587,6 +587,30 @@ void bandWriteTests() {
     });
   });
 
+  test('HP/LP slots keep the stored Q: no Q command, no false difference (E2E-1)', () {
+    fakeAsync((async) {
+      final rig = Rig(async);
+      rig.run(rig.ctl.refresh());
+      final hp = DeviceParameter.filterBand(1, ChannelIo.output, highPassSlot);
+      SdImageV118.writeBand(
+        rig.amp().image,
+        1,
+        ChannelIo.output,
+        highPassSlot,
+        const FilterBand(type: 0, enabled: false, gainDb: 0, freqHz: 20, q: 0),
+      );
+      rig.run(rig.ctl.refresh());
+      final r = rig.run(
+        rig.ctl.set(hp, const FilterBand(type: 1, enabled: true, gainDb: 0, freqHz: 45, q: 0.707)),
+      );
+      expect(r.ok, isTrue, reason: '$r');
+      expect(rig.sentWithFunction(FunctionCode.filterQ), 0);
+      final b = rig.ctl.store.valueOf(hp)! as FilterBand;
+      expect((b.type, b.enabled, b.freqHz, b.q), (1, true, 45.0, 0.0));
+      rig.close();
+    });
+  });
+
   test('filter bands: limits checked on changed fields only', () {
     fakeAsync((async) {
       final rig = Rig(async);

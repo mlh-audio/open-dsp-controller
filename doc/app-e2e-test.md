@@ -1,0 +1,64 @@
+# App end-to-end test (part 1: app logic)
+
+Every function of the app driven through the same controllers the screens
+use (`AppController`, `Fleet`, `GroupController`, `SceneController`,
+`ShowSyncController`, `ChannelClipboard`, `NetworkChange`, undo history),
+without widgets. The UI is being redesigned; click-through tests of the
+screens follow after the design update (part 2).
+
+The same scenarios (`test/integration/e2e/app_scenarios.dart`) run on two
+backends:
+
+| File | Amps | Where it runs |
+|---|---|---|
+| `test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network without loss | every CI run (Linux, about 30 s) |
+| `test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | Mac runner, `emulator.yml` (about 2.5 min) |
+
+Emulated firmware is not hardware: see `doc/emulator_integration.md` for
+what the emulators do not model. Where an emulator lacks a function, the
+scenario checks the app's workaround instead (`Backend` in
+`app_scenarios.dart`).
+
+## What is covered
+
+| Function | Scenario | sim | v118 emu | v119 emu |
+|---|---|---|---|---|
+| Discovery list, open by IP, read, state | `connect` | yes | yes | yes (health "error": the emulator reports every channel as fault, no power stage) |
+| Every parameter the app offers as writable (single commands one by one, import-only fields per channel), confirmed by read-back and a fresh read | `parameterSweep` | yes | yes (rotary lock: finding E2E-3) | yes, after loading a preset |
+| Erased memory (0xFF / NaN): one EQ field can be changed | `erasedBandEdit` | - | - | yes |
+| Volume, mute, standby, mute all, restore mutes | `quickControls` | yes | yes | yes |
+| Undo / redo of own writes | `undoRedo`, `eqBands`, `groups` | yes | yes | yes |
+| EQ bands (one undo step) | `eqBands` | yes | yes | - |
+| Limiters in range, out of range refused with code, above class max refused, bypass, peak rewrite | `limiters` | yes | yes | yes |
+| RMS auto, identify, device info (fn 71), network setup read | `deviceFunctions` | v119 | - | yes |
+| Output mode 70 V and back | `outputMode` | yes | yes | yes |
+| FIR load, read back, bypass, remove | `fir` | yes | yes | yes (taps read back as zero: load not verified, as documented) |
+| Device scene slots: save, directory, recall, clear names | `deviceSlots` | yes | yes | save not stored: the app reports `SCENE_SAVE_UNCONFIRMED` |
+| Preset files (.sd): export with FIR, import, verified | `presetFiles`, `loadPreset` | yes | yes | yes |
+| Channel copy/paste between amps | `copyPaste` | yes | yes | - |
+| Groups: relative volume, mute, group PEQ over amps of both platforms | `groups` | yes | yes | yes |
+| Show scenes: store in slots, recall, go back | `showScenes` | yes | yes | yes (recall by verified import) |
+| Work offline, edit, connect, send show | `offlineAndSend` | yes | yes | yes |
+| Network setup: same setup again, found and read back | `networkSetup` | yes | - | yes (addressed to the amp: loopback has no broadcast) |
+| Error codes: out of range, invalid name | `errors` | yes | yes | yes |
+| HP in slot 0, then import-based functions | `highPassThenImport` | yes | yes (workaround E2E-1) | yes (workaround E2E-1) |
+
+Not covered yet (part 2 or later): speaker presets (tools PR, not on main
+yet), discovery by broadcast and a real IP move (the emulators do not apply
+function 4), the app under packet loss (only the core group test runs with
+loss), change notices from a second controller, the screens themselves.
+
+## Findings (December 2026)
+
+Emulator-level unless noted; confirm on hardware where marked.
+
+| Id | Severity | Finding | Status |
+|---|---|---|---|
+| E2E-1 | high | Both emulated firmwares acknowledge a single Q command (34) to slots 0 and 9 but keep Q = 0 there; an import does store it. A HP/LP set from the EQ editor therefore shows "deviating", and on v118 the app's own preset validation (Q > 0 on enabled slots, milestone 5) then refuses the amp's state for every import: names, source, output mode, `.sd` export/import, show send, scene recall workaround. | workaround in this PR (Marvin 2026-12-11): slots 0/9 keep the stored Q (no Q command), Q = 0 accepted there; confirm on device that no HP/LP type uses Q |
+| E2E-2 | medium | `Fleet.setLimiter` let a refused value (out of range, RMS auto on the older platform) escape as an unhandled exception instead of a failed result with its problem code, for example when pasting a v118 limiter (release above 32) onto a v119 amp. | fixed in this PR |
+| E2E-3 | medium | v118: the rotary lock is offered as writable (import path), but the emulated firmware does not take it from an import; the write always ends "deviating". | open; block it on v118 until a command is known |
+| E2E-4 | medium | Erased memory (NaN floats): any change of an EQ band was refused, because NaN never equals itself and the erased fields counted as changed. | fixed in this PR |
+| E2E-5 | medium | Erased memory: gain matching level and delay share one command; the routing panel sends one field and the core refuses it ("set it together"). The user cannot fix the value from the UI. | open; proposal: send 0 for a partner that is not finite |
+| E2E-6 | medium | Two open amps with the same MAC are merged into one show amp (capture treats the same MAC as an amp that moved, even while both answer). `SHOW_MAC_DUPLICATE` exists but is never raised. Whether real amps can share a MAC is not known. | open; proposal: move only when the old address no longer answers, else report the duplicate |
+| E2E-7 | low | After an own import or FIR transfer the amp stays "locked" until the next heartbeat; a write in that window returns without sending and without a problem. Same right after `Work offline` until the stand-ins are read. | open |
+| E2E-8 | info | v119 emulator: every channel reports "protect / fault" (no power stage), so the amp shows as error while it is fully controllable. | emulator artefact |

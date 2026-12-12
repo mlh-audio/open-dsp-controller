@@ -667,23 +667,42 @@ class Fleet extends ChangeNotifier {
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable || target.isEmpty) return null;
     final what = 'out${ch + 1}.limiter $target';
-    final Future<LimiterWriteResult> future;
-    try {
-      future = p.setLimiter(ch, target);
-    } on ValidationException catch (e) {
+    LimiterWriteResult refused(String message, AppProblem? problem) {
       final r = LimiterWriteResult(
         channel: ch,
         ok: false,
         readBackVerified: false,
         rounds: 0,
-        error: e.message,
-        problem: e.problem,
+        error: message,
+        problem: problem,
       );
       onWrite?.call(d, FleetWriteKind.channel, what, _asWrite(r.ok, r.error, r.problem));
       return r;
     }
+
+    // The core checks the values before sending and refuses with an
+    // exception; ParameterController.setLimiter is async, so the refusal
+    // arrives with the future, not at the call.
+    final Future<LimiterWriteResult> future;
+    try {
+      future = p.setLimiter(ch, target);
+    } on ValidationException catch (e) {
+      return refused(e.message, e.problem);
+    }
     notifyListeners();
-    final r = await future;
+    final LimiterWriteResult r;
+    try {
+      r = await future;
+    } on ValidationException catch (e) {
+      notifyListeners();
+      return refused(e.message, e.problem);
+    } on UnsupportedError catch (e) {
+      notifyListeners();
+      return refused(
+        '${e.message}',
+        AppProblem(ProblemCode.writeBlockedPlatform, technical: '${e.message}'),
+      );
+    }
     if (_disposed) return r;
     onWrite?.call(
       d,

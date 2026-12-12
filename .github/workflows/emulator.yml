@@ -104,3 +104,9 @@ jobs:
         # Runs even if the v118 tests failed, so one run shows both results.
         if: ${{ !cancelled() && steps.pubget.outcome == 'success' && env.RUN_V119 == 'true' }}
         run: flutter test --tags emulator -r expanded test/integration/emulator_v119_test.dart
+
+      - name: App end-to-end (v118 + v119 in one show)
+        # The app's controllers against both emulators (doc/app-e2e-test.md).
+        # Needs both, so only when both platforms run.
+        if: ${{ !cancelled() && steps.pubget.outcome == 'success' && env.RUN_V118 == 'true' && env.RUN_V119 == 'true' }}
+        run: flutter test --tags emulator -r expanded test/integration/e2e/app_emulator_test.dart
