@@ -3,7 +3,6 @@
 
 import 'dart:ui';
 
-
 import '../flows/flows.dart';
 import '../support/app_harness.dart';
 
