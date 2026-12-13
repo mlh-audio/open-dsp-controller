@@ -3,10 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-/// Press-and-hold button with a progress ring (section 3.1: unlock; mute
-/// all with 2 s, addendum 8). Fires [onConfirmed] after [hold]; releasing
-/// earlier cancels. Screen readers confirm with their long-press action.
-/// With [text] it is a pill (ring, icon and word) in [color].
+/// Guard level of a hold (design v4 dialog patterns, DECISIONS 14):
+/// [confirm] = level 2 (whole amp suddenly loud or silent, blue), [danger]
+/// = level 3 (possible speaker damage, red, with a consequence sentence
+/// next to it). Level 1 needs no hold.
+enum HoldLevel { confirm, danger }
+
+/// Press-and-hold button (unlock, scene recall, mute all, risky changes).
+/// Fires [onConfirmed] after [hold]; releasing earlier cancels. Screen
+/// readers confirm with their long-press action. Enter never triggers a
+/// hold.
+///
+/// Without [text] it is an icon with a progress ring. With [text] it is a
+/// control-shaped button that fills from left to right in the level colour
+/// while held; [filled] shows an active state (for example all muted).
 class HoldButton extends StatefulWidget {
   const HoldButton({
     super.key,
@@ -15,7 +25,7 @@ class HoldButton extends StatefulWidget {
     required this.onConfirmed,
     this.hold = const Duration(seconds: 1),
     this.text,
-    this.color,
+    this.level = HoldLevel.confirm,
     this.filled = false,
     this.enabled = true,
   });
@@ -25,13 +35,14 @@ class HoldButton extends StatefulWidget {
   final VoidCallback onConfirmed;
   final Duration hold;
 
-  /// Visible word: makes the button a pill.
+  /// Visible word: makes the button a text button.
   final String? text;
 
-  /// Ring and pill colour; accent when null.
-  final Color? color;
+  /// Colour of ring and fill: accent ([HoldLevel.confirm]) or error
+  /// ([HoldLevel.danger]).
+  final HoldLevel level;
 
-  /// Pill filled with [color] (an active state such as "muted").
+  /// Button filled with the level colour (an active state).
   final bool filled;
   final bool enabled;
 
@@ -66,65 +77,91 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    final c = widget.color ?? t.accent;
+    final c = widget.level == HoldLevel.danger ? t.error : t.accent;
     final enabled = widget.enabled;
-    Widget ring(double size) => AnimatedBuilder(
-      animation: _progress,
-      builder: (context, _) => SizedBox(
-        width: size,
-        height: size,
-        child: CircularProgressIndicator(
-          value: _progress.value,
-          strokeWidth: widget.text == null ? 3 : 2,
-          color: c,
-          backgroundColor: widget.text == null ? t.borderHairline : c.withValues(alpha: 0.25),
-        ),
-      ),
-    );
-    final fg = enabled ? (widget.text == null ? t.textPrimary : c) : t.textTertiary;
-    final Widget body = widget.text == null
-        ? SizedBox(
-            width: 44,
-            height: 44,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                ring(32),
-                Icon(widget.icon, size: 18, color: fg),
-              ],
-            ),
-          )
-        : SizedBox(
-            height: 44,
-            child: Center(
-              child: Container(
-                height: 30,
-                padding: const EdgeInsets.only(left: 4, right: 12),
-                decoration: BoxDecoration(
-                  color: c.withValues(alpha: widget.filled ? 0.22 : 0.08),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: c.withValues(alpha: enabled ? 0.55 : 0.2)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        ring(22),
-                        Icon(widget.icon, size: 12, color: fg),
-                      ],
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      widget.text!,
-                      style: AppText.label.copyWith(color: fg, fontWeight: FontWeight.w600),
-                    ),
-                  ],
+    final Widget body;
+    if (widget.text == null) {
+      body = SizedBox(
+        width: 44,
+        height: 44,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _progress,
+              builder: (context, _) => SizedBox(
+                width: 32,
+                height: 32,
+                child: CircularProgressIndicator(
+                  value: _progress.value,
+                  strokeWidth: 3,
+                  color: c,
+                  backgroundColor: t.borderHairline,
                 ),
               ),
             ),
-          );
+            Icon(widget.icon, size: 18, color: enabled ? t.textPrimary : t.textTertiary),
+          ],
+        ),
+      );
+    } else {
+      final onFill = c.computeLuminance() > 0.4 ? t.bgCanvas : Colors.white;
+      body = SizedBox(
+        height: 44,
+        child: Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadii.control),
+            child: Container(
+              height: 32,
+              color: widget.filled ? c : t.bgControl,
+              child: AnimatedBuilder(
+                animation: _progress,
+                builder: (context, child) => Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (_progress.value > 0)
+                      Positioned.fill(
+                        child: FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: _progress.value,
+                          child: ColoredBox(
+                            color: widget.filled ? onFill.withValues(alpha: 0.25) : c,
+                          ),
+                        ),
+                      ),
+                    child!,
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+                  child: AnimatedBuilder(
+                    animation: _progress,
+                    builder: (context, _) {
+                      final fg = !enabled
+                          ? t.textTertiary
+                          : (widget.filled || _progress.value > 0.5)
+                          ? onFill
+                          : t.textPrimary;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(widget.icon, size: 14, color: fg),
+                          const SizedBox(width: 6),
+                          Text(
+                            widget.text!,
+                            style: AppText.label.copyWith(color: fg, fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       enabled: enabled,

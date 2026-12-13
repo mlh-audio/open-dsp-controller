@@ -11,6 +11,7 @@ import '../l10n_ext.dart';
 import '../problem_texts.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'eq/eq_graph.dart';
 import 'problems.dart';
 import 'sync_toggle.dart';
@@ -519,7 +520,7 @@ class _LoadDialogState extends State<_LoadDialog> {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final imp = widget.file.import;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.firDialog,
       title: Text(l10n.firConfirmTitle(widget.channel)),
       content: SizedBox(
@@ -608,7 +609,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.firDialog,
       title: Text(widget.title),
       content: SizedBox(

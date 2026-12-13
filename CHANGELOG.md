@@ -8,6 +8,42 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R2: design v4 building blocks
+
+Second step of the design v4 implementation: the shared building blocks
+of design system sheets ds1/ds2 and the dialog patterns (DECISIONS 14).
+Page layouts stay; the pages get rebuilt from R4 on.
+
+#### Changed
+- Panels are flat: one surface, hairline border, no gradient, light edge
+  or shadow. Status dots have no glow.
+- Status system with eight levels, each glyph + colour + text (`StatusLevel`,
+  `StatusText`): ok = small green dot, hint = info glyph without hue,
+  sending = three dots, warning = orange triangle, error = red filled
+  circle, muted = red, offline = grey ring, not yet verified = violet "?"
+  (was a flask). Status words stay text2; only errors are red. Problem
+  hints use the info glyph (was a light bulb).
+- Top bar status is glyph + text instead of coloured capsules.
+- Hold button with guard levels (`HoldLevel.confirm` blue, `danger` red):
+  the text variant is a control button that fills from left to right while
+  held. Enter never triggers a hold (test).
+- Dialogs (all 36) use `AppDialog`: Mac and iPad keep cancel left and the
+  action right, Windows reverses the order; Abbrechen is a neutral control
+  button; dialog title 15 pt semibold.
+- Buttons: filled accent for the main action, neutral control buttons,
+  text links in the accent, accent outline on keyboard focus, 32 pt high.
+  Switches and checkboxes use the accent when on; sliders a neutral fill
+  with a white knob.
+- Signal chain blocks: symbol before the title (DECISIONS 3d), flat, the
+  selected block in the neutral selection colour.
+- Meters: flat fill, green up to the indicator threshold, orange above,
+  red on clip; track in the well colour.
+- EQ, phase and mini curves: one accent line without glow or fill, graph
+  background in the well colour, axis units at the axis end ("dB", "Hz",
+  "ms").
+- New tests for the status glyphs, dialog order and hold button; goldens
+  regenerated.
+
 ### R1: design v4 colours and type
 
 First step of the design v4 implementation (plan R1–R13): design tokens

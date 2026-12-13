@@ -8,6 +8,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'device_tools.dart';
 import 'dynamics_panels.dart';
 import 'network_setup_dialog.dart';
@@ -80,7 +81,7 @@ class _DevicePanelState extends State<DevicePanel> {
     if (on && d.carriesSignal) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => AppDialog(
           title: Text(l10n.standbyConfirmTitle(d.displayName)),
           content: Text(l10n.standbyConfirmBody),
           actions: [
@@ -562,7 +563,7 @@ class _RatedDialogState extends State<_RatedDialog> {
     final raw = _field.text.trim();
     final parsed = raw.isEmpty ? null : parseNumber(raw);
     final ok = raw.isEmpty || (parsed != null && parsed >= 10 && parsed <= 400);
-    return AlertDialog(
+    return AppDialog(
       title: Text(l10n.classRatedDialogTitle(widget.amp)),
       content: SizedBox(
         width: 380,

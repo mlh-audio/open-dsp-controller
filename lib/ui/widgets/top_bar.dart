@@ -287,14 +287,13 @@ class _FleetSummary extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (look != null) StatusDot(look.color, size: 7) else const SizedBox.shrink(),
+              if (look != null) StatusIcon(look, size: 14) else const SizedBox.shrink(),
               if (!compact || look == null) ...[
                 const SizedBox(width: 6),
                 Text(
                   text,
                   style: AppText.label.copyWith(
-                    color: look?.color ?? t.textSecondary,
-                    fontWeight: FontWeight.w600,
+                    color: health == FleetHealth.error ? t.error : t.textSecondary,
                   ),
                 ),
               ],
@@ -396,7 +395,6 @@ class MuteAllButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
     final l10n = context.l10n;
     final fleet = controller.fleet;
     final enabled = !controller.uiLocked && fleet != null;
@@ -407,7 +405,7 @@ class MuteAllButton extends StatelessWidget {
         key: AppKeys.unmuteAll,
         icon: Icons.volume_up_rounded,
         hold: hold,
-        color: t.error,
+        level: HoldLevel.danger,
         filled: true,
         enabled: enabled,
         text: compact ? null : (restore ? l10n.unmuteRestore : l10n.unmuteAllShort),
@@ -423,7 +421,7 @@ class MuteAllButton extends StatelessWidget {
       key: AppKeys.muteAll,
       icon: Icons.volume_off_rounded,
       hold: hold,
-      color: t.error,
+      level: HoldLevel.danger,
       enabled: enabled,
       text: compact ? null : l10n.muteAllShort,
       label: l10n.muteAllHold,

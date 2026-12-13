@@ -10,6 +10,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'dynamics_panels.dart';
 
 /// `Device › Tools` (addendum 4.3, spec 8.1/8.2): the amp's own scene slots
@@ -160,7 +161,7 @@ class _SlotsDialogState extends State<_SlotsDialog> {
     if (d == null) return;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         key: AppKeys.slotRecallDialog,
         title: Text(l10n.slotRecallTitle(slot.index + 1, slot.name ?? '')),
         content: SizedBox(
@@ -224,7 +225,7 @@ class _SlotsDialogState extends State<_SlotsDialog> {
         amp != null && widget.controller.scenes.scenes.any((s) => s.storedIn.contains(amp.id));
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         key: AppKeys.slotClearDialog,
         title: Text(l10n.slotClearTitle),
         content: SizedBox(
@@ -272,7 +273,7 @@ class _SlotsDialogState extends State<_SlotsDialog> {
         final dir = d?.sceneDirectory;
         final busy = d?.sceneJob != null || (d?.sceneDirectoryReading ?? false);
         final can = d != null && d.controllable && !busy && !widget.controller.uiLocked;
-        return AlertDialog(
+        return AppDialog(
           key: AppKeys.slotsDialog,
           title: Text(l10n.slotsTitle(d?.displayName ?? widget.host)),
           content: SizedBox(
@@ -357,7 +358,7 @@ class _SlotSaveDialogState extends State<_SlotSaveDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final slot = widget.slot;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.slotSaveDialog,
       title: Text(l10n.slotSaveTitle(slot.index + 1)),
       content: SizedBox(
@@ -489,7 +490,7 @@ Future<void> exportPresetWithDialog(
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
+      builder: (context, setState) => AppDialog(
         key: AppKeys.exportDialog,
         title: Text(l10n.exportTitle(device.displayName)),
         content: SizedBox(
@@ -597,7 +598,7 @@ class _ImportDialogState extends State<_ImportDialog> {
       (l10n.importFileFir, info.hasFir ? l10n.importFirIncluded : l10n.importFirNone),
     ];
     final canImport = info.importable && (!info.classDiffers || _classOk) && !_running && r == null;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.importDialog,
       title: Text(l10n.importTitle(info.fileName)),
       content: SizedBox(

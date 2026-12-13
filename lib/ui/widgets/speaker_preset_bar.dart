@@ -8,6 +8,7 @@ import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'channel_copy.dart';
 
 /// Speaker preset bar on an output page (addendum 4.4, mockup G3): the
@@ -274,7 +275,7 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         content: Text(l10n.presetDeleteConfirm(p.name)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -301,7 +302,7 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
       builder: (context, _) {
         final list = presets.choices;
         final sel = list.where((p) => p.id == _selected).firstOrNull;
-        return AlertDialog(
+        return AppDialog(
           key: AppKeys.presetLibraryDialog,
           title: Text(l10n.presetLibraryTitle(widget.channelName)),
           content: SizedBox(
@@ -471,7 +472,7 @@ class _SpeakerPresetSaveDialogState extends State<SpeakerPresetSaveDialog> {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.presetSaveDialog,
       title: Text(l10n.presetSaveTitle(widget.channelName)),
       content: SizedBox(

@@ -8,6 +8,7 @@ import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 
 /// `Copy channel` and `Paste` next to the channel selector (addendum 4.3
 /// and 10): copies EQ, crossover, delay, polarity, gate and limiters of one
@@ -200,7 +201,7 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
       child: Text(text, style: AppText.label.copyWith(color: t.textTertiary, letterSpacing: 0.8)),
     );
 
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.channelPasteDialog,
       title: Text(l10n.channelPasteTitle(widget.copy.source)),
       content: SizedBox(

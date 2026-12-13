@@ -7,6 +7,7 @@ import '../l10n_ext.dart';
 import '../problem_texts.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 
 /// Changes the network setup of one amp (U8, newer platform): edit (DHCP
 /// or static), confirm with before/after, then run [NetworkChange] and show
@@ -255,7 +256,7 @@ class _NetworkSetupDialogState extends State<NetworkSetupDialog> {
     // own, with the way back when needed.
     return PopScope(
       canPop: _change?.running != true,
-      child: AlertDialog(
+      child: AppDialog(
         key: AppKeys.networkDialog,
         title: Text(title),
         content: SizedBox(width: 460, child: SingleChildScrollView(child: content)),

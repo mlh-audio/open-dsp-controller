@@ -10,6 +10,7 @@ import '../../l10n_ext.dart';
 import '../../screens/channel_workspace_screen.dart' show WorkspaceChannel, channelDisplayName;
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../app_dialog.dart';
 import '../state_badges.dart';
 import '../sync_parameter_field.dart';
 import '../sync_toggle.dart';
@@ -1349,7 +1350,7 @@ class _ValuesDialogState extends State<_ValuesDialog> {
     final isPass = widget.slot == highPassSlot || widget.slot == lowPassSlot;
     InputDecoration dec(String label, String unit, String range) =>
         InputDecoration(labelText: label, suffixText: unit, helperText: range);
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.eqValuesDialog,
       title: Text('${l10n.slotName(widget.slot)} · ${l10n.eqEditValues}'),
       content: SizedBox(
@@ -1411,7 +1412,7 @@ class _PasteDialogState extends State<_PasteDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final plan = widget.plan(_hpLp);
-    return AlertDialog(
+    return AppDialog(
       title: Text(l10n.eqPasteTitle(widget.source)),
       content: SizedBox(
         width: 420,
@@ -1523,7 +1524,7 @@ class _GroupAskDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = slot;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.eqGroupAsk,
       title: Text(
         s == null ? l10n.eqGroupAskBulkTitle(group.name) : l10n.eqGroupAskTitle(s, group.name),

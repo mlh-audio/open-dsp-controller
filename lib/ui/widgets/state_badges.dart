@@ -6,49 +6,147 @@ import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-/// Glyph, word and colour of a state (section 11.2: shape and text before
-/// colour).
+/// Glyph and colour of a state (design v4 status system, sheet ds1: every
+/// level has shape + colour + text, never colour alone).
 @immutable
 class StateLook {
   const StateLook(this.icon, this.color);
   final IconData icon;
   final Color color;
+
+  /// The small ok dot is drawn smaller than the outlined glyphs, so both
+  /// look the same weight.
+  double sizeFor(double size) => icon == Icons.circle ? size * 0.6 : size;
 }
 
+/// The eight status levels of design v4. Normal is grey and calm; colour
+/// appears only on a deviation.
+enum StatusLevel {
+  /// In order: small green dot.
+  ok,
+
+  /// Hint: info glyph, no hue; explains, asks for nothing.
+  info,
+
+  /// Sending: three dots, no hue; gone after the read-back.
+  sending,
+
+  /// Warning: orange triangle; needs attention.
+  warning,
+
+  /// Error: red filled circle; something does not work.
+  error,
+
+  /// Muted: red filled M (drawn by the M button, glyph here for lists).
+  muted,
+
+  /// Offline: grey ring, values greyed.
+  offline,
+
+  /// Not yet verified on an amp: small violet question mark.
+  unverified,
+}
+
+StateLook statusLook(StatusLevel l, AppTokens t) => switch (l) {
+  StatusLevel.ok => StateLook(Icons.circle, t.ok),
+  StatusLevel.info => StateLook(Icons.info_outline, t.textSecondary),
+  StatusLevel.sending => StateLook(Icons.more_horiz, t.textSecondary),
+  StatusLevel.warning => StateLook(Icons.warning_amber_rounded, t.deviating),
+  StatusLevel.error => StateLook(Icons.error, t.error),
+  StatusLevel.muted => StateLook(Icons.volume_off, t.mute),
+  StatusLevel.offline => StateLook(Icons.radio_button_unchecked, t.textTertiary),
+  StatusLevel.unverified => StateLook(Icons.help_outline, t.unverified),
+};
+
 StateLook healthLook(FleetHealth h, AppTokens t) => switch (h) {
-  FleetHealth.inSync => StateLook(Icons.check_circle, t.ok),
-  FleetHealth.sending => StateLook(Icons.radio_button_unchecked, t.accent),
-  FleetHealth.deviating => StateLook(Icons.warning_amber_rounded, t.deviating),
-  FleetHealth.error => StateLook(Icons.cancel, t.error),
-  FleetHealth.locked => StateLook(Icons.lock, t.textSecondary),
+  FleetHealth.inSync => statusLook(StatusLevel.ok, t),
+  FleetHealth.sending => statusLook(StatusLevel.sending, t),
+  FleetHealth.deviating => statusLook(StatusLevel.warning, t),
+  FleetHealth.error => statusLook(StatusLevel.error, t),
+  FleetHealth.locked => StateLook(Icons.lock_outline, t.textSecondary),
+  // Own glyphs in the colour of their level, so the icon-only badge (side
+  // bar) still tells them apart.
   FleetHealth.telemetryStale => StateLook(
     Icons.signal_cellular_connected_no_internet_0_bar,
-    t.offline,
+    t.textTertiary,
   ),
-  FleetHealth.offline => StateLook(Icons.cloud_off, t.offline),
+  FleetHealth.offline => statusLook(StatusLevel.offline, t),
   FleetHealth.connecting => StateLook(Icons.hourglass_empty, t.textSecondary),
   FleetHealth.noAnswer => StateLook(Icons.portable_wifi_off, t.deviating),
   FleetHealth.unsupported => StateLook(Icons.block, t.deviating),
 };
 
 StateLook parameterLook(ParameterSyncState s, AppTokens t) => switch (s) {
-  ParameterSyncState.unknown => StateLook(Icons.more_horiz, t.textSecondary),
+  ParameterSyncState.unknown => statusLook(StatusLevel.sending, t),
   ParameterSyncState.confirmed => StateLook(Icons.check, t.textSecondary),
-  ParameterSyncState.sending => StateLook(Icons.radio_button_unchecked, t.accent),
-  ParameterSyncState.deviating => StateLook(Icons.warning_amber_rounded, t.deviating),
-  ParameterSyncState.unverified => StateLook(Icons.help_outline, t.unverified),
-  ParameterSyncState.changedOnDevice => StateLook(Icons.info_outline, t.hint),
+  ParameterSyncState.sending => statusLook(StatusLevel.sending, t),
+  ParameterSyncState.deviating => statusLook(StatusLevel.warning, t),
+  ParameterSyncState.unverified => statusLook(StatusLevel.unverified, t),
+  ParameterSyncState.changedOnDevice => statusLook(StatusLevel.info, t),
 };
 
 StateLook channelLook(ChannelStatus s, AppTokens t) => switch (s.severity) {
-  StatusSeverity.error => StateLook(Icons.cancel, t.error),
-  StatusSeverity.warning => StateLook(Icons.warning_amber_rounded, t.deviating),
-  StatusSeverity.info => StateLook(Icons.info_outline, t.hint),
+  StatusSeverity.error => statusLook(StatusLevel.error, t),
+  StatusSeverity.warning => statusLook(StatusLevel.warning, t),
+  StatusSeverity.info => statusLook(StatusLevel.info, t),
   StatusSeverity.neutral => StateLook(Icons.pause_circle_outline, t.textSecondary),
-  StatusSeverity.none => StateLook(Icons.circle, t.borderStrong),
+  StatusSeverity.none => statusLook(StatusLevel.ok, t),
 };
 
-/// Device state badge: icon + word in the state colour.
+/// A status glyph of [look] at [size] (the ok dot drawn smaller).
+class StatusIcon extends StatelessWidget {
+  const StatusIcon(this.look, {super.key, this.size = 16});
+
+  final StateLook look;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: Center(
+      child: Icon(look.icon, size: look.sizeFor(size), color: look.color),
+    ),
+  );
+}
+
+/// Glyph + text of a [StatusLevel]: the one way to show a status in a row
+/// or message. Text stays text2 except for errors (sheet ds1).
+class StatusText extends StatelessWidget {
+  const StatusText(this.level, this.text, {super.key, this.size = 14});
+
+  final StatusLevel level;
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final look = statusLook(level, t);
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusIcon(look, size: size),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: AppText.label.copyWith(
+                color: level == StatusLevel.error ? t.error : t.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Device state badge: glyph + word (word in text2, red only for errors).
 class HealthBadge extends StatelessWidget {
   const HealthBadge(this.health, {super.key, this.compact = false});
 
@@ -62,7 +160,7 @@ class HealthBadge extends StatelessWidget {
     final t = AppTokens.of(context);
     final look = healthLook(health, t);
     final word = context.l10n.health(health);
-    final icon = Icon(look.icon, size: 16, color: look.color);
+    final icon = StatusIcon(look);
     return Semantics(
       label: word,
       excludeSemantics: true,
@@ -76,7 +174,9 @@ class HealthBadge extends StatelessWidget {
                 Flexible(
                   child: Text(
                     word,
-                    style: AppText.label.copyWith(color: look.color),
+                    style: AppText.label.copyWith(
+                      color: health == FleetHealth.error ? t.error : t.textSecondary,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -104,10 +204,7 @@ class ParameterStateGlyph extends StatelessWidget {
     return Semantics(
       label: word,
       excludeSemantics: true,
-      child: Tooltip(
-        message: word,
-        child: Icon(look.icon, size: 16, color: look.color),
-      ),
+      child: Tooltip(message: word, child: StatusIcon(look)),
     );
   }
 }
@@ -126,7 +223,7 @@ class UnconfirmedMarker extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: text,
-        child: Icon(Icons.science_outlined, size: 16, color: t.unverified),
+        child: Icon(Icons.help_outline, size: 16, color: t.unverified),
       ),
     );
   }
@@ -149,13 +246,13 @@ class ChannelStatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(look.icon, size: 12, color: look.color),
+          StatusIcon(look, size: 12),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               word,
               style: AppText.label.copyWith(
-                color: status.severity == StatusSeverity.none ? t.textSecondary : look.color,
+                color: status.severity == StatusSeverity.error ? t.error : t.textSecondary,
               ),
               overflow: TextOverflow.ellipsis,
             ),
