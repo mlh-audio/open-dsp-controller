@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/diagnostics.dart';
 import 'package:open_dsp_controller/app/error_handlers.dart';

@@ -14,7 +14,7 @@ class FleetDevice {
   final String host;
   Duration addedAt;
 
-  /// Optional user label (demo amps have one; editing comes later).
+  /// Optional user label (set by `AppController.renameAmp`).
   String? label;
   DiscoveryInfo? info;
   DeviceMonitor? monitor;

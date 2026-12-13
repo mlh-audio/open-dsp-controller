@@ -4,10 +4,10 @@ import '../fir/fir_filter.dart';
 import '../model/device_parameter.dart';
 import '../model/filter_band.dart';
 import '../model/validation.dart';
+import '../preset/scene_directory.dart';
 import '../protocol/function_codes.dart';
 import '../protocol/parameter_commands.dart';
 import 'show_file.dart';
-import '../preset/scene_directory.dart';
 
 /// Outcome of a relative group volume change.
 class GroupVolumeResult {
@@ -590,6 +590,3 @@ class ShowEditor {
 /// Shorthand for a member on the output side.
 GroupMember outputMember(String ampId, int channel) =>
     GroupMember(ampId, channel, ChannelIo.output);
-
-/// Shorthand for a member on the input side.
-GroupMember inputMember(String ampId, int channel) => GroupMember(ampId, channel, ChannelIo.input);

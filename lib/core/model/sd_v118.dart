@@ -7,7 +7,7 @@ import 'filter_band.dart';
 /// core engine needs for read-back verification.
 ///
 /// Offsets come from the project's own layout documentation. Only the filter
-/// blocks are decoded here; the full codec is a later milestone.
+/// blocks are decoded here; the full codec is `PresetV118Codec`.
 class SdImageV118 {
   SdImageV118(this.bytes) {
     if (!acceptedLengths.contains(bytes.length)) {

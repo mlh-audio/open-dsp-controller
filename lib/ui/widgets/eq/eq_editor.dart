@@ -268,13 +268,15 @@ class _EqEditorState extends State<EqEditor> {
       return;
     }
     // The final value is one undo step from the value before the drag.
-    widget.fleet
-        .setBands(widget.device.host, {
-          _p(slot): band,
-        }, undoBefore: from == null ? null : {_p(slot): from})
-        .whenComplete(() {
-          if (mounted && identical(_preview[slot], band)) setState(() => _preview.remove(slot));
-        });
+    unawaited(
+      widget.fleet
+          .setBands(widget.device.host, {
+            _p(slot): band,
+          }, undoBefore: from == null ? null : {_p(slot): from})
+          .whenComplete(() {
+            if (mounted && identical(_preview[slot], band)) setState(() => _preview.remove(slot));
+          }),
+    );
   }
 
   Future<void> _editValues(int slot) async {
@@ -486,7 +488,7 @@ class _EqEditorState extends State<EqEditor> {
             onSelect: (s) => setState(() => _selected = s),
             onDrag: _drag,
             onDragEnd: _dragEnd,
-            onQ: (s, b) => _set(s, b),
+            onQ: _set,
             onEditValues: _editValues,
             onZoom: (lo, hi) => setState(() {
               _fMin = lo;

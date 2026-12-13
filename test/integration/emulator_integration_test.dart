@@ -324,7 +324,7 @@ void main() {
       final w = await ctl.set(DeviceParameter.firBypass(1), false);
       expect(w.ok, isTrue, reason: '$w');
       expect((await adapter.readFir(1)).bypassed, isFalse);
-      ctl.close();
+      await ctl.close();
 
       final rm = await adapter.removeFir(1);
       expect(rm.ok, isTrue, reason: '$rm');

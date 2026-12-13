@@ -8,6 +8,34 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Cleanup 2: dead code and leftovers
+
+Second cleanup PR from the December 2026 audit (items B1–B9). No visible
+change in the app.
+
+#### Removed
+- `BlockReadout` (read-only block view from before the editors existed)
+  with its key and text; 8 unused texts in English and German
+  (`comingLater`, `noAnswerBody`, `workspaceChannels`, `evChannelWrite`,
+  `eqOn`, `firResultDiffers`, `exportFailed`, `blockReadOnly`).
+- Unused methods `GroupController.refOf`, `ShowSyncController.dismissResults`,
+  `SpeakerPresetController.importToLibrary`, `inputMember()` and the key
+  `AppKeys.loadEstimate`.
+- Dependency `cupertino_icons` (never used; removed from NOTICE).
+- The re-export files `test/support/sim_network.dart` and
+  `simulated_amp.dart` from U1; tests import `lib/demo/` directly.
+- Flutter template comments in `pubspec.yaml` and `analysis_options.yaml`,
+  Android lines and an unused fixture exception in `.gitignore`.
+
+#### Changed
+- Comments that said a function "comes later" although it exists now
+  (show file dialog, show sending, amp label, v118 codec).
+- More lint rules: `unawaited_futures`, `prefer_final_locals`,
+  `avoid_void_async`, `unnecessary_lambdas`, `prefer_single_quotes`,
+  `avoid_unused_constructor_parameters`, `cancel_subscriptions`,
+  `close_sinks`, `directives_ordering`, `prefer_const_constructors`; the
+  few findings are fixed (import order, two un-awaited futures).
+
 ### Cleanup 1: honest settings and texts
 
 First of four cleanup PRs from the December 2026 audit: nothing in the UI

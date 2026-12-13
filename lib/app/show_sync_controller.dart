@@ -80,13 +80,8 @@ class ShowSyncController extends ChangeNotifier {
 
   List<ShowSendResult> _results = const [];
 
-  /// Results of the last send, until dismissed.
+  /// Results of the last send, until [reset].
   List<ShowSendResult> get results => _results;
-
-  void dismissResults() {
-    _results = const [];
-    notifyListeners();
-  }
 
   void reset() {
     _sending.clear();

@@ -2,15 +2,14 @@
 // against the demo fleet's simulated amps. Proves the UI and the app's
 // write path against our own amp model, not the device.
 
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
 
 import '../flows/flows.dart' show typeValue;
-
 import '../support/app_harness.dart';
 
 const host = '192.0.2.11';

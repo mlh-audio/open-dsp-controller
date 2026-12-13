@@ -7,7 +7,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
 
-import 'support/sim_network.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
 
 String hostOf(int i) => '10.0.6.${11 + i}';
 

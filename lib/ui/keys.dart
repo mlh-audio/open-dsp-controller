@@ -89,7 +89,6 @@ abstract final class AppKeys {
   static ValueKey<String> mute(String host, int ch) => ValueKey('mute_${host}_$ch');
   static ValueKey<String> gainReduction(String host, int ch) => ValueKey('gr_${host}_$ch');
   static ValueKey<String> outputVoltage(String host, int ch) => ValueKey('vpk_${host}_$ch');
-  static ValueKey<String> loadEstimate(String host, int ch) => ValueKey('ohm_${host}_$ch');
   static ValueKey<String> standby(String host) => ValueKey('btn_standby_$host');
   static ValueKey<String> retryHost(String host) => ValueKey('btn_retry_$host');
   static ValueKey<String> connecting(String host) => ValueKey('connecting_$host');
@@ -111,7 +110,6 @@ abstract final class AppKeys {
   /// fir, limiter, output.
   static ValueKey<String> block(String id) => ValueKey('block_$id');
   static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
-  static ValueKey<String> blockReadout(String id) => ValueKey('block_readout_$id');
   static const importHint = ValueKey('ws_import_hint');
   static const readOnlyHint = ValueKey('ws_read_only_hint');
   static ValueKey<String> channelSelect(String host, String ch) => ValueKey('ws_sel_${host}_$ch');

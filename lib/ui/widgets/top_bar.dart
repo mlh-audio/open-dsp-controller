@@ -4,13 +4,13 @@ import '../../app/app_controller.dart';
 import '../../app/fleet.dart';
 import '../app_shell.dart' show runUndo;
 import '../keys.dart';
-import 'show_sync_dialog.dart' show openShowFileWithMessage, saveShowFileWithMessage;
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'hold_button.dart';
 import 'panel.dart';
 import 'problems.dart';
+import 'show_sync_dialog.dart' show openShowFileWithMessage, saveShowFileWithMessage;
 import 'state_badges.dart';
 
 /// Top bar (design addendum 3): screen title, sync summary, undo/redo,

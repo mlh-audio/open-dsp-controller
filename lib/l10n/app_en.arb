@@ -106,7 +106,6 @@
       }
     }
   },
-  "comingLater": "This area follows in a later version.",
   "demoScenario": "Scenario",
   "scenarioNormal": "Normal",
   "scenarioDeviating": "Deviating values",
@@ -379,14 +378,6 @@
       }
     }
   },
-  "noAnswerBody": "No answer from {host}. Check IP address, cable and power.",
-  "@noAnswerBody": {
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
   "retry": "Retry",
   "evWriteConfirmed": "Confirmed",
   "evWriteDeviating": "Device kept another value",
@@ -412,7 +403,6 @@
   "openWorkspace": "Open channel workspace",
   "workspaceBack": "Overview",
   "workspaceUnavailable": "This amp is no longer open.",
-  "workspaceChannels": "Channel",
   "fieldName": "Name",
   "fieldLevel": "Level",
   "fieldMute": "Mute",
@@ -579,7 +569,6 @@
       }
     }
   },
-  "evChannelWrite": "Channel setting",
   "navLivePage": "Live page",
   "navScenes": "Scenes",
   "sidebarShow": "Show",
@@ -673,14 +662,6 @@
         "type": "String"
       },
       "state": {
-        "type": "String"
-      }
-    }
-  },
-  "blockReadOnly": "{block}: values as read from the amp. Editing follows in a later version.",
-  "@blockReadOnly": {
-    "placeholders": {
-      "block": {
         "type": "String"
       }
     }
@@ -1156,7 +1137,6 @@
   "eqFreq": "Frequency",
   "eqGain": "Gain",
   "eqQ": "Q",
-  "eqOn": "On",
   "eqNotInModel": "No effect in the computed curve for this type (device use not confirmed yet)",
   "eqFamilyButterworth": "Butterworth",
   "eqFamilyBessel": "Bessel",
@@ -1527,14 +1507,6 @@
     }
   },
   "firResultRemoved": "Removed and read back: pass-through.",
-  "firResultDiffers": "Read back differs from the file ({count} of 512 taps).",
-  "@firResultDiffers": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "firResend": "Send again",
   "firFileHelp": "Text or CSV: one coefficient per line or separated by commas, up to 512 values.",
   "firFileError": "{file} cannot be loaded",
@@ -2709,7 +2681,6 @@
       }
     }
   },
-  "exportFailed": "The amp could not be read completely; nothing was saved.",
   "importTitle": "Import {file}?",
   "@importTitle": {
     "placeholders": {

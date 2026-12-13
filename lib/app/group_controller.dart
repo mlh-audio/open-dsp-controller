@@ -86,11 +86,6 @@ class GroupController extends ChangeNotifier {
   /// Host of a member's amp, or null if the amp is not bound to one.
   String? hostOf(GroupMember m) => _show?.ampOrNull(m.ampId)?.host;
 
-  GroupChannel? refOf(GroupMember m) {
-    final h = hostOf(m);
-    return h == null ? null : (host: h, io: m.io, channel: m.channel);
-  }
-
   /// The show member of a channel; null before the amp's state is read.
   GroupMember? memberOf(GroupChannel c) {
     final amp = session()?.ampOf(c.host);

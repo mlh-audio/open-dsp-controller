@@ -196,9 +196,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get comingLater => 'This area follows in a later version.';
-
-  @override
   String get demoScenario => 'Scenario';
 
   @override
@@ -578,11 +575,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String noAnswerBody(String host) {
-    return 'No answer from $host. Check IP address, cable and power.';
-  }
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -618,9 +610,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workspaceUnavailable => 'This amp is no longer open.';
-
-  @override
-  String get workspaceChannels => 'Channel';
 
   @override
   String get fieldName => 'Name';
@@ -774,9 +763,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get evChannelWrite => 'Channel setting';
-
-  @override
   String get navLivePage => 'Live page';
 
   @override
@@ -927,11 +913,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String blockSemantics(String block, String summary, String state) {
     return '$block, $summary, $state';
-  }
-
-  @override
-  String blockReadOnly(String block) {
-    return '$block: values as read from the amp. Editing follows in a later version.';
   }
 
   @override
@@ -2147,9 +2128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eqQ => 'Q';
 
   @override
-  String get eqOn => 'On';
-
-  @override
   String get eqNotInModel =>
       'No effect in the computed curve for this type (device use not confirmed yet)';
 
@@ -2609,11 +2587,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firResultRemoved => 'Removed and read back: pass-through.';
-
-  @override
-  String firResultDiffers(int count) {
-    return 'Read back differs from the file ($count of 512 taps).';
-  }
 
   @override
   String get firResend => 'Send again';
@@ -4030,9 +4003,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportDone(String where) {
     return 'Preset file saved: $where';
   }
-
-  @override
-  String get exportFailed => 'The amp could not be read completely; nothing was saved.';
 
   @override
   String importTitle(String file) {
