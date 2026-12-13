@@ -11,6 +11,7 @@ import '../widgets/eq/eq_editor.dart' show EqTexts;
 import '../widgets/eq/eq_graph.dart';
 import '../widgets/group_widgets.dart';
 import '../widgets/inline_name.dart';
+import '../widgets/operate_gate.dart';
 import '../widgets/panel.dart';
 import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
@@ -326,74 +327,84 @@ class _GroupLevelControlsState extends State<GroupLevelControls> {
         Row(
           children: [
             Expanded(
-              child: SyncParameterField(
-                key: AppKeys.groupOffset(g.id),
-                label: l10n.groupLevel,
-                semanticLabel: l10n.groupLevelSemantics(g.name),
-                showLabel: false,
-                value: value,
-                state: busy || _drag != null
-                    ? ParameterSyncState.sending
-                    : ParameterSyncState.confirmed,
-                unit: 'dB',
-                min: groupOffsetRange.min,
-                max: groupOffsetRange.max,
-                enabled: !empty,
-                valueStyle: AppText.displayValue,
-                onSubmitted: (v) => groups.setVolume(g.id, v),
+              child: OperateAllowed(
+                child: SyncParameterField(
+                  key: AppKeys.groupOffset(g.id),
+                  label: l10n.groupLevel,
+                  semanticLabel: l10n.groupLevelSemantics(g.name),
+                  showLabel: false,
+                  value: value,
+                  state: busy || _drag != null
+                      ? ParameterSyncState.sending
+                      : ParameterSyncState.confirmed,
+                  unit: 'dB',
+                  min: groupOffsetRange.min,
+                  max: groupOffsetRange.max,
+                  enabled: !empty,
+                  valueStyle: AppText.displayValue,
+                  onSubmitted: (v) => groups.setVolume(g.id, v),
+                ),
               ),
             ),
-            GroupMuteButton(
-              key: AppKeys.groupMute(g.id),
-              label: l10n.groupMuteSemantics(g.name),
-              muted: muted,
-              enabled: !empty,
-              onTap: () => groups.setMute(g.id, muted: muted != true),
+            OperateAllowed(
+              child: GroupMuteButton(
+                key: AppKeys.groupMute(g.id),
+                label: l10n.groupMuteSemantics(g.name),
+                muted: muted,
+                enabled: !empty,
+                onTap: () => groups.setMute(g.id, muted: muted != true),
+              ),
             ),
           ],
         ),
-        Semantics(
-          label: l10n.groupFaderSemantics(g.name),
-          child: Slider(
-            key: AppKeys.groupFader(g.id),
-            value: value.clamp(groupOffsetRange.min, groupOffsetRange.max),
-            min: groupOffsetRange.min,
-            max: groupOffsetRange.max,
-            onChangeStart: empty
-                ? null
-                : (v) {
-                    groups.beginVolume(g.id);
-                    setState(() => _drag = (v * 2).round() / 2);
-                  },
-            onChanged: empty
-                ? null
-                : (v) {
-                    final step = (v * 2).round() / 2;
-                    if (step == _drag) return;
-                    setState(() => _drag = step);
-                    groups.setVolume(g.id, step, done: false);
-                  },
-            onChangeEnd: empty
-                ? null
-                : (v) {
-                    final step = (v * 2).round() / 2;
-                    setState(() => _drag = null);
-                    groups.setVolume(g.id, step);
-                  },
+        OperateAllowed(
+          child: Semantics(
+            label: l10n.groupFaderSemantics(g.name),
+            child: Slider(
+              key: AppKeys.groupFader(g.id),
+              value: value.clamp(groupOffsetRange.min, groupOffsetRange.max),
+              min: groupOffsetRange.min,
+              max: groupOffsetRange.max,
+              onChangeStart: empty
+                  ? null
+                  : (v) {
+                      groups.beginVolume(g.id);
+                      setState(() => _drag = (v * 2).round() / 2);
+                    },
+              onChanged: empty
+                  ? null
+                  : (v) {
+                      final step = (v * 2).round() / 2;
+                      if (step == _drag) return;
+                      setState(() => _drag = step);
+                      groups.setVolume(g.id, step, done: false);
+                    },
+              onChangeEnd: empty
+                  ? null
+                  : (v) {
+                      final step = (v * 2).round() / 2;
+                      setState(() => _drag = null);
+                      groups.setVolume(g.id, step);
+                    },
+            ),
           ),
         ),
         Row(
           children: [
-            OutlinedButton(
-              key: AppKeys.groupMinus(g.id),
-              onPressed: empty ? null : () => groups.nudge(g.id, -1),
-              child: const Text('−1 dB'),
+            OperateAllowed(
+              child: OutlinedButton(
+                key: AppKeys.groupMinus(g.id),
+                onPressed: empty ? null : () => groups.nudge(g.id, -1),
+                child: const Text('−1 dB'),
+              ),
             ),
             const SizedBox(width: AppSpace.s),
-            OutlinedButton(
-              key: AppKeys.groupPlus(g.id),
-              onPressed: empty ? null : () => groups.nudge(g.id, 1),
-              child: const Text('+1 dB'),
+            OperateAllowed(
+              child: OutlinedButton(
+                key: AppKeys.groupPlus(g.id),
+                onPressed: empty ? null : () => groups.nudge(g.id, 1),
+                child: const Text('+1 dB'),
+              ),
             ),
             const Spacer(),
             Text(l10n.groupRelative, style: AppText.label.copyWith(color: t.textTertiary)),

@@ -22,15 +22,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSettings => 'Einstellungen';
 
   @override
-  String get lockUi => 'Bedienung sperren (nur ansehen)';
-
-  @override
-  String get unlockHold => 'Zum Entsperren halten';
-
-  @override
-  String get uiLockedBanner => 'Nur ansehen – Bedienung ist gesperrt';
-
-  @override
   String get moreMenu => 'Mehr';
 
   @override
@@ -338,10 +329,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evDeviceUnsupported => 'Plattform nicht unterstützt, es wird nichts gesendet';
 
   @override
-  String get evUiLocked => 'Bedienung gesperrt';
+  String get evUiLocked => 'Bediensperre: Gesperrt (nur ansehen)';
 
   @override
-  String get evUiUnlocked => 'Bedienung entsperrt';
+  String get evUiUnlocked => 'Bediensperre: Bearbeiten';
 
   @override
   String get severityInfo => 'Info';
@@ -433,15 +424,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyLiveSearch => 'Netzwerk durchsuchen';
 
   @override
-  String get muteAllHold => '2 s halten: alle Ausgänge stumm';
+  String get muteAllHold => '1 s halten: alle Ausgänge stummschalten';
 
   @override
-  String get unmuteAllHold => '2 s halten: alle Ausgänge wieder laut';
-
-  @override
-  String muteAllResult(int ok, int total) {
-    return 'Alle stumm: $ok/$total Amps bestätigt';
-  }
+  String get unmuteAllHold => '2 s halten: Alle wieder laut';
 
   @override
   String unmuteAllResult(int ok, int total) {
@@ -808,17 +794,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get muteAllShort => 'Alle stumm';
+  String get muteAllShort => 'Alle stummschalten';
 
   @override
-  String get unmuteAllShort => 'Alle laut';
-
-  @override
-  String get unmuteRestore => 'Stumm · zurück';
-
-  @override
-  String get unmuteRestoreHold =>
-      '2 s halten: Stummschaltungen von vor „Alle stumm“ wiederherstellen';
+  String get unmuteRestoreHold => '2 s halten: Wiederherstellen';
 
   @override
   String get evMutesRestored => 'Stummschaltungen wiederhergestellt';
@@ -4605,4 +4584,187 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get evUiOperate => 'Bediensperre: Betrieb (nur Pegel, Stumm, Szenen abrufen)';
+
+  @override
+  String get evMuteAllJoined => 'Beim Wiederverbinden stumm geschaltet (Alle stumm ist aktiv)';
+
+  @override
+  String muteAllHintTitle(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs Ausgänge',
+      one: '1 Ausgang',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return 'Alle $_temp0 in $_temp1 stummschalten';
+  }
+
+  @override
+  String get muteAllHintHold => '1 s halten, bis der Balken voll ist. Loslassen bricht ab.';
+
+  @override
+  String get muteAllHintMemory => 'Die App merkt sich, welche Ausgänge vorher schon stumm waren.';
+
+  @override
+  String muteAllHintOffline(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names sind offline und können nicht stumm geschaltet werden.',
+      one: '$names ist offline und kann nicht stumm geschaltet werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get muteAllHintReturn =>
+      'Kommt ein Amp zurück, solange alles stumm ist, wird er sofort stumm geschaltet.';
+
+  @override
+  String get muteAllDialogTitle => 'Alle Ausgänge stummschalten?';
+
+  @override
+  String get muteBarTitle => 'Alle Ausgänge stumm';
+
+  @override
+  String muteBarSince(String time) {
+    return 'seit $time';
+  }
+
+  @override
+  String muteBarConfirmed(int ok, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total erreichbaren Amps',
+      one: '1 erreichbaren Amp',
+    );
+    return '$ok von $_temp0 bestätigt';
+  }
+
+  @override
+  String muteBarOffline(String names) {
+    return '$names offline';
+  }
+
+  @override
+  String get muteBarUnknown => 'vorheriger Stand nicht bekannt';
+
+  @override
+  String get muteBarPartialTitle => 'Nicht alle Amps stumm';
+
+  @override
+  String muteBarPartial(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names haben nicht bestätigt und spielen eventuell noch',
+      one: '$names hat nicht bestätigt und spielt eventuell noch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get muteBarRetry => 'Erneut versuchen';
+
+  @override
+  String restorePreviewTitle(String time) {
+    return 'Wiederherstellen: zurück zum Stand von $time';
+  }
+
+  @override
+  String restorePreviewLoud(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs Ausgänge',
+      one: '1 Ausgang',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return 'Werden wieder laut: $_temp0 in $_temp1.';
+  }
+
+  @override
+  String restorePreviewStay(String list) {
+    return 'Bleiben stumm, weil sie vorher schon stumm waren: $list.';
+  }
+
+  @override
+  String get restorePreviewKept => 'Pegel und alle anderen Werte wurden nicht verändert.';
+
+  @override
+  String unmuteAllPreviewTitle(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs Ausgänge',
+      one: '1 Ausgang',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return 'Alle wieder laut: $_temp0 in $_temp1';
+  }
+
+  @override
+  String get unmuteAllPreviewWarn =>
+      'Auch Ausgänge, die absichtlich stumm waren, werden laut. Einzelne Ausgänge schaltest du mit M wieder laut.';
+
+  @override
+  String get levelEdit => 'Bearbeiten';
+
+  @override
+  String get levelOperate => 'Betrieb';
+
+  @override
+  String get levelLocked => 'Gesperrt';
+
+  @override
+  String get levelOperateBar =>
+      'Nur Pegel, Stumm und Szenen abrufen. Alles andere ist nur zum Ansehen.';
+
+  @override
+  String get levelOperateShort => 'Nur Pegel, Stumm, Szenen.';
+
+  @override
+  String get levelLockedBar =>
+      'Nur ansehen. Alle stummschalten geht weiter, Wiederherstellen erst nach dem Entsperren.';
+
+  @override
+  String get levelLockedShort => 'Nur ansehen.';
+
+  @override
+  String get levelUnlockHold => '2 s halten: Bearbeiten';
+
+  @override
+  String get levelOperateHint =>
+      'Betrieb: nur Pegel, Stumm und Szenen abrufen. Zum Bearbeiten 2 s halten.';
+
+  @override
+  String get levelLockedHint => 'Gesperrt: nur ansehen. Zum Bearbeiten 2 s halten.';
+
+  @override
+  String lockMenuTooltip(String level) {
+    return 'Bediensperre: $level';
+  }
+
+  @override
+  String get levelEditInfo => 'Alles lässt sich ändern.';
 }

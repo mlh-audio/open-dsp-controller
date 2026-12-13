@@ -4,9 +4,6 @@
   "navOverview": "Overview",
   "navGroups": "Groups",
   "navSettings": "Settings",
-  "lockUi": "Lock controls (view only)",
-  "unlockHold": "Hold to unlock",
-  "uiLockedBanner": "View only – controls are locked",
   "moreMenu": "More",
   "about": "About",
   "summaryNoDevices": "No amps",
@@ -165,8 +162,8 @@
   "evTransportFailed": "Network could not be opened",
   "evDeviceOnline": "Online",
   "evDeviceUnsupported": "Platform not supported, nothing is sent",
-  "evUiLocked": "Controls locked",
-  "evUiUnlocked": "Controls unlocked",
+  "evUiLocked": "Operating lock: Locked (view only)",
+  "evUiUnlocked": "Operating lock: Edit",
   "severityInfo": "Info",
   "severityWarning": "Warning",
   "severityError": "Error",
@@ -215,19 +212,8 @@
   "discNormal": "Normal",
   "discUnknown": "Status ?",
   "emptyLiveSearch": "Search the network",
-  "muteAllHold": "Hold 2 s to mute all outputs",
-  "unmuteAllHold": "Hold 2 s to unmute all outputs",
-  "muteAllResult": "Mute all: {ok}/{total} amps confirmed",
-  "@muteAllResult": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "muteAllHold": "Hold 1 s to mute all outputs",
+  "unmuteAllHold": "Hold 2 s: All loud again",
   "unmuteAllResult": "Unmute all: {ok}/{total} amps confirmed",
   "@unmuteAllResult": {
     "placeholders": {
@@ -576,9 +562,7 @@
     }
   },
   "muteAllShort": "Mute all",
-  "unmuteAllShort": "Unmute all",
-  "unmuteRestore": "Muted · restore",
-  "unmuteRestoreHold": "Hold 2 s: restore the mute states from before mute all",
+  "unmuteRestoreHold": "Hold 2 s: Restore",
   "evMutesRestored": "Mute states restored",
   "evUndone": "Undone",
   "evRedone": "Redone",
@@ -3168,5 +3152,134 @@
         "type": "int"
       }
     }
-  }
+  },
+  "evUiOperate": "Operating lock: Operate (only level, mute, scene recall)",
+  "evMuteAllJoined": "Muted on reconnect (mute all is active)",
+  "muteAllHintTitle": "Mute all {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}",
+  "@muteAllHintTitle": {
+    "placeholders": {
+      "outputs": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "muteAllHintHold": "Hold 1 s until the bar is full. Letting go cancels.",
+  "muteAllHintMemory": "The app remembers which outputs were muted before.",
+  "muteAllHintOffline": "{count, plural, =1{{names} is offline and cannot be muted.} other{{names} are offline and cannot be muted.}}",
+  "@muteAllHintOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteAllHintReturn": "An amp that comes back while all is muted is muted at once.",
+  "muteAllDialogTitle": "Mute all outputs?",
+  "muteBarTitle": "All outputs muted",
+  "muteBarSince": "since {time}",
+  "@muteBarSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "muteBarConfirmed": "{ok} of {total, plural, =1{1 reachable amp} other{{total} reachable amps}} confirmed",
+  "@muteBarConfirmed": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "muteBarOffline": "{names} offline",
+  "@muteBarOffline": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteBarUnknown": "previous state not known",
+  "muteBarPartialTitle": "Not all amps muted",
+  "muteBarPartial": "{count, plural, =1{{names} has not confirmed and may still be playing} other{{names} have not confirmed and may still be playing}}",
+  "@muteBarPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteBarRetry": "Try again",
+  "restorePreviewTitle": "Restore: back to the state of {time}",
+  "@restorePreviewTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePreviewLoud": "Get loud again: {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}.",
+  "@restorePreviewLoud": {
+    "placeholders": {
+      "outputs": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "restorePreviewStay": "Stay muted because they were muted before: {list}.",
+  "@restorePreviewStay": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePreviewKept": "Levels and all other values were not changed.",
+  "unmuteAllPreviewTitle": "All loud again: {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}",
+  "@unmuteAllPreviewTitle": {
+    "placeholders": {
+      "outputs": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "unmuteAllPreviewWarn": "Outputs that were muted on purpose get loud too. Single outputs can be unmuted with M.",
+  "levelEdit": "Edit",
+  "levelOperate": "Operate",
+  "levelLocked": "Locked",
+  "levelOperateBar": "Only level, mute and scene recall. Everything else is view only.",
+  "levelOperateShort": "Only level, mute, scenes.",
+  "levelLockedBar": "View only. Mute all still works; restoring needs unlocking.",
+  "levelLockedShort": "View only.",
+  "levelUnlockHold": "Hold 2 s: Edit",
+  "levelOperateHint": "Operate: only level, mute and scene recall. Hold 2 s to edit.",
+  "levelLockedHint": "Locked: view only. Hold 2 s to edit.",
+  "lockMenuTooltip": "Operating lock: {level}",
+  "@lockMenuTooltip": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "levelEditInfo": "Everything can be changed."
 }

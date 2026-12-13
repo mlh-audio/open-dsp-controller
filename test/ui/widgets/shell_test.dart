@@ -19,7 +19,7 @@ import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
 import 'package:open_dsp_controller/ui/widgets/sidebar.dart';
 import 'package:open_dsp_controller/ui/widgets/top_bar.dart';
 
-import '../flows/flows.dart' show muteAllHold, typeValue;
+import '../flows/flows.dart' show restoreHold, typeValue;
 import '../support/app_harness.dart';
 
 const host = '192.0.2.11';
@@ -318,7 +318,7 @@ void main() {
     testApp('UI lock: undo is off', (h) async {
       await h.tap(find.byKey(AppKeys.mute(host, 0)));
       await h.settle(const Duration(seconds: 1));
-      await h.tap(find.byKey(AppKeys.uiLock));
+      await h.choose(find.byKey(AppKeys.uiLock), AppKeys.lockLevel('operate'));
       expect(await h.controller.undo(), UndoOutcome.unavailable);
       expect(h.device(host).outputMuted(0), isTrue);
     });
@@ -337,13 +337,15 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(h.controller.fleet!.canRestoreMutes, isFalse);
       expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
-      expect(find.bySemanticsLabel('Hold 2 s to unmute all outputs'), findsOneWidget);
-      await h.hold(find.byKey(AppKeys.unmuteAll), muteAllHold);
+      expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);
+      expect(find.textContaining('previous state not known'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hold 2 s: All loud again'), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.unmuteAll), restoreHold);
       await h.settle(const Duration(seconds: 2));
       expect(h.device(host).outputMuted(3), isFalse, reason: 'unmute all, nothing to restore');
     });
 
-    testApp('restore keeps the stored state of an amp that is offline', (h) async {
+    testApp('restore leaves an offline amp alone and ends mute all', (h) async {
       const off = '192.0.2.13';
       final fleet = h.controller.fleet!;
       unawaited(fleet.muteAll());
@@ -355,7 +357,9 @@ void main() {
       await h.settle(const Duration(seconds: 3));
       final results = await pending;
       expect(results.map((r) => r.device.host), isNot(contains(off)));
-      expect(fleet.canRestoreMutes, isTrue, reason: '$off still to restore');
+      // Nothing is sent to it later without asking (DECISIONS 17).
+      expect(fleet.canRestoreMutes, isFalse);
+      expect(fleet.muteAllActive, isFalse);
       expect(h.device(host).outputMuted(0), isFalse);
       expect(h.device(host).outputMuted(3), isTrue, reason: 'muted before mute all');
     });

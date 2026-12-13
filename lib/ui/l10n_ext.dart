@@ -109,6 +109,8 @@ extension AppLocalizationsX on AppLocalizations {
       EventKind.deviceUnsupported => evDeviceUnsupported,
       EventKind.uiLocked => evUiLocked,
       EventKind.uiUnlocked => evUiUnlocked,
+      EventKind.uiOperate => evUiOperate,
+      EventKind.muteAllJoined => evMuteAllJoined,
       EventKind.writeConfirmed => evWriteConfirmed,
       EventKind.writeDeviating => evWriteDeviating,
       EventKind.writeFailed => evWriteFailed,

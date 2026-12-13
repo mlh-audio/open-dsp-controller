@@ -53,6 +53,38 @@ void main() {
       size: size,
     );
 
+    // Design v4 R4b: all muted (red bar with restore; one amp offline) and
+    // the "Betrieb" level (bar with the 2 s hold back to editing).
+    testApp(
+      'mute all $tag',
+      (h) async {
+        h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
+        await h.settle(const Duration(milliseconds: 4500));
+        await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 1300));
+        await h.settle(const Duration(seconds: 2));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/mute_all_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'operate level $tag',
+      (h) async {
+        h.controller.setLevel(OperatingLevel.operate);
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/operate_level_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     // Error catalogue (F1b): the top bar's problem list, and the help page
     // of an amp that went offline.
     testApp(

@@ -58,6 +58,13 @@ abstract final class AppKeys {
   static const uiLock = ValueKey('btn_ui_lock');
   static const uiUnlock = ValueKey('btn_ui_unlock');
   static const uiLockedBanner = ValueKey('ui_locked_banner');
+  static const lockedHint = ValueKey('locked_hint');
+  static ValueKey<String> lockLevel(String level) => ValueKey('menu_lock_$level');
+  static const muteAllBar = ValueKey('mute_all_bar');
+  static const muteAllRetry = ValueKey('btn_mute_all_retry');
+  static const muteAllDialog = ValueKey('dlg_mute_all');
+  static const muteAllDialogHold = ValueKey('btn_mute_all_dialog_hold');
+  static const holdPopover = ValueKey('hold_popover');
   static const moreMenu = ValueKey('btn_more');
   static const menuAbout = ValueKey('menu_about');
   static const menuSettings = ValueKey('menu_settings');

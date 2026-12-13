@@ -8,6 +8,34 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R4b: mute all and operating levels
+
+Second part of R4 (DECISIONS 10, 17): mute all with its memory and the
+three operating levels.
+
+#### Added
+- "Alle stummschalten": hold 1 s in the top bar, or Shift+Cmd+M (Windows
+  Ctrl+Shift+M) for a hold dialog. A hint explains it before the hold.
+- Red bar while all is muted: "Alle Ausgänge stumm · seit 14:00 · 3 von 3
+  erreichbaren Amps bestätigt · Demo Amp 4 offline", with "2 s halten:
+  Wiederherstellen" (preview of what gets loud) or, when the state from
+  before is not known, "2 s halten: Alle wieder laut". Not all amps
+  confirmed: the bar names them and offers "Erneut versuchen".
+- The state from before is saved with the show at once (`muteAll` in the
+  show file). After reopening the show the bar is back, and an amp that
+  comes back while all is muted is muted at once (logged).
+- Operating levels Bearbeiten / Betrieb (Cmd+L) / Gesperrt (Option+Cmd+L;
+  Windows Ctrl+L / Ctrl+Alt+L) from the lock menu. Betrieb allows only
+  level, mute and scene recall; Gesperrt nothing but navigation and mute
+  all. Back to Bearbeiten with a 2 s hold in the bar. Scrolling keeps
+  working; a press on a locked control says why nothing happens, and the
+  keyboard reaches only the allowed controls.
+
+#### Changed
+- Restoring needs Bearbeiten or Betrieb; muting all works on every level.
+- Restoring clears the memory; amps offline at that moment stay muted
+  and get nothing sent later without asking.
+
 ### R4a: design v4 app frame
 
 Third step of the design v4 implementation (part 1 of R4, DECISIONS 2, 11,

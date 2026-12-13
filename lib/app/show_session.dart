@@ -198,6 +198,7 @@ class ShowSession {
         g.peqConflicts.removeWhere((c) => c.member.ampId == amp.id);
       }
       pendingSend.remove(amp.id);
+      show.muteAll?.before.remove(amp.id);
       for (final s in show.scenes) {
         s.amps.remove(amp.id);
         s.storedIn.remove(amp.id);

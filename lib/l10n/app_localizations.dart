@@ -111,24 +111,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @lockUi.
-  ///
-  /// In en, this message translates to:
-  /// **'Lock controls (view only)'**
-  String get lockUi;
-
-  /// No description provided for @unlockHold.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to unlock'**
-  String get unlockHold;
-
-  /// No description provided for @uiLockedBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'View only – controls are locked'**
-  String get uiLockedBanner;
-
   /// No description provided for @moreMenu.
   ///
   /// In en, this message translates to:
@@ -708,13 +690,13 @@ abstract class AppLocalizations {
   /// No description provided for @evUiLocked.
   ///
   /// In en, this message translates to:
-  /// **'Controls locked'**
+  /// **'Operating lock: Locked (view only)'**
   String get evUiLocked;
 
   /// No description provided for @evUiUnlocked.
   ///
   /// In en, this message translates to:
-  /// **'Controls unlocked'**
+  /// **'Operating lock: Edit'**
   String get evUiUnlocked;
 
   /// No description provided for @severityInfo.
@@ -882,20 +864,14 @@ abstract class AppLocalizations {
   /// No description provided for @muteAllHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s to mute all outputs'**
+  /// **'Hold 1 s to mute all outputs'**
   String get muteAllHold;
 
   /// No description provided for @unmuteAllHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s to unmute all outputs'**
+  /// **'Hold 2 s: All loud again'**
   String get unmuteAllHold;
-
-  /// No description provided for @muteAllResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Mute all: {ok}/{total} amps confirmed'**
-  String muteAllResult(int ok, int total);
 
   /// No description provided for @unmuteAllResult.
   ///
@@ -1485,22 +1461,10 @@ abstract class AppLocalizations {
   /// **'Mute all'**
   String get muteAllShort;
 
-  /// No description provided for @unmuteAllShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Unmute all'**
-  String get unmuteAllShort;
-
-  /// No description provided for @unmuteRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'Muted · restore'**
-  String get unmuteRestore;
-
   /// No description provided for @unmuteRestoreHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: restore the mute states from before mute all'**
+  /// **'Hold 2 s: Restore'**
   String get unmuteRestoreHold;
 
   /// No description provided for @evMutesRestored.
@@ -7322,6 +7286,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amps, plural, =1{1 amp} other{{amps} amps}} · {channels, plural, =1{1 channel} other{{channels} channels}}'**
   String overviewSubtitle(int amps, int channels);
+
+  /// No description provided for @evUiOperate.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating lock: Operate (only level, mute, scene recall)'**
+  String get evUiOperate;
+
+  /// No description provided for @evMuteAllJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted on reconnect (mute all is active)'**
+  String get evMuteAllJoined;
+
+  /// No description provided for @muteAllHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}'**
+  String muteAllHintTitle(int outputs, int amps);
+
+  /// No description provided for @muteAllHintHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 1 s until the bar is full. Letting go cancels.'**
+  String get muteAllHintHold;
+
+  /// No description provided for @muteAllHintMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'The app remembers which outputs were muted before.'**
+  String get muteAllHintMemory;
+
+  /// No description provided for @muteAllHintOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is offline and cannot be muted.} other{{names} are offline and cannot be muted.}}'**
+  String muteAllHintOffline(int count, String names);
+
+  /// No description provided for @muteAllHintReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'An amp that comes back while all is muted is muted at once.'**
+  String get muteAllHintReturn;
+
+  /// No description provided for @muteAllDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all outputs?'**
+  String get muteAllDialogTitle;
+
+  /// No description provided for @muteBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All outputs muted'**
+  String get muteBarTitle;
+
+  /// No description provided for @muteBarSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {time}'**
+  String muteBarSince(String time);
+
+  /// No description provided for @muteBarConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{ok} of {total, plural, =1{1 reachable amp} other{{total} reachable amps}} confirmed'**
+  String muteBarConfirmed(int ok, int total);
+
+  /// No description provided for @muteBarOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} offline'**
+  String muteBarOffline(String names);
+
+  /// No description provided for @muteBarUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'previous state not known'**
+  String get muteBarUnknown;
+
+  /// No description provided for @muteBarPartialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all amps muted'**
+  String get muteBarPartialTitle;
+
+  /// No description provided for @muteBarPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} has not confirmed and may still be playing} other{{names} have not confirmed and may still be playing}}'**
+  String muteBarPartial(int count, String names);
+
+  /// No description provided for @muteBarRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get muteBarRetry;
+
+  /// No description provided for @restorePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore: back to the state of {time}'**
+  String restorePreviewTitle(String time);
+
+  /// No description provided for @restorePreviewLoud.
+  ///
+  /// In en, this message translates to:
+  /// **'Get loud again: {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}.'**
+  String restorePreviewLoud(int outputs, int amps);
+
+  /// No description provided for @restorePreviewStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay muted because they were muted before: {list}.'**
+  String restorePreviewStay(String list);
+
+  /// No description provided for @restorePreviewKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels and all other values were not changed.'**
+  String get restorePreviewKept;
+
+  /// No description provided for @unmuteAllPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All loud again: {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}'**
+  String unmuteAllPreviewTitle(int outputs, int amps);
+
+  /// No description provided for @unmuteAllPreviewWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Outputs that were muted on purpose get loud too. Single outputs can be unmuted with M.'**
+  String get unmuteAllPreviewWarn;
+
+  /// No description provided for @levelEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get levelEdit;
+
+  /// No description provided for @levelOperate.
+  ///
+  /// In en, this message translates to:
+  /// **'Operate'**
+  String get levelOperate;
+
+  /// No description provided for @levelLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get levelLocked;
+
+  /// No description provided for @levelOperateBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Only level, mute and scene recall. Everything else is view only.'**
+  String get levelOperateBar;
+
+  /// No description provided for @levelOperateShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Only level, mute, scenes.'**
+  String get levelOperateShort;
+
+  /// No description provided for @levelLockedBar.
+  ///
+  /// In en, this message translates to:
+  /// **'View only. Mute all still works; restoring needs unlocking.'**
+  String get levelLockedBar;
+
+  /// No description provided for @levelLockedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'View only.'**
+  String get levelLockedShort;
+
+  /// No description provided for @levelUnlockHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Edit'**
+  String get levelUnlockHold;
+
+  /// No description provided for @levelOperateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Operate: only level, mute and scene recall. Hold 2 s to edit.'**
+  String get levelOperateHint;
+
+  /// No description provided for @levelLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked: view only. Hold 2 s to edit.'**
+  String get levelLockedHint;
+
+  /// No description provided for @lockMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating lock: {level}'**
+  String lockMenuTooltip(String level);
+
+  /// No description provided for @levelEditInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything can be changed.'**
+  String get levelEditInfo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

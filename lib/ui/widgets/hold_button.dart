@@ -28,7 +28,16 @@ class HoldButton extends StatefulWidget {
     this.level = HoldLevel.confirm,
     this.filled = false,
     this.enabled = true,
+    this.onHolding,
+    this.onAlert = false,
   });
+
+  /// Called with true when the hold starts and false when it ends (done
+  /// or let go): popovers that explain what the hold does (DECISIONS 17).
+  final ValueChanged<bool>? onHolding;
+
+  /// Drawn on the red state bar: a light button that fills white.
+  final bool onAlert;
 
   final IconData icon;
   final String label;
@@ -57,15 +66,37 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
   void _onStatus(AnimationStatus s) {
     if (s == AnimationStatus.completed) {
       _progress.value = 0;
+      _holding(false);
       widget.onConfirmed();
     }
+  }
+
+  bool _isHolding = false;
+
+  void _holding(bool on) {
+    if (_isHolding == on) return;
+    _isHolding = on;
+    widget.onHolding?.call(on);
+  }
+
+  void _press() {
+    _holding(true);
+    _progress.forward(from: 0);
   }
 
   /// The button can be gone already when the finger lifts (the confirmed
   /// action replaced it).
   void _release() {
-    if (!mounted || _progress.isCompleted) return;
+    if (!mounted) return;
+    _holding(false);
+    if (_progress.isCompleted) return;
     _progress.reverse();
+  }
+
+  @override
+  void didUpdateWidget(HoldButton old) {
+    super.didUpdateWidget(old);
+    if (old.hold != widget.hold) _progress.duration = widget.hold;
   }
 
   @override
@@ -77,7 +108,11 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    final c = widget.level == HoldLevel.danger ? t.error : t.accent;
+    final c = widget.onAlert
+        ? Colors.white
+        : widget.level == HoldLevel.danger
+        ? t.error
+        : t.accent;
     final enabled = widget.enabled;
     final Widget body;
     if (widget.text == null) {
@@ -113,7 +148,11 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
             borderRadius: BorderRadius.circular(AppRadii.control),
             child: Container(
               height: 32,
-              color: widget.filled ? c : t.bgControl,
+              color: widget.onAlert
+                  ? Colors.white.withValues(alpha: 0.22)
+                  : widget.filled
+                  ? c
+                  : t.bgControl,
               child: AnimatedBuilder(
                 animation: _progress,
                 builder: (context, child) => Stack(
@@ -137,7 +176,9 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                   child: AnimatedBuilder(
                     animation: _progress,
                     builder: (context, _) {
-                      final fg = !enabled
+                      final fg = widget.onAlert
+                          ? (_progress.value > 0.5 ? t.mute : Colors.white)
+                          : !enabled
                           ? t.textTertiary
                           : (widget.filled || _progress.value > 0.5)
                           ? onFill
@@ -171,7 +212,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
       child: Tooltip(
         message: widget.label,
         child: Listener(
-          onPointerDown: enabled ? (_) => _progress.forward(from: 0) : null,
+          onPointerDown: enabled ? (_) => _press() : null,
           onPointerUp: (_) => _release(),
           onPointerCancel: (_) => _release(),
           child: body,

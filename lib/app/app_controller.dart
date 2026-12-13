@@ -47,6 +47,21 @@ export 'undo_history.dart' show UndoOutcome, UndoStep;
 /// from the show's states take the edits, nothing is sent to a network.
 enum AppMode { live, demo, offline }
 
+/// Operating lock (DECISIONS 10): three fixed levels, switched in the top
+/// bar (⌘L Betrieb, ⌥⌘L Gesperrt). Back to Bearbeiten needs a 2 s hold.
+enum OperatingLevel {
+  /// Bearbeiten: everything.
+  edit,
+
+  /// Betrieb: only level, mute and scene recall (also on the live page);
+  /// everything else view only.
+  operate,
+
+  /// Gesperrt: view only; "Alle stummschalten" still works, restoring
+  /// needs unlocking.
+  locked,
+}
+
 /// Outcome of `Open show file`.
 enum ShowFileOpen { opened, cancelled, invalid, newer }
 
@@ -133,6 +148,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
       session: () => _show,
       fleet: () => _fleet,
       uiLocked: () => _uiLocked,
+      // Betrieb may recall scenes (DECISIONS 10); Gesperrt may not.
+      recallLocked: () => _level == OperatingLevel.locked,
       clock: this.eventLog.now,
       onOutcome: _logScene,
       offline: () => _mode == AppMode.offline,
@@ -235,10 +252,26 @@ class AppController extends ChangeNotifier implements ProblemSource {
   @override
   AppProblem? get transportProblem => _transportProblem;
 
-  bool _uiLocked = false;
+  OperatingLevel _level = OperatingLevel.edit;
 
-  /// View-only lock (section 3.1). App-side only.
+  /// Operating lock (DECISIONS 10): Bearbeiten, Betrieb (only level, mute
+  /// and scene recall) or Gesperrt (view only; mute all still works).
+  /// App-side only.
+  OperatingLevel get level => _level;
+
+  bool get _uiLocked => _level != OperatingLevel.edit;
+
+  /// Editing is locked (Betrieb or Gesperrt): every change except level,
+  /// mute and scene recall is refused.
   bool get uiLocked => _uiLocked;
+
+  /// Level, mute and scene recall are locked too (Gesperrt).
+  bool get operateLocked => _level == OperatingLevel.locked;
+
+  DateTime? _muteAllSince;
+
+  /// When the active "mute all" started (wall clock); null when not active.
+  DateTime? get muteAllSince => (_fleet?.muteAllActive ?? false) ? _muteAllSince : null;
 
   bool _disposed = false;
 
@@ -698,7 +731,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     final old = _fleet;
     _fleet = null;
     _mode = null;
-    _uiLocked = false;
+    _level = OperatingLevel.edit;
     if (old != null) {
       old.removeListener(notifyListeners);
       await old.shutdown();
@@ -824,6 +857,15 @@ class AppController extends ChangeNotifier implements ProblemSource {
       next.addListener(notifyListeners);
       next.start();
       _show?.capture(next);
+      // An active "mute all" saved with the show carries on: returning amps
+      // are muted at once (DECISIONS 17). Offline nothing is sent.
+      final record = _show?.show.muteAll;
+      if (record != null && mode != AppMode.offline) {
+        _muteAllSince = record.since.toLocal();
+        next.loadMuteAll({
+          for (final e in record.before.entries) ?_show!.show.ampOrNull(e.key)?.host: e.value,
+        });
+      }
       // Live without a known amp: show the discovery list right away.
       if (mode == AppMode.live && next.devices.isEmpty) next.setDiscoveryOpen(true);
     }
@@ -833,6 +875,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   void _logHealth(FleetDevice d, FleetHealth from, FleetHealth to) {
     if (to == FleetHealth.inSync) d.confirmedAt = eventLog.now();
+    if (d.controllable && (_fleet?.muteAllActive ?? false)) unawaited(_muteJoining(d));
     // Right after connecting the first heartbeat is still on its way; that
     // short "stale" is not news.
     if (to == FleetHealth.telemetryStale &&
@@ -1043,12 +1086,61 @@ class AppController extends ChangeNotifier implements ProblemSource {
   void refreshDevice(String host) => unawaited(_fleet?.refresh(host));
 
   /// Mutes (or unmutes) every output of every online amp; logs per amp.
-  /// Not while the UI is locked (addendum 8).
+  /// Muting works on every lock level, also Gesperrt (DECISIONS 17: the
+  /// emergency action); unmuting ("Alle wieder laut") needs Betrieb or
+  /// Bearbeiten. Not offline (nothing is sent). The state is saved with
+  /// the show right away.
   Future<List<FleetMuteResult>> muteAll({bool muted = true}) async {
-    if (_uiLocked) return const [];
-    final r = await _fleet?.muteAll(muted: muted) ?? const <FleetMuteResult>[];
+    final f = _fleet;
+    if (f == null || _mode == AppMode.offline || (!muted && operateLocked)) return const [];
+    if (muted && !f.muteAllActive) _muteAllSince = eventLog.now();
+    final r = await f.muteAll(muted: muted);
     _reportMuteResults(r, muted: muted);
+    _saveMuteAll();
     return r;
+  }
+
+  /// Writes the active "mute all" into the show (or removes it) and saves
+  /// at once, so a crash or restart keeps it (DECISIONS 17).
+  void _saveMuteAll() {
+    final s = _show;
+    final f = _fleet;
+    if (s == null || f == null || _mode == AppMode.offline) return;
+    final MuteAllRecord? next;
+    if (f.muteAllActive) {
+      next = MuteAllRecord(
+        since: (_muteAllSince ?? eventLog.now()).toUtc(),
+        before: {
+          for (final e in f.muteSnapshot.entries)
+            if (s.ampOf(e.key) case final a?) a.id: List.of(e.value),
+        },
+      );
+    } else {
+      next = null;
+    }
+    final had = s.show.muteAll;
+    if (had == null && next == null) return;
+    s.show.muteAll = next;
+    s.dirty = true;
+    if (!s.demo) unawaited(saveShow());
+  }
+
+  /// An amp reached while "mute all" is active is muted at once (safer, no
+  /// question, logged; DECISIONS 17).
+  Future<void> _muteJoining(FleetDevice d) async {
+    final f = _fleet;
+    if (f == null || !f.muteAllActive || _mode == AppMode.offline) return;
+    final r = await f.muteJoining(d.host);
+    if (r == null) return;
+    eventLog.add(
+      EventKind.muteAllJoined,
+      r.ok ? EventSeverity.info : EventSeverity.warning,
+      device: d.displayName,
+      detail: r.ok ? null : (r.error ?? 'deviating'),
+      code: r.ok ? null : r.problem?.code,
+    );
+    if (!r.ok) _reportMuteResults([r], muted: true);
+    _saveMuteAll();
   }
 
   /// A mute all that did not reach every amp stays in the problem list
@@ -1079,12 +1171,14 @@ class AppController extends ChangeNotifier implements ProblemSource {
     );
   }
 
-  /// Unmute after mute all: restores the previous mute states.
+  /// Unmute after mute all: restores the previous mute states. Needs
+  /// Betrieb or Bearbeiten (restore from Gesperrt needs unlocking first).
   Future<List<FleetMuteResult>> restoreMutes() async {
-    if (_uiLocked) return const [];
+    if (operateLocked || _mode == AppMode.offline) return const [];
     final r = await _fleet?.restoreMutes() ?? const <FleetMuteResult>[];
     if (r.isNotEmpty) eventLog.add(EventKind.mutesRestored, EventSeverity.info);
     _reportMuteResults(r, muted: false);
+    _saveMuteAll();
     return r;
   }
 
@@ -1211,19 +1305,24 @@ class AppController extends ChangeNotifier implements ProblemSource {
     notifyListeners();
   }
 
-  void lockUi() {
-    if (_uiLocked) return;
-    _uiLocked = true;
-    eventLog.add(EventKind.uiLocked, EventSeverity.info);
+  /// Switches the operating lock (DECISIONS 10). Stricter levels are
+  /// instant; the UI asks for a 2 s hold before going back to Bearbeiten.
+  void setLevel(OperatingLevel next) {
+    if (next == _level) return;
+    _level = next;
+    eventLog.add(switch (next) {
+      OperatingLevel.edit => EventKind.uiUnlocked,
+      OperatingLevel.operate => EventKind.uiOperate,
+      OperatingLevel.locked => EventKind.uiLocked,
+    }, EventSeverity.info);
     notifyListeners();
   }
 
-  void unlockUi() {
-    if (!_uiLocked) return;
-    _uiLocked = false;
-    eventLog.add(EventKind.uiUnlocked, EventSeverity.info);
-    notifyListeners();
-  }
+  /// Gesperrt: view only, mute all still works.
+  void lockUi() => setLevel(OperatingLevel.locked);
+
+  /// Back to Bearbeiten (after the 2 s hold).
+  void unlockUi() => setLevel(OperatingLevel.edit);
 
   /// Stops every timer and closes the network. Tests await this before
   /// they end.

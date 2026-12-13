@@ -106,12 +106,12 @@ Future<void> manualIpFlow(AppHarness h) async {
 
 /// Lock, try a control, navigate, unlock by holding.
 Future<void> uiLockFlow(AppHarness h) async {
-  await h.tap(find.byKey(AppKeys.uiLock));
+  await h.choose(find.byKey(AppKeys.uiLock), AppKeys.lockLevel('operate'));
   expect(h.controller.uiLocked, isTrue);
   await h.tap(find.byKey(AppKeys.navSettings));
   expect(find.byKey(AppKeys.screenSettings), findsOneWidget);
   final g = await h.tester.startGesture(h.tester.getCenter(find.byKey(AppKeys.uiUnlock)));
-  await h.settle(const Duration(milliseconds: 1200));
+  await h.settle(restoreHold);
   await g.up();
   await h.settle();
   expect(h.controller.uiLocked, isFalse);
@@ -163,10 +163,11 @@ Future<void> quickControlsFlow(AppHarness h, {String host = '192.0.2.11'}) async
   expect(DeviceParameter.standby.decode(amp.image), isFalse);
 }
 
-/// Demo: one output is muted on purpose; hold "mute all" for 2 s (a short
-/// press or a 1 s hold does nothing), every output of every amp is muted;
-/// then hold "unmute": the previous states come back, the output muted on
-/// purpose stays muted (design addendum 8).
+/// Demo: one output is muted on purpose; hold "mute all" for 1 s (a short
+/// press or a half-second hold does nothing), every output of every amp is
+/// muted and the red bar shows; then hold "Wiederherstellen" for 2 s: the
+/// previous states come back, the output muted on purpose stays muted
+/// (DECISIONS 17).
 Future<void> muteAllFlow(AppHarness h) async {
   bool allMuted(bool muted) => DemoFleet.hosts.every(
     (host) => List.generate(
@@ -194,26 +195,35 @@ Future<void> muteAllFlow(AppHarness h) async {
   await h.tap(find.byKey(AppKeys.muteAll));
   await h.settle(const Duration(seconds: 1));
   expect(allMuted(true), isFalse, reason: 'a tap is not a hold');
-  await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 1200));
+  await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 500));
   await h.settle(const Duration(seconds: 1));
-  expect(allMuted(true), isFalse, reason: 'mute all needs 2 s');
+  expect(allMuted(true), isFalse, reason: 'mute all needs 1 s');
 
   await h.hold(find.byKey(AppKeys.muteAll), muteAllHold);
   await h.settle(const Duration(seconds: 2));
   expect(allMuted(true), isTrue);
-  expect(find.byKey(AppKeys.muteAllResult), findsOneWidget);
+  expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);
+  expect(find.textContaining('4 of 4 reachable amps confirmed'), findsOneWidget);
   expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
 
+  // A 1 s hold does not restore (2 s).
   await h.hold(find.byKey(AppKeys.unmuteAll), muteAllHold);
+  await h.settle(const Duration(seconds: 1));
+  expect(allMuted(true), isTrue, reason: 'restore needs 2 s');
+
+  await h.hold(find.byKey(AppKeys.unmuteAll), restoreHold);
   await h.settle(const Duration(seconds: 2));
   expect(kept.decode(h.demo.amp(host).image), isTrue, reason: 'muted on purpose stays muted');
   expect(mutes(), before, reason: 'every output back to its state before mute all');
-  expect(find.byKey(AppKeys.muteAll), findsOneWidget);
+  expect(find.byKey(AppKeys.muteAllBar), findsNothing);
   expect(h.controller.fleet!.canRestoreMutes, isFalse);
 }
 
-/// Hold time of mute all plus a margin (addendum 8: 2 s).
-const muteAllHold = Duration(milliseconds: 2300);
+/// Hold time of mute all plus a margin (DECISIONS 17: 1 s).
+const muteAllHold = Duration(milliseconds: 1300);
+
+/// Hold time of restore / "Alle wieder laut" plus a margin (2 s).
+const restoreHold = Duration(milliseconds: 2300);
 
 /// Live on a simulated network: the discovery list shows MAC, status,
 /// network state and the IP problem flag; opening an amp only reads.

@@ -13,6 +13,7 @@ import 'block_chain.dart';
 import 'dynamics_panels.dart' show LimiterReductionBar;
 import 'eq/eq_graph.dart';
 import 'group_widgets.dart';
+import 'operate_gate.dart';
 import 'panel.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
@@ -66,28 +67,32 @@ class _ChannelControlsState extends State<ChannelControls> {
     final volume = device.volume(ch, io);
     final locale = Localizations.localeOf(context).toLanguageTag();
 
-    final volumeField = SyncParameterField(
-      key: AppKeys.channelVolume(host, channel.id),
-      label: l10n.fieldLevel,
-      semanticLabel: l10n.channelField(number, l10n.fieldLevel),
-      showLabel: widget.inline,
-      value: volume,
-      state: device.stateOf(volP),
-      unit: 'dB',
-      min: limits.volumeDb.min,
-      max: limits.volumeDb.max,
-      dragStep: 0.5,
-      enabled: device.canWrite(volP),
-      valueStyle: widget.inline ? null : AppText.displayValue,
-      onSubmitted: (v) => fleet.setParameter(host, volP, v),
+    final volumeField = OperateAllowed(
+      child: SyncParameterField(
+        key: AppKeys.channelVolume(host, channel.id),
+        label: l10n.fieldLevel,
+        semanticLabel: l10n.channelField(number, l10n.fieldLevel),
+        showLabel: widget.inline,
+        value: volume,
+        state: device.stateOf(volP),
+        unit: 'dB',
+        min: limits.volumeDb.min,
+        max: limits.volumeDb.max,
+        dragStep: 0.5,
+        enabled: device.canWrite(volP),
+        valueStyle: widget.inline ? null : AppText.displayValue,
+        onSubmitted: (v) => fleet.setParameter(host, volP, v),
+      ),
     );
-    final mute = MuteSquare(
-      key: AppKeys.channelMute(host, channel.id),
-      label: l10n.channelField(number, l10n.fieldMute),
-      value: device.muted(ch, io),
-      state: device.stateOf(muteP),
-      enabled: device.canWrite(muteP),
-      onChanged: (v) => fleet.setParameter(host, muteP, v),
+    final mute = OperateAllowed(
+      child: MuteSquare(
+        key: AppKeys.channelMute(host, channel.id),
+        label: l10n.channelField(number, l10n.fieldMute),
+        value: device.muted(ch, io),
+        state: device.stateOf(muteP),
+        enabled: device.canWrite(muteP),
+        onChanged: (v) => fleet.setParameter(host, muteP, v),
+      ),
     );
     final delayField = SyncParameterField(
       key: AppKeys.channelDelay(host, channel.id),

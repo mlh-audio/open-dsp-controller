@@ -25,6 +25,8 @@ enum EventKind {
   deviceUnsupported,
   uiLocked,
   uiUnlocked,
+  uiOperate,
+  muteAllJoined,
   writeConfirmed,
   writeDeviating,
   writeFailed,
