@@ -154,19 +154,19 @@ void main() {
     });
 
     test('a second bind on the same port fails with NET_PORT_IN_USE', () async {
-      // Port 0 picks a free port.
-      final probe = await RawDatagramSocket.bind(InternetAddress.loopbackIPv4, 0);
-      final port = probe.port;
-      probe.close();
-      final holder = await UdpDatagramTransport.bind(
-        address: InternetAddress.loopbackIPv4,
-        port: port,
+      // Port 0 picks a free port; the holder keeps it, so no other test
+      // running in parallel can take it between probing and binding.
+      final holder = await RawDatagramSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+        reuseAddress: false,
       );
+      final port = holder.port;
       await expectLater(
         UdpDatagramTransport.bind(address: InternetAddress.loopbackIPv4, port: port),
         throwsA(isA<TransportException>().having((e) => e.code, 'code', ProblemCode.netPortInUse)),
       );
-      await holder.close();
+      holder.close();
     });
   });
 }
