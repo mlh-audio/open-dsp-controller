@@ -70,7 +70,7 @@ void main() {
 
   testApp('German UI', (h) async {
     expect(find.text('Übersicht'), findsWidgets);
-    expect(find.text('DEMO – kein echter Verstärker'), findsOneWidget);
+    expect(find.text('DEMO – kein echter Amp'), findsOneWidget);
     expect(find.text('4/4 synchron'), findsOneWidget);
   }, settings: const AppSettings(language: AppLanguage.german));
 }

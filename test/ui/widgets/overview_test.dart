@@ -46,7 +46,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(AppKeys.device(host)),
-          matching: find.bySemanticsLabel(RegExp(r'^Aus 1 Lautstärke, −3,0 dB, bestätigt$')),
+          matching: find.bySemanticsLabel(RegExp(r'^Aus 1 Pegel, −3,0 dB, bestätigt$')),
         ),
         findsOneWidget,
       );

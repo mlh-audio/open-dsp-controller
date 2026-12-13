@@ -380,7 +380,7 @@
   },
   "retry": "Retry",
   "evWriteConfirmed": "Confirmed",
-  "evWriteDeviating": "Device kept another value",
+  "evWriteDeviating": "Amp kept another value",
   "evWriteFailed": "Not confirmed",
   "evMuteAll": "All outputs muted",
   "evUnmuteAll": "All outputs unmuted",
@@ -1394,7 +1394,7 @@
   "deqCrossovers": "Crossovers (read only)",
   "deqRelease": "Release",
   "deqKnee": "Knee",
-  "deviceSegment": "Device",
+  "deviceSegment": "Amp",
   "deviceOperation": "Operation",
   "rotaryLock": "Rotary lock",
   "rotaryLocked": "locked",
@@ -1447,7 +1447,7 @@
     }
   },
   "identifyFailed": "The amp did not confirm identify.",
-  "deviceInfoTitle": "Device info",
+  "deviceInfoTitle": "Amp info",
   "deviceSerial": "Serial number",
   "deviceSerialUnset": "not set",
   "deviceRunTime": "Operating hours",
@@ -1464,7 +1464,7 @@
   },
   "deviceMac": "MAC",
   "readAgain": "Read again",
-  "deviceInfoFailed": "Device info could not be read.",
+  "deviceInfoFailed": "Amp info could not be read.",
   "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open.",
   "evFirLoaded": "FIR loaded",
   "evFirRemoved": "FIR removed",
@@ -2333,7 +2333,7 @@
   },
   "sceneGroupEq": "group EQ changes",
   "sceneGroupUnchanged": "unchanged",
-  "sceneAmpViaSlot": "device recall from slot {slot}",
+  "sceneAmpViaSlot": "recall in the amp from slot {slot}",
   "@sceneAmpViaSlot": {
     "placeholders": {
       "slot": {
@@ -2548,7 +2548,7 @@
   "evPresetExported": "Preset file exported",
   "toolsTitle": "Tools",
   "toolsIntro": "Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.",
-  "toolsSlots": "Device slots …",
+  "toolsSlots": "Amp slots …",
   "toolsExport": "Export .sd …",
   "toolsImport": "Import .sd …",
   "toolsOffline": "Not available offline: nothing is sent to amps.",
@@ -2697,7 +2697,7 @@
       }
     }
   },
-  "importFileDevice": "Device in file",
+  "importFileDevice": "Amp in file",
   "importFileScene": "Scene",
   "importFilePlatform": "Platform",
   "importPlatformOlder": "older (2232 bytes)",
@@ -3000,7 +3000,7 @@
       }
     }
   },
-  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).",
+  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Amp › Power class and bridge).",
   "evSpeakerPresetApplied": "Speaker preset applied",
   "evSpeakerPresetUnlocked": "Speaker preset unlocked",
   "evSpeakerPresetLocked": "Speaker preset locked",

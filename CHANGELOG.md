@@ -8,6 +8,24 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Cleanup 3: one glossary for the German texts
+
+Third cleanup PR from the December 2026 audit: the German texts use the
+agreed terms (design review, December 2026).
+
+#### Changed
+- "Amp" everywhere instead of "Verstärker" (about 170 texts) and instead
+  of "Gerät" where the amp is meant (`Am Amp geändert`, `Amp-Seite`,
+  `Amp-Daten`); "Gerät" stays only for other devices on the network.
+- "Speicherplatz" instead of "Platz" and "Slot" for the amp's scene memory.
+- "Pegel" instead of "Vol" (overview column) and "Lautstärke" (screen
+  reader label).
+- "Alle stumm" instead of "Alles stumm" on the button, as in the rest of
+  the app.
+- English: "Amp" instead of "Device" for the Amp page segment and its
+  texts (`Amp info`, `Amp slots …`).
+- Goldens updated for the new words.
+
 ### Cleanup 2: dead code and leftovers
 
 Second cleanup PR from the December 2026 audit (items B1–B9). No visible

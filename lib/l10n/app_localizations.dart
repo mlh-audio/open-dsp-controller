@@ -1122,7 +1122,7 @@ abstract class AppLocalizations {
   /// No description provided for @evWriteDeviating.
   ///
   /// In en, this message translates to:
-  /// **'Device kept another value'**
+  /// **'Amp kept another value'**
   String get evWriteDeviating;
 
   /// No description provided for @evWriteFailed.
@@ -4224,7 +4224,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceSegment.
   ///
   /// In en, this message translates to:
-  /// **'Device'**
+  /// **'Amp'**
   String get deviceSegment;
 
   /// No description provided for @deviceOperation.
@@ -4338,7 +4338,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceInfoTitle.
   ///
   /// In en, this message translates to:
-  /// **'Device info'**
+  /// **'Amp info'**
   String get deviceInfoTitle;
 
   /// No description provided for @deviceSerial.
@@ -4380,7 +4380,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceInfoFailed.
   ///
   /// In en, this message translates to:
-  /// **'Device info could not be read.'**
+  /// **'Amp info could not be read.'**
   String get deviceInfoFailed;
 
   /// No description provided for @deviceInfoNote.
@@ -5880,7 +5880,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneAmpViaSlot.
   ///
   /// In en, this message translates to:
-  /// **'device recall from slot {slot}'**
+  /// **'recall in the amp from slot {slot}'**
   String sceneAmpViaSlot(int slot);
 
   /// No description provided for @sceneAmpViaImport.
@@ -6300,7 +6300,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolsSlots.
   ///
   /// In en, this message translates to:
-  /// **'Device slots …'**
+  /// **'Amp slots …'**
   String get toolsSlots;
 
   /// No description provided for @toolsExport.
@@ -6528,7 +6528,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFileDevice.
   ///
   /// In en, this message translates to:
-  /// **'Device in file'**
+  /// **'Amp in file'**
   String get importFileDevice;
 
   /// No description provided for @importFileScene.
@@ -7020,7 +7020,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterBridgeCheck.
   ///
   /// In en, this message translates to:
-  /// **'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).'**
+  /// **'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Amp › Power class and bridge).'**
   String get limiterBridgeCheck;
 
   /// No description provided for @evSpeakerPresetApplied.
