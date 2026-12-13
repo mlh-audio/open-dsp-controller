@@ -76,7 +76,8 @@ void main() {
     expect(h.device(a1).outputVolume(2), -1); // was 0
     expect(h.device(a2).outputVolume(1), -4);
     expect(h.controller.groups.group(id)!.volumeOffsetDb, -1);
-    expect(find.bySemanticsLabel(RegExp(r'^Group Mains, −1\.0 dB relative$')), findsOneWidget);
+    // The sidebar names the group with its channel count.
+    expect(find.bySemanticsLabel('Mains, 3 channels'), findsOneWidget);
     // Exact entry.
     await h.tap(find.byKey(AppKeys.groupOffset(id)));
     await h.tester.enterText(find.byType(TextField).last, '-3');

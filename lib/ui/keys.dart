@@ -38,7 +38,6 @@ abstract final class AppKeys {
 
   // Top bar.
   static const topBarTitle = ValueKey('top_bar_title');
-  static const connectionState = ValueKey('connection_state');
   static const inspectorToggle = ValueKey('btn_inspector');
   static const undo = ValueKey('btn_undo');
   static const redo = ValueKey('btn_redo');
@@ -53,7 +52,6 @@ abstract final class AppKeys {
   static ValueKey<String> inspectorTelemetry(String host, int ch) =>
       ValueKey('insp_tel_${host}_$ch');
 
-  static const fleetSummary = ValueKey('fleet_summary');
   static const modeLive = ValueKey('btn_mode_live');
   static const modeDemo = ValueKey('btn_mode_demo');
   static const demoBanner = ValueKey('demo_banner');
@@ -566,6 +564,9 @@ abstract final class AppKeys {
   static const menuOpenShowFile = ValueKey('menu_open_show_file');
   static const startOpenShowFile = ValueKey('btn_start_open_show_file');
   static const offlineBanner = ValueKey('offline_banner');
+  static const offlineBadge = ValueKey('offline_badge');
+  static const statusBarSummary = ValueKey('status_bar_summary');
+  static ValueKey<String> confirmationLine(String host) => ValueKey('confirmation_line_$host');
   static const offlineConnect = ValueKey('btn_offline_connect');
   static const syncBanner = ValueKey('sync_banner');
   static const syncReview = ValueKey('btn_sync_review');

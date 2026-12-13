@@ -8,14 +8,16 @@ import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'hold_button.dart';
-import 'panel.dart';
 import 'problems.dart';
 import 'show_sync_dialog.dart' show openShowFileWithMessage, saveShowFileWithMessage;
-import 'state_badges.dart';
+import 'sidebar.dart' show ModeBadge;
 
-/// Top bar (design addendum 3): screen title, sync summary, undo/redo,
-/// connection state, mute all, UI lock, inspector toggle and the menu
-/// (settings, about, demo show).
+/// Top bar (design v4 R4): screen title and subtitle on the left; undo,
+/// redo, the problem counter, mute all, the lock, the inspector toggle and
+/// the menu (settings, about, demo show, show files) on the right. The amps
+/// summary lives in the status bar, the mode label (DEMO / OFFLINE) in the
+/// sidebar; without the sidebar it sits next to the title
+/// ([showModeBadge]).
 class TopBar extends StatelessWidget {
   const TopBar({
     super.key,
@@ -30,7 +32,11 @@ class TopBar extends StatelessWidget {
     this.onMenu,
     this.onJump,
     this.onOpenLog,
+    this.showModeBadge = false,
   });
+
+  /// Shows `DEMO` / `OFFLINE` next to the title (sidebar hidden).
+  final bool showModeBadge;
 
   final AppController controller;
   final String title;
@@ -66,14 +72,19 @@ class TopBar extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        // iPad portrait and small windows: pills without words.
+        // iPad portrait and small windows: counter without words.
         final narrow = box.maxWidth < 900;
-        // The connection state needs the room of a wide window.
-        final roomy = box.maxWidth >= 1080;
+        final badge = !showModeBadge
+            ? null
+            : switch (c.mode) {
+                AppMode.demo => l10n.badgeDemo,
+                AppMode.offline => l10n.badgeOffline,
+                _ => null,
+              };
         return Container(
           height: height,
           decoration: BoxDecoration(
-            color: t.bgCanvas,
+            color: t.bgToolbar,
             border: Border(bottom: BorderSide(color: t.borderHairline)),
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
@@ -94,35 +105,39 @@ class TopBar extends StatelessWidget {
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
               const SizedBox(width: AppSpace.xs),
-              Flexible(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Expanded(
+                child: Row(
                   children: [
-                    Text(
-                      title,
-                      key: AppKeys.topBarTitle,
-                      style: AppText.screenTitle.copyWith(color: t.textPrimary),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: AppText.label.copyWith(color: t.textTertiary),
-                        overflow: TextOverflow.ellipsis,
+                    Flexible(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            key: AppKeys.topBarTitle,
+                            style: AppText.screenTitle.copyWith(color: t.textPrimary),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle!,
+                              style: AppText.label.copyWith(color: t.textTertiary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
                       ),
+                    ),
+                    if (badge != null) ...[
+                      const SizedBox(width: AppSpace.s),
+                      ModeBadge(
+                        badge,
+                        key: c.mode == AppMode.demo ? AppKeys.demoBanner : AppKeys.offlineBadge,
+                      ),
+                    ],
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpace.m),
-              _FleetSummary(fleet: fleet, compact: narrow, offline: c.mode == AppMode.offline),
-              const SizedBox(width: AppSpace.s),
-              ProblemCounter(
-                controller: c,
-                onJump: onJump ?? (_) {},
-                onOpenLog: onOpenLog ?? () {},
-              ),
-              const Spacer(),
               IconButton(
                 key: AppKeys.undo,
                 tooltip: undoStep == null
@@ -140,7 +155,13 @@ class TopBar extends StatelessWidget {
                 icon: const Icon(Icons.redo_rounded, size: 20),
               ),
               const SizedBox(width: AppSpace.s),
-              if (roomy) ...[_ConnectionState(controller: c), const SizedBox(width: AppSpace.s)],
+              ProblemCounter(
+                controller: c,
+                compact: narrow,
+                onJump: onJump ?? (_) {},
+                onOpenLog: onOpenLog ?? () {},
+              ),
+              const SizedBox(width: AppSpace.s),
               MuteAllButton(controller: c, compact: narrow),
               const SizedBox(width: AppSpace.xs),
               if (locked)
@@ -241,115 +262,6 @@ class TopBar extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// `● 4/4 in sync`, or the worst state with its count (section 3.1).
-class _FleetSummary extends StatelessWidget {
-  const _FleetSummary({required this.fleet, required this.compact, this.offline = false});
-  final Fleet? fleet;
-  final bool compact;
-
-  /// Offline stand-ins are never "in sync" with anything: say offline instead.
-  final bool offline;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = AppTokens.of(context);
-    final summary = fleet?.summary;
-    final total = fleet?.devices.length ?? 0;
-    final String text;
-    final FleetHealth? health;
-    if (offline) {
-      text = l10n.summaryOffline(total);
-      health = null;
-    } else if (summary == null) {
-      text = l10n.summaryNoDevices;
-      health = null;
-    } else if (summary.health == FleetHealth.inSync) {
-      text = l10n.summaryAllInSync(summary.count, total);
-      health = FleetHealth.inSync;
-    } else {
-      text = l10n.summaryWorst(summary.count, l10n.health(summary.health));
-      health = summary.health;
-    }
-    final look = health == null ? null : healthLook(health, t);
-    return Semantics(
-      key: AppKeys.fleetSummary,
-      label: text,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: text,
-        child: Pill(
-          color: look?.color,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (look != null) StatusIcon(look, size: 14) else const SizedBox.shrink(),
-              if (!compact || look == null) ...[
-                const SizedBox(width: 6),
-                Text(
-                  text,
-                  style: AppText.label.copyWith(
-                    color: health == FleetHealth.error ? t.error : t.textSecondary,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Connection state of the show (addendum decision 4): connected amps, or
-/// the demo show.
-class _ConnectionState extends StatelessWidget {
-  const _ConnectionState({required this.controller});
-  final AppController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final fleet = controller.fleet;
-    final demo = controller.mode == AppMode.demo;
-    final offline = controller.mode == AppMode.offline;
-    final online = fleet?.controllableDevices.length ?? 0;
-    final text = demo
-        ? l10n.connectionDemo
-        : offline
-        ? l10n.connectionOffline
-        : online == 0
-        ? l10n.connectionNone
-        : l10n.connectionConnected(online);
-    final tint = demo ? t.demoFrame : (offline ? t.offlineFrame : null);
-    return Semantics(
-      key: AppKeys.connectionState,
-      label: text,
-      excludeSemantics: true,
-      child: Pill(
-        color: tint,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              demo
-                  ? Icons.science_outlined
-                  : offline
-                  ? Icons.cloud_off_rounded
-                  : Icons.link_rounded,
-              size: 14,
-              color: tint ?? t.textSecondary,
-            ),
-            const SizedBox(width: 6),
-            Text(text, style: AppText.label.copyWith(color: tint ?? t.textSecondary)),
-          ],
-        ),
-      ),
     );
   }
 }

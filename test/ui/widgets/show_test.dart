@@ -71,7 +71,7 @@ void main() {
         expect(h.controller.mode, AppMode.demo);
         await h.settle(const Duration(seconds: 31));
         expect(library.saves, 0);
-        expect(find.text('Demo, not saved'), findsOneWidget);
+        expect(find.text('Not saved'), findsOneWidget);
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
         expect(find.byKey(AppKeys.startNoShows), findsOneWidget);
       },

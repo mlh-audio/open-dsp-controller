@@ -16,6 +16,12 @@ class FleetDevice {
 
   /// Optional user label (set by `AppController.renameAmp`).
   String? label;
+
+  /// Wall-clock time the amp last confirmed the app's values (a verified
+  /// write, or the state read that brought it in sync). The pages' header
+  /// says "Am Amp bestätigt · 14:03" (design v4 save model). Set by
+  /// `AppController`; null before the first confirmation.
+  DateTime? confirmedAt;
   DiscoveryInfo? info;
   DeviceMonitor? monitor;
   DeviceState? state;

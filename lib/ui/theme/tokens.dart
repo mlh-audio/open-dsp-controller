@@ -41,8 +41,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.mute,
     required this.unverified,
     required this.hint,
-    required this.demoFrame,
-    required this.offlineFrame,
   });
 
   /// Work area background (`canvas`).
@@ -116,12 +114,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Hints carry no hue in v4 (info glyph + text2).
   final Color hint;
 
-  /// Frame colour of the demo show (until the DEMO tag of R4 replaces it).
-  final Color demoFrame;
-
-  /// Frame colour of an offline show: neutral.
-  final Color offlineFrame;
-
   /// Stale or offline values: [textSecondary] at 60 % (plus a hatch).
   Color get offline => textSecondary.withValues(alpha: 0.6);
 
@@ -161,8 +153,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     mute: Color(0xFFC9463F),
     unverified: Color(0xFF9F92DA),
     hint: Color(0xFFA3A3A9),
-    demoFrame: Color(0xFFE2A23B),
-    offlineFrame: Color(0xFFA3A3A9),
   );
 
   static const AppTokens light = AppTokens(
@@ -194,8 +184,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     mute: Color(0xFFC8322B),
     unverified: Color(0xFF6B5BC0),
     hint: Color(0xFF5B5B61),
-    demoFrame: Color(0xFFB86A0B),
-    offlineFrame: Color(0xFF5B5B61),
   );
 
   static AppTokens of(BuildContext context) => Theme.of(context).extension<AppTokens>()!;

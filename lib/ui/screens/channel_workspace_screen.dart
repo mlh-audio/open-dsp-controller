@@ -153,36 +153,52 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: AppSpace.s,
-                  runSpacing: AppSpace.s,
-                  children: [
-                    _ChannelSelector(
-                      device: device,
-                      selected: widget.devicePage ? null : ref,
-                      onSelect: widget.onSelect,
+          LayoutBuilder(
+            builder: (context, box) {
+              // Where this page's values stand (design v4 save model): right
+              // of the channel selector, or above it when the page is narrow.
+              final line = ConfirmationLine(
+                key: AppKeys.confirmationLine(device.host),
+                device: device,
+                offline: widget.controller.mode == AppMode.offline,
+              );
+              final selector = Wrap(
+                spacing: AppSpace.s,
+                runSpacing: AppSpace.s,
+                children: [
+                  _ChannelSelector(
+                    device: device,
+                    selected: widget.devicePage ? null : ref,
+                    onSelect: widget.onSelect,
+                  ),
+                  if (widget.onDevice != null)
+                    DeviceSegment(
+                      host: device.host,
+                      selected: widget.devicePage,
+                      onTap: widget.onDevice!,
                     ),
-                    if (widget.onDevice != null)
-                      DeviceSegment(
-                        host: device.host,
-                        selected: widget.devicePage,
-                        onTap: widget.onDevice!,
-                      ),
-                    if (!widget.devicePage)
-                      ChannelCopyButtons(
-                        controller: widget.controller,
-                        device: device,
-                        channel: ref,
-                      ),
+                  if (!widget.devicePage)
+                    ChannelCopyButtons(controller: widget.controller, device: device, channel: ref),
+                ],
+              );
+              if (box.maxWidth < 900) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(alignment: Alignment.centerRight, child: line),
+                    const SizedBox(height: AppSpace.s),
+                    selector,
                   ],
-                ),
-              ),
-              const SizedBox(width: AppSpace.m),
-              HealthBadge(device.health, key: AppKeys.health(device.host)),
-            ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: selector),
+                  const SizedBox(width: AppSpace.m),
+                  line,
+                ],
+              );
+            },
           ),
           if (widget.devicePage) ...[
             const SizedBox(height: AppSpace.l),

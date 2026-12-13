@@ -8,6 +8,48 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R4a: design v4 app frame
+
+Third step of the design v4 implementation (part 1 of R4, DECISIONS 2, 11,
+global save model): the frame around every page. Mute all, restore and
+the three-level operating lock follow in R4b.
+
+#### Changed
+- Top bar: title and subtitle left; undo, redo, problem counter, mute all,
+  lock, inspector and menu right. The amps summary and the connection
+  pill left the top bar.
+- Problem counter says "1 Problem" / "Keine Probleme" with its glyph; on
+  iPad it is a framed 44 pt button with glyph and number.
+- Sidebar: show name with save state ("Gespeichert 14:02") and a DEMO or
+  OFFLINE label instead of the yellow or grey window frame and the demo
+  banner. No app name and "Show" heading. Amps carry a status glyph
+  (dot, error circle, grey ring) and no IP address. Groups show their
+  channel count; the "Gruppen" heading opens the list of all groups.
+- One status bar at the bottom over screen and inspector: "Protokoll",
+  the latest entry (time, glyph, text) and the amps summary on the right
+  ("4 Amps · 3 synchron"; offline "4 Amps in der Show · nicht verbunden").
+- Offline bar: "Offline · Es wird nichts gesendet. Änderungen gehen nur in
+  die Show. Die Amps spielen weiter wie bisher." with "Mit Amps verbinden …";
+  the status bar says "Offline-Modus: nichts wird gesendet".
+- Show and amps differ: "n Amps haben andere Werte als die Show. Es wurde
+  nichts gesendet." with "Ansehen …" (DECISIONS 12 wording).
+- Bars under the top bar span the screen and the inspector.
+- Overview subtitle "4 Amps · 16 Kanäle"; amp page subtitle without the
+  gain class.
+
+#### Added
+- Confirmation line on the amp page (save model "live + sichtbare
+  Bestätigung"): "Am Amp bestätigt · 14:03", "Wird gesendet …", "Werte
+  weichen vom Amp ab" or, offline, "Nur in der Show". The time is the last
+  verified write or the read that brought the amp in sync.
+- Touch layout switch (`TouchLayout`): iPad gets 44 pt targets; the iPad
+  goldens use it.
+
+#### Removed
+- Demo and offline window frames, the demo banner, the connection pill,
+  the "Alle Gruppen" sidebar row and the group offset in the sidebar
+  (it stays on the groups page and the live page).
+
 ### R2: design v4 building blocks
 
 Second step of the design v4 implementation: the shared building blocks

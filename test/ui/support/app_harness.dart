@@ -162,7 +162,9 @@ class AppHarness {
       library: library,
       eventLog: EventLog(clock: () => harnessEpoch),
     );
-    await tester.pumpWidget(OpenDspApp(controller: controller, nativeMenu: false));
+    await tester.pumpWidget(
+      OpenDspApp(controller: controller, nativeMenu: false, touch: size == TestSizes.ipad),
+    );
     unawaited(controller.start(mode: mode));
     final h = AppHarness._(tester, controller, factory);
     await h.settle(warmUp);

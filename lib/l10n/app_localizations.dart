@@ -111,12 +111,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @demoBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'DEMO – no real amp'**
-  String get demoBanner;
-
   /// No description provided for @lockUi.
   ///
   /// In en, this message translates to:
@@ -152,18 +146,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No amps'**
   String get summaryNoDevices;
-
-  /// No description provided for @summaryAllInSync.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}/{total} in sync'**
-  String summaryAllInSync(int count, int total);
-
-  /// No description provided for @summaryWorst.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} {state}'**
-  String summaryWorst(int count, String state);
 
   /// No description provided for @healthInSync.
   ///
@@ -648,7 +630,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventLogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Event log'**
+  /// **'Log'**
   String get eventLogTitle;
 
   /// No description provided for @eventLogEmpty.
@@ -1419,12 +1401,6 @@ abstract class AppLocalizations {
   /// **'Scenes'**
   String get navScenes;
 
-  /// No description provided for @sidebarShow.
-  ///
-  /// In en, this message translates to:
-  /// **'Show'**
-  String get sidebarShow;
-
   /// No description provided for @sidebarAmps.
   ///
   /// In en, this message translates to:
@@ -1460,18 +1436,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Demo show'**
   String get connectionDemo;
-
-  /// No description provided for @connectionNone.
-  ///
-  /// In en, this message translates to:
-  /// **'No amp connected'**
-  String get connectionNone;
-
-  /// No description provided for @connectionConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Connected to 1 amp} other{Connected to {count} amps}}'**
-  String connectionConnected(int count);
 
   /// No description provided for @menuOpenDemo.
   ///
@@ -1818,7 +1782,7 @@ abstract class AppLocalizations {
   /// No description provided for @showDemoNotSaved.
   ///
   /// In en, this message translates to:
-  /// **'Demo, not saved'**
+  /// **'Not saved'**
   String get showDemoNotSaved;
 
   /// No description provided for @showAutosave.
@@ -5427,18 +5391,6 @@ abstract class AppLocalizations {
   /// **'Select {name}'**
   String selectChannelSemantics(String name);
 
-  /// No description provided for @sidebarGroupSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Group {name}, {value} dB relative'**
-  String sidebarGroupSemantics(String name, String value);
-
-  /// No description provided for @sidebarAllGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'All groups'**
-  String get sidebarAllGroups;
-
   /// No description provided for @hintBuildGroups.
   ///
   /// In en, this message translates to:
@@ -6075,16 +6027,10 @@ abstract class AppLocalizations {
   /// **'Scene recalled'**
   String get evSceneRecalled;
 
-  /// No description provided for @offlineBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'OFFLINE – nothing is sent'**
-  String get offlineBanner;
-
   /// No description provided for @offlineConnect.
   ///
   /// In en, this message translates to:
-  /// **'Connect to amps'**
+  /// **'Connect to amps …'**
   String get offlineConnect;
 
   /// No description provided for @connectionOffline.
@@ -6132,13 +6078,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncBanner.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 amp differs} other{{count} amps differ}} from the prepared show: nothing was sent'**
+  /// **'{count, plural, =1{1 amp has} other{{count} amps have}} different values than the show. Nothing was sent.'**
   String syncBanner(int count);
 
   /// No description provided for @syncReview.
   ///
   /// In en, this message translates to:
-  /// **'Compare'**
+  /// **'View …'**
   String get syncReview;
 
   /// No description provided for @syncTitle.
@@ -6260,12 +6206,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline: the scene is stored in the show only. It reaches the amps\' slots when it is updated or recalled while connected.'**
   String get sceneStoreOffline;
-
-  /// No description provided for @summaryOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'{total, plural, =1{1 amp offline} other{{total} amps offline}}'**
-  String summaryOffline(int total);
 
   /// No description provided for @evSceneNamesCleared.
   ///
@@ -7286,6 +7226,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{where}: parts locked by a speaker preset are skipped'**
   String presetPasteLocked(String where);
+
+  /// No description provided for @badgeDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO'**
+  String get badgeDemo;
+
+  /// No description provided for @badgeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'OFFLINE'**
+  String get badgeOffline;
+
+  /// No description provided for @offlineBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineBarTitle;
+
+  /// No description provided for @offlineBarText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent. Changes only go into the show. The amps keep playing as before.'**
+  String get offlineBarText;
+
+  /// No description provided for @offlineBarShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent.'**
+  String get offlineBarShort;
+
+  /// No description provided for @statusBarAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{1 amp} other{{total} amps}} · {inSync} in sync'**
+  String statusBarAmps(int total, int inSync);
+
+  /// No description provided for @statusBarOfflineAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{1 amp in the show} other{{total} amps in the show}} · not connected'**
+  String statusBarOfflineAmps(int total);
+
+  /// No description provided for @statusBarOfflineMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode: nothing is sent'**
+  String get statusBarOfflineMode;
+
+  /// No description provided for @problemsNoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No problems'**
+  String get problemsNoneShort;
+
+  /// No description provided for @confirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by the amp · {time}'**
+  String confirmedAt(String time);
+
+  /// No description provided for @confirmedPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by the amp'**
+  String get confirmedPlain;
+
+  /// No description provided for @confirmSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending …'**
+  String get confirmSending;
+
+  /// No description provided for @confirmDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'Values differ from the amp'**
+  String get confirmDeviating;
+
+  /// No description provided for @confirmShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only in the show'**
+  String get confirmShowOnly;
+
+  /// No description provided for @sidebarGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 channel} other{{count} channels}}'**
+  String sidebarGroupCount(String name, int count);
+
+  /// No description provided for @overviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amps, plural, =1{1 amp} other{{amps} amps}} · {channels, plural, =1{1 channel} other{{channels} channels}}'**
+  String overviewSubtitle(int amps, int channels);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

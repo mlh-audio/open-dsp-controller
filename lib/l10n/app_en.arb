@@ -4,35 +4,12 @@
   "navOverview": "Overview",
   "navGroups": "Groups",
   "navSettings": "Settings",
-  "demoBanner": "DEMO – no real amp",
   "lockUi": "Lock controls (view only)",
   "unlockHold": "Hold to unlock",
   "uiLockedBanner": "View only – controls are locked",
   "moreMenu": "More",
   "about": "About",
   "summaryNoDevices": "No amps",
-  "summaryAllInSync": "{count}/{total} in sync",
-  "@summaryAllInSync": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "summaryWorst": "{count} {state}",
-  "@summaryWorst": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "state": {
-        "type": "String"
-      }
-    }
-  },
   "healthInSync": "in sync",
   "healthSending": "sending",
   "healthDeviating": "deviating",
@@ -175,7 +152,7 @@
     }
   },
   "aboutLicences": "Licences",
-  "eventLogTitle": "Event log",
+  "eventLogTitle": "Log",
   "eventLogEmpty": "No events",
   "eventLogOnlyProblems": "Only problems",
   "eventLogClear": "Clear",
@@ -571,7 +548,6 @@
   },
   "navLivePage": "Live page",
   "navScenes": "Scenes",
-  "sidebarShow": "Show",
   "sidebarAmps": "Amps",
   "sidebarNoAmps": "No amp in this show yet",
   "sidebarNoGroups": "No groups yet",
@@ -585,15 +561,6 @@
     }
   },
   "connectionDemo": "Demo show",
-  "connectionNone": "No amp connected",
-  "connectionConnected": "{count, plural, =1{Connected to 1 amp} other{Connected to {count} amps}}",
-  "@connectionConnected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "menuOpenDemo": "Open demo show",
   "menuLeaveDemo": "Leave demo show",
   "inspectorToggle": "Show or hide the inspector",
@@ -750,7 +717,7 @@
   },
   "deleteShowBody": "The show is removed from this computer. The amps keep their settings.",
   "menuCloseShow": "Close show",
-  "showDemoNotSaved": "Demo, not saved",
+  "showDemoNotSaved": "Not saved",
   "showAutosave": "Saved automatically",
   "showSavedAt": "Saved {time}",
   "@showSavedAt": {
@@ -2018,18 +1985,6 @@
       }
     }
   },
-  "sidebarGroupSemantics": "Group {name}, {value} dB relative",
-  "@sidebarGroupSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "sidebarAllGroups": "All groups",
   "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”.",
   "groupSuggestionFill": "Add",
   "startFromTemplate": "From a template:",
@@ -2435,8 +2390,7 @@
   "evShowTaken": "Show took the amp's state",
   "evSceneStored": "Scene stored",
   "evSceneRecalled": "Scene recalled",
-  "offlineBanner": "OFFLINE – nothing is sent",
-  "offlineConnect": "Connect to amps",
+  "offlineConnect": "Connect to amps …",
   "connectionOffline": "Offline",
   "menuWorkOffline": "Work offline",
   "menuSaveShowFile": "Save show file …",
@@ -2451,7 +2405,7 @@
   },
   "showFileInvalid": "This file is not a show file this app can read.",
   "showFileNewer": "This show file was written by a newer version of the app.",
-  "syncBanner": "{count, plural, =1{1 amp differs} other{{count} amps differ}} from the prepared show: nothing was sent",
+  "syncBanner": "{count, plural, =1{1 amp has} other{{count} amps have}} different values than the show. Nothing was sent.",
   "@syncBanner": {
     "placeholders": {
       "count": {
@@ -2459,7 +2413,7 @@
       }
     }
   },
-  "syncReview": "Compare",
+  "syncReview": "View …",
   "syncTitle": "Prepared show and amps",
   "syncIntro": "Nothing was sent. For each amp, send the prepared state, or take the amp's state into the show.",
   "syncDifferences": "{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}",
@@ -2535,14 +2489,6 @@
   "syncAllDone": "Every amp holds the prepared show.",
   "sceneAmpOfflineShow": "offline: the show changes, nothing is sent",
   "sceneStoreOffline": "Offline: the scene is stored in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
-  "summaryOffline": "{total, plural, =1{1 amp offline} other{{total} amps offline}}",
-  "@summaryOffline": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "evSceneNamesCleared": "All scene names cleared",
   "evPresetImported": "Preset file imported",
   "evPresetExported": "Preset file exported",
@@ -3160,6 +3106,66 @@
     "placeholders": {
       "where": {
         "type": "String"
+      }
+    }
+  },
+  "badgeDemo": "DEMO",
+  "badgeOffline": "OFFLINE",
+  "offlineBarTitle": "Offline",
+  "offlineBarText": "Nothing is sent. Changes only go into the show. The amps keep playing as before.",
+  "offlineBarShort": "Nothing is sent.",
+  "statusBarAmps": "{total, plural, =1{1 amp} other{{total} amps}} · {inSync} in sync",
+  "@statusBarAmps": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "inSync": {
+        "type": "int"
+      }
+    }
+  },
+  "statusBarOfflineAmps": "{total, plural, =1{1 amp in the show} other{{total} amps in the show}} · not connected",
+  "@statusBarOfflineAmps": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statusBarOfflineMode": "Offline mode: nothing is sent",
+  "problemsNoneShort": "No problems",
+  "confirmedAt": "Confirmed by the amp · {time}",
+  "@confirmedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedPlain": "Confirmed by the amp",
+  "confirmSending": "Sending …",
+  "confirmDeviating": "Values differ from the amp",
+  "confirmShowOnly": "Only in the show",
+  "sidebarGroupCount": "{name}, {count, plural, =1{1 channel} other{{count} channels}}",
+  "@sidebarGroupCount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewSubtitle": "{amps, plural, =1{1 amp} other{{amps} amps}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
+  "@overviewSubtitle": {
+    "placeholders": {
+      "amps": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
       }
     }
   }
