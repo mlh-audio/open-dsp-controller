@@ -8,6 +8,23 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Cleanup 4: documentation, app name, emulator trigger
+
+Last cleanup PR from the December 2026 audit (items D1–D7).
+
+#### Changed
+- The app is called "Open DSP Controller" in the macOS menu bar and Dock,
+  on the iPad home screen and in the Windows title bar and file details
+  (was `open_dsp_controller`). Bundle ID, binary and file names stay.
+- README: status table brought up to date (M11, U4–U8, tools, F1, P2,
+  E2E part 1); the document table lists `doc/app-e2e-test.md`.
+- UI spec: status of the delivery plan; section 14.1 lists only the
+  settings that exist and names the ones not built yet.
+- UI testing rules numbered without a gap.
+- Emulator workflow also runs after pushes to `main` that change
+  `lib/app/`, because the app end-to-end test drives the app logic
+  against the emulators (self-hosted runner, no Actions minutes).
+
 ### Cleanup 3: one glossary for the German texts
 
 Third cleanup PR from the December 2026 audit: the German texts use the

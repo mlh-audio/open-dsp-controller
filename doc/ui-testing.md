@@ -45,11 +45,11 @@ manual runs). By hand on a Mac:
    Do not `await` a fleet call (`refresh`, `setOutputMute`, `muteAll`,
    `restoreMutes`) directly in a test: on the fake clock it only completes
    while time is pumped. Start it, `h.settle(...)`, then await the future.
-8. **Theme objects are built once.** `OpenDspApp` keeps one light and one
+7. **Theme objects are built once.** `OpenDspApp` keeps one light and one
    dark `ThemeData`. A theme built per rebuild is never identical, so
    `AnimatedTheme` lerps on every notify and the tests get five times
    slower.
-9. **Goldens.** Add a golden for each new screen in all eight variants.
+8. **Goldens.** Add a golden for each new screen in all eight variants.
    After an intended visual change run
    `flutter test --update-goldens test/ui/golden` and review the PNG diff in
    the pull request. The goldens load the bundled fonts

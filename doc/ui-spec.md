@@ -742,16 +742,19 @@ App-side, stored per user (not in the show file unless noted) as
 
 - Language: system, English, German.
 - Theme: dark (default), light, follow system.
-- Network interface for discovery (Windows/macOS). Manual IPs belong to
-  the open show since U3a (addendum decision 3).
 - Show next-step hints (addendum section 3), on by default.
 - Show unconfirmed functions (dynamic EQ editor etc.), off by default.
-- Overview: optional output-level column (section 4).
 - FIR load: mute channel during transfer (default on).
 - Newer platform: older-platform file conversion `firmware converts`
   (default) / `take values literally` (section 8.2).
-- Keep screen awake (iPadOS), UI lock PIN.
-- Diagnostics: export event log, `Hardware check status` (section 7.1).
+- Diagnostics: copy the event log; About and licences.
+- Manual IPs belong to the open show since U3a (addendum decision 3); the
+  settings only point there.
+
+Not built yet, and therefore not shown in the settings (cleanup 1,
+December 2026): network interface choice for discovery (Windows/macOS),
+overview output-level column (section 4), keep screen awake (iPadOS), UI
+lock PIN, `Hardware check status` (section 7.1).
 
 ### 14.2 About and licences
 
@@ -899,8 +902,13 @@ PR #12, M10 PR #16; observed values PR #15).
 | U7 | Presets & files, show file and offline mode, binding status, multi-amp send, show scenes, autosave/recovery | M8, M10 (M9 for the newer platform) |
 | U8 | Network setup of newer-platform amps (DHCP / static, confirm, way back by broadcast), section 9.1 | M11 |
 
-After U7 and a hardware check of the open points: first runnable release
-`v0.1.0`.
+Status (December 2026): U1–U8 are done (PRs #19–#41), followed by the
+tools package (channel copy/paste, crossover view, power class and bridge
+display, speaker presets; PRs #42, #43, #45), error handling F1a/F1b
+(PRs #28, #31) and the app end-to-end test part 1 (PR #44). See
+`CHANGELOG.md` for the details of each step. Next: the design update page
+by page, then the polish pass and a hardware check of the open points
+before the first runnable release `v0.1.0`.
 
 ---
 
