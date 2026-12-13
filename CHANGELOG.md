@@ -50,6 +50,14 @@ the three-level operating lock follow in R4b.
   the "Alle Gruppen" sidebar row and the group offset in the sidebar
   (it stays on the groups page and the live page).
 
+### CI: public repository
+
+#### Changed
+- The repository is public, so GitHub-hosted runners are free: the
+  Windows build now also runs for every pull request. The macOS/iOS builds
+  and UI tests stay on the self-hosted Mac runners and never run for pull
+  requests (a self-hosted runner must not run pull request code).
+
 ### R2: design v4 building blocks
 
 Second step of the design v4 implementation: the shared building blocks
