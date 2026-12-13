@@ -12,17 +12,24 @@ import 'app_dialog.dart';
 /// `Open show file …`: the file dialog, then a message when the file could
 /// not be read.
 Future<void> openShowFileWithMessage(BuildContext context, AppController c) async {
-  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final r = await c.openShowFile();
-  final text = switch (r) {
+  if (!context.mounted) return;
+  final text = showFileOpenMessage(context, r);
+  if (text != null) {
+    messenger?.showSnackBar(SnackBar(content: Text(text, key: AppKeys.showFileMessage)));
+  }
+}
+
+/// What to tell the user after opening (or finding) a show file; null when
+/// it worked or was cancelled.
+String? showFileOpenMessage(BuildContext context, ShowFileOpen r) {
+  final l10n = context.l10n;
+  return switch (r) {
     ShowFileOpen.invalid => l10n.showFileInvalid,
     ShowFileOpen.newer => l10n.showFileNewer,
     ShowFileOpen.opened || ShowFileOpen.cancelled => null,
   };
-  if (text != null) {
-    messenger?.showSnackBar(SnackBar(content: Text(text, key: AppKeys.showFileMessage)));
-  }
 }
 
 /// `Save show file …`: the save dialog, then where it went.

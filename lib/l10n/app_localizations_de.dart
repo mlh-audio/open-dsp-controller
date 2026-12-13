@@ -147,10 +147,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyLiveTitle => 'Noch keine Amps';
 
   @override
-  String get emptyLiveBody => 'Suche im Netzwerk oder füge einen Amp über seine IP-Adresse hinzu.';
+  String get emptyLiveBody =>
+      'Suche im Netzwerk oder füge einen Amp über seine IP-Adresse hinzu. Beim Hinzufügen liest die App nur, sie sendet nichts.';
 
   @override
-  String get emptyLiveTryDemo => 'Demo ausprobieren';
+  String get emptyLiveTryDemo => 'Kein Amp zur Hand? Demo ausprobieren';
 
   @override
   String get manualIpLabel => 'Manuelle IP';
@@ -915,25 +916,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get untitledShow => 'Unbenannte Show';
 
   @override
-  String get startSubtitle => 'Starte eine neue Show oder öffne eine frühere.';
+  String get startSubtitle => 'Neue Show beginnen oder eine frühere öffnen.';
 
   @override
   String get newShow => 'Neue Show';
 
   @override
-  String get newShowHint => 'Leere Show; Amps fügst du jederzeit hinzu.';
-
-  @override
   String get findAmps => 'Amps suchen';
 
   @override
-  String get findAmpsHint => 'Neue Show, die sofort im Netzwerk nach Amps sucht.';
-
-  @override
-  String get recentShows => 'Shows';
-
-  @override
-  String get noShowsYet => 'Noch keine Shows. Jede Show wird automatisch gespeichert.';
+  String get recentShows => 'Zuletzt geöffnet';
 
   @override
   String groupsInShow(int count) {
@@ -3186,9 +3178,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupSuggestionFill => 'Hinzufügen';
 
   @override
-  String get startFromTemplate => 'Aus Vorlage:';
-
-  @override
   String get templateTopSub => 'Top/Sub';
 
   @override
@@ -4767,4 +4756,148 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get levelEditInfo => 'Alles lässt sich ändern.';
+
+  @override
+  String get newShowButton => 'Neue Show …';
+
+  @override
+  String get startColShow => 'Show';
+
+  @override
+  String get startColSaved => 'Gespeichert';
+
+  @override
+  String get startColAmps => 'Amps';
+
+  @override
+  String get startColGroups => 'Gruppen';
+
+  @override
+  String get startColScenes => 'Szenen';
+
+  @override
+  String get startHintKeys => 'Eingabetaste öffnet die markierte Show.';
+
+  @override
+  String get startHintDrop => 'Show-Dateien kannst du auch ins Fenster ziehen.';
+
+  @override
+  String get startEmptyTitle => 'Noch keine Shows';
+
+  @override
+  String get startEmptyBody => 'Lege eine neue Show an oder öffne eine Show-Datei.';
+
+  @override
+  String get startDemoBody =>
+      'Vier simulierte Amps zum Ausprobieren. Es wird nichts gesendet und nichts gespeichert.';
+
+  @override
+  String get startMissingFile => 'Datei fehlt';
+
+  @override
+  String get startFindFile => 'Suchen …';
+
+  @override
+  String startFindFileSemantics(String name) {
+    return '$name: Datei fehlt. Show-Datei suchen';
+  }
+
+  @override
+  String startVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get startAbout => 'Über die App';
+
+  @override
+  String get startDropHere => 'Loslassen, um die Show-Datei zu öffnen';
+
+  @override
+  String startRowSemantics(String name, String date, String amps, String groups, String scenes) {
+    return '$name, gespeichert $date, $amps, $groups, $scenes';
+  }
+
+  @override
+  String showMenuSemantics(String name) {
+    return 'Aktionen für $name';
+  }
+
+  @override
+  String get showMenuOpen => 'Öffnen';
+
+  @override
+  String get showMenuRename => 'Umbenennen …';
+
+  @override
+  String get showMenuDuplicate => 'Duplizieren';
+
+  @override
+  String get showMenuRevealFinder => 'Im Finder zeigen';
+
+  @override
+  String get showMenuRevealExplorer => 'Im Explorer zeigen';
+
+  @override
+  String get showMenuRevealFiles => 'In Dateien zeigen';
+
+  @override
+  String get showMenuDelete => 'Löschen …';
+
+  @override
+  String get showRevealFailed => 'Die Datei konnte nicht gezeigt werden.';
+
+  @override
+  String get renameShowTitle => 'Show umbenennen?';
+
+  @override
+  String get renameShowConfirm => 'Umbenennen';
+
+  @override
+  String get showNameLabel => 'Name';
+
+  @override
+  String get showCopyWord => 'Kopie';
+
+  @override
+  String get deleteShowConfirm => 'Löschen';
+
+  @override
+  String get deleteShowMissingBody =>
+      'Die Show-Datei ist schon nicht mehr da. Der Eintrag wird aus der Liste entfernt. Die Amps behalten ihre Einstellungen.';
+
+  @override
+  String newShowDefaultName(String date) {
+    return 'Neue Show $date';
+  }
+
+  @override
+  String get newShowGroups => 'Gruppen anlegen';
+
+  @override
+  String get newShowGroupsNone => 'Keine';
+
+  @override
+  String get newShowGroupsNoneHint =>
+      'Die Show beginnt ohne Gruppen. Gruppen kannst du jederzeit anlegen. An den Amps ändert sich dadurch nichts.';
+
+  @override
+  String newShowGroupsHint(String first, String second) {
+    return 'Legt die leeren Gruppen $first und $second an. Die Kanäle ordnest du danach zu. An den Amps ändert sich dadurch nichts.';
+  }
+
+  @override
+  String get newShowCreate => 'Anlegen';
+
+  @override
+  String get emptyLiveAddIp => 'Per IP-Adresse hinzufügen …';
+
+  @override
+  String get addIpTitle => 'Amp per IP-Adresse hinzufügen?';
+
+  @override
+  String get addIpBody => 'Die App liest den Amp nur. Es wird nichts gesendet.';
+
+  @override
+  String get addIpConfirm => 'Hinzufügen';
 }

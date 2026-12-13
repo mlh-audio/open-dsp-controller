@@ -509,12 +509,14 @@ class AppShellState extends State<AppShell> {
           ),
         ),
     ];
+    final emptyOverview =
+        _destination == ShellDestination.overview && OverviewScreen.showsEmptyState(_c);
     final centre = Column(
       children: [
         // View only: every control except navigation, meters and unlock is
         // disabled (section 3.1).
         Expanded(child: _gate(locked, screen)),
-        NextStepBar(controller: _c),
+        if (!emptyOverview) NextStepBar(controller: _c),
       ],
     );
 
@@ -543,7 +545,7 @@ class AppShellState extends State<AppShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: centre),
-              if (docked && _inspectorOpen) ...[
+              if (docked && _inspectorOpen && !emptyOverview) ...[
                 Container(width: 1, color: t.edge),
                 Container(
                   width: AppShell.inspectorWidth,

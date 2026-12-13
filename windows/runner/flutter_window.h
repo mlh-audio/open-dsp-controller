@@ -2,7 +2,9 @@
 #define RUNNER_FLUTTER_WINDOW_H_
 
 #include <flutter/dart_project.h>
+#include <flutter/encodable_value.h>
 #include <flutter/flutter_view_controller.h>
+#include <flutter/method_channel.h>
 
 #include <memory>
 
@@ -28,6 +30,14 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // Channel "open_dsp/files": "reveal" (show a file in Explorer) and
+  // "dropped" (show files dragged onto the window), see
+  // lib/app/show_files.dart.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> files_channel_;
+
+  // Sends the paths of files dropped onto the window to Dart.
+  void OnDropFiles(HDROP drop);
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

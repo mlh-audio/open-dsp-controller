@@ -9,6 +9,7 @@ import '../../demo/demo_fleet.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/discovery_panel.dart';
@@ -54,6 +55,17 @@ class OverviewSelection {
 /// Every value comes from the device: telemetry from the heartbeat,
 /// volume/mute/standby from the last read-back (principle 1).
 class OverviewScreen extends StatelessWidget {
+  /// A live show without amps, discovery closed and no network problem:
+  /// the overview is only the centred "Noch keine Amps" (mockup mac_01e);
+  /// the frame then leaves out the inspector and the next-step bar, which
+  /// would only repeat it.
+  static bool showsEmptyState(AppController controller) {
+    final fleet = controller.fleet;
+    if (controller.mode != AppMode.live || (fleet?.devices.isNotEmpty ?? false)) return false;
+    if (fleet?.discoveryOpen ?? false) return false;
+    return !controller.problems.current.any((p) => p.place == ProblemPlace.network);
+  }
+
   const OverviewScreen({
     super.key,
     required this.controller,
@@ -93,6 +105,12 @@ class OverviewScreen extends StatelessWidget {
     final live = controller.mode == AppMode.live;
     final sel = selection;
     final canPick = sel != null && devices.any((d) => d.parameters?.store.image != null);
+    if (showsEmptyState(controller)) {
+      return KeyedSubtree(
+        key: AppKeys.screenOverview,
+        child: TouchButtons(child: _EmptyLive(controller: controller)),
+      );
+    }
     final list = ListView(
       key: AppKeys.screenOverview,
       padding: const EdgeInsets.all(AppSpace.xl),
@@ -117,7 +135,6 @@ class OverviewScreen extends StatelessWidget {
           DiscoveryPanel(controller: controller, fleet: fleet),
           const SizedBox(height: 16),
         ],
-        if (devices.isEmpty && live) _EmptyLive(controller: controller),
         LayoutBuilder(
           builder: (context, c) {
             final table = c.maxWidth >= tableBreakpoint;
@@ -301,6 +318,9 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
+/// A new show without amps (mockup mac_01e): what to do next, centred.
+/// "Netzwerk durchsuchen" opens the discovery list, "Per IP-Adresse
+/// hinzufügen …" asks for an address; both only read.
 class _EmptyLive extends StatelessWidget {
   const _EmptyLive({required this.controller});
   final AppController controller;
@@ -309,42 +329,127 @@ class _EmptyLive extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final searching = controller.fleet?.discoveryOpen ?? false;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Column(
-        children: [
-          Icon(Icons.speaker_group_outlined, size: 40, color: t.textSecondary),
-          const SizedBox(height: 12),
-          Text(l10n.emptyLiveTitle, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
-          const SizedBox(height: 4),
-          Text(
-            l10n.emptyLiveBody,
-            textAlign: TextAlign.center,
-            style: AppText.body.copyWith(color: t.textSecondary),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
+    return Center(
+      key: AppKeys.emptyLive,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpace.xxl),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (!searching)
-                FilledButton.icon(
-                  key: AppKeys.emptySearch,
-                  onPressed: () => controller.fleet?.setDiscoveryOpen(true),
-                  icon: const Icon(Icons.radar),
-                  label: Text(l10n.emptyLiveSearch),
-                ),
-              OutlinedButton(
+              Icon(Icons.speaker_outlined, size: 40, color: t.textSecondary),
+              const SizedBox(height: AppSpace.m),
+              Text(
+                l10n.emptyLiveTitle,
+                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 18),
+              ),
+              const SizedBox(height: AppSpace.s),
+              Text(
+                l10n.emptyLiveBody,
+                textAlign: TextAlign.center,
+                style: AppText.body.copyWith(color: t.textSecondary, fontSize: 14),
+              ),
+              const SizedBox(height: AppSpace.l),
+              Wrap(
+                spacing: AppSpace.s,
+                runSpacing: AppSpace.s,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    key: AppKeys.emptySearch,
+                    onPressed: () => controller.fleet?.setDiscoveryOpen(true),
+                    icon: const Icon(Icons.wifi_find_rounded, size: 18),
+                    label: Text(l10n.emptyLiveSearch),
+                  ),
+                  OutlinedButton(
+                    key: AppKeys.emptyAddIp,
+                    onPressed: () => AddIpDialog.open(context, controller),
+                    child: Text(l10n.emptyLiveAddIp),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.m),
+              TextButton(
                 key: AppKeys.emptyTryDemo,
+                style: TextButton.styleFrom(foregroundColor: t.accent),
                 onPressed: () => controller.openDemoShow(l10n.connectionDemo),
                 child: Text(l10n.emptyLiveTryDemo),
               ),
             ],
           ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// "Amp per IP-Adresse hinzufügen?": the address joins the show and the amp
+/// is read (never written). The answer check before adding is step R9.
+class AddIpDialog extends StatefulWidget {
+  const AddIpDialog({super.key, required this.controller});
+  final AppController controller;
+
+  static Future<void> open(BuildContext context, AppController controller) => showDialog<void>(
+    context: context,
+    builder: (_) => TouchButtons(child: AddIpDialog(controller: controller)),
+  );
+
+  @override
+  State<AddIpDialog> createState() => _AddIpDialogState();
+}
+
+class _AddIpDialogState extends State<AddIpDialog> {
+  final _text = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    if (widget.controller.addManualHost(_text.text)) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _invalid = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    return AppDialog(
+      title: Text(l10n.addIpTitle),
+      content: SizedBox(
+        width: 400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: AppKeys.addIpField,
+              controller: _text,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.manualIpLabel,
+                hintText: l10n.manualIpHint,
+                errorText: _invalid ? l10n.invalidIp : null,
+              ),
+              onSubmitted: (_) => _add(),
+            ),
+            const SizedBox(height: AppSpace.s),
+            Text(l10n.addIpBody, style: AppText.label.copyWith(color: t.textSecondary)),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(key: AppKeys.addIpConfirm, onPressed: _add, child: Text(l10n.addIpConfirm)),
+      ],
     );
   }
 }

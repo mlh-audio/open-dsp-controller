@@ -8,6 +8,47 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R5a: start screen and empty overview
+
+First part of R5 (DECISIONS 1 and 2, mockups mac_09*, ipad_07*, mac_01e).
+
+#### Added
+- Start screen as agreed: "Neue Show …" and "Show-Datei öffnen …", then
+  "Zuletzt geöffnet" as a table (Show, Gespeichert, Amps, Gruppen,
+  Szenen), the demo show below, and Einstellungen, version and "Über die
+  App" at the bottom left. Desktop: a click selects, a double click or
+  Enter opens, arrow keys move. iPad: a tap opens.
+- "Neue Show" dialog: the name (prefilled with today's date) and the
+  groups to create (Keine, Top/Sub, Monitor). The templates moved here
+  from the start screen.
+- Row menu per show: Öffnen, Umbenennen …, Duplizieren, Im Finder /
+  Explorer / Dateien zeigen, Löschen … (red button, no hold: only the
+  file is affected).
+- Missing show file: the row says "Datei fehlt" with "Suchen …"; the
+  picked file is linked to the show again.
+- Drag and drop of show files onto the window (macOS and Windows, native
+  code; no new package).
+- Empty overview of a new show: "Noch keine Amps" with "Netzwerk
+  durchsuchen", "Per IP-Adresse hinzufügen …" and the demo link; no
+  inspector and no next-step bar beside it.
+- Goldens: start screen with a missing file, the "Neue Show" dialog, the
+  row menu, the first start without shows, the empty overview; start
+  screen and empty overview also on iPad landscape.
+
+#### Changed
+- Show files are named after the show ("Stadtfest 2027.dspshow"), renamed
+  with it, and numbered when the name is taken. Older files named by id
+  keep working and are renamed on the next save. On iPad the files live
+  in the app's Documents folder, so they show in the Files app.
+- "Amps suchen" moved from the start screen to the overview.
+- iPad: buttons on the start screen, in its dialogs and in the empty
+  overview are 44 pt high.
+- The start table leaves out the count columns in a narrow window.
+
+#### Fixed
+- "Show-Datei öffnen …" did nothing in the real app (it used the in-memory
+  file source of the tests).
+
 ### R4b: mute all and operating levels
 
 Second part of R4 (DECISIONS 10, 17): mute all with its memory and the

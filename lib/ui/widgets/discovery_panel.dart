@@ -78,7 +78,9 @@ class DiscoveryPanel extends StatelessWidget {
             const SizedBox(height: 8),
             if (entries.isEmpty)
               fleet.discoveryEmpty
-                  ? const _EmptyHelp()
+                  ? _EmptyHelp(
+                      onTryDemo: () => controller.openDemoShow(context.l10n.connectionDemo),
+                    )
                   : Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
@@ -96,7 +98,10 @@ class DiscoveryPanel extends StatelessWidget {
 }
 
 class _EmptyHelp extends StatelessWidget {
-  const _EmptyHelp();
+  const _EmptyHelp({required this.onTryDemo});
+
+  /// "Kein Amp zur Hand? Demo ausprobieren" under the checklist.
+  final VoidCallback onTryDemo;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +130,15 @@ class _EmptyHelp extends StatelessWidget {
         item(Icons.shield_outlined, l10n.discoveryEmptyFirewall),
         item(Icons.cable, l10n.discoveryEmptyCable),
         item(Icons.edit_outlined, l10n.discoveryEmptyManual),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: AppKeys.emptyTryDemo,
+            style: TextButton.styleFrom(foregroundColor: t.accent),
+            onPressed: onTryDemo,
+            child: Text(l10n.emptyLiveTryDemo),
+          ),
+        ),
       ],
     );
   }
