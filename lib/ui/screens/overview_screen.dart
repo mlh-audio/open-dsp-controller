@@ -432,7 +432,7 @@ class _DeviceCard extends StatelessWidget {
                     controller: controller,
                     problem: p,
                     dense: table,
-                    actionLabel: _canRetry(p.code) ? l10n.problemRetry : null,
+                    actionLabel: _canRetry(p.code) ? l10n.reconnect : null,
                     actionKey: AppKeys.problemNoticeRetry(device.host),
                     onAction: _canRetry(p.code) ? () => controller.fleet?.retry(device.host) : null,
                   ),
@@ -506,21 +506,16 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final id = device.identity;
     final health = device.health;
     final offline = health == FleetHealth.offline;
-    final scene = device.sceneName;
     final freshTelemetry = device.state?.telemetry == TelemetryFreshness.fresh;
     final since = offline ? controller.wallTime(device.state?.offlineSince) : null;
     // Amp names and locations belong to the show: known once the state is read.
     final renamable = device.parameters?.store.image != null && controller.show != null;
     final location = controller.locationOf(device.host);
-    final parts = <String>[
-      if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
-      if (id?.inputs != null && id?.outputs != null) l10n.ioLayout(id!.inputs!, id.outputs!),
-      device.host,
-      if (scene != null && scene.isNotEmpty) l10n.sceneLabel(scene),
-    ];
+    // Design v4 (section 2): the amp header names the amp, its location and
+    // its IP. Gain class, channel layout and scene are not end-user facts.
+    final parts = <String>[device.host];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -623,7 +618,7 @@ class _Header extends StatelessWidget {
             key: AppKeys.retryHost(device.host),
             onPressed: () => controller.fleet?.retry(device.host),
             icon: const Icon(Icons.refresh, size: 18),
-            label: Text(l10n.retry),
+            label: Text(l10n.reconnect),
           ),
         if (onRemove != null)
           IconButton(

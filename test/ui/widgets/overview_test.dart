@@ -15,12 +15,14 @@ const host = '192.0.2.11';
 
 void main() {
   group('fleet overview (demo)', () {
-    testApp('cards show identity, scene, speaker names and read-back values', (h) async {
+    testApp('cards show IP, PSU temperature, speaker names and read-back values', (h) async {
+      // Design v4 (section 2): the header names IP and PSU temperature only;
+      // gain class, channel layout and scene are no end-user facts.
       final info = h.tester.widget<Text>(find.byKey(AppKeys.deviceInfo(host))).data!;
-      expect(info, contains('Class G39'));
-      expect(info, contains('4 in / 4 out'));
-      expect(info, contains(host));
-      expect(info, contains('Scene “Main”'));
+      expect(info, startsWith(host));
+      expect(info, contains('PSU 41 °C'));
+      expect(info, isNot(contains('Class')));
+      expect(info, isNot(contains('Scene')));
       expect(find.text('Sub L'), findsOneWidget);
       final d = h.device(host);
       expect(d.outputVolume(0), -3.0);
@@ -41,8 +43,8 @@ void main() {
 
     testApp('German cards use German numbers and words', (h) async {
       final info = h.tester.widget<Text>(find.byKey(AppKeys.deviceInfo(host))).data!;
-      expect(info, contains('Klasse G39'));
-      expect(info, contains('Szene „Main“'));
+      expect(info, contains('Netzteil 41 °C'));
+      expect(info, isNot(contains('Klasse')));
       expect(
         find.descendant(
           of: find.byKey(AppKeys.device(host)),

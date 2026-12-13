@@ -168,7 +168,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthInSync.
   ///
   /// In en, this message translates to:
-  /// **'in sync'**
+  /// **'confirmed'**
   String get healthInSync;
 
   /// No description provided for @healthSending.
@@ -180,7 +180,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthDeviating.
   ///
   /// In en, this message translates to:
-  /// **'deviating'**
+  /// **'differs'**
   String get healthDeviating;
 
   /// No description provided for @healthError.
@@ -198,7 +198,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthTelemetryStale.
   ///
   /// In en, this message translates to:
-  /// **'telemetry stale'**
+  /// **'live values not current'**
   String get healthTelemetryStale;
 
   /// No description provided for @healthOffline.
@@ -246,25 +246,25 @@ abstract class AppLocalizations {
   /// No description provided for @paramDeviating.
   ///
   /// In en, this message translates to:
-  /// **'deviating'**
+  /// **'differs'**
   String get paramDeviating;
 
   /// No description provided for @paramUnverified.
   ///
   /// In en, this message translates to:
-  /// **'unverified'**
+  /// **'not checked'**
   String get paramUnverified;
 
   /// No description provided for @paramChangedOnDevice.
   ///
   /// In en, this message translates to:
-  /// **'changed on device'**
+  /// **'changed on the amp'**
   String get paramChangedOnDevice;
 
   /// No description provided for @unconfirmedFunction.
   ///
   /// In en, this message translates to:
-  /// **'Unconfirmed function: not yet checked on a real amp'**
+  /// **'Not yet checked on an amp'**
   String get unconfirmedFunction;
 
   /// No description provided for @condActive.
@@ -288,7 +288,7 @@ abstract class AppLocalizations {
   /// No description provided for @condOpenLoad.
   ///
   /// In en, this message translates to:
-  /// **'Open load (hint)'**
+  /// **'No load'**
   String get condOpenLoad;
 
   /// No description provided for @condWarning.
@@ -330,7 +330,7 @@ abstract class AppLocalizations {
   /// No description provided for @condIdle.
   ///
   /// In en, this message translates to:
-  /// **'Idle'**
+  /// **'Ready'**
   String get condIdle;
 
   /// No description provided for @condOverTemperature.
@@ -366,19 +366,19 @@ abstract class AppLocalizations {
   /// No description provided for @platformOlder.
   ///
   /// In en, this message translates to:
-  /// **'Older platform'**
+  /// **'Firmware 1.18'**
   String get platformOlder;
 
   /// No description provided for @platformNewer.
   ///
   /// In en, this message translates to:
-  /// **'Newer platform'**
+  /// **'Firmware 1.19'**
   String get platformNewer;
 
   /// No description provided for @platformUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Platform unknown'**
+  /// **'Firmware unknown'**
   String get platformUnknown;
 
   /// No description provided for @emptyLiveTitle.
@@ -456,19 +456,19 @@ abstract class AppLocalizations {
   /// No description provided for @scenarioUnverifiedPeak.
   ///
   /// In en, this message translates to:
-  /// **'Peak limiter unverified'**
+  /// **'Peak limiter not checked'**
   String get scenarioUnverifiedPeak;
 
   /// No description provided for @scenarioForeignLock.
   ///
   /// In en, this message translates to:
-  /// **'Import by another controller'**
+  /// **'Other software is transferring'**
   String get scenarioForeignLock;
 
   /// No description provided for @scenarioTelemetryStale.
   ///
   /// In en, this message translates to:
-  /// **'Telemetry stale'**
+  /// **'Live values not current'**
   String get scenarioTelemetryStale;
 
   /// No description provided for @scenarioOffline.
@@ -552,13 +552,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShowUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Show unconfirmed functions'**
+  /// **'Show unchecked functions'**
   String get settingsShowUnconfirmed;
 
   /// No description provided for @settingsShowUnconfirmedHint.
   ///
   /// In en, this message translates to:
-  /// **'For example the dynamic EQ editor. Off by default.'**
+  /// **'Functions not yet checked on an amp, for example the dynamic EQ editor. Off by default.'**
   String get settingsShowUnconfirmedHint;
 
   /// No description provided for @settingsFirMute.
@@ -570,19 +570,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLegacyConversion.
   ///
   /// In en, this message translates to:
-  /// **'Older-platform files on the newer platform'**
+  /// **'Firmware 1.18 preset files on 1.19 amps'**
   String get settingsLegacyConversion;
 
   /// No description provided for @conversionFirmware.
   ///
   /// In en, this message translates to:
-  /// **'Firmware converts'**
+  /// **'Adapt to this amp (recommended)'**
   String get conversionFirmware;
 
   /// No description provided for @conversionLiteral.
   ///
   /// In en, this message translates to:
-  /// **'Take values literally'**
+  /// **'Take values 1:1 from the file'**
   String get conversionLiteral;
 
   /// No description provided for @settingsDiagnostics.
@@ -594,13 +594,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCopyLog.
   ///
   /// In en, this message translates to:
-  /// **'Copy event log'**
+  /// **'Copy log'**
   String get settingsCopyLog;
 
   /// No description provided for @logCopied.
   ///
   /// In en, this message translates to:
-  /// **'Event log copied'**
+  /// **'Log copied'**
   String get logCopied;
 
   /// No description provided for @settingsAboutLicences.
@@ -618,7 +618,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'Controller for 4-channel DSP power amplifiers.'**
+  /// **'Controller for 4-channel DSP amps.'**
   String get aboutDescription;
 
   /// No description provided for @aboutVersion.
@@ -648,7 +648,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventLogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Event log'**
+  /// **'Log'**
   String get eventLogTitle;
 
   /// No description provided for @eventLogEmpty.
@@ -666,19 +666,19 @@ abstract class AppLocalizations {
   /// No description provided for @eventLogClear.
   ///
   /// In en, this message translates to:
-  /// **'Clear'**
+  /// **'Clear view'**
   String get eventLogClear;
 
   /// No description provided for @eventLogShow.
   ///
   /// In en, this message translates to:
-  /// **'Show event log'**
+  /// **'Open log'**
   String get eventLogShow;
 
   /// No description provided for @eventLogHide.
   ///
   /// In en, this message translates to:
-  /// **'Hide event log'**
+  /// **'Close log'**
   String get eventLogHide;
 
   /// No description provided for @evModeLive.
@@ -720,7 +720,7 @@ abstract class AppLocalizations {
   /// No description provided for @evDeviceUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'Platform not supported, nothing is sent'**
+  /// **'Firmware not supported, nothing is sent'**
   String get evDeviceUnsupported;
 
   /// No description provided for @evUiLocked.
@@ -846,7 +846,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoveryIpProblemHint.
   ///
   /// In en, this message translates to:
-  /// **'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; a newer-platform amp can get a new setup with “Set up network”.'**
+  /// **'The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; an amp with firmware 1.19 can get a new setup with “Set up network”.'**
   String get discoveryIpProblemHint;
 
   /// No description provided for @discoveryLastSeen.
@@ -960,7 +960,7 @@ abstract class AppLocalizations {
   /// No description provided for @colVpk.
   ///
   /// In en, this message translates to:
-  /// **'Vpk'**
+  /// **'Vp'**
   String get colVpk;
 
   /// No description provided for @colAmps.
@@ -972,13 +972,13 @@ abstract class AppLocalizations {
   /// No description provided for @colLoad.
   ///
   /// In en, this message translates to:
-  /// **'Ω est.'**
+  /// **'Load Ω'**
   String get colLoad;
 
   /// No description provided for @colTemp.
   ///
   /// In en, this message translates to:
-  /// **'Temp'**
+  /// **'°C'**
   String get colTemp;
 
   /// No description provided for @colStatus.
@@ -1002,13 +1002,13 @@ abstract class AppLocalizations {
   /// No description provided for @loadEstimateHint.
   ///
   /// In en, this message translates to:
-  /// **'Load estimate V/A, only above 0.1 A; unconfirmed'**
+  /// **'Load estimated from voltage and current, only above 0.1 A. Not yet checked on an amp.'**
   String get loadEstimateHint;
 
   /// No description provided for @tempUnitHint.
   ///
   /// In en, this message translates to:
-  /// **'Unit not confirmed on hardware'**
+  /// **'Unit not yet checked on an amp'**
   String get tempUnitHint;
 
   /// No description provided for @grHint.
@@ -1041,28 +1041,16 @@ abstract class AppLocalizations {
   /// **'off'**
   String get valueOff;
 
-  /// No description provided for @gainClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Class G{value}'**
-  String gainClass(int value);
-
   /// No description provided for @ioLayout.
   ///
   /// In en, this message translates to:
-  /// **'{inputs} in / {outputs} out'**
+  /// **'{inputs} inputs · {outputs} outputs'**
   String ioLayout(int inputs, int outputs);
-
-  /// No description provided for @sceneLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Scene “{name}”'**
-  String sceneLabel(String name);
 
   /// No description provided for @psuTemp.
   ///
   /// In en, this message translates to:
-  /// **'PSU {value}°'**
+  /// **'PSU {value} °C'**
   String psuTemp(String value);
 
   /// No description provided for @standby.
@@ -1113,6 +1101,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
+  /// Button: connect again to an offline or silent amp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get reconnect;
+
   /// No description provided for @evWriteConfirmed.
   ///
   /// In en, this message translates to:
@@ -1122,7 +1116,7 @@ abstract class AppLocalizations {
   /// No description provided for @evWriteDeviating.
   ///
   /// In en, this message translates to:
-  /// **'Amp kept another value'**
+  /// **'Value differs'**
   String get evWriteDeviating;
 
   /// No description provided for @evWriteFailed.
@@ -1158,7 +1152,7 @@ abstract class AppLocalizations {
   /// No description provided for @openWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Open channel workspace'**
+  /// **'Open amp page'**
   String get openWorkspace;
 
   /// No description provided for @workspaceBack.
@@ -1296,19 +1290,19 @@ abstract class AppLocalizations {
   /// No description provided for @priorityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Priority chain'**
+  /// **'Switch on signal loss'**
   String get priorityTitle;
 
   /// No description provided for @priorityFirst.
   ///
   /// In en, this message translates to:
-  /// **'First'**
+  /// **'1st source'**
   String get priorityFirst;
 
   /// No description provided for @prioritySecond.
   ///
   /// In en, this message translates to:
-  /// **'Second'**
+  /// **'2nd source'**
   String get prioritySecond;
 
   /// No description provided for @priorityBackup.
@@ -1320,7 +1314,7 @@ abstract class AppLocalizations {
   /// No description provided for @priorityThreshold.
   ///
   /// In en, this message translates to:
-  /// **'Switch below'**
+  /// **'Threshold'**
   String get priorityThreshold;
 
   /// No description provided for @priorityFlow.
@@ -1332,13 +1326,13 @@ abstract class AppLocalizations {
   /// No description provided for @priorityThresholdHint.
   ///
   /// In en, this message translates to:
-  /// **'Unit dB assumed, not confirmed on hardware'**
+  /// **'Unit dB assumed, not yet checked on an amp'**
   String get priorityThresholdHint;
 
   /// No description provided for @gainMatchTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gain matching per source'**
+  /// **'Source matching'**
   String get gainMatchTitle;
 
   /// No description provided for @gainMatchSemantics.
@@ -1350,13 +1344,13 @@ abstract class AppLocalizations {
   /// No description provided for @importHint.
   ///
   /// In en, this message translates to:
-  /// **'Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.'**
+  /// **'On this amp the app sends name, source, switching and source matching as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Active peak limiters count as not checked afterwards.'**
   String get importHint;
 
   /// No description provided for @readOnlyPriorities.
   ///
   /// In en, this message translates to:
-  /// **'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.'**
+  /// **'The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.'**
   String get readOnlyPriorities;
 
   /// No description provided for @matrixTitle.
@@ -1368,7 +1362,7 @@ abstract class AppLocalizations {
   /// No description provided for @matrixHint.
   ///
   /// In en, this message translates to:
-  /// **'Inputs across, outputs down. Tap a cell to change its level and mute.'**
+  /// **'Inputs across, outputs down. Select a cell to change its level and mute.'**
   String get matrixHint;
 
   /// No description provided for @matrixCellSemantics.
@@ -1584,7 +1578,7 @@ abstract class AppLocalizations {
   /// No description provided for @undoConflictTitle.
   ///
   /// In en, this message translates to:
-  /// **'Changed on the device'**
+  /// **'Changed on the amp'**
   String get undoConflictTitle;
 
   /// No description provided for @undoConflictBody.
@@ -1626,7 +1620,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockHpLp.
   ///
   /// In en, this message translates to:
-  /// **'HP / LP'**
+  /// **'Crossover'**
   String get blockHpLp;
 
   /// No description provided for @blockPeq.
@@ -1680,13 +1674,13 @@ abstract class AppLocalizations {
   /// No description provided for @chainFirActive.
   ///
   /// In en, this message translates to:
-  /// **'active'**
+  /// **'on'**
   String get chainFirActive;
 
   /// No description provided for @chainFirBypassed.
   ///
   /// In en, this message translates to:
-  /// **'bypassed'**
+  /// **'off'**
   String get chainFirBypassed;
 
   /// No description provided for @chainLimiter.
@@ -1950,13 +1944,13 @@ abstract class AppLocalizations {
   /// No description provided for @problemNetPortInUseCause.
   ///
   /// In en, this message translates to:
-  /// **'Another program on this computer already uses the control port (UDP 45454), often the manufacturer\'s software or a second copy of this app.'**
+  /// **'Another program on this computer already uses the control port, often the manufacturer\'s software or a second copy of this app.'**
   String get problemNetPortInUseCause;
 
   /// No description provided for @problemNetPortInUseAction.
   ///
   /// In en, this message translates to:
-  /// **'Quit the other program, then tap Try again.'**
+  /// **'Quit the other program, then choose “Try again”.'**
   String get problemNetPortInUseAction;
 
   /// No description provided for @problemNetBindFailedTitle.
@@ -1974,7 +1968,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemNetBindFailedAction.
   ///
   /// In en, this message translates to:
-  /// **'Check that a network is connected, then tap Try again. If it keeps happening, save a diagnostic file and send it to support.'**
+  /// **'Check that a network is connected, then choose “Try again”. If it keeps happening, save a diagnostic file and send it to support.'**
   String get problemNetBindFailedAction;
 
   /// No description provided for @problemNetNoInterfaceTitle.
@@ -2046,7 +2040,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemNetSocketLostAction.
   ///
   /// In en, this message translates to:
-  /// **'Tap Try again to reopen the network. Your show stays open.'**
+  /// **'Choose “Try again” to reopen the network. Your show stays open.'**
   String get problemNetSocketLostAction;
 
   /// No description provided for @problemDiscNothingFoundTitle.
@@ -2100,7 +2094,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemDiscIpProblemAction.
   ///
   /// In en, this message translates to:
-  /// **'Give the amp an address that fits the network: on its device page (Network) or, if it cannot be opened, with “Set up network” in the discovery list (newer platform).'**
+  /// **'Give the amp an address that fits the network: on its amp page (Network) or, if it cannot be opened, with “Set up network” in the search (firmware 1.19).'**
   String get problemDiscIpProblemAction;
 
   /// No description provided for @problemDiscDuplicateIpTitle.
@@ -2154,7 +2148,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemDevNoAnswerAction.
   ///
   /// In en, this message translates to:
-  /// **'Check power, cable and IP address, then tap Try again.'**
+  /// **'Check power, cable and IP address, then choose “Reconnect”.'**
   String get problemDevNoAnswerAction;
 
   /// No description provided for @problemDevConnectSlowTitle.
@@ -2202,7 +2196,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemDevBackOnlineCause.
   ///
   /// In en, this message translates to:
-  /// **'The amp answers again. Its state was read again; values changed meanwhile are marked as changed on device.'**
+  /// **'The amp answers again. Its state was read again; values changed meanwhile are marked as changed on the amp.'**
   String get problemDevBackOnlineCause;
 
   /// No description provided for @problemDevBackOnlineAction.
@@ -2304,13 +2298,13 @@ abstract class AppLocalizations {
   /// No description provided for @problemDevClassMismatchTitle.
   ///
   /// In en, this message translates to:
-  /// **'Power class does not match'**
+  /// **'Amp power does not match'**
   String get problemDevClassMismatchTitle;
 
   /// No description provided for @problemDevClassMismatchCause.
   ///
   /// In en, this message translates to:
-  /// **'The amp\'s power class differs from the one stored in the show or preset. Limiter and gain values may not fit.'**
+  /// **'The amp\'s power (maximum output voltage) differs from the one stored in the show or preset. Limiter and level values may not fit.'**
   String get problemDevClassMismatchCause;
 
   /// No description provided for @problemDevClassMismatchAction.
@@ -2358,7 +2352,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemDevChangedOnDeviceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Changed on the device'**
+  /// **'Changed on the amp'**
   String get problemDevChangedOnDeviceTitle;
 
   /// No description provided for @problemDevChangedOnDeviceCause.
@@ -2406,7 +2400,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemDevStateUndecodableAction.
   ///
   /// In en, this message translates to:
-  /// **'Tap Try again. If it stays, save a diagnostic file and send it to support.'**
+  /// **'Wait a moment. If it stays, save a diagnostic file and send it to support.'**
   String get problemDevStateUndecodableAction;
 
   /// No description provided for @problemDevResumedTitle.
@@ -2466,7 +2460,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemWriteDeviatingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Amp has another value'**
+  /// **'Value differs'**
   String get problemWriteDeviatingTitle;
 
   /// No description provided for @problemWriteDeviatingCause.
@@ -2544,7 +2538,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemWriteBlockedPlatformCause.
   ///
   /// In en, this message translates to:
-  /// **'This setting exists only on the other amp platform.'**
+  /// **'This setting exists only on the other firmware (1.18 or 1.19).'**
   String get problemWriteBlockedPlatformCause;
 
   /// No description provided for @problemWriteBlockedPlatformAction.
@@ -2562,7 +2556,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemWriteNotTakenByImportCause.
   ///
   /// In en, this message translates to:
-  /// **'This platform does not take this setting from a preset transfer, and no direct command for it is known yet. The app shows the value but cannot change it.'**
+  /// **'On this firmware the app cannot send this setting; no command for it is known yet. The app shows the value but cannot change it.'**
   String get problemWriteNotTakenByImportCause;
 
   /// No description provided for @problemWriteNotTakenByImportAction.
@@ -2628,19 +2622,19 @@ abstract class AppLocalizations {
   /// No description provided for @problemLimPeakUnverifiedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Peak limiter not verified'**
+  /// **'Peak limiter not checked'**
   String get problemLimPeakUnverifiedTitle;
 
   /// No description provided for @problemLimPeakUnverifiedCause.
   ///
   /// In en, this message translates to:
-  /// **'Known limitation of the older platform: a peak limiter change cannot be read back, so the app cannot confirm it took effect.'**
+  /// **'Known limitation of firmware 1.18: a peak limiter change cannot be read back, so the app cannot confirm it took effect.'**
   String get problemLimPeakUnverifiedCause;
 
   /// No description provided for @problemLimPeakUnverifiedAction.
   ///
   /// In en, this message translates to:
-  /// **'Use Rewrite on the channel to send the limiter again. Check the output on the amp if it matters.'**
+  /// **'Choose “Write again” on the channel to send the limiter again. Check the output on the amp if it matters.'**
   String get problemLimPeakUnverifiedAction;
 
   /// No description provided for @problemLimAboveClassMaxTitle.
@@ -2652,7 +2646,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemLimAboveClassMaxCause.
   ///
   /// In en, this message translates to:
-  /// **'The limiter value is above what this amp\'s power class allows. Nothing was sent.'**
+  /// **'The limiter value is above what this amp\'s power allows. Nothing was sent.'**
   String get problemLimAboveClassMaxCause;
 
   /// No description provided for @problemLimAboveClassMaxAction.
@@ -2772,7 +2766,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemChOpenLoadTitle.
   ///
   /// In en, this message translates to:
-  /// **'No speaker detected'**
+  /// **'No load detected'**
   String get problemChOpenLoadTitle;
 
   /// No description provided for @problemChOpenLoadCause.
@@ -2844,19 +2838,19 @@ abstract class AppLocalizations {
   /// No description provided for @problemImportPlatformMismatchTitle.
   ///
   /// In en, this message translates to:
-  /// **'Preset is for the other platform'**
+  /// **'Preset is for the other firmware'**
   String get problemImportPlatformMismatchTitle;
 
   /// No description provided for @problemImportPlatformMismatchCause.
   ///
   /// In en, this message translates to:
-  /// **'This preset file was made for the other amp platform. Nothing was sent.'**
+  /// **'This preset file was made for the other firmware (1.18 or 1.19). Nothing was sent.'**
   String get problemImportPlatformMismatchCause;
 
   /// No description provided for @problemImportPlatformMismatchAction.
   ///
   /// In en, this message translates to:
-  /// **'Open a preset made for this amp\'s platform.'**
+  /// **'Open a preset made for this amp\'s firmware.'**
   String get problemImportPlatformMismatchAction;
 
   /// No description provided for @problemImportV119AsV118Title.
@@ -2868,13 +2862,13 @@ abstract class AppLocalizations {
   /// No description provided for @problemImportV119AsV118Cause.
   ///
   /// In en, this message translates to:
-  /// **'This preset comes from the newer platform and cannot be converted down for the older one. Nothing was sent.'**
+  /// **'This preset is for firmware 1.19 and cannot be converted for 1.18. Nothing was sent.'**
   String get problemImportV119AsV118Cause;
 
   /// No description provided for @problemImportV119AsV118Action.
   ///
   /// In en, this message translates to:
-  /// **'Use a preset made for the older platform.'**
+  /// **'Use a preset for firmware 1.18.'**
   String get problemImportV119AsV118Action;
 
   /// No description provided for @problemImportPresetInvalidTitle.
@@ -2940,7 +2934,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemImportFieldsIgnoredCause.
   ///
   /// In en, this message translates to:
-  /// **'This platform ignores some fields of a preset transfer (known limitation). They keep their current value on the amp.'**
+  /// **'This firmware does not take some fields of a preset transfer (known limitation). They keep their current value on the amp.'**
   String get problemImportFieldsIgnoredCause;
 
   /// No description provided for @problemImportFieldsIgnoredAction.
@@ -2958,7 +2952,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemImportConvertedCause.
   ///
   /// In en, this message translates to:
-  /// **'The preset came from the older platform and was converted for this amp. The amp may adjust some levels while it takes the preset.'**
+  /// **'The preset is for firmware 1.18 and was adapted for this amp. The amp may adjust some levels while it takes the preset.'**
   String get problemImportConvertedCause;
 
   /// No description provided for @problemImportConvertedAction.
@@ -2970,13 +2964,13 @@ abstract class AppLocalizations {
   /// No description provided for @problemSceneDirUnreadableTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scene list unreadable'**
+  /// **'Memory slots unreadable'**
   String get problemSceneDirUnreadableTitle;
 
   /// No description provided for @problemSceneDirUnreadableCause.
   ///
   /// In en, this message translates to:
-  /// **'The list of scenes stored on the amp could not be read.'**
+  /// **'The list of memory slots in the amp could not be read.'**
   String get problemSceneDirUnreadableCause;
 
   /// No description provided for @problemSceneDirUnreadableAction.
@@ -2988,49 +2982,49 @@ abstract class AppLocalizations {
   /// No description provided for @problemSceneSlotEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scene slot is empty'**
+  /// **'Memory slot is empty'**
   String get problemSceneSlotEmptyTitle;
 
   /// No description provided for @problemSceneSlotEmptyCause.
   ///
   /// In en, this message translates to:
-  /// **'There is no scene stored in this slot on the amp. Nothing was recalled.'**
+  /// **'Nothing is stored in this memory slot on the amp. Nothing was recalled.'**
   String get problemSceneSlotEmptyCause;
 
   /// No description provided for @problemSceneSlotEmptyAction.
   ///
   /// In en, this message translates to:
-  /// **'Choose a slot with a stored scene.'**
+  /// **'Choose a memory slot that holds something.'**
   String get problemSceneSlotEmptyAction;
 
   /// No description provided for @problemSceneSlotErasedRestoredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Empty scene recalled, state restored'**
+  /// **'Empty memory slot, state restored'**
   String get problemSceneSlotErasedRestoredTitle;
 
   /// No description provided for @problemSceneSlotErasedRestoredCause.
   ///
   /// In en, this message translates to:
-  /// **'The slot held an erased scene, which would have cleared the amp\'s limiters. The app restored the previous state.'**
+  /// **'The memory slot was erased and would have cleared the amp\'s limiters. The app restored the previous state.'**
   String get problemSceneSlotErasedRestoredCause;
 
   /// No description provided for @problemSceneSlotErasedRestoredAction.
   ///
   /// In en, this message translates to:
-  /// **'Check the amp\'s limiters, then save a valid scene to this slot.'**
+  /// **'Check the amp\'s limiters, then save a valid state to this memory slot.'**
   String get problemSceneSlotErasedRestoredAction;
 
   /// No description provided for @problemSceneSlotErasedNotRestoredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Empty scene recalled, limiters may be off'**
+  /// **'Empty memory slot, limiters may be off'**
   String get problemSceneSlotErasedNotRestoredTitle;
 
   /// No description provided for @problemSceneSlotErasedNotRestoredCause.
   ///
   /// In en, this message translates to:
-  /// **'The slot held an erased scene and restoring the previous state failed. The amp\'s limiters may be cleared.'**
+  /// **'The memory slot was erased and restoring the previous state failed. The amp\'s limiters may be cleared.'**
   String get problemSceneSlotErasedNotRestoredCause;
 
   /// No description provided for @problemSceneSlotErasedNotRestoredAction.
@@ -3048,13 +3042,13 @@ abstract class AppLocalizations {
   /// No description provided for @problemSceneSaveUnconfirmedCause.
   ///
   /// In en, this message translates to:
-  /// **'The amp did not confirm that the scene was stored.'**
+  /// **'The amp did not confirm that the scene was saved.'**
   String get problemSceneSaveUnconfirmedCause;
 
   /// No description provided for @problemSceneSaveUnconfirmedAction.
   ///
   /// In en, this message translates to:
-  /// **'Save the scene again and check the scene list.'**
+  /// **'Save the scene again and check the memory slots in the amp.'**
   String get problemSceneSaveUnconfirmedAction;
 
   /// No description provided for @problemFirFileInvalidTitle.
@@ -3444,7 +3438,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemsFullLog.
   ///
   /// In en, this message translates to:
-  /// **'Full log'**
+  /// **'Open log'**
   String get problemsFullLog;
 
   /// No description provided for @problemSince.
@@ -3510,13 +3504,13 @@ abstract class AppLocalizations {
   /// No description provided for @problemAcceptDevice.
   ///
   /// In en, this message translates to:
-  /// **'Accept amp\'s value'**
+  /// **'Use amp value'**
   String get problemAcceptDevice;
 
   /// No description provided for @problemSetAgain.
   ///
   /// In en, this message translates to:
-  /// **'Set again'**
+  /// **'Send again'**
   String get problemSetAgain;
 
   /// No description provided for @diagSave.
@@ -3552,7 +3546,7 @@ abstract class AppLocalizations {
   /// No description provided for @factRequested.
   ///
   /// In en, this message translates to:
-  /// **'Set'**
+  /// **'Sent'**
   String get factRequested;
 
   /// No description provided for @factDeviceValue.
@@ -3588,7 +3582,7 @@ abstract class AppLocalizations {
   /// No description provided for @factSlot.
   ///
   /// In en, this message translates to:
-  /// **'Slot'**
+  /// **'Memory slot'**
   String get factSlot;
 
   /// No description provided for @factCount.
@@ -3636,7 +3630,7 @@ abstract class AppLocalizations {
   /// No description provided for @eqComputed.
   ///
   /// In en, this message translates to:
-  /// **'computed · 48 kHz assumed'**
+  /// **'computed, not measured · 48 kHz'**
   String get eqComputed;
 
   /// No description provided for @eqComputedShort.
@@ -3660,13 +3654,13 @@ abstract class AppLocalizations {
   /// No description provided for @eqBypass.
   ///
   /// In en, this message translates to:
-  /// **'Bypass'**
+  /// **'Bypass filters'**
   String get eqBypass;
 
   /// No description provided for @eqBypassed.
   ///
   /// In en, this message translates to:
-  /// **'EQ bypassed: the curve shows the bands, the channel passes them by'**
+  /// **'Filters bypassed: the curve shows the bands, the channel skips crossover and PEQ.'**
   String get eqBypassed;
 
   /// No description provided for @eqRange.
@@ -3720,7 +3714,7 @@ abstract class AppLocalizations {
   /// No description provided for @eqNotInModel.
   ///
   /// In en, this message translates to:
-  /// **'No effect in the computed curve for this type (device use not confirmed yet)'**
+  /// **'No effect in the computed curve for this type (effect in the amp not yet checked)'**
   String get eqNotInModel;
 
   /// No description provided for @eqFamilyButterworth.
@@ -3822,7 +3816,7 @@ abstract class AppLocalizations {
   /// No description provided for @eqDeviating.
   ///
   /// In en, this message translates to:
-  /// **'Set {set} · amp keeps {amp}'**
+  /// **'Sent {set} · amp keeps {amp}'**
   String eqDeviating(String set, String amp);
 
   /// No description provided for @eqUnknown.
@@ -3894,7 +3888,7 @@ abstract class AppLocalizations {
   /// No description provided for @eqPasteHpLp.
   ///
   /// In en, this message translates to:
-  /// **'Include high-pass and low-pass (crossover)'**
+  /// **'Include crossover (high-pass and low-pass)'**
   String get eqPasteHpLp;
 
   /// No description provided for @eqPasteNothing.
@@ -3948,7 +3942,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockNoiseGate.
   ///
   /// In en, this message translates to:
-  /// **'Noise gate'**
+  /// **'Gate'**
   String get blockNoiseGate;
 
   /// No description provided for @blockDynamicEq.
@@ -3960,19 +3954,19 @@ abstract class AppLocalizations {
   /// No description provided for @rangesPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Value ranges are placeholders (emulator or app limits), not confirmed on a device.'**
+  /// **'Value ranges not yet checked on an amp.'**
   String get rangesPlaceholder;
 
   /// No description provided for @limiterActive.
   ///
   /// In en, this message translates to:
-  /// **'active'**
+  /// **'on'**
   String get limiterActive;
 
   /// No description provided for @limiterBypassed.
   ///
   /// In en, this message translates to:
-  /// **'bypassed'**
+  /// **'off'**
   String get limiterBypassed;
 
   /// No description provided for @limiterThresholdVrms.
@@ -4026,7 +4020,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterReleaseNote.
   ///
   /// In en, this message translates to:
-  /// **'Release is a multiple of the attack time (× Atk), as the device stores it.'**
+  /// **'Release is a multiple of the attack time (× Atk), as the amp stores it.'**
   String get limiterReleaseNote;
 
   /// No description provided for @limiterPeakOvershoot.
@@ -4098,7 +4092,7 @@ abstract class AppLocalizations {
   /// No description provided for @noiseGateFixed.
   ///
   /// In en, this message translates to:
-  /// **'Threshold and times are fixed in the amp (about −84 dBFS, derived) and cannot be set.'**
+  /// **'Threshold and times are fixed in the amp, threshold about −84 dBFS (not yet checked on an amp). Cannot be set on this amp.'**
   String get noiseGateFixed;
 
   /// No description provided for @noiseGateFactory.
@@ -4116,7 +4110,7 @@ abstract class AppLocalizations {
   /// No description provided for @outputLoad.
   ///
   /// In en, this message translates to:
-  /// **'Load'**
+  /// **'Nominal impedance'**
   String get outputLoad;
 
   /// No description provided for @outputPolarityInfo.
@@ -4128,7 +4122,7 @@ abstract class AppLocalizations {
   /// No description provided for @outputModeImportNote.
   ///
   /// In en, this message translates to:
-  /// **'A mode change on this amp is written through a full verified import (workaround): the amp is locked for about a second, peak limiters are unverified afterwards.'**
+  /// **'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.'**
   String get outputModeImportNote;
 
   /// No description provided for @outputLoadNote.
@@ -4158,13 +4152,13 @@ abstract class AppLocalizations {
   /// No description provided for @outputModeEffectHp.
   ///
   /// In en, this message translates to:
-  /// **'The amp also sets this output’s high-pass to 100 Hz (seen in the emulator).'**
+  /// **'The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).'**
   String get outputModeEffectHp;
 
   /// No description provided for @outputModeEffectImport.
   ///
   /// In en, this message translates to:
-  /// **'Written through a full verified import (workaround); peak limiters are unverified afterwards.'**
+  /// **'Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.'**
   String get outputModeEffectImport;
 
   /// No description provided for @outputModeConfirmTitle.
@@ -4194,7 +4188,7 @@ abstract class AppLocalizations {
   /// No description provided for @deqUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Unconfirmed function: the amp stores these values, but what they do is not checked on a device. Points and crossovers are shown raw.'**
+  /// **'Not yet checked on an amp: the amp stores these values, but what they do is unknown. Points and crossovers are shown raw.'**
   String get deqUnconfirmed;
 
   /// No description provided for @deqPoints.
@@ -4254,13 +4248,13 @@ abstract class AppLocalizations {
   /// No description provided for @rotaryLockImportNote.
   ///
   /// In en, this message translates to:
-  /// **'Written through a full verified import on this amp (workaround).'**
+  /// **'On this amp the app sends this as a complete transfer; audio may drop out for about 1 second.'**
   String get rotaryLockImportNote;
 
   /// No description provided for @rotaryLockNotTaken.
   ///
   /// In en, this message translates to:
-  /// **'This amp does not take the rotary lock from the app (no command known for this platform). Shown as the amp reports it.'**
+  /// **'This amp does not take the rotary lock from the app (no command known for this firmware). Shown as the amp reports it.'**
   String get rotaryLockNotTaken;
 
   /// No description provided for @ampField.
@@ -4272,7 +4266,7 @@ abstract class AppLocalizations {
   /// No description provided for @standbyNote.
   ///
   /// In en, this message translates to:
-  /// **'Standby silences all four outputs; settings stay as they are.'**
+  /// **'Standby silences all four outputs; settings stay as they are. The fans keep running.'**
   String get standbyNote;
 
   /// No description provided for @deviceNotControllable.
@@ -4326,7 +4320,7 @@ abstract class AppLocalizations {
   /// No description provided for @identifyNote.
   ///
   /// In en, this message translates to:
-  /// **'The app turns it off after {seconds} s. What the amp shows is not checked on a device.'**
+  /// **'The app turns it off after {seconds} s. How the amp blinks is not yet checked on an amp.'**
   String identifyNote(int seconds);
 
   /// No description provided for @identifyFailed.
@@ -4428,7 +4422,7 @@ abstract class AppLocalizations {
   /// No description provided for @firBypassedHint.
   ///
   /// In en, this message translates to:
-  /// **'Bypassed: the loaded FIR has no effect until you switch it active.'**
+  /// **'Off: the loaded FIR has no effect until you switch it on.'**
   String get firBypassedHint;
 
   /// No description provided for @firLoadFile.
@@ -4590,7 +4584,7 @@ abstract class AppLocalizations {
   /// No description provided for @firComputed.
   ///
   /// In en, this message translates to:
-  /// **'curve computed from the taps · 48 kHz assumed'**
+  /// **'curve computed from the taps, not measured · 48 kHz'**
   String get firComputed;
 
   /// No description provided for @firStoredInAmp.
@@ -4602,7 +4596,7 @@ abstract class AppLocalizations {
   /// No description provided for @firStillBypassed.
   ///
   /// In en, this message translates to:
-  /// **'The FIR is still bypassed. Switch it active to hear it.'**
+  /// **'The FIR is still off. Switch it on to hear it.'**
   String get firStillBypassed;
 
   /// No description provided for @eqFirCurve.
@@ -4614,7 +4608,7 @@ abstract class AppLocalizations {
   /// No description provided for @eqTitleCrossover.
   ///
   /// In en, this message translates to:
-  /// **'Crossover (HP/LP) and EQ'**
+  /// **'Crossover and PEQ'**
   String get eqTitleCrossover;
 
   /// No description provided for @eqFirLatency.
@@ -4680,7 +4674,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkNote.
   ///
   /// In en, this message translates to:
-  /// **'Sent like the vendor software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not confirmed on a device yet.'**
+  /// **'Sent like the manufacturer\'s software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not yet checked on an amp.'**
   String get networkNote;
 
   /// No description provided for @networkReadFailed.
@@ -4704,7 +4698,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkDhcpNote.
   ///
   /// In en, this message translates to:
-  /// **'The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not confirmed).'**
+  /// **'The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not yet checked on an amp).'**
   String get networkDhcpNote;
 
   /// No description provided for @networkGatewayHint.
@@ -4824,7 +4818,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkConfirmUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Not confirmed on a real amp yet: when it takes the setup (at once or only after a restart) and whether it keeps it.'**
+  /// **'Not yet checked on an amp: when it takes the setup (at once or only after a restart) and whether it keeps it.'**
   String get networkConfirmUnconfirmed;
 
   /// No description provided for @networkNoWayBack.
@@ -4896,7 +4890,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkUnverifiedBody.
   ///
   /// In en, this message translates to:
-  /// **'The amp answers at {host}, but its setup could not be read back or differs. Check it on the device page.'**
+  /// **'The amp answers at {host}, but its setup could not be read back or differs. Check it on the amp page.'**
   String networkUnverifiedBody(String host);
 
   /// No description provided for @networkFoundTitle.
@@ -4932,13 +4926,13 @@ abstract class AppLocalizations {
   /// No description provided for @networkNotFoundBody.
   ///
   /// In en, this message translates to:
-  /// **'The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.'**
+  /// **'The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not yet checked on an amp). Restart the amp, then search again.'**
   String get networkNotFoundBody;
 
   /// No description provided for @networkNotFoundNoWayBack.
   ///
   /// In en, this message translates to:
-  /// **'The amp does not answer at the new address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.'**
+  /// **'The amp does not answer at the new address. It may take a setup only after a restart (not yet checked on an amp). Restart the amp, then search again.'**
   String get networkNotFoundNoWayBack;
 
   /// No description provided for @networkFailedTitle.
@@ -5010,7 +5004,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberDeviatingValues.
   ///
   /// In en, this message translates to:
-  /// **'deviating · set {set} / amp {device} dB'**
+  /// **'differs · sent {set} / amp {device} dB'**
   String memberDeviatingValues(String set, String device);
 
   /// No description provided for @memberDeviating.
@@ -5142,7 +5136,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'The channels keep their current values on the amps. Bands the group reserved stay as they are.'**
+  /// **'The channels keep their current values on the amps. The group EQ bands keep their values.'**
   String get groupDeleteBody;
 
   /// No description provided for @groupLevel.
@@ -5250,13 +5244,13 @@ abstract class AppLocalizations {
   /// No description provided for @groupEqReserved.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 band reserved} other{{count} bands reserved}}'**
+  /// **'{count, plural, =1{uses 1 band} other{uses {count} bands}}'**
   String groupEqReserved(int count);
 
   /// No description provided for @groupEqNone.
   ///
   /// In en, this message translates to:
-  /// **'no bands reserved'**
+  /// **'uses no bands'**
   String get groupEqNone;
 
   /// No description provided for @groupEqBandCount.
@@ -5268,7 +5262,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupEqReserve.
   ///
   /// In en, this message translates to:
-  /// **'Reserve bands'**
+  /// **'Choose bands'**
   String get groupEqReserve;
 
   /// No description provided for @groupEqSlots.
@@ -5280,7 +5274,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupEqInfo.
   ///
   /// In en, this message translates to:
-  /// **'The group writes only its reserved bands. HP/LP and the other bands stay per channel.'**
+  /// **'The group writes only its own bands. Crossover and the other bands stay per channel.'**
   String get groupEqInfo;
 
   /// No description provided for @groupEqConflicts.
@@ -5574,7 +5568,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveDeviating.
   ///
   /// In en, this message translates to:
-  /// **'{count} deviating'**
+  /// **'{count, plural, =1{1 differs} other{{count} differ}}'**
   String liveDeviating(int count);
 
   /// No description provided for @liveOffline.
@@ -5670,7 +5664,7 @@ abstract class AppLocalizations {
   /// No description provided for @scenesStore.
   ///
   /// In en, this message translates to:
-  /// **'Save current state as scene'**
+  /// **'Save current state as new scene'**
   String get scenesStore;
 
   /// No description provided for @scenesEmptyTitle.
@@ -5706,19 +5700,19 @@ abstract class AppLocalizations {
   /// No description provided for @sceneStoreWhere.
   ///
   /// In en, this message translates to:
-  /// **'Stored in the show and in slot {slot} of {count, plural, =1{1 amp} other{{count} amps}}.'**
+  /// **'Saved in the show and in slot {slot} of {count, plural, =1{1 amp} other{{count} amps}}.'**
   String sceneStoreWhere(int slot, int count);
 
   /// No description provided for @sceneStoreShowOnly.
   ///
   /// In en, this message translates to:
-  /// **'No amp is connected: the scene is stored in the show only.'**
+  /// **'No amp is connected: the scene is saved in the show only.'**
   String get sceneStoreShowOnly;
 
   /// No description provided for @sceneOverwrites.
   ///
   /// In en, this message translates to:
-  /// **'This overwrites scenes that were stored with other software:'**
+  /// **'This overwrites scenes that were saved with other software:'**
   String get sceneOverwrites;
 
   /// No description provided for @sceneOverwriteItem.
@@ -5748,7 +5742,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneUpdateBody.
   ///
   /// In en, this message translates to:
-  /// **'The scene takes the current state and is stored in its slot on every connected amp again.'**
+  /// **'The scene takes the current state and is saved in its slot on every connected amp again.'**
   String get sceneUpdateBody;
 
   /// No description provided for @sceneUpdate.
@@ -5826,7 +5820,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneNotStored.
   ///
   /// In en, this message translates to:
-  /// **'not stored in any amp yet'**
+  /// **'not saved in any amp yet'**
   String get sceneNotStored;
 
   /// No description provided for @sceneDifferences.
@@ -5886,7 +5880,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneAmpViaImport.
   ///
   /// In en, this message translates to:
-  /// **'not in its slot: sent by import, then stored in the slot'**
+  /// **'slot did not match: sent in full, then saved in the slot'**
   String get sceneAmpViaImport;
 
   /// No description provided for @sceneAmpSkipped.
@@ -5898,7 +5892,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneSignalNote.
   ///
   /// In en, this message translates to:
-  /// **'Signal is present. Whether recall briefly interrupts audio is not yet confirmed on real amps.'**
+  /// **'Signal is present. Whether recall briefly interrupts audio is not yet checked on an amp.'**
   String get sceneSignalNote;
 
   /// No description provided for @sceneHoldToRecall.
@@ -5934,19 +5928,19 @@ abstract class AppLocalizations {
   /// No description provided for @sceneResultStored.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” stored in slot {slot} of {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}'**
+  /// **'“{name}” saved in slot {slot} of {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}'**
   String sceneResultStored(String name, int slot, int count);
 
   /// No description provided for @sceneResultShowOnly.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” stored in the show (no amp connected)'**
+  /// **'“{name}” saved in the show (no amp connected)'**
   String sceneResultShowOnly(String name);
 
   /// No description provided for @sceneResultNoSlot.
   ///
   /// In en, this message translates to:
-  /// **'Every memory slot is used by scenes of this show: “{name}” is stored in the show only.'**
+  /// **'Every memory slot is used by scenes of this show: “{name}” is saved in the show only.'**
   String sceneResultNoSlot(String name);
 
   /// No description provided for @sceneResultRecalled.
@@ -5976,19 +5970,19 @@ abstract class AppLocalizations {
   /// No description provided for @sceneAmpCorrected.
   ///
   /// In en, this message translates to:
-  /// **'slot held something else: corrected by import'**
+  /// **'slot held something else: sent in full and corrected'**
   String get sceneAmpCorrected;
 
   /// No description provided for @sceneAmpImported.
   ///
   /// In en, this message translates to:
-  /// **'sent by import'**
+  /// **'sent in full'**
   String get sceneAmpImported;
 
   /// No description provided for @sceneAmpSlotStored.
   ///
   /// In en, this message translates to:
-  /// **'slot stored'**
+  /// **'slot saved'**
   String get sceneAmpSlotStored;
 
   /// No description provided for @sceneAmpOffline.
@@ -6066,7 +6060,7 @@ abstract class AppLocalizations {
   /// No description provided for @evSceneStored.
   ///
   /// In en, this message translates to:
-  /// **'Scene stored'**
+  /// **'Scene saved'**
   String get evSceneStored;
 
   /// No description provided for @evSceneRecalled.
@@ -6144,13 +6138,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncTitle.
   ///
   /// In en, this message translates to:
-  /// **'Prepared show and amps'**
+  /// **'Show and amps differ'**
   String get syncTitle;
 
   /// No description provided for @syncIntro.
   ///
   /// In en, this message translates to:
-  /// **'Nothing was sent. For each amp, send the prepared state, or take the amp\'s state into the show.'**
+  /// **'Choose for each amp which state counts. Connected, nothing has been sent yet.'**
   String get syncIntro;
 
   /// No description provided for @syncDifferences.
@@ -6174,7 +6168,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncMismatch.
   ///
   /// In en, this message translates to:
-  /// **'platform or gain class differs: not sent'**
+  /// **'firmware or power differs: not sent'**
   String get syncMismatch;
 
   /// No description provided for @syncSend.
@@ -6198,13 +6192,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncSendTitle.
   ///
   /// In en, this message translates to:
-  /// **'Send the prepared show?'**
+  /// **'Send the show\'s state?'**
   String get syncSendTitle;
 
   /// No description provided for @syncSendBody.
   ///
   /// In en, this message translates to:
-  /// **'Each amp gets its whole prepared state by verified import; it is locked for a moment. FIR filters are not sent.'**
+  /// **'Each amp gets the whole state from the show and is locked for a moment; afterwards the app reads back. Audio may drop out for about 1 second while sending. FIR filters are not sent yet.'**
   String get syncSendBody;
 
   /// No description provided for @syncSendItem.
@@ -6246,7 +6240,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncAllDone.
   ///
   /// In en, this message translates to:
-  /// **'Every amp holds the prepared show.'**
+  /// **'Every amp holds the show\'s state.'**
   String get syncAllDone;
 
   /// No description provided for @sceneAmpOfflineShow.
@@ -6258,7 +6252,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneStoreOffline.
   ///
   /// In en, this message translates to:
-  /// **'Offline: the scene is stored in the show only. It reaches the amps\' slots when it is updated or recalled while connected.'**
+  /// **'Offline: the scene is saved in the show only. It reaches the amps\' slots when it is updated or recalled while connected.'**
   String get sceneStoreOffline;
 
   /// No description provided for @summaryOffline.
@@ -6270,7 +6264,7 @@ abstract class AppLocalizations {
   /// No description provided for @evSceneNamesCleared.
   ///
   /// In en, this message translates to:
-  /// **'All scene names cleared'**
+  /// **'All memory slot names cleared'**
   String get evSceneNamesCleared;
 
   /// No description provided for @evPresetImported.
@@ -6288,13 +6282,13 @@ abstract class AppLocalizations {
   /// No description provided for @toolsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tools'**
+  /// **'Memory slots and files in the amp'**
   String get toolsTitle;
 
   /// No description provided for @toolsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.'**
+  /// **'Memory slots in the amp and preset files (.sd) as the manufacturer\'s software uses them. Show scenes are under Scenes.'**
   String get toolsIntro;
 
   /// No description provided for @toolsSlots.
@@ -6324,7 +6318,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scene slots in {amp}'**
+  /// **'Memory slots in {amp}'**
   String slotsTitle(String amp);
 
   /// No description provided for @slotsReading.
@@ -6342,7 +6336,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotsCountNote.
   ///
   /// In en, this message translates to:
-  /// **'{count} slots as the amp reports them; not yet confirmed on real hardware.'**
+  /// **'{count} memory slots as the amp reports them; not yet checked on an amp.'**
   String slotsCountNote(int count);
 
   /// No description provided for @slotEmpty.
@@ -6354,7 +6348,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotShowTag.
   ///
   /// In en, this message translates to:
-  /// **'Show: {name}'**
+  /// **'Show scene: {name}'**
   String slotShowTag(String name);
 
   /// No description provided for @slotRecall.
@@ -6366,13 +6360,13 @@ abstract class AppLocalizations {
   /// No description provided for @slotSave.
   ///
   /// In en, this message translates to:
-  /// **'Save here'**
+  /// **'Save here …'**
   String get slotSave;
 
   /// No description provided for @slotClearAll.
   ///
   /// In en, this message translates to:
-  /// **'Clear all scene names …'**
+  /// **'Clear all names …'**
   String get slotClearAll;
 
   /// No description provided for @slotRecallTitle.
@@ -6384,7 +6378,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotRecallBody.
   ///
   /// In en, this message translates to:
-  /// **'The amp takes the whole stored scene and is locked for a moment. Afterwards the app reads back and checks the limiters.'**
+  /// **'The amp takes the whole stored state and is locked for a moment. Afterwards the app reads back and checks the limiters.'**
   String get slotRecallBody;
 
   /// No description provided for @slotSaveTitle.
@@ -6402,7 +6396,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotSaveShowScene.
   ///
   /// In en, this message translates to:
-  /// **'Show scene \"{name}\" uses this slot and has to be stored again afterwards.'**
+  /// **'Show scene \"{name}\" uses this slot and has to be saved again afterwards.'**
   String slotSaveShowScene(String name);
 
   /// No description provided for @slotNameLabel.
@@ -6414,7 +6408,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotClearTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear all scene names?'**
+  /// **'Clear all memory slot names?'**
   String get slotClearTitle;
 
   /// No description provided for @slotClearBody.
@@ -6426,7 +6420,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotClearShowScenes.
   ///
   /// In en, this message translates to:
-  /// **'Show scenes stored in this amp have to be stored again afterwards.'**
+  /// **'Show scenes stored in this amp have to be saved again afterwards.'**
   String get slotClearShowScenes;
 
   /// No description provided for @slotClearConfirm.
@@ -6468,7 +6462,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotResultCleared.
   ///
   /// In en, this message translates to:
-  /// **'All scene names cleared.'**
+  /// **'All names cleared.'**
   String get slotResultCleared;
 
   /// No description provided for @slotResultFailed.
@@ -6540,19 +6534,19 @@ abstract class AppLocalizations {
   /// No description provided for @importFilePlatform.
   ///
   /// In en, this message translates to:
-  /// **'Platform'**
+  /// **'For firmware'**
   String get importFilePlatform;
 
   /// No description provided for @importPlatformOlder.
   ///
   /// In en, this message translates to:
-  /// **'older (2232 bytes)'**
+  /// **'1.18'**
   String get importPlatformOlder;
 
   /// No description provided for @importPlatformNewer.
   ///
   /// In en, this message translates to:
-  /// **'newer (2687 bytes)'**
+  /// **'1.19'**
   String get importPlatformNewer;
 
   /// No description provided for @importFileFir.
@@ -6576,7 +6570,7 @@ abstract class AppLocalizations {
   /// No description provided for @importNewerOnOlder.
   ///
   /// In en, this message translates to:
-  /// **'This file is for the newer platform; this amp cannot take it (no conversion).'**
+  /// **'This file is for firmware 1.19; this amp with 1.18 cannot take it.'**
   String get importNewerOnOlder;
 
   /// No description provided for @importClassDiffers.
@@ -6594,19 +6588,19 @@ abstract class AppLocalizations {
   /// No description provided for @importConvertsDevice.
   ///
   /// In en, this message translates to:
-  /// **'Older file: converted like the vendor software does (noise gates −70 dB). The amp converts it itself and may change the input volumes (emulator: 0 → −18 dB); check them afterwards.'**
+  /// **'File for firmware 1.18: adapted like the manufacturer\'s software does (gates −70 dB). The amp adapts it itself and may change the input levels (0 → −18 dB, not yet checked on an amp); check them afterwards.'**
   String get importConvertsDevice;
 
   /// No description provided for @importConvertsLiteral.
   ///
   /// In en, this message translates to:
-  /// **'Older file: values are taken literally (setting).'**
+  /// **'File for firmware 1.18: values are taken 1:1 (setting).'**
   String get importConvertsLiteral;
 
   /// No description provided for @importNotTaken.
   ///
   /// In en, this message translates to:
-  /// **'The newer platform does not take scene name, priorities, gain fields, rotary lock and limiter maximum from a file; set them on the amp.'**
+  /// **'Amps with firmware 1.19 do not take scene name, switching on signal loss, level fields, rotary lock and limiter maximum from a file; set them on the amp.'**
   String get importNotTaken;
 
   /// No description provided for @importApplyFir.
@@ -6666,7 +6660,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelCopyTip.
   ///
   /// In en, this message translates to:
-  /// **'Copy EQ, crossover, delay, polarity, gate and limiters of this channel'**
+  /// **'Copy crossover, PEQ, level, delay, polarity, gate and limiters of this channel'**
   String get channelCopyTip;
 
   /// No description provided for @channelCopied.
@@ -6696,7 +6690,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelPasteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paste settings of {source}'**
+  /// **'Paste settings of {source}?'**
   String channelPasteTitle(String source);
 
   /// No description provided for @channelPasteWhat.
@@ -6714,7 +6708,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelPasteSectionEq.
   ///
   /// In en, this message translates to:
-  /// **'EQ and crossover (all 10 filters)'**
+  /// **'Crossover and PEQ (all 10 filters)'**
   String get channelPasteSectionEq;
 
   /// No description provided for @channelPasteSectionLevel.
@@ -6738,13 +6732,13 @@ abstract class AppLocalizations {
   /// No description provided for @channelPasteSectionNoiseGate.
   ///
   /// In en, this message translates to:
-  /// **'Noise gate'**
+  /// **'Gate'**
   String get channelPasteSectionNoiseGate;
 
   /// No description provided for @channelPasteSectionLimiters.
   ///
   /// In en, this message translates to:
-  /// **'Limiters (RMS and peak)'**
+  /// **'Limiters RMS and peak'**
   String get channelPasteSectionLimiters;
 
   /// No description provided for @channelPastePreview.
@@ -6786,13 +6780,13 @@ abstract class AppLocalizations {
   /// No description provided for @channelPasteNotOnPlatform.
   ///
   /// In en, this message translates to:
-  /// **'{channel}: this Amp has no gate threshold or RMS auto; those values are left out.'**
+  /// **'{channel}: this amp has no gate threshold or RMS auto; those values are left out.'**
   String channelPasteNotOnPlatform(String channel);
 
   /// No description provided for @channelPasteHint.
   ///
   /// In en, this message translates to:
-  /// **'Each Amp gets one verified write (one undo step); limiters are written and read back by their own engine and are not undo steps. Mute, names and routing are never pasted.'**
+  /// **'Undo works in one step afterwards, except for the limiters. Mute, names and matrix are never pasted.'**
   String get channelPasteHint;
 
   /// No description provided for @channelPasteConfirm.
@@ -6876,13 +6870,13 @@ abstract class AppLocalizations {
   /// No description provided for @classTitle.
   ///
   /// In en, this message translates to:
-  /// **'Power class and bridge'**
+  /// **'Power and bridge'**
   String get classTitle;
 
   /// No description provided for @classFromName.
   ///
   /// In en, this message translates to:
-  /// **'Class (from the Amp name)'**
+  /// **'Class (from the amp name)'**
   String get classFromName;
 
   /// No description provided for @classValue.
@@ -6906,7 +6900,7 @@ abstract class AppLocalizations {
   /// No description provided for @classMaxLabel.
   ///
   /// In en, this message translates to:
-  /// **'Limiter maximum (as the Amp reports)'**
+  /// **'Max. output voltage (as the amp reports)'**
   String get classMaxLabel;
 
   /// No description provided for @classMaxValue.
@@ -6918,7 +6912,7 @@ abstract class AppLocalizations {
   /// No description provided for @classRated.
   ///
   /// In en, this message translates to:
-  /// **'Rated voltage (data sheet)'**
+  /// **'Per data sheet'**
   String get classRated;
 
   /// No description provided for @classRatedEnter.
@@ -6936,7 +6930,7 @@ abstract class AppLocalizations {
   /// No description provided for @classRatedDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'The output voltage (Vrms) from the data sheet of this Amp model. The app compares it with the class the Amp works with. Stored in the show, never sent to the Amp. Leave empty to remove.'**
+  /// **'The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the class the amp works with. Stored in the show, never sent to the amp. Leave empty to remove.'**
   String get classRatedDialogBody;
 
   /// No description provided for @classRatedInvalid.
@@ -6948,19 +6942,19 @@ abstract class AppLocalizations {
   /// No description provided for @classMatches.
   ///
   /// In en, this message translates to:
-  /// **'Fits the class the Amp works with.'**
+  /// **'Fits the class the amp works with.'**
   String get classMatches;
 
   /// No description provided for @classMismatch.
   ///
   /// In en, this message translates to:
-  /// **'The class in the Amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the Amp name corrected and measure the limiters with a meter.'**
+  /// **'The class in the amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp name corrected and measure the limiters with a meter.'**
   String classMismatch(String max, String rated, String set, String real);
 
   /// No description provided for @classNoMax.
   ///
   /// In en, this message translates to:
-  /// **'The Amp reports no usable limiter maximum; thresholds are only checked against the app ranges.'**
+  /// **'The amp reports no usable limiter maximum; thresholds are only checked against the app ranges.'**
   String get classNoMax;
 
   /// No description provided for @bridgePair.
@@ -6984,25 +6978,25 @@ abstract class AppLocalizations {
   /// No description provided for @bridgeDerived.
   ///
   /// In en, this message translates to:
-  /// **'Bridge values as the Amp stores them; their meaning is derived and not yet checked on a device. Switching the bridge is not in the app yet.'**
+  /// **'Bridge values as the amp stores them; their meaning is derived and not yet checked on an amp. Switching the bridge is not in the app yet.'**
   String get bridgeDerived;
 
   /// No description provided for @bridgeWiring.
   ///
   /// In en, this message translates to:
-  /// **'Bridge cable and bridge setting must match. With a bridge cable plugged in but the Amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).'**
+  /// **'Bridge cable and bridge setting must match. With a bridge cable plugged in but the amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).'**
   String get bridgeWiring;
 
   /// No description provided for @limiterClassMax.
   ///
   /// In en, this message translates to:
-  /// **'Maximum of this Amp: {rms} Vrms · {peak} Vp (as the Amp reports, class {cls}). Higher thresholds are refused.'**
-  String limiterClassMax(String rms, String peak, String cls);
+  /// **'Maximum of this amp: {rms} Vrms · {peak} Vp (as the amp reports). Higher thresholds are refused.'**
+  String limiterClassMax(String rms, String peak);
 
   /// No description provided for @limiterClassMaxUnknown.
   ///
   /// In en, this message translates to:
-  /// **'The Amp reports no usable maximum for this output; thresholds are only checked against the app ranges.'**
+  /// **'The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.'**
   String get limiterClassMaxUnknown;
 
   /// No description provided for @limiterRealEstimate.
@@ -7020,7 +7014,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterBridgeCheck.
   ///
   /// In en, this message translates to:
-  /// **'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Amp › Power class and bridge).'**
+  /// **'Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).'**
   String get limiterBridgeCheck;
 
   /// No description provided for @evSpeakerPresetApplied.
@@ -7098,7 +7092,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetMatches.
   ///
   /// In en, this message translates to:
-  /// **'matches the Amp'**
+  /// **'matches the amp'**
   String get presetMatches;
 
   /// No description provided for @presetDiffers.
@@ -7116,13 +7110,13 @@ abstract class AppLocalizations {
   /// No description provided for @presetLoad.
   ///
   /// In en, this message translates to:
-  /// **'Load preset…'**
+  /// **'Load preset …'**
   String get presetLoad;
 
   /// No description provided for @presetSave.
   ///
   /// In en, this message translates to:
-  /// **'Save as preset…'**
+  /// **'Save as preset …'**
   String get presetSave;
 
   /// No description provided for @presetUnlock.
@@ -7146,7 +7140,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetDetachTip.
   ///
   /// In en, this message translates to:
-  /// **'Removes the preset from this output. The values stay on the Amp.'**
+  /// **'Removes the preset from this output. The values stay on the amp.'**
   String get presetDetachTip;
 
   /// No description provided for @presetLibraryTitle.
@@ -7158,7 +7152,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetLibraryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No presets yet. Set up an output and save it with \"Save as preset…\".'**
+  /// **'No presets yet. Set up an output and save it with \"Save as preset …\".'**
   String get presetLibraryEmpty;
 
   /// No description provided for @presetSumCrossover.
@@ -7206,7 +7200,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetApplyNote.
   ///
   /// In en, this message translates to:
-  /// **'Sends the values with read-back check and locks them on this output. Limiter thresholds are volts at the Amp output: check the Amp\'s class.'**
+  /// **'Sends the values, checks them afterwards and locks them on this output. Limiter thresholds are volts at the amp output.'**
   String get presetApplyNote;
 
   /// No description provided for @presetDelete.
@@ -7254,7 +7248,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetSaveUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Not all values of this output are known yet. Read the Amp first.'**
+  /// **'Not all values of this output are known yet. Read the amp first.'**
   String get presetSaveUnknown;
 
   /// No description provided for @presetSaved.
@@ -7278,7 +7272,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetNeedsShow.
   ///
   /// In en, this message translates to:
-  /// **'Speaker presets need an open show and a connected Amp.'**
+  /// **'Speaker presets need an open show and a connected amp.'**
   String get presetNeedsShow;
 
   /// No description provided for @presetPasteLocked.

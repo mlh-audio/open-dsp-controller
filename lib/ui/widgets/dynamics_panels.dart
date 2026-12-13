@@ -416,11 +416,7 @@ class LimiterPanel extends StatelessWidget {
         BlockNote(l10n.limiterClassMaxUnknown, key: AppKeys.limiterClassMax(host, output))
       else
         BlockNote(
-          l10n.limiterClassMax(
-            v(cls.rmsVolts),
-            v(cls.peakVolts),
-            device.identity?.gainClass?.toString() ?? '?',
-          ),
+          l10n.limiterClassMax(v(cls.rmsVolts), v(cls.peakVolts)),
           key: AppKeys.limiterClassMax(host, output),
         ),
       if (cls != null && rated != null && cls.mismatches(rated) && rms != null && peak != null)

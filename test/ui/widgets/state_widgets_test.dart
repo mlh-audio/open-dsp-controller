@@ -46,7 +46,7 @@ void main() {
         locale: const Locale('de'),
       ),
     );
-    expect(find.text('Keine Last (Hinweis)'), findsOneWidget);
+    expect(find.text('Keine Last'), findsOneWidget);
   });
 
   testWidgets('stale meter is announced by its label only', (tester) async {
@@ -75,7 +75,7 @@ void main() {
         ),
       );
       expect(find.text('−3,5 dB'), findsOneWidget);
-      expect(find.bySemanticsLabel('Volume, −3,5 dB, abweichend'), findsOneWidget);
+      expect(find.bySemanticsLabel('Volume, −3,5 dB, weicht ab'), findsOneWidget);
     });
 
     testWidgets('numeric entry accepts comma, rejects out of range', (tester) async {

@@ -623,12 +623,7 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = fleet?.device(ws.host);
       if (d == null) return null;
-      final id = d.identity;
-      return [
-        l10n.channel(ws.channel.io, ws.channel.index),
-        d.host,
-        if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
-      ].join(' · ');
+      return [l10n.channel(ws.channel.io, ws.channel.index), d.host].join(' · ');
     }
     if (_destination == ShellDestination.overview && fleet != null) {
       final show = _c.show;
