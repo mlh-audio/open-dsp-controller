@@ -10,17 +10,22 @@ import 'app_shell.dart';
 import 'l10n_ext.dart';
 import 'screens/about_screen.dart';
 import 'theme/app_theme.dart';
+import 'theme/layout.dart';
 
 /// Root widget. Everything it shows comes from [controller] (injected, so
 /// tests drive the app through the demo fleet or fakes).
 class OpenDspApp extends StatelessWidget {
-  OpenDspApp({super.key, required this.controller, bool? nativeMenu})
+  OpenDspApp({super.key, required this.controller, bool? nativeMenu, this.touch})
     : nativeMenu = nativeMenu ?? (!kIsWeb && Platform.isMacOS);
 
   final AppController controller;
 
   /// macOS menu bar with About and Settings (section 13).
   final bool nativeMenu;
+
+  /// Forces the touch layout on or off (goldens of the iPad size); null
+  /// decides from the platform ([TouchLayout]).
+  final bool? touch;
 
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   static final GlobalKey<AppShellState> shellKey = GlobalKey<AppShellState>();
@@ -50,7 +55,11 @@ class OpenDspApp extends StatelessWidget {
           // App strings plus Material, Cupertino and widget localisations.
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: nativeMenu ? (context, child) => _MacMenu(child: child!) : null,
+          builder: (context, child) {
+            var c = child!;
+            if (touch != null) c = TouchLayout(touch: touch!, child: c);
+            return nativeMenu ? _MacMenu(child: c) : c;
+          },
           home: AppShell(key: shellKey, controller: controller),
         );
       },

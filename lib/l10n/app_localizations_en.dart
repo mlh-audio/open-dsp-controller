@@ -22,9 +22,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String get demoBanner => 'DEMO – no real amp';
-
-  @override
   String get lockUi => 'Lock controls (view only)';
 
   @override
@@ -41,16 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryNoDevices => 'No amps';
-
-  @override
-  String summaryAllInSync(int count, int total) {
-    return '$count/$total in sync';
-  }
-
-  @override
-  String summaryWorst(int count, String state) {
-    return '$count $state';
-  }
 
   @override
   String get healthInSync => 'in sync';
@@ -310,7 +297,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicences => 'Licences';
 
   @override
-  String get eventLogTitle => 'Event log';
+  String get eventLogTitle => 'Log';
 
   @override
   String get eventLogEmpty => 'No events';
@@ -769,9 +756,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navScenes => 'Scenes';
 
   @override
-  String get sidebarShow => 'Show';
-
-  @override
   String get sidebarAmps => 'Amps';
 
   @override
@@ -797,20 +781,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionDemo => 'Demo show';
-
-  @override
-  String get connectionNone => 'No amp connected';
-
-  @override
-  String connectionConnected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Connected to $count amps',
-      one: 'Connected to 1 amp',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get menuOpenDemo => 'Open demo show';
@@ -1023,7 +993,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuCloseShow => 'Close show';
 
   @override
-  String get showDemoNotSaved => 'Demo, not saved';
+  String get showDemoNotSaved => 'Not saved';
 
   @override
   String get showAutosave => 'Saved automatically';
@@ -3207,14 +3177,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sidebarGroupSemantics(String name, String value) {
-    return 'Group $name, $value dB relative';
-  }
-
-  @override
-  String get sidebarAllGroups => 'All groups';
-
-  @override
   String get hintBuildGroups =>
       'build groups. Select channels on the overview and choose “Group from selection”.';
 
@@ -3700,10 +3662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evSceneRecalled => 'Scene recalled';
 
   @override
-  String get offlineBanner => 'OFFLINE – nothing is sent';
-
-  @override
-  String get offlineConnect => 'Connect to amps';
+  String get offlineConnect => 'Connect to amps …';
 
   @override
   String get connectionOffline => 'Offline';
@@ -3733,14 +3692,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count amps differ',
-      one: '1 amp differs',
+      other: '$count amps have',
+      one: '1 amp has',
     );
-    return '$_temp0 from the prepared show: nothing was sent';
+    return '$_temp0 different values than the show. Nothing was sent.';
   }
 
   @override
-  String get syncReview => 'Compare';
+  String get syncReview => 'View …';
 
   @override
   String get syncTitle => 'Prepared show and amps';
@@ -3838,17 +3797,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sceneStoreOffline =>
       'Offline: the scene is stored in the show only. It reaches the amps\' slots when it is updated or recalled while connected.';
-
-  @override
-  String summaryOffline(int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total amps offline',
-      one: '1 amp offline',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get evSceneNamesCleared => 'All scene names cleared';
@@ -4539,5 +4487,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String presetPasteLocked(String where) {
     return '$where: parts locked by a speaker preset are skipped';
+  }
+
+  @override
+  String get badgeDemo => 'DEMO';
+
+  @override
+  String get badgeOffline => 'OFFLINE';
+
+  @override
+  String get offlineBarTitle => 'Offline';
+
+  @override
+  String get offlineBarText =>
+      'Nothing is sent. Changes only go into the show. The amps keep playing as before.';
+
+  @override
+  String get offlineBarShort => 'Nothing is sent.';
+
+  @override
+  String statusBarAmps(int total, int inSync) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total amps',
+      one: '1 amp',
+    );
+    return '$_temp0 · $inSync in sync';
+  }
+
+  @override
+  String statusBarOfflineAmps(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total amps in the show',
+      one: '1 amp in the show',
+    );
+    return '$_temp0 · not connected';
+  }
+
+  @override
+  String get statusBarOfflineMode => 'Offline mode: nothing is sent';
+
+  @override
+  String get problemsNoneShort => 'No problems';
+
+  @override
+  String confirmedAt(String time) {
+    return 'Confirmed by the amp · $time';
+  }
+
+  @override
+  String get confirmedPlain => 'Confirmed by the amp';
+
+  @override
+  String get confirmSending => 'Sending …';
+
+  @override
+  String get confirmDeviating => 'Values differ from the amp';
+
+  @override
+  String get confirmShowOnly => 'Only in the show';
+
+  @override
+  String sidebarGroupCount(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String overviewSubtitle(int amps, int channels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      channels,
+      locale: localeName,
+      other: '$channels channels',
+      one: '1 channel',
+    );
+    return '$_temp0 · $_temp1';
   }
 }

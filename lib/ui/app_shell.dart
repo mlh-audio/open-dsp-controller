@@ -15,13 +15,13 @@ import 'screens/overview_screen.dart';
 import 'screens/scenes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
-import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
 import 'widgets/inspector.dart';
 import 'widgets/next_step_bar.dart';
+import 'widgets/shell_bars.dart';
 import 'widgets/show_sync_dialog.dart';
 import 'widgets/sidebar.dart';
 import 'widgets/top_bar.dart';
@@ -368,7 +368,6 @@ class AppShellState extends State<AppShell> {
     // A group deleted meanwhile (or undone show) drops back to the list.
     if (_groupId != null && _c.groups.group(_groupId!) == null) _groupId = null;
     if (_liveGroup != null && _c.groups.group(_liveGroup!) == null) _liveGroup = null;
-    final demo = _c.mode == AppMode.demo;
     final locked = _c.uiLocked;
     final fleet = _c.fleet;
 
@@ -456,46 +455,40 @@ class AppShellState extends State<AppShell> {
 
     final offline = _c.mode == AppMode.offline;
     final pending = _c.mode == AppMode.live ? _c.showSync.pending.length : 0;
+    // Bars under the top bar, over the whole width (screen and inspector).
+    // Demo has no bar and no frame any more: the sidebar says DEMO (F15).
+    final bars = <Widget>[
+      if (offline)
+        ShellBar(
+          key: AppKeys.offlineBanner,
+          icon: Icons.radio_button_unchecked,
+          title: l10n.offlineBarTitle,
+          text: l10n.offlineBarText,
+          shortText: l10n.offlineBarShort,
+          action: FilledButton.tonalIcon(
+            key: AppKeys.offlineConnect,
+            onPressed: locked ? null : () => unawaited(_c.connectShow()),
+            icon: const Icon(Icons.link_rounded, size: 16),
+            label: Text(l10n.offlineConnect),
+          ),
+        ),
+      if (pending > 0)
+        ShellBar(
+          key: AppKeys.syncBanner,
+          tone: ShellBarTone.warning,
+          icon: Icons.warning_amber_rounded,
+          title: l10n.syncBanner(pending),
+          action: FilledButton.tonal(
+            key: AppKeys.syncReview,
+            onPressed: () => ShowSyncDialog.open(context, _c),
+            child: Text(l10n.syncReview),
+          ),
+        ),
+      if (locked)
+        ShellBar(key: AppKeys.uiLockedBanner, icon: Icons.lock_outline, title: l10n.uiLockedBanner),
+    ];
     final centre = Column(
       children: [
-        if (demo)
-          _Banner(
-            key: AppKeys.demoBanner,
-            color: t.demoFrame,
-            icon: Icons.science_outlined,
-            text: l10n.demoBanner,
-          ),
-        if (offline)
-          _Banner(
-            key: AppKeys.offlineBanner,
-            color: t.offlineFrame,
-            icon: Icons.cloud_off_rounded,
-            text: l10n.offlineBanner,
-            action: TextButton(
-              key: AppKeys.offlineConnect,
-              onPressed: locked ? null : () => unawaited(_c.connectShow()),
-              child: Text(l10n.offlineConnect),
-            ),
-          ),
-        if (pending > 0)
-          _Banner(
-            key: AppKeys.syncBanner,
-            color: t.deviating,
-            icon: Icons.compare_arrows_rounded,
-            text: l10n.syncBanner(pending),
-            action: TextButton(
-              key: AppKeys.syncReview,
-              onPressed: () => ShowSyncDialog.open(context, _c),
-              child: Text(l10n.syncReview),
-            ),
-          ),
-        if (locked)
-          _Banner(
-            key: AppKeys.uiLockedBanner,
-            color: t.textSecondary,
-            icon: Icons.lock_outline,
-            text: l10n.uiLockedBanner,
-          ),
         // View only: every control except navigation, meters and unlock is
         // disabled (section 3.1).
         Expanded(
@@ -505,7 +498,6 @@ class AppShellState extends State<AppShell> {
           ),
         ),
         NextStepBar(controller: _c),
-        EventLogPanel(log: _c.eventLog, open: logOpen, controller: _c),
       ],
     );
 
@@ -518,6 +510,8 @@ class AppShellState extends State<AppShell> {
       inspectorOpen: docked && _inspectorOpen,
       onToggleInspector: () => toggleInspector(docked),
       onSettings: () => go(ShellDestination.settings),
+      // Without the sidebar the mode label sits next to the title.
+      showModeBadge: !wide,
       onAbout: () => AboutScreen.open(context),
       onJump: jumpTo,
       onOpenLog: openLog,
@@ -526,6 +520,7 @@ class AppShellState extends State<AppShell> {
     final main = Column(
       children: [
         topBar,
+        ...bars,
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -545,6 +540,9 @@ class AppShellState extends State<AppShell> {
             ],
           ),
         ),
+        // One status bar at the bottom (F16): the log with its latest
+        // entry, and the amps summary on the right.
+        EventLogPanel(log: _c.eventLog, open: logOpen, controller: _c),
       ],
     );
 
@@ -569,28 +567,16 @@ class AppShellState extends State<AppShell> {
         child: Scaffold(
           key: _scaffoldKey,
           drawer: wide ? null : Drawer(width: Sidebar.width, child: sidebar),
-          body: DecoratedBox(
-            // Demo mode has its own frame colour (section 3.1), drawn over
-            // the sidebar and the inspector.
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: demo
-                  ? Border.all(color: t.demoFrame, width: 3)
-                  : offline
-                  ? Border.all(color: t.offlineFrame, width: 3)
-                  : null,
-            ),
-            child: wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      sidebar,
-                      Container(width: 1, color: t.edge),
-                      Expanded(child: main),
-                    ],
-                  )
-                : main,
-          ),
+          body: wide
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    sidebar,
+                    Container(width: 1, color: t.edge),
+                    Expanded(child: main),
+                  ],
+                )
+              : main,
         ),
       ),
     );
@@ -623,17 +609,12 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = fleet?.device(ws.host);
       if (d == null) return null;
-      final id = d.identity;
-      return [
-        l10n.channel(ws.channel.io, ws.channel.index),
-        d.host,
-        if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
-      ].join(' · ');
+      // No gain class or other internals in the header (design v4).
+      return [l10n.channel(ws.channel.io, ws.channel.index), d.host].join(' · ');
     }
     if (_destination == ShellDestination.overview && fleet != null) {
-      final show = _c.show;
-      final name = show == null || show.demo ? null : show.name;
-      return [?name, l10n.ampsInShow(fleet.devices.length)].join(' · ');
+      final amps = fleet.devices.length;
+      return amps == 0 ? l10n.ampsInShow(0) : l10n.overviewSubtitle(amps, amps * 4);
     }
     return null;
   }
@@ -680,38 +661,5 @@ Future<void> runUndo(BuildContext context, bool undo) async {
     messenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.undoFailed, key: AppKeys.undoResult)));
-  }
-}
-
-class _Banner extends StatelessWidget {
-  const _Banner({
-    super.key,
-    required this.color,
-    required this.icon,
-    required this.text,
-    this.action,
-  });
-  final Color color;
-  final IconData icon;
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: color.withValues(alpha: 0.12),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: 6),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: AppSpace.s),
-          Expanded(
-            child: Text(text, style: AppText.sectionLabel.copyWith(color: color)),
-          ),
-          ?action,
-        ],
-      ),
-    );
   }
 }

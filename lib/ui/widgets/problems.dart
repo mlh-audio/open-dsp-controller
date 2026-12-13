@@ -8,9 +8,9 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../problem_texts.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
-import 'panel.dart';
 
 /// Icon and colour of a problem severity (shape before colour, 11.2).
 StateLookOf problemLook(ProblemSeverity s, AppTokens t) => switch (s) {
@@ -25,18 +25,24 @@ typedef StateLookOf = ({IconData icon, Color color});
 /// Where a problem of the list leads.
 typedef ProblemJump = void Function(ActiveProblem problem);
 
-/// Top bar counter (decision 2026-12-11): the number of current warnings
-/// and errors in the colour of the worst. A tap opens the compact list;
-/// each entry jumps to its spot, "Full log" at the bottom opens the log.
+/// Top bar counter (decision 2026-12-11, design v4 9): the number of
+/// current warnings and errors in the colour of the worst, with its glyph
+/// ("1 Problem", "Keine Probleme"). A tap opens the compact list; each
+/// entry jumps to its spot, "Protokoll öffnen" at the bottom opens the
+/// log. Touch layout (iPad): a framed 44 pt button with glyph and number.
 class ProblemCounter extends StatelessWidget {
   const ProblemCounter({
     super.key,
     required this.controller,
     required this.onJump,
     required this.onOpenLog,
+    this.compact = false,
   });
 
   final AppController controller;
+
+  /// Narrow top bar: glyph and number only.
+  final bool compact;
   final ProblemJump onJump;
   final VoidCallback onOpenLog;
 
@@ -52,6 +58,7 @@ class ProblemCounter extends StatelessWidget {
         final worst = center.worst;
         final look = worst == null ? null : problemLook(worst, t);
         final label = count == 0 ? l10n.problemsNone : l10n.problemsCount(count);
+        final touch = TouchLayout.of(context);
         return MenuAnchor(
           alignmentOffset: const Offset(0, 6),
           style: MenuStyle(
@@ -74,37 +81,80 @@ class ProblemCounter extends StatelessWidget {
               message: label,
               child: InkWell(
                 key: AppKeys.problemCounter,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadii.control + 3),
                 onTap: () => menu.isOpen ? menu.close() : menu.open(),
-                child: count == 0
-                    ? Padding(
-                        padding: const EdgeInsets.all(AppSpace.xs + 2),
-                        child: Icon(Icons.check_circle_outline, size: 20, color: t.textTertiary),
-                      )
-                    : Pill(
-                        color: look!.color,
-                        filled: worst == ProblemSeverity.error,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(look.icon, size: 16, color: look.color),
-                            const SizedBox(width: 6),
-                            Text(
-                              '$count',
-                              key: AppKeys.problemCount,
-                              style: AppText.label.copyWith(
-                                color: look.color,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                child: _CounterFace(
+                  count: count,
+                  look: look,
+                  text: compact || touch
+                      ? (count == 0 ? null : '$count')
+                      : (count == 0 ? l10n.problemsNoneShort : label),
+                  touch: touch,
+                ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _CounterFace extends StatelessWidget {
+  const _CounterFace({
+    required this.count,
+    required this.look,
+    required this.text,
+    required this.touch,
+  });
+
+  final int count;
+  final StateLookOf? look;
+  final String? text;
+  final bool touch;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final color = look?.color ?? t.textSecondary;
+    final icon = look?.icon ?? Icons.check_circle_outline;
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: touch ? 20 : 16, color: count == 0 ? t.textTertiary : color),
+        if (text != null) ...[
+          const SizedBox(width: 6),
+          Text(
+            text!,
+            key: count == 0 ? null : AppKeys.problemCount,
+            style: (touch ? AppText.body : AppText.label).copyWith(
+              color: count == 0 ? t.textSecondary : color,
+              fontWeight: count == 0 ? FontWeight.w500 : FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ],
+    );
+    if (!touch) {
+      return SizedBox(
+        height: 32,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+          child: Center(child: row),
+        ),
+      );
+    }
+    // iPad: a real 44 pt button, framed in the colour of the worst problem.
+    return Container(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+      decoration: BoxDecoration(
+        color: count == 0 ? t.bgControl : color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadii.control + 3),
+        border: Border.all(color: count == 0 ? Colors.transparent : color.withValues(alpha: 0.6)),
+      ),
+      child: Center(widthFactor: 1, child: row),
     );
   }
 }

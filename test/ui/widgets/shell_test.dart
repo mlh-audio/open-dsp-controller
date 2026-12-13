@@ -16,6 +16,8 @@ import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
 import 'package:open_dsp_controller/ui/theme/tokens.dart';
 import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
+import 'package:open_dsp_controller/ui/widgets/sidebar.dart';
+import 'package:open_dsp_controller/ui/widgets/top_bar.dart';
 
 import '../flows/flows.dart' show muteAllHold, typeValue;
 import '../support/app_harness.dart';
@@ -142,11 +144,50 @@ void main() {
       expect(find.byKey(AppKeys.channelVolume(host, 'out1')), findsOneWidget);
     }, size: TestSizes.ipad);
 
-    testApp('wide window: connection state of the demo show', (h) async {
-      expect(find.byKey(AppKeys.connectionState), findsOneWidget);
-      final state = h.tester.widget<Semantics>(find.byKey(AppKeys.connectionState));
-      expect(state.properties.label, 'Demo show');
+    testApp('wide window: DEMO label in the sidebar, amps summary in the status bar', (h) async {
+      expect(find.byKey(AppKeys.demoBanner), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(Sidebar), matching: find.text('DEMO')),
+        findsOneWidget,
+      );
+      expect(
+        h.tester.widget<Text>(find.byKey(AppKeys.statusBarSummary)).data,
+        '4 amps · 4 in sync',
+      );
     }, size: TestSizes.wide);
+
+    testApp('amp page: confirmation line with the time of the read-back', (h) async {
+      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.settle();
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.confirmationLine(host)),
+          matching: find.textContaining(RegExp(r'^Confirmed by the amp · \d\d:\d\d$')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testApp('top bar counter: words on desktop, framed 44 pt button on iPad', (h) async {
+      expect(
+        find.descendant(of: find.byType(TopBar), matching: find.text('No problems')),
+        findsOneWidget,
+      );
+    });
+
+    testApp('iPad: the problem counter is a 44 pt target', (h) async {
+      h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
+      await h.settle(const Duration(milliseconds: 4500));
+      final size = h.tester.getSize(find.byKey(AppKeys.problemCounter));
+      expect(size.height, greaterThanOrEqualTo(44));
+      expect(size.width, greaterThanOrEqualTo(44));
+      expect(find.byKey(AppKeys.problemCount), findsOneWidget);
+    }, size: TestSizes.ipad);
+
+    testApp('narrow window: the DEMO label moves next to the title', (h) async {
+      expect(find.byType(Sidebar), findsNothing);
+      expect(find.descendant(of: find.byType(TopBar), matching: find.text('DEMO')), findsOneWidget);
+    }, size: TestSizes.narrow);
   });
 
   group('block chain as navigation (addendum 4.3)', () {

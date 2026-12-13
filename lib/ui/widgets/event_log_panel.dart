@@ -2,13 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
 import '../../app/event_log.dart';
+import '../../app/fleet.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'problems.dart' show saveDiagnostics;
 
-/// Bottom event log (section 3.2): collapsed by default. It does not open
+/// Status bar with the event log (section 3.2, design v4 F16): collapsed
+/// it shows the latest entry (time, glyph, text) and, on the right, the
+/// amps summary ("4 Amps · 3 synchron"; offline: "… in der Show · nicht
+/// verbunden"). Collapsed by default. It does not open
 /// by itself (decision 2026-12-11): problems show at their spot and in the
 /// top bar counter, whose list opens the log ("Full log") through [open].
 /// Newest entry first.
@@ -73,9 +78,12 @@ class _EventLogPanelState extends State<EventLogPanel> {
     final l10n = context.l10n;
     final events = widget.log.events.reversed.where((e) => !_onlyProblems || e.isProblem).toList();
     final latest = widget.log.events.isEmpty ? null : widget.log.events.last;
+    final c = widget.controller;
+    final offline = c?.mode == AppMode.offline;
+    final summary = c == null ? null : statusSummary(context, c);
     return Material(
       key: AppKeys.eventLogPanel,
-      color: t.bgSurface,
+      color: t.bgToolbar,
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: t.borderHairline)),
@@ -87,29 +95,41 @@ class _EventLogPanelState extends State<EventLogPanel> {
               key: AppKeys.eventLogToggle,
               onTap: () => setState(() => _open = !_open),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
+                constraints: BoxConstraints(minHeight: TouchLayout.of(context) ? 44 : 34),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
                   child: Row(
                     children: [
                       Icon(
                         _open ? Icons.expand_more : Icons.expand_less,
-                        size: 18,
+                        size: 16,
                         color: t.textSecondary,
                         semanticLabel: _open ? l10n.eventLogHide : l10n.eventLogShow,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Text(
                         l10n.eventLogTitle,
-                        style: AppText.sectionLabel.copyWith(color: t.textSecondary),
+                        style: AppText.label.copyWith(
+                          color: t.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                      const SizedBox(width: 12),
-                      if (!_open && latest != null)
+                      const SizedBox(width: AppSpace.m),
+                      if (!_open && offline)
                         Expanded(
-                          child: Text(
-                            _line(context, latest),
-                            style: AppText.label.copyWith(color: _color(t, latest.severity)),
-                            overflow: TextOverflow.ellipsis,
+                          child: _Latest(
+                            icon: Icons.info_outline,
+                            color: t.textSecondary,
+                            text: l10n.statusBarOfflineMode,
+                          ),
+                        )
+                      else if (!_open && latest != null)
+                        Expanded(
+                          child: _Latest(
+                            time: _time(context, latest),
+                            icon: _icon(latest.severity),
+                            color: _color(t, latest.severity),
+                            text: _text(context, latest),
                           ),
                         )
                       else
@@ -135,6 +155,17 @@ class _EventLogPanelState extends State<EventLogPanel> {
                           key: AppKeys.eventLogClear,
                           onPressed: widget.log.clear,
                           child: Text(l10n.eventLogClear),
+                        ),
+                      ],
+                      if (summary != null) ...[
+                        const SizedBox(width: AppSpace.m),
+                        Text(
+                          summary,
+                          key: AppKeys.statusBarSummary,
+                          style: AppText.label.copyWith(
+                            color: t.textTertiary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ],
                     ],
@@ -182,9 +213,74 @@ class _EventLogPanelState extends State<EventLogPanel> {
     return '$time  ${l10n.severity(e.severity)}  $device${l10n.event(e)}';
   }
 
+  String _time(BuildContext context, LogEvent e) =>
+      MaterialLocalizations.of(context)
+          .formatTimeOfDay(TimeOfDay.fromDateTime(e.time), alwaysUse24HourFormat: true);
+
+  String _text(BuildContext context, LogEvent e) {
+    final device = e.device == null ? '' : '${e.device} · ';
+    return '$device${context.l10n.event(e)}';
+  }
+
+  IconData _icon(EventSeverity s) => switch (s) {
+    EventSeverity.info => Icons.info_outline,
+    EventSeverity.warning => Icons.warning_amber_rounded,
+    EventSeverity.error => Icons.error,
+  };
+
   Color _color(AppTokens t, EventSeverity s) => switch (s) {
     EventSeverity.info => t.textSecondary,
     EventSeverity.warning => t.deviating,
     EventSeverity.error => t.error,
   };
+}
+
+/// The latest log entry in the collapsed status bar: time, glyph, text.
+class _Latest extends StatelessWidget {
+  const _Latest({this.time, required this.icon, required this.color, required this.text});
+  final String? time;
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Row(
+      children: [
+        if (time != null) ...[
+          Text(
+            time!,
+            style: AppText.label.copyWith(
+              color: t.textTertiary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s),
+        ],
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.label.copyWith(color: t.textSecondary),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Right side of the status bar: how many amps, how many in sync; offline:
+/// how many in the show, not connected. Null without a show.
+String? statusSummary(BuildContext context, AppController c) {
+  final l10n = context.l10n;
+  final fleet = c.fleet;
+  if (fleet == null || c.show == null) return null;
+  final total = fleet.devices.length;
+  if (c.mode == AppMode.offline) return l10n.statusBarOfflineAmps(total);
+  if (total == 0) return l10n.summaryNoDevices;
+  final inSync = fleet.devices.where((d) => d.health == FleetHealth.inSync).length;
+  return l10n.statusBarAmps(total, inSync);
 }

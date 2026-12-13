@@ -832,6 +832,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
   }
 
   void _logHealth(FleetDevice d, FleetHealth from, FleetHealth to) {
+    if (to == FleetHealth.inSync) d.confirmedAt = eventLog.now();
     // Right after connecting the first heartbeat is still on its way; that
     // short "stale" is not news.
     if (to == FleetHealth.telemetryStale &&
@@ -864,6 +865,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
   void _logProblem(FleetDevice? d, AppProblem p) => eventLog.addProblem(p, device: d?.displayName);
 
   void _logWrite(FleetDevice d, FleetWriteKind kind, String what, ParameterWriteResult r) {
+    if (r.ok) d.confirmedAt = eventLog.now();
     final EventKind ev;
     final EventSeverity sev;
     if (kind == FleetWriteKind.muteAll || kind == FleetWriteKind.unmuteAll) {

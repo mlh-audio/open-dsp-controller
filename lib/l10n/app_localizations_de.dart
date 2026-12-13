@@ -22,9 +22,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSettings => 'Einstellungen';
 
   @override
-  String get demoBanner => 'DEMO – kein echter Amp';
-
-  @override
   String get lockUi => 'Bedienung sperren (nur ansehen)';
 
   @override
@@ -41,16 +38,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get summaryNoDevices => 'Keine Amps';
-
-  @override
-  String summaryAllInSync(int count, int total) {
-    return '$count/$total synchron';
-  }
-
-  @override
-  String summaryWorst(int count, String state) {
-    return '$count $state';
-  }
 
   @override
   String get healthInSync => 'synchron';
@@ -312,7 +299,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutLicences => 'Lizenzen';
 
   @override
-  String get eventLogTitle => 'Ereignisprotokoll';
+  String get eventLogTitle => 'Protokoll';
 
   @override
   String get eventLogEmpty => 'Keine Ereignisse';
@@ -771,9 +758,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navScenes => 'Szenen';
 
   @override
-  String get sidebarShow => 'Show';
-
-  @override
   String get sidebarAmps => 'Amps';
 
   @override
@@ -799,20 +783,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connectionDemo => 'Demo-Show';
-
-  @override
-  String get connectionNone => 'Kein Amp verbunden';
-
-  @override
-  String connectionConnected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Mit $count Amps verbunden',
-      one: 'Mit 1 Amp verbunden',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get menuOpenDemo => 'Demo-Show öffnen';
@@ -1026,7 +996,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuCloseShow => 'Show schließen';
 
   @override
-  String get showDemoNotSaved => 'Demo, wird nicht gespeichert';
+  String get showDemoNotSaved => 'Wird nicht gespeichert';
 
   @override
   String get showAutosave => 'Wird automatisch gespeichert';
@@ -3230,14 +3200,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String sidebarGroupSemantics(String name, String value) {
-    return 'Gruppe $name, $value dB relativ';
-  }
-
-  @override
-  String get sidebarAllGroups => 'Alle Gruppen';
-
-  @override
   String get hintBuildGroups =>
       'Gruppen bilden. Wähle Kanäle in der Übersicht und dann „Gruppe aus Auswahl“.';
 
@@ -3726,10 +3688,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evSceneRecalled => 'Szene abgerufen';
 
   @override
-  String get offlineBanner => 'OFFLINE – nichts wird gesendet';
-
-  @override
-  String get offlineConnect => 'Mit Amps verbinden';
+  String get offlineConnect => 'Mit Amps verbinden …';
 
   @override
   String get connectionOffline => 'Offline';
@@ -3759,14 +3718,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Amps weichen',
-      one: '1 Amp weicht',
+      other: '$count Amps haben',
+      one: '1 Amp hat',
     );
-    return '$_temp0 von der vorbereiteten Show ab: nichts wurde gesendet';
+    return '$_temp0 andere Werte als die Show. Es wurde nichts gesendet.';
   }
 
   @override
-  String get syncReview => 'Abgleichen';
+  String get syncReview => 'Ansehen …';
 
   @override
   String get syncTitle => 'Vorbereitete Show und Amps';
@@ -3864,17 +3823,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sceneStoreOffline =>
       'Offline: Die Szene wird nur in der Show gespeichert. In die Speicherplätze der Amps kommt sie, wenn sie verbunden aktualisiert oder abgerufen wird.';
-
-  @override
-  String summaryOffline(int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total Amps offline',
-      one: '1 Amp offline',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get evSceneNamesCleared => 'Alle Szenennamen gelöscht';
@@ -4567,5 +4515,94 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String presetPasteLocked(String where) {
     return '$where: durch Lautsprecher-Preset gesperrte Teile werden übersprungen';
+  }
+
+  @override
+  String get badgeDemo => 'DEMO';
+
+  @override
+  String get badgeOffline => 'OFFLINE';
+
+  @override
+  String get offlineBarTitle => 'Offline';
+
+  @override
+  String get offlineBarText =>
+      'Es wird nichts gesendet. Änderungen gehen nur in die Show. Die Amps spielen weiter wie bisher.';
+
+  @override
+  String get offlineBarShort => 'Es wird nichts gesendet.';
+
+  @override
+  String statusBarAmps(int total, int inSync) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 · $inSync synchron';
+  }
+
+  @override
+  String statusBarOfflineAmps(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Amps in der Show',
+      one: '1 Amp in der Show',
+    );
+    return '$_temp0 · nicht verbunden';
+  }
+
+  @override
+  String get statusBarOfflineMode => 'Offline-Modus: nichts wird gesendet';
+
+  @override
+  String get problemsNoneShort => 'Keine Probleme';
+
+  @override
+  String confirmedAt(String time) {
+    return 'Am Amp bestätigt · $time';
+  }
+
+  @override
+  String get confirmedPlain => 'Am Amp bestätigt';
+
+  @override
+  String get confirmSending => 'Wird gesendet …';
+
+  @override
+  String get confirmDeviating => 'Werte weichen vom Amp ab';
+
+  @override
+  String get confirmShowOnly => 'Nur in der Show';
+
+  @override
+  String sidebarGroupCount(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle',
+      one: '1 Kanal',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String overviewSubtitle(int amps, int channels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      channels,
+      locale: localeName,
+      other: '$channels Kanäle',
+      one: '1 Kanal',
+    );
+    return '$_temp0 · $_temp1';
   }
 }

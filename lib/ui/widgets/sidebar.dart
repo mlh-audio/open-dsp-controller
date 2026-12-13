@@ -9,16 +9,15 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'group_widgets.dart';
 import 'inline_name.dart';
-import 'panel.dart';
 import 'state_badges.dart';
 
 /// Where the sidebar points to (design addendum 3).
 enum SidebarTarget { livePage, overview, scenes, groups, settings }
 
-/// Sidebar (addendum 3): Show (live page, overview, scenes), amps with a
-/// status dot (`+` opens the discovery list), groups, settings at the
-/// bottom. The operating mode switch (Setup / Operate) waits until its
-/// effect is specified.
+/// Sidebar (design v4 R4): show name with save state and mode label, the
+/// show's pages (live page, overview, scenes), amps with a status glyph
+/// (`+` opens the discovery list; no IPs), groups with their channel count
+/// (the heading opens the list), settings at the bottom.
 class Sidebar extends StatelessWidget {
   const Sidebar({
     super.key,
@@ -59,6 +58,7 @@ class Sidebar extends StatelessWidget {
     final l10n = context.l10n;
     final fleet = controller.fleet;
     final devices = fleet?.devices ?? const <FleetDevice>[];
+    final offline = controller.mode == AppMode.offline;
 
     Widget nav(SidebarTarget target, Key key, IconData icon, String label) => SidebarItem(
       key: key,
@@ -74,15 +74,15 @@ class Sidebar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.m, AppSpace.m),
+            child: ShowHeader(controller: controller, enabled: enabled),
+          ),
+          Divider(height: 1, color: t.borderHairline),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.l, AppSpace.m, AppSpace.m),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s, AppSpace.m, AppSpace.s, AppSpace.m),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpace.s, 0, AppSpace.s, AppSpace.l),
-                  child: _ShowHeader(controller: controller, enabled: enabled),
-                ),
-                _Heading(l10n.sidebarShow),
                 nav(
                   SidebarTarget.livePage,
                   AppKeys.navLivePage,
@@ -108,7 +108,7 @@ class Sidebar extends StatelessWidget {
                     color: t.textTertiary,
                     selectedIcon: Icon(Icons.close_rounded, color: t.accent),
                     icon: const Icon(Icons.add_rounded),
-                    onPressed: !enabled || fleet == null
+                    onPressed: !enabled || fleet == null || offline
                         ? null
                         : () {
                             fleet.setDiscoveryOpen(!fleet.discoveryOpen);
@@ -122,20 +122,26 @@ class Sidebar extends StatelessWidget {
                   for (final d in devices)
                     SidebarItem(
                       key: AppKeys.sidebarAmp(d.host),
-                      icon: StatusDot(
-                        controller.mode == AppMode.offline
-                            ? t.textTertiary
-                            : healthLook(d.health, t).color,
+                      // Shape and colour (design v4: never colour alone);
+                      // offline mode: every amp a grey ring.
+                      icon: StatusIcon(
+                        offline ? statusLook(StatusLevel.offline, t) : healthLook(d.health, t),
+                        size: 14,
                       ),
                       label: d.displayName,
-                      trailing: d.host,
                       selected: selectedHost == d.host,
-                      semanticsLabel: '${d.displayName}, ${l10n.health(d.health)}',
+                      semanticsLabel: offline
+                          ? '${d.displayName}, ${l10n.connectionOffline}'
+                          : '${d.displayName}, ${l10n.health(d.health)}',
                       onTap: () => onOpenAmp(d.host),
                     ),
                 const SizedBox(height: AppSpace.l),
                 _Heading(
                   l10n.navGroups,
+                  // The heading opens the list of all groups.
+                  onTap: () => onOpenGroup?.call(null),
+                  headingKey: AppKeys.navGroups,
+                  selected: selected == SidebarTarget.groups && selectedGroup == null,
                   action: IconButton(
                     key: AppKeys.sidebarNewGroup,
                     tooltip: l10n.groupNewEmpty,
@@ -158,43 +164,24 @@ class Sidebar extends StatelessWidget {
                   ),
                 ),
                 if (controller.groups.groups.isEmpty)
-                  SidebarItem(
-                    key: AppKeys.navGroups,
-                    icon: const Icon(Icons.layers_outlined, size: 18),
-                    label: l10n.sidebarNoGroups,
-                    muted: true,
-                    selected: selected == SidebarTarget.groups,
-                    onTap: () => onGo(SidebarTarget.groups),
-                  )
+                  _Hint(l10n.sidebarNoGroups)
                 else
                   for (final g in controller.groups.groups)
                     SidebarItem(
                       key: AppKeys.sidebarGroup(g.id),
                       icon: const Icon(Icons.layers_outlined, size: 18),
                       label: g.name,
-                      trailing: formatOffset(context, g.volumeOffsetDb),
+                      trailing: '${g.members.length}',
                       selected: selectedGroup == g.id,
-                      semanticsLabel: l10n.sidebarGroupSemantics(
-                        g.name,
-                        formatOffset(context, g.volumeOffsetDb),
-                      ),
+                      semanticsLabel: l10n.sidebarGroupCount(g.name, g.members.length),
                       onTap: () => onOpenGroup?.call(g.id),
                     ),
-                if (controller.groups.groups.isNotEmpty)
-                  SidebarItem(
-                    key: AppKeys.navGroups,
-                    icon: const Icon(Icons.more_horiz_rounded, size: 18),
-                    label: l10n.sidebarAllGroups,
-                    muted: true,
-                    selected: selected == SidebarTarget.groups && selectedGroup == null,
-                    onTap: () => onOpenGroup?.call(null),
-                  ),
               ],
             ),
           ),
           Divider(height: 1, color: t.borderHairline),
           Padding(
-            padding: const EdgeInsets.all(AppSpace.m),
+            padding: const EdgeInsets.all(AppSpace.s),
             child: nav(
               SidebarTarget.settings,
               AppKeys.navSettings,
@@ -209,15 +196,49 @@ class Sidebar extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text, {this.action});
+  const _Heading(this.text, {this.action, this.onTap, this.headingKey, this.selected = false});
   final String text;
   final Widget? action;
 
+  /// Makes the heading a link (groups: the list of all groups).
+  final VoidCallback? onTap;
+  final Key? headingKey;
+  final bool selected;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(AppSpace.s, 0, 0, AppSpace.xs),
-    child: SizedBox(height: 28, child: SectionLabel(text, trailing: action)),
-  );
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final label = Text(
+      text,
+      style: AppText.sectionLabel.copyWith(color: selected ? t.accent : t.textTertiary),
+      overflow: TextOverflow.ellipsis,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpace.s, 0, 0, AppSpace.xs),
+      child: SizedBox(
+        height: 28,
+        child: Row(
+          children: [
+            Expanded(
+              child: onTap == null
+                  ? label
+                  : Semantics(
+                      button: true,
+                      selected: selected,
+                      child: InkWell(
+                        key: headingKey,
+                        onTap: onTap,
+                        borderRadius: BorderRadius.circular(AppRadii.control),
+                        child: Align(alignment: Alignment.centerLeft, child: label),
+                      ),
+                    ),
+            ),
+            ?action,
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Hint extends StatelessWidget {
@@ -265,11 +286,8 @@ class SidebarItem extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 2),
         child: Material(
-          color: selected ? t.bgElevated : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: r,
-            side: BorderSide(color: selected ? t.borderHairline : Colors.transparent),
-          ),
+          color: selected ? t.bgSelected : Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: r),
           child: InkWell(
             onTap: onTap,
             borderRadius: r,
@@ -318,10 +336,12 @@ class SidebarItem extends StatelessWidget {
   }
 }
 
-/// Show name (double-click or long press renames it) and its save state
-/// (addendum decision 3: autosave every 30 s; the demo show is not saved).
-class _ShowHeader extends StatelessWidget {
-  const _ShowHeader({required this.controller, required this.enabled});
+/// Show name (double-click or long press renames it), its save state
+/// (addendum decision 3: autosave every 30 s; the demo show is not saved)
+/// and the mode label: `DEMO` or `OFFLINE` (design v4 F15, DECISIONS 11)
+/// instead of a coloured frame.
+class ShowHeader extends StatelessWidget {
+  const ShowHeader({super.key, required this.controller, required this.enabled});
   final AppController controller;
   final bool enabled;
 
@@ -340,33 +360,74 @@ class _ShowHeader extends StatelessWidget {
         : l10n.showSavedAt(
             DateFormat.Hm(Localizations.localeOf(context).toLanguageTag()).format(saved.toLocal()),
           );
-    return Column(
+    final badge = switch (controller.mode) {
+      AppMode.demo => (AppKeys.demoBanner, l10n.badgeDemo),
+      AppMode.offline => (AppKeys.offlineBadge, l10n.badgeOffline),
+      _ => null,
+    };
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.appTitle,
-          style: AppText.sectionLabel.copyWith(color: t.textTertiary),
-          overflow: TextOverflow.ellipsis,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InlineName(
+                key: AppKeys.showName,
+                fieldKey: AppKeys.showNameField,
+                value: show == null ? '' : (show.demo ? l10n.connectionDemo : show.name),
+                enabled: enabled && show != null && !show.demo,
+                maxLength: 60,
+                semanticsLabel: l10n.showNameSemantics(show?.name ?? ''),
+                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
+                onSubmit: controller.renameShow,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                state,
+                key: AppKeys.showSaveState,
+                style: AppText.label.copyWith(color: t.textTertiary),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpace.xs),
-        InlineName(
-          key: AppKeys.showName,
-          fieldKey: AppKeys.showNameField,
-          value: show == null ? '' : (show.demo ? l10n.connectionDemo : show.name),
-          enabled: enabled && show != null && !show.demo,
-          maxLength: 60,
-          semanticsLabel: l10n.showNameSemantics(show?.name ?? ''),
-          style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
-          onSubmit: controller.renameShow,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          state,
-          key: AppKeys.showSaveState,
-          style: AppText.label.copyWith(color: t.textTertiary),
-          overflow: TextOverflow.ellipsis,
-        ),
+        if (badge != null) ...[
+          const SizedBox(width: AppSpace.s),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: ModeBadge(badge.$2, key: badge.$1),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// `DEMO` / `OFFLINE`: small outlined label, no hue (it is a mode, not a
+/// problem).
+class ModeBadge extends StatelessWidget {
+  const ModeBadge(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: t.textTertiary),
+      ),
+      child: Text(
+        text,
+        style: AppText.label.copyWith(
+          color: t.textSecondary,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+        ),
+      ),
     );
   }
 }
