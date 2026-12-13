@@ -831,12 +831,7 @@ class _TableHeader extends StatelessWidget {
                   const SizedBox(width: AppSpace.m),
                   cell(_Col.gr, l10n.colGr, tip: l10n.grHint, align: TextAlign.right),
                   cell(_Col.vpk, l10n.colVpk, align: TextAlign.right),
-                  cell(
-                    _Col.temp,
-                    l10n.colTemp,
-                    tip: l10n.tempUnitHint,
-                    align: TextAlign.right,
-                  ),
+                  cell(_Col.temp, l10n.colTemp, tip: l10n.tempUnitHint, align: TextAlign.right),
                   const SizedBox(width: AppSpace.m),
                   cell(_Col.status, l10n.colStatus),
                   cell(_Col.volume, l10n.colVolume, align: TextAlign.right),

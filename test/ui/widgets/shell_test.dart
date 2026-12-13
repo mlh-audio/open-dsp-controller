@@ -38,7 +38,14 @@ void main() {
   group('tokens v4 (design v4 global rules, WCAG AA)', () {
     for (final (name, t) in [('dark', AppTokens.dark), ('light', AppTokens.light)]) {
       test('$name: text levels reach 4.5:1 on every layer text sits on', () {
-        for (final bg in [t.bgCanvas, t.bgBase, t.bgToolbar, t.bgSurface, t.bgSurfaceTop, t.bgElevated]) {
+        for (final bg in [
+          t.bgCanvas,
+          t.bgBase,
+          t.bgToolbar,
+          t.bgSurface,
+          t.bgSurfaceTop,
+          t.bgElevated,
+        ]) {
           for (final fg in [t.textPrimary, t.textSecondary, t.textTertiary]) {
             expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
           }
@@ -58,7 +65,16 @@ void main() {
       });
 
       test('$name: state colours reach 3:1 on panels', () {
-        for (final c in [t.accent, t.group, t.ok, t.deviating, t.error, t.mute, t.unverified, t.hint]) {
+        for (final c in [
+          t.accent,
+          t.group,
+          t.ok,
+          t.deviating,
+          t.error,
+          t.mute,
+          t.unverified,
+          t.hint,
+        ]) {
           expect(contrast(c, t.bgSurface), greaterThanOrEqualTo(3), reason: '$c');
         }
       });

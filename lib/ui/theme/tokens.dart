@@ -127,7 +127,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   /// Fill of a selected row or block: the accent at 20 % (dark) / 15 %
   /// (light).
-  Color get selectedFill => accent.withValues(alpha: bgCanvas.computeLuminance() < 0.5 ? 0.20 : 0.15);
+  Color get selectedFill =>
+      accent.withValues(alpha: bgCanvas.computeLuminance() < 0.5 ? 0.20 : 0.15);
 
   static const AppTokens dark = AppTokens(
     bgCanvas: Color(0xFF1C1C1E),

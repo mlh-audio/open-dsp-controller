@@ -100,10 +100,7 @@ class _Section extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: AppText.sectionLabel.copyWith(color: t.textSecondary),
-              ),
+              Text(title, style: AppText.sectionLabel.copyWith(color: t.textSecondary)),
               const SizedBox(height: 8),
               child,
             ],
