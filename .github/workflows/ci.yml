@@ -1,9 +1,12 @@
 name: CI
 
-# Minute budget (private repo, GitHub Free): Linux counts 1x, Windows 2x,
-# macOS 10x. Pull requests therefore only run analyze + tests on Linux.
-# Platform builds run after a merge to main that touches app or platform
-# files, or by hand (workflow_dispatch).
+# The repository is public (since 2026-12-13): GitHub-hosted runners cost
+# nothing. Pull requests run analyze + tests on Linux and the Windows build.
+# The macOS/iOS builds and UI tests run on the self-hosted Mac runners, and
+# never for pull requests: a self-hosted runner must not run code from a
+# pull request (anyone can open one on a public repository). They run after
+# a merge to main that touches app or platform files, or by hand
+# (workflow_dispatch, needs write access).
 # Documentation-only changes trigger nothing.
 
 on:
@@ -79,7 +82,8 @@ jobs:
 
   # The Apple jobs run on Marvin's self-hosted Mac runners (Dec 2026:
   # GitHub-hosted macOS runners were not acquired for hours, and they cost
-  # 10x minutes). Never on pull_request events (self-hosted, private repo).
+  # 10x minutes). Never on pull_request events: a self-hosted runner must
+  # not run pull request code on this public repository.
   # No `needs: test`: they start in parallel with the Linux tests; the
   # self-hosted runners cost no Actions minutes.
   #
@@ -141,7 +145,8 @@ jobs:
   build-windows:
     name: Build Windows
     needs: [test, changes]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.test.result == 'success' && needs.changes.outputs.platform != 'false' }}
+    # GitHub-hosted, so also for pull requests.
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.changes.outputs.platform != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
