@@ -198,9 +198,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get comingLater => 'Dieser Bereich folgt in einer späteren Version.';
-
-  @override
   String get demoScenario => 'Szenario';
 
   @override
@@ -581,11 +578,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String noAnswerBody(String host) {
-    return 'Keine Antwort von $host. IP-Adresse, Kabel und Stromversorgung prüfen.';
-  }
-
-  @override
   String get retry => 'Erneut versuchen';
 
   @override
@@ -621,9 +613,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workspaceUnavailable => 'Dieser Verstärker ist nicht mehr geöffnet.';
-
-  @override
-  String get workspaceChannels => 'Kanal';
 
   @override
   String get fieldName => 'Name';
@@ -778,9 +767,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get evChannelWrite => 'Kanaleinstellung';
-
-  @override
   String get navLivePage => 'Live-Seite';
 
   @override
@@ -932,11 +918,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String blockSemantics(String block, String summary, String state) {
     return '$block, $summary, $state';
-  }
-
-  @override
-  String blockReadOnly(String block) {
-    return '$block: Werte wie vom Verstärker gelesen. Bearbeiten folgt in einer späteren Version.';
   }
 
   @override
@@ -2175,9 +2156,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eqQ => 'Q';
 
   @override
-  String get eqOn => 'An';
-
-  @override
   String get eqNotInModel =>
       'Wirkt bei diesem Typ nicht in der berechneten Kurve (Nutzung im Gerät noch unbestätigt)';
 
@@ -2636,11 +2614,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firResultRemoved => 'Entfernt und zurückgelesen: Durchlass.';
-
-  @override
-  String firResultDiffers(int count) {
-    return 'Rücklesen weicht von der Datei ab ($count von 512 Taps).';
-  }
 
   @override
   String get firResend => 'Erneut senden';
@@ -4060,10 +4033,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String exportDone(String where) {
     return 'Preset-Datei gespeichert: $where';
   }
-
-  @override
-  String get exportFailed =>
-      'Der Amp konnte nicht vollständig gelesen werden; nichts wurde gespeichert.';
 
   @override
   String importTitle(String file) {

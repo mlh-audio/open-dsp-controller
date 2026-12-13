@@ -10,8 +10,8 @@ import 'show_library.dart';
 /// them.
 ///
 /// The device states in the show are snapshots of the last read: in live
-/// mode the device stays the authority (nothing is sent from the show in
-/// U3a; sending a show comes with U7).
+/// mode the device stays the authority; the show is sent to the amps only
+/// on request (show sync, U7).
 class ShowSession {
   ShowSession({
     required this.id,

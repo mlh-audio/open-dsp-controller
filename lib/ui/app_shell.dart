@@ -13,7 +13,6 @@ import 'screens/groups_screen.dart';
 import 'screens/live_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/scenes_screen.dart';
-import 'widgets/show_sync_dialog.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'theme/app_theme.dart';
@@ -22,6 +21,7 @@ import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
 import 'widgets/inspector.dart';
 import 'widgets/next_step_bar.dart';
+import 'widgets/show_sync_dialog.dart';
 import 'widgets/sidebar.dart';
 import 'widgets/top_bar.dart';
 

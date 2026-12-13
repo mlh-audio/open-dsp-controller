@@ -7,9 +7,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show CheckboxListTile, OutlinedButton;
-import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
+import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/ui/keys.dart';

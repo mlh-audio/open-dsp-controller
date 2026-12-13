@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:open_dsp_controller/core/core.dart';
 
-import 'simulated_amp.dart';
+import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
 /// A valid, made-up v118 preset for tests: a 2-way setup with a crossover on
 /// channels 1-2, neutral PEQs and disabled filters with in-range values.

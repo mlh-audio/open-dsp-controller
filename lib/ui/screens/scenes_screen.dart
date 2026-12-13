@@ -928,9 +928,9 @@ class _LiveSceneButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final onPressed = enabled ? () => showSceneRecallSheet(context, controller, scene.id) : null;
     final label = Text(scene.name, overflow: TextOverflow.ellipsis);
-    final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(64, 44)),
-      maximumSize: const WidgetStatePropertyAll(Size(220, 44)),
+    final style = const ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(64, 44)),
+      maximumSize: WidgetStatePropertyAll(Size(220, 44)),
     );
     return Semantics(
       selected: active,

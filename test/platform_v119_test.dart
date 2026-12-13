@@ -1,6 +1,6 @@
 // Newer-platform (platform 106) adapter against SIMULATED amps. The
 // simulation models what the platform's emulator showed (see
-// test/support/simulated_amp.dart); these tests prove the adapter's logic
+// lib/demo/simulated_amp.dart); these tests prove the adapter's logic
 // against that model only, not against real hardware. Runs against the
 // emulator itself are in test/integration/emulator_v119_test.dart.
 
@@ -9,10 +9,10 @@ import 'dart:typed_data';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
+import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
 import 'support/preset_fixture.dart';
-import 'support/sim_network.dart';
-import 'support/simulated_amp.dart';
 
 const String host = '10.0.6.11';
 final DeviceIdentity identity = DeviceIdentity.parse(SimulatedAmp.simNameNewer);
@@ -28,7 +28,7 @@ class Rig {
     : net = SimNetwork(seed: seed, loss: loss) {
     net.addAmp(host, ampSeed: seed, newerPlatform: true);
     router = DeviceRouter(net);
-    adapter = V119Adapter(router.session(DeviceAddress(host)), identity, config: config);
+    adapter = V119Adapter(router.session(const DeviceAddress(host)), identity, config: config);
   }
 
   final SimNetwork net;
@@ -359,7 +359,7 @@ void main() {
       final router = DeviceRouter(net);
       final c = ParameterController(
         V118Adapter(
-          router.session(DeviceAddress(host)),
+          router.session(const DeviceAddress(host)),
           DeviceIdentity.parse(SimulatedAmp.simName),
         ),
       );

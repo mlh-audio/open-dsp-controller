@@ -5,17 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
 import '../keys.dart';
-import '../widgets/show_sync_dialog.dart' show openShowFileWithMessage;
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/panel.dart';
+import '../widgets/show_sync_dialog.dart' show openShowFileWithMessage;
 
 /// Start screen (addendum 4.1): new show, find amps (creates a new show),
 /// the shows of the library with their counts, and the demo show as a
 /// small link. Templates (Top/Sub, Monitor) start a show with empty
-/// groups that fill from the channel names (U6); opening a show file with a file dialog follows in U7. App name and
-/// icon are placeholders until the product owner decides them.
+/// groups that fill from the channel names (U6); `Open show file…` opens a
+/// file with a file dialog (U7). App name and icon are placeholders until
+/// the product owner decides them.
 class StartScreen extends StatelessWidget {
   const StartScreen({super.key, required this.controller});
   final AppController controller;

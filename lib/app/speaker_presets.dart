@@ -218,10 +218,6 @@ class SpeakerPresetController extends ChangeNotifier {
     await store.save(_library);
   }
 
-  /// Takes a preset the show carries (for example from a show file of
-  /// someone else) into the library.
-  Future<void> importToLibrary(SpeakerPreset p) => saveToLibrary(p);
-
   // -- Show bindings ----------------------------------------------------------
 
   PresetBinding? bindingOf(String host, int ch) => session()?.ampOf(host)?.outputPresets[ch];

@@ -9,10 +9,10 @@ import 'dart:typed_data';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
+import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
 import 'support/preset_fixture.dart';
-import 'support/sim_network.dart';
-import 'support/simulated_amp.dart';
 
 const int ampCount = 8;
 const int seeds = 10;

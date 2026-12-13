@@ -147,7 +147,7 @@ void main() {
         expect(e.problem.facts[ProblemFact.errno], errno);
       }
       final other = UdpDatagramTransport.bindException(
-        SocketException('bind failed', osError: OSError('denied', 13)),
+        const SocketException('bind failed', osError: OSError('denied', 13)),
         45454,
       );
       expect(other.code, ProblemCode.netBindFailed);

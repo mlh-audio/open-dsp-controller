@@ -8,9 +8,9 @@ import '../platform/device_identity.dart';
 import '../platform/platform_adapter.dart';
 import '../preset/preset_v118_codec.dart';
 import '../preset/preset_v119.dart';
+import '../problem/problem.dart';
 import 'show_editor.dart';
 import 'show_file.dart';
-import '../problem/problem.dart';
 
 // =============================================================================
 // Binding: show amps <-> discovered devices

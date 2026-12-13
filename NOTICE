@@ -15,7 +15,6 @@ Shipped with the app (pub packages from pubspec.lock, plus the SDK)
   registers all of them in its LicenseRegistry.
 - material_ui 1.13.0: BSD-3-Clause
 - cupertino_ui 1.1.8: BSD-3-Clause
-- cupertino_icons 1.0.9: MIT
 - material_color_utilities 0.13.0: Apache-2.0
 - intl 0.20.3: BSD-3-Clause
 - collection 1.19.1: BSD-3-Clause

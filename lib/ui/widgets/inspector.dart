@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/eq_workbench.dart';
-import '../../app/group_controller.dart';
 import '../../app/fleet.dart';
+import '../../app/group_controller.dart';
 import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';

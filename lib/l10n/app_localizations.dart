@@ -435,12 +435,6 @@ abstract class AppLocalizations {
   /// **'The network could not be opened: {detail}'**
   String transportFailed(String detail);
 
-  /// No description provided for @comingLater.
-  ///
-  /// In en, this message translates to:
-  /// **'This area follows in a later version.'**
-  String get comingLater;
-
   /// No description provided for @demoScenario.
   ///
   /// In en, this message translates to:
@@ -1113,12 +1107,6 @@ abstract class AppLocalizations {
   /// **'offline since {time}'**
   String offlineSince(String time);
 
-  /// No description provided for @noAnswerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No answer from {host}. Check IP address, cable and power.'**
-  String noAnswerBody(String host);
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -1184,12 +1172,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This amp is no longer open.'**
   String get workspaceUnavailable;
-
-  /// No description provided for @workspaceChannels.
-  ///
-  /// In en, this message translates to:
-  /// **'Channel'**
-  String get workspaceChannels;
 
   /// No description provided for @fieldName.
   ///
@@ -1424,12 +1406,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{step} dB'**
   String stepUp(String step);
-
-  /// No description provided for @evChannelWrite.
-  ///
-  /// In en, this message translates to:
-  /// **'Channel setting'**
-  String get evChannelWrite;
 
   /// No description provided for @navLivePage.
   ///
@@ -1682,12 +1658,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{block}, {summary}, {state}'**
   String blockSemantics(String block, String summary, String state);
-
-  /// No description provided for @blockReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'{block}: values as read from the amp. Editing follows in a later version.'**
-  String blockReadOnly(String block);
 
   /// No description provided for @chainNoRoute.
   ///
@@ -3747,12 +3717,6 @@ abstract class AppLocalizations {
   /// **'Q'**
   String get eqQ;
 
-  /// No description provided for @eqOn.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get eqOn;
-
   /// No description provided for @eqNotInModel.
   ///
   /// In en, this message translates to:
@@ -4526,12 +4490,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed and read back: pass-through.'**
   String get firResultRemoved;
-
-  /// No description provided for @firResultDiffers.
-  ///
-  /// In en, this message translates to:
-  /// **'Read back differs from the file ({count} of 512 taps).'**
-  String firResultDiffers(int count);
 
   /// No description provided for @firResend.
   ///
@@ -6554,12 +6512,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preset file saved: {where}'**
   String exportDone(String where);
-
-  /// No description provided for @exportFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The amp could not be read completely; nothing was saved.'**
-  String get exportFailed;
 
   /// No description provided for @importTitle.
   ///

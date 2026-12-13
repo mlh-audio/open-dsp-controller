@@ -84,8 +84,8 @@ class ShowEntry {
 }
 
 /// Where the shows live (addendum decision 3, Marvin 2026-12-11: an app
-/// library; opening and saving show files with a file dialog comes with
-/// the offline mode in U7). Every show is a show file
+/// library; show files are opened and saved with a file dialog, see
+/// `show_files.dart`). Every show is a show file
 /// (`doc/show-file-format.md`) plus its [ShowEntry].
 abstract class ShowLibrary {
   /// Newest first.

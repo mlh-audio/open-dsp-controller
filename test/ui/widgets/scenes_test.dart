@@ -5,8 +5,8 @@
 
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';

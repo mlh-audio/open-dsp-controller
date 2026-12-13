@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/core/core.dart';
 
-import 'support/sim_network.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
 
 /// Passes everything to [inner] until [refuse] is set; then every send
 /// throws like a socket without a route.

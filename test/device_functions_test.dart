@@ -10,8 +10,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
 
-import 'support/sim_network.dart';
-import 'support/simulated_amp.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
+import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
 const String host = '10.0.7.11';
 final DeviceIdentity newer = DeviceIdentity.parse(SimulatedAmp.simNameNewer);
