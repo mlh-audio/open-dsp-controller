@@ -198,7 +198,7 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: AppSpace.m, bottom: AppSpace.xs),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: AppText.label.copyWith(color: t.textTertiary, letterSpacing: 0.8),
       ),
     );

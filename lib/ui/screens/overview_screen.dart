@@ -814,14 +814,14 @@ class _TableHeader extends StatelessWidget {
               child: Row(
                 children: [
                   cell(_Col.ch, '#', tip: l10n.colChannel),
-                  cell(groups ? _Col.nameWithGroups : _Col.name, l10n.colName.toUpperCase()),
+                  cell(groups ? _Col.nameWithGroups : _Col.name, l10n.colName),
                   if (groups) ...[
-                    cell(_Col.group, l10n.colGroup.toUpperCase()),
+                    cell(_Col.group, l10n.colGroup),
                     const SizedBox(width: AppSpace.s),
                   ],
                   Expanded(
                     child: Text(
-                      l10n.colSignal.toUpperCase(),
+                      l10n.colSignal,
                       style: style,
                       maxLines: 1,
                       overflow: TextOverflow.fade,
@@ -829,17 +829,17 @@ class _TableHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpace.m),
-                  cell(_Col.gr, l10n.colGr.toUpperCase(), tip: l10n.grHint, align: TextAlign.right),
-                  cell(_Col.vpk, l10n.colVpk.toUpperCase(), align: TextAlign.right),
+                  cell(_Col.gr, l10n.colGr, tip: l10n.grHint, align: TextAlign.right),
+                  cell(_Col.vpk, l10n.colVpk, align: TextAlign.right),
                   cell(
                     _Col.temp,
-                    l10n.colTemp.toUpperCase(),
+                    l10n.colTemp,
                     tip: l10n.tempUnitHint,
                     align: TextAlign.right,
                   ),
                   const SizedBox(width: AppSpace.m),
-                  cell(_Col.status, l10n.colStatus.toUpperCase()),
-                  cell(_Col.volume, l10n.colVolume.toUpperCase(), align: TextAlign.right),
+                  cell(_Col.status, l10n.colStatus),
+                  cell(_Col.volume, l10n.colVolume, align: TextAlign.right),
                 ],
               ),
             ),
@@ -1211,7 +1211,7 @@ class _MuteButton extends StatelessWidget {
       ParameterSyncState.deviating ||
       ParameterSyncState.unverified ||
       ParameterSyncState.changedOnDevice => look.color,
-      _ => muted == true ? t.error : t.borderHairline,
+      _ => muted == true ? t.mute : t.borderHairline,
     };
     return Semantics(
       label: l10n.muteSemantics(
@@ -1241,7 +1241,7 @@ class _MuteButton extends StatelessWidget {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: muted == true ? t.error.withValues(alpha: 0.9) : t.bgElevated,
+                  color: muted == true ? t.mute : t.bgControl,
                   borderRadius: BorderRadius.circular(AppRadii.control),
                   border: Border.all(
                     color: outline,

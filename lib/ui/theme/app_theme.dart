@@ -3,62 +3,70 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// Font families bundled with the app (SIL OFL 1.1). Inter for text and
-/// numbers (tabular figures), Inter Display from 20 pt (addendum 9).
+/// numbers (tabular figures), Inter Display for large values and titles
+/// from 20 pt.
 const String uiFont = 'Inter';
 const String displayFont = 'InterDisplay';
 
 const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
-/// Text styles of the type scale (spec 11.3, addendum 9). Three text levels
-/// come from the colour tokens (primary, secondary, tertiary).
+/// Type scale (design v4): like a system tool. Inter regular, medium for
+/// values, semibold only for titles and names; no upper-case labels. Three
+/// text levels come from the colour tokens (text1, text2, text3).
 abstract final class AppText {
-  /// Large values (inspector level).
+  /// Large values (inspector level, faders).
   static const TextStyle displayValue = TextStyle(
     fontFamily: displayFont,
-    fontSize: 34,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.8,
+    fontSize: 24,
+    fontWeight: FontWeight.w500,
+    letterSpacing: -0.3,
     height: 1.1,
     fontFeatures: _tabular,
   );
 
-  /// Inspector and page titles.
+  /// Start screen and large page titles.
   static const TextStyle displayTitle = TextStyle(
     fontFamily: displayFont,
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
   );
 
+  /// Window and screen titles.
   static const TextStyle screenTitle = TextStyle(
     fontFamily: uiFont,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
   );
+
+  /// Section titles.
   static const TextStyle cardHeader = TextStyle(
     fontFamily: uiFont,
     fontSize: 14,
     fontWeight: FontWeight.w600,
   );
 
-  /// Numbers: Inter with tabular figures, so live values do not jitter.
+  /// Numbers: Inter medium with tabular figures, so live values do not
+  /// jitter. Units next to them in text2.
   static const TextStyle value = TextStyle(
     fontFamily: uiFont,
     fontSize: 13,
     fontWeight: FontWeight.w500,
     fontFeatures: _tabular,
   );
+
+  /// Meta text, column headers, axes.
   static const TextStyle label = TextStyle(fontFamily: uiFont, fontSize: 12);
+
+  /// Body text, tables, controls.
   static const TextStyle body = TextStyle(fontFamily: uiFont, fontSize: 13);
 
-  /// Section labels and column headers: small capitals with letter spacing
-  /// (callers pass upper-case text). The only text under 12.
+  /// Section labels: semibold in normal case (no letter spacing). The only
+  /// text under 12.
   static const TextStyle sectionLabel = TextStyle(
     fontFamily: uiFont,
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: FontWeight.w600,
-    letterSpacing: 0.8,
   );
 }
 
@@ -71,8 +79,8 @@ ThemeData buildAppTheme(Brightness brightness) {
     onPrimary: t.onAccent,
     secondary: t.group,
     onSecondary: t.bgCanvas,
-    // Selected chips and segments: selection is the accent's job (11.1);
-    // without this Material falls back to the group colour.
+    // Selected chips and segments: selection is the accent's job; without
+    // this Material falls back to the group colour.
     secondaryContainer: t.accent,
     onSecondaryContainer: t.onAccent,
     error: t.error,
@@ -80,7 +88,7 @@ ThemeData buildAppTheme(Brightness brightness) {
     surface: t.bgSurface,
     onSurface: t.textPrimary,
     onSurfaceVariant: t.textSecondary,
-    surfaceContainerHighest: t.bgElevated,
+    surfaceContainerHighest: t.bgControl,
     surfaceContainerHigh: t.bgElevated,
     surfaceContainer: t.bgSurface,
     surfaceContainerLow: t.bgSurface,
@@ -147,7 +155,7 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
     chipTheme: ChipThemeData(
       backgroundColor: t.bgSurface,
-      selectedColor: t.bgElevated,
+      selectedColor: t.bgSelected,
       side: BorderSide(color: t.borderHairline),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.control)),
       labelStyle: AppText.body.copyWith(color: t.textPrimary),
@@ -160,7 +168,7 @@ ThemeData buildAppTheme(Brightness brightness) {
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.control)),
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? t.bgElevated : t.bgSurface,
+          (s) => s.contains(WidgetState.selected) ? t.bgSelected : t.bgControl,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? t.textPrimary : t.textSecondary,
@@ -177,26 +185,28 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
     dividerTheme: DividerThemeData(color: t.borderHairline, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
-      backgroundColor: t.bgSurface,
+      backgroundColor: t.bgToolbar,
       foregroundColor: t.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: AppText.screenTitle.copyWith(color: t.textPrimary),
     ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: t.bgSurface,
-      indicatorColor: t.bgElevated,
-      selectedIconTheme: IconThemeData(color: t.accent),
+      backgroundColor: t.bgBase,
+      indicatorColor: t.bgSelected,
+      selectedIconTheme: IconThemeData(color: t.textPrimary),
       unselectedIconTheme: IconThemeData(color: t.textSecondary),
       selectedLabelTextStyle: AppText.label.copyWith(color: t.textPrimary),
       unselectedLabelTextStyle: AppText.label.copyWith(color: t.textSecondary),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: t.bgSurface,
-      indicatorColor: t.bgElevated,
+      backgroundColor: t.bgToolbar,
+      indicatorColor: t.bgSelected,
     ),
     inputDecorationTheme: InputDecorationTheme(
       isDense: true,
+      filled: true,
+      fillColor: t.bgWell,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.control),
         borderSide: BorderSide(color: t.borderStrong),
@@ -210,6 +220,7 @@ ThemeData buildAppTheme(Brightness brightness) {
         borderSide: BorderSide(color: t.accent, width: 1.5),
       ),
     ),
-    focusColor: t.borderStrong.withValues(alpha: 0.3),
+    // Focus is the accent's job.
+    focusColor: t.accent.withValues(alpha: 0.24),
   );
 }

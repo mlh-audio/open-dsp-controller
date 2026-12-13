@@ -85,7 +85,7 @@ class MatrixPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.matrixTitle.toUpperCase(),
+          l10n.matrixTitle,
           style: AppText.sectionLabel.copyWith(color: t.textSecondary),
         ),
         const SizedBox(height: 4),

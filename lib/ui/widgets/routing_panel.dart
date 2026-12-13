@@ -101,7 +101,7 @@ class _Section extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title.toUpperCase(),
+                title,
                 style: AppText.sectionLabel.copyWith(color: t.textSecondary),
               ),
               const SizedBox(height: 8),
@@ -331,9 +331,9 @@ class _GainMatching extends StatelessWidget {
       children: [
         TableRow(
           children: [
-            ExcludeSemantics(child: Text(l10n.sourceLabel.toUpperCase(), style: header)),
-            ExcludeSemantics(child: Text(l10n.fieldLevel.toUpperCase(), style: header)),
-            ExcludeSemantics(child: Text(l10n.fieldDelay.toUpperCase(), style: header)),
+            ExcludeSemantics(child: Text(l10n.sourceLabel, style: header)),
+            ExcludeSemantics(child: Text(l10n.fieldLevel, style: header)),
+            ExcludeSemantics(child: Text(l10n.fieldDelay, style: header)),
           ],
         ),
         for (final s in device.offeredSources)
