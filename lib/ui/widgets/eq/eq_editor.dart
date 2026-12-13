@@ -1526,7 +1526,9 @@ class _GroupAskDialog extends StatelessWidget {
       title: Text(
         s == null ? l10n.eqGroupAskBulkTitle(group.name) : l10n.eqGroupAskTitle(s, group.name),
       ),
-      content: Text(s == null ? l10n.groupLeaveOut : l10n.eqGroupAskBody(group.members.length)),
+      content: Text(
+        s == null ? l10n.eqGroupAskBulkBody : l10n.eqGroupAskBody(group.members.length),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
         OutlinedButton(

@@ -257,15 +257,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNetwork => 'Network';
 
   @override
-  String get settingsNetworkInterface => 'Network interface for discovery';
-
-  @override
-  String get settingsNetworkInterfaceAuto => 'Automatic (selection follows)';
-
-  @override
-  String get settingsManualHosts => 'Manual IPs';
-
-  @override
   String get settingsFunctions => 'Functions';
 
   @override
@@ -273,9 +264,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShowUnconfirmedHint => 'For example the dynamic EQ editor. Off by default.';
-
-  @override
-  String get settingsOutputLevel => 'Output level column in the overview';
 
   @override
   String get settingsFirMute => 'Mute channel during FIR load';
@@ -290,15 +278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversionLiteral => 'Take values literally';
 
   @override
-  String get settingsKeepAwake => 'Keep screen awake (iPad)';
-
-  @override
-  String get settingsUiLockPin => 'PIN for the control lock';
-
-  @override
-  String get settingsFollows => 'follows';
-
-  @override
   String get settingsDiagnostics => 'Diagnostics';
 
   @override
@@ -308,13 +287,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logCopied => 'Event log copied';
 
   @override
-  String get settingsHardwareCheck => 'Hardware check status';
-
-  @override
   String get settingsAboutLicences => 'About and licences';
 
   @override
-  String get settingsSessionOnly => 'Settings are kept until the app closes; saving them follows.';
+  String get settingsStoredLocally =>
+      'Settings are saved on this computer or iPad and kept after quitting.';
 
   @override
   String get aboutDescription => 'Controller for 4-channel DSP power amplifiers.';
@@ -2495,6 +2472,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rotaryLockImportNote =>
       'Written through a full verified import on this amp (workaround).';
+
+  @override
+  String get rotaryLockNotTaken =>
+      'This amp does not take the rotary lock from the app (no command known for this platform). Shown as the amp reports it.';
 
   @override
   String ampField(String amp, String field) {

@@ -259,15 +259,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsNetwork => 'Netzwerk';
 
   @override
-  String get settingsNetworkInterface => 'Netzwerkschnittstelle für die Suche';
-
-  @override
-  String get settingsNetworkInterfaceAuto => 'Automatisch (Auswahl folgt)';
-
-  @override
-  String get settingsManualHosts => 'Manuelle IPs';
-
-  @override
   String get settingsFunctions => 'Funktionen';
 
   @override
@@ -276,9 +267,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsShowUnconfirmedHint =>
       'Zum Beispiel den Dynamic-EQ-Editor. Standardmäßig aus.';
-
-  @override
-  String get settingsOutputLevel => 'Spalte Ausgangspegel in der Übersicht';
 
   @override
   String get settingsFirMute => 'Kanal beim Laden eines FIR stummschalten';
@@ -293,15 +281,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conversionLiteral => 'Werte wörtlich übernehmen';
 
   @override
-  String get settingsKeepAwake => 'Bildschirm aktiv halten (iPad)';
-
-  @override
-  String get settingsUiLockPin => 'PIN für die Bediensperre';
-
-  @override
-  String get settingsFollows => 'folgt';
-
-  @override
   String get settingsDiagnostics => 'Diagnose';
 
   @override
@@ -311,14 +290,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logCopied => 'Ereignisprotokoll kopiert';
 
   @override
-  String get settingsHardwareCheck => 'Status der Hardware-Prüfung';
-
-  @override
   String get settingsAboutLicences => 'Über und Lizenzen';
 
   @override
-  String get settingsSessionOnly =>
-      'Einstellungen bleiben bis zum Beenden der App erhalten; Speichern folgt.';
+  String get settingsStoredLocally =>
+      'Einstellungen werden auf diesem Computer bzw. iPad gespeichert und bleiben nach dem Beenden erhalten.';
 
   @override
   String get aboutDescription => 'Steuerung für 4-Kanal-DSP-Endstufen.';
@@ -2524,6 +2500,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rotaryLockImportNote =>
       'Wird bei diesem Gerät über einen vollständigen, geprüften Import geschrieben (Workaround).';
+
+  @override
+  String get rotaryLockNotTaken =>
+      'Dieser Amp übernimmt die Drehgeber-Sperre nicht von der App (für diese Plattform ist kein Befehl bekannt). Angezeigt wird, was der Amp meldet.';
 
   @override
   String ampField(String amp, String field) {

@@ -141,6 +141,7 @@ class _DevicePanelState extends State<DevicePanel> {
             ),
             if (lockBlock == null && d.parameters?.writePathOf(lock) == WritePath.stateImport)
               BlockNote(l10n.rotaryLockImportNote),
+            if (lockBlock == WriteBlock.notTakenByImport) BlockNote(l10n.rotaryLockNotTaken),
             BlockRow(
               label: l10n.standby,
               child: SyncToggle(

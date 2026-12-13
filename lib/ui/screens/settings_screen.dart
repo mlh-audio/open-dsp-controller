@@ -10,8 +10,9 @@ import '../theme/tokens.dart';
 import '../widgets/state_badges.dart';
 import 'about_screen.dart';
 
-/// Settings skeleton (section 14.1). Entries whose function comes in a
-/// later milestone are listed and say so.
+/// Settings (section 14.1). Only settings that work are listed; network
+/// interface choice, UI lock PIN and hardware check status come back when
+/// they are built.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.controller});
 
@@ -53,12 +54,8 @@ class SettingsScreen extends StatelessWidget {
           onChanged: (v) => update(s.copyWith(theme: v)),
         ),
         _Section(l10n.settingsNetwork),
-        ListTile(
-          title: Text(l10n.settingsNetworkInterface),
-          subtitle: Text(l10n.settingsNetworkInterfaceAuto),
-          enabled: false,
-        ),
-        ListTile(title: Text(l10n.settingsManualHosts), subtitle: Text(l10n.settingsHostsInShow)),
+        // A hint, not an action: manual IPs are added in the sidebar (+).
+        _Hint(l10n.settingsHostsInShow),
         _Section(l10n.settingsFunctions),
         SwitchListTile(
           key: AppKeys.settingsShowUnconfirmed,
@@ -74,12 +71,6 @@ class SettingsScreen extends StatelessWidget {
           subtitle: Text(l10n.settingsNextStepHintsHint),
           value: s.showNextStepHints,
           onChanged: (v) => update(s.copyWith(showNextStepHints: v)),
-        ),
-        SwitchListTile(
-          key: AppKeys.settingsOutputLevel,
-          title: Text(l10n.settingsOutputLevel),
-          value: s.overviewOutputLevel,
-          onChanged: (v) => update(s.copyWith(overviewOutputLevel: v)),
         ),
         SwitchListTile(
           key: AppKeys.settingsFirMute,
@@ -98,17 +89,6 @@ class SettingsScreen extends StatelessWidget {
           },
           onChanged: (v) => update(s.copyWith(legacyFileConversion: v)),
         ),
-        SwitchListTile(
-          key: AppKeys.settingsKeepAwake,
-          title: Text(l10n.settingsKeepAwake),
-          value: s.keepScreenAwake,
-          onChanged: (v) => update(s.copyWith(keepScreenAwake: v)),
-        ),
-        ListTile(
-          title: Text(l10n.settingsUiLockPin),
-          subtitle: Text(l10n.settingsFollows),
-          enabled: false,
-        ),
         _Section(l10n.settingsDiagnostics),
         ListTile(
           key: AppKeys.settingsCopyLog,
@@ -122,24 +102,27 @@ class SettingsScreen extends StatelessWidget {
           },
         ),
         ListTile(
-          title: Text(l10n.settingsHardwareCheck),
-          subtitle: Text(l10n.settingsFollows),
-          enabled: false,
-        ),
-        ListTile(
           key: AppKeys.settingsAbout,
           leading: const Icon(Icons.info_outline),
           title: Text(l10n.settingsAboutLicences),
           onTap: () => AboutScreen.open(context),
         ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            l10n.settingsSessionOnly,
-            style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary),
-          ),
-        ),
+        _Hint(l10n.settingsStoredLocally),
       ],
+    );
+  }
+}
+
+/// A line of explanation (not tappable).
+class _Hint extends StatelessWidget {
+  const _Hint(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Text(text, style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary)),
     );
   }
 }

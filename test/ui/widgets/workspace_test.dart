@@ -91,6 +91,12 @@ void main() {
       expect(p.onChanged, isNotNull);
     });
 
+    testApp('rotary lock: blocked on the older platform (E2E-3), writable on the newer', (h) async {
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(older).writeBlock(DeviceParameter.rotaryLock), WriteBlock.notTakenByImport);
+      expect(h.device(newer).writeBlock(DeviceParameter.rotaryLock), isNull);
+    });
+
     testApp('matrix shows all 16 cells; muted ones say so by text', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
       expect(

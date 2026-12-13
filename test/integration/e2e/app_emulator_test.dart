@@ -98,8 +98,9 @@ void main() {
     );
     test('every writable parameter, older platform', () async {
       // Finding E2E-3: the v118 firmware does not take the rotary lock from
-      // an import, and no single command is known for it there.
-      expectNoFailures(await parameterSweep(rig, a, knownRefused: {ParameterKind.rotaryLock}), a);
+      // an import, so the app blocks it there and the sweep skips it.
+      expect(rig.device(a).canWrite(DeviceParameter.rotaryLock), isFalse);
+      expectNoFailures(await parameterSweep(rig, a), a);
     }, timeout: slow);
     test('every writable parameter, newer platform', () async {
       expectNoFailures(await parameterSweep(rig, n), n);

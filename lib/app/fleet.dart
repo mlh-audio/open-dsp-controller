@@ -178,6 +178,12 @@ class FleetDevice {
         PresetV119.importIgnores(p.offset)) {
       return WriteBlock.notTakenByImport;
     }
+    // The older platform has no known single command for the rotary lock,
+    // and its firmware does not take it from an import (emulator, finding
+    // E2E-3 in doc/app-e2e-test.md): shown as read, not offered.
+    if (g == PlatformGeneration.v118 && p.kind == ParameterKind.rotaryLock) {
+      return WriteBlock.notTakenByImport;
+    }
     return null;
   }
 
@@ -224,7 +230,8 @@ enum WriteBlock {
 
   /// This platform does not take the field from an import and no single
   /// command is known for it (newer platform: scene name; priorities and
-  /// the rotary lock have single commands there since M11).
+  /// the rotary lock have single commands there since M11; older platform:
+  /// rotary lock).
   notTakenByImport,
 }
 
