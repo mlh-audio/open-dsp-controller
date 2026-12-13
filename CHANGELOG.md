@@ -8,6 +8,37 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Cleanup 1: honest settings and texts
+
+First of four cleanup PRs from the December 2026 audit: nothing in the UI
+promises a function that is not there.
+
+#### Removed
+- Settings that did nothing: "Output level column in the overview" (never
+  read) and "Keep screen awake (iPad)" (no wakelock). Both come back when
+  they are built; old `settings.json` files still load.
+- Greyed "follows" entries in the settings: network interface choice, UI
+  lock PIN, hardware check status.
+
+#### Changed
+- Settings footer says that settings are saved (it still said "saving them
+  follows", but they are kept in `settings.json` since U3a). The manual IP
+  note is a plain hint instead of a row that looks tappable.
+- Older platform: the rotary lock is shown as the amp reports it and no
+  longer offered as a switch. Its firmware does not take the lock from an
+  import and no single command is known (finding E2E-3, workaround); a
+  note on the Amp page says so.
+- Gain matching on an amp with erased memory: setting the level or the
+  delay alone now works. The erased partner field is sent as 0 dB / 0 ms
+  instead of refusing the write (finding E2E-5).
+- Inspector live values: load estimate and temperature show why they are
+  unconfirmed (tooltip and screen reader).
+
+#### Fixed
+- EQ: the dialog for paste or A/B on bands owned by a group showed the
+  button label "Leave out of group EQ" as its explanation; it now explains
+  the choice.
+
 ### Tools part C: speaker presets
 
 Speaker presets as in the design addendum 4.4 (mockup G3): one setup per
@@ -66,6 +97,7 @@ no new device writes.
 - Switching the bridge: the meaning of the bridge byte values is derived
   only, so the app does not write it yet (open item for the hardware
   check).
+
 ### E2E part 1: every app function against the emulators
 
 App-level end-to-end test (no widgets; screen tests follow after the design

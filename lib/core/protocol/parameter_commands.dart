@@ -433,6 +433,8 @@ class ParameterCommands {
     final io = parameter.io;
     final ix = parameter.index;
     Object other(DeviceParameter q) => q == parameter ? value : (pending[q] ?? q.decode(current));
+    // Neutral stand-in for an erased partner that is not being set.
+    double? erased(DeviceParameter q) => q == parameter || pending.containsKey(q) ? null : 0;
     return switch (parameter.kind) {
       ParameterKind.volume => volume(ch!, io!, _double(value)),
       ParameterKind.mute => mute(ch!, io!, muted: _bool(value)),
@@ -458,8 +460,18 @@ class ParameterCommands {
       ParameterKind.gainMatchingLevel || ParameterKind.gainMatchingDelay => gainMatching(
         ch!,
         ix!,
-        levelDb: _usable(DeviceParameter.gainMatchingLevel(ch, ix), other, 'gain matching level'),
-        delayMs: _usable(DeviceParameter.gainMatchingDelay(ch, ix), other, 'gain matching delay'),
+        levelDb: _usable(
+          DeviceParameter.gainMatchingLevel(ch, ix),
+          other,
+          'gain matching level',
+          erasedAs: erased(DeviceParameter.gainMatchingLevel(ch, ix)),
+        ),
+        delayMs: _usable(
+          DeviceParameter.gainMatchingDelay(ch, ix),
+          other,
+          'gain matching delay',
+          erasedAs: erased(DeviceParameter.gainMatchingDelay(ch, ix)),
+        ),
       ),
       ParameterKind.priorityFirst ||
       ParameterKind.prioritySecond ||
@@ -484,9 +496,19 @@ class ParameterCommands {
   /// The other half of a shared command (matrix gain, gain matching), sent
   /// again with a change of its partner. A stored value that is not finite
   /// (erased memory reads as NaN) is refused: set both values together.
-  double _usable(DeviceParameter p, Object Function(DeviceParameter) valueOf, String what) {
+  /// With [erasedAs] a non-finite partner is sent as that neutral value
+  /// instead (gain matching: 0 dB and 0 ms, finding E2E-5), so a field of
+  /// an erased amp can be set from the UI one at a time. Callers pass it
+  /// only for a partner that is not being set itself.
+  double _usable(
+    DeviceParameter p,
+    Object Function(DeviceParameter) valueOf,
+    String what, {
+    double? erasedAs,
+  }) {
     final v = _double(valueOf(p));
     if (!v.isFinite) {
+      if (erasedAs != null) return erasedAs;
       throw ValidationException('stored $what is not finite; set it together with this value');
     }
     return v;

@@ -253,6 +253,24 @@ void main() {
       expect(hex(cmd.body), '${hex(float32Bytes(-9))}01');
       expect(() => c.forParameter(DeviceParameter.outputMode(0), 1, img), throwsArgumentError);
     });
+
+    test('gain matching: an erased partner is sent as 0 (E2E-5), a matrix partner is refused', () {
+      final img = PresetV118Codec.encode(buildTestPreset());
+      DeviceParameter.gainMatchingLevel(1, 2).writeInto(img, double.nan);
+      DeviceParameter.gainMatchingDelay(1, 2).writeInto(img, double.nan);
+      final cmd = c.forParameter(DeviceParameter.gainMatchingDelay(1, 2), 1.5, img);
+      expect(hex(cmd.body), '${hex(float32Bytes(0))}${hex(float32Bytes(1.5))}');
+      // The value being set is never replaced.
+      expect(
+        () => c.forParameter(DeviceParameter.gainMatchingLevel(1, 2), double.nan, img),
+        throwsA(isA<ValidationException>()),
+      );
+      DeviceParameter.matrixGain(1, 3).writeInto(img, double.nan);
+      expect(
+        () => c.forParameter(DeviceParameter.matrixMute(1, 3), true, img),
+        throwsA(isA<ValidationException>()),
+      );
+    });
   });
 
   test('band delta: erased (NaN) fields count as unchanged', () {

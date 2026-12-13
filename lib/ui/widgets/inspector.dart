@@ -680,12 +680,21 @@ class _TelemetryCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     String n(double? v, String unit, {int d = 1}) =>
         v == null ? '–' : '${formatNumber(v, locale, decimals: d)} $unit';
-    final cells = [
-      (l10n.colVpk, n(tel.outputVoltage, 'V')),
-      (l10n.colAmps, n(tel.outputCurrent, 'A')),
-      (l10n.colLoad, tel.loadEstimateOhm == null ? '—' : '≈ ${n(tel.loadEstimateOhm, 'Ω')}'),
-      (l10n.colTemp, tel.temperature == null ? '–' : n(tel.temperature, '°', d: 0)),
-      (l10n.colGr, n(tel.limiterReductionDb, 'dB')),
+    // Third field: a hint for values not confirmed on a real amp.
+    final cells = <(String, String, String?)>[
+      (l10n.colVpk, n(tel.outputVoltage, 'V'), null),
+      (l10n.colAmps, n(tel.outputCurrent, 'A'), null),
+      (
+        l10n.colLoad,
+        tel.loadEstimateOhm == null ? '—' : '≈ ${n(tel.loadEstimateOhm, 'Ω')}',
+        l10n.loadEstimateHint,
+      ),
+      (
+        l10n.colTemp,
+        tel.temperature == null ? '–' : n(tel.temperature, '°', d: 0),
+        l10n.tempUnitHint,
+      ),
+      (l10n.colGr, n(tel.limiterReductionDb, 'dB'), null),
     ];
     final color = fresh ? t.textPrimary : t.offline;
     return Panel(
@@ -731,18 +740,21 @@ class _TelemetryCard extends StatelessWidget {
             spacing: AppSpace.l,
             runSpacing: AppSpace.s,
             children: [
-              for (final (label, value) in cells)
+              for (final (label, value, hint) in cells)
                 SizedBox(
                   width: 74,
-                  child: Semantics(
-                    label: '$label, $value',
-                    excludeSemantics: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: AppText.label.copyWith(color: t.textTertiary)),
-                        Text(value, style: AppText.value.copyWith(color: color)),
-                      ],
+                  child: _MaybeTooltip(
+                    message: hint,
+                    child: Semantics(
+                      label: hint == null ? '$label, $value' : '$label, $value, $hint',
+                      excludeSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(label, style: AppText.label.copyWith(color: t.textTertiary)),
+                          Text(value, style: AppText.value.copyWith(color: color)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -752,6 +764,17 @@ class _TelemetryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [Tooltip] only when there is a [message].
+class _MaybeTooltip extends StatelessWidget {
+  const _MaybeTooltip({required this.message, required this.child});
+  final String? message;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      message == null ? child : Tooltip(message: message, child: child);
 }
 
 class _FlowRow extends StatelessWidget {

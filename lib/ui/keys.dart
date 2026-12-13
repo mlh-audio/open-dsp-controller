@@ -386,10 +386,8 @@ abstract final class AppKeys {
   static const settingsTheme = ValueKey('settings_theme');
   static ValueKey<String> settingsThemeItem(String name) => ValueKey('settings_theme_$name');
   static const settingsShowUnconfirmed = ValueKey('settings_show_unconfirmed');
-  static const settingsOutputLevel = ValueKey('settings_output_level');
   static const settingsFirMute = ValueKey('settings_fir_mute');
   static const settingsLegacyConversion = ValueKey('settings_legacy_conversion');
-  static const settingsKeepAwake = ValueKey('settings_keep_awake');
   static const settingsNextStepHints = ValueKey('settings_next_step_hints');
   static const settingsCopyLog = ValueKey('settings_copy_log');
   static const settingsAbout = ValueKey('settings_about');

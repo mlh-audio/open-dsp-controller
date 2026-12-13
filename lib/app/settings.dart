@@ -21,10 +21,8 @@ class AppSettings {
     this.theme = AppThemeChoice.dark,
     this.showNextStepHints = true,
     this.showUnconfirmedFunctions = false,
-    this.overviewOutputLevel = false,
     this.muteDuringFirLoad = true,
     this.legacyFileConversion = LegacyFileConversion.firmwareConverts,
-    this.keepScreenAwake = false,
   });
 
   final AppLanguage language;
@@ -34,31 +32,23 @@ class AppSettings {
   /// The amps (manual IPs too) belong to the show since U3a.
   final bool showNextStepHints;
   final bool showUnconfirmedFunctions;
-  final bool overviewOutputLevel;
   final bool muteDuringFirLoad;
   final LegacyFileConversion legacyFileConversion;
-
-  /// iPadOS only.
-  final bool keepScreenAwake;
 
   AppSettings copyWith({
     AppLanguage? language,
     AppThemeChoice? theme,
     bool? showNextStepHints,
     bool? showUnconfirmedFunctions,
-    bool? overviewOutputLevel,
     bool? muteDuringFirLoad,
     LegacyFileConversion? legacyFileConversion,
-    bool? keepScreenAwake,
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
     showNextStepHints: showNextStepHints ?? this.showNextStepHints,
     showUnconfirmedFunctions: showUnconfirmedFunctions ?? this.showUnconfirmedFunctions,
-    overviewOutputLevel: overviewOutputLevel ?? this.overviewOutputLevel,
     muteDuringFirLoad: muteDuringFirLoad ?? this.muteDuringFirLoad,
     legacyFileConversion: legacyFileConversion ?? this.legacyFileConversion,
-    keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
   );
 
   Map<String, Object?> toJson() => {
@@ -66,10 +56,8 @@ class AppSettings {
     'theme': theme.name,
     'showNextStepHints': showNextStepHints,
     'showUnconfirmedFunctions': showUnconfirmedFunctions,
-    'overviewOutputLevel': overviewOutputLevel,
     'muteDuringFirLoad': muteDuringFirLoad,
     'legacyFileConversion': legacyFileConversion.name,
-    'keepScreenAwake': keepScreenAwake,
   };
 
   /// Unknown or missing fields fall back to the defaults.
@@ -83,14 +71,12 @@ class AppSettings {
       theme: pick(AppThemeChoice.values, j['theme'], d.theme),
       showNextStepHints: flag('showNextStepHints', d.showNextStepHints),
       showUnconfirmedFunctions: flag('showUnconfirmedFunctions', d.showUnconfirmedFunctions),
-      overviewOutputLevel: flag('overviewOutputLevel', d.overviewOutputLevel),
       muteDuringFirLoad: flag('muteDuringFirLoad', d.muteDuringFirLoad),
       legacyFileConversion: pick(
         LegacyFileConversion.values,
         j['legacyFileConversion'],
         d.legacyFileConversion,
       ),
-      keepScreenAwake: flag('keepScreenAwake', d.keepScreenAwake),
     );
   }
 
@@ -101,10 +87,8 @@ class AppSettings {
       other.theme == theme &&
       other.showNextStepHints == showNextStepHints &&
       other.showUnconfirmedFunctions == showUnconfirmedFunctions &&
-      other.overviewOutputLevel == overviewOutputLevel &&
       other.muteDuringFirLoad == muteDuringFirLoad &&
-      other.legacyFileConversion == legacyFileConversion &&
-      other.keepScreenAwake == keepScreenAwake;
+      other.legacyFileConversion == legacyFileConversion;
 
   @override
   int get hashCode => Object.hash(
@@ -112,10 +96,8 @@ class AppSettings {
     theme,
     showNextStepHints,
     showUnconfirmedFunctions,
-    overviewOutputLevel,
     muteDuringFirLoad,
     legacyFileConversion,
-    keepScreenAwake,
   );
 }
 

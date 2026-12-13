@@ -549,24 +549,6 @@ abstract class AppLocalizations {
   /// **'Network'**
   String get settingsNetwork;
 
-  /// No description provided for @settingsNetworkInterface.
-  ///
-  /// In en, this message translates to:
-  /// **'Network interface for discovery'**
-  String get settingsNetworkInterface;
-
-  /// No description provided for @settingsNetworkInterfaceAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic (selection follows)'**
-  String get settingsNetworkInterfaceAuto;
-
-  /// No description provided for @settingsManualHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Manual IPs'**
-  String get settingsManualHosts;
-
   /// No description provided for @settingsFunctions.
   ///
   /// In en, this message translates to:
@@ -584,12 +566,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For example the dynamic EQ editor. Off by default.'**
   String get settingsShowUnconfirmedHint;
-
-  /// No description provided for @settingsOutputLevel.
-  ///
-  /// In en, this message translates to:
-  /// **'Output level column in the overview'**
-  String get settingsOutputLevel;
 
   /// No description provided for @settingsFirMute.
   ///
@@ -615,24 +591,6 @@ abstract class AppLocalizations {
   /// **'Take values literally'**
   String get conversionLiteral;
 
-  /// No description provided for @settingsKeepAwake.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep screen awake (iPad)'**
-  String get settingsKeepAwake;
-
-  /// No description provided for @settingsUiLockPin.
-  ///
-  /// In en, this message translates to:
-  /// **'PIN for the control lock'**
-  String get settingsUiLockPin;
-
-  /// No description provided for @settingsFollows.
-  ///
-  /// In en, this message translates to:
-  /// **'follows'**
-  String get settingsFollows;
-
   /// No description provided for @settingsDiagnostics.
   ///
   /// In en, this message translates to:
@@ -651,23 +609,17 @@ abstract class AppLocalizations {
   /// **'Event log copied'**
   String get logCopied;
 
-  /// No description provided for @settingsHardwareCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Hardware check status'**
-  String get settingsHardwareCheck;
-
   /// No description provided for @settingsAboutLicences.
   ///
   /// In en, this message translates to:
   /// **'About and licences'**
   String get settingsAboutLicences;
 
-  /// No description provided for @settingsSessionOnly.
+  /// No description provided for @settingsStoredLocally.
   ///
   /// In en, this message translates to:
-  /// **'Settings are kept until the app closes; saving them follows.'**
-  String get settingsSessionOnly;
+  /// **'Settings are saved on this computer or iPad and kept after quitting.'**
+  String get settingsStoredLocally;
 
   /// No description provided for @aboutDescription.
   ///
@@ -4340,6 +4292,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Written through a full verified import on this amp (workaround).'**
   String get rotaryLockImportNote;
+
+  /// No description provided for @rotaryLockNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This amp does not take the rotary lock from the app (no command known for this platform). Shown as the amp reports it.'**
+  String get rotaryLockNotTaken;
 
   /// No description provided for @ampField.
   ///

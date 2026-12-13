@@ -55,19 +55,12 @@ void main() {
 
   testApp('settings: switches change the stored settings', (h) async {
     await h.tap(find.byKey(AppKeys.navSettings));
-    for (final key in [
-      AppKeys.settingsShowUnconfirmed,
-      AppKeys.settingsOutputLevel,
-      AppKeys.settingsFirMute,
-      AppKeys.settingsKeepAwake,
-    ]) {
+    for (final key in [AppKeys.settingsShowUnconfirmed, AppKeys.settingsFirMute]) {
       await h.tap(find.byKey(key));
     }
     final s = await h.controller.settingsStore.load();
     expect(s.showUnconfirmedFunctions, isTrue);
-    expect(s.overviewOutputLevel, isTrue);
     expect(s.muteDuringFirLoad, isFalse);
-    expect(s.keepScreenAwake, isTrue);
     expect(AppSettings.fromJson(s.toJson()), s);
   });
 }
