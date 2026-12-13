@@ -19,10 +19,11 @@ Until then [CHANGELOG.md](CHANGELOG.md) is grouped by milestone.
 
 | Track | Done | In progress / next |
 |---|---|---|
-| Core engine | M1–M10: framing, per-device sessions, read-back verified writes, validation, presets, platform adapters, emulator tests, discovery and heartbeat, parameter model, FIR and scenes, v119 adapter, show file | — |
-| UI | U1 shell, U2 fleet overview, U3 channel workspace, U3a shell and design language | U4 and later, see [doc/ui-spec.md](doc/ui-spec.md) |
-| Performance | P1 write coalescing and urgent mute | P2 repaint only changed live values |
-| Error handling | — | F1a error codes in the core, then F1b UI, help and diagnostics |
+| Core engine | M1–M11: framing, per-device sessions, read-back verified writes, validation, presets, platform adapters, emulator tests, discovery and heartbeat, parameter model, FIR and scenes, v119 adapter, show file, newer-platform device functions | — |
+| UI | U1–U8: shell, fleet overview, channel workspace, design language, EQ and FIR, dynamics/output/Amp page, groups and live page, show scenes, show files and offline mode, network setup; tools (channel copy/paste, crossover view, power class and bridge display, speaker presets) | design update (page by page), then polish pass |
+| Performance | P1 write coalescing and urgent mute, P2 repaint only changed live values | — |
+| Error handling | F1a error codes in the core, F1b problems at the spot, help pages, diagnostics | F2 crash reporting before beta |
+| Tests | E2E part 1: every app function against simulated amps and the v118/v119 emulators | E2E part 2 (screen flows) after the design update |
 
 ## Architecture
 
@@ -102,7 +103,7 @@ flutter test integration_test -d macos          # UI flows in the real app windo
   engine over real UDP against emulated v118 and v119 firmware. The
   emulators and firmware images are not in this repository. In CI they run
   only on the self-hosted Mac runner (manual dispatch, and after pushes to
-  `main` that touch the engine). See
+  `main` that touch the engine or the app logic). See
   [doc/emulator_integration.md](doc/emulator_integration.md).
 
 ## CI
@@ -121,6 +122,7 @@ runners on one Mac, three side by side (see
 | [doc/ui-design-addendum.md](doc/ui-design-addendum.md) | Design language, shell, live page, scenes ([doc/design/](doc/design/) has the mockups) |
 | [doc/ui-testing.md](doc/ui-testing.md) | How the UI is tested and rules for new UI code |
 | [doc/show-file-format.md](doc/show-file-format.md) | Show file format v1 |
+| [doc/app-e2e-test.md](doc/app-e2e-test.md) | App end-to-end test: coverage and findings |
 | [doc/emulator_integration.md](doc/emulator_integration.md) | Emulator tests and the Mac runner |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per milestone; every milestone PR adds an entry |
 

@@ -9,9 +9,10 @@ name: Emulator integration
 #
 # Triggers:
 # - by hand (workflow_dispatch), on any branch;
-# - after a push to main that touches the engine (lib/core), these tests,
-#   the bridges or the runner scripts (paths below). UI-only, docs-only and
-#   test-only pushes start nothing here. Set the repository variable
+# - after a push to main that touches the engine (lib/core), the app logic
+#   (lib/app, driven by the app end-to-end test), these tests, the bridges
+#   or the runner scripts (paths below). UI-only, docs-only and test-only
+#   pushes start nothing here. Set the repository variable
 #   OPEN_DSP_EMULATOR_AUTORUN to "false" to switch this off. The runner may
 #   be offline (laptop closed); a queued job then waits until it comes back,
 #   and a newer push replaces the queued run (concurrency below).
@@ -30,6 +31,7 @@ on:
     branches: [main]
     paths:
       - "lib/core/**"
+      - "lib/app/**"
       - "test/integration/**"
       - "test/support/**"
       - "tool/emulator_bridge/**"
