@@ -581,7 +581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evWriteConfirmed => 'Confirmed';
 
   @override
-  String get evWriteDeviating => 'Device kept another value';
+  String get evWriteDeviating => 'Amp kept another value';
 
   @override
   String get evWriteFailed => 'Not confirmed';
@@ -2433,7 +2433,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deqKnee => 'Knee';
 
   @override
-  String get deviceSegment => 'Device';
+  String get deviceSegment => 'Amp';
 
   @override
   String get deviceOperation => 'Operation';
@@ -2501,7 +2501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identifyFailed => 'The amp did not confirm identify.';
 
   @override
-  String get deviceInfoTitle => 'Device info';
+  String get deviceInfoTitle => 'Amp info';
 
   @override
   String get deviceSerial => 'Serial number';
@@ -2524,7 +2524,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readAgain => 'Read again';
 
   @override
-  String get deviceInfoFailed => 'Device info could not be read.';
+  String get deviceInfoFailed => 'Amp info could not be read.';
 
   @override
   String get deviceInfoNote =>
@@ -3558,7 +3558,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sceneAmpViaSlot(int slot) {
-    return 'device recall from slot $slot';
+    return 'recall in the amp from slot $slot';
   }
 
   @override
@@ -3867,7 +3867,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.';
 
   @override
-  String get toolsSlots => 'Device slots …';
+  String get toolsSlots => 'Amp slots …';
 
   @override
   String get toolsExport => 'Export .sd …';
@@ -4015,7 +4015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importFileDevice => 'Device in file';
+  String get importFileDevice => 'Amp in file';
 
   @override
   String get importFileScene => 'Scene';
@@ -4359,7 +4359,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limiterBridgeCheck =>
-      'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Device › Power class and bridge).';
+      'Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Amp › Power class and bridge).';
 
   @override
   String get evSpeakerPresetApplied => 'Speaker preset applied';

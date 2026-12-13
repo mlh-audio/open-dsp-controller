@@ -87,7 +87,7 @@ void main() {
     await h.tap(find.byKey(AppKeys.sceneRecall(s.id)));
     await h.settle();
     expect(find.text('4 amps · 1 difference to the current state'), findsOneWidget);
-    expect(find.text('device recall from slot 1'), findsNWidgets(4));
+    expect(find.text('recall in the amp from slot 1'), findsNWidgets(4));
     // A short press does nothing.
     await h.hold(find.byKey(AppKeys.sceneRecallHold), const Duration(milliseconds: 600));
     expect(find.byKey(AppKeys.sceneRecallSheet), findsOneWidget);
@@ -222,7 +222,7 @@ void main() {
     await openScenes(h);
     expect(find.text('Szenen der Show'), findsOneWidget);
     await storeScene(h, 'Übergang');
-    expect(find.text('in 4 Amps · Platz 1'), findsOneWidget);
+    expect(find.text('in 4 Amps · Speicherplatz 1'), findsOneWidget);
     expect(sim(h, hosts[0]).presetNames[0], 'Uebergang');
   }, settings: const AppSettings(language: AppLanguage.german));
 }
