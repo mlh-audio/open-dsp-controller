@@ -15,6 +15,7 @@ import '../widgets/discovery_panel.dart';
 import '../widgets/group_widgets.dart';
 import '../widgets/inline_name.dart';
 import '../widgets/level_meter.dart';
+import '../widgets/operate_gate.dart';
 import '../widgets/panel.dart';
 import '../widgets/problems.dart';
 import '../widgets/state_badges.dart';
@@ -1165,18 +1166,20 @@ class _VolumeField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = DeviceParameter.volume(channel, ChannelIo.output);
-    return SyncParameterField(
-      key: AppKeys.volume(device.host, channel),
-      label: context.l10n.volumeLabel(name),
-      showLabel: false,
-      value: device.outputVolume(channel),
-      state: device.stateOf(p),
-      unit: 'dB',
-      min: range.min,
-      max: range.max,
-      dragStep: 0.5,
-      enabled: device.controllable,
-      onSubmitted: (v) => fleet?.setOutputVolume(device.host, channel, v),
+    return OperateAllowed(
+      child: SyncParameterField(
+        key: AppKeys.volume(device.host, channel),
+        label: context.l10n.volumeLabel(name),
+        showLabel: false,
+        value: device.outputVolume(channel),
+        state: device.stateOf(p),
+        unit: 'dB',
+        min: range.min,
+        max: range.max,
+        dragStep: 0.5,
+        enabled: device.controllable,
+        onSubmitted: (v) => fleet?.setOutputVolume(device.host, channel, v),
+      ),
     );
   }
 }
@@ -1209,48 +1212,50 @@ class _MuteButton extends StatelessWidget {
       ParameterSyncState.changedOnDevice => look.color,
       _ => muted == true ? t.mute : t.borderHairline,
     };
-    return Semantics(
-      label: l10n.muteSemantics(
-        name,
-        muted == true ? l10n.valueOn : l10n.valueOff,
-        l10n.parameterState(state),
-      ),
-      button: true,
-      toggled: muted,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: l10n.muteSemantics(
+    return OperateAllowed(
+      child: Semantics(
+        label: l10n.muteSemantics(
           name,
           muted == true ? l10n.valueOn : l10n.valueOff,
           l10n.parameterState(state),
         ),
-        child: InkWell(
-          key: AppKeys.mute(device.host, channel),
-          onTap: enabled ? () => fleet?.setOutputMute(device.host, channel, !muted) : null,
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Center(
-              child: Container(
-                width: 32,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: muted == true ? t.mute : t.bgControl,
-                  borderRadius: BorderRadius.circular(AppRadii.control),
-                  border: Border.all(
-                    color: outline,
-                    width: state == ParameterSyncState.confirmed ? 1 : 2,
+        button: true,
+        toggled: muted,
+        excludeSemantics: true,
+        child: Tooltip(
+          message: l10n.muteSemantics(
+            name,
+            muted == true ? l10n.valueOn : l10n.valueOff,
+            l10n.parameterState(state),
+          ),
+          child: InkWell(
+            key: AppKeys.mute(device.host, channel),
+            onTap: enabled ? () => fleet?.setOutputMute(device.host, channel, !muted) : null,
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child: Container(
+                  width: 32,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: muted == true ? t.mute : t.bgControl,
+                    borderRadius: BorderRadius.circular(AppRadii.control),
+                    border: Border.all(
+                      color: outline,
+                      width: state == ParameterSyncState.confirmed ? 1 : 2,
+                    ),
                   ),
-                ),
-                child: Text(
-                  l10n.colMute,
-                  style: AppText.cardHeader.copyWith(
-                    fontSize: 13,
-                    color: muted == true
-                        ? Colors.white
-                        : (enabled ? t.textSecondary : t.textSecondary.withValues(alpha: 0.5)),
+                  child: Text(
+                    l10n.colMute,
+                    style: AppText.cardHeader.copyWith(
+                      fontSize: 13,
+                      color: muted == true
+                          ? Colors.white
+                          : (enabled ? t.textSecondary : t.textSecondary.withValues(alpha: 0.5)),
+                    ),
                   ),
                 ),
               ),

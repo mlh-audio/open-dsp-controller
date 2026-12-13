@@ -1,13 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
-import '../../app/fleet.dart';
 import '../app_shell.dart' show runUndo;
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
-import 'hold_button.dart';
+import 'mute_all.dart';
 import 'problems.dart';
 import 'show_sync_dialog.dart' show openShowFileWithMessage, saveShowFileWithMessage;
 import 'sidebar.dart' show ModeBadge;
@@ -164,20 +164,7 @@ class TopBar extends StatelessWidget {
               const SizedBox(width: AppSpace.s),
               MuteAllButton(controller: c, compact: narrow),
               const SizedBox(width: AppSpace.xs),
-              if (locked)
-                HoldButton(
-                  key: AppKeys.uiUnlock,
-                  icon: Icons.lock_open_rounded,
-                  label: l10n.unlockHold,
-                  onConfirmed: c.unlockUi,
-                )
-              else
-                IconButton(
-                  key: AppKeys.uiLock,
-                  tooltip: l10n.lockUi,
-                  icon: const Icon(Icons.lock_outline_rounded, size: 20),
-                  onPressed: c.lockUi,
-                ),
+              LockMenu(controller: c),
               IconButton(
                 key: AppKeys.inspectorToggle,
                 tooltip: l10n.inspectorToggle,
@@ -266,78 +253,91 @@ class TopBar extends StatelessWidget {
   }
 }
 
-/// Mute all (addendum 8): compact pill, hold 2 s with a progress ring;
-/// releasing early cancels; disabled while the UI is locked. Afterwards
-/// the same 2 s hold unmutes by restoring the previous mute states. Without
-/// a stored state (all outputs muted otherwise) it says `Unmute all`.
-/// Result per amp in the log, summed up in a snack bar.
-class MuteAllButton extends StatelessWidget {
-  const MuteAllButton({super.key, required this.controller, this.compact = false});
+/// The operating lock in the top bar (DECISIONS 10, 13): its icon shows the
+/// level; the menu switches to a stricter level at once (Betrieb ⌘L,
+/// Gesperrt ⌥⌘L). Back to Bearbeiten is the 2 s hold in the bar under the
+/// top bar, so the menu shows Bearbeiten only as the current state.
+class LockMenu extends StatelessWidget {
+  const LockMenu({super.key, required this.controller});
   final AppController controller;
-  final bool compact;
-
-  static const Duration hold = Duration(seconds: 2);
-
-  Future<void> _run(
-    BuildContext context,
-    Future<List<FleetMuteResult>> Function() action, {
-    required bool muted,
-  }) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final results = await action();
-    final ok = results.where((r) => r.ok).length;
-    final failed = [
-      for (final r in results)
-        if (!r.ok) r.device.displayName,
-    ];
-    final String text;
-    if (results.isEmpty) {
-      text = l10n.muteAllNone;
-    } else {
-      final head = muted
-          ? l10n.muteAllResult(ok, results.length)
-          : l10n.unmuteAllResult(ok, results.length);
-      text = failed.isEmpty ? head : '$head. ${l10n.muteAllFailed(failed.join(', '))}';
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text, key: AppKeys.muteAllResult)));
-  }
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final fleet = controller.fleet;
-    final enabled = !controller.uiLocked && fleet != null;
-    final restore = fleet?.canRestoreMutes ?? false;
-    final allMuted = fleet?.allOutputsMuted ?? false;
-    if (restore || allMuted) {
-      return HoldButton(
-        key: AppKeys.unmuteAll,
-        icon: Icons.volume_up_rounded,
-        hold: hold,
-        level: HoldLevel.danger,
-        filled: true,
-        enabled: enabled,
-        text: compact ? null : (restore ? l10n.unmuteRestore : l10n.unmuteAllShort),
-        label: restore ? l10n.unmuteRestoreHold : l10n.unmuteAllHold,
-        onConfirmed: () => _run(
-          context,
-          restore ? controller.restoreMutes : () => controller.muteAll(muted: false),
-          muted: false,
-        ),
-      );
-    }
-    return HoldButton(
-      key: AppKeys.muteAll,
-      icon: Icons.volume_off_rounded,
-      hold: hold,
-      level: HoldLevel.danger,
-      enabled: enabled,
-      text: compact ? null : l10n.muteAllShort,
-      label: l10n.muteAllHold,
-      onConfirmed: () => _run(context, controller.muteAll, muted: true),
+    final level = controller.level;
+    final apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    String name(OperatingLevel l) => switch (l) {
+      OperatingLevel.edit => l10n.levelEdit,
+      OperatingLevel.operate => l10n.levelOperate,
+      OperatingLevel.locked => l10n.levelLocked,
+    };
+    String? shortcut(OperatingLevel l) => switch (l) {
+      OperatingLevel.edit => null,
+      OperatingLevel.operate => apple ? '⌘L' : 'Ctrl+L',
+      OperatingLevel.locked => apple ? '⌥⌘L' : 'Ctrl+Alt+L',
+    };
+    String info(OperatingLevel l) => switch (l) {
+      OperatingLevel.edit => l10n.levelEditInfo,
+      OperatingLevel.operate => l10n.levelOperateBar,
+      OperatingLevel.locked => l10n.levelLockedBar,
+    };
+    return PopupMenuButton<OperatingLevel>(
+      key: AppKeys.uiLock,
+      tooltip: l10n.lockMenuTooltip(name(level)),
+      icon: Icon(
+        switch (level) {
+          OperatingLevel.edit => Icons.lock_open_rounded,
+          OperatingLevel.operate => Icons.tune_rounded,
+          OperatingLevel.locked => Icons.lock_rounded,
+        },
+        size: 20,
+        color: level == OperatingLevel.edit ? null : t.accent,
+      ),
+      onSelected: controller.setLevel,
+      itemBuilder: (context) => [
+        for (final l in OperatingLevel.values)
+          PopupMenuItem(
+            key: AppKeys.lockLevel(l.name),
+            value: l,
+            // Only stricter levels from here; looser needs the hold.
+            enabled: l.index > level.index,
+            child: SizedBox(
+              width: 300,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 22,
+                    child: l == level ? Icon(Icons.check_rounded, size: 16, color: t.accent) : null,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          name(l),
+                          style: AppText.body.copyWith(
+                            color: l == level || l.index > level.index
+                                ? t.textPrimary
+                                : t.textTertiary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(info(l), style: AppText.label.copyWith(color: t.textTertiary)),
+                      ],
+                    ),
+                  ),
+                  if (shortcut(l) case final s?)
+                    Text(s, style: AppText.label.copyWith(color: t.textTertiary)),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

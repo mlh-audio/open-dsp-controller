@@ -42,6 +42,7 @@ class ShowFile {
     List<SpeakerPreset>? speakerPresets,
     this.created,
     this.modified,
+    this.muteAll,
   }) : amps = amps ?? [],
        groups = groups ?? [],
        scenes = scenes ?? [],
@@ -64,6 +65,12 @@ class ShowFile {
   final List<SpeakerPreset> speakerPresets;
   DateTime? created;
   DateTime? modified;
+
+  /// "Alle stummschalten" is active (DECISIONS 17): when it started and
+  /// each amp's output mutes from before, so a crash or restart keeps the
+  /// state and "Wiederherstellen" still knows what to bring back. Null
+  /// when not active.
+  MuteAllRecord? muteAll;
 
   ShowAmp amp(String id) =>
       amps.firstWhere((a) => a.id == id, orElse: () => throw ArgumentError.value(id, 'amp id'));
@@ -143,6 +150,7 @@ class ShowFile {
     'groups': [for (final g in groups) g.toJson()],
     'scenes': [for (final s in scenes) s.toJson()],
     if (speakerPresets.isNotEmpty) 'speakerPresets': [for (final p in speakerPresets) p.toJson()],
+    if (muteAll != null) 'muteAll': muteAll!.toJson(),
   };
 
   /// Pretty-printed JSON text (UTF-8 when written to disk).
@@ -185,9 +193,43 @@ class ShowFile {
       speakerPresets: m['speakerPresets'] == null
           ? null
           : [for (final p in _list(m, 'speakerPresets')) SpeakerPreset.fromJson(p)],
+      muteAll: m['muteAll'] == null ? null : MuteAllRecord.fromJson(m['muteAll']),
     );
     show.checkConsistency();
     return show;
+  }
+}
+
+/// An active "Alle stummschalten" (DECISIONS 17), saved with the show.
+class MuteAllRecord {
+  MuteAllRecord({required this.since, Map<String, List<bool>>? before}) : before = before ?? {};
+
+  /// When muting all started (wall clock, UTC in the file).
+  final DateTime since;
+
+  /// Output mutes of each amp (by show amp id) from before muting all;
+  /// restoring sends these back. An amp that was offline gets its entry
+  /// when it comes back and is muted.
+  final Map<String, List<bool>> before;
+
+  Map<String, Object?> toJson() => {
+    'since': since.toUtc().toIso8601String(),
+    'before': {for (final e in before.entries) e.key: e.value},
+  };
+
+  factory MuteAllRecord.fromJson(Object? json) {
+    final m = _map(json, 'muteAll');
+    final since = _date(m, 'since');
+    if (since == null) throw ShowFormatException('muteAll: "since" missing');
+    final before = <String, List<bool>>{};
+    for (final e in _map(m['before'] ?? const <String, Object?>{}, 'muteAll before').entries) {
+      final v = _listOf(e.value, 'muteAll before "${e.key}"');
+      if (v.length != 4 || v.any((b) => b is! bool)) {
+        throw ShowFormatException('muteAll before "${e.key}": expected 4 true/false values');
+      }
+      before[e.key] = [for (final b in v) b as bool];
+    }
+    return MuteAllRecord(since: since, before: before);
   }
 }
 

@@ -19,8 +19,11 @@ import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
+import 'widgets/hold_button.dart';
 import 'widgets/inspector.dart';
+import 'widgets/mute_all.dart';
 import 'widgets/next_step_bar.dart';
+import 'widgets/operate_gate.dart';
 import 'widgets/shell_bars.dart';
 import 'widgets/show_sync_dialog.dart';
 import 'widgets/sidebar.dart';
@@ -484,19 +487,33 @@ class AppShellState extends State<AppShell> {
             child: Text(l10n.syncReview),
           ),
         ),
+      // "Alle stummschalten" is active: the red state bar (DECISIONS 17).
+      MuteAllBar(controller: _c),
+      // Operating lock (DECISIONS 10): what still works, and the way back.
       if (locked)
-        ShellBar(key: AppKeys.uiLockedBanner, icon: Icons.lock_outline, title: l10n.uiLockedBanner),
+        ShellBar(
+          key: AppKeys.uiLockedBanner,
+          icon: _c.level == OperatingLevel.operate ? Icons.tune_rounded : Icons.lock_outline,
+          title: _c.level == OperatingLevel.operate ? l10n.levelOperate : l10n.levelLocked,
+          text: _c.level == OperatingLevel.operate ? l10n.levelOperateBar : l10n.levelLockedBar,
+          shortText: _c.level == OperatingLevel.operate
+              ? l10n.levelOperateShort
+              : l10n.levelLockedShort,
+          action: HoldButton(
+            key: AppKeys.uiUnlock,
+            icon: Icons.lock_open_rounded,
+            hold: const Duration(seconds: 2),
+            text: l10n.levelUnlockHold,
+            label: l10n.levelUnlockHold,
+            onConfirmed: _c.unlockUi,
+          ),
+        ),
     ];
     final centre = Column(
       children: [
         // View only: every control except navigation, meters and unlock is
         // disabled (section 3.1).
-        Expanded(
-          child: AbsorbPointer(
-            absorbing: locked,
-            child: ExcludeFocus(excluding: locked, child: screen),
-          ),
-        ),
+        Expanded(child: _gate(locked, screen)),
         NextStepBar(controller: _c),
       ],
     );
@@ -531,10 +548,7 @@ class AppShellState extends State<AppShell> {
                 Container(
                   width: AppShell.inspectorWidth,
                   color: t.bgBase,
-                  child: AbsorbPointer(
-                    absorbing: locked,
-                    child: ExcludeFocus(excluding: locked, child: _inspectorContent()),
-                  ),
+                  child: _gate(locked, _inspectorContent()),
                 ),
               ],
             ],
@@ -561,6 +575,21 @@ class AppShellState extends State<AppShell> {
             runUndo(context, false),
         const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
             runUndo(context, false),
+        // Operating lock (DECISIONS 13): ⌘L Betrieb, ⌥⌘L Gesperrt; only
+        // towards stricter, back to Bearbeiten is the 2 s hold.
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true): () =>
+            _stricter(OperatingLevel.operate),
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
+            _stricter(OperatingLevel.operate),
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true, alt: true): () =>
+            _stricter(OperatingLevel.locked),
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true, alt: true): () =>
+            _stricter(OperatingLevel.locked),
+        // Mute all (⇧⌘M) never mutes directly: it opens the 1 s hold.
+        const SingleActivator(LogicalKeyboardKey.keyM, meta: true, shift: true): () =>
+            MuteAllButton.openHoldDialog(context, _c),
+        const SingleActivator(LogicalKeyboardKey.keyM, control: true, shift: true): () =>
+            MuteAllButton.openHoldDialog(context, _c),
       },
       child: Focus(
         autofocus: true,
@@ -580,6 +609,45 @@ class AppShellState extends State<AppShell> {
         ),
       ),
     );
+  }
+
+  void _stricter(OperatingLevel l) {
+    if (l.index > _c.level.index) _c.setLevel(l);
+  }
+
+  /// Operating lock over a part of the window (DECISIONS 10): Betrieb lets
+  /// level, mute and scene recall through ([OperateAllowed]), Gesperrt
+  /// nothing; scrolling works in both. The keyboard follows the same
+  /// rule ([OperateFocus]).
+  Widget _gate(bool locked, Widget child) => OperateGate(
+    active: locked,
+    allowOperate: _c.level == OperatingLevel.operate,
+    onBlocked: _sayLocked,
+    child: OperateFocus(
+      locked: locked,
+      allowOperate: _c.level == OperatingLevel.operate,
+      child: child,
+    ),
+  );
+
+  /// A press on a locked control says why nothing happens.
+  void _sayLocked() {
+    final l10n = context.l10n;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          key: AppKeys.lockedHint,
+          duration: const Duration(seconds: 3),
+          // Floating and narrow: the sidebar stays reachable (navigation
+          // works while locked).
+          behavior: SnackBarBehavior.floating,
+          width: 440,
+          content: Text(
+            _c.level == OperatingLevel.operate ? l10n.levelOperateHint : l10n.levelLockedHint,
+          ),
+        ),
+      );
   }
 
   String _title(BuildContext context) {

@@ -415,10 +415,20 @@ class Fleet extends ChangeNotifier {
   /// (addendum 8). Ends with the fleet.
   final UndoHistory history = UndoHistory();
 
-  /// Output mutes of each amp before the last "mute all", per host
-  /// (addendum 8: unmute restores them). Kept until restored or the app
-  /// quits.
+  /// Output mutes of each amp before "mute all", per host (addendum 8,
+  /// DECISIONS 17: restore brings them back). Kept until restored; the app
+  /// controller saves them with the show.
   final Map<String, List<bool>> _muteSnapshot = {};
+
+  /// "Mute all" is active: set when muting all, cleared when restored (or
+  /// unmuted). While active, an amp that comes back is muted at once.
+  bool _muteAllActive = false;
+
+  /// Amps that did not confirm the last "mute all" (they may still play).
+  final Set<String> _muteUnconfirmed = {};
+
+  /// Amps being muted because they came back during "mute all".
+  final Set<String> _joining = {};
 
   bool _discoveryOpen = false;
   int _probesWhileOpen = 0;
@@ -516,6 +526,8 @@ class Fleet extends ChangeNotifier {
   void removeHost(String host) {
     final d = _devices.remove(host);
     if (d == null) return;
+    _muteSnapshot.remove(host);
+    _muteUnconfirmed.remove(host);
     discovery.removeManualHost(host);
     _closeDevice(d);
     notifyListeners();
@@ -1428,7 +1440,27 @@ class Fleet extends ChangeNotifier {
   }
 
   /// Mute all was used and the previous mute states can be restored.
-  bool get canRestoreMutes => _muteSnapshot.isNotEmpty;
+  bool get canRestoreMutes => _muteAllActive && _muteSnapshot.isNotEmpty;
+
+  /// "Mute all" is active (DECISIONS 17: red bar, restore by 2 s hold).
+  bool get muteAllActive => _muteAllActive;
+
+  /// Hosts that did not confirm the last "mute all".
+  Set<String> get muteUnconfirmed => Set.unmodifiable(_muteUnconfirmed);
+
+  /// Output mutes from before "mute all", per host (restore preview, show).
+  Map<String, List<bool>> get muteSnapshot => Map.unmodifiable(_muteSnapshot);
+
+  /// Takes over an active "mute all" saved with the show (crash, restart):
+  /// [before] are the output mutes from before, per host. Amps that come
+  /// online are muted at once ([muteJoining]).
+  void loadMuteAll(Map<String, List<bool>> before) {
+    _muteAllActive = true;
+    _muteSnapshot
+      ..clear()
+      ..addAll({for (final e in before.entries) e.key: List.of(e.value)});
+    notifyListeners();
+  }
 
   /// Mutes (or unmutes) every output of every controllable amp, one
   /// verified transaction per amp, all amps in parallel. Result per amp.
@@ -1436,29 +1468,77 @@ class Fleet extends ChangeNotifier {
   /// Muting first keeps each amp's current output mutes, so
   /// [restoreMutes] can bring them back (addendum 8). An amp already in the
   /// snapshot keeps its first entry (mute all pressed again before
-  /// restoring).
+  /// restoring, or "Erneut versuchen"). Unmuting all ("Alle wieder laut",
+  /// no snapshot known) ends the state when every amp confirmed.
   Future<List<FleetMuteResult>> muteAll({bool muted = true}) async {
     final targets = controllableDevices;
     if (muted) {
+      _muteAllActive = true;
       for (final d in targets) {
         final now = List.generate(4, d.outputMuted);
         if (!_muteSnapshot.containsKey(d.host) && now.every((m) => m != null)) {
           _muteSnapshot[d.host] = [for (final m in now) m!];
         }
       }
-    } else {
-      _muteSnapshot.clear();
     }
-    return _sendMutes(
+    final results = await _sendMutes(
       targets,
       (d) => {for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): muted},
       muted ? FleetWriteKind.muteAll : FleetWriteKind.unmuteAll,
     );
+    if (muted) {
+      _muteUnconfirmed
+        ..clear()
+        ..addAll([
+          for (final r in results)
+            if (!r.ok) r.device.host,
+        ]);
+    } else if (results.every((r) => r.ok)) {
+      _endMuteAll();
+    }
+    notifyListeners();
+    return results;
+  }
+
+  /// An amp that comes back (or is first reached) while "mute all" is
+  /// active is muted at once (DECISIONS 17: safer, no question; logged as
+  /// a mute all write). Its mutes from before are kept for restoring.
+  /// Null when nothing had to be done.
+  Future<FleetMuteResult?> muteJoining(String host) async {
+    final d = _devices[host];
+    if (!_muteAllActive || d == null || !d.controllable || !_joining.add(host)) return null;
+    try {
+      final now = List.generate(4, d.outputMuted);
+      if (now.every((m) => m == true)) {
+        _muteUnconfirmed.remove(host);
+        _muteSnapshot.putIfAbsent(host, () => [true, true, true, true]);
+        notifyListeners();
+        return null;
+      }
+      if (!_muteSnapshot.containsKey(host) && now.every((m) => m != null)) {
+        _muteSnapshot[host] = [for (final m in now) m!];
+      }
+      final r = (await _sendMutes(
+        [d],
+        (d) => {for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): true},
+        FleetWriteKind.muteAll,
+      )).single;
+      if (r.ok) {
+        _muteUnconfirmed.remove(host);
+      } else {
+        _muteUnconfirmed.add(host);
+      }
+      notifyListeners();
+      return r;
+    } finally {
+      _joining.remove(host);
+    }
   }
 
   /// Unmutes after "mute all" by restoring each amp's output mutes from
-  /// before (channels muted on purpose stay muted). Amps that are not
-  /// reachable now keep their entry for a later try.
+  /// before (channels muted on purpose stay muted). Ends the state when
+  /// every reachable amp confirmed; an amp that is offline now stays as
+  /// it is (nothing is sent to it later without asking).
   Future<List<FleetMuteResult>> restoreMutes() async {
     final targets = [
       for (final d in controllableDevices)
@@ -1475,10 +1555,15 @@ class Fleet extends ChangeNotifier {
     for (final r in results) {
       if (r.ok) _muteSnapshot.remove(r.device.host);
     }
-    // Amps removed from the show meanwhile have nothing to restore.
-    _muteSnapshot.removeWhere((host, _) => !_devices.containsKey(host));
+    if (results.every((r) => r.ok)) _endMuteAll();
     notifyListeners();
     return results;
+  }
+
+  void _endMuteAll() {
+    _muteAllActive = false;
+    _muteSnapshot.clear();
+    _muteUnconfirmed.clear();
   }
 
   Future<List<FleetMuteResult>> _sendMutes(

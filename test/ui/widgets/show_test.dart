@@ -198,7 +198,7 @@ void main() {
     });
 
     testApp('UI lock: nothing can be renamed', (h) async {
-      await h.tap(find.byKey(AppKeys.uiLock));
+      await h.choose(find.byKey(AppKeys.uiLock), AppKeys.lockLevel('operate'));
       expect(h.controller.renameAmp(host, 'X'), isFalse);
       h.controller.renameShow('X');
       expect(h.controller.show!.name, isNot('X'));

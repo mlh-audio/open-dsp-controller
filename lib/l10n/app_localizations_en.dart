@@ -22,15 +22,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String get lockUi => 'Lock controls (view only)';
-
-  @override
-  String get unlockHold => 'Hold to unlock';
-
-  @override
-  String get uiLockedBanner => 'View only – controls are locked';
-
-  @override
   String get moreMenu => 'More';
 
   @override
@@ -336,10 +327,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evDeviceUnsupported => 'Platform not supported, nothing is sent';
 
   @override
-  String get evUiLocked => 'Controls locked';
+  String get evUiLocked => 'Operating lock: Locked (view only)';
 
   @override
-  String get evUiUnlocked => 'Controls unlocked';
+  String get evUiUnlocked => 'Operating lock: Edit';
 
   @override
   String get severityInfo => 'Info';
@@ -432,15 +423,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyLiveSearch => 'Search the network';
 
   @override
-  String get muteAllHold => 'Hold 2 s to mute all outputs';
+  String get muteAllHold => 'Hold 1 s to mute all outputs';
 
   @override
-  String get unmuteAllHold => 'Hold 2 s to unmute all outputs';
-
-  @override
-  String muteAllResult(int ok, int total) {
-    return 'Mute all: $ok/$total amps confirmed';
-  }
+  String get unmuteAllHold => 'Hold 2 s: All loud again';
 
   @override
   String unmuteAllResult(int ok, int total) {
@@ -809,13 +795,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get muteAllShort => 'Mute all';
 
   @override
-  String get unmuteAllShort => 'Unmute all';
-
-  @override
-  String get unmuteRestore => 'Muted · restore';
-
-  @override
-  String get unmuteRestoreHold => 'Hold 2 s: restore the mute states from before mute all';
+  String get unmuteRestoreHold => 'Hold 2 s: Restore';
 
   @override
   String get evMutesRestored => 'Mute states restored';
@@ -4577,4 +4557,183 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 · $_temp1';
   }
+
+  @override
+  String get evUiOperate => 'Operating lock: Operate (only level, mute, scene recall)';
+
+  @override
+  String get evMuteAllJoined => 'Muted on reconnect (mute all is active)';
+
+  @override
+  String muteAllHintTitle(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs outputs',
+      one: '1 output',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return 'Mute all $_temp0 in $_temp1';
+  }
+
+  @override
+  String get muteAllHintHold => 'Hold 1 s until the bar is full. Letting go cancels.';
+
+  @override
+  String get muteAllHintMemory => 'The app remembers which outputs were muted before.';
+
+  @override
+  String muteAllHintOffline(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are offline and cannot be muted.',
+      one: '$names is offline and cannot be muted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get muteAllHintReturn => 'An amp that comes back while all is muted is muted at once.';
+
+  @override
+  String get muteAllDialogTitle => 'Mute all outputs?';
+
+  @override
+  String get muteBarTitle => 'All outputs muted';
+
+  @override
+  String muteBarSince(String time) {
+    return 'since $time';
+  }
+
+  @override
+  String muteBarConfirmed(int ok, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total reachable amps',
+      one: '1 reachable amp',
+    );
+    return '$ok of $_temp0 confirmed';
+  }
+
+  @override
+  String muteBarOffline(String names) {
+    return '$names offline';
+  }
+
+  @override
+  String get muteBarUnknown => 'previous state not known';
+
+  @override
+  String get muteBarPartialTitle => 'Not all amps muted';
+
+  @override
+  String muteBarPartial(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names have not confirmed and may still be playing',
+      one: '$names has not confirmed and may still be playing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get muteBarRetry => 'Try again';
+
+  @override
+  String restorePreviewTitle(String time) {
+    return 'Restore: back to the state of $time';
+  }
+
+  @override
+  String restorePreviewLoud(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs outputs',
+      one: '1 output',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return 'Get loud again: $_temp0 in $_temp1.';
+  }
+
+  @override
+  String restorePreviewStay(String list) {
+    return 'Stay muted because they were muted before: $list.';
+  }
+
+  @override
+  String get restorePreviewKept => 'Levels and all other values were not changed.';
+
+  @override
+  String unmuteAllPreviewTitle(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs outputs',
+      one: '1 output',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return 'All loud again: $_temp0 in $_temp1';
+  }
+
+  @override
+  String get unmuteAllPreviewWarn =>
+      'Outputs that were muted on purpose get loud too. Single outputs can be unmuted with M.';
+
+  @override
+  String get levelEdit => 'Edit';
+
+  @override
+  String get levelOperate => 'Operate';
+
+  @override
+  String get levelLocked => 'Locked';
+
+  @override
+  String get levelOperateBar => 'Only level, mute and scene recall. Everything else is view only.';
+
+  @override
+  String get levelOperateShort => 'Only level, mute, scenes.';
+
+  @override
+  String get levelLockedBar => 'View only. Mute all still works; restoring needs unlocking.';
+
+  @override
+  String get levelLockedShort => 'View only.';
+
+  @override
+  String get levelUnlockHold => 'Hold 2 s: Edit';
+
+  @override
+  String get levelOperateHint => 'Operate: only level, mute and scene recall. Hold 2 s to edit.';
+
+  @override
+  String get levelLockedHint => 'Locked: view only. Hold 2 s to edit.';
+
+  @override
+  String lockMenuTooltip(String level) {
+    return 'Operating lock: $level';
+  }
+
+  @override
+  String get levelEditInfo => 'Everything can be changed.';
 }
