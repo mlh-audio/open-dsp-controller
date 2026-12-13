@@ -77,7 +77,7 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final label = Text(
-      text.toUpperCase(),
+      text,
       style: AppText.sectionLabel.copyWith(color: color ?? t.textTertiary),
       overflow: TextOverflow.ellipsis,
     );

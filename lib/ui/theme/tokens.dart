@@ -1,20 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colour tokens v2 (design addendum section 9; meanings of UI spec 11.1
-/// unchanged). Each hue has one meaning; widgets read colours only from
-/// here, never from literals.
+/// Colour tokens v4 (design v4, `design-v4/DECISIONS.md` global rules and
+/// design system sheet ds1). Neutral greys carry the surface; colour only
+/// carries meaning: one steel-blue accent (selection, focus, switches on,
+/// the main curve), status colours always together with a glyph and text.
+/// Widgets read colours only from here, never from literals.
 ///
-/// Layers: [bgCanvas] (work area) → [bgBase] (sidebar, inspector) →
-/// [bgSurface] (cards, with a gradient from [bgSurfaceTop]) → [bgElevated]
-/// (selected elements, fader cap, floating).
+/// Layers: [bgCanvas] (work area) → [bgBase] (sidebar, inspector) /
+/// [bgToolbar] (top and status bar) → [bgSurface] (panels, amp headers) →
+/// [bgElevated] (dialogs, menus, popovers). [bgControl] fills buttons and
+/// segments, [bgSelected] marks the selected navigation entry, [bgWell] sits
+/// behind fields, graphs and meters.
 @immutable
 class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({
     required this.bgCanvas,
     required this.bgBase,
+    required this.bgToolbar,
     required this.bgSurface,
     required this.bgSurfaceTop,
     required this.bgElevated,
+    required this.bgControl,
+    required this.bgSelected,
+    required this.bgWell,
     required this.borderHairline,
     required this.borderStrong,
     required this.edge,
@@ -30,6 +38,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.ok,
     required this.deviating,
     required this.error,
+    required this.mute,
     required this.unverified,
     required this.hint,
     required this.demoFrame,
@@ -39,54 +48,75 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Work area background (`canvas`).
   final Color bgCanvas;
 
-  /// Sidebar and inspector (`base`).
+  /// Sidebar and inspector (`sidebar`).
   final Color bgBase;
 
-  /// Cards (`surface`), bottom of their gradient.
+  /// Top bar and status bar (`toolbar`).
+  final Color bgToolbar;
+
+  /// Panels, amp headers, groups (`surface`).
   final Color bgSurface;
 
-  /// Top of the card gradient.
+  /// Top of the old card gradient. v4 has no gradients: equal to
+  /// [bgSurface] (the field goes away with the flat panels of R2).
   final Color bgSurfaceTop;
 
-  /// Selected elements, fader cap, menus (`raised`).
+  /// Dialogs, menus, popovers.
   final Color bgElevated;
 
-  /// Hairlines: white (dark) or black (light) at 5–8 % instead of grey
-  /// borders.
+  /// Buttons and segments (`control`).
+  final Color bgControl;
+
+  /// Selected navigation entry (`selection`); neutral, not the accent.
+  final Color bgSelected;
+
+  /// Behind input fields, graphs and meters (`well`).
+  final Color bgWell;
+
+  /// Separators: white (dark) or black (light) at 9–10 %.
   final Color borderHairline;
 
-  /// Focus ring and input outlines.
+  /// Input outlines and strong borders.
   final Color borderStrong;
 
-  /// Dark edge between sidebar, centre and inspector.
+  /// Edge between sidebar, centre and inspector.
   final Color edge;
 
-  /// 1 pt highlight on the top edge of cards.
+  /// Light edge on top of cards. v4: none (transparent).
   final Color highlight;
 
-  /// Soft card shadow.
+  /// Card shadow. v4: no card shadows (transparent); dialogs and menus keep
+  /// their own elevation.
   final Color shadow;
 
-  /// Text levels (`text` / `text2` / `text3`).
+  /// Text levels (`text1` / `text2` / `text3`), each at least 4.5:1 on
+  /// canvas, sidebar, toolbar, surface and dialogs.
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
 
   final Color accent;
 
-  /// Text and icons on an [accent] fill.
+  /// Text and icons on an [accent] fill (at least 4.5:1).
   final Color onAccent;
+
+  /// Groups have no colour of their own in v4 (neutral label): text2.
   final Color group;
   final Color crossover;
   final Color ok;
 
-  /// `warn` in the addendum: deviating, warning, clip.
+  /// `warn`: deviating, warning, limiter acting.
   final Color deviating;
   final Color error;
+
+  /// Filled M of an active mute: the only red area in normal operation.
+  final Color mute;
   final Color unverified;
+
+  /// Hints carry no hue in v4 (info glyph + text2).
   final Color hint;
 
-  /// Frame colour of the demo show (section 3.1).
+  /// Frame colour of the demo show (until the DEMO tag of R4 replaces it).
   final Color demoFrame;
 
   /// Frame colour of an offline show: neutral.
@@ -95,63 +125,77 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Stale or offline values: [textSecondary] at 60 % (plus a hatch).
   Color get offline => textSecondary.withValues(alpha: 0.6);
 
-  /// Fill of a selected row or block: the accent, very light.
-  Color get selectedFill => accent.withValues(alpha: 0.10);
+  /// Fill of a selected row or block: the accent at 20 % (dark) / 15 %
+  /// (light).
+  Color get selectedFill =>
+      accent.withValues(alpha: bgCanvas.computeLuminance() < 0.5 ? 0.20 : 0.15);
 
   static const AppTokens dark = AppTokens(
-    bgCanvas: Color(0xFF0A0C0F),
-    bgBase: Color(0xFF101318),
-    bgSurface: Color(0xFF151920),
-    bgSurfaceTop: Color(0xFF181D24),
-    bgElevated: Color(0xFF1B2028),
-    borderHairline: Color(0x14FFFFFF),
-    borderStrong: Color(0xFF4A5462),
-    edge: Color(0xFF050608),
-    highlight: Color(0x0DFFFFFF),
-    shadow: Color(0x73000000),
-    textPrimary: Color(0xFFEEF1F5),
-    textSecondary: Color(0xFF9BA4B1),
-    // Addendum start value #677180 reaches only 3.3–4.0:1; lightened to
-    // keep the 4.5:1 rule of spec 11.1 on every layer.
-    textTertiary: Color(0xFF828C9B),
-    accent: Color(0xFF34D3BF),
-    onAccent: Color(0xFF0A0C0F),
-    group: Color(0xFF6AA8FF),
-    crossover: Color(0xFFC4CCD6),
-    ok: Color(0xFF34C77B),
-    deviating: Color(0xFFFF9F43),
-    error: Color(0xFFFF6B6B),
-    unverified: Color(0xFFA78BFA),
-    hint: Color(0xFF38C9E8),
-    demoFrame: Color(0xFFFACC15),
-    offlineFrame: Color(0xFF9BA4B1),
+    bgCanvas: Color(0xFF1C1C1E),
+    bgBase: Color(0xFF232325),
+    bgToolbar: Color(0xFF28282B),
+    bgSurface: Color(0xFF242426),
+    bgSurfaceTop: Color(0xFF242426),
+    bgElevated: Color(0xFF2C2C2F),
+    bgControl: Color(0xFF353538),
+    bgSelected: Color(0xFF3A3A3E),
+    bgWell: Color(0xFF161618),
+    borderHairline: Color(0x17FFFFFF),
+    borderStrong: Color(0xFF5C5C61),
+    edge: Color(0xFF0E0E10),
+    highlight: Color(0x00FFFFFF),
+    shadow: Color(0x00000000),
+    textPrimary: Color(0xFFE8E8EA),
+    textSecondary: Color(0xFFA3A3A9),
+    // Sheet value #8E8E94 (and the older #828C9B) stay under 4.5:1 on the
+    // toolbar and dialog layers; lightened to keep the rule on every layer.
+    textTertiary: Color(0xFF949499),
+    accent: Color(0xFF5A93E0),
+    // White on the dark-mode accent reaches only 3.1:1; dark text 5.4:1.
+    onAccent: Color(0xFF1C1C1E),
+    group: Color(0xFFA3A3A9),
+    crossover: Color(0xFFC7C7CC),
+    ok: Color(0xFF41B36A),
+    deviating: Color(0xFFE2A23B),
+    error: Color(0xFFE5554D),
+    mute: Color(0xFFC9463F),
+    unverified: Color(0xFF9F92DA),
+    hint: Color(0xFFA3A3A9),
+    demoFrame: Color(0xFFE2A23B),
+    offlineFrame: Color(0xFFA3A3A9),
   );
 
   static const AppTokens light = AppTokens(
-    bgCanvas: Color(0xFFF4F5F7),
-    bgBase: Color(0xFFECEEF1),
+    bgCanvas: Color(0xFFF6F6F7),
+    bgBase: Color(0xFFECECEE),
+    bgToolbar: Color(0xFFF1F1F3),
     bgSurface: Color(0xFFFFFFFF),
     bgSurfaceTop: Color(0xFFFFFFFF),
-    bgElevated: Color(0xFFF0F2F5),
-    borderHairline: Color(0x17000000),
-    borderStrong: Color(0xFF8A93A0),
-    edge: Color(0xFFD5DAE1),
-    highlight: Color(0xB3FFFFFF),
-    shadow: Color(0x101B2330),
-    textPrimary: Color(0xFF111418),
-    textSecondary: Color(0xFF4A5361),
-    textTertiary: Color(0xFF5F6876),
-    accent: Color(0xFF0F766E),
+    bgElevated: Color(0xFFFFFFFF),
+    bgControl: Color(0xFFE3E3E6),
+    bgSelected: Color(0xFFDCDCE0),
+    bgWell: Color(0xFFFBFBFC),
+    borderHairline: Color(0x1A000000),
+    borderStrong: Color(0xFF8E8E93),
+    edge: Color(0xFFD2D2D6),
+    highlight: Color(0x00FFFFFF),
+    shadow: Color(0x00000000),
+    textPrimary: Color(0xFF1D1D1F),
+    textSecondary: Color(0xFF5B5B61),
+    // Sheet value #6C6C72 reaches only 4.4:1 on the sidebar; darkened.
+    textTertiary: Color(0xFF6A6A70),
+    accent: Color(0xFF2E6BC6),
     onAccent: Color(0xFFFFFFFF),
-    group: Color(0xFF1D4ED8),
-    crossover: Color(0xFF475569),
-    ok: Color(0xFF15803D),
-    deviating: Color(0xFFC2410C),
-    error: Color(0xFFB91C1C),
-    unverified: Color(0xFF6D28D9),
-    hint: Color(0xFF0E7490),
-    demoFrame: Color(0xFFA16207),
-    offlineFrame: Color(0xFF4A5361),
+    group: Color(0xFF5B5B61),
+    crossover: Color(0xFF48484D),
+    ok: Color(0xFF248A47),
+    deviating: Color(0xFFB86A0B),
+    error: Color(0xFFC8322B),
+    mute: Color(0xFFC8322B),
+    unverified: Color(0xFF6B5BC0),
+    hint: Color(0xFF5B5B61),
+    demoFrame: Color(0xFFB86A0B),
+    offlineFrame: Color(0xFF5B5B61),
   );
 
   static AppTokens of(BuildContext context) => Theme.of(context).extension<AppTokens>()!;
@@ -163,7 +207,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   AppTokens lerp(AppTokens? other, double t) => t < 0.5 || other == null ? this : other;
 }
 
-/// Spacing grid (addendum 9): 4 / 8 / 12 / 16 / 20 / 24 pt.
+/// Spacing grid (4 pt raster): 4 / 8 / 12 / 16 / 20 / 24 pt.
 abstract final class AppSpace {
   static const double xs = 4;
   static const double s = 8;
@@ -172,17 +216,19 @@ abstract final class AppSpace {
   static const double xl = 20;
   static const double xxl = 24;
 
-  /// Table row height on desktop and on touch screens.
-  static const double rowDesktop = 34;
+  /// Table row height on desktop and on touch screens (iPad: 44 pt touch
+  /// targets).
+  static const double rowDesktop = 28;
   static const double rowTouch = 44;
 }
 
-/// Corner radii (addendum 9).
+/// Corner radii (design v4): fields and buttons 5, popovers and groups 6,
+/// panels 8, dialogs 10.
 abstract final class AppRadii {
-  static const double control = 7;
-  static const double tile = 10;
-  static const double card = 12;
-  static const double dialog = 14;
+  static const double control = 5;
+  static const double tile = 6;
+  static const double card = 8;
+  static const double dialog = 10;
 }
 
 /// Motion (addendum 9): spring-like curve, 200–300 ms; none when the

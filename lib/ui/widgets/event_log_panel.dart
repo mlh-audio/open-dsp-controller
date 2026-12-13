@@ -100,7 +100,7 @@ class _EventLogPanelState extends State<EventLogPanel> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        l10n.eventLogTitle.toUpperCase(),
+                        l10n.eventLogTitle,
                         style: AppText.sectionLabel.copyWith(color: t.textSecondary),
                       ),
                       const SizedBox(width: 12),

@@ -140,7 +140,7 @@ class ProblemList extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.s),
                 child: Text(
-                  l10n.problemsTitle.toUpperCase(),
+                  l10n.problemsTitle,
                   style: AppText.sectionLabel.copyWith(color: t.textSecondary),
                 ),
               ),
@@ -406,7 +406,7 @@ class _ProblemHelpDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(), style: AppText.sectionLabel.copyWith(color: t.textSecondary)),
+          Text(title, style: AppText.sectionLabel.copyWith(color: t.textSecondary)),
           const SizedBox(height: 4),
           Text(body, style: AppText.body.copyWith(color: t.textPrimary)),
         ],
@@ -433,7 +433,7 @@ class _ProblemHelpDialog extends StatelessWidget {
               section(l10n.problemWhatToDo, l10n.problemAction(code)),
               if (facts.isNotEmpty) ...[
                 Text(
-                  l10n.problemDetails.toUpperCase(),
+                  l10n.problemDetails,
                   style: AppText.sectionLabel.copyWith(color: t.textSecondary),
                 ),
                 const SizedBox(height: 4),
@@ -456,7 +456,7 @@ class _ProblemHelpDialog extends StatelessWidget {
                 const SizedBox(height: AppSpace.m),
               ],
               Text(
-                l10n.problemTechnical.toUpperCase(),
+                l10n.problemTechnical,
                 style: AppText.sectionLabel.copyWith(color: t.textSecondary),
               ),
               const SizedBox(height: 4),

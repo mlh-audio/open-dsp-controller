@@ -52,7 +52,7 @@ class BlockSection extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      title.toUpperCase(),
+                      title,
                       style: AppText.sectionLabel.copyWith(color: t.textSecondary),
                     ),
                   ),

@@ -452,7 +452,7 @@ class MuteSquare extends StatelessWidget {
       ParameterSyncState.deviating ||
       ParameterSyncState.unverified ||
       ParameterSyncState.changedOnDevice => look.color,
-      _ => muted ? t.error : t.borderHairline,
+      _ => muted ? t.mute : t.borderHairline,
     };
     final semantics = l10n.toggleSemantics(
       label,
@@ -479,7 +479,7 @@ class MuteSquare extends StatelessWidget {
                 height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: muted ? t.error.withValues(alpha: 0.9) : t.bgElevated,
+                  color: muted ? t.mute : t.bgControl,
                   borderRadius: BorderRadius.circular(AppRadii.control),
                   border: Border.all(
                     color: outline,
@@ -572,7 +572,7 @@ class ChannelInspector extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        l10n.colGroup.toUpperCase(),
+                        l10n.colGroup,
                         style: AppText.sectionLabel.copyWith(color: t.textTertiary),
                       ),
                       const SizedBox(width: AppSpace.m),

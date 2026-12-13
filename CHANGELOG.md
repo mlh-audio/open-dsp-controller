@@ -8,6 +8,32 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R1: design v4 colours and type
+
+First step of the design v4 implementation (plan R1–R13): design tokens
+only, no layout changes.
+
+#### Changed
+- Colours: neutral greys without a blue cast (dark canvas #1C1C1E, sidebar
+  #232325; light canvas #F6F6F7), one steel-blue accent #5A93E0 (dark) /
+  #2E6BC6 (light) for selection, focus, switches on and the main curve.
+  Status colours ok/warn/error/unverified of the v4 design system; new
+  `mute` colour for the filled M (the only red area in normal operation).
+- No card gradients, light edges or card shadows any more (token values;
+  the flat panel widgets follow in R2).
+- Groups and hints carry no hue of their own any more (text2).
+- New layer tokens `bgToolbar`, `bgControl`, `bgSelected`, `bgWell`; input
+  fields sit on `bgWell`, segments and M buttons on `bgControl`, selected
+  segments and navigation on `bgSelected` (neutral).
+- Type: large values 24 pt medium, screen titles 14 pt, section labels in
+  normal case (no upper case, no letter spacing).
+- Radii 5 / 6 / 8 / 10 pt; desktop table row token 28 pt.
+- Contrast: every text level reaches 4.5:1 on every layer text sits on.
+  text3 is #949499 (dark) / #6A6A70 (light), because the sheet values miss
+  4.5:1 on the toolbar and dialog (dark) and sidebar (light) layers. Text
+  on the dark-mode accent is dark (white reaches only 3.1:1).
+- Goldens regenerated.
+
 ### Cleanup 4: documentation, app name, emulator trigger
 
 Last cleanup PR from the December 2026 audit (items D1–D7).

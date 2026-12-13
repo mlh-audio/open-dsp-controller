@@ -35,32 +35,67 @@ double contrast(Color fg, Color bg) {
 }
 
 void main() {
-  group('tokens v2 (addendum 9, contrast rules of spec 11.1)', () {
+  group('tokens v4 (design v4 global rules, WCAG AA)', () {
     for (final (name, t) in [('dark', AppTokens.dark), ('light', AppTokens.light)]) {
-      test('$name: text levels reach 4.5:1 on every layer', () {
-        for (final bg in [t.bgCanvas, t.bgBase, t.bgSurface, t.bgSurfaceTop, t.bgElevated]) {
+      test('$name: text levels reach 4.5:1 on every layer text sits on', () {
+        for (final bg in [
+          t.bgCanvas,
+          t.bgBase,
+          t.bgToolbar,
+          t.bgSurface,
+          t.bgSurfaceTop,
+          t.bgElevated,
+        ]) {
           for (final fg in [t.textPrimary, t.textSecondary, t.textTertiary]) {
             expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
           }
         }
       });
 
-      test('$name: state colours reach 3:1 on cards', () {
-        for (final c in [t.accent, t.group, t.ok, t.deviating, t.error, t.unverified, t.hint]) {
+      test('$name: primary and secondary text reach 4.5:1 on controls', () {
+        for (final bg in [t.bgControl, t.bgSelected, t.bgWell]) {
+          for (final fg in [t.textPrimary, t.textSecondary]) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
+          }
+        }
+      });
+
+      test('$name: text on the accent reaches 4.5:1', () {
+        expect(contrast(t.onAccent, t.accent), greaterThanOrEqualTo(4.5));
+      });
+
+      test('$name: state colours reach 3:1 on panels', () {
+        for (final c in [
+          t.accent,
+          t.group,
+          t.ok,
+          t.deviating,
+          t.error,
+          t.mute,
+          t.unverified,
+          t.hint,
+        ]) {
           expect(contrast(c, t.bgSurface), greaterThanOrEqualTo(3), reason: '$c');
         }
       });
     }
 
-    test('dark values of the addendum where they pass the rules', () {
+    test('agreed v4 values (DECISIONS.md, ds1 sheet)', () {
+      expect(AppTokens.dark.accent, const Color(0xFF5A93E0));
+      expect(AppTokens.light.accent, const Color(0xFF2E6BC6));
       const t = AppTokens.dark;
-      expect(t.bgCanvas, const Color(0xFF0A0C0F));
-      expect(t.bgBase, const Color(0xFF101318));
-      expect(t.bgSurface, const Color(0xFF151920));
-      expect(t.bgElevated, const Color(0xFF1B2028));
-      expect(t.accent, const Color(0xFF34D3BF));
-      expect(t.group, const Color(0xFF6AA8FF));
-      expect(t.ok, const Color(0xFF34C77B));
+      expect(t.bgCanvas, const Color(0xFF1C1C1E));
+      expect(t.bgBase, const Color(0xFF232325));
+      expect(t.bgSurface, const Color(0xFF242426));
+      expect(t.ok, const Color(0xFF41B36A));
+      expect(t.deviating, const Color(0xFFE2A23B));
+      expect(t.error, const Color(0xFFE5554D));
+      expect(t.mute, const Color(0xFFC9463F));
+      expect(t.unverified, const Color(0xFF9F92DA));
+      // No gradients, light edges or card shadows in v4.
+      expect(t.bgSurfaceTop, t.bgSurface);
+      expect(t.highlight.a, 0);
+      expect(t.shadow.a, 0);
     });
   });
 

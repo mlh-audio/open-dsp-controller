@@ -344,7 +344,7 @@ class _ShowHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.appTitle.toUpperCase(),
+          l10n.appTitle,
           style: AppText.sectionLabel.copyWith(color: t.textTertiary),
           overflow: TextOverflow.ellipsis,
         ),

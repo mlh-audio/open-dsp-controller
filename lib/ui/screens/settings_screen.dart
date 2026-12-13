@@ -136,7 +136,7 @@ class _Section extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
-        title.toUpperCase(),
+        title,
         style: AppText.sectionLabel.copyWith(color: AppTokens.of(context).textSecondary),
       ),
     );
