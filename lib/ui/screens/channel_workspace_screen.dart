@@ -8,6 +8,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/block_chain.dart';
 import '../widgets/channel_copy.dart';
 import '../widgets/device_panel.dart';
@@ -538,7 +539,7 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return AppDialog(
       title: Text(widget.title),
       content: SizedBox(
         width: 360,

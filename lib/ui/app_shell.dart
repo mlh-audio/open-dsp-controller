@@ -17,6 +17,7 @@ import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
+import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
 import 'widgets/inspector.dart';
@@ -655,7 +656,7 @@ Future<void> runUndo(BuildContext context, bool undo) async {
     final changed = c.fleet?.conflictsOf(undo: undo) ?? const [];
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         title: Text(l10n.undoConflictTitle),
         content: Text(l10n.undoConflictBody(changed.map((p) => p.name).join(', '))),
         actions: [

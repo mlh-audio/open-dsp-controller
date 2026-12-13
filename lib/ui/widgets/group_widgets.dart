@@ -6,6 +6,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'panel.dart';
 
 /// Small tag with a group's name in the group colour (overview rows,
@@ -114,7 +115,7 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return AppDialog(
       title: Text(widget.title ?? l10n.groupNewTitle),
       content: SizedBox(
         width: 320,
@@ -165,7 +166,7 @@ Future<bool> confirmMoveToGroup(
       .join(', ');
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppDialog(
       title: Text(l10n.groupMoveTitle),
       content: Text(l10n.groupMoveBody(list)),
       actions: [

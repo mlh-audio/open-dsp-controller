@@ -8,6 +8,7 @@ import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
 import 'sync_toggle.dart';
@@ -272,7 +273,7 @@ class _CellDialog extends StatelessWidget {
         void setGain(double v) => fleet.setParameter(host, gainP, v.clamp(range.min, range.max));
         final inName = l10n.channel(ChannelIo.input, input);
         final outName = l10n.channel(ChannelIo.output, output);
-        return AlertDialog(
+        return AppDialog(
           title: Text(l10n.matrixCellTitle(inName, outName)),
           content: Column(
             mainAxisSize: MainAxisSize.min,

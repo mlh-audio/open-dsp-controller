@@ -9,6 +9,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/group_widgets.dart' show formatOffset;
 import '../widgets/hold_button.dart';
 import '../widgets/panel.dart';
@@ -317,7 +318,7 @@ class _SceneTile extends StatelessWidget {
     final overwrites = scenes.overwrites(sceneId: scene.id);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         title: Text(l10n.sceneUpdateTitle(scene.name)),
         content: SizedBox(
           width: 400,
@@ -363,7 +364,7 @@ class _SceneTile extends StatelessWidget {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         title: Text(l10n.sceneDeleteTitle(scene.name)),
         content: SizedBox(width: 400, child: Text(l10n.sceneDeleteBody)),
         actions: [
@@ -518,7 +519,7 @@ class _SceneNameDialogState extends State<_SceneNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.sceneStoreDialog,
       title: Text(widget.title),
       content: SizedBox(
@@ -620,7 +621,7 @@ class _RecallSheet extends StatelessWidget {
     }
 
     final slot = preview.scene.slot;
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.sceneRecallSheet,
       title: Text(l10n.sceneRecallTitle(preview.scene.name)),
       content: SizedBox(
@@ -703,7 +704,6 @@ class _RecallSheet extends StatelessWidget {
               label: l10n.sceneHoldToRecall,
               text: l10n.sceneHoldToRecall,
               hold: const Duration(seconds: 2),
-              filled: true,
               enabled: reached > 0 && !controller.uiLocked,
               onConfirmed: () {
                 Navigator.of(context).pop();

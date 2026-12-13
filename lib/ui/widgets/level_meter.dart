@@ -4,8 +4,8 @@ import '../theme/tokens.dart';
 
 /// Horizontal level meter (spec 11.1, addendum 9). [level] is linear with
 /// 1.0 = the device's indicator threshold; the bar shows 0..[maxLevel].
-/// Gradient fill, neutral up to the threshold, `deviating` above it,
-/// `error` on [clip]; a peak marker holds the highest of the last updates
+/// Flat fill (design v4 sheet ds2): green up to the threshold, `deviating`
+/// above it, `error` on [clip]; a peak marker holds the highest of the last updates
 /// and a threshold mark crosses the bar. When [stale] the bar is greyed and
 /// hatched so it never looks live. Meters are never animated and not
 /// announced live to screen readers (section 12).
@@ -69,7 +69,7 @@ class _LevelMeterState extends State<LevelMeter> {
         ? t.error
         : over
         ? t.deviating
-        : t.textSecondary;
+        : t.ok;
     return Semantics(
       label: w.semanticsLabel,
       excludeSemantics: true,
@@ -85,7 +85,7 @@ class _LevelMeterState extends State<LevelMeter> {
               barHeight: w.height,
               threshold: 1.0 / w.maxLevel,
               fill: fill,
-              track: t.bgCanvas,
+              track: t.bgWell,
               edge: t.borderHairline,
               mark: t.textTertiary,
               peakColor: over || w.clip ? fill : t.textPrimary,
@@ -138,12 +138,7 @@ class _MeterPainter extends CustomPainter {
     canvas.save();
     canvas.clipRRect(r);
     final filled = Rect.fromLTWH(0, top, size.width * value, barHeight);
-    canvas.drawRect(
-      filled,
-      Paint()
-        ..shader = LinearGradient(colors: [fill.withValues(alpha: 0.35), fill])
-            .createShader(Rect.fromLTWH(0, top, size.width, barHeight)),
-    );
+    canvas.drawRect(filled, Paint()..color = fill);
     final h = hatch;
     if (h != null) {
       final p = Paint()

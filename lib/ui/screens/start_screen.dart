@@ -8,6 +8,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/panel.dart';
 import '../widgets/show_sync_dialog.dart' show openShowFileWithMessage;
 
@@ -252,7 +253,7 @@ class _RecentShow extends StatelessWidget {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         title: Text(l10n.deleteShowTitle(entry.name)),
         content: Text(l10n.deleteShowBody),
         actions: [
@@ -288,7 +289,6 @@ class _RecentShow extends StatelessWidget {
         borderRadius: r,
         onTap: () => unawaited(controller.openShow(entry.id)),
         child: Panel(
-          shadow: false,
           padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.s, AppSpace.m),
           child: Row(
             children: [

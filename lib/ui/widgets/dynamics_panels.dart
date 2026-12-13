@@ -7,6 +7,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
 import 'sync_toggle.dart';
@@ -906,7 +907,7 @@ class _OutputModeDialogState extends State<_OutputModeDialog> {
       if (widget.newerPlatform && widget.mode == OutputMode.line70V) l10n.outputModeEffectHp,
       if (!widget.newerPlatform) l10n.outputModeEffectImport,
     ];
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.outputModeDialog,
       title: Text(l10n.outputModeConfirmTitle(widget.amp, widget.channel, widget.modeName)),
       content: SizedBox(

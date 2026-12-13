@@ -7,6 +7,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 
 /// `Open show file …`: the file dialog, then a message when the file could
 /// not be read.
@@ -64,7 +65,7 @@ class ShowSyncDialog extends StatelessWidget {
             if (p.canSend && (p.differences ?? 0) > 0 && !sync.isSending(p.amp.id)) p,
         ];
         final locked = controller.uiLocked;
-        return AlertDialog(
+        return AppDialog(
           key: AppKeys.syncDialog,
           title: Text(l10n.syncTitle),
           content: SizedBox(
@@ -188,7 +189,7 @@ class ShowSyncDialog extends StatelessWidget {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         title: Text(l10n.syncSendTitle),
         content: SizedBox(
           width: 420,
@@ -219,7 +220,7 @@ class ShowSyncDialog extends StatelessWidget {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         title: Text(l10n.syncTakeTitle(p.amp.label)),
         content: SizedBox(width: 400, child: Text(l10n.syncTakeBody)),
         actions: [

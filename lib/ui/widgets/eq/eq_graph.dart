@@ -98,7 +98,7 @@ class EqGraphCallbacks {
 }
 
 /// The response graph (spec 5.3, addendum 9): grid, the computed curve
-/// with a soft glow and fill, the single bands faintly, numbered handles.
+/// as one accent line, the single bands faintly, numbered handles.
 /// Drag = frequency + gain, scroll or pinch = Q, Shift = fine, double-click
 /// = values,
 /// Ctrl/Cmd + scroll = frequency zoom.
@@ -421,13 +421,38 @@ void _paintFreqGrid(Canvas canvas, EqGeometry g, AppTokens t, {bool labels = tru
     }
   }
   if (!labels) return;
-  for (final f in _freqLabels) {
-    if (f < g.fMin || f > g.fMax) continue;
-    _text(canvas, _freqLabel(f), Offset(g.xOf(f), p.bottom + 5), t.textTertiary, center: true);
+  final shown = [
+    for (final f in _freqLabels)
+      if (f >= g.fMin && f <= g.fMax) f,
+  ];
+  for (final f in shown) {
+    // The last label carries the unit (design v4: unit at the axis end).
+    final last = f == shown.last;
+    final text = last ? '${_freqLabel(f)}Hz' : _freqLabel(f);
+    _text(
+      canvas,
+      text,
+      Offset(g.xOf(f), p.bottom + 5),
+      t.textTertiary,
+      center: !last,
+      endAt: last ? math.min(g.xOf(f) + 8, g.size.width) : null,
+    );
   }
 }
 
-void _text(Canvas canvas, String s, Offset at, Color c, {bool center = false, bool right = false}) {
+/// Unit of the value axis, top left inside the plot.
+void _paintUnit(Canvas canvas, Rect plot, String unit, AppTokens t) =>
+    _text(canvas, unit, Offset(plot.left + 4, plot.top + 2), t.textTertiary);
+
+void _text(
+  Canvas canvas,
+  String s,
+  Offset at,
+  Color c, {
+  bool center = false,
+  bool right = false,
+  double? endAt,
+}) {
   final tp = TextPainter(
     text: TextSpan(
       text: s,
@@ -442,6 +467,7 @@ void _text(Canvas canvas, String s, Offset at, Color c, {bool center = false, bo
   var o = at;
   if (center) o = Offset(at.dx - tp.width / 2, at.dy);
   if (right) o = Offset(at.dx - tp.width, at.dy - tp.height / 2);
+  if (endAt != null) o = Offset(endAt - tp.width, at.dy);
   tp.paint(canvas, o);
 }
 
@@ -525,7 +551,7 @@ class EqGraphPainter extends CustomPainter {
     final p = g.plot;
     canvas.drawRRect(
       RRect.fromRectAndRadius(p.inflate(1), const Radius.circular(AppRadii.tile)),
-      Paint()..color = t.bgCanvas.withValues(alpha: 0.55),
+      Paint()..color = t.bgWell,
     );
     canvas.save();
     canvas.clipRect(Rect.fromLTRB(0, 0, size.width, size.height));
@@ -544,6 +570,7 @@ class EqGraphPainter extends CustomPainter {
       final label = db > 0 ? '+${db.toStringAsFixed(0)}' : db.toStringAsFixed(0);
       _text(canvas, label, Offset(p.left - 6, y), t.textTertiary, right: true);
     }
+    _paintUnit(canvas, p, 'dB', t);
     canvas.restore();
 
     canvas.save();
@@ -606,32 +633,11 @@ class EqGraphPainter extends CustomPainter {
       );
     }
 
-    // Total: fill to 0 dB, glow, line.
+    // Total: one accent line (design v4: no fill under it, no glow).
     final total = response.total;
     final ys = [for (final v in total.magnitudeDb) g.yOf(v)];
     final path = _curve(g, total, ys);
-    final zero = g.yOf(0);
-    final fill = Path.from(path)
-      ..lineTo(p.right, zero)
-      ..lineTo(p.left, zero)
-      ..close();
-    canvas.drawPath(
-      fill,
-      Paint()
-        ..shader = ui.Gradient.linear(Offset(0, p.top), Offset(0, p.bottom), [
-          t.accent.withValues(alpha: 0.16),
-          t.accent.withValues(alpha: 0.02),
-        ]),
-    );
     final color = response.bypassed ? t.textTertiary : t.accent;
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..color = color.withValues(alpha: 0.18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-    );
     canvas.drawPath(
       path,
       Paint()
@@ -657,7 +663,6 @@ class EqGraphPainter extends CustomPainter {
           ? t.deviating
           : (groupSlots.contains(s) ? t.group : (sel ? t.accent : t.textSecondary));
       final isPass = s == highPassSlot || s == lowPassSlot;
-      if (sel) canvas.drawCircle(o, 15, Paint()..color = t.accent.withValues(alpha: 0.18));
       if (isPass) {
         final r = RRect.fromRectAndRadius(
           Rect.fromCenter(center: o, width: 24, height: 16),
@@ -786,7 +791,7 @@ class _PhasePainter extends CustomPainter {
     final p = g.plot;
     canvas.drawRRect(
       RRect.fromRectAndRadius(p.inflate(1), const Radius.circular(AppRadii.tile)),
-      Paint()..color = t.bgCanvas.withValues(alpha: 0.55),
+      Paint()..color = t.bgWell,
     );
     _paintFreqGrid(canvas, g, t);
     final r = response.total;
@@ -818,6 +823,7 @@ class _PhasePainter extends CustomPainter {
         right: true,
       );
     }
+    if (groupDelay) _paintUnit(canvas, p, 'ms', t);
     canvas.save();
     canvas.clipRect(p);
     final paint = Paint()
@@ -887,7 +893,7 @@ class _MiniPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)),
-      Paint()..color = t.bgCanvas.withValues(alpha: 0.55),
+      Paint()..color = t.bgWell,
     );
     canvas.save();
     canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)));
@@ -902,14 +908,6 @@ class _MiniPainter extends CustomPainter {
     );
     final r = response.total;
     final path = _curve(g.geo, r, [for (final v in r.magnitudeDb) g.geo.yOf(v)]);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..color = t.accent.withValues(alpha: 0.18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
     canvas.drawPath(
       path,
       Paint()

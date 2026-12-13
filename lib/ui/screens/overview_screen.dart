@@ -10,6 +10,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/discovery_panel.dart';
 import '../widgets/group_widgets.dart';
 import '../widgets/inline_name.dart';
@@ -651,7 +652,7 @@ class _StandbyButton extends StatelessWidget {
         context: context,
         builder: (context) {
           final l10n = context.l10n;
-          return AlertDialog(
+          return AppDialog(
             title: Text(l10n.standbyConfirmTitle(device.displayName)),
             content: Text(l10n.standbyConfirmBody),
             actions: [

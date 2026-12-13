@@ -35,6 +35,20 @@ enum ChainBlock {
   /// `source`, `hplp`, … used in widget keys.
   String get id => name.toLowerCase();
 
+  /// Symbol before the title (design v4, DECISIONS 3d). Decoration only:
+  /// the title is always shown.
+  IconData get icon => switch (this) {
+    source || input => Icons.input_rounded,
+    matrix => Icons.grid_on_rounded,
+    noiseGate => Icons.noise_control_off_rounded,
+    hpLp => Icons.call_split_rounded,
+    peq => Icons.graphic_eq_rounded,
+    fir => Icons.waves_rounded,
+    dynamicEq => Icons.tune_rounded,
+    limiter => Icons.compress_rounded,
+    output => Icons.speaker_outlined,
+  };
+
   /// Inputs: source, HP/LP, PEQ, then the matrix they feed. Level, mute
   /// and delay are in the channel card (inspector), the one place for them.
   /// Outputs: the full chain of the addendum plus the noise gate after the
@@ -313,6 +327,7 @@ class BlockChainRow extends StatelessWidget {
                   children: [
                     BlockTile(
                       key: AppKeys.block(b.id),
+                      icon: b.icon,
                       title: sum.title(b),
                       summary: sum.summary(b),
                       state: sum.state(b),
@@ -337,10 +352,12 @@ class BlockChainRow extends StatelessWidget {
   }
 }
 
-/// One block: title, summary line and state glyph.
+/// One block: symbol, title, summary line and state glyph. Flat (design v4
+/// sheet ds2): hairline outline; selected = neutral selection fill.
 class BlockTile extends StatelessWidget {
   const BlockTile({
     super.key,
+    this.icon,
     required this.title,
     required this.summary,
     required this.state,
@@ -349,6 +366,7 @@ class BlockTile extends StatelessWidget {
     this.locked = false,
   });
 
+  final IconData? icon;
   final String title;
   final String summary;
   final ParameterSyncState state;
@@ -386,19 +404,8 @@ class BlockTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
             decoration: BoxDecoration(
               borderRadius: r,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: selected
-                    ? [
-                        Color.alphaBlend(t.selectedFill, t.bgSurfaceTop),
-                        Color.alphaBlend(t.selectedFill, t.bgSurface),
-                      ]
-                    : [t.bgSurfaceTop, t.bgSurface],
-              ),
-              border: Border.all(
-                color: selected ? t.accent.withValues(alpha: 0.7) : t.borderHairline,
-              ),
+              color: selected ? t.bgSelected : t.bgSurface,
+              border: Border.all(color: selected ? t.bgSelected : t.borderHairline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,6 +413,15 @@ class BlockTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    if (icon != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Icon(
+                          icon,
+                          size: 15,
+                          color: selected ? t.textPrimary : t.textSecondary,
+                        ),
+                      ),
                     Expanded(
                       child: Text(
                         title,
@@ -435,7 +451,7 @@ class BlockTile extends StatelessWidget {
                         .replaceAll(_noBreak, '\u00A0')
                         .replaceAll('-', '\u2011'),
                     style: AppText.label.copyWith(
-                      color: selected ? t.accent : t.textTertiary,
+                      color: selected ? t.textSecondary : t.textTertiary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                       height: 1.25,
                     ),

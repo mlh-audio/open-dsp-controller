@@ -70,6 +70,29 @@ abstract final class AppText {
   );
 }
 
+const WidgetStatePropertyAll<OutlinedBorder> _controlShape = WidgetStatePropertyAll(
+  RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadii.control))),
+);
+
+/// Controls are 32 pt high (dense, like a desktop tool); the tap target
+/// stays at least 44 pt (materialTapTargetSize.padded).
+const WidgetStatePropertyAll<Size> _controlSize = WidgetStatePropertyAll(Size(0, 32));
+const WidgetStatePropertyAll<EdgeInsetsGeometry> _controlPadding = WidgetStatePropertyAll(
+  EdgeInsets.symmetric(horizontal: AppSpace.m),
+);
+
+const TextStyle _buttonText = TextStyle(
+  fontFamily: uiFont,
+  fontSize: 13,
+  fontWeight: FontWeight.w500,
+);
+
+/// Accent outline on keyboard focus, none otherwise.
+WidgetStateProperty<BorderSide?> _focusSide(AppTokens t) => WidgetStateProperty.resolveWith(
+  (s) =>
+      s.contains(WidgetState.focused) ? BorderSide(color: t.accent, width: 1.5) : BorderSide.none,
+);
+
 /// Builds the Material theme from the colour tokens. Dark is the default.
 ThemeData buildAppTheme(Brightness brightness) {
   final t = brightness == Brightness.dark ? AppTokens.dark : AppTokens.light;
@@ -125,6 +148,8 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.bgElevated,
+      titleTextStyle: AppText.screenTitle.copyWith(fontSize: 15, color: t.textPrimary),
+      contentTextStyle: AppText.body.copyWith(color: t.textSecondary, height: 1.4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.dialog),
         side: BorderSide(color: t.borderHairline),
@@ -176,10 +201,78 @@ ThemeData buildAppTheme(Brightness brightness) {
         textStyle: const WidgetStatePropertyAll(AppText.label),
       ),
     ),
+    // Buttons (design v4 sheet ds2): one filled accent button per view for
+    // the main action, neutral control buttons for the rest, text links in
+    // the accent. Focus shows an accent outline.
+    filledButtonTheme: FilledButtonThemeData(
+      style: ButtonStyle(
+        shape: _controlShape,
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? t.bgControl : t.accent,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? t.textTertiary : t.onAccent,
+        ),
+        side: _focusSide(t),
+        textStyle: const WidgetStatePropertyAll(_buttonText),
+        minimumSize: _controlSize,
+        padding: _controlPadding,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        shape: _controlShape,
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? t.bgControl.withValues(alpha: 0.5)
+              : s.contains(WidgetState.hovered) || s.contains(WidgetState.pressed)
+              ? t.bgSelected
+              : t.bgControl,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? t.textTertiary : t.textPrimary,
+        ),
+        side: _focusSide(t),
+        textStyle: const WidgetStatePropertyAll(_buttonText),
+        minimumSize: _controlSize,
+        padding: _controlPadding,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(
+        shape: _controlShape,
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? t.textTertiary : t.accent,
+        ),
+        side: _focusSide(t),
+        textStyle: const WidgetStatePropertyAll(_buttonText),
+        minimumSize: _controlSize,
+        padding: _controlPadding,
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: const WidgetStatePropertyAll(Colors.white),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.accent : t.bgControl,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.accent : t.borderHairline,
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.accent : Colors.transparent,
+      ),
+      checkColor: WidgetStatePropertyAll(t.onAccent),
+      side: BorderSide(color: t.borderStrong),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+    ),
+    // Faders and sliders: neutral fill, white knob (sheet ds2); the accent
+    // stays for selection.
     sliderTheme: SliderThemeData(
-      activeTrackColor: t.accent,
-      inactiveTrackColor: t.borderHairline,
-      thumbColor: t.textPrimary,
+      activeTrackColor: t.textSecondary,
+      inactiveTrackColor: t.bgControl,
+      thumbColor: Colors.white,
       overlayColor: t.accent.withValues(alpha: 0.12),
       trackHeight: 4,
     ),

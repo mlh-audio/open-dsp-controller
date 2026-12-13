@@ -9,13 +9,14 @@ import '../l10n_ext.dart';
 import '../problem_texts.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'app_dialog.dart';
 import 'panel.dart';
 
 /// Icon and colour of a problem severity (shape before colour, 11.2).
 StateLookOf problemLook(ProblemSeverity s, AppTokens t) => switch (s) {
-  ProblemSeverity.error => (icon: Icons.cancel, color: t.error),
+  ProblemSeverity.error => (icon: Icons.error, color: t.error),
   ProblemSeverity.warning => (icon: Icons.warning_amber_rounded, color: t.deviating),
-  ProblemSeverity.hint => (icon: Icons.lightbulb_outline, color: t.hint),
+  ProblemSeverity.hint => (icon: Icons.info_outline, color: t.textSecondary),
   ProblemSeverity.info => (icon: Icons.info_outline, color: t.textSecondary),
 };
 
@@ -413,7 +414,7 @@ class _ProblemHelpDialog extends StatelessWidget {
       ),
     );
 
-    return AlertDialog(
+    return AppDialog(
       key: AppKeys.problemHelpSheet,
       icon: Icon(look.icon, color: look.color),
       title: Text(l10n.problemTitle(code)),

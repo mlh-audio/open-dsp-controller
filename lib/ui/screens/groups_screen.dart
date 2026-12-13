@@ -6,6 +6,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/eq/eq_editor.dart' show EqTexts;
 import '../widgets/eq/eq_graph.dart';
 import '../widgets/group_widgets.dart';
@@ -267,7 +268,7 @@ class _GroupHeader extends StatelessWidget {
           onPressed: () async {
             final ok = await showDialog<bool>(
               context: context,
-              builder: (context) => AlertDialog(
+              builder: (context) => AppDialog(
                 title: Text(l10n.groupDeleteTitle(group.name)),
                 content: Text(l10n.groupDeleteBody),
                 actions: [
@@ -903,7 +904,7 @@ class _ConflictRow extends StatelessWidget {
             onPressed: () async {
               final ok = await showDialog<bool>(
                 context: context,
-                builder: (context) => AlertDialog(
+                builder: (context) => AppDialog(
                   title: Text(l10n.groupTakeOverTitle),
                   content: Text(
                     l10n.groupTakeOverBody(
@@ -1010,7 +1011,7 @@ class _SlotDialogState extends State<_SlotDialog> {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final max = widget.group.peqBandCount;
-    return AlertDialog(
+    return AppDialog(
       title: Text(l10n.groupChooseTitle),
       content: SizedBox(
         width: 360,
