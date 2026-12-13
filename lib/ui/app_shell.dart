@@ -77,6 +77,11 @@ class AppShellState extends State<AppShell> {
 
   /// The amp page shows its `Device` page instead of a channel (U5).
   bool _devicePage = false;
+
+  /// The amp page shows the central matrix page (DECISIONS 3d), with the
+  /// channel it was opened from marked.
+  bool _matrixPage = false;
+  WorkspaceChannel? _matrixHighlight;
   bool _inspectorOpen = true;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -169,6 +174,7 @@ class AppShellState extends State<AppShell> {
       _destination = ShellDestination.groups;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
       _groupId = id;
     });
     _closeDrawer();
@@ -188,6 +194,7 @@ class AppShellState extends State<AppShell> {
       _destination = ShellDestination.overview;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
       _picking = true;
     });
     _closeDrawer();
@@ -219,6 +226,7 @@ class AppShellState extends State<AppShell> {
       _destination = d;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
     });
     _closeDrawer();
   }
@@ -226,13 +234,23 @@ class AppShellState extends State<AppShell> {
   /// Opens the amp page of [host] on [channel] (spec 5, addendum 4.3) with
   /// [block] open, or the channel's default block. Selects the channel.
   void openWorkspace(String host, WorkspaceChannel channel, {ChainBlock? block}) {
+    // The matrix junction has no page of its own: the matrix page opens.
+    if (block == ChainBlock.matrix) {
+      openMatrix(host, highlight: channel);
+      return;
+    }
     final keep = _workspace?.block;
     final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host));
     final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
     setState(() {
       _devicePage = false;
+      _matrixPage = false;
       _destination = ShellDestination.overview;
-      _workspace = (host: host, channel: channel, block: open ?? ChainBlock.defaultOf(channel));
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: open != null && open.hasPage ? open : ChainBlock.defaultOf(channel),
+      );
       _selection = (host: host, channel: channel);
     });
     _closeDrawer();
@@ -251,9 +269,33 @@ class AppShellState extends State<AppShell> {
         block: ws != null && ws.host == host ? ws.block : ChainBlock.defaultOf(channel),
       );
       _devicePage = true;
+      _matrixPage = false;
     });
     _closeDrawer();
   }
+
+  /// Opens the central matrix page of [host] (DECISIONS 3d) with
+  /// [highlight] marked: the channel it was opened from, or none (the
+  /// `Matrix` button). Keeps the channel and block to come back to.
+  void openMatrix(String host, {WorkspaceChannel? highlight}) {
+    final ws = _workspace;
+    final same = ws != null && ws.host == host;
+    final channel = highlight ?? (same ? ws.channel : const WorkspaceChannel.input(0));
+    setState(() {
+      _destination = ShellDestination.overview;
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: same && ws.channel == channel ? ws.block : ChainBlock.defaultOf(channel),
+      );
+      _devicePage = false;
+      _matrixPage = true;
+      _matrixHighlight = highlight;
+    });
+    _closeDrawer();
+  }
+
+  bool get matrixPage => _matrixPage && _workspace != null;
 
   /// The dynamic EQ block shows for [host] (newer platform + setting).
   bool _dynamicEq(String host) => ChainBlock.showsDynamicEq(
@@ -342,7 +384,8 @@ class AppShellState extends State<AppShell> {
   /// The open block, or the channel's default when the block left the
   /// chain (dynamic EQ switched off in the settings).
   ChainBlock _validBlock(ShellWorkspace ws) =>
-      ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
+      ws.block.hasPage &&
+          ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
       ? ws.block
       : ChainBlock.defaultOf(ws.channel);
 
@@ -385,9 +428,11 @@ class AppShellState extends State<AppShell> {
         host: ws.host,
         channel: ws.channel,
         block: _validBlock(ws),
-        inlineControls: !(docked && _inspectorOpen),
         devicePage: _devicePage,
         onDevice: () => openDevice(ws.host),
+        matrixPage: _matrixPage,
+        matrixHighlight: _matrixHighlight,
+        onMatrix: (ch) => openMatrix(ws.host, highlight: ch),
         dynamicEq: _dynamicEq(ws.host),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
@@ -525,7 +570,8 @@ class AppShellState extends State<AppShell> {
       onBack: ws == null ? null : () => go(ShellDestination.overview),
       onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
       inspectorOpen: docked && _inspectorOpen,
-      onToggleInspector: () => toggleInspector(docked),
+      // Amp pages have the channel bar instead (design v4).
+      onToggleInspector: ws == null ? () => toggleInspector(docked) : null,
       onSettings: () => go(ShellDestination.settings),
       // Without the sidebar the mode label sits next to the title.
       showModeBadge: !wide,
@@ -543,7 +589,7 @@ class AppShellState extends State<AppShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: centre),
-              if (docked && _inspectorOpen) ...[
+              if (docked && _inspectorOpen && ws == null) ...[
                 Container(width: 1, color: t.edge),
                 Container(
                   width: AppShell.inspectorWidth,
@@ -656,6 +702,7 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = _c.fleet?.device(ws.host);
       if (d == null) return l10n.navOverview;
+      if (_matrixPage && !_devicePage) return '${d.displayName} · ${l10n.blockMatrix}';
       return '${d.displayName} · ${channelDisplayName(context, d, ws.channel)}';
     }
     return switch (_destination) {
@@ -678,7 +725,12 @@ class AppShellState extends State<AppShell> {
       final d = fleet?.device(ws.host);
       if (d == null) return null;
       // No gain class or other internals in the header (design v4).
-      return [l10n.channel(ws.channel.io, ws.channel.index), d.host].join(' · ');
+      if (_matrixPage && !_devicePage) return d.host;
+      final ch = ws.channel;
+      final long = ch.isInput
+          ? l10n.channelInLong(ch.index + 1)
+          : l10n.channelOutLong(ch.index + 1);
+      return [long, d.host].join(' · ');
     }
     if (_destination == ShellDestination.overview && fleet != null) {
       final amps = fleet.devices.length;

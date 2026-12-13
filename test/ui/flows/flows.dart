@@ -329,8 +329,8 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
 
   // Output 2: polarity (outputs only), then back to the overview.
   await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
-  expect(find.byKey(AppKeys.importHint), findsNothing, reason: 'outputs open on the matrix');
-  expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+  expect(find.byKey(AppKeys.importHint), findsNothing, reason: 'outputs open on the gate');
+  expect(find.byKey(AppKeys.blockDetail('noisegate')), findsOneWidget);
   await h.tap(find.byKey(AppKeys.polarity(host, 1)));
   await h.settle(const Duration(seconds: 1));
   expect(stored(DeviceParameter.polarity(1)), isTrue);
@@ -339,14 +339,19 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
 }
 
-/// Demo: opens Out 2 from its row, changes the matrix cell In 1 → Out 2 by
-/// typing and a step, mutes it, and checks the simulated amp.
+/// Demo: opens Out 2 from its row, goes to the central matrix page through
+/// the chain's matrix junction, changes the cell In 1 → Out 2 by typing,
+/// switches the route off with a double click and on again with the
+/// switch, and checks the simulated amp.
 Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   final amp = h.demo.amp(host);
   final gainP = DeviceParameter.matrixGain(1, 0);
   final muteP = DeviceParameter.matrixMute(1, 0);
 
   await h.tap(find.byKey(AppKeys.openChannel(host, 1)));
+  await h.tap(find.byKey(AppKeys.block('matrix')));
+  await h.tap(find.byKey(AppKeys.matrixMenuOpen));
+  expect(find.byKey(AppKeys.matrixMarked), findsOneWidget, reason: 'opened from Out 2');
   expect(
     find.byKey(AppKeys.matrixPanel),
     findsOneWidget,
@@ -363,23 +368,25 @@ Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   }
 
   await h.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
+  await h.settle(const Duration(milliseconds: 400));
   await typeValue(h, AppKeys.matrixGain, '-12');
   await h.settle(const Duration(seconds: 1));
   expect(gainP.decode(amp.image), -12.0);
 
-  await h.tap(find.byKey(AppKeys.matrixStepUp));
-  await h.settle(const Duration(seconds: 1));
-  expect(gainP.decode(amp.image), -11.0);
-
+  // Double click switches the route; the stored level stays.
   final wasMuted = muteP.decode(amp.image) as bool;
-  await h.tap(find.byKey(AppKeys.matrixMute));
+  await h.tester.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
+  await h.tester.pump(const Duration(milliseconds: 60));
+  await h.tester.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
   await h.settle(const Duration(seconds: 1));
   expect(muteP.decode(amp.image), !wasMuted);
-  expect(gainP.decode(amp.image), -11.0, reason: 'mute keeps the gain');
+  expect(gainP.decode(amp.image), -12.0, reason: 'switching the route keeps the level');
 
-  await h.tap(find.byKey(AppKeys.matrixClose));
-  expect(find.byKey(AppKeys.matrixGain), findsNothing);
-  expect(h.device(host).value(gainP), -11.0);
+  // The route switch in the detail panel switches it back.
+  await h.tap(find.byKey(AppKeys.matrixRouteSwitch));
+  await h.settle(const Duration(seconds: 1));
+  expect(muteP.decode(amp.image), wasMuted);
+  expect(h.device(host).value(gainP), -12.0);
   expect(h.device(host).stateOf(gainP), ParameterSyncState.confirmed);
 }
 

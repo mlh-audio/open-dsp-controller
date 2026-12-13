@@ -481,8 +481,7 @@
   },
   "importHint": "Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.",
   "readOnlyPriorities": "This platform does not take the priority chain from an import and no single command is known, so it is shown read only.",
-  "matrixTitle": "Matrix 4×4",
-  "matrixHint": "Inputs across, outputs down. Tap a cell to change its level and mute.",
+  "matrixHint": "Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
     "placeholders": {
@@ -503,8 +502,6 @@
       }
     }
   },
-  "matrixMutedWord": "muted",
-  "matrixOpenWord": "open",
   "matrixCellTitle": "{input} → {output}",
   "@matrixCellTitle": {
     "placeholders": {
@@ -596,7 +593,6 @@
   "undoConflictOverwrite": "Write anyway",
   "undoFailed": "Undo was not confirmed by the amp",
   "blockSource": "Source",
-  "blockInput": "Input",
   "blockMatrix": "Matrix",
   "blockHpLp": "HP / LP",
   "blockPeq": "PEQ",
@@ -3281,5 +3277,116 @@
       }
     }
   },
-  "levelEditInfo": "Everything can be changed."
+  "levelEditInfo": "Everything can be changed.",
+  "inputLevel": "Input level",
+  "outputLevel": "Output level",
+  "channelDelayMetres": "{channel} delay in metres",
+  "@channelDelayMetres": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "inputMeterLabel": "Input",
+  "inputMeterHint": "Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.",
+  "inputMeterSemantics": "Input level {value}{clip}, not yet checked on an amp",
+  "@inputMeterSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "clip": {
+        "type": "String"
+      }
+    }
+  },
+  "inputClipOn": ", clipping",
+  "selectorInputs": "Inputs",
+  "selectorOutputs": "Outputs",
+  "selectorWholeAmp": "Whole amp",
+  "channelInLong": "Input {number}",
+  "@channelInLong": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "channelOutLong": "Output {number}",
+  "@channelOutLong": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixSubtitle": "{amp} · 4 inputs to 4 outputs",
+  "@matrixSubtitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixMarked": "Marked: {channel} (opened from there)",
+  "@matrixMarked": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixAxes": "Inputs →\nOutputs ↓",
+  "matrixOffUnverified": "That \"off\" really means \"does not reach this output\" is not yet checked on an amp.",
+  "matrixOnWord": "on",
+  "matrixOffWord": "off",
+  "matrixToggleHint": "switch the route on or off",
+  "matrixRoute": "Route",
+  "matrixOpenInput": "Open input {name}",
+  "@matrixOpenInput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixOpenOutput": "Open output {name}",
+  "@matrixOpenOutput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixTotal": "Total to output",
+  "matrixTotalParts": "Input {input} · Matrix {matrix} · Output {output}",
+  "@matrixTotalParts": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "matrix": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixOpenPage": "Open matrix page",
+  "matrixGoToOutput": "On to output",
+  "matrixBackToInput": "Back to input",
+  "channelRename": "Rename …",
+  "channelRenameSemantics": "Rename {channel}, current name {name}",
+  "@channelRenameSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

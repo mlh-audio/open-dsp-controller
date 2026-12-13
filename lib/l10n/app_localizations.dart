@@ -1317,16 +1317,10 @@ abstract class AppLocalizations {
   /// **'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.'**
   String get readOnlyPriorities;
 
-  /// No description provided for @matrixTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Matrix 4×4'**
-  String get matrixTitle;
-
   /// No description provided for @matrixHint.
   ///
   /// In en, this message translates to:
-  /// **'Inputs across, outputs down. Tap a cell to change its level and mute.'**
+  /// **'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.'**
   String get matrixHint;
 
   /// No description provided for @matrixCellSemantics.
@@ -1334,18 +1328,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{input} to {output}, {value}, {muted}, {state}'**
   String matrixCellSemantics(String input, String output, String value, String muted, String state);
-
-  /// No description provided for @matrixMutedWord.
-  ///
-  /// In en, this message translates to:
-  /// **'muted'**
-  String get matrixMutedWord;
-
-  /// No description provided for @matrixOpenWord.
-  ///
-  /// In en, this message translates to:
-  /// **'open'**
-  String get matrixOpenWord;
 
   /// No description provided for @matrixCellTitle.
   ///
@@ -1538,12 +1520,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source'**
   String get blockSource;
-
-  /// No description provided for @blockInput.
-  ///
-  /// In en, this message translates to:
-  /// **'Input'**
-  String get blockInput;
 
   /// No description provided for @blockMatrix.
   ///
@@ -7490,6 +7466,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything can be changed.'**
   String get levelEditInfo;
+
+  /// No description provided for @inputLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level'**
+  String get inputLevel;
+
+  /// No description provided for @outputLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Output level'**
+  String get outputLevel;
+
+  /// No description provided for @channelDelayMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} delay in metres'**
+  String channelDelayMetres(String channel);
+
+  /// No description provided for @inputMeterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get inputMeterLabel;
+
+  /// No description provided for @inputMeterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.'**
+  String get inputMeterHint;
+
+  /// No description provided for @inputMeterSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level {value}{clip}, not yet checked on an amp'**
+  String inputMeterSemantics(String value, String clip);
+
+  /// No description provided for @inputClipOn.
+  ///
+  /// In en, this message translates to:
+  /// **', clipping'**
+  String get inputClipOn;
+
+  /// No description provided for @selectorInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get selectorInputs;
+
+  /// No description provided for @selectorOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Outputs'**
+  String get selectorOutputs;
+
+  /// No description provided for @selectorWholeAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole amp'**
+  String get selectorWholeAmp;
+
+  /// No description provided for @channelInLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Input {number}'**
+  String channelInLong(int number);
+
+  /// No description provided for @channelOutLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Output {number}'**
+  String channelOutLong(int number);
+
+  /// No description provided for @matrixSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp} · 4 inputs to 4 outputs'**
+  String matrixSubtitle(String amp);
+
+  /// No description provided for @matrixMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked: {channel} (opened from there)'**
+  String matrixMarked(String channel);
+
+  /// No description provided for @matrixAxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs →\nOutputs ↓'**
+  String get matrixAxes;
+
+  /// No description provided for @matrixOffUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'That \"off\" really means \"does not reach this output\" is not yet checked on an amp.'**
+  String get matrixOffUnverified;
+
+  /// No description provided for @matrixOnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get matrixOnWord;
+
+  /// No description provided for @matrixOffWord.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get matrixOffWord;
+
+  /// No description provided for @matrixToggleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'switch the route on or off'**
+  String get matrixToggleHint;
+
+  /// No description provided for @matrixRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get matrixRoute;
+
+  /// No description provided for @matrixOpenInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Open input {name}'**
+  String matrixOpenInput(String name);
+
+  /// No description provided for @matrixOpenOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Open output {name}'**
+  String matrixOpenOutput(String name);
+
+  /// No description provided for @matrixTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to output'**
+  String get matrixTotal;
+
+  /// No description provided for @matrixTotalParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Input {input} · Matrix {matrix} · Output {output}'**
+  String matrixTotalParts(String input, String matrix, String output);
+
+  /// No description provided for @matrixOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open matrix page'**
+  String get matrixOpenPage;
+
+  /// No description provided for @matrixGoToOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'On to output'**
+  String get matrixGoToOutput;
+
+  /// No description provided for @matrixBackToInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to input'**
+  String get matrixBackToInput;
+
+  /// No description provided for @channelRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename …'**
+  String get channelRename;
+
+  /// No description provided for @channelRenameSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {channel}, current name {name}'**
+  String channelRenameSemantics(String channel, String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -111,7 +111,7 @@ abstract final class AppKeys {
   static const workspaceBack = ValueKey('btn_ws_back');
   static const workspaceUnavailable = ValueKey('ws_unavailable');
 
-  /// Block chain (addendum 4.3); ids: source, input, matrix, hplp, peq,
+  /// Block chain (addendum 4.3); ids: source, matrix, hplp, peq,
   /// fir, limiter, output.
   static ValueKey<String> block(String id) => ValueKey('block_$id');
   static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
@@ -265,10 +265,30 @@ abstract final class AppKeys {
   static ValueKey<String> matrixCell(String host, int input, int output) =>
       ValueKey('matrix_${host}_${input + 1}_${output + 1}');
   static const matrixGain = ValueKey('matrix_gain');
-  static const matrixMute = ValueKey('matrix_mute');
-  static const matrixStepDown = ValueKey('matrix_step_down');
-  static const matrixStepUp = ValueKey('matrix_step_up');
-  static const matrixClose = ValueKey('matrix_close');
+  static const matrixFader = ValueKey('matrix_fader');
+  static const matrixRouteSwitch = ValueKey('matrix_route');
+  static const matrixDetail = ValueKey('matrix_detail');
+  static const matrixDetailTitle = ValueKey('matrix_detail_title');
+  static const matrixTotal = ValueKey('matrix_total');
+  static const matrixMarked = ValueKey('matrix_marked');
+  static const matrixOpenInput = ValueKey('matrix_open_input');
+  static const matrixOpenOutput = ValueKey('matrix_open_output');
+  static ValueKey<String> matrixSelect(String host) => ValueKey('ws_matrix_$host');
+
+  // Matrix junction block in the chain and its menu (DECISIONS 3d).
+  static const matrixMenuOpen = ValueKey('matrix_menu_open');
+  static ValueKey<String> matrixMenuChannel(String ch) => ValueKey('matrix_menu_$ch');
+
+  // Channel bar of the amp page (design v4).
+  static const chainStrip = ValueKey('chain_strip');
+  static ValueKey<String> channelBar(String host, String ch) => ValueKey('ws_bar_${host}_$ch');
+  static ValueKey<String> channelBarLive(String host, int ch) =>
+      ValueKey('ws_bar_live_${host}_$ch');
+  static ValueKey<String> channelBarLimiting(String host, int ch) =>
+      ValueKey('ws_bar_limiting_${host}_$ch');
+  static ValueKey<String> channelDelayMetres(String host, String ch) =>
+      ValueKey('ws_delay_m_${host}_$ch');
+  static ValueKey<String> inputMeter(String host, int ch) => ValueKey('ws_in_meter_${host}_$ch');
 
   // Dynamics, output and device (U5).
   static ValueKey<String> limiterRmsActive(String host, int ch) =>

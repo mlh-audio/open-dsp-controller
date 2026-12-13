@@ -29,6 +29,9 @@ Future<void> openPeq(AppHarness h, {int ch = top}) async {
   await h.tap(find.byKey(AppKeys.openChannel(host, ch)));
   await h.tap(find.byKey(AppKeys.block('peq')));
   expect(find.byKey(AppKeys.eqEditor), findsOneWidget);
+  // Channel bar and chain sit above the editor: bring the curve into view.
+  await h.tester.ensureVisible(find.byKey(AppKeys.eqGraph));
+  await h.settle(const Duration(milliseconds: 100));
 }
 
 /// Screen position of the handle of [slot] (handles are painted).
