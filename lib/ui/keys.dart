@@ -154,7 +154,6 @@ abstract final class AppKeys {
   /// fir, limiter, output.
   static ValueKey<String> block(String id) => ValueKey('block_$id');
   static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
-  static const importHint = ValueKey('ws_import_hint');
   static const readOnlyHint = ValueKey('ws_read_only_hint');
   static ValueKey<String> channelSelect(String host, String ch) => ValueKey('ws_sel_${host}_$ch');
   static ValueKey<String> channelName(String host, String ch) => ValueKey('ws_name_${host}_$ch');
@@ -175,6 +174,13 @@ abstract final class AppKeys {
   static ValueKey<String> priorityThreshold(String host, int ch) =>
       ValueKey('ws_prio_thr_${host}_$ch');
   static ValueKey<String> priorityFlow(String host, int ch) => ValueKey('ws_prio_flow_${host}_$ch');
+  static ValueKey<String> routingPanel(String host, int ch) => ValueKey('ws_routing_${host}_$ch');
+  static ValueKey<String> analogJack(String host, int ch) => ValueKey('ws_jack_${host}_$ch');
+  static ValueKey<String> analogJackItem(String host, int ch, int code) =>
+      ValueKey('ws_jack_${host}_${ch}_$code');
+  static ValueKey<String> pendingBar(String host, int ch) => ValueKey('ws_pending_${host}_$ch');
+  static const pendingDiscard = ValueKey('ws_pending_discard');
+  static const pendingSend = ValueKey('ws_pending_send');
   static ValueKey<String> gainMatchLevel(String host, int ch, int source) =>
       ValueKey('ws_gm_level_${host}_${ch}_$source');
   static ValueKey<String> gainMatchDelay(String host, int ch, int source) =>
@@ -195,6 +201,28 @@ abstract final class AppKeys {
   static const eqZoomReset = ValueKey('btn_eq_zoom_reset');
   static const eqCursor = ValueKey('eq_cursor');
   static const eqComputed = ValueKey('eq_computed');
+  static const eqHpOffDialog = ValueKey('eq_hp_off_dialog');
+  static const eqBypassDialog = ValueKey('eq_bypass_dialog');
+  static const eqDangerHold = ValueKey('eq_danger_hold');
+  static const eqDangerCancel = ValueKey('eq_danger_cancel');
+  static const eqBypassBanner = ValueKey('eq_bypass_banner');
+  static const eqBypassReenable = ValueKey('eq_bypass_reenable');
+  static const eqMore = ValueKey('eq_more');
+  static const eqPeqTable = ValueKey('eq_peq_table');
+  static ValueKey<String> eqPassCard(int slot) => ValueKey('eq_pass_card_$slot');
+  static ValueKey<String> eqPassFreq(int slot) => ValueKey('eq_pass_freq_$slot');
+  static ValueKey<String> eqPassFamily(int slot) => ValueKey('eq_pass_family_$slot');
+  static ValueKey<String> eqPassFamilyItem(int slot, String family) =>
+      ValueKey('eq_pass_family_${slot}_$family');
+  static ValueKey<String> eqPassSlope(int slot) => ValueKey('eq_pass_slope_$slot');
+  static ValueKey<String> eqPassSlopeItem(int slot, int db) =>
+      ValueKey('eq_pass_slope_${slot}_$db');
+  static ValueKey<String> eqRowType(int slot) => ValueKey('eq_row_type_$slot');
+  static ValueKey<String> eqRowTypeItem(int slot, int code) =>
+      ValueKey('eq_row_type_${slot}_$code');
+  static ValueKey<String> eqRowFreq(int slot) => ValueKey('eq_row_freq_$slot');
+  static ValueKey<String> eqRowGain(int slot) => ValueKey('eq_row_gain_$slot');
+  static ValueKey<String> eqRowQ(int slot) => ValueKey('eq_row_q_$slot');
   static ValueKey<String> eqBand(int slot) => ValueKey('eq_band_$slot');
   static ValueKey<String> eqBandSwitch(int slot) => ValueKey('eq_band_switch_$slot');
   static const eqBandDetail = ValueKey('eq_band_detail');

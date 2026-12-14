@@ -660,13 +660,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get priorityTitle => 'Priority chain';
+  String get priorityFirst => '1st source';
 
   @override
-  String get priorityFirst => 'First';
-
-  @override
-  String get prioritySecond => 'Second';
+  String get prioritySecond => '2nd source';
 
   @override
   String get priorityBackup => 'Backup';
@@ -675,24 +672,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priorityThreshold => 'Switch below';
 
   @override
-  String priorityFlow(String first, String second, String backup, String threshold) {
-    return '$first → $second → $backup · switch below $threshold dB';
+  String priorityFlow(String first, String second, String backup) {
+    return '$first → $second → $backup';
   }
 
   @override
-  String get priorityThresholdHint => 'Unit dB assumed, not confirmed on hardware';
+  String get priorityThresholdHint => 'Unit dB assumed, not yet checked on an amp.';
 
   @override
-  String get gainMatchTitle => 'Gain matching per source';
+  String get gainMatchTitle => 'Source matching';
 
   @override
   String gainMatchSemantics(String source, String field) {
     return '$source $field';
   }
-
-  @override
-  String get importHint =>
-      'Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.';
 
   @override
   String get readOnlyPriorities =>
@@ -5170,4 +5163,216 @@ class AppLocalizationsEn extends AppLocalizations {
   String channelRenameSemantics(String channel, String name) {
     return 'Rename $channel, current name $name';
   }
+
+  @override
+  String get sourceAuto => 'Automatic';
+
+  @override
+  String get sourceIntro => 'Where the signal for this input comes from.';
+
+  @override
+  String get sourceConnection => 'Connection';
+
+  @override
+  String get sourceConnectionHint =>
+      'Which setting means which connection is derived from the amp’s memory and not yet checked on an amp.';
+
+  @override
+  String get sourceNotAvailable => 'This amp has no such connection';
+
+  @override
+  String get analogJack => 'Analog jack';
+
+  @override
+  String get analogJackHint => 'Which analog jack feeds this input. Not yet checked on an amp.';
+
+  @override
+  String analogJackItem(int n) {
+    return 'In $n';
+  }
+
+  @override
+  String get failoverTitle => 'Switch on signal loss';
+
+  @override
+  String get failoverIntroActive =>
+      'Applies because connection “Automatic” is selected. If the active source drops below the threshold, the amp switches to the next one in line.';
+
+  @override
+  String get failoverIntroInactive => 'Only applies with connection “Automatic”.';
+
+  @override
+  String get gainMatchIntro =>
+      'Matches level and delay of the sources so nothing jumps when switching.';
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes not sent yet.',
+      one: '1 change not sent yet.',
+    );
+    return '$_temp0 Sending can interrupt the sound for about 1 second.';
+  }
+
+  @override
+  String get pendingMarker => 'not sent yet';
+
+  @override
+  String get pendingDiscard => 'Discard';
+
+  @override
+  String get pendingSend => 'Send to amp';
+
+  @override
+  String namesAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get xoTitle => 'Crossover';
+
+  @override
+  String xoSummary(String hp, String lp) {
+    return 'High-pass $hp · Low-pass $lp';
+  }
+
+  @override
+  String get xoRange => '−30 … +6 dB';
+
+  @override
+  String xoGraphSemantics(String name, String summary) {
+    return '$name crossover curve, computed: $summary';
+  }
+
+  @override
+  String get legendCrossover => 'Crossover';
+
+  @override
+  String get legendWholeChannel => 'whole channel with PEQ';
+
+  @override
+  String get legendPeqTotal => 'PEQ total';
+
+  @override
+  String get legendCrossoverOwnPage => 'Crossover (own page)';
+
+  @override
+  String get eqComputedFs => 'Curve computed from the amp values, not measured · 48 kHz';
+
+  @override
+  String get xoGestures => 'Drag a point: frequency · ⇧ fine';
+
+  @override
+  String get xoGesturesTouch => 'Drag a point: frequency';
+
+  @override
+  String get peqGestures =>
+      'Drag a point: frequency and gain · Scroll: Q · ⇧ fine · Double click: values';
+
+  @override
+  String get peqGesturesTouch => 'Drag a point: frequency and gain · two fingers: Q';
+
+  @override
+  String get passCardHp => 'High-pass (HP)';
+
+  @override
+  String get passCardLp => 'Low-pass (LP)';
+
+  @override
+  String get passFamilyLabel => 'Characteristic';
+
+  @override
+  String get passSlope => 'Slope';
+
+  @override
+  String get slopeUnit => 'dB/oct';
+
+  @override
+  String get slopeNotForFamily => 'Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct.';
+
+  @override
+  String get xoFooter =>
+      'Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct. · “Bypass filters” switches crossover and PEQ off together.';
+
+  @override
+  String get filterBypass => 'Bypass filters';
+
+  @override
+  String get bypassBanner =>
+      'Crossover and PEQ are bypassed. The signal passes without these filters.';
+
+  @override
+  String get bypassReenable => 'Switch back on';
+
+  @override
+  String get peqTitle => 'PEQ';
+
+  @override
+  String get peqBypassNote => 'Bypass acts on crossover and PEQ together';
+
+  @override
+  String get eqMore => 'More EQ actions';
+
+  @override
+  String get peqColOn => 'On';
+
+  @override
+  String get peqColBand => 'Band';
+
+  @override
+  String get peqColFreq => 'Frequency Hz';
+
+  @override
+  String get peqColGain => 'Gain dB';
+
+  @override
+  String get chainBypassed => 'bypassed';
+
+  @override
+  String hpOffTitle(String name) {
+    return 'Switch off the high-pass of $name?';
+  }
+
+  @override
+  String hpOffBodyInput(String name, String outputs) {
+    return '$name feeds $outputs.';
+  }
+
+  @override
+  String hpOffWarnInput(String freq, String outputs) {
+    return 'The high-pass at $freq is gone. $outputs then also get the lowest frequencies.';
+  }
+
+  @override
+  String hpOffWarnOutput(String freq) {
+    return 'The high-pass at $freq is gone. The speaker then also gets the lowest frequencies.';
+  }
+
+  @override
+  String get hpOffHold => 'Hold 2 s: switch off';
+
+  @override
+  String bypassTitle(String name) {
+    return 'Bypass crossover and PEQ of $name?';
+  }
+
+  @override
+  String bypassBodyInput(String outputs) {
+    return 'The input then runs without filters. It feeds $outputs.';
+  }
+
+  @override
+  String get bypassBodyOutput => 'The output then runs without filters.';
+
+  @override
+  String get bypassUnverified => 'What exactly the amp bypasses is not yet checked on an amp.';
+
+  @override
+  String get bypassHold => 'Hold 2 s: bypass';
+
+  @override
+  String get dangerFooter =>
+      'Esc cancels. Enter does nothing. Switching back on works instantly at any time.';
 }

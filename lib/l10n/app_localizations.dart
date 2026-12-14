@@ -1251,22 +1251,16 @@ abstract class AppLocalizations {
   /// **'{source} (not offered by this amp)'**
   String sourceNotOffered(String source);
 
-  /// No description provided for @priorityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Priority chain'**
-  String get priorityTitle;
-
   /// No description provided for @priorityFirst.
   ///
   /// In en, this message translates to:
-  /// **'First'**
+  /// **'1st source'**
   String get priorityFirst;
 
   /// No description provided for @prioritySecond.
   ///
   /// In en, this message translates to:
-  /// **'Second'**
+  /// **'2nd source'**
   String get prioritySecond;
 
   /// No description provided for @priorityBackup.
@@ -1284,19 +1278,19 @@ abstract class AppLocalizations {
   /// No description provided for @priorityFlow.
   ///
   /// In en, this message translates to:
-  /// **'{first} → {second} → {backup} · switch below {threshold} dB'**
-  String priorityFlow(String first, String second, String backup, String threshold);
+  /// **'{first} → {second} → {backup}'**
+  String priorityFlow(String first, String second, String backup);
 
   /// No description provided for @priorityThresholdHint.
   ///
   /// In en, this message translates to:
-  /// **'Unit dB assumed, not confirmed on hardware'**
+  /// **'Unit dB assumed, not yet checked on an amp.'**
   String get priorityThresholdHint;
 
   /// No description provided for @gainMatchTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gain matching per source'**
+  /// **'Source matching'**
   String get gainMatchTitle;
 
   /// No description provided for @gainMatchSemantics.
@@ -1304,12 +1298,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{source} {field}'**
   String gainMatchSemantics(String source, String field);
-
-  /// No description provided for @importHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.'**
-  String get importHint;
 
   /// No description provided for @readOnlyPriorities.
   ///
@@ -8246,6 +8234,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename {channel}, current name {name}'**
   String channelRenameSemantics(String channel, String name);
+
+  /// No description provided for @sourceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get sourceAuto;
+
+  /// No description provided for @sourceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the signal for this input comes from.'**
+  String get sourceIntro;
+
+  /// No description provided for @sourceConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get sourceConnection;
+
+  /// No description provided for @sourceConnectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which setting means which connection is derived from the amp’s memory and not yet checked on an amp.'**
+  String get sourceConnectionHint;
+
+  /// No description provided for @sourceNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This amp has no such connection'**
+  String get sourceNotAvailable;
+
+  /// No description provided for @analogJack.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog jack'**
+  String get analogJack;
+
+  /// No description provided for @analogJackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which analog jack feeds this input. Not yet checked on an amp.'**
+  String get analogJackHint;
+
+  /// No description provided for @analogJackItem.
+  ///
+  /// In en, this message translates to:
+  /// **'In {n}'**
+  String analogJackItem(int n);
+
+  /// No description provided for @failoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch on signal loss'**
+  String get failoverTitle;
+
+  /// No description provided for @failoverIntroActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies because connection “Automatic” is selected. If the active source drops below the threshold, the amp switches to the next one in line.'**
+  String get failoverIntroActive;
+
+  /// No description provided for @failoverIntroInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Only applies with connection “Automatic”.'**
+  String get failoverIntroInactive;
+
+  /// No description provided for @gainMatchIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches level and delay of the sources so nothing jumps when switching.'**
+  String get gainMatchIntro;
+
+  /// No description provided for @pendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change not sent yet.} other{{count} changes not sent yet.}} Sending can interrupt the sound for about 1 second.'**
+  String pendingChanges(int count);
+
+  /// No description provided for @pendingMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent yet'**
+  String get pendingMarker;
+
+  /// No description provided for @pendingDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get pendingDiscard;
+
+  /// No description provided for @pendingSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to amp'**
+  String get pendingSend;
+
+  /// No description provided for @namesAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String namesAnd(String first, String last);
+
+  /// No description provided for @xoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover'**
+  String get xoTitle;
+
+  /// No description provided for @xoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass {hp} · Low-pass {lp}'**
+  String xoSummary(String hp, String lp);
+
+  /// No description provided for @xoRange.
+  ///
+  /// In en, this message translates to:
+  /// **'−30 … +6 dB'**
+  String get xoRange;
+
+  /// No description provided for @xoGraphSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} crossover curve, computed: {summary}'**
+  String xoGraphSemantics(String name, String summary);
+
+  /// No description provided for @legendCrossover.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover'**
+  String get legendCrossover;
+
+  /// No description provided for @legendWholeChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'whole channel with PEQ'**
+  String get legendWholeChannel;
+
+  /// No description provided for @legendPeqTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'PEQ total'**
+  String get legendPeqTotal;
+
+  /// No description provided for @legendCrossoverOwnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover (own page)'**
+  String get legendCrossoverOwnPage;
+
+  /// No description provided for @eqComputedFs.
+  ///
+  /// In en, this message translates to:
+  /// **'Curve computed from the amp values, not measured · 48 kHz'**
+  String get eqComputedFs;
+
+  /// No description provided for @xoGestures.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a point: frequency · ⇧ fine'**
+  String get xoGestures;
+
+  /// No description provided for @xoGesturesTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a point: frequency'**
+  String get xoGesturesTouch;
+
+  /// No description provided for @peqGestures.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a point: frequency and gain · Scroll: Q · ⇧ fine · Double click: values'**
+  String get peqGestures;
+
+  /// No description provided for @peqGesturesTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a point: frequency and gain · two fingers: Q'**
+  String get peqGesturesTouch;
+
+  /// No description provided for @passCardHp.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass (HP)'**
+  String get passCardHp;
+
+  /// No description provided for @passCardLp.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-pass (LP)'**
+  String get passCardLp;
+
+  /// No description provided for @passFamilyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Characteristic'**
+  String get passFamilyLabel;
+
+  /// No description provided for @passSlope.
+  ///
+  /// In en, this message translates to:
+  /// **'Slope'**
+  String get passSlope;
+
+  /// No description provided for @slopeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'dB/oct'**
+  String get slopeUnit;
+
+  /// No description provided for @slopeNotForFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct.'**
+  String get slopeNotForFamily;
+
+  /// No description provided for @xoFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct. · “Bypass filters” switches crossover and PEQ off together.'**
+  String get xoFooter;
+
+  /// No description provided for @filterBypass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass filters'**
+  String get filterBypass;
+
+  /// No description provided for @bypassBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover and PEQ are bypassed. The signal passes without these filters.'**
+  String get bypassBanner;
+
+  /// No description provided for @bypassReenable.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back on'**
+  String get bypassReenable;
+
+  /// No description provided for @peqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PEQ'**
+  String get peqTitle;
+
+  /// No description provided for @peqBypassNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass acts on crossover and PEQ together'**
+  String get peqBypassNote;
+
+  /// No description provided for @eqMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More EQ actions'**
+  String get eqMore;
+
+  /// No description provided for @peqColOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get peqColOn;
+
+  /// No description provided for @peqColBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band'**
+  String get peqColBand;
+
+  /// No description provided for @peqColFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency Hz'**
+  String get peqColFreq;
+
+  /// No description provided for @peqColGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain dB'**
+  String get peqColGain;
+
+  /// No description provided for @chainBypassed.
+  ///
+  /// In en, this message translates to:
+  /// **'bypassed'**
+  String get chainBypassed;
+
+  /// No description provided for @hpOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off the high-pass of {name}?'**
+  String hpOffTitle(String name);
+
+  /// No description provided for @hpOffBodyInput.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} feeds {outputs}.'**
+  String hpOffBodyInput(String name, String outputs);
+
+  /// No description provided for @hpOffWarnInput.
+  ///
+  /// In en, this message translates to:
+  /// **'The high-pass at {freq} is gone. {outputs} then also get the lowest frequencies.'**
+  String hpOffWarnInput(String freq, String outputs);
+
+  /// No description provided for @hpOffWarnOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'The high-pass at {freq} is gone. The speaker then also gets the lowest frequencies.'**
+  String hpOffWarnOutput(String freq);
+
+  /// No description provided for @hpOffHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: switch off'**
+  String get hpOffHold;
+
+  /// No description provided for @bypassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass crossover and PEQ of {name}?'**
+  String bypassTitle(String name);
+
+  /// No description provided for @bypassBodyInput.
+  ///
+  /// In en, this message translates to:
+  /// **'The input then runs without filters. It feeds {outputs}.'**
+  String bypassBodyInput(String outputs);
+
+  /// No description provided for @bypassBodyOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'The output then runs without filters.'**
+  String get bypassBodyOutput;
+
+  /// No description provided for @bypassUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'What exactly the amp bypasses is not yet checked on an amp.'**
+  String get bypassUnverified;
+
+  /// No description provided for @bypassHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: bypass'**
+  String get bypassHold;
+
+  /// No description provided for @dangerFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels. Enter does nothing. Switching back on works instantly at any time.'**
+  String get dangerFooter;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

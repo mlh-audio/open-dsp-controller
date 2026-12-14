@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show InkWell;
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/app.dart';
@@ -234,8 +235,21 @@ void main() {
       await h.choose(find.byKey(AppKeys.eqRange), AppKeys.eqRangeItem(6));
       expect(find.text('Range ±6 dB'), findsWidgets);
 
+      // The tops have an active high-pass: bypassing asks first (level 3,
+      // DECISIONS 3c); a short hold does nothing, Cancel does nothing.
       await h.tap(find.byKey(AppKeys.eqBypass));
+      expect(find.byKey(AppKeys.eqBypassDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      expect(
+        DeviceParameter.channelBypass(top, ChannelIo.output).decode(h.demo.amp(host).image),
+        isFalse,
+      );
+      await h.tap(find.byKey(AppKeys.eqBypass));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 600));
+      expect(find.byKey(AppKeys.eqBypassDialog), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.eqBypassDialog), findsNothing);
       expect(
         DeviceParameter.channelBypass(top, ChannelIo.output).decode(h.demo.amp(host).image),
         isTrue,
@@ -318,18 +332,108 @@ void main() {
       expect(ws.block, ChainBlock.peq);
     });
 
-    testApp('input EQ: same editor, inputs flat by default', (h) async {
+    testApp('input Weiche and PEQ are pages of their own (DECISIONS 3b/3c)', (h) async {
+      // Mix L of the first amp: HP 25 Hz, bands 1 and 2 on (demo).
       await h.openAmpPage(host);
       await h.tap(find.byKey(AppKeys.block('peq')));
       expect(
-        find.bySemanticsLabel(RegExp(r'^EQ curve of Mix L, computed, 0 bands active$')),
+        find.bySemanticsLabel(RegExp(r'^EQ curve of Mix L, computed, 2 bands active$')),
         findsOneWidget,
       );
+      expect(find.byKey(AppKeys.eqPeqTable), findsOneWidget);
+      expect(find.byKey(AppKeys.eqViewPhase), findsNothing, reason: 'inputs: no phase view');
+      expect(find.byKey(AppKeys.eqPassCard(highPassSlot)), findsNothing);
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqBandSwitch(4)));
       await h.tap(find.byKey(AppKeys.eqBandSwitch(4)));
       await h.settle(const Duration(seconds: 1));
       expect(
         (band(4, 0, ChannelIo.input).decode(h.demo.amp(host).image) as FilterBand).enabled,
         isTrue,
+      );
+      // Table: typed gain goes to the amp.
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqRowGain(4)));
+      await typeValue(h, AppKeys.eqRowGain(4), '-3');
+      await h.settle(const Duration(seconds: 1));
+      expect((band(4, 0, ChannelIo.input).decode(h.demo.amp(host).image) as FilterBand).gainDb, -3);
+
+      // Weiche: HP/LP cards; Bessel has no 18 dB/oct.
+      await h.tap(find.byKey(AppKeys.block('hplp')));
+      expect(find.byKey(AppKeys.eqPassCard(highPassSlot)), findsOneWidget);
+      expect(find.byKey(AppKeys.eqPeqTable), findsNothing);
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqPassFamilyItem(highPassSlot, 'bessel')));
+      await h.tap(find.byKey(AppKeys.eqPassFamilyItem(highPassSlot, 'bessel')));
+      await h.settle(const Duration(seconds: 1));
+      final hp =
+          band(highPassSlot, 0, ChannelIo.input).decode(h.demo.amp(host).image) as FilterBand;
+      expect(PassType.fromCode(hp.type), PassType.be24, reason: 'BW24 -> Bessel keeps 24');
+      final slope18 = h.tester.widget<InkWell>(
+        find.byKey(AppKeys.eqPassSlopeItem(highPassSlot, 18)),
+      );
+      expect(slope18.onTap, isNull);
+    });
+
+    testApp('input high-pass off asks first; the outputs it feeds are named', (h) async {
+      await h.openAmpPage(host);
+      await h.tap(find.byKey(AppKeys.block('hplp')));
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqBandSwitch(highPassSlot)));
+      await h.tap(find.byKey(AppKeys.eqBandSwitch(highPassSlot)));
+      expect(find.byKey(AppKeys.eqHpOffDialog), findsOneWidget);
+      expect(find.textContaining('Sub L and Sub R'), findsWidgets);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      final hp =
+          band(highPassSlot, 0, ChannelIo.input).decode(h.demo.amp(host).image) as FilterBand;
+      expect(hp.enabled, isFalse);
+      // Back on (safer): instant, no question.
+      await h.tap(find.byKey(AppKeys.eqBandSwitch(highPassSlot)));
+      expect(find.byKey(AppKeys.eqHpOffDialog), findsNothing);
+      await h.settle(const Duration(seconds: 1));
+      expect(
+        (band(
+          highPassSlot,
+          0,
+          ChannelIo.input,
+        ).decode(h.demo.amp(host).image) as FilterBand).enabled,
+        isTrue,
+      );
+    });
+
+    testApp('an input that feeds no output switches its high-pass off at once', (h) async {
+      // In 4 with its only matrix route (to Out 4) switched off.
+      unawaited(h.controller.fleet!.setParameter(host, DeviceParameter.matrixMute(3, 3), true));
+      await h.settle(const Duration(seconds: 1));
+      await h.openAmpPage(host);
+      await h.tap(find.byKey(AppKeys.channelSelect(host, 'in4')));
+      await h.tap(find.byKey(AppKeys.block('hplp')));
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqBandSwitch(highPassSlot)));
+      await h.tap(find.byKey(AppKeys.eqBandSwitch(highPassSlot)));
+      await h.settle(const Duration(seconds: 1));
+      expect(
+        (band(
+          highPassSlot,
+          3,
+          ChannelIo.input,
+        ).decode(h.demo.amp(host).image) as FilterBand).enabled,
+        isTrue,
+      );
+      await h.tap(find.byKey(AppKeys.eqBandSwitch(highPassSlot)));
+      expect(find.byKey(AppKeys.eqHpOffDialog), findsNothing);
+    });
+
+    testApp('Filter überbrücken: banner and bypassed chain, back on at once', (h) async {
+      await h.openAmpPage(host);
+      await h.tap(find.byKey(AppKeys.block('peq')));
+      await h.tap(find.byKey(AppKeys.eqBypass));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.eqBypassBanner), findsOneWidget);
+      expect(find.text('bypassed'), findsNWidgets(2), reason: 'Weiche and PEQ blocks');
+      await h.tap(find.byKey(AppKeys.eqBypassReenable));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.eqBypassBanner), findsNothing);
+      expect(
+        DeviceParameter.channelBypass(0, ChannelIo.input).decode(h.demo.amp(host).image),
+        isFalse,
       );
     });
 
