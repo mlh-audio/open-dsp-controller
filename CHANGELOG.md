@@ -12,7 +12,8 @@ tags start with that release.
 
 #### Changed
 - "Build iOS" and "Build macOS + UI tests" run on GitHub-hosted macOS
-  runners (`macos-26`) instead of the self-hosted Mac runners; free for
+  runners (`macos-26-intel`; the arm64 runners were not acquired for
+  capacity reasons) instead of the self-hosted Mac runners; free for
   public repositories. They now also run for pull requests, like the
   Windows build, and use the Flutter SDK cache.
 - Emulator workflow: automatic runs after pushes to `main` are off by
