@@ -4161,5 +4161,145 @@
     }
   },
   "channelBarNotConnected": "not connected",
-  "offlineAddHint": "Adding amps only works when the amps are connected."
+  "offlineAddHint": "Adding amps only works when the amps are connected.",
+  "outCompareLabel": "Compare with",
+  "outShowSum": "Show sum",
+  "outSumExplain": "Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.",
+  "outSumExplainShort": "added electrically, without speakers and room",
+  "outSumOnlyResponse": "The sum is shown in the frequency response only.",
+  "outPathFrom": "Path from input {input}",
+  "@outPathFrom": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      }
+    }
+  },
+  "outPathFromLoudest": "Path from input {input} (loudest of {count})",
+  "@outPathFromLoudest": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outPathNoInput": "No input routed: output alone",
+  "legendWholePath": "{channel} whole path",
+  "@legendWholePath": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "legendSum": "Sum",
+  "legendGroupBands": "Bands of group {group}",
+  "@legendGroupBands": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "outMarkerPhase": "Crossover {freq} · difference {deg}°",
+  "@outMarkerPhase": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "outMarkerDelay": "Crossover {freq} · {channel} {ms} ms later",
+  "@outMarkerDelay": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "outMarkerSame": "Crossover {freq} · same delay",
+  "@outMarkerSame": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "outPhaseFootnote": "Phase incl. delay and polarity from the bar above. {path}. Computed, not measured · 48 kHz",
+  "@outPhaseFootnote": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "outDelayFootnote": "Delay incl. delay from the bar above, FIR latency compensated. {path}. Computed, not measured · 48 kHz",
+  "@outDelayFootnote": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "outPhaseRange": "±180°",
+  "outDelayRange": "0 … {ms} ms",
+  "@outDelayRange": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "peqColGroup": "Belongs to",
+  "groupChip": "Group {group}",
+  "@groupChip": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eqGroupAskDetachNote": "“Only this channel” takes all group bands of {channel} out of the group. They keep their values and then belong to this channel.",
+  "@eqGroupAskDetachNote": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPresetLocked": "The crossover belongs to speaker preset “{name}”. To change it, unlock above.",
+  "@xoPresetLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outViewSemantics": "{view} of {channel}, {path}, computed",
+  "@outViewSemantics": {
+    "placeholders": {
+      "view": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "outViewLabel": "View"
 }

@@ -39,6 +39,36 @@ class EqClipboard {
   final List<FilterBand> bands;
 }
 
+/// The whole signal path into one output (DECISIONS 4b): which input feeds
+/// it (the loudest route when several are mixed), the series response from
+/// that input's filters to the output's, and the path level (input level +
+/// matrix level + output level; null while unknown).
+@immutable
+class OutputPath {
+  const OutputPath({
+    required this.input,
+    required this.inputCount,
+    required this.total,
+    required this.levelDb,
+    required this.firLatencyMs,
+    required this.output,
+  });
+
+  /// The feeding input (index), null when no input is routed.
+  final int? input;
+
+  /// How many inputs are routed into the output.
+  final int inputCount;
+  final FrequencyResponse total;
+  final double? levelDb;
+
+  /// FIR latency left out of [total]'s phase (as in [ChannelEqResponse]).
+  final double firLatencyMs;
+
+  /// The output's own response (its part of the path).
+  final ChannelEqResponse output;
+}
+
 /// App-side EQ tools (UI U4): the computed response per channel (cached
 /// here, never computed in a widget's build), A/B sets and the EQ
 /// clipboard. No I/O: writes go through [Fleet.setBands].
@@ -217,8 +247,8 @@ class EqWorkbench extends ChangeNotifier {
 
   final Map<EqChannel, EqChannel> _compare = {};
   final Set<EqChannel> _sumOn = {};
-  final Map<EqChannel, (ChannelEqResponse, ChannelEqResponse, double, double, FrequencyResponse)>
-  _sums = {};
+  final Map<EqChannel, (FrequencyResponse, FrequencyResponse, double, FrequencyResponse)> _sums =
+      {};
 
   /// The output shown under [key]'s curve, or null.
   EqChannel? compareOf(EqChannel key) => _compare[key];
@@ -246,13 +276,66 @@ class EqWorkbench extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The computed compare view of output [ch] of [d] (its response [own],
-  /// a drag preview included) against output [och] of [od]: the other curve with its level relative to this channel, and
-  /// (when [withSum]) the electrical sum of both, also relative to this
-  /// channel's level. Output level, delay, polarity and FIR are included;
-  /// input EQ, matrix, speakers and room are not. Null while values are
-  /// unknown.
-  ({ChannelEqResponse other, double otherLevelDb, FrequencyResponse? sum})? compareView(
+  // -- Whole signal path (DECISIONS 4b, R7) ------------------------------------
+
+  final Map<EqChannel, (ChannelEqResponse, ChannelEqResponse?, OutputPath)> _paths = {};
+
+  /// The whole path into output [ch] of [d] (DECISIONS 4b, decided
+  /// 2026-12-13): the feeding input's Weiche + PEQ (with its bypass and
+  /// delay), the matrix level, then the output's own filters, FIR, delay
+  /// and polarity ([own]: the output response, a drag preview included).
+  /// Several inputs mixed into one output: the loudest route (input level +
+  /// matrix level) is used and named. No input routed: the output alone.
+  OutputPath path(FleetDevice d, int ch, {ChannelEqResponse? own}) {
+    final out = own ?? response(d, ChannelIo.output, ch);
+    final feeding = [
+      for (var i = 0; i < PresetV118.channelCount; i++)
+        if (d.value(DeviceParameter.matrixMute(ch, i)) == false) i,
+    ];
+    int? best;
+    double? bestLevel;
+    for (final i in feeding) {
+      final g = d.value(DeviceParameter.matrixGain(ch, i)) as double?;
+      final v = d.volume(i, ChannelIo.input);
+      if (g == null || v == null) continue;
+      if (bestLevel == null || v + g > bestLevel) {
+        best = i;
+        bestLevel = v + g;
+      }
+    }
+    final input = best == null ? null : response(d, ChannelIo.input, best);
+    final outLevel = d.volume(ch, ChannelIo.output);
+    final level = outLevel == null ? null : outLevel + (bestLevel ?? 0);
+    final key = (host: d.host, io: ChannelIo.output, channel: ch);
+    final c = _paths[key];
+    if (c != null &&
+        identical(c.$1, out) &&
+        identical(c.$2, input) &&
+        c.$3.input == best &&
+        c.$3.levelDb == level &&
+        c.$3.inputCount == feeding.length) {
+      return c.$3;
+    }
+    if (input != null) computations++;
+    final p = OutputPath(
+      input: best,
+      inputCount: feeding.length,
+      total: input == null ? out.total : FrequencyResponse.series([input.total, out.total]),
+      levelDb: level,
+      firLatencyMs: out.firLatencyMs,
+      output: out,
+    );
+    _paths[key] = (out, input, p);
+    return p;
+  }
+
+  /// The compare view of output [ch] of [d] (its response [own], a drag
+  /// preview included) against output [och] of [od], both as whole paths
+  /// ([path]): the other path with its level relative to this one, and
+  /// (when [withSum]) the electrical sum of both. Output and matrix levels,
+  /// input and output filters, delay, polarity and FIR are included;
+  /// speakers and room are not. Null while levels are unknown.
+  ({OutputPath own, OutputPath other, double otherLevelDb, FrequencyResponse? sum})? compareView(
     FleetDevice d,
     int ch,
     FleetDevice od,
@@ -260,28 +343,27 @@ class EqWorkbench extends ChangeNotifier {
     required ChannelEqResponse own,
     required bool withSum,
   }) {
-    final a = own;
-    final b = response(od, ChannelIo.output, och);
-    final la = d.volume(ch, ChannelIo.output);
-    final lb = od.volume(och, ChannelIo.output);
+    final a = path(d, ch, own: own);
+    final b = path(od, och);
+    final la = a.levelDb, lb = b.levelDb;
     if (la == null || lb == null) return null;
     final rel = lb - la;
     FrequencyResponse? sum;
     if (withSum) {
       final key = (host: d.host, io: ChannelIo.output, channel: ch);
       final c = _sums[key];
-      if (c != null && identical(c.$1, a) && identical(c.$2, b) && c.$3 == la && c.$4 == lb) {
-        sum = c.$5;
+      if (c != null && identical(c.$1, a.total) && identical(c.$2, b.total) && c.$3 == rel) {
+        sum = c.$4;
       } else {
         computations++;
         sum = FrequencyResponse.sum([
           (response: a.total, levelDb: 0, extraDelayMs: a.firLatencyMs),
           (response: b.total, levelDb: rel, extraDelayMs: b.firLatencyMs),
         ]);
-        _sums[key] = (a, b, la, lb, sum);
+        _sums[key] = (a.total, b.total, rel, sum);
       }
     }
-    return (other: b, otherLevelDb: rel, sum: sum);
+    return (own: a, other: b, otherLevelDb: rel, sum: sum);
   }
 
   void clear() {
@@ -293,6 +375,7 @@ class EqWorkbench extends ChangeNotifier {
     _compare.clear();
     _sumOn.clear();
     _sums.clear();
+    _paths.clear();
     notifyListeners();
   }
 }

@@ -5934,4 +5934,105 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineAddHint => 'Amps hinzufügen geht nur, wenn die Amps verbunden sind.';
+
+  @override
+  String get outCompareLabel => 'Vergleichen mit';
+
+  @override
+  String get outShowSum => 'Summe zeigen';
+
+  @override
+  String get outSumExplain =>
+      'Summe = beide Ausgänge elektrisch addiert, jeweils mit dem ganzen Weg (Eingangsfilter, Matrix, Weiche, EQ, FIR, Delay, Polarität und Pegel). Ohne Lautsprecher und Raum.';
+
+  @override
+  String get outSumExplainShort => 'elektrisch addiert, ohne Lautsprecher und Raum';
+
+  @override
+  String get outSumOnlyResponse => 'Summe gibt es nur im Frequenzgang.';
+
+  @override
+  String outPathFrom(String input) {
+    return 'Weg ab Eingang $input';
+  }
+
+  @override
+  String outPathFromLoudest(String input, int count) {
+    return 'Weg ab Eingang $input (lautester von $count)';
+  }
+
+  @override
+  String get outPathNoInput => 'Kein Eingang geroutet: nur der Ausgang';
+
+  @override
+  String legendWholePath(String channel) {
+    return '$channel ganzer Weg';
+  }
+
+  @override
+  String get legendSum => 'Summe';
+
+  @override
+  String legendGroupBands(String group) {
+    return 'Bänder der Gruppe $group';
+  }
+
+  @override
+  String outMarkerPhase(String freq, String deg) {
+    return 'Trennung $freq · Unterschied $deg°';
+  }
+
+  @override
+  String outMarkerDelay(String freq, String channel, String ms) {
+    return 'Trennung $freq · $channel $ms ms später';
+  }
+
+  @override
+  String outMarkerSame(String freq) {
+    return 'Trennung $freq · gleiche Laufzeit';
+  }
+
+  @override
+  String outPhaseFootnote(String path) {
+    return 'Phase inkl. Delay und Polarität aus der Leiste oben. $path. Berechnet, nicht gemessen · 48 kHz';
+  }
+
+  @override
+  String outDelayFootnote(String path) {
+    return 'Laufzeit inkl. Delay aus der Leiste oben, FIR-Latenz ausgeglichen. $path. Berechnet, nicht gemessen · 48 kHz';
+  }
+
+  @override
+  String get outPhaseRange => '±180°';
+
+  @override
+  String outDelayRange(String ms) {
+    return '0 … $ms ms';
+  }
+
+  @override
+  String get peqColGroup => 'Gehört zu';
+
+  @override
+  String groupChip(String group) {
+    return 'Gruppe $group';
+  }
+
+  @override
+  String eqGroupAskDetachNote(String channel) {
+    return '„Nur dieser Kanal“ nimmt alle Gruppenbänder von $channel heraus. Sie behalten ihre Werte und gehören dann diesem Kanal.';
+  }
+
+  @override
+  String xoPresetLocked(String name) {
+    return 'Die Weiche gehört zum Lautsprecher-Preset „$name“. Zum Ändern oben entsperren.';
+  }
+
+  @override
+  String outViewSemantics(String view, String channel, String path) {
+    return '$view von $channel, $path, berechnet';
+  }
+
+  @override
+  String get outViewLabel => 'Ansicht';
 }

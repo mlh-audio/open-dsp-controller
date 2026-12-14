@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +17,6 @@ import '../choice_segments.dart';
 import '../hold_button.dart';
 import '../state_badges.dart';
 import '../sync_parameter_field.dart';
-import '../sync_toggle.dart';
 import 'eq_graph.dart';
 
 part 'eq_pages.dart';
@@ -95,7 +95,7 @@ class EqEditor extends StatefulWidget {
     required this.channel,
     this.initialSlot = 1,
     this.onOpenGroup,
-    this.mode = EqEditorMode.combined,
+    this.mode = EqEditorMode.peq,
   });
 
   /// Which part of the filter block this editor shows (R6b).
@@ -114,12 +114,13 @@ class EqEditor extends StatefulWidget {
   State<EqEditor> createState() => _EqEditorState();
 }
 
-enum _SecondView { none, phase, groupDelay }
+/// What the output pages draw (DECISIONS 4b): the magnitude with handles,
+/// or the phase / delay of the whole path (view only).
+enum _OutView { response, phase, delay }
 
-/// [combined]: HP/LP and bands share one editor (outputs until R7).
-/// [crossover]: the Weiche page (HP + LP only, DECISIONS 3b). [peq]: the
-/// PEQ page (bands 1–8, table on desktop, DECISIONS 3c).
-enum EqEditorMode { combined, crossover, peq }
+/// [crossover]: the Weiche page (HP + LP only, DECISIONS 3b / 4b). [peq]:
+/// the PEQ page (bands 1–8, table on desktop, DECISIONS 3c / 4c).
+enum EqEditorMode { crossover, peq }
 
 /// Answer to `Band belongs to group …`.
 enum _GroupChoice { group, detach }
@@ -140,7 +141,7 @@ class _EqEditorState extends State<EqEditor> {
   Future<ParameterWriteResult?>? _inFlight;
   bool _sendAgain = false;
 
-  _SecondView _view = _SecondView.none;
+  _OutView _view = _OutView.response;
   int _range = 12;
   double _fMin = 20;
   double _fMax = 20000;
@@ -204,9 +205,12 @@ class _EqEditorState extends State<EqEditor> {
     final g = _group!;
     return showDialog<_GroupChoice>(
       context: context,
-      builder: (context) => _GroupAskDialog(group: g, slot: slot),
+      builder: (context) => _GroupAskDialog(group: g, slot: slot, channel: _channelName(context)),
     );
   }
+
+  String _channelName(BuildContext context) =>
+      channelDisplayName(context, widget.device, widget.channel);
 
   /// Bulk changes (paste, A/B) write every band: this channel leaves the
   /// group EQ first, after a confirmation. False if the user cancels.
@@ -215,7 +219,7 @@ class _EqEditorState extends State<EqEditor> {
     if (g == null || m == null || _owned.isEmpty) return true;
     final ok = await showDialog<_GroupChoice>(
       context: context,
-      builder: (context) => _GroupAskDialog(group: g, slot: null),
+      builder: (context) => _GroupAskDialog(group: g, slot: null, channel: _channelName(context)),
     );
     if (ok != _GroupChoice.detach) return false;
     await _groups.setExcluded(g.id, m, excluded: true);
@@ -402,312 +406,9 @@ class _EqEditorState extends State<EqEditor> {
         widget.controller.speakerPresets,
       ]),
       builder: (context, _) => switch (widget.mode) {
-        EqEditorMode.combined => _build(context),
         EqEditorMode.crossover => _buildCrossover(context),
         EqEditorMode.peq => _buildPeq(context),
       },
-    );
-  }
-
-  Widget _build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final d = widget.device;
-    final eq = widget.controller.eq;
-    final readBack = EqWorkbench.bandsOf(d, _io, _ch);
-    final drawn = [for (var s = 0; s < filterSlotCount; s++) _preview[s] ?? readBack[s]];
-    final response = eq.response(d, _io, _ch, preview: _preview.isEmpty ? null : _preview);
-    final states = [
-      for (var s = 0; s < filterSlotCount; s++)
-        _preview.containsKey(s) ? ParameterSyncState.sending : d.stateOf(_p(s)),
-    ];
-    final active = [for (final s in peqSlots) readBack[s]].where((b) => b?.enabled == true).length;
-    final name = channelDisplayName(context, d, widget.channel);
-    final bypassP = DeviceParameter.channelBypass(_ch, _io);
-    final key = (host: d.host, io: _io, channel: _ch);
-    final ab = eq.ab(key);
-    final zoomed = _fMin > 20.5 || _fMax < 19999;
-    final owned = _owned;
-    final group = _group;
-    // Crossover view: another output under this curve, and the sum.
-    final cmpKey = _io == ChannelIo.output ? eq.compareOf(key) : null;
-    final cmpDevice = cmpKey == null ? null : widget.fleet.device(cmpKey.host);
-    final cmp = cmpDevice == null || cmpDevice.parameters == null
-        ? null
-        : eq.compareView(d, _ch, cmpDevice, cmpKey!.channel, own: response, withSum: eq.sumOn(key));
-    final cmpName = cmpDevice == null
-        ? null
-        : '${cmpDevice.displayName} · '
-              '${channelDisplayName(context, cmpDevice, WorkspaceChannel.output(cmpKey!.channel))}';
-
-    return Column(
-      key: AppKeys.eqEditor,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpace.s,
-          runSpacing: AppSpace.s,
-          children: [
-            Text(
-              // Opened from the HP/LP block: say so; the bands share the curve.
-              widget.initialSlot == highPassSlot || widget.initialSlot == lowPassSlot
-                  ? l10n.eqTitleCrossover
-                  : l10n.eqTitle,
-              style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
-            ),
-            Text(l10n.eqActiveBands(active), style: AppText.label.copyWith(color: t.textTertiary)),
-            const SizedBox(width: AppSpace.m),
-            _Chip(
-              key: AppKeys.eqViewPhase,
-              label: l10n.eqViewPhase,
-              selected: _view == _SecondView.phase,
-              onTap: () => setState(
-                () => _view = _view == _SecondView.phase ? _SecondView.none : _SecondView.phase,
-              ),
-            ),
-            _Chip(
-              key: AppKeys.eqViewGroupDelay,
-              label: l10n.eqViewGroupDelay,
-              selected: _view == _SecondView.groupDelay,
-              onTap: () => setState(
-                () => _view = _view == _SecondView.groupDelay
-                    ? _SecondView.none
-                    : _SecondView.groupDelay,
-              ),
-            ),
-            PopupMenuButton<int>(
-              key: AppKeys.eqRange,
-              tooltip: l10n.eqRange(_range),
-              initialValue: _range,
-              onSelected: (v) => setState(() => _range = v),
-              itemBuilder: (context) => [
-                for (final r in const [3, 6, 12, 24])
-                  PopupMenuItem(
-                    key: AppKeys.eqRangeItem(r),
-                    value: r,
-                    child: Text(l10n.eqRange(r)),
-                  ),
-              ],
-              child: _ChipBody(
-                label: l10n.eqRange(_range),
-                selected: false,
-                icon: Icons.unfold_more,
-              ),
-            ),
-            if (zoomed)
-              _Chip(
-                key: AppKeys.eqZoomReset,
-                label: l10n.eqZoomReset,
-                selected: false,
-                onTap: () => setState(() {
-                  _fMin = 20;
-                  _fMax = 20000;
-                }),
-              ),
-            SyncToggle(
-              key: AppKeys.eqBypass,
-              label: l10n.eqBypass,
-              semanticLabel: '$name ${l10n.eqBypass}',
-              value: d.value(bypassP) as bool?,
-              state: d.stateOf(bypassP),
-              enabled: d.canWrite(bypassP) && !widget.controller.uiLocked,
-              activeColor: t.deviating,
-              onChanged: _setBypass,
-            ),
-            _Chip(
-              key: AppKeys.eqAb,
-              label: l10n.eqAb,
-              tooltip: l10n.eqAbStartTip,
-              selected: ab != null,
-              onTap: _canWrite && ab == null && !peqSlots.any(_locked.contains)
-                  ? () => eq.startAb(d, _io, _ch)
-                  : null,
-            ),
-            _Chip(
-              key: AppKeys.eqCopy,
-              label: l10n.eqCopy,
-              icon: Icons.copy_outlined,
-              selected: false,
-              onTap: () {
-                final source = '${d.displayName} · ${l10n.channel(_io, _ch)}';
-                if (eq.copy(d, _io, _ch, source)) {
-                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.eqCopied(source)),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
-                }
-              },
-            ),
-            if (_io == ChannelIo.output) _compareMenu(context, key, cmpName),
-            if (cmpKey != null)
-              _Chip(
-                key: AppKeys.eqCompareSum,
-                label: l10n.eqCompareSum,
-                tooltip: l10n.eqCompareSumTip,
-                selected: eq.sumOn(key),
-                onTap: () => eq.setSum(key, !eq.sumOn(key)),
-              ),
-            if (eq.clipboard != null)
-              _Chip(
-                key: AppKeys.eqPaste,
-                label: l10n.eqPaste,
-                icon: Icons.content_paste_outlined,
-                selected: false,
-                onTap: _canWrite ? () => _paste(context) : null,
-              ),
-          ],
-        ),
-        if (ab != null) ...[
-          const SizedBox(height: AppSpace.s),
-          _AbBar(
-            ab: ab,
-            enabled: _canWrite,
-            onSwitch: () async {
-              if (await _detachFirst()) await eq.switchAb(widget.fleet, d, _io, _ch);
-            },
-            onKeep: () => eq.keepAb(key),
-          ),
-        ],
-        const SizedBox(height: AppSpace.m),
-        EqGraph(
-          key: AppKeys.eqGraph,
-          response: response,
-          bands: drawn,
-          selected: _selected,
-          states: states,
-          fMin: _fMin,
-          fMax: _fMax,
-          dbRange: _range.toDouble(),
-          enabled: _canWrite,
-          groupSlots: owned,
-          compare: cmp?.other.total,
-          compareLevelDb: cmp?.otherLevelDb ?? 0,
-          sum: cmp?.sum,
-          semanticLabel: l10n.eqGraphSemantics(name, active),
-          formatCursor: (hz, db) =>
-              '${_hz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
-          callbacks: EqGraphCallbacks(
-            onSelect: (s) => setState(() => _selected = s),
-            onDrag: _drag,
-            onDragEnd: _dragEnd,
-            onQ: _set,
-            onEditValues: _editValues,
-            onZoom: (lo, hi) => setState(() {
-              _fMin = lo;
-              _fMax = hi;
-            }),
-          ),
-        ),
-        const SizedBox(height: AppSpace.xs),
-        Wrap(
-          spacing: AppSpace.m,
-          children: [
-            Text(
-              '${l10n.eqComputed}${_io == ChannelIo.output || (d.delay(_ch, _io) ?? 0) > 0 ? ' · ${l10n.eqIncludesDelay}' : ''}',
-              key: AppKeys.eqComputed,
-              style: AppText.label.copyWith(color: t.textTertiary),
-            ),
-            if (response.fir != null)
-              Text(
-                [
-                  l10n.eqFirCurve(response.firActive ? l10n.chainFirActive : l10n.chainFirBypassed),
-                  if (response.firLatencyMs > 0)
-                    l10n.eqFirLatency(
-                      formatNumber(
-                        response.firLatencyMs,
-                        Localizations.localeOf(context).toString(),
-                      ),
-                    ),
-                ].join(' · '),
-                key: AppKeys.eqFirLegend,
-                style: AppText.label.copyWith(color: t.hint),
-              ),
-            if (cmpName != null)
-              Text(
-                [
-                  cmp == null ? l10n.eqCompareUnknown(cmpName) : l10n.eqCompareLegend(cmpName),
-                  if (cmp?.sum != null) l10n.eqCompareSumLegend,
-                ].join('   '),
-                key: AppKeys.eqCompareLegend,
-                style: AppText.label.copyWith(color: t.textSecondary),
-              ),
-            Text(l10n.eqGestures, style: AppText.label.copyWith(color: t.textTertiary)),
-          ],
-        ),
-        if (response.bypassed)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpace.xs),
-            child: Text(l10n.eqBypassed, style: AppText.label.copyWith(color: t.deviating)),
-          ),
-        if (_view != _SecondView.none) ...[
-          const SizedBox(height: AppSpace.s),
-          EqPhaseGraph(
-            key: AppKeys.eqPhaseGraph,
-            response: response,
-            groupDelay: _view == _SecondView.groupDelay,
-            fMin: _fMin,
-            fMax: _fMax,
-            semanticLabel:
-                '${_view == _SecondView.phase ? l10n.eqViewPhase : l10n.eqViewGroupDelay}, ${l10n.eqComputedShort}',
-          ),
-        ],
-        if (_locked.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s),
-          Text(
-            l10n.presetEqLocked(
-              widget.controller.speakerPresets.lockOf(d.host, _ch)?.preset.name ?? '',
-            ),
-            key: AppKeys.eqPresetLocked,
-            style: AppText.label.copyWith(color: t.textSecondary),
-          ),
-        ],
-        if (group != null && group.peqSlots.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.m),
-          _GroupBanner(
-            group: group,
-            owned: owned,
-            enabled: _canWrite,
-            onOpen: widget.onOpenGroup == null ? null : () => widget.onOpenGroup!(group.id),
-            onExclude: (excluded) {
-              final m = _member;
-              if (m != null) _groups.setExcluded(group.id, m, excluded: excluded);
-            },
-          ),
-        ],
-        const SizedBox(height: AppSpace.m),
-        _BandStrip(
-          bands: drawn,
-          groupSlots: owned,
-          groupName: group?.name,
-          states: states,
-          selected: _selected,
-          enabled: _canWrite,
-          onSelect: (s) => setState(() => _selected = s),
-          onToggle: (s, on) {
-            final b = _band(s);
-            if (b == null) return;
-            _set(
-              s,
-              FilterBand(type: b.type, enabled: on, gainDb: b.gainDb, freqHz: b.freqHz, q: b.q),
-            );
-          },
-        ),
-        const SizedBox(height: AppSpace.m),
-        _BandDetail(
-          key: AppKeys.eqBandDetail,
-          fleet: widget.fleet,
-          device: d,
-          parameter: _p(_selected),
-          slot: _selected,
-          enabled: _canWrite && !_locked.contains(_selected),
-          channelName: name,
-          onSet: (b) => _set(_selected, b),
-        ),
-      ],
     );
   }
 
@@ -754,9 +455,9 @@ class _EqEditorState extends State<EqEditor> {
           ),
       ],
       child: _ChipBody(
-        label: current == null ? l10n.eqCompare : l10n.eqCompareWith(current),
-        selected: current != null,
-        icon: Icons.stacked_line_chart,
+        label: current ?? l10n.eqCompareNone,
+        selected: false,
+        icon: Icons.unfold_more,
       ),
     );
   }
@@ -832,14 +533,12 @@ class _Chip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.icon,
     this.tooltip,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
-  final IconData? icon;
   final String? tooltip;
 
   @override
@@ -855,7 +554,7 @@ class _Chip extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Opacity(
           opacity: onTap == null ? 0.5 : 1,
-          child: _ChipBody(label: label, selected: selected, icon: icon),
+          child: _ChipBody(label: label, selected: selected),
         ),
       ),
     );
@@ -1626,9 +1325,10 @@ class _GroupBanner extends StatelessWidget {
 /// the group EQ) or cancel. Without a slot (paste, A/B) only `Only this
 /// channel` is offered.
 class _GroupAskDialog extends StatelessWidget {
-  const _GroupAskDialog({required this.group, required this.slot});
+  const _GroupAskDialog({required this.group, required this.slot, required this.channel});
   final ShowGroup group;
   final int? slot;
+  final String channel;
 
   @override
   Widget build(BuildContext context) {
@@ -1639,8 +1339,19 @@ class _GroupAskDialog extends StatelessWidget {
       title: Text(
         s == null ? l10n.eqGroupAskBulkTitle(group.name) : l10n.eqGroupAskTitle(s, group.name),
       ),
-      content: Text(
-        s == null ? l10n.eqGroupAskBulkBody : l10n.eqGroupAskBody(group.members.length),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s == null ? l10n.eqGroupAskBulkBody : l10n.eqGroupAskBody(group.members.length)),
+          if (s != null) ...[
+            const SizedBox(height: AppSpace.s),
+            Text(
+              l10n.eqGroupAskDetachNote(channel),
+              style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary),
+            ),
+          ],
+        ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
