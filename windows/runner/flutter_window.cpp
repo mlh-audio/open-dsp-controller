@@ -1,3 +1,9 @@
+// winsock2 must come before windows.h (pulled in by flutter_window.h);
+// iphlpapi gives the adapter list for "open_dsp/system".
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <iphlpapi.h>
+
 #include "flutter_window.h"
 
 #include <flutter/standard_method_codec.h>
@@ -6,6 +12,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
 #include "utils.h"
@@ -43,6 +50,54 @@ bool RevealInExplorer(const std::string& path) {
   return SUCCEEDED(result);
 }
 
+// The IPv4 connections that are up (channel "open_dsp/system",
+// "interfaces"; lib/app/host_system.dart): adapter name, the name shown in
+// Windows ("Ethernet", "WLAN"), address, prefix length, kind.
+flutter::EncodableList NetworkInterfaces() {
+  flutter::EncodableList out;
+  ULONG size = 16 * 1024;
+  std::vector<unsigned char> buffer;
+  ULONG status = ERROR_BUFFER_OVERFLOW;
+  for (int attempt = 0; attempt < 3 && status == ERROR_BUFFER_OVERFLOW; attempt++) {
+    buffer.resize(size);
+    status = ::GetAdaptersAddresses(
+        AF_INET, GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER,
+        nullptr, reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data()), &size);
+  }
+  if (status != NO_ERROR) {
+    return out;
+  }
+  for (auto* a = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buffer.data()); a != nullptr;
+       a = a->Next) {
+    if (a->OperStatus != IfOperStatusUp || a->IfType == IF_TYPE_SOFTWARE_LOOPBACK) {
+      continue;
+    }
+    const char* kind = a->IfType == IF_TYPE_IEEE80211      ? "wifi"
+                       : a->IfType == IF_TYPE_ETHERNET_CSMACD ? "ethernet"
+                                                              : "other";
+    const std::string name = a->FriendlyName ? Utf8FromUtf16(a->FriendlyName) : std::string();
+    for (auto* u = a->FirstUnicastAddress; u != nullptr; u = u->Next) {
+      if (u->Address.lpSockaddr == nullptr || u->Address.lpSockaddr->sa_family != AF_INET) {
+        continue;
+      }
+      char text[INET_ADDRSTRLEN] = {0};
+      auto* in = reinterpret_cast<sockaddr_in*>(u->Address.lpSockaddr);
+      if (::inet_ntop(AF_INET, &in->sin_addr, text, sizeof(text)) == nullptr) {
+        continue;
+      }
+      out.push_back(flutter::EncodableValue(flutter::EncodableMap{
+          {flutter::EncodableValue("id"), flutter::EncodableValue(std::string(a->AdapterName))},
+          {flutter::EncodableValue("name"), flutter::EncodableValue(name)},
+          {flutter::EncodableValue("address"), flutter::EncodableValue(std::string(text))},
+          {flutter::EncodableValue("prefix"),
+           flutter::EncodableValue(static_cast<int32_t>(u->OnLinkPrefixLength))},
+          {flutter::EncodableValue("kind"), flutter::EncodableValue(std::string(kind))},
+      }));
+    }
+  }
+  return out;
+}
+
 }  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -77,6 +132,18 @@ bool FlutterWindow::OnCreate() {
         if (call.method_name() == "reveal") {
           const auto* path = std::get_if<std::string>(call.arguments());
           result->Success(flutter::EncodableValue(path != nullptr && RevealInExplorer(*path)));
+          return;
+        }
+        result->NotImplemented();
+      });
+  system_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "open_dsp/system",
+      &flutter::StandardMethodCodec::GetInstance());
+  system_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        if (call.method_name() == "interfaces") {
+          result->Success(flutter::EncodableValue(NetworkInterfaces()));
           return;
         }
         result->NotImplemented();
@@ -125,6 +192,7 @@ void FlutterWindow::OnDropFiles(HDROP drop) {
 
 void FlutterWindow::OnDestroy() {
   files_channel_ = nullptr;
+  system_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

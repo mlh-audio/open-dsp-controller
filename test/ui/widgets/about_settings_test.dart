@@ -49,15 +49,15 @@ void main() {
     await h.choose(find.byKey(AppKeys.settingsLanguage), AppKeys.settingsLanguageItem('german'));
     expect(h.controller.settings.language, AppLanguage.german);
     expect(find.text('Einstellungen'), findsWidgets);
-    await h.choose(find.byKey(AppKeys.settingsTheme), AppKeys.settingsThemeItem('light'));
+    await h.tap(find.byKey(AppKeys.settingsThemeItem('light')));
     expect(h.controller.settings.theme, AppThemeChoice.light);
   });
 
   testApp('settings: switches change the stored settings', (h) async {
     await h.tap(find.byKey(AppKeys.navSettings));
-    for (final key in [AppKeys.settingsShowUnconfirmed, AppKeys.settingsFirMute]) {
-      await h.tap(find.byKey(key));
-    }
+    await h.tap(find.byKey(AppKeys.settingsShowUnconfirmed));
+    await h.tap(find.byKey(AppKeys.settingsUnconfirmedConfirm));
+    await h.tap(find.byKey(AppKeys.settingsFirMute));
     final s = await h.controller.settingsStore.load();
     expect(s.showUnconfirmedFunctions, isTrue);
     expect(s.muteDuringFirLoad, isFalse);

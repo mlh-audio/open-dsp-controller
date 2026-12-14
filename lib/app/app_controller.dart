@@ -14,6 +14,7 @@ import 'event_log.dart';
 import 'fir_files.dart';
 import 'fleet.dart';
 import 'group_controller.dart';
+import 'host_system.dart';
 import 'log_store.dart';
 import 'network_change.dart';
 import 'next_step.dart';
@@ -136,6 +137,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
     FirFileSource? firFiles,
     ShowFileSource? showFiles,
     SpeakerPresetStore? speakerPresetStore,
+    this.hostSystem,
+    this.interfaceRefreshEvery = const Duration(seconds: 10),
   }) : firFiles = firFiles ?? MemoryFirFileSource(),
        showFiles = showFiles ?? MemoryShowFileSource(),
        settingsStore = settingsStore ?? MemorySettingsStore(initialSettings),
@@ -224,6 +227,86 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// documents on iPad); null when there is no such folder.
   final Future<Directory?> Function()? diagnosticsFolder;
 
+  /// Network connections and screen sleep of this device; null in tests
+  /// that do not need them (then discovery keeps its own targets).
+  final HostSystem? hostSystem;
+
+  /// How often the network connections are read again (a cable plugged
+  /// in, WLAN joined).
+  final Duration interfaceRefreshEvery;
+
+  List<HostInterface> _interfaces = const [];
+  Timer? _interfaceTimer;
+  bool? _screenOn;
+
+  /// This device's IPv4 connections, as last read.
+  List<HostInterface> get interfaces => _interfaces;
+
+  /// The connection chosen for the amps; null for "Automatisch" or while
+  /// the chosen one is not there (cable out, WLAN off).
+  HostInterface? get ampInterface {
+    final id = _settings.ampNetwork;
+    if (id.isEmpty) return null;
+    return _interfaces.where((i) => i.id == id).firstOrNull;
+  }
+
+  /// A connection is chosen but not there: no broadcast goes out, only
+  /// manual IPs are asked.
+  bool get ampInterfaceMissing => _settings.ampNetwork.isNotEmpty && ampInterface == null;
+
+  /// Where discovery broadcasts (design v4 DECISIONS 10, gap A6).
+  /// Automatisch: 255.255.255.255 (leaves through the connection the
+  /// system picks) plus the subnet broadcast of every connection, so amps
+  /// on a second network are found too. One connection: only its subnet
+  /// broadcast (255.255.255.255 when the system did not give its subnet).
+  List<String> get ampBroadcastTargets {
+    if (_settings.ampNetwork.isEmpty) {
+      return [
+        '255.255.255.255',
+        ...{for (final i in _interfaces) ?i.broadcast},
+      ];
+    }
+    final i = ampInterface;
+    if (i == null) return const [];
+    return [i.broadcast ?? '255.255.255.255'];
+  }
+
+  /// Reads the network connections again and updates where discovery
+  /// broadcasts.
+  Future<void> refreshInterfaces() async {
+    final h = hostSystem;
+    if (h == null) return;
+    final list = await h.interfaces();
+    if (_disposed) return;
+    if (!listEquals(list, _interfaces)) {
+      _interfaces = List.unmodifiable(list);
+      notifyListeners();
+    }
+    _applyBroadcastTargets();
+  }
+
+  void _applyBroadcastTargets() {
+    final f = _fleet;
+    if (f == null || hostSystem == null || _mode != AppMode.live) return;
+    f.setBroadcastTargets(ampBroadcastTargets);
+  }
+
+  /// iPad: the screen stays on while a show is open and the setting is on.
+  void _syncScreen() {
+    final h = hostSystem;
+    if (h == null || !h.canKeepScreenOn || _disposed) return;
+    final on = _settings.keepScreenOn && _show != null;
+    if (on == _screenOn) return;
+    _screenOn = on;
+    unawaited(h.keepScreenOn(on));
+  }
+
+  @override
+  void notifyListeners() {
+    _syncScreen();
+    super.notifyListeners();
+  }
+
   ShowSession? _show;
 
   /// The open show; null on the start screen.
@@ -287,6 +370,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// or a new live show ([AppMode.live]).
   Future<void> start({AppMode? mode, String newShowName = 'Untitled show'}) async {
     _settings = await settingsStore.load();
+    if (hostSystem != null) {
+      await refreshInterfaces();
+      _interfaceTimer = Timer.periodic(
+        interfaceRefreshEvery,
+        (_) => unawaited(refreshInterfaces()),
+      );
+    }
     await _reloadLibrary();
     await speakerPresets.load();
     switch (mode) {
@@ -1120,6 +1210,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     } else {
       try {
         next = await fleetFactory.live();
+        if (hostSystem != null) next.setBroadcastTargets(ampBroadcastTargets);
         for (final h in _show?.hosts ?? const <String>[]) {
           next.addHost(h);
         }
@@ -1659,8 +1750,14 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   void updateSettings(AppSettings next) {
     if (next == _settings) return;
+    final network = next.ampNetwork != _settings.ampNetwork;
     _settings = next;
     unawaited(settingsStore.save(next));
+    if (network) {
+      _applyBroadcastTargets();
+      // Search at once on the new connection.
+      if (_mode == AppMode.live) _fleet?.scan();
+    }
     notifyListeners();
   }
 
@@ -1688,6 +1785,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
   Future<void> shutdown() async {
     _autosave?.cancel();
     _autosave = null;
+    _interfaceTimer?.cancel();
+    _interfaceTimer = null;
     await saveShow();
     _disposed = true;
     final f = _fleet;

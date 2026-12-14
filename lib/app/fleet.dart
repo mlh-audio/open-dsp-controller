@@ -359,7 +359,7 @@ enum FleetHealth {
 class Fleet extends ChangeNotifier {
   Fleet({
     required this.transport,
-    this.broadcastAddresses = const [],
+    List<String> broadcastAddresses = const [],
     this.config = const MonitorConfig(),
     Duration Function()? now,
     this.tickInterval = const Duration(seconds: 1),
@@ -395,7 +395,9 @@ class Fleet extends ChangeNotifier {
   }
 
   final DatagramTransport transport;
-  final List<String> broadcastAddresses;
+
+  /// Where discovery probes broadcast to (see [setBroadcastTargets]).
+  List<String> get broadcastAddresses => discovery.broadcastAddresses;
   final MonitorConfig config;
   final Duration tickInterval;
 
@@ -1087,6 +1089,16 @@ class Fleet extends ChangeNotifier {
   /// Where a network setup write goes (broadcast with the MAC in the body,
   /// like the vendor software).
   List<String> networkSetupTargets = const ['255.255.255.255'];
+
+  /// Sets where discovery probes and network setup writes are broadcast
+  /// (network connection setting, design v4 DECISIONS 10). The network
+  /// setup keeps 255.255.255.255: it must reach an amp whose address lies
+  /// outside every subnet of this computer; the MAC in the body picks the
+  /// amp.
+  void setBroadcastTargets(List<String> targets) {
+    discovery.broadcastAddresses = targets;
+    networkSetupTargets = List.unmodifiable({'255.255.255.255', ...targets});
+  }
 
   /// How long the network setup waits for the amp at its new address before
   /// it sends the previous setup again. Placeholder: the real device's

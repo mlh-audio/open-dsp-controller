@@ -233,14 +233,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsNetwork => 'Netzwerk';
 
   @override
-  String get settingsFunctions => 'Funktionen';
+  String get settingsShowUnconfirmed => 'Noch nicht am Amp geprüfte Funktionen zeigen';
 
   @override
-  String get settingsShowUnconfirmed => 'Ungeprüfte Funktionen anzeigen';
-
-  @override
-  String get settingsShowUnconfirmedHint =>
-      'Funktionen, die noch nicht am Amp geprüft sind, zum Beispiel der Dyn.-EQ-Editor. Standardmäßig aus.';
+  String get settingsShowUnconfirmedHint => 'Zum Beispiel den Dyn.-EQ-Editor. Standard: aus';
 
   @override
   String get settingsFirMute => 'Kanal beim Laden eines FIR stummschalten';
@@ -249,17 +245,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDiagnostics => 'Diagnose';
 
   @override
-  String get settingsCopyLog => 'Protokoll kopieren';
-
-  @override
   String get logCopied => 'Protokoll kopiert';
-
-  @override
-  String get settingsAboutLicences => 'Über und Lizenzen';
-
-  @override
-  String get settingsStoredLocally =>
-      'Einstellungen werden auf diesem Computer bzw. iPad gespeichert und bleiben nach dem Beenden erhalten.';
 
   @override
   String get aboutDescription => 'Steuerung für DSP-Amps mit 4 Kanälen.';
@@ -988,14 +974,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'benenne die Ausgänge, zum Beispiel „Sub L“. Doppelklick auf einen Kanalnamen.';
 
   @override
-  String get settingsNextStepHints => 'Hinweise zum nächsten Schritt zeigen';
+  String get settingsNextStepHints => 'Hinweise zum nächsten Schritt';
 
   @override
   String get settingsNextStepHintsHint => 'Eine Zeile unten im Arbeitsbereich';
 
   @override
   String get settingsHostsInShow =>
-      'Manuelle IPs gehören zur geöffneten Show (+ in der Seitenleiste).';
+      'Gehören zur Show. Hinzufügen mit + bei „Amps“ in der Seitenleiste.';
 
   @override
   String get evShowOpened => 'Show geöffnet';
@@ -6980,4 +6966,203 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pvHighPass => 'Hochpass';
+
+  @override
+  String get settingsSubtitleComputer => 'gelten für diesen Computer';
+
+  @override
+  String get settingsSubtitleIpad => 'gelten für dieses iPad';
+
+  @override
+  String get settingsGeneral => 'Allgemein';
+
+  @override
+  String languageSystemCurrent(String language) {
+    return 'Wie System ($language)';
+  }
+
+  @override
+  String get settingsKeepScreenOn => 'Bildschirm anlassen, solange eine Show offen ist';
+
+  @override
+  String get settingsKeepScreenOnHint =>
+      'Sonst geht das iPad mitten in der Show in den Ruhezustand';
+
+  @override
+  String get settingsAmpNetwork => 'Netzwerk für die Amps';
+
+  @override
+  String get settingsAmpNetworkAuto => 'Automatisch (alle)';
+
+  @override
+  String get settingsAmpNetworkAutoShort => 'Automatisch';
+
+  @override
+  String settingsAmpNetworkFound(String list) {
+    return 'Gefunden: $list';
+  }
+
+  @override
+  String get settingsAmpNetworkNone => 'Keine Netzwerkverbindung gefunden';
+
+  @override
+  String settingsAmpNetworkMissing(String name) {
+    return '$name ist nicht verbunden. Gesucht wird nur unter manuellen IP-Adressen.';
+  }
+
+  @override
+  String settingsAmpNetworkNotConnected(String name) {
+    return '$name (nicht verbunden)';
+  }
+
+  @override
+  String get netKindWifi => 'WLAN';
+
+  @override
+  String get netKindEthernet => 'Ethernet';
+
+  @override
+  String get settingsManualIps => 'Manuelle IP-Adressen';
+
+  @override
+  String get settingsLockSection => 'Bediensperre';
+
+  @override
+  String get settingsOperateAllowed => 'Betrieb erlaubt';
+
+  @override
+  String get settingsOperateAllowedHint =>
+      'Alles andere ist im Betrieb nur zu sehen. Umschalten oben mit dem Schloss.';
+
+  @override
+  String get settingsOperateAllowedValue => 'Pegel · Stumm · Szenen abrufen';
+
+  @override
+  String get settingsUnlock => 'Entsperren';
+
+  @override
+  String get settingsUnlockHint => 'Gilt für Betrieb und Gesperrt';
+
+  @override
+  String get settingsUnlockValue => '2 s halten';
+
+  @override
+  String get settingsSendSafety => 'Sicherheit beim Senden';
+
+  @override
+  String get settingsFirMuteHint => 'Empfohlen. Verhindert Knacken während der Übertragung.';
+
+  @override
+  String get settingsShowUnconfirmedConfirm =>
+      'Diese Funktionen sind noch nicht am Amp geprüft. Sie können sich dort anders verhalten als hier gezeigt. Sie sind mit dem violetten ? markiert.';
+
+  @override
+  String get settingsShowUnconfirmedOn => 'Zeigen';
+
+  @override
+  String get settingsSpeakerPresets => 'Lautsprecher-Presets';
+
+  @override
+  String get settingsLibrary => 'Bibliothek';
+
+  @override
+  String get settingsLibraryHintComputer => 'Auf diesem Computer';
+
+  @override
+  String get settingsLibraryHintIpad => 'Auf diesem iPad';
+
+  @override
+  String settingsLibraryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Presets',
+      one: '1 Preset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTransfer => 'Übertragen';
+
+  @override
+  String get settingsTransferHint => 'Zum Beispiel vom Mac aufs iPad';
+
+  @override
+  String get settingsExport => 'Exportieren …';
+
+  @override
+  String get settingsImport => 'Importieren …';
+
+  @override
+  String get settingsExportEmpty => 'Die Bibliothek ist leer';
+
+  @override
+  String settingsExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Presets exportiert',
+      one: '1 Preset exportiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Presets importiert',
+      one: '1 Preset importiert',
+      zero: 'Keine neuen Presets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsImportedKnown(int count) {
+    return '$count schon vorhanden';
+  }
+
+  @override
+  String settingsImportedRenamed(int count) {
+    return '$count mit neuem Namen, weil der Name schon vergeben war';
+  }
+
+  @override
+  String get settingsImportBadFile => 'Diese Datei ist keine Preset-Bibliothek.';
+
+  @override
+  String get settingsExportFailed => 'Die Datei konnte nicht gespeichert werden.';
+
+  @override
+  String get settingsDiagnosticsFile => 'Diagnosedatei';
+
+  @override
+  String get settingsDiagnosticsFileHint =>
+      'Für den Support. Enthält Protokoll und Amp-Zustände, keine Shows.';
+
+  @override
+  String get settingsSave => 'Speichern …';
+
+  @override
+  String get settingsLog => 'Protokoll';
+
+  @override
+  String get settingsCopy => 'Kopieren';
+
+  @override
+  String get settingsApp => 'App';
+
+  @override
+  String get settingsAbout => 'Über die App';
+
+  @override
+  String settingsAboutValue(String version) {
+    return 'Version $version · Lizenzen';
+  }
+
+  @override
+  String get presetLibraryManageTitle => 'Lautsprecher-Presets';
 }

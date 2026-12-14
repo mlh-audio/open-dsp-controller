@@ -258,14 +258,13 @@ List<String> speakerPresetSummary(BuildContext context, SpeakerPreset p) {
 /// Picks a preset of the library (or of the open show) for one output.
 /// Returns the preset and whether to mute while the FIR loads.
 class SpeakerPresetLibraryDialog extends StatefulWidget {
-  const SpeakerPresetLibraryDialog({
-    super.key,
-    required this.controller,
-    required this.channelName,
-  });
+  const SpeakerPresetLibraryDialog({super.key, required this.controller, this.channelName});
 
   final AppController controller;
-  final String channelName;
+
+  /// The output the preset is for; null: the library alone (settings),
+  /// to look through and delete, without applying.
+  final String? channelName;
 
   @override
   State<SpeakerPresetLibraryDialog> createState() => _SpeakerPresetLibraryDialogState();
@@ -304,11 +303,13 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
     return ListenableBuilder(
       listenable: presets,
       builder: (context, _) {
-        final list = presets.choices;
+        final channel = widget.channelName;
+        final manage = channel == null;
+        final list = manage ? presets.library : presets.choices;
         final sel = list.where((p) => p.id == _selected).firstOrNull;
         return AppDialog(
           key: AppKeys.presetLibraryDialog,
-          title: Text(l10n.presetLibraryTitle(widget.channelName)),
+          title: Text(manage ? l10n.presetLibraryManageTitle : l10n.presetLibraryTitle(channel)),
           content: SizedBox(
             width: 520,
             child: SingleChildScrollView(
@@ -325,11 +326,11 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
                     _PresetTile(
                       key: AppKeys.presetItem(p.id),
                       preset: p,
-                      selected: p.id == _selected,
-                      onTap: () => setState(() => _selected = p.id),
+                      selected: !manage && p.id == _selected,
+                      onTap: manage ? null : () => setState(() => _selected = p.id),
                       onDelete: presets.inLibrary(p.id) ? () => _delete(p) : null,
                     ),
-                  if (sel?.hasFir ?? false)
+                  if (!manage && (sel?.hasFir ?? false))
                     CheckboxListTile(
                       key: AppKeys.presetMuteFir,
                       contentPadding: EdgeInsets.zero,
@@ -338,7 +339,7 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
                       onChanged: (v) => setState(() => _muteFir = v ?? true),
                       title: Text(l10n.firMuteDuring),
                     ),
-                  if (list.isNotEmpty) ...[
+                  if (!manage && list.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.s),
                     Text(l10n.presetApplyNote, style: AppText.label.copyWith(color: t.hint)),
                   ],
@@ -347,14 +348,18 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-            FilledButton(
-              key: AppKeys.presetApply,
-              onPressed: sel == null
-                  ? null
-                  : () => Navigator.pop(context, (preset: sel, muteFir: _muteFir)),
-              child: Text(l10n.presetApply),
-            ),
+            if (manage)
+              FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.close))
+            else ...[
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+              FilledButton(
+                key: AppKeys.presetApply,
+                onPressed: sel == null
+                    ? null
+                    : () => Navigator.pop(context, (preset: sel, muteFir: _muteFir)),
+                child: Text(l10n.presetApply),
+              ),
+            ],
           ],
         );
       },
@@ -373,7 +378,9 @@ class _PresetTile extends StatelessWidget {
 
   final SpeakerPreset preset;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null: the tile only shows the preset (library in the settings).
+  final VoidCallback? onTap;
   final VoidCallback? onDelete;
 
   @override
@@ -397,12 +404,14 @@ class _PresetTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                  size: 18,
-                  color: selected ? t.accent : t.textTertiary,
-                ),
-                const SizedBox(width: AppSpace.m),
+                if (onTap != null) ...[
+                  Icon(
+                    selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: selected ? t.accent : t.textTertiary,
+                  ),
+                  const SizedBox(width: AppSpace.m),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

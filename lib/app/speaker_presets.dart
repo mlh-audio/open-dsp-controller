@@ -39,19 +39,7 @@ class FileSpeakerPresetStore implements SpeakerPresetStore {
   @override
   Future<List<SpeakerPreset>> load() async {
     try {
-      final json = jsonDecode(await file.readAsString());
-      final list = json is Map ? json['presets'] : null;
-      final out = <SpeakerPreset>[];
-      if (list is List) {
-        for (final p in list) {
-          try {
-            out.add(SpeakerPreset.fromJson(p));
-          } on ShowFormatException {
-            // Skip a damaged entry, keep the rest.
-          }
-        }
-      }
-      return out;
+      return decodeSpeakerPresets(await file.readAsString());
     } on Object {
       return [];
     }
@@ -61,16 +49,63 @@ class FileSpeakerPresetStore implements SpeakerPresetStore {
   Future<void> save(List<SpeakerPreset> presets) async {
     await file.parent.create(recursive: true);
     final tmp = File('${file.path}.tmp');
-    await tmp.writeAsString(
-      const JsonEncoder.withIndent('  ').convert({
-        'format': 'open-dsp-speaker-presets',
-        'formatVersion': 1,
-        'presets': [for (final p in presets) p.toJson()],
-      }),
-      flush: true,
-    );
+    await tmp.writeAsString(encodeSpeakerPresets(presets), flush: true);
     await tmp.rename(file.path);
   }
+}
+
+/// Extension of an exported speaker preset library (settings, Übertragen).
+const String speakerPresetFileExtension = 'dspspeakers';
+
+/// Exported libraries are JSON text; four presets with FIR are well under
+/// a megabyte. Larger files are refused unread.
+const int speakerPresetFileMaxBytes = 32 << 20;
+
+const String _presetFormat = 'open-dsp-speaker-presets';
+
+/// The library file (also the export): format tag, version, presets.
+String encodeSpeakerPresets(List<SpeakerPreset> presets) =>
+    const JsonEncoder.withIndent('  ').convert({
+      'format': _presetFormat,
+      'formatVersion': 1,
+      'presets': [for (final p in presets) p.toJson()],
+    });
+
+/// Reads a library file. A damaged entry is skipped, the rest kept.
+/// Throws [ShowFormatException] when the text is not such a file.
+List<SpeakerPreset> decodeSpeakerPresets(String text) {
+  final Object? json;
+  try {
+    json = jsonDecode(text);
+  } on FormatException catch (e) {
+    throw ShowFormatException('not JSON: ${e.message}');
+  }
+  if (json is! Map || json['format'] != _presetFormat || json['presets'] is! List) {
+    throw ShowFormatException('not a speaker preset file');
+  }
+  final out = <SpeakerPreset>[];
+  for (final p in json['presets'] as List) {
+    try {
+      out.add(SpeakerPreset.fromJson(p));
+    } on ShowFormatException {
+      // Skip a damaged entry, keep the rest.
+    }
+  }
+  return out;
+}
+
+/// What importing a library file did.
+class SpeakerPresetImport {
+  const SpeakerPresetImport({this.added = 0, this.known = 0, this.renamed = 0});
+
+  /// Presets new to this library (including [renamed]).
+  final int added;
+
+  /// Presets already in the library with the same content: left alone.
+  final int known;
+
+  /// Added under a new name: the library has another preset of that name.
+  final int renamed;
 }
 
 /// What a speaker preset owns on one output while it is locked.
@@ -208,6 +243,61 @@ class SpeakerPresetController extends ChangeNotifier {
     _sort();
     notifyListeners();
     await store.save(_library);
+  }
+
+  /// The library as a file for another computer or iPad.
+  Uint8List exportLibrary() => utf8.encode(encodeSpeakerPresets(_library));
+
+  /// Adds the presets of an exported library file. A preset with the same
+  /// content (filters, limiters, FIR, note; name aside) as one in the
+  /// library is skipped; one whose name is taken by
+  /// another preset gets "(2)", "(3)" … Every added preset gets a new id
+  /// (ids are only unique per library). Throws [ShowFormatException] when
+  /// the file is not a speaker preset library.
+  Future<SpeakerPresetImport> importLibrary(Uint8List bytes) async {
+    final String text;
+    try {
+      text = utf8.decode(bytes);
+    } on FormatException {
+      throw ShowFormatException('not text');
+    }
+    final incoming = decodeSpeakerPresets(text);
+    String content(SpeakerPreset p) =>
+        jsonEncode(p.toJson()..removeWhere((k, _) => k == 'id' || k == 'modified' || k == 'name'));
+    final have = {for (final p in _library) content(p)};
+    var added = 0, known = 0, renamed = 0;
+    final next = [..._library];
+    for (final p in incoming) {
+      final c = content(p);
+      if (have.contains(c)) {
+        known++;
+        continue;
+      }
+      final names = {for (final x in next) x.name.toLowerCase()};
+      var name = p.name;
+      for (var n = 2; names.contains(name.toLowerCase()); n++) {
+        name = '${p.name} ($n)';
+      }
+      if (name != p.name) renamed++;
+      final used = {
+        for (final x in next) x.id,
+        ...?session()?.show.speakerPresets.map((x) => x.id),
+      };
+      var i = 1;
+      while (used.contains('sp$i')) {
+        i++;
+      }
+      next.add(p.copyWith(id: 'sp$i', name: name));
+      have.add(c);
+      added++;
+    }
+    if (added > 0) {
+      _library = next;
+      _sort();
+      notifyListeners();
+      await store.save(_library);
+    }
+    return SpeakerPresetImport(added: added, known: known, renamed: renamed);
   }
 
   Future<void> deleteFromLibrary(String id) async {

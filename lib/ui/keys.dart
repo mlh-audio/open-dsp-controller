@@ -538,6 +538,16 @@ abstract final class AppKeys {
   static const settingsNextStepHints = ValueKey('settings_next_step_hints');
   static const settingsCopyLog = ValueKey('settings_copy_log');
   static const settingsAbout = ValueKey('settings_about');
+  static const settingsKeepScreenOn = ValueKey('settings_keep_screen_on');
+  static const settingsUnconfirmedDialog = ValueKey('settings_unconfirmed_dialog');
+  static const settingsUnconfirmedConfirm = ValueKey('settings_unconfirmed_confirm');
+  static const settingsLibrary = ValueKey('settings_library');
+  static const settingsPresetExport = ValueKey('settings_preset_export');
+  static const settingsPresetImport = ValueKey('settings_preset_import');
+  static const settingsPresetImportResult = ValueKey('settings_preset_import_result');
+  static const settingsDiagnosticsFile = ValueKey('settings_diagnostics_file');
+  static const settingsAmpNetwork = ValueKey('settings_amp_network');
+  static ValueKey<String> settingsAmpNetworkItem(String id) => ValueKey('settings_amp_network_$id');
 
   static const aboutVersion = ValueKey('about_version');
   static const aboutCopyright = ValueKey('about_copyright');

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'device_tools.dart' show presetFileExtension, presetFileMaxBytes;
 import 'fir_files.dart' show PickedFile;
 import 'show_library.dart';
+import 'speaker_presets.dart' show speakerPresetFileExtension, speakerPresetFileMaxBytes;
 
 export 'show_library.dart' show showFileExtension;
 
@@ -28,6 +29,13 @@ abstract interface class ShowFileSource {
 
   /// Saves a preset (.sd) file, like [save].
   Future<String?> savePreset(String fileName, Uint8List bytes);
+
+  /// Lets the user pick an exported speaker preset library (settings,
+  /// Übertragen); null when cancelled.
+  Future<PickedFile?> openSpeakerPresets();
+
+  /// Saves an exported speaker preset library, like [save].
+  Future<String?> saveSpeakerPresets(String fileName, Uint8List bytes);
 
   /// Shows the file at [path] in Finder (macOS), Explorer (Windows) or the
   /// Files app (iPad: its folder). False when that did not work.
@@ -67,8 +75,21 @@ class SystemShowFileSource implements ShowFileSource {
     uniformTypeIdentifiers: ['public.data'],
   );
 
+  static const XTypeGroup _speakerTypes = XTypeGroup(
+    label: 'Speaker presets',
+    extensions: [speakerPresetFileExtension, 'json'],
+    uniformTypeIdentifiers: ['public.json', 'public.data'],
+  );
+
   @override
   Future<PickedFile?> open() => _open(_types, showFileMaxBytes);
+
+  @override
+  Future<PickedFile?> openSpeakerPresets() => _open(_speakerTypes, speakerPresetFileMaxBytes);
+
+  @override
+  Future<String?> saveSpeakerPresets(String fileName, Uint8List bytes) =>
+      _save(fileName, bytes, _speakerTypes, speakerPresetFileExtension);
 
   @override
   Future<PickedFile?> openPreset() => _open(_presetTypes, presetFileMaxBytes);
@@ -156,6 +177,15 @@ class MemoryShowFileSource implements ShowFileSource {
 
   @override
   Future<String?> savePreset(String fileName, Uint8List bytes) => save(fileName, bytes);
+
+  /// The file the next [openSpeakerPresets] returns; null = the user cancels.
+  PickedFile? nextSpeakerPresets;
+
+  @override
+  Future<PickedFile?> openSpeakerPresets() async => nextSpeakerPresets;
+
+  @override
+  Future<String?> saveSpeakerPresets(String fileName, Uint8List bytes) => save(fileName, bytes);
 
   /// The text of a saved file.
   String text(String fileName) => utf8.decode(saved[fileName]!);
