@@ -171,7 +171,10 @@ void main() {
       final id = h.controller.show!.ampOf(a1)!.id;
       expect(find.byKey(AppKeys.syncDialog), findsOneWidget);
       await h.tap(find.byKey(AppKeys.syncTake(id)));
-      expect(find.text('The show takes the amp\'s state. The sound does not change.'), findsOneWidget);
+      expect(
+        find.text('The show takes the amp\'s state. The sound does not change.'),
+        findsOneWidget,
+      );
       expect(find.text('Apply (1 from amp)'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.syncApply));
       await h.settle();
