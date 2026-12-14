@@ -1172,6 +1172,7 @@ class Fleet extends ChangeNotifier {
     onWrite?.call(
       d,
       FleetWriteKind.channel,
+      LogSubject(block: LogBlock.name, value: name),
       'customerName="$name"',
       _asWrite(r.verified, r.error, r.problem, rounds: r.attempts),
     );
