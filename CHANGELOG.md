@@ -8,6 +8,21 @@ tags start with that release.
 
 ## [Unreleased]
 
+### CI: Apple jobs on GitHub-hosted runners
+
+#### Changed
+- "Build iOS" and "Build macOS + UI tests" run on GitHub-hosted macOS
+  runners (`macos-26`) instead of the self-hosted Mac runners; free for
+  public repositories. They now also run for pull requests, like the
+  Windows build, and use the Flutter SDK cache.
+- Emulator workflow: automatic runs after pushes to `main` are off by
+  default; they run only by hand, or after setting the repository variable
+  `OPEN_DSP_EMULATOR_AUTORUN=true`. The firmware stays on the self-hosted
+  Mac.
+- Docs (README, `doc/ui-testing.md`, `doc/emulator_integration.md`): one
+  self-hosted runner for the emulator tests is enough; the extra Mac
+  runners are no longer used.
+
 ### R10c: scenes page (design v4)
 
 Design v4 step R10, part c (DECISIONS 8; mockups mac_52, mac_52b, mac_52c, ipad_42).

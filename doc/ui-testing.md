@@ -11,13 +11,13 @@ Every screen of the app is tested automatically with Flutter's own tools
 | `test/ui/widgets/` | One file per screen or widget: states, ranges, semantics, keys | CI |
 | `test/ui/flows/` | User flows across screens against the demo fleet (`flows.dart`) | CI |
 | `test/ui/golden/` | Pictures: dark/light × English/German × desktop/iPad | CI |
-| `integration_test/` | The same flows in the real app window | Mac runner (macOS), by hand on Windows/iPad |
+| `integration_test/` | The same flows in the real app window | CI on a GitHub-hosted macOS runner, by hand on Windows/iPad |
 
 `integration_test/` cannot run on the Linux runner (the app has no Linux
 target). It reuses `test/ui/flows/flows.dart`, so the flows that run there
 are the ones CI already runs headless. The "Build macOS + UI tests" job runs
-them on the self-hosted Mac runner with the `open-dsp-ui` label (main and
-manual runs). By hand on a Mac:
+them on a GitHub-hosted macOS runner (pull requests, main and manual runs).
+By hand on a Mac:
 `flutter test integration_test -d macos`.
 
 ## Rules for new UI code

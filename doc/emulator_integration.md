@@ -122,12 +122,13 @@ Triggers:
 
 - **By hand** (Actions > Emulator integration > Run workflow), on any branch;
   input `platform` = `both`, `v118` or `v119`.
-- **After a push to `main`** that touches `lib/core/`, the integration
-  tests, the bridges, the runner scripts, `pubspec.*` or the workflow.
-  UI-only, docs-only or other test-only pushes start nothing. The repository
-  variable `OPEN_DSP_EMULATOR_AUTORUN=false` switches this off. While the
-  Mac is offline the job waits in the queue; a newer push replaces it.
-  GitHub drops a job that waited 24 hours.
+- **After a push to `main`**, only if the repository variable
+  `OPEN_DSP_EMULATOR_AUTORUN` is `true` (default: off, so the developer Mac
+  is not used unless someone asks): pushes that touch `lib/core/`,
+  `lib/app/`, the integration tests, the bridges, the runner scripts,
+  `pubspec.*` or the workflow. While the Mac is offline the job waits in
+  the queue; a newer push replaces it. GitHub drops a job that waited
+  24 hours.
 - **Never on pull requests**: a self-hosted runner should only run what it
   was asked to run, and an offline runner would leave PR checks hanging.
 
@@ -142,8 +143,8 @@ Setup in short (step by step: `tool/emulator_runner/setup_macos.sh` header):
    macOS), configure it with `--labels open-dsp-emulator`, and append the
    printed settings to the runner's `.env` file. Start it with `./run.sh` or
    as a service (`./svc.sh install && ./svc.sh start`).
-3. Optional: set the repository variable `OPEN_DSP_EMULATOR_AUTORUN=false`
-   to stop the automatic runs after pushes to `main`.
+3. Optional: set the repository variable `OPEN_DSP_EMULATOR_AUTORUN=true`
+   to run the tests automatically after pushes to `main`.
 
 The job first runs `tool/emulator_runner/check_setup.sh`, which fails
 loudly if a folder, the firmware, the Python packages or a loopback alias is
@@ -156,40 +157,20 @@ above override the runner's `.env`.
 A run on a 4-core Linux container with the bundle layout took about 80 s
 (v118) plus 15 s (v119).
 
-## Several runners on one Mac
+## The other CI jobs
 
-One runner does one job at a time. To let the Apple builds, the UI tests
-and the emulator tests run side by side, the Mac runs three runners:
+Since Dec 2026 (repository public, standard GitHub-hosted runners free) the
+iOS build and the macOS build with the UI integration tests run on
+GitHub-hosted macOS runners (`ci.yml`), also for pull requests. Only the
+emulator tests need the self-hosted Mac, so one runner with the
+`open-dsp-emulator` label is enough. The earlier extra runners
+(`marvin-mac-2` with `open-dsp-ui`, `marvin-mac-3`) are no longer used;
+`tool/emulator_runner/add_runners.sh` stays for the record.
 
-| Runner | Folder | Extra label | Runs |
-|---|---|---|---|
-| `marvin-mac-emulator` | `~/actions-runner` | `open-dsp-emulator` | emulator tests, or any Apple build |
-| `marvin-mac-2` | `~/actions-runner-2` | `open-dsp-ui` | *Build macOS + UI tests*, or any Apple build |
-| `marvin-mac-3` | `~/actions-runner-3` | none | *Build iOS* (any runner with `self-hosted, macOS`) |
-
-`tool/emulator_runner/add_runners.sh` adds runners 2 and 3 (asks for one
-registration token, copies `.env`/`.path` from `~/actions-runner`, installs
-each as a LaunchAgent).
-
-What would clash if two jobs ran at once, and how it is avoided:
-
-- **Emulator tests:** the bridges bind fixed loopback addresses
-  (`127.0.0.2`-`5`, `.20`-`23`, `.30`) on port 45455, the engine binds the
-  controller port 45454, and the v118 emulator uses `/tmp/emu`. Only one
-  runner has the `open-dsp-emulator` label, so emulator jobs queue.
-- **UI integration tests:** they open the real app window and share the
-  app's data folder and App Nap setting (same bundle id). Only one runner
-  has `open-dsp-ui`.
-- **Builds:** each runner has its own work folder (so its own `build/` and
-  Xcode DerivedData entry, which is keyed by project path), its own Flutter
-  SDK in its tool cache and its own `PUB_CACHE` (set in its `.env`).
-  `~/actions-runner` keeps `~/.pub-cache`.
-
-Three is the useful number on a 10-core M1 Max: one run has at most three
-Mac jobs (iOS build, macOS + UI tests, emulator), and the two labelled jobs
-cannot use more runners anyway. A fourth runner would only let two iOS
-builds compete for the same cores. Each extra runner needs about 5 GB of
-disk (Flutter SDK, pub cache, build output).
+Why only one emulator runner: the bridges bind fixed loopback addresses
+(`127.0.0.2`-`5`, `.20`-`23`, `.30`) on port 45455, the engine binds the
+controller port 45454, and the v118 emulator uses `/tmp/emu`. Two emulator
+jobs on one Mac would clash, so with one labelled runner they queue.
 
 ## Newer platform (v119) emulator (milestone 9)
 

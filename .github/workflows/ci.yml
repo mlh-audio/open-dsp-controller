@@ -1,13 +1,13 @@
 name: CI
 
-# The repository is public (since 2026-12-13): GitHub-hosted runners cost
-# nothing. Pull requests run analyze + tests on Linux and the Windows build.
-# The macOS/iOS builds and UI tests run on the self-hosted Mac runners, and
-# never for pull requests: a self-hosted runner must not run code from a
-# pull request (anyone can open one on a public repository). They run after
-# a merge to main that touches app or platform files, or by hand
-# (workflow_dispatch, needs write access).
-# Documentation-only changes trigger nothing.
+# The repository is public (since 2026-12-13): standard GitHub-hosted
+# runners, macOS included, cost nothing. Every job here runs on them:
+# analyze + tests on Linux, the Windows build, the iOS build and the macOS
+# build with the UI integration tests. They run for pull requests, after a
+# merge to main that touches app or platform files, and by hand
+# (workflow_dispatch). Documentation-only changes trigger nothing.
+# Only the emulator workflow (emulator.yml) still needs a self-hosted Mac,
+# because the firmware images must never leave it.
 
 on:
   push:
@@ -80,25 +80,15 @@ jobs:
             echo "platform=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # The Apple jobs run on Marvin's self-hosted Mac runners (Dec 2026:
-  # GitHub-hosted macOS runners were not acquired for hours, and they cost
-  # 10x minutes). Never on pull_request events: a self-hosted runner must
-  # not run pull request code on this public repository.
-  # No `needs: test`: they start in parallel with the Linux tests; the
-  # self-hosted runners cost no Actions minutes.
-  #
-  # Several runners share that one Mac (doc/emulator_integration.md,
-  # "Several runners on one Mac"). Each has its own work folder, Flutter SDK
-  # and pub cache, so builds can run side by side. What must not run twice
-  # at once is pinned to a label that exactly one runner carries:
-  #   open-dsp-ui        UI integration tests (real app window, app data)
-  #   open-dsp-emulator  emulator tests (emulator.yml: fixed loopback IPs,
-  #                      controller port 45454, /tmp/emu)
+  # The Apple jobs run on GitHub-hosted macOS runners (Dec 2026: free for
+  # public repositories). Hosted runners are fresh VMs, so they may also run
+  # pull request code, and two runs never share a screen or app data.
+  # No `needs: test`: they start in parallel with the Linux tests.
   build-ios:
     name: Build iOS
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.changes.outputs.platform != 'false' }}
-    runs-on: [self-hosted, macOS]
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -108,19 +98,15 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          # No actions/cache on the self-hosted runner: the SDK stays in the
-          # runner's local tool cache (uploading it timed out, see emulator.yml).
-          cache: false
+          cache: true # Flutter SDK and pub cache
       - run: flutter pub get
       - run: flutter build ios --debug --no-codesign
 
   build-macos:
     name: Build macOS + UI tests
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.changes.outputs.platform != 'false' }}
-    # Only one runner has this label, so two UI test runs never share the
-    # screen or the app's data folder.
-    runs-on: [self-hosted, macOS, open-dsp-ui]
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -130,22 +116,21 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: false
+          cache: true
       - run: flutter pub get
       - run: flutter build macos --debug
       # UI flows in the real macOS app window against the built-in
       # simulated amps (UI spec 15); nothing goes to the network.
       - name: UI integration tests (macOS)
         run: |
-          # The test app starts in the background on the runner; without
-          # this macOS App Nap throttles its timers and the flows crawl.
+          # The test app may start in the background; without this macOS
+          # App Nap throttles its timers and the flows crawl.
           defaults write com.mlhaudio.openDspController NSAppSleepDisabled -bool YES
           flutter test integration_test -d macos -r expanded
 
   build-windows:
     name: Build Windows
     needs: [test, changes]
-    # GitHub-hosted, so also for pull requests.
     if: ${{ !cancelled() && needs.test.result == 'success' && needs.changes.outputs.platform != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 30
