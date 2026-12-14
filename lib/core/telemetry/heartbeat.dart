@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../platform/device_identity.dart';
@@ -294,6 +295,23 @@ class ChannelTelemetry {
   /// indicator threshold. Null on the newer platform, where the meaning of
   /// the flag is not confirmed.
   bool? get overThreshold => generation == PlatformGeneration.v118 ? signalFlagRaw == 0 : null;
+
+  /// Signal level in dBFS, or null without a level (0 gives negative
+  /// infinity). Older platform: linear, 1.0 = indicator threshold, raw full
+  /// scale 1.8 (scaling proven in the emulator): 20·log10(level / 1.8).
+  /// Newer platform: another controller program shows 20·log10(level), so
+  /// 0 dBFS = 1.0 there; tap point and scaling not confirmed. Mark it as
+  /// unverified wherever it is shown.
+  double? get signalDbfs {
+    final l = signalLevel;
+    if (l == null) return null;
+    if (l <= 0) return double.negativeInfinity;
+    final fullScale = generation == PlatformGeneration.v118 ? v118SignalFullScale : 1.0;
+    return 20 * math.log(l / fullScale) / math.ln10;
+  }
+
+  /// Older platform: raw signal level at full scale (1.0 = threshold).
+  static const double v118SignalFullScale = 1.8;
 
   /// Load impedance estimate V / A in ohms, only when the current is above
   /// 0.1 A. An estimate from two unconfirmed values; label it as such.

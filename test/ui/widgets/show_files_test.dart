@@ -67,7 +67,7 @@ void main() {
       '4 amps in the show · not connected',
     );
     final host = h.controller.show!.show.amps.first.host!;
-    await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+    await h.openAmpPage(host);
     await h.settle();
     expect(
       find.descendant(

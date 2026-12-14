@@ -1013,7 +1013,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hintNameAmps => 'gib deinen Amps Namen. Doppelklick auf einen Namen benennt ihn um.';
 
   @override
-  String get hintAddLocations => 'notiere, wo jeder Amp steht. Doppelklick auf „Ort hinzufügen“.';
+  String get hintAddLocations => 'notiere, wo jeder Amp steht: „…“ › „Standort ändern …“.';
 
   @override
   String get hintNameOutputs =>
@@ -4900,4 +4900,170 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addIpConfirm => 'Hinzufügen';
+
+  @override
+  String get ovColChannel => 'Kanal';
+
+  @override
+  String get ovColSignal => 'dBFS';
+
+  @override
+  String get ovColGr => 'GR dB';
+
+  @override
+  String get ovColVp => 'Vp';
+
+  @override
+  String get ovColLoad => 'Last Ω';
+
+  @override
+  String get ovColTemp => '°C';
+
+  @override
+  String get ovColStatus => 'Status';
+
+  @override
+  String get ovColLevel => 'Pegel dB';
+
+  @override
+  String get ovColGroup => 'Gruppe';
+
+  @override
+  String get ovColGrHint => 'Pegelreduktion des Limiters in dB (0 = keine Reduktion).';
+
+  @override
+  String get ovColVpHint => 'Ausgangsspannung als Spitzenwert in Volt.';
+
+  @override
+  String get ovColLoadHint =>
+      'Last geschätzt aus Spannung und Strom (V / A). Nur wenn Strom fließt.';
+
+  @override
+  String get ovMeterUnverified =>
+      'Signalpegel aus der Statusmeldung des Amps, in dBFS. Die Skala ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovTempUnverified =>
+      'Kanaltemperatur, wie der Amp sie meldet. Die Einheit °C ist angenommen und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovLoadOpen => 'offen';
+
+  @override
+  String get ovClip => 'Clip';
+
+  @override
+  String ovPsu(String value) {
+    return 'Netzteil $value °C';
+  }
+
+  @override
+  String ovOfflineLine(String time, String ip, int count) {
+    return 'offline seit $time · $ip · $count Kanäle in der Show';
+  }
+
+  @override
+  String get ovConnectingLine => 'wird verbunden · Zustand wird gelesen, es wird nichts gesendet';
+
+  @override
+  String get ovReconnect => 'Erneut verbinden';
+
+  @override
+  String get ovFindAmps => 'Amps im Netzwerk suchen …';
+
+  @override
+  String get ovSelectHint => 'Klicken wählt aus.';
+
+  @override
+  String get ovStandbyOn => 'Im Standby';
+
+  @override
+  String ampMenuSemantics(String amp) {
+    return 'Aktionen für $amp';
+  }
+
+  @override
+  String get ampMenuOpenPage => 'Amp-Seite öffnen';
+
+  @override
+  String get ampMenuRename => 'Umbenennen …';
+
+  @override
+  String get ampMenuLocation => 'Standort ändern …';
+
+  @override
+  String get ampMenuIdentify => 'Blinken lassen';
+
+  @override
+  String get ampMenuIdentifyHint => 'zum Finden im Rack';
+
+  @override
+  String get ampMenuIdentifyStop => 'Blinken beenden';
+
+  @override
+  String get ampMenuIdentifyOlder => 'nur Firmware 1.19';
+
+  @override
+  String get ampMenuStandby => 'Standby …';
+
+  @override
+  String get ampMenuWake => 'Standby beenden …';
+
+  @override
+  String get ampMenuRemove => 'Aus der Show entfernen …';
+
+  @override
+  String get ampMenuScenario => 'Demo-Szenario';
+
+  @override
+  String get renameAmpTitle => 'Amp umbenennen?';
+
+  @override
+  String get ampNameLabel => 'Name';
+
+  @override
+  String get locationTitle => 'Standort ändern?';
+
+  @override
+  String get locationLabel => 'Standort';
+
+  @override
+  String get locationHint => 'z. B. Bühne links. Leer lassen, um ihn zu entfernen.';
+
+  @override
+  String removeAmpTitle(String amp) {
+    return '$amp aus der Show entfernen?';
+  }
+
+  @override
+  String get removeAmpBody =>
+      'Am Amp ändert sich nichts. Die App verbindet sich nicht mehr mit ihm, und seine Kanäle verlassen ihre Gruppen.';
+
+  @override
+  String get removeAmpConfirm => 'Entfernen';
+
+  @override
+  String get standbyBodyQuiet => 'Standby schaltet alle vier Ausgänge dieses Amps still.';
+
+  @override
+  String standbyAffected(String channels) {
+    return 'Betroffen: $channels (Signal)';
+  }
+
+  @override
+  String get standbyHold => '2 s halten: Standby';
+
+  @override
+  String wakeTitle(String amp) {
+    return 'Standby von $amp beenden?';
+  }
+
+  @override
+  String get wakeBody => 'Alle vier Ausgänge spielen wieder mit ihrem aktuellen Pegel.';
+
+  @override
+  String get wakeHold => '2 s halten: Standby beenden';
+
+  @override
+  String get holdFooter => 'Esc bricht ab. Die Eingabetaste löst es nicht aus.';
 }

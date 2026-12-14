@@ -198,6 +198,22 @@ class AppShellState extends State<AppShell> {
     if (!on) _picked.clear();
   });
 
+  /// "Auswählen" next to the title on the overview, once an amp's state
+  /// is read (only those channels can join groups).
+  Widget? _selectAction() {
+    if (_destination != ShellDestination.overview || _workspace != null) return null;
+    final devices = _c.fleet?.devices ?? const [];
+    if (!devices.any((d) => d.parameters?.store.image != null)) return null;
+    return OverviewSelectButton(
+      selection: OverviewSelection(
+        active: _picking,
+        picked: _picked,
+        onToggle: _togglePick,
+        onActive: _setPicking,
+      ),
+    );
+  }
+
   void _togglePick(GroupChannel c) => setState(() {
     if (!_picked.remove(c)) _picked.add(c);
   });
@@ -534,6 +550,8 @@ class AppShellState extends State<AppShell> {
       onAbout: () => AboutScreen.open(context),
       onJump: jumpTo,
       onOpenLog: openLog,
+      // Narrow window: no room next to the title (⌘/Ctrl-click still selects).
+      titleAction: wide ? _selectAction() : null,
     );
 
     final main = Column(

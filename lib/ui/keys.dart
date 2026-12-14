@@ -122,6 +122,21 @@ abstract final class AppKeys {
   static ValueKey<String> offlineSince(String host) => ValueKey('offline_since_$host');
   static ValueKey<String> deviceInfo(String host) => ValueKey('device_info_$host');
   static const standbyConfirm = ValueKey('btn_standby_confirm');
+  static ValueKey<String> ampMenu(String host) => ValueKey('btn_amp_menu_$host');
+  static ValueKey<String> ampMenuRename(String host) => ValueKey('amp_menu_rename_$host');
+  static ValueKey<String> ampMenuLocation(String host) => ValueKey('amp_menu_location_$host');
+  static ValueKey<String> ampMenuIdentify(String host) => ValueKey('amp_menu_identify_$host');
+  static ValueKey<String> ampMenuStandby(String host) => ValueKey('amp_menu_standby_$host');
+  static const renameAmpField = ValueKey('field_rename_amp');
+  static const renameAmpConfirm = ValueKey('btn_rename_amp_confirm');
+  static const locationField = ValueKey('field_location');
+  static const locationConfirm = ValueKey('btn_location_confirm');
+  static const removeHostConfirm = ValueKey('btn_remove_host_confirm');
+  static const overviewHeader = ValueKey('overview_header');
+  static const overviewFindAmps = ValueKey('btn_overview_find_amps');
+  static const overviewAddIp = ValueKey('btn_overview_add_ip');
+  static ValueKey<String> clipBox(String host, int ch) => ValueKey('clip_${host}_$ch');
+  static ValueKey<String> loadEstimate(String host, int ch) => ValueKey('load_${host}_$ch');
   static const standbyCancel = ValueKey('btn_standby_cancel');
   static const emptySearch = ValueKey('btn_empty_search');
 

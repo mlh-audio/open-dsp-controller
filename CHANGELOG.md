@@ -8,6 +8,47 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R5b: overview table
+
+Second part of R5 (DECISIONS 2, mockups mac_01, 01d, 01f, 01g, 01h).
+
+#### Changed
+- The overview is one table instead of a card per amp. The header row
+  stays put while scrolling and names every unit: Kanal, signal meter
+  in dBFS with a scale (−24 / −12 / 0) and a clip box, GR dB, Vp,
+  Last Ω, °C, Status, Pegel dB, Gruppe, M. Narrower windows and the iPad
+  leave out columns (°C, Last Ω, GR, Vp, Gruppe, Status, in that order)
+  but always keep the header. Before, the header scrolled away, had no
+  units, and was missing completely below 660 px.
+- The amp row shows only name, location (when set), IP and
+  "Netzteil 41 °C". Gain class, inputs/outputs and scene are gone.
+  Between two amps there is a 10 px darker gap.
+- Offline amp: one row with "offline seit 14:00 · IP · 4 Kanäle in der
+  Show" and "Erneut verbinden". Connecting: "wird verbunden · Zustand
+  wird gelesen, es wird nichts gesendet".
+- The amp's "…" menu holds Amp-Seite öffnen, Umbenennen …, Standort
+  ändern …, Blinken lassen (firmware 1.19), Standby …, and Aus der Show
+  entfernen … (asks first, red button). The open-channel and remove
+  icons are gone from the row.
+- Standby asks with a 2 s hold in both directions and names the outputs
+  that carry signal. Return never triggers it.
+- "Auswählen" sits next to the page title. The selection bar runs across
+  the table above its header.
+- The demo scenario moved from under every amp into the amp's "…" menu
+  as "Demo-Szenario" (Marvin's decision).
+- "Amps im Netzwerk suchen …" and "Per IP-Adresse hinzufügen …" sit at
+  the end of the table (live mode).
+
+#### Added
+- Signal level in dBFS (`ChannelTelemetry.signalDbfs`). Older firmware:
+  20·log10(level / 1.8), with the scaling proven in the emulator. Newer
+  firmware: 20·log10(level), as another controller program shows it.
+  The tap point is not confirmed for either, so the header shows the
+  violet "?".
+- Last Ω column: an estimate from V/A. "offen" shows red only when the
+  channel had a load before and lost it; a spare channel stays grey
+  (DECISIONS 9).
+
 ### R5a: start screen and empty overview
 
 First part of R5 (DECISIONS 1 and 2, mockups mac_09*, ipad_07*, mac_01e).

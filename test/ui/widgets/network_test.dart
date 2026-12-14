@@ -32,7 +32,7 @@ SimNetwork ipProblemNetwork() {
 
 void main() {
   Future<void> openDevicePage(AppHarness h, String host) async {
-    await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+    await h.openAmpPage(host);
     await h.tap(find.byKey(AppKeys.deviceSelect(host)));
     await h.settle(const Duration(seconds: 1));
   }

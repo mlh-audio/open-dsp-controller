@@ -115,7 +115,7 @@ class _MeterPainter extends CustomPainter {
   final double value;
   final double? peak;
   final double barHeight;
-  final double threshold;
+  final double? threshold;
   final Color fill;
   final Color track;
   final Color edge;
@@ -150,14 +150,17 @@ class _MeterPainter extends CustomPainter {
     }
     canvas.restore();
     // Threshold mark: taller than the bar.
-    final x = size.width * threshold;
-    canvas.drawLine(
-      Offset(x, 0),
-      Offset(x, size.height),
-      Paint()
-        ..color = mark
-        ..strokeWidth = 1,
-    );
+    final th = threshold;
+    if (th != null) {
+      final x = size.width * th;
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        Paint()
+          ..color = mark
+          ..strokeWidth = 1,
+      );
+    }
     final pk = peak;
     if (pk != null && pk > 0.01) {
       final px = (size.width * pk).clamp(1.0, size.width - 1);
@@ -179,4 +182,126 @@ class _MeterPainter extends CustomPainter {
       old.hatch != hatch ||
       old.track != track ||
       old.peakColor != peakColor;
+}
+
+/// Signal meter on a dBFS scale (design v4 overview, DECISIONS 2 and the
+/// global scale rule): −48 … 0 dBFS, linear in dB, with a peak marker and
+/// no fixed threshold line (the indicator threshold is a per-amp factory
+/// value). The scale is derived ([ChannelTelemetry.signalDbfs]); the
+/// column header carries the violet "?".
+class DbfsMeter extends StatefulWidget {
+  const DbfsMeter({
+    super.key,
+    required this.dbfs,
+    required this.semanticsLabel,
+    this.stale = false,
+    this.clip = false,
+    this.height = 6,
+  });
+
+  /// Level in dBFS; null = no value.
+  final double? dbfs;
+  final String semanticsLabel;
+  final bool stale;
+  final bool clip;
+  final double height;
+
+  static const double floorDb = -48;
+
+  /// Labelled marks of the scale.
+  static const List<double> marks = [-24, -12, 0];
+
+  /// Position 0 … 1 of [db] on the meter.
+  static double position(double db) => ((db - floorDb) / -floorDb).clamp(0.0, 1.0);
+
+  @override
+  State<DbfsMeter> createState() => _DbfsMeterState();
+}
+
+class _DbfsMeterState extends State<DbfsMeter> {
+  double _peak = 0;
+  int _age = 0;
+
+  double get _value => widget.dbfs == null ? 0 : DbfsMeter.position(widget.dbfs!);
+
+  @override
+  void initState() {
+    super.initState();
+    _peak = _value;
+  }
+
+  @override
+  void didUpdateWidget(DbfsMeter old) {
+    super.didUpdateWidget(old);
+    if (widget.dbfs == old.dbfs) return;
+    final v = _value;
+    if (v >= _peak || ++_age > LevelMeter.peakHoldUpdates) {
+      _peak = v;
+      _age = 0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final w = widget;
+    final fill = w.stale ? t.offline : (w.clip ? t.error : t.ok);
+    return Semantics(
+      label: w.semanticsLabel,
+      value: w.dbfs == null || w.stale || w.dbfs!.isInfinite
+          ? null
+          : '${w.dbfs!.toStringAsFixed(0)} dBFS',
+      excludeSemantics: true,
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: w.height + 4,
+          child: CustomPaint(
+            painter: _MeterPainter(
+              value: _value,
+              peak: w.stale || w.dbfs == null ? null : _peak,
+              barHeight: w.height,
+              threshold: null,
+              fill: fill,
+              track: t.bgWell,
+              edge: t.borderHairline,
+              mark: t.textTertiary,
+              peakColor: w.clip ? fill : t.textPrimary,
+              hatch: w.stale ? t.textSecondary.withValues(alpha: 0.35) : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The clip box next to a meter: red and filled while the amp reports
+/// clip, an empty well otherwise (shape + colour, with a tooltip word).
+class ClipBox extends StatelessWidget {
+  const ClipBox({super.key, required this.clip, required this.label, this.size = 10});
+
+  final bool clip;
+  final String label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Semantics(
+      label: clip ? label : null,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: clip ? t.error : t.bgWell,
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: clip ? t.error : t.borderHairline),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -14,10 +14,10 @@ import '../theme/tokens.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/discovery_panel.dart';
 import '../widgets/group_widgets.dart';
+import '../widgets/hold_button.dart';
 import '../widgets/inline_name.dart';
 import '../widgets/level_meter.dart';
 import '../widgets/operate_gate.dart';
-import '../widgets/panel.dart';
 import '../widgets/problems.dart';
 import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
@@ -104,124 +104,161 @@ class OverviewScreen extends StatelessWidget {
     final devices = fleet?.devices ?? const <FleetDevice>[];
     final live = controller.mode == AppMode.live;
     final sel = selection;
-    final canPick = sel != null && devices.any((d) => d.parameters?.store.image != null);
     if (showsEmptyState(controller)) {
       return KeyedSubtree(
         key: AppKeys.screenOverview,
         child: TouchButtons(child: _EmptyLive(controller: controller)),
       );
     }
-    final list = ListView(
-      key: AppKeys.screenOverview,
-      padding: const EdgeInsets.all(AppSpace.xl),
-      children: [
-        // Network problems (port in use, socket lost) with what to do.
-        for (final p in controller.problems.current)
-          if (p.place == ProblemPlace.network)
-            Padding(
-              key: p.code == controller.transportProblem?.code
-                  ? AppKeys.transportError
-                  : AppKeys.networkProblem,
-              padding: const EdgeInsets.only(bottom: 12),
-              child: ProblemNotice(
-                controller: controller,
-                problem: p,
-                actionLabel: live ? l10n.problemRetry : null,
-                actionKey: AppKeys.networkRetry,
-                onAction: live ? controller.retryNetwork : null,
+    final touch = TouchLayout.of(context);
+    final groups = controller.groups.groups.isNotEmpty;
+    final top = <Widget>[
+      // Network problems (port in use, socket lost) with what to do.
+      for (final p in controller.problems.current)
+        if (p.place == ProblemPlace.network)
+          Padding(
+            key: p.code == controller.transportProblem?.code
+                ? AppKeys.transportError
+                : AppKeys.networkProblem,
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ProblemNotice(
+              controller: controller,
+              problem: p,
+              actionLabel: live ? l10n.problemRetry : null,
+              actionKey: AppKeys.networkRetry,
+              onAction: live ? controller.retryNetwork : null,
+            ),
+          ),
+      if (fleet != null && fleet.discoveryOpen) ...[
+        DiscoveryPanel(controller: controller, fleet: fleet),
+        const SizedBox(height: 16),
+      ],
+    ];
+    final scroll = LayoutBuilder(
+      builder: (context, c) {
+        // Every width keeps the header row; narrower windows leave out
+        // columns, least needed first (design v4: never a table without
+        // labels).
+        final cols = OverviewColumns.fit(c.maxWidth, groups: groups, touch: touch);
+        return CustomScrollView(
+          key: AppKeys.screenOverview,
+          slivers: [
+            if (top.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppSpace.xl, AppSpace.xl, AppSpace.xl, 0),
+                sliver: SliverList.list(children: top),
+              ),
+            if (devices.isNotEmpty)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _HeaderDelegate(cols: cols, picking: sel?.active ?? false),
+              ),
+            // All amps built at once (a show has a few dozen at most):
+            // every row stays reachable for focus, find and screen readers.
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, d) in devices.indexed)
+                    _AmpSection(
+                      key: AppKeys.device(d.host),
+                      controller: controller,
+                      device: d,
+                      cols: cols,
+                      last: i == devices.length - 1,
+                      onRemove: live ? () => controller.removeManualHost(d.host) : null,
+                      onOpenChannel: d.parameters?.store.image != null ? onOpenChannel : null,
+                      selected: selected?.host == d.host && !selected!.channel.isInput
+                          ? selected!.channel.index
+                          : null,
+                      onSelect: onSelectChannel == null || d.parameters?.store.image == null
+                          ? null
+                          : (ch) => onSelectChannel!(d.host, WorkspaceChannel.output(ch)),
+                      selection: d.parameters?.store.image != null ? sel : null,
+                      onOpenGroup: onOpenGroup,
+                    ),
+                ],
               ),
             ),
-        if (fleet != null && fleet.discoveryOpen) ...[
-          DiscoveryPanel(controller: controller, fleet: fleet),
-          const SizedBox(height: 16),
-        ],
-        LayoutBuilder(
-          builder: (context, c) {
-            final table = c.maxWidth >= tableBreakpoint;
-            final columns = table ? 1 : (c.maxWidth / 360).floor().clamp(1, 3);
-            final width = (c.maxWidth - (columns - 1) * AppSpace.m) / columns;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // One header for every card (addendum 9: small capitals).
-                if (table && devices.isNotEmpty)
-                  _TableHeader(
-                    groups: controller.groups.groups.isNotEmpty,
-                    selectButton: canPick ? _SelectButton(selection: sel, compact: true) : null,
-                  )
-                else if (canPick)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _SelectButton(selection: sel, compact: false),
-                  ),
-                Wrap(
-                  spacing: AppSpace.m,
-                  runSpacing: AppSpace.m,
-                  children: [
-                    for (final d in devices)
-                      SizedBox(
-                        width: width,
-                        child: _DeviceCard(
-                          controller: controller,
-                          device: d,
-                          table: table,
-                          onRemove: live ? () => controller.removeManualHost(d.host) : null,
-                          onOpenChannel: onOpenChannel,
-                          selected: selected?.host == d.host && !selected!.channel.isInput
-                              ? selected!.channel.index
-                              : null,
-                          onSelect: onSelectChannel == null
-                              ? null
-                              : (ch) => onSelectChannel!(d.host, WorkspaceChannel.output(ch)),
-                          selection: sel,
-                          onOpenGroup: onOpenGroup,
+            if (live && fleet != null)
+              SliverToBoxAdapter(
+                child: TouchButtons(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      _Cols.pad,
+                      AppSpace.l,
+                      _Cols.pad,
+                      AppSpace.xl,
+                    ),
+                    child: Wrap(
+                      spacing: AppSpace.s,
+                      runSpacing: AppSpace.s,
+                      children: [
+                        if (!fleet.discoveryOpen)
+                          OutlinedButton.icon(
+                            key: AppKeys.overviewFindAmps,
+                            onPressed: () => fleet.setDiscoveryOpen(true),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: Text(l10n.ovFindAmps),
+                          ),
+                        OutlinedButton(
+                          key: AppKeys.overviewAddIp,
+                          onPressed: () => AddIpDialog.open(context, controller),
+                          child: Text(l10n.emptyLiveAddIp),
                         ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            );
-          },
-        ),
-      ],
+              )
+            else
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpace.xl)),
+          ],
+        );
+      },
     );
-    if (sel == null || !sel.active) return list;
+    if (sel == null || !sel.active) return scroll;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: list),
         _SelectionBar(controller: controller, selection: sel, onOpenGroup: onOpenGroup),
+        Expanded(child: scroll),
       ],
     );
   }
 }
 
-/// `Select` / `Done` (addendum 4.2; iPad has no ⌘-click).
-class _SelectButton extends StatelessWidget {
-  const _SelectButton({required this.selection, required this.compact});
+/// "Auswählen" next to the page title (mockup mac_01): turns on the
+/// multi-select of channels (addendum 4.2; iPad has no ⌘-click). While
+/// selecting, the selection bar carries "Abbrechen".
+class OverviewSelectButton extends StatelessWidget {
+  const OverviewSelectButton({super.key, required this.selection});
   final OverviewSelection selection;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final on = selection.active;
-    final icon = Icon(on ? Icons.close_rounded : Icons.checklist_rounded, size: 18);
+    final icon = Icon(on ? Icons.close_rounded : Icons.check_box_outlined, size: 18);
     final label = on ? l10n.selectDone : l10n.selectChannels;
-    if (compact) {
-      return IconButton(
-        key: AppKeys.overviewSelect,
-        tooltip: label,
-        visualDensity: VisualDensity.compact,
-        isSelected: on,
-        onPressed: () => selection.onActive(!on),
-        icon: icon,
-      );
-    }
-    return TextButton.icon(
-      key: AppKeys.overviewSelect,
-      onPressed: () => selection.onActive(!on),
-      icon: icon,
-      label: Text(label),
+    return LayoutBuilder(
+      builder: (context, c) => c.maxWidth < 140
+          ? IconButton(
+              key: AppKeys.overviewSelect,
+              tooltip: label,
+              isSelected: on,
+              onPressed: () => selection.onActive(!on),
+              icon: icon,
+            )
+          : Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: AppKeys.overviewSelect,
+                onPressed: () => selection.onActive(!on),
+                icon: icon,
+                label: Text(label),
+              ),
+            ),
     );
   }
 }
@@ -245,14 +282,13 @@ class _SelectionBar extends StatelessWidget {
       });
     final groups = controller.groups;
     final none = picked.isEmpty;
+    // Mockup mac_01d: a bar across the table, above its header.
     return Container(
       key: AppKeys.selectionBar,
-      margin: const EdgeInsets.fromLTRB(AppSpace.xl, 0, AppSpace.xl, AppSpace.m),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+      padding: const EdgeInsets.symmetric(horizontal: _Cols.pad, vertical: AppSpace.s),
       decoration: BoxDecoration(
-        color: t.bgElevated,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: t.borderHairline),
+        color: Color.alphaBlend(t.accent.withValues(alpha: 0.10), t.bgSurface),
+        border: Border(bottom: BorderSide(color: t.borderHairline)),
       ),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -260,9 +296,16 @@ class _SelectionBar extends StatelessWidget {
         spacing: AppSpace.s,
         runSpacing: AppSpace.s,
         children: [
-          Text(
-            l10n.channelsSelected(picked.length),
-            style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+          Wrap(
+            spacing: AppSpace.m,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.channelsSelected(picked.length),
+                style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+              ),
+              Text(l10n.ovSelectHint, style: AppText.body.copyWith(color: t.textSecondary)),
+            ],
           ),
           Wrap(
             spacing: AppSpace.s,
@@ -457,14 +500,236 @@ class _AddIpDialogState extends State<AddIpDialog> {
 String _fmt(BuildContext context, double v, {int decimals = 1}) =>
     formatNumber(v, Localizations.localeOf(context).toLanguageTag(), decimals: decimals);
 
-String _time(BuildContext context, DateTime t) =>
-    DateFormat.Hms(Localizations.localeOf(context).toLanguageTag()).format(t);
+/// Columns of the overview table for one width (design v4 overview,
+/// DECISIONS 2). Narrower windows leave out columns, least needed first:
+/// °C, Last Ω, GR, Vp, Gruppe, Status. The header always shows.
+class OverviewColumns {
+  const OverviewColumns({
+    required this.gr,
+    required this.vp,
+    required this.load,
+    required this.temp,
+    required this.status,
+    required this.group,
+    required this.touch,
+  });
 
-class _DeviceCard extends StatelessWidget {
-  const _DeviceCard({
+  final bool gr, vp, load, temp, status, group;
+  final bool touch;
+
+  static OverviewColumns fit(double width, {required bool groups, required bool touch}) {
+    var c = OverviewColumns(
+      gr: true,
+      vp: true,
+      load: true,
+      temp: true,
+      status: true,
+      group: groups,
+      touch: touch,
+    );
+    OverviewColumns drop(String which) => OverviewColumns(
+      gr: c.gr && which != 'gr',
+      vp: c.vp && which != 'vp',
+      load: c.load && which != 'load',
+      temp: c.temp && which != 'temp',
+      status: c.status && which != 'status',
+      group: c.group && which != 'group',
+      touch: touch,
+    );
+    for (final which in const ['temp', 'load', 'gr', 'vp', 'group', 'status']) {
+      if (c.width <= width) break;
+      c = drop(which);
+    }
+    return c;
+  }
+
+  /// Width the columns need (the meter at its minimum).
+  double get width =>
+      _Cols.pad * 2 +
+      _Cols.ch +
+      _Cols.name +
+      _Cols.meterMin +
+      _Cols.clip +
+      (gr ? _Cols.gr : 0) +
+      (vp ? _Cols.vp : 0) +
+      (load ? _Cols.load : 0) +
+      (temp ? _Cols.temp : 0) +
+      (status ? _Cols.gap + _Cols.status : 0) +
+      _Cols.level +
+      (group ? _Cols.gap + _Cols.group : 0) +
+      _Cols.mute;
+
+  double get rowHeight => touch ? 48 : 40;
+}
+
+/// Column widths of the overview table.
+abstract final class _Cols {
+  static const double pad = AppSpace.m;
+  static const double ch = 26;
+  static const double name = 112;
+  static const double meterMin = 104;
+
+  /// Gap plus clip box after the meter.
+  static const double clip = 18;
+  static const double gr = 52;
+  static const double vp = 48;
+  static const double load = 54;
+  static const double temp = 46;
+  static const double status = 92;
+  static const double level = 68;
+  static const double group = 76;
+  static const double mute = 46;
+  static const double gap = AppSpace.m;
+
+  /// The darker gap between two amps (DECISIONS 2: 10 px).
+  static const double ampGap = 10;
+}
+
+/// The header row stays put while the table scrolls (mockup mac_01).
+class _HeaderDelegate extends SliverPersistentHeaderDelegate {
+  _HeaderDelegate({required this.cols, required this.picking});
+  final OverviewColumns cols;
+  final bool picking;
+
+  static const double height = 34;
+
+  @override
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      _TableHeader(cols: cols, picking: picking);
+
+  @override
+  bool shouldRebuild(_HeaderDelegate old) =>
+      old.picking != picking ||
+      old.cols.width != cols.width ||
+      old.cols.touch != cols.touch ||
+      old.cols.group != cols.group;
+}
+
+class _TableHeader extends StatelessWidget {
+  const _TableHeader({required this.cols, required this.picking});
+  final OverviewColumns cols;
+  final bool picking;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final style = AppText.label.copyWith(color: t.textSecondary, fontWeight: FontWeight.w500);
+    final small = style.copyWith(fontSize: 11, color: t.textTertiary);
+    Widget cell(double w, String text, {String? tip, TextAlign align = TextAlign.right}) {
+      final label = Text(text, style: style, textAlign: align, maxLines: 1, softWrap: false);
+      return SizedBox(
+        width: w,
+        child: tip == null ? label : Tooltip(message: tip, child: label),
+      );
+    }
+
+    Widget unverified(String tip) => Tooltip(
+      message: tip,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 3),
+        child: Icon(Icons.help_outline, size: 12, color: t.unverified),
+      ),
+    );
+
+    final meterHead = LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth - _Cols.clip;
+        return Tooltip(
+          message: l10n.ovMeterUnverified,
+          child: SizedBox(
+            height: 20,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 3,
+                  child: Row(
+                    children: [
+                      Text(l10n.ovColSignal, style: small),
+                      Icon(Icons.help_outline, size: 12, color: t.unverified),
+                    ],
+                  ),
+                ),
+                for (final m in DbfsMeter.marks)
+                  if (DbfsMeter.position(m) * w > 48)
+                    Positioned(
+                      left: DbfsMeter.position(m) * w - 20,
+                      width: 40,
+                      top: 3,
+                      child: Text(
+                        m == 0 ? '0' : '−${(-m).toStringAsFixed(0)}',
+                        style: small.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    return Container(
+      key: AppKeys.overviewHeader,
+      height: _HeaderDelegate.height,
+      padding: const EdgeInsets.symmetric(horizontal: _Cols.pad),
+      decoration: BoxDecoration(
+        color: t.bgCanvas,
+        border: Border(bottom: BorderSide(color: t.borderHairline)),
+      ),
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            cell(_Cols.ch, picking ? '' : '#', align: TextAlign.left),
+            cell(_Cols.name, l10n.ovColChannel, align: TextAlign.left),
+            Expanded(child: meterHead),
+            if (cols.gr) cell(_Cols.gr, l10n.ovColGr, tip: l10n.ovColGrHint),
+            if (cols.vp) cell(_Cols.vp, l10n.ovColVp, tip: l10n.ovColVpHint),
+            if (cols.load) cell(_Cols.load, l10n.ovColLoad, tip: l10n.ovColLoadHint),
+            if (cols.temp)
+              SizedBox(
+                width: _Cols.temp,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(l10n.ovColTemp, style: style),
+                    unverified(l10n.ovTempUnverified),
+                  ],
+                ),
+              ),
+            if (cols.status) ...[
+              const SizedBox(width: _Cols.gap),
+              cell(_Cols.status, l10n.ovColStatus, align: TextAlign.left),
+            ],
+            cell(_Cols.level, l10n.ovColLevel),
+            if (cols.group) ...[
+              const SizedBox(width: _Cols.gap),
+              cell(_Cols.group, l10n.ovColGroup, align: TextAlign.left),
+            ],
+            const SizedBox(width: _Cols.mute),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One amp in the table: its header row, its own problems, its four
+/// outputs and the darker gap below (DECISIONS 2).
+class _AmpSection extends StatelessWidget {
+  const _AmpSection({
+    super.key,
     required this.controller,
     required this.device,
-    required this.table,
+    required this.cols,
+    required this.last,
     this.onRemove,
     this.onOpenChannel,
     this.selected,
@@ -475,7 +740,8 @@ class _DeviceCard extends StatelessWidget {
 
   final AppController controller;
   final FleetDevice device;
-  final bool table;
+  final OverviewColumns cols;
+  final bool last;
   final VoidCallback? onRemove;
   final OpenChannel? onOpenChannel;
   final int? selected;
@@ -486,117 +752,76 @@ class _DeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    final l10n = context.l10n;
     final health = device.health;
-    final dimmed = health == FleetHealth.offline || health == FleetHealth.noAnswer;
-    final error = health == FleetHealth.error;
-    final demo = controller.mode == AppMode.demo ? controller.demoFleet : null;
-    // The workspace needs the device state (read once after connecting).
-    final open = device.parameters?.store.image != null ? onOpenChannel : null;
-    final Widget body = switch (health) {
-      FleetHealth.connecting => _Message(
-        key: AppKeys.connecting(device.host),
-        busy: true,
-        text: l10n.connectingBody,
-      ),
-      FleetHealth.noAnswer || FleetHealth.unsupported => const SizedBox.shrink(),
-      _ => _ChannelTable(
-        controller: controller,
-        device: device,
-        table: table,
-        onOpenChannel: open,
-        selected: selected,
-        onSelect: device.parameters?.store.image != null ? onSelect : null,
-        selection: device.parameters?.store.image != null ? selection : null,
-        onOpenGroup: onOpenGroup,
-      ),
+    final rows = switch (health) {
+      FleetHealth.connecting || FleetHealth.noAnswer || FleetHealth.unsupported => false,
+      FleetHealth.offline => controller.mode == AppMode.offline,
+      _ => true,
     };
-    return Opacity(
-      key: AppKeys.device(device.host),
-      opacity: dimmed ? 0.6 : 1,
-      child: Panel(
-        borderColor: error ? t.error : null,
-        padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.m, AppSpace.s),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final stale = device.state?.telemetry != TelemetryFreshness.fresh;
+    final offline = health == FleetHealth.offline;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _AmpHeader(
+          controller: controller,
+          device: device,
+          onRemove: onRemove,
+          onOpenChannel: onOpenChannel,
+        ),
+        // The amp's own problems under its header (F1b): what happened and
+        // what to do. Channel and value problems show at the channel.
+        for (final p in controller.problems.ofDevice(device.host))
+          // Offline / no answer: the amp row itself says so and offers
+          // "Erneut verbinden" (mockup mac_01); the problem list keeps
+          // the details.
+          if (p.place == ProblemPlace.device &&
+              p.code != ProblemCode.devTelemetryStale &&
+              !_canRetry(p.code))
+            Padding(
+              key: AppKeys.problemNotice(device.host),
+              padding: const EdgeInsets.fromLTRB(_Cols.pad, AppSpace.s, _Cols.pad, AppSpace.s),
+              child: ProblemNotice(controller: controller, problem: p, dense: true),
+            ),
+        if (rows)
+          for (var ch = 0; ch < 4; ch++)
+            _ChannelRow(
               controller: controller,
               device: device,
-              onRemove: onRemove,
-              onOpenChannel: open,
+              channel: ch,
+              cols: cols,
+              offline: offline,
+              stale: stale,
+              stripe: ch.isOdd,
+              selected: selected == ch,
+              onSelect: onSelect == null ? null : () => onSelect!(ch),
+              selection: selection,
+              onOpenGroup: onOpenGroup,
+              onOpen: onOpenChannel == null
+                  ? null
+                  : () => onOpenChannel!(device.host, WorkspaceChannel.output(ch)),
             ),
-            const SizedBox(height: 8),
-            // The amp's own problems at its card (F1b): what happened and
-            // what to do. Channel and value problems show at the channel.
-            for (final p in controller.problems.ofDevice(device.host))
-              if (p.place == ProblemPlace.device && p.code != ProblemCode.devTelemetryStale)
-                Padding(
-                  key: AppKeys.problemNotice(device.host),
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: ProblemNotice(
-                    controller: controller,
-                    problem: p,
-                    dense: table,
-                    actionLabel: _canRetry(p.code) ? l10n.problemRetry : null,
-                    actionKey: AppKeys.problemNoticeRetry(device.host),
-                    onAction: _canRetry(p.code) ? () => controller.fleet?.retry(device.host) : null,
-                  ),
-                ),
-            body,
-            if (demo != null && device.generation != null) ...[
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SizedBox(
-                  width: table ? 360 : double.infinity,
-                  child: _ScenarioPicker(demo: demo, device: device),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+        if (!last)
+          Container(
+            height: _Cols.ampGap,
+            decoration: BoxDecoration(
+              color: dark ? t.bgWell : t.bgBase,
+              border: Border.symmetric(horizontal: BorderSide(color: t.borderHairline)),
+            ),
+          ),
+      ],
     );
   }
 }
 
 bool _canRetry(ProblemCode c) => c == ProblemCode.devNoAnswer || c == ProblemCode.devOffline;
 
-class _Message extends StatelessWidget {
-  const _Message({super.key, required this.text, this.busy = false});
-  final String text;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        children: [
-          if (busy) ...[
-            SizedBox(
-              width: 16,
-              height: 16,
-              // A still glyph in tests and goldens would be nicer, but the
-              // indicator is what the user expects; goldens never show it.
-              child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
-            ),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Text(text, style: AppText.body.copyWith(color: t.textSecondary)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Sync dot, label, identity line, scene, PSU temperature, standby, actions.
-class _Header extends StatelessWidget {
-  const _Header({
+/// Amp row (DECISIONS 2): state glyph, name, location (only when set), IP
+/// and PSU temperature; Standby and the "…" menu on the right. Offline:
+/// since when and "Erneut verbinden"; connecting: what happens.
+class _AmpHeader extends StatelessWidget {
+  const _AmpHeader({
     required this.controller,
     required this.device,
     this.onRemove,
@@ -612,186 +837,326 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final id = device.identity;
     final health = device.health;
     final offline = health == FleetHealth.offline;
-    final scene = device.sceneName;
+    final offlineMode = controller.mode == AppMode.offline;
     final freshTelemetry = device.state?.telemetry == TelemetryFreshness.fresh;
     final since = offline ? controller.wallTime(device.state?.offlineSince) : null;
-    // Amp names and locations belong to the show: known once the state is read.
+    // Amp names belong to the show: known once the state is read.
     final renamable = device.parameters?.store.image != null && controller.show != null;
     final location = controller.locationOf(device.host);
-    final parts = <String>[
-      if (id?.maxGainDb != null) l10n.gainClass(id!.gainClass!),
-      if (id?.inputs != null && id?.outputs != null) l10n.ioLayout(id!.inputs!, id.outputs!),
-      device.host,
-      if (scene != null && scene.isNotEmpty) l10n.sceneLabel(scene),
-    ];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Semantics(
-          key: AppKeys.health(device.host),
-          label: l10n.health(health),
-          excludeSemantics: true,
-          child: Tooltip(
-            message: l10n.health(health),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.xs),
-              child: StatusDot(
-                controller.mode == AppMode.offline ? t.textTertiary : healthLook(health, t).color,
+    final dimmed = offline || health == FleetHealth.connecting || health == FleetHealth.noAnswer;
+    final info = AppText.body.copyWith(color: t.textTertiary);
+
+    final Widget line = switch (health) {
+      FleetHealth.offline when !offlineMode => Text(
+        l10n.ovOfflineLine(since == null ? '–' : _hm(context, since), device.host, 4),
+        key: AppKeys.offlineSince(device.host),
+        style: info,
+        overflow: TextOverflow.ellipsis,
+      ),
+      FleetHealth.connecting => Text(
+        l10n.ovConnectingLine,
+        key: AppKeys.connecting(device.host),
+        style: info,
+        overflow: TextOverflow.ellipsis,
+      ),
+      FleetHealth.noAnswer || FleetHealth.unsupported => Text(
+        '${device.host} · ${l10n.health(health)}',
+        key: AppKeys.deviceInfo(device.host),
+        style: info.copyWith(color: healthLook(health, t).color),
+        overflow: TextOverflow.ellipsis,
+      ),
+      // The PSU temperature is live: only this text follows the heartbeats.
+      _ => ListenableBuilder(
+        listenable: device.telemetryListenable,
+        builder: (context, _) {
+          final psu = device.telemetry?.supplyTemperature;
+          return Text(
+            [
+              device.host,
+              if (psu != null && freshTelemetry && !offline)
+                l10n.ovPsu(_fmt(context, psu, decimals: 0)),
+            ].join(' · '),
+            key: AppKeys.deviceInfo(device.host),
+            style: info,
+            overflow: TextOverflow.ellipsis,
+          );
+        },
+      ),
+    };
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.only(left: _Cols.pad, right: AppSpace.s),
+      decoration: BoxDecoration(
+        color: t.bgSurface,
+        border: Border(bottom: BorderSide(color: t.borderHairline)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: _Cols.ch,
+            child: Semantics(
+              key: AppKeys.health(device.host),
+              label: offlineMode ? l10n.connectionOffline : l10n.health(health),
+              excludeSemantics: true,
+              child: Tooltip(
+                message: offlineMode ? l10n.connectionOffline : l10n.health(health),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: StatusIcon(
+                    offlineMode ? statusLook(StatusLevel.offline, t) : healthLook(health, t),
+                    size: 14,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpace.s),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: InlineName(
-                      key: AppKeys.ampName(device.host),
-                      fieldKey: AppKeys.ampNameField(device.host),
-                      value: device.displayName,
-                      enabled: renamable,
-                      maxLength: 40,
-                      semanticsLabel: l10n.ampNameSemantics(device.displayName),
-                      style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
-                      onSubmit: (v) => controller.renameAmp(device.host, v),
-                    ),
-                  ),
-                  if (renamable) ...[
-                    const SizedBox(width: AppSpace.m),
-                    Flexible(
-                      child: InlineName(
-                        key: AppKeys.ampLocation(device.host),
-                        fieldKey: AppKeys.ampLocationField(device.host),
-                        value: location,
-                        placeholder: l10n.addLocation,
-                        allowEmpty: true,
-                        maxLength: 40,
-                        semanticsLabel: l10n.ampLocationSemantics(
-                          location.isEmpty ? l10n.addLocation : location,
-                        ),
-                        style: AppText.body.copyWith(color: t.textSecondary),
-                        onSubmit: (v) => controller.setAmpLocation(device.host, v),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              // The PSU temperature is live: only this line follows the
-              // amp's heartbeats.
-              ListenableBuilder(
-                listenable: device.telemetryListenable,
-                builder: (context, _) {
-                  final psu = device.telemetry?.supplyTemperature;
-                  return Text(
-                    [
-                      ...parts,
-                      if (psu != null && freshTelemetry)
-                        l10n.psuTemp(_fmt(context, psu, decimals: 0)),
-                    ].join(' · '),
-                    key: AppKeys.deviceInfo(device.host),
-                    style: AppText.label.copyWith(color: t.textTertiary),
-                    overflow: TextOverflow.ellipsis,
-                  );
-                },
-              ),
-              if (since != null)
-                Text(
-                  l10n.offlineSince(_time(context, since)),
-                  key: AppKeys.offlineSince(device.host),
-                  style: AppText.label.copyWith(color: t.textSecondary),
+          Flexible(
+            flex: 0,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: InlineName(
+                key: AppKeys.ampName(device.host),
+                fieldKey: AppKeys.ampNameField(device.host),
+                value: device.displayName,
+                enabled: renamable,
+                maxLength: 40,
+                semanticsLabel: l10n.ampNameSemantics(device.displayName),
+                style: AppText.cardHeader.copyWith(
+                  color: dimmed ? t.textSecondary : t.textPrimary,
+                  fontSize: 15,
                 ),
-              if (health != FleetHealth.offline && health != FleetHealth.inSync)
-                Text(
-                  l10n.health(health),
-                  style: AppText.label.copyWith(color: healthLook(health, t).color),
+                onSubmit: (v) => controller.renameAmp(device.host, v),
+              ),
+            ),
+          ),
+          if (location.isNotEmpty) ...[
+            const SizedBox(width: AppSpace.m),
+            Flexible(
+              flex: 0,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: Text(
+                  location,
+                  key: AppKeys.ampLocation(device.host),
+                  style: AppText.body.copyWith(color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
                 ),
-            ],
+              ),
+            ),
+          ],
+          const SizedBox(width: AppSpace.m),
+          Expanded(child: line),
+          const SizedBox(width: AppSpace.s),
+          if (device.parameters != null &&
+              !offline &&
+              health != FleetHealth.connecting &&
+              !offlineMode)
+            _StandbyButton(controller: controller, device: device),
+          if ((offline && !offlineMode) || health == FleetHealth.noAnswer)
+            OutlinedButton(
+              key: AppKeys.retryHost(device.host),
+              onPressed: () => controller.fleet?.retry(device.host),
+              child: Text(l10n.ovReconnect),
+            ),
+          _AmpMenu(
+            controller: controller,
+            device: device,
+            onRemove: onRemove,
+            onOpenChannel: onOpenChannel,
           ),
-        ),
-        if (device.parameters != null && !offline && health != FleetHealth.connecting)
-          _StandbyButton(controller: controller, device: device),
-        if (onOpenChannel != null)
-          IconButton(
-            key: AppKeys.openWorkspace(device.host),
-            tooltip: l10n.openWorkspace,
-            onPressed: () => onOpenChannel!(device.host, const WorkspaceChannel.input(0)),
-            icon: const Icon(Icons.tune_rounded, size: 18),
-          ),
-        if (offline || health == FleetHealth.noAnswer)
-          TextButton.icon(
-            key: AppKeys.retryHost(device.host),
-            onPressed: () => controller.fleet?.retry(device.host),
-            icon: const Icon(Icons.refresh, size: 18),
-            label: Text(l10n.retry),
-          ),
-        if (onRemove != null)
-          IconButton(
-            key: AppKeys.removeHost(device.host),
-            tooltip: l10n.removeHost(device.host),
-            onPressed: onRemove,
-            icon: const Icon(Icons.close, size: 18),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _StandbyButton extends StatelessWidget {
-  const _StandbyButton({required this.controller, required this.device});
+String _hm(BuildContext context, DateTime t) =>
+    DateFormat.Hm(Localizations.localeOf(context).toLanguageTag()).format(t);
+
+/// The amp's "…" menu (mockup mac_01g).
+class _AmpMenu extends StatelessWidget {
+  const _AmpMenu({
+    required this.controller,
+    required this.device,
+    this.onRemove,
+    this.onOpenChannel,
+  });
+
   final AppController controller;
   final FleetDevice device;
+  final VoidCallback? onRemove;
+  final OpenChannel? onOpenChannel;
 
-  Future<void> _toggle(BuildContext context) async {
-    final fleet = controller.fleet;
-    final on = device.standby ?? false;
-    if (fleet == null) return;
-    if (!on && device.carriesSignal) {
-      // Spec 9: confirm standby when any output carries signal.
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) {
-          final l10n = context.l10n;
-          return AppDialog(
-            title: Text(l10n.standbyConfirmTitle(device.displayName)),
-            content: Text(l10n.standbyConfirmBody),
-            actions: [
-              TextButton(
-                key: AppKeys.standbyCancel,
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                key: AppKeys.standbyConfirm,
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(l10n.standby),
-              ),
-            ],
-          );
-        },
-      );
-      if (ok != true) return;
-    }
-    await fleet.setStandby(device.host, !on);
+  Future<void> _rename(BuildContext context) async {
+    final l10n = context.l10n;
+    final name = await TextEntryDialog.open(
+      context,
+      TextEntryDialog(
+        title: l10n.renameAmpTitle,
+        label: l10n.ampNameLabel,
+        confirm: l10n.renameShowConfirm,
+        initial: device.displayName,
+        fieldKey: AppKeys.renameAmpField,
+        confirmKey: AppKeys.renameAmpConfirm,
+      ),
+    );
+    if (name != null) controller.renameAmp(device.host, name);
+  }
+
+  Future<void> _location(BuildContext context) async {
+    final l10n = context.l10n;
+    final v = await TextEntryDialog.open(
+      context,
+      TextEntryDialog(
+        title: l10n.locationTitle,
+        label: l10n.locationLabel,
+        hint: l10n.locationHint,
+        confirm: l10n.save,
+        initial: controller.locationOf(device.host),
+        allowEmpty: true,
+        fieldKey: AppKeys.locationField,
+        confirmKey: AppKeys.locationConfirm,
+      ),
+    );
+    if (v != null) controller.setAmpLocation(device.host, v);
+  }
+
+  Future<void> _remove(BuildContext context) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => TouchButtons(
+        child: AppDialog(
+          title: Text(l10n.removeAmpTitle(device.displayName)),
+          content: SizedBox(width: 420, child: Text(l10n.removeAmpBody)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            DangerButton(
+              key: AppKeys.removeHostConfirm,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.removeAmpConfirm),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok ?? false) onRemove?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final on = device.standby;
+    final fleet = controller.fleet;
+    final readable = device.parameters?.store.image != null && controller.show != null;
+    final online =
+        device.parameters != null &&
+        device.health != FleetHealth.offline &&
+        device.health != FleetHealth.connecting &&
+        controller.mode != AppMode.offline;
+    final identifyOn = device.identify == true;
+    final demo = controller.mode == AppMode.demo ? controller.demoFleet : null;
+    final generation = device.generation;
+    final hint = AppText.label.copyWith(color: t.textTertiary);
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          key: AppKeys.openWorkspace(device.host),
+          onPressed: onOpenChannel == null
+              ? null
+              : () => onOpenChannel!(device.host, const WorkspaceChannel.input(0)),
+          child: Text(l10n.ampMenuOpenPage),
+        ),
+        MenuItemButton(
+          key: AppKeys.ampMenuRename(device.host),
+          onPressed: readable ? () => _rename(context) : null,
+          child: Text(l10n.ampMenuRename),
+        ),
+        MenuItemButton(
+          key: AppKeys.ampMenuLocation(device.host),
+          onPressed: readable ? () => _location(context) : null,
+          child: Text(l10n.ampMenuLocation),
+        ),
+        MenuItemButton(
+          key: AppKeys.ampMenuIdentify(device.host),
+          onPressed: online && device.hasDeviceFunctions && device.controllable
+              ? () => fleet?.setIdentify(device.host, !identifyOn)
+              : null,
+          trailingIcon: Text(
+            device.hasDeviceFunctions || device.parameters == null
+                ? l10n.ampMenuIdentifyHint
+                : l10n.ampMenuIdentifyOlder,
+            style: hint,
+          ),
+          child: Text(identifyOn ? l10n.ampMenuIdentifyStop : l10n.ampMenuIdentify),
+        ),
+        const Divider(height: 1),
+        MenuItemButton(
+          key: AppKeys.ampMenuStandby(device.host),
+          onPressed: online && device.controllable
+              ? () => _StandbyDialog.open(context, controller, device)
+              : null,
+          child: Text(device.standby == true ? l10n.ampMenuWake : l10n.ampMenuStandby),
+        ),
+        if (demo != null && generation != null) ...[
+          const Divider(height: 1),
+          SubmenuButton(
+            key: AppKeys.scenario(device.host),
+            menuChildren: [
+              for (final s in DemoScenario.available(generation))
+                MenuItemButton(
+                  key: AppKeys.scenarioItem(device.host, s.id),
+                  leadingIcon: Icon(
+                    demo.scenario(device.host) == s ? Icons.check_rounded : null,
+                    size: 16,
+                  ),
+                  onPressed: () => demo.setScenario(device.host, s),
+                  child: Text(l10n.scenario(s, generation)),
+                ),
+            ],
+            child: Text(l10n.ampMenuScenario),
+          ),
+        ],
+        if (onRemove != null) ...[
+          const Divider(height: 1),
+          MenuItemButton(
+            key: AppKeys.removeHost(device.host),
+            onPressed: () => _remove(context),
+            child: Text(l10n.ampMenuRemove, style: TextStyle(color: t.error)),
+          ),
+        ],
+      ],
+      builder: (context, menu, _) => IconButton(
+        key: AppKeys.ampMenu(device.host),
+        tooltip: l10n.ampMenuSemantics(device.displayName),
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        icon: Icon(Icons.more_horiz_rounded, size: 20, color: t.textSecondary),
+      ),
+    );
+  }
+}
+
+/// Standby in the amp row: the state, and a 2 s hold dialog both ways
+/// (DECISIONS 2 and guard level 2: the whole amp gets silent or loud).
+class _StandbyButton extends StatelessWidget {
+  const _StandbyButton({required this.controller, required this.device});
+  final AppController controller;
+  final FleetDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final on = device.standby == true;
     final state = device.stateOf(DeviceParameter.standby);
-    final enabled = device.controllable;
+    final enabled = device.controllable && device.standby != null;
     return Semantics(
       label: l10n.standbySemantics(
         device.displayName,
-        on == true ? l10n.valueOn : l10n.valueOff,
+        on ? l10n.valueOn : l10n.valueOff,
         l10n.parameterState(state),
       ),
       button: true,
@@ -800,155 +1165,109 @@ class _StandbyButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ParameterStateGlyph(state),
-          const SizedBox(width: 4),
-          FilterChip(
+          const SizedBox(width: AppSpace.xs),
+          OutlinedButton.icon(
             key: AppKeys.standby(device.host),
-            selected: on == true,
-            showCheckmark: false,
-            avatar: Icon(
-              Icons.power_settings_new,
-              size: 16,
-              color: on == true ? t.deviating : null,
-            ),
-            label: Text(l10n.standby),
-            onSelected: enabled ? (_) => _toggle(context) : null,
+            style: on
+                ? OutlinedButton.styleFrom(
+                    backgroundColor: Color.alphaBlend(
+                      t.deviating.withValues(alpha: 0.16),
+                      t.bgControl,
+                    ),
+                  )
+                : null,
+            onPressed: enabled ? () => _StandbyDialog.open(context, controller, device) : null,
+            icon: Icon(Icons.power_settings_new, size: 16, color: on ? t.deviating : null),
+            label: Text(on ? l10n.ovStandbyOn : l10n.standby),
           ),
-          const SizedBox(width: 4),
         ],
       ),
     );
   }
 }
 
-/// Column widths of the desktop table.
-/// Current and load estimate are in the inspector (addendum 4.2 columns).
-abstract final class _Col {
-  static const double ch = 24;
-  static const double name = 110;
-
-  /// With groups the name column gives 10 px to the group column.
-  static const double nameWithGroups = 100;
-  static const double group = 68;
-  static const double gr = 44;
-  static const double vpk = 48;
-  static const double temp = 40;
-  static const double status = 96;
-  static const double volume = 92;
-  static const double mute = 44;
-
-  /// Card padding plus the row's inner padding, so the shared header lines
-  /// up with the rows.
-  static const double inset = AppSpace.m + AppSpace.s;
-}
-
-class _ChannelTable extends StatelessWidget {
-  const _ChannelTable({
-    required this.controller,
-    required this.device,
-    required this.table,
-    this.onOpenChannel,
-    this.selected,
-    this.onSelect,
-    this.selection,
-    this.onOpenGroup,
-  });
-
+/// "Demo Amp 1 in Standby schalten?" (mockup mac_01h): what goes silent,
+/// a 2 s hold; Esc cancels and Return never triggers it. Ending standby
+/// asks the same way (the amp gets loud).
+class _StandbyDialog extends StatelessWidget {
+  const _StandbyDialog({required this.controller, required this.device});
   final AppController controller;
   final FleetDevice device;
-  final bool table;
-  final OpenChannel? onOpenChannel;
-  final int? selected;
-  final ValueChanged<int>? onSelect;
-  final OverviewSelection? selection;
-  final ValueChanged<String>? onOpenGroup;
 
-  @override
-  Widget build(BuildContext context) {
-    final stale = device.state?.telemetry != TelemetryFreshness.fresh;
-    final offline = device.health == FleetHealth.offline;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var ch = 0; ch < 4; ch++)
-          _ChannelRow(
-            controller: controller,
-            device: device,
-            channel: ch,
-            offline: offline,
-            stale: stale,
-            table: table,
-            selected: selected == ch,
-            onSelect: onSelect == null ? null : () => onSelect!(ch),
-            selection: selection,
-            onOpenGroup: onOpenGroup,
-            onOpen: onOpenChannel == null
-                ? null
-                : () => onOpenChannel!(device.host, WorkspaceChannel.output(ch)),
-          ),
-      ],
-    );
-  }
-}
-
-class _TableHeader extends StatelessWidget {
-  const _TableHeader({required this.groups, this.selectButton});
-
-  /// The show has groups: the group column shows.
-  final bool groups;
-
-  /// `Select` in the mute column's header.
-  final Widget? selectButton;
+  static Future<void> open(BuildContext context, AppController c, FleetDevice d) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => TouchButtons(
+          child: _StandbyDialog(controller: c, device: d),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final style = AppText.sectionLabel.copyWith(color: t.textTertiary);
-    Widget cell(double w, String text, {String? tip, TextAlign align = TextAlign.left}) {
-      final label = Text(text, style: style, textAlign: align);
-      return SizedBox(
-        width: w,
-        child: tip == null ? label : Tooltip(message: tip, child: label),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(_Col.inset, 0, _Col.inset, AppSpace.s),
-      child: Row(
-        children: [
-          Expanded(
-            child: ExcludeSemantics(
-              child: Row(
+    final on = device.standby == true;
+    final tel = device.telemetry?.channels ?? const <ChannelTelemetry>[];
+    final loud = [
+      for (final c in tel)
+        if ((c.outputVoltage ?? 0) > 0.5 || (c.signalLevel ?? 0) > 0.01)
+          channelDisplayName(context, device, WorkspaceChannel.output(c.channel)),
+    ];
+    final body = on
+        ? l10n.wakeBody
+        : (loud.isEmpty ? l10n.standbyBodyQuiet : l10n.standbyConfirmBody);
+    return AppDialog(
+      title: Text(
+        on ? l10n.wakeTitle(device.displayName) : l10n.standbyConfirmTitle(device.displayName),
+      ),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(body),
+            if (!on && loud.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s),
+              Row(
                 children: [
-                  cell(_Col.ch, '#', tip: l10n.colChannel),
-                  cell(groups ? _Col.nameWithGroups : _Col.name, l10n.colName),
-                  if (groups) ...[
-                    cell(_Col.group, l10n.colGroup),
-                    const SizedBox(width: AppSpace.s),
-                  ],
-                  Expanded(
-                    child: Text(
-                      l10n.colSignal,
-                      style: style,
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.m),
-                  cell(_Col.gr, l10n.colGr, tip: l10n.grHint, align: TextAlign.right),
-                  cell(_Col.vpk, l10n.colVpk, align: TextAlign.right),
-                  cell(_Col.temp, l10n.colTemp, tip: l10n.tempUnitHint, align: TextAlign.right),
-                  const SizedBox(width: AppSpace.m),
-                  cell(_Col.status, l10n.colStatus),
-                  cell(_Col.volume, l10n.colVolume, align: TextAlign.right),
+                  Icon(Icons.warning_amber_rounded, size: 16, color: t.deviating),
+                  const SizedBox(width: AppSpace.xs),
+                  Expanded(child: Text(l10n.standbyAffected(loud.join(', ')))),
                 ],
               ),
-            ),
-          ),
-          SizedBox(width: _Col.mute, child: selectButton),
-        ],
+            ],
+            const SizedBox(height: AppSpace.m),
+            Text(l10n.holdFooter, style: AppText.label.copyWith(color: t.textTertiary)),
+          ],
+        ),
       ),
+      actions: [
+        // One row: the hold pill must not wrap under "Abbrechen" (as the
+        // scene recall dialog).
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton(
+              key: AppKeys.standbyCancel,
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            const SizedBox(width: AppSpace.s),
+            HoldButton(
+              key: AppKeys.standbyConfirm,
+              icon: Icons.power_settings_new,
+              hold: const Duration(seconds: 2),
+              text: on ? l10n.wakeHold : l10n.standbyHold,
+              label: on ? l10n.wakeHold : l10n.standbyHold,
+              onConfirmed: () {
+                Navigator.of(context).pop();
+                controller.fleet?.setStandby(device.host, !on);
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -958,9 +1277,10 @@ class _ChannelRow extends StatelessWidget {
     required this.controller,
     required this.device,
     required this.channel,
+    required this.cols,
     required this.offline,
     required this.stale,
-    required this.table,
+    required this.stripe,
     this.selected = false,
     this.onSelect,
     this.onOpen,
@@ -968,17 +1288,15 @@ class _ChannelRow extends StatelessWidget {
     this.onOpenGroup,
   });
 
-  final OverviewSelection? selection;
-  final ValueChanged<String>? onOpenGroup;
-
   final AppController controller;
   final FleetDevice device;
   final int channel;
+  final OverviewColumns cols;
 
   /// Offline: values are not shown as live (spec 4, 7.2).
   final bool offline;
   final bool stale;
-  final bool table;
+  final bool stripe;
 
   /// Shown in the inspector.
   final bool selected;
@@ -986,8 +1304,10 @@ class _ChannelRow extends StatelessWidget {
   /// Tap on the row: show it in the inspector.
   final VoidCallback? onSelect;
 
-  /// Opens the channel workspace on this output (spec 4: tap a channel).
+  /// Opens the amp page on this output (tap on the name).
   final VoidCallback? onOpen;
+  final OverviewSelection? selection;
+  final ValueChanged<String>? onOpenGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -1003,8 +1323,7 @@ class _ChannelRow extends StatelessWidget {
     String num(double? v, {int decimals = 1}) =>
         v == null ? '–' : _fmt(context, v, decimals: decimals);
 
-    // Live values: rebuilt per heartbeat of this amp, each cell on its own,
-    // without rebuilding the row, the amp card or the fleet.
+    // Live values: rebuilt per heartbeat of this amp, each cell on its own.
     ChannelTelemetry? current() {
       final tel = device.telemetry;
       return offline || tel?.channels.length != 4 ? null : tel!.channels[channel];
@@ -1015,66 +1334,78 @@ class _ChannelRow extends StatelessWidget {
       builder: (context, _) => build(current()),
     );
 
-    Widget nameCell(double w) {
-      final text = Text(
-        name,
-        style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
-        overflow: TextOverflow.ellipsis,
-      );
-      final p = DeviceParameter.speakerName(channel);
-      return SizedBox(
-        width: w,
-        child: onOpen == null
-            ? text
-            : InlineName(
-                key: AppKeys.openChannel(host, channel),
-                fieldKey: AppKeys.channelNameField(host, channel),
-                value: speaker ?? '',
-                enabled: device.canWrite(p),
-                maxLength: p.length,
-                allowEmpty: true,
-                semanticsLabel: l10n.openChannel(name),
-                onTap: onOpen,
-                onSubmit: (v) => controller.fleet?.setParameter(host, p, v),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  child: Align(alignment: Alignment.centerLeft, child: text),
-                ),
-              ),
-      );
-    }
-
-    Widget value(double w, String Function(ChannelTelemetry? tel) text, {Key? key}) => SizedBox(
+    Widget value(
+      double w,
+      String Function(ChannelTelemetry? tel) text, {
+      Key? key,
+      Color? Function(ChannelTelemetry? tel)? color,
+    }) => SizedBox(
       width: w,
       child: live(
-        (tel) => Text(text(tel), key: key, style: valueStyle, textAlign: TextAlign.right),
+        (tel) => Text(
+          text(tel),
+          key: key,
+          style: valueStyle.copyWith(color: color?.call(tel) ?? valueColor),
+          textAlign: TextAlign.right,
+          maxLines: 1,
+          softWrap: false,
+        ),
       ),
     );
 
+    final nameText = Text(
+      name,
+      style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+      overflow: TextOverflow.ellipsis,
+    );
+    final p = DeviceParameter.speakerName(channel);
+    final nameCell = SizedBox(
+      width: _Cols.name,
+      child: onOpen == null
+          ? nameText
+          : InlineName(
+              key: AppKeys.openChannel(host, channel),
+              fieldKey: AppKeys.channelNameField(host, channel),
+              value: speaker ?? '',
+              enabled: device.canWrite(p),
+              maxLength: p.length,
+              allowEmpty: true,
+              semanticsLabel: l10n.openChannel(name),
+              onTap: onOpen,
+              onSubmit: (v) => controller.fleet?.setParameter(host, p, v),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Align(alignment: Alignment.centerLeft, child: nameText),
+              ),
+            ),
+    );
+
+    bool clipOf(ChannelTelemetry? tel) =>
+        tel?.status.condition == ChannelCondition.clip || (tel?.inputClip ?? false);
+
     final meter = live(
-      (tel) => LevelMeter(
-        key: AppKeys.meter(host, channel),
-        level: tel?.signalLevel,
-        stale: stale,
-        clip:
-            tel?.status.condition == ChannelCondition.clip ||
-            (tel?.inputClip ?? false) ||
-            (tel?.overThreshold ?? false) && (tel?.signalLevel ?? 0) > 1.0,
-        semanticsLabel: l10n.meterSemantics(name),
+      (tel) => Row(
+        children: [
+          Expanded(
+            child: DbfsMeter(
+              key: AppKeys.meter(host, channel),
+              dbfs: tel?.signalDbfs,
+              stale: stale,
+              clip: clipOf(tel),
+              semanticsLabel: l10n.meterSemantics(name),
+            ),
+          ),
+          const SizedBox(width: _Cols.clip - 10),
+          ClipBox(key: AppKeys.clipBox(host, channel), clip: clipOf(tel), label: l10n.ovClip),
+        ],
       ),
     );
+
     final status = live(
       (tel) => tel == null
           ? Text('–', style: AppText.label.copyWith(color: t.textSecondary))
           : ChannelStatusChip(tel.status, key: AppKeys.channelStatus(host, channel)),
     );
-    final volume = _VolumeField(
-      device: device,
-      channel: channel,
-      name: out,
-      fleet: controller.fleet,
-    );
-    final mute = _MuteButton(device: device, channel: channel, name: out, fleet: controller.fleet);
 
     // Group tag and multi-select (U6, addendum 4.2).
     final ref = (host: host, io: ChannelIo.output, channel: channel);
@@ -1096,15 +1427,12 @@ class _ChannelRow extends StatelessWidget {
       label: l10n.selectChannelSemantics(name),
       checked: picked,
       excludeSemantics: true,
-      child: SizedBox(
-        width: 28,
-        child: Checkbox(
-          key: AppKeys.rowSelect(host, channel),
-          value: picked,
-          visualDensity: VisualDensity.compact,
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          onChanged: (_) => sel!.onToggle(ref),
-        ),
+      child: Checkbox(
+        key: AppKeys.rowSelect(host, channel),
+        value: picked,
+        visualDensity: VisualDensity.compact,
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        onChanged: (_) => sel!.onToggle(ref),
       ),
     );
     // ⌘/Ctrl/Shift-click picks the row instead of selecting it.
@@ -1120,132 +1448,89 @@ class _ChannelRow extends StatelessWidget {
             }
           };
 
-    if (table) {
-      final r = BorderRadius.circular(AppRadii.control);
-      return Padding(
-        key: AppKeys.channelRow(host, channel),
-        padding: const EdgeInsets.symmetric(vertical: 1),
-        child: Material(
-          color: selected || picked ? t.selectedFill : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: r,
-            side: BorderSide(
-              color: selected || picked ? t.accent.withValues(alpha: 0.6) : Colors.transparent,
-            ),
-          ),
-          child: InkWell(
-            onTap: tap,
-            borderRadius: r,
-            child: SizedBox(
-              height: 40,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
-                child: Row(
-                  children: [
-                    if (picking)
-                      SizedBox(
-                        width: _Col.ch,
-                        child: OverflowBox(maxWidth: 28, child: pickBox),
-                      )
-                    else
-                      SizedBox(
-                        width: _Col.ch,
-                        child: Text(
+    final base = stripe
+        ? Color.alphaBlend(t.textPrimary.withValues(alpha: 0.025), t.bgCanvas)
+        : t.bgCanvas;
+    return Material(
+      key: AppKeys.channelRow(host, channel),
+      color: selected || picked ? Color.alphaBlend(t.selectedFill, t.bgCanvas) : base,
+      child: InkWell(
+        onTap: tap,
+        child: SizedBox(
+          height: cols.rowHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _Cols.pad),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: _Cols.ch,
+                  child: picking
+                      ? Align(
+                          alignment: Alignment.centerLeft,
+                          child: OverflowBox(maxWidth: 32, child: pickBox),
+                        )
+                      : Text(
                           '${channel + 1}',
                           style: AppText.label.copyWith(color: t.textTertiary),
                         ),
-                      ),
-                    nameCell(controller.groups.groups.isEmpty ? _Col.name : _Col.nameWithGroups),
-                    if (controller.groups.groups.isNotEmpty) ...[
-                      SizedBox(width: _Col.group, child: groupTag),
-                      const SizedBox(width: AppSpace.s),
-                    ],
-                    Expanded(child: meter),
-                    const SizedBox(width: AppSpace.m),
-                    value(
-                      _Col.gr,
-                      (tel) => num(tel?.limiterReductionDb),
-                      key: AppKeys.gainReduction(host, channel),
-                    ),
-                    value(
-                      _Col.vpk,
-                      (tel) => num(tel?.outputVoltage),
-                      key: AppKeys.outputVoltage(host, channel),
-                    ),
-                    value(_Col.temp, (tel) {
-                      final temp = tel?.temperature;
-                      return temp == null ? '–' : '${num(temp, decimals: 0)}°';
-                    }),
-                    const SizedBox(width: AppSpace.m),
-                    SizedBox(width: _Col.status, child: status),
-                    SizedBox(width: _Col.volume, child: volume),
-                    SizedBox(width: _Col.mute, child: mute),
-                  ],
                 ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Compact card (iPad portrait): two lines per channel.
-    String details(ChannelTelemetry? tel) {
-      final ohm = tel?.loadEstimateOhm;
-      final temp = tel?.temperature;
-      return [
-        '${l10n.colGr} ${num(tel?.limiterReductionDb)}',
-        '${num(tel?.outputVoltage)} V',
-        '${num(tel?.outputCurrent)} A',
-        if (ohm != null) '≈${num(ohm)} Ω',
-        if (temp != null) '${num(temp, decimals: 0)}°',
-      ].join(' · ');
-    }
-
-    return Material(
-      key: AppKeys.channelRow(host, channel),
-      color: selected || picked ? t.selectedFill : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppRadii.control),
-      child: InkWell(
-        onTap: tap,
-        borderRadius: BorderRadius.circular(AppRadii.control),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: AppSpace.xs),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  if (picking) pickBox,
-                  nameCell(96),
-                  if (group != null) ...[
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 72),
-                      child: groupTag,
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Expanded(child: meter),
-                  const SizedBox(width: 8),
-                  Flexible(child: status),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: live(
-                      (tel) => Text(
-                        details(tel),
-                        style: AppText.label.copyWith(color: valueColor),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                nameCell,
+                Expanded(child: meter),
+                if (cols.gr)
+                  value(
+                    _Cols.gr,
+                    (tel) => num(tel?.limiterReductionDb),
+                    key: AppKeys.gainReduction(host, channel),
+                    color: (tel) => (tel?.limiterReductionDb ?? 0) < -0.05 ? t.deviating : null,
                   ),
-                  volume,
-                  mute,
+                if (cols.vp)
+                  value(
+                    _Cols.vp,
+                    (tel) => num(tel?.outputVoltage),
+                    key: AppKeys.outputVoltage(host, channel),
+                  ),
+                if (cols.load)
+                  value(
+                    _Cols.load,
+                    (tel) => tel?.status.condition == ChannelCondition.openLoad
+                        ? l10n.ovLoadOpen
+                        : num(tel?.loadEstimateOhm),
+                    key: AppKeys.loadEstimate(host, channel),
+                    // Lost load = warning red; a spare channel that never
+                    // had load stays grey (DECISIONS 9).
+                    color: (tel) => tel?.status.condition == ChannelCondition.openLoad
+                        ? (device.hadLoad(channel) ? t.error : t.textTertiary)
+                        : null,
+                  ),
+                if (cols.temp) value(_Cols.temp, (tel) => num(tel?.temperature, decimals: 0)),
+                if (cols.status) ...[
+                  const SizedBox(width: _Cols.gap),
+                  SizedBox(width: _Cols.status, child: status),
                 ],
-              ),
-            ],
+                SizedBox(
+                  width: _Cols.level,
+                  child: _VolumeField(
+                    device: device,
+                    channel: channel,
+                    name: out,
+                    fleet: controller.fleet,
+                  ),
+                ),
+                if (cols.group) ...[
+                  const SizedBox(width: _Cols.gap),
+                  SizedBox(width: _Cols.group, child: groupTag),
+                ],
+                SizedBox(
+                  width: _Cols.mute,
+                  child: _MuteButton(
+                    device: device,
+                    channel: channel,
+                    name: out,
+                    fleet: controller.fleet,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1279,6 +1564,8 @@ class _VolumeField extends StatelessWidget {
         value: device.outputVolume(channel),
         state: device.stateOf(p),
         unit: 'dB',
+        // The column header says "Pegel dB".
+        showUnit: false,
         min: range.min,
         max: range.max,
         dragStep: 0.5,
@@ -1368,38 +1655,6 @@ class _MuteButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ScenarioPicker extends StatelessWidget {
-  const _ScenarioPicker({required this.demo, required this.device});
-
-  final DemoFleet demo;
-  final FleetDevice device;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final generation = device.generation!;
-    final current = demo.scenario(device.host);
-    return DropdownButtonFormField<DemoScenario>(
-      key: AppKeys.scenario(device.host),
-      initialValue: current,
-      isExpanded: true,
-      style: AppText.body.copyWith(color: AppTokens.of(context).textPrimary),
-      decoration: InputDecoration(labelText: l10n.demoScenario),
-      items: [
-        for (final s in DemoScenario.available(generation))
-          DropdownMenuItem(
-            key: AppKeys.scenarioItem(device.host, s.id),
-            value: s,
-            child: Text(l10n.scenario(s, generation), overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (s) {
-        if (s != null) demo.setScenario(device.host, s);
-      },
     );
   }
 }
