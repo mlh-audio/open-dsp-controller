@@ -1266,6 +1266,79 @@ void main() {
       size: size,
     );
 
+    // R9: deleting all slot names lists what goes and offers to save the
+    // show scenes again (DECISIONS 16).
+    testApp(
+      'slot clear $tag',
+      (h) async {
+        final stored = h.controller.scenes.store('Show A');
+        await h.settle(const Duration(seconds: 3));
+        await stored;
+        h.demo.amp(DemoFleet.hosts[0]).presetNames[4] = 'DJ';
+        await h.openAmpPage(DemoFleet.hosts[0]);
+        await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[0])));
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.toolsSlots(DemoFleet.hosts[0])));
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.slotClearAll));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/slot_clear_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // R9: a .sd file that raises a limiter: named, red hold (DECISIONS 5).
+    testApp(
+      'preset import danger $tag',
+      (h) async {
+        final host = DemoFleet.hosts[0];
+        final f = h.controller.fleet!.exportPresetFile(host, includeFir: false);
+        await h.settle(const Duration(seconds: 2));
+        final file = (await f)!;
+        final state = Uint8List.fromList(file.state);
+        final rms = DeviceParameter.limiter(ParameterKind.rmsThreshold, 0);
+        rms.writeInto(state, (rms.decode(state) as double) + 15);
+        await h.openAmpPage(host);
+        await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+        await h.settle(const Duration(seconds: 1));
+        (h.controller.showFiles as MemoryShowFileSource).nextPreset = PickedFile(
+          'Laut.sd',
+          PresetFile(state: state).encode(),
+        );
+        await h.tap(find.byKey(AppKeys.toolsImport(host)));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/preset_import_danger_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // R9: standby asks with a 2 s hold and names the channels with signal.
+    testApp(
+      'standby $tag',
+      (h) async {
+        final host = DemoFleet.hosts[0];
+        await h.openAmpPage(host);
+        await h.tap(find.byKey(AppKeys.deviceSelect(host)));
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.deviceStandby(host)));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/standby_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     testApp(
       'settings $tag',
       (h) async {

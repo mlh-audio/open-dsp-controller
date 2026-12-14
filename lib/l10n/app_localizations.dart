@@ -531,24 +531,6 @@ abstract class AppLocalizations {
   /// **'Mute channel during FIR load'**
   String get settingsFirMute;
 
-  /// No description provided for @settingsLegacyConversion.
-  ///
-  /// In en, this message translates to:
-  /// **'Firmware 1.18 preset files on 1.19 amps'**
-  String get settingsLegacyConversion;
-
-  /// No description provided for @conversionFirmware.
-  ///
-  /// In en, this message translates to:
-  /// **'Adapt to this amp (recommended)'**
-  String get conversionFirmware;
-
-  /// No description provided for @conversionLiteral.
-  ///
-  /// In en, this message translates to:
-  /// **'Take values 1:1 from the file'**
-  String get conversionLiteral;
-
   /// No description provided for @settingsDiagnostics.
   ///
   /// In en, this message translates to:
@@ -4041,29 +4023,11 @@ abstract class AppLocalizations {
   /// **'Amp'**
   String get deviceSegment;
 
-  /// No description provided for @deviceOperation.
-  ///
-  /// In en, this message translates to:
-  /// **'Operation'**
-  String get deviceOperation;
-
   /// No description provided for @rotaryLock.
   ///
   /// In en, this message translates to:
   /// **'Rotary lock'**
   String get rotaryLock;
-
-  /// No description provided for @rotaryLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'locked'**
-  String get rotaryLocked;
-
-  /// No description provided for @rotaryFree.
-  ///
-  /// In en, this message translates to:
-  /// **'free'**
-  String get rotaryFree;
 
   /// No description provided for @rotaryLockImportNote.
   ///
@@ -4082,12 +4046,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amp} {field}'**
   String ampField(String amp, String field);
-
-  /// No description provided for @standbyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Standby silences all four outputs; settings stay as they are. The fans keep running.'**
-  String get standbyNote;
 
   /// No description provided for @deviceNotControllable.
   ///
@@ -4125,23 +4083,11 @@ abstract class AppLocalizations {
   /// **'blinking · off after {seconds} s'**
   String identifyOnFor(int seconds);
 
-  /// No description provided for @identifyOff.
-  ///
-  /// In en, this message translates to:
-  /// **'off'**
-  String get identifyOff;
-
   /// No description provided for @identifySemantics.
   ///
   /// In en, this message translates to:
   /// **'Identify {amp}, {status}'**
   String identifySemantics(String amp, String status);
-
-  /// No description provided for @identifyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The app turns it off after {seconds} s. How the amp blinks is not yet checked on an amp.'**
-  String identifyNote(int seconds);
 
   /// No description provided for @identifyFailed.
   ///
@@ -4173,12 +4119,6 @@ abstract class AppLocalizations {
   /// **'Operating hours'**
   String get deviceRunTime;
 
-  /// No description provided for @runTime.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} h {minutes} min'**
-  String runTime(int hours, int minutes);
-
   /// No description provided for @deviceMac.
   ///
   /// In en, this message translates to:
@@ -4196,12 +4136,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amp info could not be read.'**
   String get deviceInfoFailed;
-
-  /// No description provided for @deviceInfoNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Read from the amp, never written (factory data). Whether the hours count during standby is open.'**
-  String get deviceInfoNote;
 
   /// No description provided for @evFirLoaded.
   ///
@@ -4490,12 +4424,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change network …'**
   String get networkEdit;
-
-  /// No description provided for @networkNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent like the manufacturer\'s software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not yet checked on an amp.'**
-  String get networkNote;
 
   /// No description provided for @networkReadFailed.
   ///
@@ -5835,18 +5763,6 @@ abstract class AppLocalizations {
   /// **'Preset file exported'**
   String get evPresetExported;
 
-  /// No description provided for @toolsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory slots and files in the amp'**
-  String get toolsTitle;
-
-  /// No description provided for @toolsIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory slots in the amp and preset files (.sd) as the manufacturer\'s software uses them. Show scenes are under Scenes.'**
-  String get toolsIntro;
-
   /// No description provided for @toolsSlots.
   ///
   /// In en, this message translates to:
@@ -5871,12 +5787,6 @@ abstract class AppLocalizations {
   /// **'Not available offline: nothing is sent to amps.'**
   String get toolsOffline;
 
-  /// No description provided for @slotsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory slots in {amp}'**
-  String slotsTitle(String amp);
-
   /// No description provided for @slotsReading.
   ///
   /// In en, this message translates to:
@@ -5888,12 +5798,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The slot list could not be read.'**
   String get slotsReadFailed;
-
-  /// No description provided for @slotsCountNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} memory slots as the amp reports them; not yet checked on an amp.'**
-  String slotsCountNote(int count);
 
   /// No description provided for @slotEmpty.
   ///
@@ -5931,54 +5835,6 @@ abstract class AppLocalizations {
   /// **'Recall slot {slot} \"{name}\"?'**
   String slotRecallTitle(int slot, String name);
 
-  /// No description provided for @slotRecallBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The amp takes the whole stored state and is locked for a moment. Afterwards the app reads back and checks the limiters.'**
-  String get slotRecallBody;
-
-  /// No description provided for @slotSaveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Save the current state in slot {slot}?'**
-  String slotSaveTitle(int slot);
-
-  /// No description provided for @slotSaveOverwrite.
-  ///
-  /// In en, this message translates to:
-  /// **'Slot {slot} holds \"{name}\": it will be overwritten.'**
-  String slotSaveOverwrite(int slot, String name);
-
-  /// No description provided for @slotSaveShowScene.
-  ///
-  /// In en, this message translates to:
-  /// **'Show scene \"{name}\" uses this slot and has to be saved again afterwards.'**
-  String slotSaveShowScene(String name);
-
-  /// No description provided for @slotNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Name in the amp'**
-  String get slotNameLabel;
-
-  /// No description provided for @slotClearTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all memory slot names?'**
-  String get slotClearTitle;
-
-  /// No description provided for @slotClearBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The amp cannot delete a single slot: this clears the names of ALL slots (the stored data stays). Slots without a name count as empty and cannot be recalled. These names go:'**
-  String get slotClearBody;
-
-  /// No description provided for @slotClearShowScenes.
-  ///
-  /// In en, this message translates to:
-  /// **'Show scenes stored in this amp have to be saved again afterwards.'**
-  String get slotClearShowScenes;
-
   /// No description provided for @slotClearConfirm.
   ///
   /// In en, this message translates to:
@@ -5997,12 +5853,6 @@ abstract class AppLocalizations {
   /// **'Clearing names …'**
   String get slotBusyClear;
 
-  /// No description provided for @slotResultSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved in slot {slot}.'**
-  String slotResultSaved(int slot);
-
   /// No description provided for @slotResultRecalled.
   ///
   /// In en, this message translates to:
@@ -6015,35 +5865,11 @@ abstract class AppLocalizations {
   /// **'Slot {slot} was empty: the previous state was restored.'**
   String slotResultErased(int slot);
 
-  /// No description provided for @slotResultCleared.
-  ///
-  /// In en, this message translates to:
-  /// **'All names cleared.'**
-  String get slotResultCleared;
-
   /// No description provided for @slotResultFailed.
   ///
   /// In en, this message translates to:
   /// **'Not done: {reason}'**
   String slotResultFailed(String reason);
-
-  /// No description provided for @exportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Export {amp} as .sd'**
-  String exportTitle(String amp);
-
-  /// No description provided for @exportBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Reads the whole state of the amp and saves it in the form the vendor software writes. Nothing is sent.'**
-  String get exportBody;
-
-  /// No description provided for @exportWithFir.
-  ///
-  /// In en, this message translates to:
-  /// **'Include FIR filters (4 outputs)'**
-  String get exportWithFir;
 
   /// No description provided for @exportConfirm.
   ///
@@ -6063,113 +5889,17 @@ abstract class AppLocalizations {
   /// **'Preset file saved: {where}'**
   String exportDone(String where);
 
-  /// No description provided for @importTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Import {file}?'**
-  String importTitle(String file);
-
   /// No description provided for @importInvalid.
   ///
   /// In en, this message translates to:
   /// **'{file} is not a preset file of a known form. Nothing was sent.'**
   String importInvalid(String file);
 
-  /// No description provided for @importFileDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Amp in file'**
-  String get importFileDevice;
-
-  /// No description provided for @importFileScene.
-  ///
-  /// In en, this message translates to:
-  /// **'Scene'**
-  String get importFileScene;
-
-  /// No description provided for @importFilePlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'For firmware'**
-  String get importFilePlatform;
-
-  /// No description provided for @importPlatformOlder.
-  ///
-  /// In en, this message translates to:
-  /// **'1.18'**
-  String get importPlatformOlder;
-
-  /// No description provided for @importPlatformNewer.
-  ///
-  /// In en, this message translates to:
-  /// **'1.19'**
-  String get importPlatformNewer;
-
-  /// No description provided for @importFileFir.
-  ///
-  /// In en, this message translates to:
-  /// **'FIR filters'**
-  String get importFileFir;
-
-  /// No description provided for @importFirIncluded.
-  ///
-  /// In en, this message translates to:
-  /// **'included'**
-  String get importFirIncluded;
-
-  /// No description provided for @importFirNone.
-  ///
-  /// In en, this message translates to:
-  /// **'none'**
-  String get importFirNone;
-
-  /// No description provided for @importNewerOnOlder.
-  ///
-  /// In en, this message translates to:
-  /// **'This file is for firmware 1.19; this amp with 1.18 cannot take it.'**
-  String get importNewerOnOlder;
-
   /// No description provided for @importClassDiffers.
   ///
   /// In en, this message translates to:
   /// **'Class {file} in the file, this amp is class {amp}: limiter voltages would not fit.'**
   String importClassDiffers(int file, int amp);
-
-  /// No description provided for @importClassConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Import anyway'**
-  String get importClassConfirm;
-
-  /// No description provided for @importConvertsDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'File for firmware 1.18: adapted like the manufacturer\'s software does (gates −70 dB). The amp adapts it itself and may change the input levels (0 → −18 dB, not yet checked on an amp); check them afterwards.'**
-  String get importConvertsDevice;
-
-  /// No description provided for @importConvertsLiteral.
-  ///
-  /// In en, this message translates to:
-  /// **'File for firmware 1.18: values are taken 1:1 (setting).'**
-  String get importConvertsLiteral;
-
-  /// No description provided for @importNotTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'Amps with firmware 1.19 do not take scene name, switching on signal loss, level fields, rotary lock and limiter maximum from a file; set them on the amp.'**
-  String get importNotTaken;
-
-  /// No description provided for @importApplyFir.
-  ///
-  /// In en, this message translates to:
-  /// **'Load the FIR filters too'**
-  String get importApplyFir;
-
-  /// No description provided for @importLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'The amp is locked during the import; afterwards everything is read back and the limiters are checked.'**
-  String get importLocked;
 
   /// No description provided for @importConfirm.
   ///
@@ -6182,12 +5912,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Importing … amp locked'**
   String get importBusy;
-
-  /// No description provided for @importDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Imported and checked.'**
-  String get importDone;
 
   /// No description provided for @importDiffers.
   ///
@@ -6423,42 +6147,6 @@ abstract class AppLocalizations {
   /// **'{channel} is not read yet.'**
   String eqCompareUnknown(String channel);
 
-  /// No description provided for @classTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Power and bridge'**
-  String get classTitle;
-
-  /// No description provided for @classFromName.
-  ///
-  /// In en, this message translates to:
-  /// **'Class (from the amp name)'**
-  String get classFromName;
-
-  /// No description provided for @classValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{cls} · max. gain {gain} dB'**
-  String classValue(int cls, int gain);
-
-  /// No description provided for @classHighVoltage.
-  ///
-  /// In en, this message translates to:
-  /// **'70 V / 100 V variant'**
-  String get classHighVoltage;
-
-  /// No description provided for @classUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'not readable from the name'**
-  String get classUnknown;
-
-  /// No description provided for @classMaxLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Max. output voltage (as the amp reports)'**
-  String get classMaxLabel;
-
   /// No description provided for @classMaxValue.
   ///
   /// In en, this message translates to:
@@ -6470,24 +6158,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Per data sheet'**
   String get classRated;
-
-  /// No description provided for @classRatedEnter.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter …'**
-  String get classRatedEnter;
-
-  /// No description provided for @classRatedDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Rated output voltage of {amp}'**
-  String classRatedDialogTitle(String amp);
-
-  /// No description provided for @classRatedDialogBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the class the amp works with. Stored in the show, never sent to the amp. Leave empty to remove.'**
-  String get classRatedDialogBody;
 
   /// No description provided for @classRatedInvalid.
   ///
@@ -6513,35 +6183,11 @@ abstract class AppLocalizations {
   /// **'The amp reports no usable limiter maximum; thresholds are only checked against the app ranges.'**
   String get classNoMax;
 
-  /// No description provided for @bridgePair.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridge Out {a}+{b}'**
-  String bridgePair(int a, int b);
-
   /// No description provided for @bridgeOff.
   ///
   /// In en, this message translates to:
   /// **'off (stereo)'**
   String get bridgeOff;
-
-  /// No description provided for @bridgeOn.
-  ///
-  /// In en, this message translates to:
-  /// **'on (value {value})'**
-  String bridgeOn(int value);
-
-  /// No description provided for @bridgeDerived.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridge values as the amp stores them; their meaning is derived and not yet checked on an amp. Switching the bridge is not in the app yet.'**
-  String get bridgeDerived;
-
-  /// No description provided for @bridgeWiring.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridge cable and bridge setting must match. With a bridge cable plugged in but the amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).'**
-  String get bridgeWiring;
 
   /// No description provided for @limiterClassMax.
   ///
@@ -7130,6 +6776,732 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything can be changed.'**
   String get levelEditInfo;
+
+  /// No description provided for @ampNameInShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the show'**
+  String get ampNameInShow;
+
+  /// No description provided for @ampLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get ampLocation;
+
+  /// No description provided for @ampNameInAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the amp'**
+  String get ampNameInAmp;
+
+  /// No description provided for @ampNameInAmpOnlyNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'firmware 1.19 only'**
+  String get ampNameInAmpOnlyNewer;
+
+  /// No description provided for @ampNameInAmpHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored in the amp itself; other control software shows it. Not yet checked on an amp.'**
+  String get ampNameInAmpHelp;
+
+  /// No description provided for @ampNameInAmpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp did not confirm the name.'**
+  String get ampNameInAmpFailed;
+
+  /// No description provided for @ampNameInAmpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 32 characters: letters without accents, digits and simple punctuation.'**
+  String get ampNameInAmpInvalid;
+
+  /// No description provided for @ampIdentifyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off · {seconds} s'**
+  String ampIdentifyOff(int seconds);
+
+  /// No description provided for @ampIdentifyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app turns blinking off again after {seconds} s. What the amp shows meanwhile is not yet checked on an amp.'**
+  String ampIdentifyHelp(int seconds);
+
+  /// No description provided for @ampModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get ampModel;
+
+  /// No description provided for @ampModelValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{inputs} inputs · {outputs} outputs'**
+  String ampModelValue(int inputs, int outputs);
+
+  /// No description provided for @ampFirmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get ampFirmware;
+
+  /// No description provided for @ampRunTimeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String ampRunTimeHours(String hours);
+
+  /// No description provided for @ampRunTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'As the amp reports them. Whether they keep counting in standby is not yet checked on an amp.'**
+  String get ampRunTimeHelp;
+
+  /// No description provided for @ampDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the amp; the app never changes these values.'**
+  String get ampDataNote;
+
+  /// No description provided for @ampDataOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Only firmware 1.19 reports serial number, operating hours and MAC.'**
+  String get ampDataOlder;
+
+  /// No description provided for @ampPowerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power and bridge'**
+  String get ampPowerTitle;
+
+  /// No description provided for @ampMaxVoltage.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. output voltage'**
+  String get ampMaxVoltage;
+
+  /// No description provided for @ampMaxVoltageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum the amp reports itself; it takes no higher limiter thresholds. Not yet measured on an amp.'**
+  String get ampMaxVoltageHelp;
+
+  /// No description provided for @ampReportedByAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'reported by the amp'**
+  String get ampReportedByAmp;
+
+  /// No description provided for @ampRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Per data sheet'**
+  String get ampRated;
+
+  /// No description provided for @ampRatedFits.
+  ///
+  /// In en, this message translates to:
+  /// **'fits'**
+  String get ampRatedFits;
+
+  /// No description provided for @ampRatedDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'differs'**
+  String get ampRatedDiffers;
+
+  /// No description provided for @ampRatedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'not entered'**
+  String get ampRatedNone;
+
+  /// No description provided for @ampRatedChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change …'**
+  String get ampRatedChange;
+
+  /// No description provided for @ampRatedEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter …'**
+  String get ampRatedEnter;
+
+  /// No description provided for @ampRatedMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports {max} Vrms, the data sheet says {rated} Vrms. Every limiter then acts at another voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp checked by the manufacturer and measure the limiters with a meter.'**
+  String ampRatedMismatch(String max, String rated, String set, String real);
+
+  /// No description provided for @ampRatedDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Output voltage of {amp} per data sheet'**
+  String ampRatedDialogTitle(String amp);
+
+  /// No description provided for @ampRatedDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the maximum the amp reports. Saved in the show, never sent to the amp. Leave empty to remove it.'**
+  String get ampRatedDialogBody;
+
+  /// No description provided for @ampBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge out {a} + {b}'**
+  String ampBridge(int a, int b);
+
+  /// No description provided for @ampBridgeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on (bridged)'**
+  String get ampBridgeOn;
+
+  /// No description provided for @ampBridgeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How the amp stores the bridge; the meaning is derived and not yet checked on an amp. It can only be switched on the amp.'**
+  String get ampBridgeHelp;
+
+  /// No description provided for @ampBridgeWiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge cable plugged in? Then the pair must be bridged in the amp too, otherwise the limiter does not protect.'**
+  String get ampBridgeWiring;
+
+  /// No description provided for @ampOperationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls on the amp'**
+  String get ampOperationTitle;
+
+  /// No description provided for @ampRotaryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free · the amp\'s knob works'**
+  String get ampRotaryFree;
+
+  /// No description provided for @ampRotaryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'locked · the amp\'s knob does nothing'**
+  String get ampRotaryLocked;
+
+  /// No description provided for @ampStandbyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to standby …'**
+  String get ampStandbyOn;
+
+  /// No description provided for @ampStandbyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby …'**
+  String get ampStandbyOff;
+
+  /// No description provided for @ampStandbyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'in standby · all outputs silent'**
+  String get ampStandbyActive;
+
+  /// No description provided for @ampStandbyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby silences all four outputs; the settings stay. The fans keep running.'**
+  String get ampStandbyNote;
+
+  /// No description provided for @ampStandbyBodyQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby silences all four outputs. The settings stay.'**
+  String get ampStandbyBodyQuiet;
+
+  /// No description provided for @ampStandbyAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected: {channels} (signal)'**
+  String ampStandbyAffected(String channels);
+
+  /// No description provided for @ampStandbyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: standby'**
+  String get ampStandbyHold;
+
+  /// No description provided for @ampStandbyOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby of {amp}?'**
+  String ampStandbyOffTitle(String amp);
+
+  /// No description provided for @ampStandbyOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All four outputs play again with their settings afterwards.'**
+  String get ampStandbyOffBody;
+
+  /// No description provided for @ampStandbyOffHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: end standby'**
+  String get ampStandbyOffHold;
+
+  /// No description provided for @ampHoldKeysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels. The Enter key triggers nothing.'**
+  String get ampHoldKeysNote;
+
+  /// No description provided for @ampNetworkHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: change network'**
+  String get ampNetworkHold;
+
+  /// No description provided for @ampFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory slots and files in the amp'**
+  String get ampFilesTitle;
+
+  /// No description provided for @ampSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory slots'**
+  String get ampSlots;
+
+  /// No description provided for @ampSlotsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open …'**
+  String get ampSlotsOpen;
+
+  /// No description provided for @ampSlotsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} slots · {used} used'**
+  String ampSlotsSummary(int count, int used);
+
+  /// No description provided for @ampSlotsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp reports the number of slots. Not yet checked on an amp.'**
+  String get ampSlotsHelp;
+
+  /// No description provided for @ampPresetFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset file (.sd)'**
+  String get ampPresetFile;
+
+  /// No description provided for @ampImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import …'**
+  String get ampImport;
+
+  /// No description provided for @ampExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export …'**
+  String get ampExport;
+
+  /// No description provided for @ampFilesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scenes across several amps are under Scenes.'**
+  String get ampFilesNote;
+
+  /// No description provided for @ampSlotsDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory slots in the amp · {amp}'**
+  String ampSlotsDialogTitle(String amp);
+
+  /// No description provided for @ampSlotsDialogIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp\'s own memory slots, as in the vendor software. Show scenes across several amps are in the sidebar under Scenes.'**
+  String get ampSlotsDialogIntro;
+
+  /// No description provided for @ampSlotShowScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scene'**
+  String get ampSlotShowScene;
+
+  /// No description provided for @ampSlotShowSceneOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scene \"{name}\"'**
+  String ampSlotShowSceneOf(String name);
+
+  /// No description provided for @ampSlotRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall …'**
+  String get ampSlotRecall;
+
+  /// No description provided for @ampSlotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save here …'**
+  String get ampSlotSave;
+
+  /// No description provided for @ampSlotsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} memory slots, as the amp reports them. Not yet checked on an amp.'**
+  String ampSlotsCount(int count);
+
+  /// No description provided for @ampSlotsClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all names …'**
+  String get ampSlotsClearAll;
+
+  /// No description provided for @ampSlotRecallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp takes the whole stored scene, all four inputs and outputs.'**
+  String get ampSlotRecallBody;
+
+  /// No description provided for @ampSlotRecallOnlyName.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot read what is inside beforehand; it only knows the name.'**
+  String get ampSlotRecallOnlyName;
+
+  /// No description provided for @ampSlotRecallCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Afterwards it reads everything back. If a limiter rises or a high-pass goes, it offers \"Back to the previous state\".'**
+  String get ampSlotRecallCheck;
+
+  /// No description provided for @ampSignalDropout.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal is playing. Whether the sound drops out briefly is not yet checked on an amp.'**
+  String get ampSignalDropout;
+
+  /// No description provided for @ampSlotRecallHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: recall'**
+  String get ampSlotRecallHold;
+
+  /// No description provided for @ampRestoreBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the previous state'**
+  String get ampRestoreBefore;
+
+  /// No description provided for @ampRestoreBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the previous state … amp locked'**
+  String get ampRestoreBusy;
+
+  /// No description provided for @ampRestoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous state back in the amp and verified.'**
+  String get ampRestoreDone;
+
+  /// No description provided for @ampSlotSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the current state in memory slot {slot}?'**
+  String ampSlotSaveTitle(int slot);
+
+  /// No description provided for @ampSlotSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The sound does not change.'**
+  String get ampSlotSaveBody;
+
+  /// No description provided for @ampSlotNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot name'**
+  String get ampSlotNameLabel;
+
+  /// No description provided for @ampSlotSaveOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory slot {slot} holds \"{name}\" and is overwritten.'**
+  String ampSlotSaveOverwrite(int slot, String name);
+
+  /// No description provided for @ampSlotOverwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite memory slot {slot} \"{name}\"?'**
+  String ampSlotOverwriteTitle(int slot, String name);
+
+  /// No description provided for @ampSlotOverwriteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current state of {amp} is saved in slot {slot}. The sound does not change.'**
+  String ampSlotOverwriteBody(String amp, int slot);
+
+  /// No description provided for @ampSlotOverwriteScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot {slot} belongs to the show scene \"{scene}\". Whoever recalls it gets the new state in this amp afterwards.'**
+  String ampSlotOverwriteScene(int slot, String scene);
+
+  /// No description provided for @ampSlotOverwriteUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'To renew the show scene itself, use \"Update\" there.'**
+  String get ampSlotOverwriteUpdate;
+
+  /// No description provided for @ampSlotOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite'**
+  String get ampSlotOverwrite;
+
+  /// No description provided for @ampClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all memory slot names in {amp}?'**
+  String ampClearTitle(String amp);
+
+  /// No description provided for @ampClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp cannot delete a single memory slot, only all names at once. Slots without a name can no longer be recalled. The sound does not change.'**
+  String get ampClearBody;
+
+  /// No description provided for @ampClearLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Gone: {names}'**
+  String ampClearLost(String names);
+
+  /// No description provided for @ampClearScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The show scene {names} is then missing in this amp.} other{The show scenes {names} are then missing in this amp.}}'**
+  String ampClearScenes(int count, String names);
+
+  /// No description provided for @ampClearResave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the show scenes in this amp again right after (recommended)'**
+  String get ampClearResave;
+
+  /// No description provided for @ampClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all names'**
+  String get ampClearConfirm;
+
+  /// No description provided for @ampResultSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in memory slot {slot}.'**
+  String ampResultSaved(int slot);
+
+  /// No description provided for @ampResultCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All names deleted.'**
+  String get ampResultCleared;
+
+  /// No description provided for @ampResultResaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved again: {names}.'**
+  String ampResultResaved(String names);
+
+  /// No description provided for @ampResultNotResaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved again because the amp holds another state now: {names}. On recall the app transfers these show scenes completely.'**
+  String ampResultNotResaved(String names);
+
+  /// No description provided for @ampExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export {amp} as an .sd file'**
+  String ampExportTitle(String amp);
+
+  /// No description provided for @ampExportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app reads the whole state of the amp and saves it as an .sd file. The vendor software can open it too. Nothing is sent.'**
+  String get ampExportBody;
+
+  /// No description provided for @ampExportFir.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR filters of the {count} outputs go into the file too.'**
+  String ampExportFir(int count);
+
+  /// No description provided for @ampImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import \"{file}\" into {amp}?'**
+  String ampImportTitle(String file, String amp);
+
+  /// No description provided for @ampImportReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'All settings of all four inputs and outputs are replaced: crossovers, EQ, limiters, matrix, levels. The sound may drop out for about 1 second.'**
+  String get ampImportReplaces;
+
+  /// No description provided for @ampImportOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'The file comes from an amp with firmware 1.18.'**
+  String get ampImportOlder;
+
+  /// No description provided for @ampImportHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How should the values arrive?'**
+  String get ampImportHow;
+
+  /// No description provided for @ampImportAdapt.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapt to this amp (recommended)'**
+  String get ampImportAdapt;
+
+  /// No description provided for @ampImportAdaptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp converts levels and gain for itself. The vendor software does the same.'**
+  String get ampImportAdaptHint;
+
+  /// No description provided for @ampImportLiteral.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the values 1:1 from the file'**
+  String get ampImportLiteral;
+
+  /// No description provided for @ampImportLiteralHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be much louder, e.g. input 0 dB instead of −18 dB (not yet checked on an amp).'**
+  String get ampImportLiteralHint;
+
+  /// No description provided for @ampImportPerFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to this file only.'**
+  String get ampImportPerFile;
+
+  /// No description provided for @ampImportChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What changes'**
+  String get ampImportChanges;
+
+  /// No description provided for @ampImportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No value differs from the amp} =1{1 value differs from the amp} other{{count} values differ from the amp}}'**
+  String ampImportCount(int count);
+
+  /// No description provided for @ampImportUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp\'s state is not read yet, so the changes cannot be shown beforehand.'**
+  String get ampImportUnknown;
+
+  /// No description provided for @ampLimiterRises.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiters are raised: {list}. This can damage the speakers.'**
+  String ampLimiterRises(String list);
+
+  /// No description provided for @ampLimiterRise.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} {from} → {to} {unit}'**
+  String ampLimiterRise(String channel, String from, String to, String unit);
+
+  /// No description provided for @ampLimiterOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} {kind} off'**
+  String ampLimiterOff(String channel, String kind);
+
+  /// No description provided for @ampHighPassGone.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass goes: {channels}. Low frequencies then reach the speakers unfiltered and can damage them.'**
+  String ampHighPassGone(String channels);
+
+  /// No description provided for @ampImportFirNone.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR filters in the file: none · the FIR in the amp stays'**
+  String get ampImportFirNone;
+
+  /// No description provided for @ampImportFirSome.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR filters in the file: {count, plural, =1{1 output} other{{count} outputs}} · loaded too'**
+  String ampImportFirSome(int count);
+
+  /// No description provided for @ampImportClassFits.
+  ///
+  /// In en, this message translates to:
+  /// **'The file fits this amp (same power)'**
+  String get ampImportClassFits;
+
+  /// No description provided for @ampImportClassDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'The file comes from an amp with another power rating. The limiters act at other voltages here than in the file and can damage the speakers.'**
+  String get ampImportClassDiffers;
+
+  /// No description provided for @ampImportNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This amp does not take the rotary lock, scene name, priorities, gain fields and limiter maximum from a file.'**
+  String get ampImportNotTaken;
+
+  /// No description provided for @ampImportNewerOnOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is for firmware 1.19. This amp with firmware 1.18 cannot take it.'**
+  String get ampImportNewerOnOlder;
+
+  /// No description provided for @ampImportAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Afterwards the app reads everything back and checks it.'**
+  String get ampImportAfter;
+
+  /// No description provided for @ampImportHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: import'**
+  String get ampImportHold;
+
+  /// No description provided for @ampImportHoldLiteral.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: import 1:1'**
+  String get ampImportHoldLiteral;
+
+  /// No description provided for @ampImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported and confirmed by the amp.'**
+  String get ampImportDone;
 
   /// No description provided for @newShowButton.
   ///

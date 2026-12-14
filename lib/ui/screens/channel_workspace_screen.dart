@@ -303,20 +303,9 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           ),
           if (widget.devicePage) ...[
             const SizedBox(height: AppSpace.l),
-            Panel(
+            KeyedSubtree(
               key: AppKeys.blockDetail('device'),
-              padding: const EdgeInsets.all(AppSpace.l),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    '${l10n.deviceSegment} · ${device.displayName}',
-                    style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
-                  ),
-                  const SizedBox(height: AppSpace.m),
-                  DevicePanel(fleet: fleet, device: device, controller: widget.controller),
-                ],
-              ),
+              child: DevicePanel(fleet: fleet, device: device, controller: widget.controller),
             ),
           ] else if (widget.matrixPage) ...[
             const SizedBox(height: AppSpace.l),

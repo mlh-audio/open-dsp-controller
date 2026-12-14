@@ -9,9 +9,6 @@ enum AppLanguage { system, english, german }
 /// Theme choice; dark is the default (section 11.1).
 enum AppThemeChoice { dark, light, system }
 
-/// How the newer platform takes files of the older platform (section 8.2).
-enum LegacyFileConversion { firmwareConverts, takeLiterally }
-
 /// App-side settings, stored per user (section 14.1). Not part of the show
 /// file.
 @immutable
@@ -22,7 +19,6 @@ class AppSettings {
     this.showNextStepHints = true,
     this.showUnconfirmedFunctions = false,
     this.muteDuringFirLoad = true,
-    this.legacyFileConversion = LegacyFileConversion.firmwareConverts,
   });
 
   final AppLanguage language;
@@ -33,7 +29,6 @@ class AppSettings {
   final bool showNextStepHints;
   final bool showUnconfirmedFunctions;
   final bool muteDuringFirLoad;
-  final LegacyFileConversion legacyFileConversion;
 
   AppSettings copyWith({
     AppLanguage? language,
@@ -41,14 +36,12 @@ class AppSettings {
     bool? showNextStepHints,
     bool? showUnconfirmedFunctions,
     bool? muteDuringFirLoad,
-    LegacyFileConversion? legacyFileConversion,
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
     showNextStepHints: showNextStepHints ?? this.showNextStepHints,
     showUnconfirmedFunctions: showUnconfirmedFunctions ?? this.showUnconfirmedFunctions,
     muteDuringFirLoad: muteDuringFirLoad ?? this.muteDuringFirLoad,
-    legacyFileConversion: legacyFileConversion ?? this.legacyFileConversion,
   );
 
   Map<String, Object?> toJson() => {
@@ -57,10 +50,11 @@ class AppSettings {
     'showNextStepHints': showNextStepHints,
     'showUnconfirmedFunctions': showUnconfirmedFunctions,
     'muteDuringFirLoad': muteDuringFirLoad,
-    'legacyFileConversion': legacyFileConversion.name,
   };
 
-  /// Unknown or missing fields fall back to the defaults.
+  /// Unknown or missing fields fall back to the defaults. The former
+  /// `legacyFileConversion` is ignored: the .sd import dialog asks per file
+  /// (design v4, DECISIONS 10).
   static AppSettings fromJson(Map<String, Object?> j) {
     T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>
         values.where((v) => v.name == name).firstOrNull ?? fallback;
@@ -72,11 +66,6 @@ class AppSettings {
       showNextStepHints: flag('showNextStepHints', d.showNextStepHints),
       showUnconfirmedFunctions: flag('showUnconfirmedFunctions', d.showUnconfirmedFunctions),
       muteDuringFirLoad: flag('muteDuringFirLoad', d.muteDuringFirLoad),
-      legacyFileConversion: pick(
-        LegacyFileConversion.values,
-        j['legacyFileConversion'],
-        d.legacyFileConversion,
-      ),
     );
   }
 
@@ -87,18 +76,11 @@ class AppSettings {
       other.theme == theme &&
       other.showNextStepHints == showNextStepHints &&
       other.showUnconfirmedFunctions == showUnconfirmedFunctions &&
-      other.muteDuringFirLoad == muteDuringFirLoad &&
-      other.legacyFileConversion == legacyFileConversion;
+      other.muteDuringFirLoad == muteDuringFirLoad;
 
   @override
-  int get hashCode => Object.hash(
-    language,
-    theme,
-    showNextStepHints,
-    showUnconfirmedFunctions,
-    muteDuringFirLoad,
-    legacyFileConversion,
-  );
+  int get hashCode =>
+      Object.hash(language, theme, showNextStepHints, showUnconfirmedFunctions, muteDuringFirLoad);
 }
 
 /// Where settings live: [FileSettingsStore] in the app, memory in tests.

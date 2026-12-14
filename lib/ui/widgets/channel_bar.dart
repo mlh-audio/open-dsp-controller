@@ -215,12 +215,17 @@ class ChannelBar extends StatelessWidget {
           ];
           // Wide: one line, live values on the right. Narrow: the live
           // values wrap under the controls.
+          // Controls left, live values right; when both do not fit on one
+          // line (the level fader is wide), the live values wrap under them
+          // instead of overflowing.
           if (box.maxWidth >= 1180) {
-            return Row(
+            return Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpace.m,
+              runSpacing: AppSpace.s,
               children: [
-                ...controls,
-                const Spacer(),
-                const SizedBox(width: AppSpace.m),
+                Row(mainAxisSize: MainAxisSize.min, children: controls),
                 live,
               ],
             );

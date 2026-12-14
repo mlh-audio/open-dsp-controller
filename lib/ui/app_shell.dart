@@ -809,6 +809,8 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = _c.fleet?.device(ws.host);
       if (d == null) return l10n.navOverview;
+      // Amp page: the amp's name alone (design v4, mac_48).
+      if (devicePage) return d.displayName;
       if (_matrixPage && !_devicePage) return '${d.displayName} · ${l10n.blockMatrix}';
       return '${d.displayName} · ${channelDisplayName(context, d, ws.channel)}';
     }
@@ -831,7 +833,12 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = fleet?.device(ws.host);
       if (d == null) return null;
-      // No gain class or other internals in the header (design v4).
+      // No gain class or other internals in the header (design v4). The
+      // amp page says "Amp · IP · Standort" (DECISIONS 5).
+      if (devicePage) {
+        final location = _c.locationOf(ws.host);
+        return [l10n.deviceSegment, d.host, if (location.isNotEmpty) location].join(' · ');
+      }
       if (_matrixPage && !_devicePage) return d.host;
       final ch = ws.channel;
       final long = ch.isInput

@@ -8,6 +8,45 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R9a: amp page, memory slots and .sd files
+
+Design v4 step R9, first part (DECISIONS 5, 10, 16): the amp page as
+agreed in the page review.
+
+#### Changed
+- Amp page in sections: "Amp" (name in the show, Standort, name in the
+  amp, Identifizieren), "Amp-Daten", "Leistung und Brücke", "Netzwerk",
+  "Bedienung am Amp" and "Speicherplätze und Dateien im Amp"; two columns
+  on wide windows. Values the amp has not proven carry the violet "?".
+- Power: maximum output voltage as the amp reports it, the datasheet value
+  with "passt" / "weicht ab"; no gain-class names any more.
+- Standby on and off with a 2 s hold that names the outputs carrying
+  signal (`showStandbyDialog`, reusable).
+- Network change: 2 s hold instead of a button. Older firmware shows the IP
+  address only, the change button is greyed with "nur Firmware 1.19".
+- .sd export always includes FIR (no checkbox). Import shows what changes:
+  number of values, limiters raised and high-passes removed by channel
+  name, FIR in the file, whether the power class matches. The hold is red
+  when the file raises a limiter, removes a high-pass, comes from another
+  power class or is taken 1:1.
+- A file from firmware 1.18 on a 1.19 amp asks per file: "An diesen Amp
+  anpassen (empfohlen)" or "Werte 1:1 aus der Datei übernehmen" (red hold).
+  The setting for old files is gone from Einstellungen.
+- Hold buttons of guard level 3 are red before the hold starts and stay
+  one row with "Abbrechen".
+
+#### Added
+- Name in the amp (firmware 1.19): checked (max. 32 characters), written
+  and read back.
+- Memory slots: slots used by a show scene are tagged; saving over one asks
+  first and keeps its name. Recall with a 2 s hold; when the recall raises
+  a limiter or removes a high-pass, the app names it and offers
+  "Zurück zum vorherigen Stand".
+- "Alle Namen löschen" lists the names that go and the show scenes
+  affected, in red, with "Show-Szenen danach gleich wieder speichern"
+  (on by default). Only show scenes that match the amp's current state
+  are saved again; the others are named and sent completely on recall.
+
 ### R10c: scenes page (design v4)
 
 Design v4 step R10, part c (DECISIONS 8; mockups mac_52, mac_52b, mac_52c, ipad_42).
