@@ -523,15 +523,12 @@ Future<void> dynamicsFlow(AppHarness h, {String host = '192.0.2.11'}) async {
 
   await h.tap(find.byKey(AppKeys.deviceSelect(host)));
   expect(find.byKey(AppKeys.devicePanel(host)), findsOneWidget);
-  // The older platform does not take the rotary lock (E2E-3): read only.
-  if (h.device(host).canWrite(DeviceParameter.rotaryLock)) {
-    final lockBefore = stored(DeviceParameter.rotaryLock) as bool;
-    await h.tap(find.byKey(AppKeys.rotaryLock(host)));
-    await h.settle(const Duration(seconds: 3));
-    expect(stored(DeviceParameter.rotaryLock), !lockBefore);
-  } else {
-    expect(h.device(host).generation, PlatformGeneration.v118);
-  }
+  // Rotary lock: single command 17 on both platforms (E2, E2E-3).
+  expect(h.device(host).canWrite(DeviceParameter.rotaryLock), isTrue);
+  final lockBefore = stored(DeviceParameter.rotaryLock) as bool;
+  await h.tap(find.byKey(AppKeys.rotaryLock(host)));
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.rotaryLock), !lockBefore);
 
   if (h.device(host).hasDeviceFunctions) {
     await h.tap(find.byKey(AppKeys.identify(host)));
