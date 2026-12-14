@@ -61,3 +61,26 @@ class AppDialog extends StatelessWidget {
     );
   }
 }
+
+/// The red main button of a data-only confirmation (DECISIONS 14: deleting
+/// asks once, red "Löschen", no hold). The darker `mute` red, so white
+/// text keeps 4.5:1 in both themes (the `error` red reaches only 4.3:1).
+class DangerButton extends StatelessWidget {
+  const DangerButton({super.key, required this.onPressed, required this.child});
+
+  final VoidCallback? onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: t.mute,
+        foregroundColor: const Color(0xFFFFFFFF),
+      ),
+      onPressed: onPressed,
+      child: child,
+    );
+  }
+}

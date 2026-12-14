@@ -129,18 +129,90 @@ void main() {
       size: size,
     );
 
+    // Design v4 R5a (section 1): start screen with a missing show file,
+    // the "Neue Show" dialog, the row menu, the first start without shows
+    // and a new show without amps.
+    for (final (sub, sz) in [
+      (sizeName, size),
+      if (size == TestSizes.ipad) ('ipad_landscape', TestSizes.ipadLandscape),
+    ]) {
+      final t = '${theme.name}_${lang == AppLanguage.german ? 'de' : 'en'}_$sub';
+      testApp(
+        'start $t',
+        (h) async {
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/start_$t.png'),
+          );
+        },
+        settings: settings,
+        size: sz,
+        mode: null,
+        library: _library,
+      );
+
+      testApp(
+        'empty overview $t',
+        (h) async {
+          await h.newShowFromStart(name: 'Stadtfest 2027');
+          await h.settle(const Duration(seconds: 1));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/overview_empty_$t.png'),
+          );
+        },
+        settings: settings,
+        size: sz,
+        mode: null,
+        library: MemoryShowLibrary.new,
+      );
+    }
+
     testApp(
-      'start $tag',
+      'start new show $tag',
       (h) async {
+        await h.tap(find.byKey(AppKeys.startNewShow));
+        await h.tap(find.byKey(AppKeys.newShowGroupsTopSub));
+        await h.settle(const Duration(milliseconds: 400));
         await expectLater(
           find.byType(Directionality).first,
-          matchesGoldenFile('goldens/start_$tag.png'),
+          matchesGoldenFile('goldens/start_new_show_$tag.png'),
         );
       },
       settings: settings,
       size: size,
       mode: null,
       library: _library,
+    );
+
+    testApp(
+      'start row menu $tag',
+      (h) async {
+        await h.tap(find.byKey(AppKeys.recentShowMenu('show-1')));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/start_row_menu_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: null,
+      library: _library,
+    );
+
+    testApp(
+      'start empty $tag',
+      (h) async {
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/start_empty_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: null,
+      library: MemoryShowLibrary.new,
     );
 
     testApp(
@@ -706,6 +778,18 @@ MemoryShowLibrary _library() {
     ),
     ShowFile(name: 'Club Monitor'),
   );
+  lib.save(
+    ShowEntry(
+      id: 'show-3',
+      name: 'Probe Halle 3',
+      modified: DateTime(2026, 11, 2, 10, 15),
+      ampCount: 6,
+      groupCount: 4,
+    ),
+    ShowFile(name: 'Probe Halle 3'),
+  );
+  // The file was moved or deleted outside the app: "Datei fehlt · Suchen …".
+  lib.dropFile('show-3');
   return lib;
 }
 

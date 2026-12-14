@@ -146,10 +146,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyLiveTitle => 'No amps yet';
 
   @override
-  String get emptyLiveBody => 'Search the network or add an amp by its IP address.';
+  String get emptyLiveBody =>
+      'Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.';
 
   @override
-  String get emptyLiveTryDemo => 'Try the demo';
+  String get emptyLiveTryDemo => 'No amp at hand? Try the demo';
 
   @override
   String get manualIpLabel => 'Manual IP';
@@ -913,25 +914,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get untitledShow => 'Untitled show';
 
   @override
-  String get startSubtitle => 'Start a new show or open one you worked on before.';
+  String get startSubtitle => 'Start a new show or open an earlier one.';
 
   @override
   String get newShow => 'New show';
 
   @override
-  String get newShowHint => 'Empty show; add amps whenever you like.';
-
-  @override
   String get findAmps => 'Find amps';
 
   @override
-  String get findAmpsHint => 'New show that searches the network for amps right away.';
-
-  @override
-  String get recentShows => 'Shows';
-
-  @override
-  String get noShowsYet => 'No shows yet. Every show is saved automatically.';
+  String get recentShows => 'Recently opened';
 
   @override
   String groupsInShow(int count) {
@@ -3164,9 +3156,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupSuggestionFill => 'Add';
 
   @override
-  String get startFromTemplate => 'From a template:';
-
-  @override
   String get templateTopSub => 'Top/Sub';
 
   @override
@@ -4736,4 +4725,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelEditInfo => 'Everything can be changed.';
+
+  @override
+  String get newShowButton => 'New show…';
+
+  @override
+  String get startColShow => 'Show';
+
+  @override
+  String get startColSaved => 'Saved';
+
+  @override
+  String get startColAmps => 'Amps';
+
+  @override
+  String get startColGroups => 'Groups';
+
+  @override
+  String get startColScenes => 'Scenes';
+
+  @override
+  String get startHintKeys => 'Return opens the selected show.';
+
+  @override
+  String get startHintDrop => 'You can also drag show files into the window.';
+
+  @override
+  String get startEmptyTitle => 'No shows yet';
+
+  @override
+  String get startEmptyBody => 'Create a new show or open a show file.';
+
+  @override
+  String get startDemoBody =>
+      'Four simulated amps to try things out. Nothing is sent and nothing is saved.';
+
+  @override
+  String get startMissingFile => 'File missing';
+
+  @override
+  String get startFindFile => 'Find…';
+
+  @override
+  String startFindFileSemantics(String name) {
+    return '$name: file missing. Find the show file';
+  }
+
+  @override
+  String startVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get startAbout => 'About the app';
+
+  @override
+  String get startDropHere => 'Release to open the show file';
+
+  @override
+  String startRowSemantics(String name, String date, String amps, String groups, String scenes) {
+    return '$name, saved $date, $amps, $groups, $scenes';
+  }
+
+  @override
+  String showMenuSemantics(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String get showMenuOpen => 'Open';
+
+  @override
+  String get showMenuRename => 'Rename…';
+
+  @override
+  String get showMenuDuplicate => 'Duplicate';
+
+  @override
+  String get showMenuRevealFinder => 'Show in Finder';
+
+  @override
+  String get showMenuRevealExplorer => 'Show in Explorer';
+
+  @override
+  String get showMenuRevealFiles => 'Show in Files';
+
+  @override
+  String get showMenuDelete => 'Delete…';
+
+  @override
+  String get showRevealFailed => 'The file could not be shown.';
+
+  @override
+  String get renameShowTitle => 'Rename show?';
+
+  @override
+  String get renameShowConfirm => 'Rename';
+
+  @override
+  String get showNameLabel => 'Name';
+
+  @override
+  String get showCopyWord => 'copy';
+
+  @override
+  String get deleteShowConfirm => 'Delete';
+
+  @override
+  String get deleteShowMissingBody =>
+      'The show file is already gone. The entry is removed from the list. The amps keep their settings.';
+
+  @override
+  String newShowDefaultName(String date) {
+    return 'New show $date';
+  }
+
+  @override
+  String get newShowGroups => 'Create groups';
+
+  @override
+  String get newShowGroupsNone => 'None';
+
+  @override
+  String get newShowGroupsNoneHint =>
+      'The show starts without groups. You can create groups at any time. Nothing changes on the amps.';
+
+  @override
+  String newShowGroupsHint(String first, String second) {
+    return 'Creates the empty groups $first and $second. You assign the channels afterwards. Nothing changes on the amps.';
+  }
+
+  @override
+  String get newShowCreate => 'Create';
+
+  @override
+  String get emptyLiveAddIp => 'Add by IP address…';
+
+  @override
+  String get addIpTitle => 'Add an amp by IP address?';
+
+  @override
+  String get addIpBody => 'The app only reads the amp. Nothing is sent.';
+
+  @override
+  String get addIpConfirm => 'Add';
 }

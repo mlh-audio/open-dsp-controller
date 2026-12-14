@@ -159,7 +159,7 @@ void main() {
         expect(saved.muteAll!.before[saved.amps.single.id], before);
 
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-        await h.tap(find.byKey(AppKeys.recentShow(entry.id)));
+        await h.openRecent(entry.id);
         await h.settle(const Duration(seconds: 3));
         expect(h.controller.fleet!.muteAllActive, isTrue);
         expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);

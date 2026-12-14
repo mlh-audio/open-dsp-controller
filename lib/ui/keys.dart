@@ -16,11 +16,33 @@ abstract final class AppKeys {
   // Show (addendum decision 3, start screen 4.1, renaming 4.2, hint 3).
   static const screenStart = ValueKey('screen_start');
   static const startNewShow = ValueKey('btn_start_new_show');
-  static const startFindAmps = ValueKey('btn_start_find_amps');
   static const startDemo = ValueKey('btn_start_demo');
   static const startNoShows = ValueKey('start_no_shows');
   static ValueKey<String> recentShow(String id) => ValueKey('recent_show_$id');
   static ValueKey<String> recentShowDelete(String id) => ValueKey('btn_recent_show_delete_$id');
+  static ValueKey<String> recentShowMenu(String id) => ValueKey('btn_recent_show_menu_$id');
+  static ValueKey<String> recentShowOpen(String id) => ValueKey('btn_recent_show_open_$id');
+  static ValueKey<String> recentShowRename(String id) => ValueKey('btn_recent_show_rename_$id');
+  static ValueKey<String> recentShowDuplicate(String id) =>
+      ValueKey('btn_recent_show_duplicate_$id');
+  static ValueKey<String> recentShowReveal(String id) => ValueKey('btn_recent_show_reveal_$id');
+  static ValueKey<String> recentShowFind(String id) => ValueKey('btn_recent_show_find_$id');
+  static const startHint = ValueKey('start_hint');
+  static const startSettings = ValueKey('btn_start_settings');
+  static const startAbout = ValueKey('btn_start_about');
+  static const startDropZone = ValueKey('start_drop_zone');
+  static const newShowName = ValueKey('field_new_show_name');
+  static const newShowGroups = ValueKey('seg_new_show_groups');
+  static const newShowGroupsNone = ValueKey('seg_new_show_groups_none');
+  static const newShowGroupsTopSub = ValueKey('seg_new_show_groups_top_sub');
+  static const newShowGroupsMonitor = ValueKey('seg_new_show_groups_monitor');
+  static const newShowCreate = ValueKey('btn_new_show_create');
+  static const renameShowField = ValueKey('field_rename_show');
+  static const renameShowConfirm = ValueKey('btn_rename_show_confirm');
+  static const emptyAddIp = ValueKey('btn_empty_add_ip');
+  static const emptyLive = ValueKey('empty_live');
+  static const addIpField = ValueKey('field_add_ip');
+  static const addIpConfirm = ValueKey('btn_add_ip_confirm');
   static const recentShowDeleteConfirm = ValueKey('btn_recent_show_delete_confirm');
   static const showName = ValueKey('show_name');
   static const showNameField = ValueKey('show_name_field');
@@ -520,9 +542,6 @@ abstract final class AppKeys {
   static ValueKey<String> liveMute(String id) => ValueKey('btn_live_mute_$id');
 
   // Show templates (start screen).
-  static const startTemplates = ValueKey('start_templates');
-  static const startTemplateTopSub = ValueKey('btn_start_template_top_sub');
-  static const startTemplateMonitor = ValueKey('btn_start_template_monitor');
 
   // Group bands in the channel EQ.
   static const eqGroupBanner = ValueKey('eq_group_banner');
