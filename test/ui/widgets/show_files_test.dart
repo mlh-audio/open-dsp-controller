@@ -90,10 +90,7 @@ void main() {
       String info() => h.tester.widget<Text>(find.byKey(AppKeys.deviceInfo(a1))).data!;
       expect(info(), a1);
       expect(find.byKey(AppKeys.overviewFindAmps), findsNothing);
-      expect(
-        find.text('Adding amps only works when the amps are connected.'),
-        findsOneWidget,
-      );
+      expect(find.text('Adding amps only works when the amps are connected.'), findsOneWidget);
       unawaited(h.controller.fleet!.setOutputVolume(a1, 0, -7));
       unawaited(h.controller.fleet!.setOutputVolume(a1, 1, -8));
       await h.settle(const Duration(seconds: 1));
