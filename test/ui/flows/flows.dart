@@ -235,6 +235,8 @@ Future<void> discoveryFlow(AppHarness h, SimNetwork net) async {
   expect(find.byKey(AppKeys.discoveryIpProblem('10.0.0.21')), findsNothing);
 
   await h.tap(find.byKey(AppKeys.discoveryOpen('10.0.0.21')));
+  // In a small window the amp row sits below the discovery panel.
+  await h.reveal(find.byKey(AppKeys.device('10.0.0.21')));
   expect(find.byKey(AppKeys.device('10.0.0.21')), findsOneWidget);
   await h.settle(const Duration(seconds: 3));
   expect(h.health('10.0.0.21'), FleetHealth.inSync);
