@@ -323,7 +323,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evTransportFailed => 'Netzwerk konnte nicht geöffnet werden';
 
   @override
-  String get evDeviceOnline => 'Online';
+  String get evDeviceOnline => 'Wieder online, Zustand neu gelesen';
 
   @override
   String get evDeviceUnsupported => 'Firmware nicht unterstützt, es wird nichts gesendet';
@@ -543,13 +543,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get retry => 'Erneut versuchen';
 
   @override
-  String get evWriteConfirmed => 'Bestätigt';
+  String evWriteConfirmed(String what) {
+    return '$what am Amp bestätigt';
+  }
 
   @override
-  String get evWriteDeviating => 'Wert weicht ab';
+  String evWriteDeviating(String what) {
+    return '$what: Wert weicht ab';
+  }
 
   @override
-  String get evWriteFailed => 'Nicht bestätigt';
+  String evWriteFailed(String what) {
+    return '$what: nicht bestätigt';
+  }
 
   @override
   String get evMuteAll => 'Alle Ausgänge stumm';
@@ -1333,11 +1339,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemWriteDeviatingCause =>
-      'Nach der Änderung meldet der Amp einen anderen Wert als den gesetzten. Der Amp rundet den Wert vielleicht oder lehnt ihn ab.';
+      'Die App hat den Wert gesendet und danach zurückgelesen. Der Amp meldet einen anderen Wert. Der Amp arbeitet mit seinem Wert.';
 
   @override
   String get problemWriteDeviatingAction =>
-      'Vergleiche die Werte unten. Setze den Wert erneut oder übernimm den Wert des Amps.';
+      'Amp-Wert übernehmen, wenn sein Wert passt: dann zeigt die App ihn als bestätigt. Oder den Wert erneut senden. Ein Anheben über die Lautsprecher-Grenze fragt wie auf der Limiter-Seite nach.';
 
   @override
   String get problemWriteOutOfRangeTitle => 'Wert außerhalb des Bereichs';
@@ -1464,11 +1470,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemChFaultCause =>
-      'Der Amp hat diesen Kanal in den Schutz geschaltet. Er spielt nicht.';
+      'Der Amp meldet, dass er diesen Ausgang zum Schutz abgeschaltet hat. Meist ist die Last zu niedrig, ein Kabel hat einen Kurzschluss oder der Ausgang war zu lange übersteuert.';
 
   @override
   String get problemChFaultAction =>
-      'Prüfe Lautsprecher, Kabel und Last an diesem Ausgang. Der Amp erholt sich meist von selbst, wenn die Ursache weg ist.';
+      'Lautsprecher und Kabel an diesem Ausgang prüfen. Der Amp schaltet den Ausgang selbst wieder ein, wenn der Grund weg ist. Die App sendet dafür nichts.';
 
   @override
   String get problemChShortOverloadTitle => 'Kurzschluss oder Überlast';
@@ -1912,10 +1918,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get problemsTitle => 'Aktuelle Probleme';
+  String get problemsTitle => 'Probleme';
 
   @override
-  String get problemsEmpty => 'Alles in Ordnung. Gelöste Probleme bleiben im Protokoll.';
+  String get problemsEmpty => 'Keine Probleme';
 
   @override
   String get problemsFullLog => 'Protokoll öffnen';
@@ -1959,7 +1965,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get problemSetAgain => 'Erneut senden';
 
   @override
-  String get diagSave => 'Diagnosedatei speichern';
+  String get diagSave => 'Diagnosedatei speichern …';
 
   @override
   String diagSaved(String path) {
@@ -5446,4 +5452,216 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get gateCopyNote =>
       'Auf andere Ausgänge übertragen: oben „Kanal kopieren“, dann dort einfügen.';
+
+  @override
+  String problemsEmptyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Amps verbunden, alle Werte bestätigt.',
+      one: 'Der Amp ist verbunden, alle Werte bestätigt.',
+      zero: 'Noch keine Amps in der Show.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemsHintClick => 'Klick: zur Stelle';
+
+  @override
+  String get problemsHintTap => 'Wählen: zur Stelle';
+
+  @override
+  String get problemsSectionNow => 'Jetzt';
+
+  @override
+  String get problemsSectionRecent => 'Kurz aufgetreten';
+
+  @override
+  String get problemsRecentTrail => 'seit du zuletzt geschaut hast';
+
+  @override
+  String get problemsSectionHints => 'Hinweise';
+
+  @override
+  String get problemsHintsTrail => 'nicht mitgezählt';
+
+  @override
+  String get problemsSectionResolved => 'Zuletzt gelöst';
+
+  @override
+  String problemsRecentCount(int count) {
+    return '$count kurz aufgetreten';
+  }
+
+  @override
+  String get problemSeen => 'Gesehen';
+
+  @override
+  String problemFromTo(String from, String to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String problemToday(String time) {
+    return 'heute $time';
+  }
+
+  @override
+  String problemBackOnline(String amp) {
+    return '$amp wieder online';
+  }
+
+  @override
+  String problemEnded(String title) {
+    return '$title beendet';
+  }
+
+  @override
+  String problemSinceAgo(String time, int minutes) {
+    return 'seit $time (vor $minutes Min.)';
+  }
+
+  @override
+  String problemChannelNamed(String channel, String name) {
+    return '$channel „$name“';
+  }
+
+  @override
+  String get problemSupportSummary => 'Code, IP, Firmware';
+
+  @override
+  String get problemToChannel => 'Zum Kanal';
+
+  @override
+  String get problemLoadLast => 'Last zuletzt';
+
+  @override
+  String get problemChannelTemp => 'Temperatur Kanal';
+
+  @override
+  String get problemChLoadLostTitle => 'Last verloren';
+
+  @override
+  String get problemChLoadLostCause =>
+      'An diesem Ausgang hing in dieser Sitzung schon ein Lautsprecher. Jetzt erkennt der Amp keine Last mehr: ein Stecker hat sich gelöst, ein Kabel ist defekt oder der Lautsprecher ist ausgefallen.';
+
+  @override
+  String get problemChLoadLostAction => 'Stecker, Kabel und Lautsprecher an diesem Ausgang prüfen.';
+
+  @override
+  String get eventLogAll => 'Alle';
+
+  @override
+  String get eventLogAllAmps => 'Alle Amps';
+
+  @override
+  String get eventLogColTime => 'Zeit';
+
+  @override
+  String get eventLogColAmp => 'Amp';
+
+  @override
+  String get eventLogColEvent => 'Ereignis';
+
+  @override
+  String eventLogToday(String date) {
+    return 'heute, $date';
+  }
+
+  @override
+  String get eventLogDone => 'Fertig';
+
+  @override
+  String get evDeviceOffline => 'Offline, antwortet nicht mehr';
+
+  @override
+  String evWriteDeviatingValues(String what, String sent, String amp) {
+    return '$what: Wert weicht ab (gesendet $sent, Amp $amp)';
+  }
+
+  @override
+  String evValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte',
+      one: '1 Wert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String evNamed(String text, String name) {
+    return '$text: „$name“';
+  }
+
+  @override
+  String evWith(String text, String value) {
+    return '$text: $value';
+  }
+
+  @override
+  String evAmpsFailed(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps nicht bestätigt',
+      one: '1 Amp nicht bestätigt',
+    );
+    return '$text, $_temp0';
+  }
+
+  @override
+  String evValuesDiffer(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte weichen ab',
+      one: '1 Wert weicht ab',
+    );
+    return '$text, $_temp0';
+  }
+
+  @override
+  String evChangedOnDevice(String what) {
+    return '$what am Amp geändert';
+  }
+
+  @override
+  String get evMuted => 'stumm';
+
+  @override
+  String get evUnmuted => 'laut';
+
+  @override
+  String get evBlockName => 'Name';
+
+  @override
+  String get evBlockIdentify => 'Identifizieren';
+
+  @override
+  String get problemResendHold => '2 s halten: Erneut senden';
+
+  @override
+  String get problemResendRaise =>
+      'Der Amp hat einen niedrigeren Wert. Erneut senden hebt den Limiter an: der Lautsprecher bekommt mehr Spannung.';
+
+  @override
+  String get problemResendLimiterOff =>
+      'Erneut senden schaltet den Limiter aus: er schützt den Lautsprecher dann nicht mehr.';
+
+  @override
+  String get problemResendBypass =>
+      'Erneut senden überbrückt die Filter: Weiche und PEQ wirken dann nicht mehr.';
+
+  @override
+  String get problemResendHpOff =>
+      'Erneut senden schaltet den Hochpass aus: der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+
+  @override
+  String get evDeviceError => 'Amp meldet einen Fehler';
+
+  @override
+  String get evDeviceDeviating => 'Werte weichen vom Gesendeten ab';
 }

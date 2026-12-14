@@ -323,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evTransportFailed => 'Network could not be opened';
 
   @override
-  String get evDeviceOnline => 'Online';
+  String get evDeviceOnline => 'Back online, state read again';
 
   @override
   String get evDeviceUnsupported => 'Firmware not supported, nothing is sent';
@@ -544,13 +544,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get evWriteConfirmed => 'Confirmed';
+  String evWriteConfirmed(String what) {
+    return '$what confirmed by the amp';
+  }
 
   @override
-  String get evWriteDeviating => 'Value differs';
+  String evWriteDeviating(String what) {
+    return '$what: value differs';
+  }
 
   @override
-  String get evWriteFailed => 'Not confirmed';
+  String evWriteFailed(String what) {
+    return '$what: not confirmed';
+  }
 
   @override
   String get evMuteAll => 'All outputs muted';
@@ -1330,11 +1336,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemWriteDeviatingCause =>
-      'After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.';
+      'The app sent the value and read it back afterwards. The amp reports a different value. The amp works with its own value.';
 
   @override
   String get problemWriteDeviatingAction =>
-      'Compare the values below. Set the value again, or accept the amp\'s value.';
+      'Use the amp\'s value if it fits: then the app shows it as confirmed. Or send the value again. Raising above the speaker limit asks first, as on the limiter page.';
 
   @override
   String get problemWriteOutOfRangeTitle => 'Value out of range';
@@ -1457,11 +1463,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemChFaultCause =>
-      'The amp switched this channel into protection. It does not play.';
+      'The amp reports that it switched this output off for protection. Usually the load is too low, a cable is shorted or the output was overdriven for too long.';
 
   @override
   String get problemChFaultAction =>
-      'Check speaker, cable and load on this output. The amp usually recovers by itself once the cause is gone.';
+      'Check speakers and cable on this output. The amp switches the output back on by itself once the cause is gone. The app sends nothing for that.';
 
   @override
   String get problemChShortOverloadTitle => 'Short circuit or overload';
@@ -1894,10 +1900,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get problemsTitle => 'Current problems';
+  String get problemsTitle => 'Problems';
 
   @override
-  String get problemsEmpty => 'Everything is fine. Solved problems stay in the log.';
+  String get problemsEmpty => 'No problems';
 
   @override
   String get problemsFullLog => 'Open log';
@@ -1941,7 +1947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemSetAgain => 'Send again';
 
   @override
-  String get diagSave => 'Save diagnostic file';
+  String get diagSave => 'Save diagnostic file …';
 
   @override
   String diagSaved(String path) {
@@ -5416,4 +5422,222 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gateCopyNote =>
       'To use on other outputs: “Copy channel” at the top, then paste there.';
+
+  @override
+  String problemsEmptyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count amps connected, all values confirmed.',
+      one: 'The amp is connected, all values confirmed.',
+      zero: 'No amps in the show yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemsHintClick => 'Click: go to the spot';
+
+  @override
+  String get problemsHintTap => 'Choose: go to the spot';
+
+  @override
+  String get problemsSectionNow => 'Now';
+
+  @override
+  String get problemsSectionRecent => 'Came and went';
+
+  @override
+  String get problemsRecentTrail => 'since you last looked';
+
+  @override
+  String get problemsSectionHints => 'Hints';
+
+  @override
+  String get problemsHintsTrail => 'not counted';
+
+  @override
+  String get problemsSectionResolved => 'Recently solved';
+
+  @override
+  String problemsRecentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count came and went',
+      one: '1 came and went',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemSeen => 'Seen';
+
+  @override
+  String problemFromTo(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String problemToday(String time) {
+    return 'today $time';
+  }
+
+  @override
+  String problemBackOnline(String amp) {
+    return '$amp back online';
+  }
+
+  @override
+  String problemEnded(String title) {
+    return '$title over';
+  }
+
+  @override
+  String problemSinceAgo(String time, int minutes) {
+    return 'since $time ($minutes min ago)';
+  }
+
+  @override
+  String problemChannelNamed(String channel, String name) {
+    return '$channel “$name”';
+  }
+
+  @override
+  String get problemSupportSummary => 'Code, IP, firmware';
+
+  @override
+  String get problemToChannel => 'Go to channel';
+
+  @override
+  String get problemLoadLast => 'Load last';
+
+  @override
+  String get problemChannelTemp => 'Channel temperature';
+
+  @override
+  String get problemChLoadLostTitle => 'Load lost';
+
+  @override
+  String get problemChLoadLostCause =>
+      'This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.';
+
+  @override
+  String get problemChLoadLostAction => 'Check plug, cable and speaker on this output.';
+
+  @override
+  String get eventLogAll => 'All';
+
+  @override
+  String get eventLogAllAmps => 'All amps';
+
+  @override
+  String get eventLogColTime => 'Time';
+
+  @override
+  String get eventLogColAmp => 'Amp';
+
+  @override
+  String get eventLogColEvent => 'Event';
+
+  @override
+  String eventLogToday(String date) {
+    return 'today, $date';
+  }
+
+  @override
+  String get eventLogDone => 'Done';
+
+  @override
+  String get evDeviceOffline => 'Offline, no longer answering';
+
+  @override
+  String evWriteDeviatingValues(String what, String sent, String amp) {
+    return '$what: value differs (sent $sent, amp $amp)';
+  }
+
+  @override
+  String evValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String evNamed(String text, String name) {
+    return '$text: “$name”';
+  }
+
+  @override
+  String evWith(String text, String value) {
+    return '$text: $value';
+  }
+
+  @override
+  String evAmpsFailed(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amps not confirmed',
+      one: '1 amp not confirmed',
+    );
+    return '$text, $_temp0';
+  }
+
+  @override
+  String evValuesDiffer(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values differ',
+      one: '1 value differs',
+    );
+    return '$text, $_temp0';
+  }
+
+  @override
+  String evChangedOnDevice(String what) {
+    return '$what changed on the amp';
+  }
+
+  @override
+  String get evMuted => 'muted';
+
+  @override
+  String get evUnmuted => 'unmuted';
+
+  @override
+  String get evBlockName => 'Name';
+
+  @override
+  String get evBlockIdentify => 'Identify';
+
+  @override
+  String get problemResendHold => 'Hold 2 s: send again';
+
+  @override
+  String get problemResendRaise =>
+      'The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.';
+
+  @override
+  String get problemResendLimiterOff =>
+      'Sending again switches the limiter off: the speaker is no longer protected by it.';
+
+  @override
+  String get problemResendBypass =>
+      'Sending again bypasses the filters: crossover and PEQ no longer act.';
+
+  @override
+  String get problemResendHpOff =>
+      'Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.';
+
+  @override
+  String get evDeviceError => 'Amp reports an error';
+
+  @override
+  String get evDeviceDeviating => 'Values differ from what was sent';
 }

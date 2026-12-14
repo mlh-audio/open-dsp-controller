@@ -160,7 +160,7 @@
   "evHostAdded": "Manual IP added",
   "evHostRemoved": "Manual IP removed",
   "evTransportFailed": "Network could not be opened",
-  "evDeviceOnline": "Online",
+  "evDeviceOnline": "Back online, state read again",
   "evDeviceUnsupported": "Firmware not supported, nothing is sent",
   "evUiLocked": "Operating lock: Locked (view only)",
   "evUiUnlocked": "Operating lock: Edit",
@@ -326,9 +326,9 @@
     }
   },
   "retry": "Retry",
-  "evWriteConfirmed": "Confirmed",
-  "evWriteDeviating": "Value differs",
-  "evWriteFailed": "Not confirmed",
+  "evWriteConfirmed": "{what} confirmed by the amp",
+  "evWriteDeviating": "{what}: value differs",
+  "evWriteFailed": "{what}: not confirmed",
   "evMuteAll": "All outputs muted",
   "evUnmuteAll": "All outputs unmuted",
   "channelIn": "In {number}",
@@ -817,8 +817,8 @@
   "problemWriteNoReadbackCause": "The change was sent, but reading it back from the amp failed. It is not known whether the amp took it.",
   "problemWriteNoReadbackAction": "Set the value again or wait for the next automatic read.",
   "problemWriteDeviatingTitle": "Value differs",
-  "problemWriteDeviatingCause": "After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.",
-  "problemWriteDeviatingAction": "Compare the values below. Set the value again, or accept the amp's value.",
+  "problemWriteDeviatingCause": "The app sent the value and read it back afterwards. The amp reports a different value. The amp works with its own value.",
+  "problemWriteDeviatingAction": "Use the amp's value if it fits: then the app shows it as confirmed. Or send the value again. Raising above the speaker limit asks first, as on the limiter page.",
   "problemWriteOutOfRangeTitle": "Value out of range",
   "problemWriteOutOfRangeCause": "The value is outside the range this amp accepts. Nothing was sent.",
   "problemWriteOutOfRangeAction": "Enter a value within the range shown below.",
@@ -853,8 +853,8 @@
   "problemOutModeKeptCause": "The amp kept its previous output mode after the change.",
   "problemOutModeKeptAction": "Check the mode on the amp and try again. If it stays, save a diagnostic file and send it to support.",
   "problemChFaultTitle": "Channel protection",
-  "problemChFaultCause": "The amp switched this channel into protection. It does not play.",
-  "problemChFaultAction": "Check speaker, cable and load on this output. The amp usually recovers by itself once the cause is gone.",
+  "problemChFaultCause": "The amp reports that it switched this output off for protection. Usually the load is too low, a cable is shorted or the output was overdriven for too long.",
+  "problemChFaultAction": "Check speakers and cable on this output. The amp switches the output back on by itself once the cause is gone. The app sends nothing for that.",
   "problemChShortOverloadTitle": "Short circuit or overload",
   "problemChShortOverloadCause": "The amp detects a short circuit or too low an impedance on this output.",
   "problemChShortOverloadAction": "Check the speaker cable for a short and the total impedance of the connected speakers.",
@@ -984,8 +984,8 @@
       }
     }
   },
-  "problemsTitle": "Current problems",
-  "problemsEmpty": "Everything is fine. Solved problems stay in the log.",
+  "problemsTitle": "Problems",
+  "problemsEmpty": "No problems",
   "problemsFullLog": "Open log",
   "problemSince": "since {time}",
   "@problemSince": {
@@ -1006,7 +1006,7 @@
   "problemShowMe": "Show me",
   "problemAcceptDevice": "Use amp value",
   "problemSetAgain": "Send again",
-  "diagSave": "Save diagnostic file",
+  "diagSave": "Save diagnostic file …",
   "diagSaved": "Diagnostic file saved: {path}",
   "@diagSaved": {
     "placeholders": {
@@ -3746,5 +3746,215 @@
   },
   "gateTurnOff": "Switch gate off",
   "gateFactoryNote": "After a factory reset the gate is on at every output.",
-  "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there."
+  "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there.",
+  "problemsEmptyBody": "{count, plural, =0{No amps in the show yet.} =1{The amp is connected, all values confirmed.} other{All {count} amps connected, all values confirmed.}}",
+  "@problemsEmptyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "problemsHintClick": "Click: go to the spot",
+  "problemsHintTap": "Choose: go to the spot",
+  "problemsSectionNow": "Now",
+  "problemsSectionRecent": "Came and went",
+  "problemsRecentTrail": "since you last looked",
+  "problemsSectionHints": "Hints",
+  "problemsHintsTrail": "not counted",
+  "problemsSectionResolved": "Recently solved",
+  "problemsRecentCount": "{count, plural, =1{1 came and went} other{{count} came and went}}",
+  "@problemsRecentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "problemSeen": "Seen",
+  "problemFromTo": "{from} to {to}",
+  "@problemFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "problemToday": "today {time}",
+  "@problemToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "problemBackOnline": "{amp} back online",
+  "@problemBackOnline": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "problemEnded": "{title} over",
+  "@problemEnded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "problemSinceAgo": "since {time} ({minutes} min ago)",
+  "@problemSinceAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "problemChannelNamed": "{channel} “{name}”",
+  "@problemChannelNamed": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemSupportSummary": "Code, IP, firmware",
+  "problemToChannel": "Go to channel",
+  "problemLoadLast": "Load last",
+  "problemChannelTemp": "Channel temperature",
+  "problemChLoadLostTitle": "Load lost",
+  "problemChLoadLostCause": "This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.",
+  "problemChLoadLostAction": "Check plug, cable and speaker on this output.",
+  "eventLogAll": "All",
+  "eventLogAllAmps": "All amps",
+  "eventLogColTime": "Time",
+  "eventLogColAmp": "Amp",
+  "eventLogColEvent": "Event",
+  "eventLogToday": "today, {date}",
+  "@eventLogToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventLogDone": "Done",
+  "evDeviceOffline": "Offline, no longer answering",
+  "@evWriteConfirmed": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@evWriteDeviating": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "evWriteDeviatingValues": "{what}: value differs (sent {sent}, amp {amp})",
+  "@evWriteDeviatingValues": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "@evWriteFailed": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "evValues": "{count, plural, =1{1 value} other{{count} values}}",
+  "@evValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evNamed": "{text}: “{name}”",
+  "@evNamed": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "evWith": "{text}: {value}",
+  "@evWith": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "evAmpsFailed": "{text}, {count, plural, =1{1 amp not confirmed} other{{count} amps not confirmed}}",
+  "@evAmpsFailed": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evValuesDiffer": "{text}, {count, plural, =1{1 value differs} other{{count} values differ}}",
+  "@evValuesDiffer": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evChangedOnDevice": "{what} changed on the amp",
+  "@evChangedOnDevice": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "evMuted": "muted",
+  "evUnmuted": "unmuted",
+  "evBlockName": "Name",
+  "evBlockIdentify": "Identify",
+  "problemResendHold": "Hold 2 s: send again",
+  "problemResendRaise": "The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.",
+  "problemResendLimiterOff": "Sending again switches the limiter off: the speaker is no longer protected by it.",
+  "problemResendBypass": "Sending again bypasses the filters: crossover and PEQ no longer act.",
+  "problemResendHpOff": "Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.",
+  "evDeviceError": "Amp reports an error",
+  "evDeviceDeviating": "Values differ from what was sent"
 }

@@ -680,6 +680,11 @@ class AppShellState extends State<AppShell> {
             _stricter(OperatingLevel.locked),
         const SingleActivator(LogicalKeyboardKey.keyL, control: true, alt: true): () =>
             _stricter(OperatingLevel.locked),
+        // The log (design v4 9): ⇧⌘L opens and closes it.
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true, shift: true): () =>
+            logOpen.value = !logOpen.value,
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true, shift: true): () =>
+            logOpen.value = !logOpen.value,
         // Mute all (⇧⌘M) never mutes directly: it opens the 1 s hold.
         const SingleActivator(LogicalKeyboardKey.keyM, meta: true, shift: true): () =>
             MuteAllButton.openHoldDialog(context, _c),

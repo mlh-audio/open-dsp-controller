@@ -98,7 +98,9 @@ abstract final class Diagnostics {
     final hostOf = {for (final d in devices) d.displayName: d.host};
     b.writeln('== event log (${events.length}, ${fromDisk ? 'from disk' : 'this session'})');
     for (final e in events) {
-      b.writeln(_line(e, e.device == null ? null : hostOf[e.device] ?? _ipOrAmp(e.device!)));
+      b.writeln(
+        _line(e, e.host ?? (e.device == null ? null : hostOf[e.device] ?? _ipOrAmp(e.device!))),
+      );
     }
     return b.toString();
   }
@@ -122,6 +124,11 @@ abstract final class Diagnostics {
     ?e.code?.id,
     // Show names are the user's own words.
     if (e.kind != EventKind.showOpened && e.kind != EventKind.showOpenFailed) ?e.detail,
+    // Channel, block and value; never the user's own names.
+    if (e.subject != null)
+      ({
+        ...e.subject!.toJson(),
+      }..remove('name')).entries.map((x) => '${x.key}=${x.value}').join(' '),
   ].join('\t');
 
   /// An amp of an earlier show: its IP address if the log has one, else

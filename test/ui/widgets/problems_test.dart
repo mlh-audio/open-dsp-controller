@@ -1,19 +1,23 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:material_ui/material_ui.dart' show Locale, Text;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/diagnostics.dart';
 import 'package:open_dsp_controller/app/error_handlers.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
+import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/l10n/app_localizations.dart';
 import 'package:open_dsp_controller/ui/app.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/log_texts.dart';
 import 'package:open_dsp_controller/ui/problem_texts.dart';
 import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
+import 'package:open_dsp_controller/ui/widgets/hold_button.dart';
 
 import '../support/app_harness.dart';
 
@@ -85,6 +89,9 @@ void main() {
     await h.tap(find.byKey(AppKeys.problemCounter));
     await h.tap(find.byKey(AppKeys.problemHelp(key)));
     expect(find.byKey(AppKeys.problemHelpSheet), findsOneWidget);
+    // Code, IP and firmware are folded under "Für den Support".
+    expect(find.textContaining(ProblemCode.devOffline.id), findsNothing);
+    await h.tap(find.byKey(AppKeys.problemSupport));
     expect(find.textContaining(ProblemCode.devOffline.id), findsOneWidget);
     expect(find.byKey(AppKeys.problemRetry), findsOneWidget);
     await h.tap(find.byKey(AppKeys.problemHelpClose));
@@ -123,6 +130,110 @@ void main() {
     await h.tap(find.byKey(AppKeys.problemAccept));
     expect(store.stateOf(p), ParameterSyncState.confirmed);
     expect(h.controller.problems.current.map((x) => x.key), isNot(contains(key)));
+  });
+
+  testApp('a fault that came and went unseen stays until "Gesehen"', (h) async {
+    final host = DemoFleet.hosts[1];
+    final key = 'ch:$host:1:${ProblemCode.chFault.id}';
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.channelStatus, 2));
+    await h.settle(const Duration(seconds: 1));
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.normal));
+    await h.settle(const Duration(seconds: 1));
+    final center = h.controller.problems;
+    expect(center.count, 0);
+    expect(center.recent.map((e) => e.key), [key]);
+    // The log has both: the fault with its channel, and its end.
+    final texts = h.controller.eventLog.events.map((e) => e.kind).toList();
+    expect(texts, containsAllInOrder([EventKind.problem, EventKind.problemEnded]));
+
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    expect(find.byKey(AppKeys.problemRecent(key)), findsOneWidget);
+    expect(find.byKey(AppKeys.problemListEmpty), findsNothing);
+    await h.tap(find.byKey(AppKeys.problemSeen(key)));
+    expect(center.recent, isEmpty);
+    expect(center.resolved.map((e) => e.key), [key]);
+    expect(find.byKey(AppKeys.problemListEmpty), findsOneWidget);
+    expect(find.byKey(AppKeys.problemResolved(key)), findsOneWidget);
+  });
+
+  testApp('a fault seen while it lasted goes straight to "Zuletzt gelöst"', (h) async {
+    final host = DemoFleet.hosts[1];
+    final key = 'ch:$host:1:${ProblemCode.chFault.id}';
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.channelStatus, 2));
+    await h.settle(const Duration(seconds: 1));
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    expect(find.byKey(AppKeys.problemItem(key)), findsOneWidget);
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.normal));
+    await h.settle(const Duration(seconds: 1));
+    expect(h.controller.problems.recent, isEmpty);
+    expect(h.controller.problems.resolved.map((e) => e.key), [key]);
+  });
+
+  testApp('open load: a hint on a spare output, a warning when a load is lost', (h) async {
+    final host = DemoFleet.hosts[2];
+    // The output drove a load (current flows), then reports open load.
+    h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.channelStatus, 3));
+    await h.settle(const Duration(seconds: 1));
+    final lost = 'ch:$host:1:${ProblemCode.chLoadLost.id}';
+    expect(h.controller.problems.current.map((p) => p.key), contains(lost));
+    expect(h.controller.problems.worst, ProblemSeverity.warning);
+  });
+
+  testApp('the log speaks the user\'s language, never parameter names', (h) async {
+    final host = DemoFleet.hosts.first;
+    // Fleet writes finish with the simulated network: let time run instead
+    // of awaiting them (an await here never returns in a widget test).
+    unawaited(h.controller.fleet!.setOutputVolume(host, 0, -12));
+    await h.settle(const Duration(seconds: 2));
+    unawaited(h.controller.fleet!.setParameter(host, DeviceParameter.noiseGate(0), true));
+    await h.settle(const Duration(seconds: 2));
+    final texts = LogTexts(
+      lookupAppLocalizations(const Locale('de')),
+      'de',
+      fleet: h.controller.fleet,
+    );
+    final lines = h.controller.eventLog.events.map(texts.event).toList();
+    expect(lines.join('\n'), isNot(contains('noiseGate')));
+    expect(lines.join('\n'), isNot(contains('out1')));
+    expect(lines, contains(endsWith('Pegel −12,0 dB am Amp bestätigt')));
+    expect(lines, contains(endsWith('Gate an am Amp bestätigt')));
+
+    // The status bar shows the latest entry in the same words.
+    final latest = h.tester.widget<Text>(find.byKey(AppKeys.eventLogLatest));
+    expect(latest.data, isNot(contains('=')));
+  });
+
+  testApp('the log opens as a table with filters', (h) async {
+    h.demo.setScenario(DemoFleet.hosts[1], const DemoScenario(DemoScenarioKind.channelStatus, 2));
+    await h.settle(const Duration(seconds: 1));
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    await h.tap(find.byKey(AppKeys.problemFullLog));
+    expect(find.byKey(AppKeys.eventLogOnlyProblems), findsOneWidget);
+    final all = find.byKey(AppKeys.eventLogRow(0));
+    expect(all, findsOneWidget);
+    await h.tap(find.byKey(AppKeys.eventLogShowProblems));
+    expect(find.textContaining('Kanalschutz aktiv'), findsWidgets);
+  }, settings: const AppSettings(language: AppLanguage.german));
+
+  testApp('sending a lower limiter again is a red 2 s hold', (h) async {
+    final host = DemoFleet.hosts.first;
+    final d = h.controller.fleet!.device(host)!;
+    final store = d.parameters!.store;
+    final p = DeviceParameter.limiter(ParameterKind.peakThreshold, 0);
+    final amp = d.value(p)! as double;
+    store.beginWrite(p, amp + 10);
+    store.finishWrite(p, image: store.image);
+    h.controller.problems.refresh();
+    await h.settle();
+    final key = 'par:$host:${p.name}:${ProblemCode.writeDeviating.id}';
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    await h.tap(find.byKey(AppKeys.problemHelp(key)));
+    expect(find.byKey(AppKeys.problemValues), findsOneWidget);
+    expect(find.byKey(AppKeys.problemResendWarning), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is HoldButton && w.key == AppKeys.problemSetAgain),
+      findsOneWidget,
+    );
   });
 
   testApp('an unexpected error is listed once and can be cleared', (h) async {

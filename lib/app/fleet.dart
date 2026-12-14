@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
+import 'event_log.dart' show LogBlock, LogSubject;
 import 'undo_history.dart';
 
 /// One amp the app opened (manual IP, or picked from the discovery list),
@@ -399,8 +400,15 @@ class Fleet extends ChangeNotifier {
   /// Called when a device's overall state changes (event log).
   void Function(FleetDevice device, FleetHealth from, FleetHealth to)? onHealthChanged;
 
-  /// Called after every quick-control write (event log).
-  void Function(FleetDevice device, FleetWriteKind kind, String what, ParameterWriteResult result)?
+  /// Called after every quick-control write (event log): [what] names the
+  /// values in parts for the user's language, [technical] for diagnostics.
+  void Function(
+    FleetDevice device,
+    FleetWriteKind kind,
+    LogSubject what,
+    String technical,
+    ParameterWriteResult result,
+  )?
   onWrite;
 
   /// Called after every FIR load or remove (event log, problems).
@@ -712,7 +720,8 @@ class Fleet extends ChangeNotifier {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable || target.isEmpty) return null;
-    final what = 'out${ch + 1}.limiter $target';
+    final technical = 'out${ch + 1}.limiter $target';
+    final what = LogSubject.ofValues(_limiterValues(ch, target));
     LimiterWriteResult refused(String message, AppProblem? problem) {
       final r = LimiterWriteResult(
         channel: ch,
@@ -722,7 +731,7 @@ class Fleet extends ChangeNotifier {
         error: message,
         problem: problem,
       );
-      onWrite?.call(d, FleetWriteKind.channel, what, _asWrite(r.ok, r.error, r.problem));
+      onWrite?.call(d, FleetWriteKind.channel, what, technical, _asWrite(r.ok, r.error, r.problem));
       return r;
     }
 
@@ -754,10 +763,27 @@ class Fleet extends ChangeNotifier {
       d,
       FleetWriteKind.channel,
       what,
+      technical,
       _asWrite(r.ok, r.error, r.problem, verified: r.readBackVerified, rounds: r.rounds),
     );
     notifyListeners();
     return r;
+  }
+
+  /// The values of a limiter write, for the event log.
+  static Map<DeviceParameter, Object?> _limiterValues(int ch, LimiterTarget t) {
+    DeviceParameter p(ParameterKind k) => DeviceParameter.limiter(k, ch);
+    return {
+      if (t.rmsAttackMs != null) p(ParameterKind.rmsAttack): t.rmsAttackMs,
+      if (t.rmsRelease != null) p(ParameterKind.rmsRelease): t.rmsRelease,
+      if (t.rmsThresholdVrms != null) p(ParameterKind.rmsThreshold): t.rmsThresholdVrms,
+      if (t.rmsBypass != null) p(ParameterKind.rmsBypass): t.rmsBypass,
+      if (t.peakHoldMs != null) p(ParameterKind.peakHold): t.peakHoldMs,
+      if (t.peakDecayMs != null) p(ParameterKind.peakDecay): t.peakDecayMs,
+      if (t.peakThresholdVp != null) p(ParameterKind.peakThreshold): t.peakThresholdVp,
+      if (t.peakBypass != null) p(ParameterKind.peakBypass): t.peakBypass,
+      if (t.rmsAuto != null) p(ParameterKind.rmsAuto): t.rmsAuto,
+    };
   }
 
   /// Writes the stored peak threshold of output [ch] again (spec 5.5).
@@ -772,6 +798,12 @@ class Fleet extends ChangeNotifier {
     onWrite?.call(
       d,
       FleetWriteKind.channel,
+      LogSubject(
+        channel: ch,
+        io: ChannelIo.output,
+        block: LogBlock.limiter,
+        parameter: ParameterKind.peakThreshold,
+      ),
       'out${ch + 1}.peakThreshold again',
       _asWrite(r.ok, r.error, r.problem),
     );
@@ -962,6 +994,7 @@ class Fleet extends ChangeNotifier {
     onWrite?.call(
       d,
       FleetWriteKind.channel,
+      LogSubject(channel: ch, io: ChannelIo.output, block: LogBlock.output),
       'out${ch + 1}.outputMode=${mode.name}',
       _asWrite(r.error == null && stored, r.error, r.problem),
     );
@@ -1077,6 +1110,7 @@ class Fleet extends ChangeNotifier {
     onWrite?.call(
       d,
       FleetWriteKind.channel,
+      LogSubject(block: LogBlock.identify, value: on),
       'identify=$on',
       _asWrite(r.verified, r.error, r.problem, rounds: r.attempts),
     );
@@ -1308,7 +1342,7 @@ class Fleet extends ChangeNotifier {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable) return null;
-    final what = values.entries.map((e) => '${e.key.name}=${e.value}').join(', ');
+    final technical = values.entries.map((e) => '${e.key.name}=${e.value}').join(', ');
     // Confirmed values before the write, for undo (standby is not undone:
     // it has its own confirmation, spec 9).
     final before = <DeviceParameter, Object>{};
@@ -1329,7 +1363,7 @@ class Fleet extends ChangeNotifier {
         error: e.message,
         problem: e.problem,
       );
-      onWrite?.call(d, kind, what, r);
+      onWrite?.call(d, kind, LogSubject.ofValues(values), technical, r);
       return r;
     }
     notifyListeners();
@@ -1347,7 +1381,7 @@ class Fleet extends ChangeNotifier {
         );
       }
     }
-    onWrite?.call(d, kind, what, r);
+    onWrite?.call(d, kind, LogSubject.ofValues(values, deviating: r.deviating), technical, r);
     notifyListeners();
     return r;
   }
@@ -1631,7 +1665,7 @@ class Fleet extends ChangeNotifier {
     }
     for (final r in results) {
       final res = r.result;
-      if (res != null) onWrite?.call(r.device, kind, '', res);
+      if (res != null) onWrite?.call(r.device, kind, const LogSubject(count: 0), '', res);
     }
     notifyListeners();
     return results;
