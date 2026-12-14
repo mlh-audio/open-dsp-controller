@@ -40,6 +40,77 @@ mac_42d, mac_42e, mac_43, ipad_32, ipad_33).
 #### Removed
 - The shared output EQ editor (`EqEditorMode.combined`).
 
+### R11a: problem list, problem details and log
+
+Design v4 step R11, part a (DECISIONS 9; mockups mac_53, mac_53b-e,
+ipad_43, ipad_43b, ipad_43c).
+
+#### Added
+- Problem list in three sections: JETZT (warnings and errors, counted),
+  KURZ AUFGETRETEN (amp and channel problems that came and went while
+  nobody looked at the list; they stay until "Gesehen") and HINWEISE
+  ("nicht mitgezählt"). Empty: "Keine Probleme" with the last solved
+  problems ("Zuletzt gelöst"). Inline actions only where safe: "Erneut
+  verbinden" (offline amp) and "Erneut versuchen" (mute all that did not
+  reach every amp). The counter shows "n kurz aufgetreten" when nothing
+  counts right now but something came and went unseen.
+- Open load: a channel that drove a load in this session and then reports
+  open load is a warning "Last verloren" (`CH_LOAD_LOST`); a spare output
+  stays a hint (derived; open-load detection to be confirmed on an amp).
+- Problem details: amp, channel ("Ausgang 2 „Delay L“"), block and "seit
+  14:03 (vor 4 Min.)"; useful values in a box (last load, channel
+  temperature with violet ?); code, IP, firmware and technical text folded
+  under "Für den Support". "Diagnosedatei speichern …" on the side,
+  "Schließen" and one action ("Zum Kanal", "Erneut verbinden" …) on the
+  main side (Windows reversed).
+- "Wert weicht ab": Gesendet / Amp meldet (orange) / Versuche, "Amp-Wert
+  übernehmen" and "Erneut senden". Sending again is a red 2 s hold with a
+  consequence sentence when it would raise a limiter, switch a limiter or
+  the high-pass off, or bypass the filters.
+- Log as a table above the status bar: Zeit · glyph · Amp · Ereignis,
+  newest first, "Alle / Nur Probleme", amp filter, "Diagnosedatei speichern
+  …", "Ansicht leeren" (the log on disk stays). iPad: a sheet with
+  "Fertig". ⇧⌘L (Ctrl+Shift+L) opens and closes it.
+- Channel problems are logged when they start and when they end
+  ("Sub L · Übertemperatur", "Sub L · Übertemperatur beendet").
+
+#### Changed
+- Log and status bar speak the user's language: "Top L · Pegel −3,0 dB am
+  Amp bestätigt", "Top L · Limiter: Wert weicht ab (gesendet 40,0 Vp, Amp
+  36,0 Vp)" instead of developer text such as "Bestätigt:
+  out1.noiseGate=true". Events carry channel, block and value
+  (`LogSubject`); the technical text stays for the diagnostic file only.
+- Texts: "Wert weicht ab" cause and next step and "Kanalschutz aktiv"
+  cause and next step as in the mockups; "Diagnosedatei speichern …".
+### R10a: group page (design v4)
+
+Design v4 step R10, part a (DECISIONS 6; mockups mac_50, mac_50b, ipad_40).
+
+#### Added
+- Group header in the top bar: name, "Gruppe · n Kanäle in n Amps · am Amp
+  bestätigt hh:mm" and a "…" menu (Umbenennen, Kanäle hinzufügen, Gruppe
+  löschen); a double click on the name renames.
+- Kanäle table: Kanal, Amp · Ausgang (iPad: second line), signal meter with
+  dBFS, Zustand (write problem with Wiederholen, else "Limiter greift ein"
+  or the channel state), Pegel, M per channel, Gruppen-EQ ("Bänder 7, 8",
+  "herausgenommen · Wieder aufnehmen", bands in use) and a row "…" (Kanal
+  öffnen, aus Gruppen-EQ herausnehmen, aus Gruppe entfernen).
+- Deleting a group and removing a channel from a group can be undone (show
+  only, nothing is sent to an amp; new show-only undo step).
+- Goldens for iPad landscape, the delete question and a band in use.
+
+#### Changed
+- Gruppenpegel: one row with value, −1 / +1, a linear slider −60 … +12 dB
+  with scale, and M with a partial state (half red when some members are
+  muted).
+- Gruppen-EQ: "nutzt Band 7 und 8 jedes Kanals" + "Bänder ändern …" (1 to
+  4 bands, the band count follows) instead of the band count segments;
+  one row per band with boxed fields, the curve with dB/Hz axes, one note.
+- Delete question names the channels and says it can be undone (blue
+  button, no hold: data only, DECISIONS 14).
+- No inspector on the group page (DECISIONS: inspector only on the
+  overview and the live page).
+
 ### R7a: output Gate page and slim speaker preset bar
 
 Design v4 step R7, part a (DECISIONS 4a, 4b preset bar; mockups mac_41,
