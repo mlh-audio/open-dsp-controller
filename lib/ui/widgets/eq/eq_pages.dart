@@ -1303,8 +1303,32 @@ class _PeqTable extends StatelessWidget {
       _state = 28,
       _owner = 170;
 
+  /// Narrowest width the columns fit in (type column at least 110); a
+  /// narrower window scrolls the table sideways instead of clipping it.
+  double get _minWidth =>
+      _on +
+      _band +
+      110 +
+      _freq +
+      _gain +
+      _q +
+      _state +
+      5 * AppSpace.s +
+      (groupName != null ? _owner + AppSpace.s : 0);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final table = _table(context);
+      if (box.maxWidth >= _minWidth) return table;
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(width: _minWidth, child: table),
+      );
+    },
+  );
+
+  Widget _table(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final head = AppText.label.copyWith(color: t.textSecondary);
