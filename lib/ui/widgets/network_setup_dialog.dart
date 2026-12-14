@@ -8,6 +8,7 @@ import '../problem_texts.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
+import 'hold_button.dart';
 
 /// Changes the network setup of one amp (U8, newer platform): edit (DHCP
 /// or static), confirm with before/after, then run [NetworkChange] and show
@@ -460,7 +461,15 @@ class _NetworkSetupDialogState extends State<NetworkSetupDialog> {
         onPressed: () => setState(() => _step = _Step.edit),
         child: Text(l10n.networkBack),
       ),
-      FilledButton(key: AppKeys.networkApply, onPressed: _apply, child: Text(l10n.networkApply)),
+      // Level 2 (the amp is gone for a moment, DECISIONS 5 / mac_17).
+      HoldButton(
+        key: AppKeys.networkApply,
+        icon: Icons.touch_app_outlined,
+        label: l10n.ampNetworkHold,
+        text: l10n.ampNetworkHold,
+        hold: const Duration(seconds: 2),
+        onConfirmed: _apply,
+      ),
     ];
   }
 

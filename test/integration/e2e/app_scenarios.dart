@@ -488,7 +488,7 @@ Future<void> deviceSlots(AppRig rig, String host, Backend b) async {
     expect(s?.problem?.code, ProblemCode.sceneSaveUnconfirmed);
     await waitControllable(rig, host);
     final c = await rig.app.clearDeviceSlotNames(host);
-    expect(c?.ok, isTrue, reason: '$c');
+    expect(c?.result.ok, isTrue, reason: '$c');
     return;
   }
   expect(s?.ok, isTrue, reason: '$s');
@@ -501,7 +501,7 @@ Future<void> deviceSlots(AppRig rig, String host, Backend b) async {
   expect(d.outputVolume(0), -11);
   await waitControllable(rig, host);
   final c = await rig.app.clearDeviceSlotNames(host);
-  expect(c?.ok, isTrue, reason: '$c');
+  expect(c?.result.ok, isTrue, reason: '$c');
 }
 
 /// Preset (.sd) files: export (with FIR), import again, verified.

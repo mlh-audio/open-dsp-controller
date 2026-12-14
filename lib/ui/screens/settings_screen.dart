@@ -78,17 +78,6 @@ class SettingsScreen extends StatelessWidget {
           value: s.muteDuringFirLoad,
           onChanged: (v) => update(s.copyWith(muteDuringFirLoad: v)),
         ),
-        _Choice<LegacyFileConversion>(
-          key: AppKeys.settingsLegacyConversion,
-          title: l10n.settingsLegacyConversion,
-          value: s.legacyFileConversion,
-          itemKey: (v) => ValueKey('settings_legacy_conversion_${v.name}'),
-          items: {
-            LegacyFileConversion.firmwareConverts: l10n.conversionFirmware,
-            LegacyFileConversion.takeLiterally: l10n.conversionLiteral,
-          },
-          onChanged: (v) => update(s.copyWith(legacyFileConversion: v)),
-        ),
         _Section(l10n.settingsDiagnostics),
         ListTile(
           key: AppKeys.settingsCopyLog,

@@ -1,21 +1,24 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
 import '../../app/fleet.dart';
-import '../../app/settings.dart';
 import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
-import 'dynamics_panels.dart';
+import 'device_panel.dart';
+import 'hold_button.dart';
+import 'state_badges.dart';
 
-/// `Device › Tools` (addendum 4.3, spec 8.1/8.2): the amp's own scene slots
-/// and preset (.sd) files. Not part of the main flow: show scenes live
-/// under Scenes. Offline nothing here is offered (nothing is sent).
+/// "Speicherplätze und Dateien im Amp" on the amp page (design v4,
+/// DECISIONS 5 and 16; was "Werkzeuge"): the amp's own memory slots and
+/// preset (.sd) files. Show scenes live under Scenes. Offline nothing here
+/// is offered (nothing is sent).
 class DeviceToolsSection extends StatelessWidget {
   const DeviceToolsSection({super.key, required this.controller, required this.device});
 
@@ -24,47 +27,65 @@ class DeviceToolsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
     final l10n = context.l10n;
     final host = device.host;
     final offline = controller.mode == AppMode.offline;
     final can = !offline && device.controllable && device.sceneJob == null && !controller.uiLocked;
-    return BlockSection(
+    final dir = device.sceneDirectory;
+    return AmpSection(
       key: AppKeys.toolsSection(host),
-      title: l10n.toolsTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
+      title: l10n.ampFilesTitle,
+      children: [
+        AmpRow(
+          label: l10n.ampSlots,
+          help: l10n.ampSlotsHelp,
+          child: Wrap(
+            spacing: AppSpace.m,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton(
+                key: AppKeys.toolsSlots(host),
+                onPressed: can ? () => showDeviceSlotsDialog(context, controller, host) : null,
+                child: Text(l10n.ampSlotsOpen),
+              ),
+              if (dir != null && !offline)
+                Text(
+                  l10n.ampSlotsSummary(dir.slotCount, dir.used.length),
+                  key: AppKeys.toolsSlotSummary(host),
+                  style: AppText.label.copyWith(color: t.textTertiary),
+                ),
+            ],
+          ),
+        ),
+        AmpRow(
+          label: l10n.ampPresetFile,
+          child: Wrap(
             spacing: AppSpace.s,
             runSpacing: AppSpace.s,
             children: [
-              OutlinedButton.icon(
-                key: AppKeys.toolsSlots(host),
-                onPressed: can ? () => showDeviceSlotsDialog(context, controller, host) : null,
-                icon: const Icon(Icons.view_list_outlined, size: 18),
-                label: Text(l10n.toolsSlots),
-              ),
-              OutlinedButton.icon(
-                key: AppKeys.toolsExport(host),
-                onPressed: can ? () => exportPresetWithDialog(context, controller, device) : null,
-                icon: const Icon(Icons.file_download_outlined, size: 18),
-                label: Text(l10n.toolsExport),
-              ),
-              OutlinedButton.icon(
+              OutlinedButton(
                 key: AppKeys.toolsImport(host),
                 onPressed: can ? () => importPresetWithDialog(context, controller, device) : null,
-                icon: const Icon(Icons.file_upload_outlined, size: 18),
-                label: Text(l10n.toolsImport),
+                child: Text(l10n.ampImport),
+              ),
+              OutlinedButton(
+                key: AppKeys.toolsExport(host),
+                onPressed: can ? () => exportPresetWithDialog(context, controller, device) : null,
+                child: Text(l10n.ampExport),
               ),
             ],
           ),
-          if (device.sceneJob != null) ...[
-            const SizedBox(height: AppSpace.s),
-            _Busy(_jobText(context, device.sceneJob!), key: AppKeys.toolsBusy(host)),
-          ],
-          BlockNote(offline ? l10n.toolsOffline : l10n.toolsIntro),
+        ),
+        if (device.sceneJob != null) ...[
+          const SizedBox(height: AppSpace.s),
+          _Busy(_jobText(context, device.sceneJob!), key: AppKeys.toolsBusy(host)),
         ],
-      ),
+        AmpNote(
+          offline ? l10n.toolsOffline : l10n.ampFilesNote,
+          level: offline ? StatusLevel.offline : StatusLevel.info,
+        ),
+      ],
     );
   }
 }
@@ -104,9 +125,60 @@ void _snack(BuildContext context, String text) {
       ?.showSnackBar(SnackBar(content: Text(text, key: AppKeys.toolsMessage)));
 }
 
-// -- Device slots ------------------------------------------------------------
+/// The hold button of a dialog: blue (level 2) or red with the consequence
+/// named next to it (level 3, DECISIONS 14).
+Widget _hold({
+  required Key key,
+  required String text,
+  required bool danger,
+  required VoidCallback onConfirmed,
+  bool enabled = true,
+}) => HoldButton(
+  key: key,
+  icon: Icons.touch_app_outlined,
+  label: text,
+  text: text,
+  hold: const Duration(seconds: 2),
+  level: danger ? HoldLevel.danger : HoldLevel.confirm,
+  enabled: enabled,
+  onConfirmed: onConfirmed,
+);
 
-/// The amp's scene slot list: recall, save here, clear all names.
+/// The consequence sentences of [changes] (limiter rises, high-pass gone)
+/// with the channel names of [device].
+List<String> dangerLines(BuildContext context, FleetDevice device, StateChanges changes) {
+  final l10n = context.l10n;
+  final locale = Localizations.localeOf(context).toString();
+  String v(double x) => formatNumber(x, locale);
+  return [
+    if (changes.limiterRises.isNotEmpty)
+      l10n.ampLimiterRises(
+        [
+          for (final r in changes.limiterRises)
+            r.turnedOff
+                ? l10n.ampLimiterOff(
+                    channelName(context, device, r.channel),
+                    r.peak ? l10n.limiterPeak : l10n.limiterRms,
+                  )
+                : l10n.ampLimiterRise(
+                    channelName(context, device, r.channel),
+                    v(r.from!),
+                    v(r.to!),
+                    r.peak ? 'Vp' : 'Vrms',
+                  ),
+        ].join(', '),
+      ),
+    if (changes.highPassRemoved.isNotEmpty)
+      l10n.ampHighPassGone(
+        [for (final ch in changes.highPassRemoved) channelName(context, device, ch)].join(', '),
+      ),
+  ];
+}
+
+// -- Memory slots ---------------------------------------------------------------
+
+/// The amp's memory slot list (mac_60): recall, save here, delete all
+/// names.
 Future<void> showDeviceSlotsDialog(BuildContext context, AppController controller, String host) =>
     showDialog<void>(
       context: context,
@@ -125,6 +197,12 @@ class _SlotsDialog extends StatefulWidget {
 class _SlotsDialogState extends State<_SlotsDialog> {
   String? _result;
   bool _failed = false;
+  List<String> _extra = const [];
+
+  /// After a recall that raised a limiter or removed a high-pass: the
+  /// state from before, offered as "Zurück zum vorherigen Stand".
+  Uint8List? _before;
+  bool _restoring = false;
 
   @override
   void initState() {
@@ -134,24 +212,18 @@ class _SlotsDialogState extends State<_SlotsDialog> {
     });
   }
 
-  FleetDevice? get _device =>
-      widget.controller.fleet?.devices.where((d) => d.host == widget.host).firstOrNull;
+  FleetDevice? get _device => widget.controller.fleet?.device(widget.host);
 
   /// Show scene stored in [slot] of this amp, if any.
-  String? _showScene(int slot) {
-    final amp = widget.controller.show?.ampOf(widget.host);
-    if (amp == null) return null;
-    return widget.controller.scenes.scenes
-        .where((s) => s.slot == slot && s.storedIn.contains(amp.id))
-        .firstOrNull
-        ?.name;
-  }
+  ShowScene? _showScene(int slot) =>
+      widget.controller.showScenesIn(widget.host).where((s) => s.slot == slot).firstOrNull;
 
-  void _done(String text, {bool failed = false}) {
+  void _done(String text, {bool failed = false, List<String> extra = const []}) {
     if (!mounted) return;
     setState(() {
       _result = text;
       _failed = failed;
+      _extra = extra;
     });
   }
 
@@ -165,100 +237,163 @@ class _SlotsDialogState extends State<_SlotsDialog> {
         key: AppKeys.slotRecallDialog,
         title: Text(l10n.slotRecallTitle(slot.index + 1, slot.name ?? '')),
         content: SizedBox(
-          width: 420,
+          width: 480,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.slotRecallBody),
-              if (d.carriesSignal) BlockNote(l10n.sceneSignalNote, icon: Icons.graphic_eq),
+              Text(l10n.ampSlotRecallBody),
+              AmpNote(l10n.ampSlotRecallOnlyName),
+              AmpNote(l10n.ampSlotRecallCheck),
+              if (d.carriesSignal) AmpNote(l10n.ampSignalDropout, level: StatusLevel.unverified),
             ],
           ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
+          _hold(
             key: AppKeys.slotRecallConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.slotRecall),
+            text: l10n.ampSlotRecallHold,
+            danger: false,
+            onConfirmed: () => Navigator.of(context).pop(true),
           ),
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
+    final before = d.parameters?.store.image;
+    setState(() => _before = null);
     final r = await widget.controller.recallDeviceSlot(widget.host, slot.index, slot.name ?? '');
-    if (r == null) return;
+    if (r == null || !mounted) return;
     if (r.erasedSlotLoaded) {
       _done(l10n.slotResultErased(slot.index + 1), failed: true);
-    } else if (r.ok) {
-      _done(l10n.slotResultRecalled(slot.index + 1));
-    } else {
-      _done(l10n.slotResultFailed(r.error ?? l10n.importDiffers(_mismatches(r))), failed: true);
+      return;
     }
+    if (!r.ok) {
+      _done(l10n.slotResultFailed(r.error ?? l10n.importDiffers(_mismatches(r))), failed: true);
+      return;
+    }
+    final after = _device?.parameters?.store.image;
+    final changes = before != null && after != null && before.length == after.length
+        ? StateChanges.compare(before, after)
+        : null;
+    if (changes != null && changes.dangerous) {
+      _before = before;
+      _done(
+        l10n.slotResultRecalled(slot.index + 1),
+        failed: true,
+        extra: dangerLines(context, _device!, changes),
+      );
+    } else {
+      _done(l10n.slotResultRecalled(slot.index + 1));
+    }
+  }
+
+  Future<void> _restore() async {
+    final before = _before;
+    if (before == null) return;
+    final l10n = context.l10n;
+    setState(() => _restoring = true);
+    final r = await widget.controller.restoreDeviceState(widget.host, before);
+    if (!mounted) return;
+    setState(() {
+      _restoring = false;
+      _before = null;
+    });
+    if (r == null) return;
+    r.ok
+        ? _done(l10n.ampRestoreDone)
+        : _done(l10n.slotResultFailed(r.error ?? l10n.importDiffers(_mismatches(r))), failed: true);
   }
 
   Future<void> _save(SceneSlot slot) async {
     final l10n = context.l10n;
     final d = _device;
     if (d == null) return;
-    final show = _showScene(slot.index);
-    final text = await showDialog<String>(
-      context: context,
-      builder: (context) => _SlotSaveDialog(
-        slot: slot,
-        initial: slot.name ?? ShowEditor.deviceSlotName(d.sceneName ?? '', slot.index),
-        showScene: show,
-      ),
-    );
-    if (text == null) return;
-    final r = await widget.controller.saveDeviceSlot(widget.host, slot.index, text);
+    final scene = _showScene(slot.index);
+    final String? name;
+    if (scene != null) {
+      // The slot holds a show scene (mac_60h): confirm, keep the name so
+      // the scene keeps finding its slot.
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AppDialog(
+          key: AppKeys.slotOverwriteDialog,
+          title: Text(l10n.ampSlotOverwriteTitle(slot.index + 1, slot.name ?? scene.name)),
+          content: SizedBox(
+            width: 480,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.ampSlotOverwriteBody(d.displayName, slot.index + 1)),
+                AmpNote(
+                  l10n.ampSlotOverwriteScene(slot.index + 1, scene.name),
+                  level: StatusLevel.warning,
+                ),
+                AmpNote(l10n.ampSlotOverwriteUpdate),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+            TextButton(
+              key: AppKeys.slotOverwriteConfirm,
+              style: TextButton.styleFrom(foregroundColor: AppTokens.of(context).error),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.ampSlotOverwrite),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      name = slot.name ?? ShowEditor.deviceSlotName(scene.name, slot.index);
+    } else {
+      if (!mounted) return;
+      name = await showDialog<String>(
+        context: context,
+        builder: (context) => _SlotSaveDialog(
+          slot: slot,
+          initial: slot.name ?? ShowEditor.deviceSlotName(d.sceneName ?? '', slot.index),
+        ),
+      );
+    }
+    if (name == null) return;
+    final r = await widget.controller.saveDeviceSlot(widget.host, slot.index, name);
     if (r == null) return;
     r.ok
-        ? _done(l10n.slotResultSaved(slot.index + 1))
+        ? _done(l10n.ampResultSaved(slot.index + 1))
         : _done(l10n.slotResultFailed(r.error ?? '–'), failed: true);
   }
 
   Future<void> _clearAll(SceneDirectory dir) async {
     final l10n = context.l10n;
-    final amp = widget.controller.show?.ampOf(widget.host);
-    final showScenes =
-        amp != null && widget.controller.scenes.scenes.any((s) => s.storedIn.contains(amp.id));
-    final ok = await showDialog<bool>(
+    final d = _device;
+    if (d == null) return;
+    final scenes = widget.controller.showScenesIn(widget.host);
+    final resave = await showDialog<bool>(
       context: context,
-      builder: (context) => AppDialog(
-        key: AppKeys.slotClearDialog,
-        title: Text(l10n.slotClearTitle),
-        content: SizedBox(
-          width: 420,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.slotClearBody),
-              const SizedBox(height: AppSpace.s),
-              for (final s in dir.used) Text('${s.index + 1}  ${s.name}'),
-              if (showScenes)
-                BlockNote(l10n.slotClearShowScenes, icon: Icons.warning_amber_rounded),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
-            key: AppKeys.slotClearConfirm,
-            style: FilledButton.styleFrom(backgroundColor: AppTokens.of(context).error),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.slotClearConfirm),
-          ),
-        ],
+      builder: (context) => _ClearNamesDialog(
+        amp: d.displayName,
+        names: [for (final s in dir.used) s.name!],
+        scenes: [for (final s in scenes) s.name],
       ),
     );
-    if (ok != true) return;
-    final r = await widget.controller.clearDeviceSlotNames(widget.host);
-    if (r == null) return;
-    r.ok
-        ? _done(l10n.slotResultCleared)
-        : _done(l10n.slotResultFailed(r.error ?? '–'), failed: true);
+    if (resave == null) return;
+    final o = await widget.controller.clearDeviceSlotNames(widget.host, resaveShowScenes: resave);
+    if (o == null) return;
+    if (!o.result.ok) {
+      _done(l10n.slotResultFailed(o.result.error ?? '–'), failed: true);
+      return;
+    }
+    _done(
+      l10n.ampResultCleared,
+      failed: o.notResaved.isNotEmpty,
+      extra: [
+        if (o.resaved.isNotEmpty) l10n.ampResultResaved(o.resaved.join(', ')),
+        if (o.notResaved.isNotEmpty) l10n.ampResultNotResaved(o.notResaved.join(', ')),
+      ],
+    );
   }
 
   @override
@@ -271,75 +406,108 @@ class _SlotsDialogState extends State<_SlotsDialog> {
       builder: (context, _) {
         final d = _device;
         final dir = d?.sceneDirectory;
-        final busy = d?.sceneJob != null || (d?.sceneDirectoryReading ?? false);
+        final busy = d?.sceneJob != null || (d?.sceneDirectoryReading ?? false) || _restoring;
         final can = d != null && d.controllable && !busy && !widget.controller.uiLocked;
         return AppDialog(
           key: AppKeys.slotsDialog,
-          title: Text(l10n.slotsTitle(d?.displayName ?? widget.host)),
+          title: Text(l10n.ampSlotsDialogTitle(d?.displayName ?? widget.host)),
           content: SizedBox(
-            width: 520,
-            height: 440,
+            width: 640,
+            height: 480,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (d?.sceneJob != null)
+                Text(
+                  l10n.ampSlotsDialogIntro,
+                  style: AppText.body.copyWith(color: t.textSecondary),
+                ),
+                const SizedBox(height: AppSpace.m),
+                if (_restoring)
+                  _Busy(l10n.ampRestoreBusy)
+                else if (d?.sceneJob != null)
                   _Busy(_jobText(context, d!.sceneJob!))
                 else if (d?.sceneDirectoryReading ?? false)
                   _Busy(l10n.slotsReading),
-                if (_result != null)
-                  BlockNote(
+                if (_result != null) ...[
+                  AmpNote(
                     _result!,
                     key: AppKeys.slotResult,
-                    icon: _failed ? Icons.error_outline : Icons.check_circle_outline,
-                    color: _failed ? t.error : t.ok,
+                    level: _failed ? StatusLevel.warning : StatusLevel.ok,
                   ),
+                  for (final line in _extra)
+                    AmpNote(line, level: _before != null ? StatusLevel.error : StatusLevel.info),
+                  if (_before != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.s),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton(
+                          key: AppKeys.slotRestore,
+                          onPressed: _restoring ? null : _restore,
+                          child: Text(l10n.ampRestoreBefore),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpace.s),
+                ],
                 if (dir == null && d?.sceneDirectoryProblem != null)
-                  BlockNote(l10n.slotsReadFailed, icon: Icons.error_outline, color: t.error),
+                  AmpNote(l10n.slotsReadFailed, level: StatusLevel.error),
                 if (dir != null)
                   Expanded(
-                    child: ListView(
-                      children: [
-                        for (final s in dir.slots)
-                          _SlotRow(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: t.bgWell,
+                        borderRadius: BorderRadius.circular(AppRadii.card),
+                        border: Border.all(color: t.borderHairline),
+                      ),
+                      child: ListView.separated(
+                        itemCount: dir.slots.length,
+                        separatorBuilder: (_, _) =>
+                            Divider(height: 1, thickness: 1, color: t.borderHairline),
+                        itemBuilder: (context, i) {
+                          final s = dir.slots[i];
+                          return _SlotRow(
                             slot: s,
-                            showScene: _showScene(s.index),
+                            showScene: _showScene(s.index)?.name,
                             enabled: can,
                             onRecall: () => _recall(s),
                             onSave: () => _save(s),
-                          ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
                   ),
-                if (dir != null) BlockNote(l10n.slotsCountNote(dir.slotCount)),
+                if (dir != null)
+                  AmpNote(l10n.ampSlotsCount(dir.slotCount), level: StatusLevel.unverified),
               ],
             ),
           ),
           actions: [
             if (dir != null)
-              TextButton(
+              OutlinedButton(
                 key: AppKeys.slotClearAll,
-                style: TextButton.styleFrom(foregroundColor: t.error),
                 onPressed: can && dir.used.isNotEmpty ? () => _clearAll(dir) : null,
-                child: Text(l10n.slotClearAll),
+                child: Text(l10n.ampSlotsClearAll),
               ),
-            TextButton(
+            FilledButton(
               key: AppKeys.slotsClose,
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.close),
             ),
           ],
+          actionsOverflowAlignment: OverflowBarAlignment.end,
         );
       },
     );
   }
 }
 
-/// Name for "Save here"; pops the ASCII slot name, or null.
+/// Name for "Hier speichern" in an empty slot or one without a show
+/// scene; pops the ASCII slot name, or null.
 class _SlotSaveDialog extends StatefulWidget {
-  const _SlotSaveDialog({required this.slot, required this.initial, this.showScene});
+  const _SlotSaveDialog({required this.slot, required this.initial});
   final SceneSlot slot;
   final String initial;
-  final String? showScene;
 
   @override
   State<_SlotSaveDialog> createState() => _SlotSaveDialogState();
@@ -360,26 +528,28 @@ class _SlotSaveDialogState extends State<_SlotSaveDialog> {
     final slot = widget.slot;
     return AppDialog(
       key: AppKeys.slotSaveDialog,
-      title: Text(l10n.slotSaveTitle(slot.index + 1)),
+      title: Text(l10n.ampSlotSaveTitle(slot.index + 1)),
       content: SizedBox(
-        width: 420,
+        width: 440,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(l10n.ampSlotSaveBody),
+            const SizedBox(height: AppSpace.m),
             TextField(
               key: AppKeys.slotNameField,
               controller: _name,
+              autofocus: true,
               maxLength: SceneDirectory.nameLength,
-              decoration: InputDecoration(labelText: l10n.slotNameLabel),
+              decoration: InputDecoration(labelText: l10n.ampSlotNameLabel),
             ),
             if (!slot.isEmpty)
-              BlockNote(
-                l10n.slotSaveOverwrite(slot.index + 1, slot.name!),
-                icon: Icons.warning_amber_rounded,
+              AmpNote(
+                l10n.ampSlotSaveOverwrite(slot.index + 1, slot.name!),
+                level: StatusLevel.warning,
               ),
-            if (widget.showScene != null) BlockNote(l10n.slotSaveShowScene(widget.showScene!)),
-            BlockNote(l10n.scenePowerWarning, icon: Icons.power_outlined),
+            AmpNote(l10n.scenePowerWarning),
           ],
         ),
       ),
@@ -389,7 +559,69 @@ class _SlotSaveDialogState extends State<_SlotSaveDialog> {
           key: AppKeys.slotSaveConfirm,
           onPressed: () =>
               Navigator.of(context).pop(ShowEditor.deviceSlotName(_name.text, slot.index)),
-          child: Text(l10n.slotSave),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Alle Namen löschen" (mac_60g): irreversible, so the button is red;
+/// pops whether the show scenes are saved again afterwards, or null.
+class _ClearNamesDialog extends StatefulWidget {
+  const _ClearNamesDialog({required this.amp, required this.names, required this.scenes});
+  final String amp;
+  final List<String> names;
+  final List<String> scenes;
+
+  @override
+  State<_ClearNamesDialog> createState() => _ClearNamesDialogState();
+}
+
+class _ClearNamesDialogState extends State<_ClearNamesDialog> {
+  bool _resave = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final t = AppTokens.of(context);
+    final scenes = widget.scenes;
+    return AppDialog(
+      key: AppKeys.slotClearDialog,
+      title: Text(l10n.ampClearTitle(widget.amp)),
+      content: SizedBox(
+        width: 480,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.ampClearBody),
+            AmpNote(l10n.ampClearLost(widget.names.join(', ')), level: StatusLevel.warning),
+            if (scenes.isNotEmpty) ...[
+              AmpNote(
+                l10n.ampClearScenes(scenes.length, scenes.join(', ')),
+                level: StatusLevel.warning,
+              ),
+              const SizedBox(height: AppSpace.s),
+              CheckboxListTile(
+                key: AppKeys.slotClearResave,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _resave,
+                onChanged: (v) => setState(() => _resave = v ?? false),
+                title: Text(l10n.ampClearResave, style: AppText.body.copyWith(letterSpacing: 0)),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        TextButton(
+          key: AppKeys.slotClearConfirm,
+          style: TextButton.styleFrom(foregroundColor: t.error),
+          onPressed: () => Navigator.of(context).pop(scenes.isNotEmpty && _resave),
+          child: Text(l10n.ampClearConfirm),
         ),
       ],
     );
@@ -422,54 +654,56 @@ class _SlotRow extends StatelessWidget {
       key: AppKeys.slotRow(slot.index),
       container: true,
       child: SizedBox(
-        height: 40,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 32,
-              child: Text(
-                '${slot.index + 1}',
-                style: AppText.value.copyWith(color: t.textTertiary),
+        height: 48,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 36,
+                child: Text(
+                  '${slot.index + 1}',
+                  style: AppText.value.copyWith(color: t.textTertiary),
+                ),
               ),
-            ),
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
+              Expanded(
+                child: Text(
+                  empty ? l10n.slotEmpty : slot.name!,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body.copyWith(color: empty ? t.textTertiary : t.textPrimary),
+                ),
+              ),
+              if (showScene != null) ...[
+                Tooltip(
+                  message: l10n.ampSlotShowSceneOf(showScene!),
+                  child: Container(
+                    key: AppKeys.slotShowTag(slot.index),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: t.accent.withValues(alpha: 0.8)),
+                    ),
                     child: Text(
-                      empty ? l10n.slotEmpty : slot.name!,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body.copyWith(
-                        color: empty ? t.textTertiary : t.textPrimary,
-                        fontStyle: empty ? FontStyle.italic : null,
-                      ),
+                      l10n.ampSlotShowScene,
+                      style: AppText.label.copyWith(color: t.accent),
                     ),
                   ),
-                  if (showScene != null) ...[
-                    const SizedBox(width: AppSpace.s),
-                    Flexible(
-                      child: Text(
-                        l10n.slotShowTag(showScene!),
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.label.copyWith(color: t.textSecondary),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (!empty)
-              TextButton(
+                ),
+                const SizedBox(width: AppSpace.m),
+              ],
+              OutlinedButton(
                 key: AppKeys.slotRecall(slot.index),
-                onPressed: enabled ? onRecall : null,
-                child: Text(l10n.slotRecall),
+                onPressed: enabled && !empty ? onRecall : null,
+                child: Text(l10n.ampSlotRecall),
               ),
-            TextButton(
-              key: AppKeys.slotSave(slot.index),
-              onPressed: enabled ? onSave : null,
-              child: Text(l10n.slotSave),
-            ),
-          ],
+              const SizedBox(width: AppSpace.s),
+              OutlinedButton(
+                key: AppKeys.slotSave(slot.index),
+                onPressed: enabled ? onSave : null,
+                child: Text(l10n.ampSlotSave),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -478,58 +712,49 @@ class _SlotRow extends StatelessWidget {
 
 // -- Preset files --------------------------------------------------------------
 
-/// Asks whether to include the FIR filters, then reads the amp and saves
-/// the .sd file. Reads only.
+/// Export (mac_60c): the FIR filters always go into the file (DECISIONS
+/// 16). Reads only.
 Future<void> exportPresetWithDialog(
   BuildContext context,
   AppController controller,
   FleetDevice device,
 ) async {
   final l10n = context.l10n;
-  var withFir = true;
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AppDialog(
-        key: AppKeys.exportDialog,
-        title: Text(l10n.exportTitle(device.displayName)),
-        content: SizedBox(
-          width: 420,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.exportBody),
-              CheckboxListTile(
-                key: AppKeys.exportWithFir,
-                contentPadding: EdgeInsets.zero,
-                value: withFir,
-                onChanged: (v) => setState(() => withFir = v ?? false),
-                title: Text(l10n.exportWithFir),
-              ),
-            ],
-          ),
+    builder: (context) => AppDialog(
+      key: AppKeys.exportDialog,
+      title: Text(l10n.ampExportTitle(device.displayName)),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.ampExportBody),
+            AmpNote(l10n.ampExportFir(DeviceParameter.channelCount)),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
-            key: AppKeys.exportConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.exportConfirm),
-          ),
-        ],
       ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+        FilledButton(
+          key: AppKeys.exportConfirm,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.ampExport),
+        ),
+      ],
     ),
   );
   if (ok != true) return;
-  final where = await controller.exportPresetFile(device.host, includeFir: withFir);
+  final where = await controller.exportPresetFile(device.host);
   if (!context.mounted) return;
   // Cancelled saves say nothing; a failed read is in the problem list.
   if (where != null) _snack(context, l10n.exportDone(where));
 }
 
-/// Picks a .sd file, shows what it holds and imports it after the user
-/// confirms (spec 8.2).
+/// Picks a .sd file, shows what it changes and imports it after a hold
+/// (mac_48b, mac_54b/54c).
 Future<void> importPresetWithDialog(
   BuildContext context,
   AppController controller,
@@ -560,17 +785,29 @@ class _ImportDialog extends StatefulWidget {
 }
 
 class _ImportDialogState extends State<_ImportDialog> {
-  bool _classOk = false;
-  bool _applyFir = false;
+  V118Conversion _conversion = V118Conversion.deviceConverts;
   bool _running = false;
   DeviceApplyReport? _report;
 
-  Future<void> _import() async {
+  PresetImportPreview? _preview() {
+    final adapter = widget.device.parameters?.adapter;
+    if (adapter is! StateImageAdapter) return null;
+    return PresetImportPreview.build(
+      adapter,
+      widget.device.parameters?.store.image,
+      widget.info,
+      conversion: _conversion,
+      ampClass: widget.device.identity?.gainClass,
+    );
+  }
+
+  Future<void> _import(PresetImportPreview? p) async {
     setState(() => _running = true);
     final r = await widget.controller.importPresetFile(
       widget.device.host,
       widget.info,
-      applyFir: _applyFir,
+      applyFir: (p?.firCount ?? 0) > 0,
+      conversion: _conversion,
     );
     if (!mounted) return;
     setState(() {
@@ -584,76 +821,85 @@ class _ImportDialogState extends State<_ImportDialog> {
     final l10n = context.l10n;
     final t = AppTokens.of(context);
     final info = widget.info;
-    final newer = widget.device.hasDeviceFunctions;
-    final literal =
-        widget.controller.settings.legacyFileConversion == LegacyFileConversion.takeLiterally;
+    final d = widget.device;
+    final p = _preview();
     final r = _report;
-    final rows = <(String, String)>[
-      (l10n.importFileDevice, info.deviceName.isEmpty ? '–' : info.deviceName),
-      (l10n.importFileScene, info.sceneName.isEmpty ? '–' : info.sceneName),
-      (
-        l10n.importFilePlatform,
-        info.olderPlatform ? l10n.importPlatformOlder : l10n.importPlatformNewer,
-      ),
-      (l10n.importFileFir, info.hasFir ? l10n.importFirIncluded : l10n.importFirNone),
-    ];
-    final canImport = info.importable && (!info.classDiffers || _classOk) && !_running && r == null;
+    final literal = info.converts && _conversion == V118Conversion.literal;
+    final dangers = p == null ? const <String>[] : dangerLines(context, d, p.changes);
+    final danger = literal || dangers.isNotEmpty || info.classDiffers;
+    final idle = !_running && r == null;
     return AppDialog(
       key: AppKeys.importDialog,
-      title: Text(l10n.importTitle(info.fileName)),
+      title: Text(l10n.ampImportTitle(info.fileName, d.displayName)),
       content: SizedBox(
-        width: 460,
+        width: 560,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (label, value) in rows)
-                BlockRow(
-                  label: label,
-                  labelWidth: 140,
-                  child: Text(value, style: AppText.value.copyWith(color: t.textPrimary)),
-                ),
               if (info.newerFileOnOlderAmp)
-                BlockNote(
-                  l10n.importNewerOnOlder,
+                AmpNote(
+                  l10n.ampImportNewerOnOlder,
                   key: AppKeys.importRefused,
-                  icon: Icons.block,
-                  color: t.error,
+                  level: StatusLevel.error,
+                )
+              else ...[
+                AmpNote(l10n.ampImportReplaces, level: StatusLevel.warning),
+                if (info.converts) AmpNote(l10n.ampImportOlder),
+                if (info.converts) ...[
+                  const SizedBox(height: AppSpace.m),
+                  _SubHeader(l10n.ampImportHow),
+                  _Choice(
+                    key: AppKeys.importAdapt,
+                    selected: !literal,
+                    title: l10n.ampImportAdapt,
+                    hint: l10n.ampImportAdaptHint,
+                    onTap: idle
+                        ? () => setState(() => _conversion = V118Conversion.deviceConverts)
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpace.s),
+                  _Choice(
+                    key: AppKeys.importLiteral,
+                    selected: literal,
+                    title: l10n.ampImportLiteral,
+                    hint: l10n.ampImportLiteralHint,
+                    hintLevel: literal ? StatusLevel.error : StatusLevel.unverified,
+                    onTap: idle ? () => setState(() => _conversion = V118Conversion.literal) : null,
+                  ),
+                  AmpNote(l10n.ampImportPerFile, plain: true),
+                ],
+                const SizedBox(height: AppSpace.m),
+                _SubHeader(l10n.ampImportChanges),
+                if (p == null)
+                  AmpNote(l10n.ampImportUnknown, level: StatusLevel.warning)
+                else ...[
+                  AmpNote(l10n.ampImportCount(p.changes.count), key: AppKeys.importCount),
+                  for (final (i, line) in dangers.indexed)
+                    AmpNote(line, key: AppKeys.importDanger(i), level: StatusLevel.error),
+                ],
+                AmpNote(
+                  info.hasFir
+                      ? l10n.ampImportFirSome(p?.firCount ?? DeviceParameter.channelCount)
+                      : l10n.ampImportFirNone,
                 ),
-              if (info.classDiffers) ...[
-                BlockNote(
-                  l10n.importClassDiffers(info.gainClass!, widget.device.identity!.gainClass!),
-                  icon: Icons.warning_amber_rounded,
-                  color: t.deviating,
-                ),
-                CheckboxListTile(
-                  key: AppKeys.importClassConfirm,
-                  contentPadding: EdgeInsets.zero,
-                  value: _classOk,
-                  onChanged: _running || r != null
-                      ? null
-                      : (v) => setState(() => _classOk = v ?? false),
-                  title: Text(l10n.importClassConfirm),
-                ),
+                if (info.classDiffers)
+                  AmpNote(
+                    l10n.ampImportClassDiffers,
+                    key: AppKeys.importClassDiffers,
+                    level: StatusLevel.error,
+                  )
+                else if (p?.classMatches ?? false)
+                  AmpNote(l10n.ampImportClassFits, level: StatusLevel.ok),
+                if (d.hasDeviceFunctions) AmpNote(l10n.ampImportNotTaken),
               ],
-              if (info.converts)
-                BlockNote(literal ? l10n.importConvertsLiteral : l10n.importConvertsDevice),
-              if (newer && info.importable) BlockNote(l10n.importNotTaken),
-              if (info.hasFir && info.importable)
-                CheckboxListTile(
-                  key: AppKeys.importApplyFir,
-                  contentPadding: EdgeInsets.zero,
-                  value: _applyFir,
-                  onChanged: _running || r != null
-                      ? null
-                      : (v) => setState(() => _applyFir = v ?? false),
-                  title: Text(l10n.importApplyFir),
-                ),
-              if (info.importable && r == null && !_running)
-                BlockNote(l10n.importLocked, icon: Icons.lock_outline),
-              if (_running) ...[const SizedBox(height: AppSpace.s), _Busy(l10n.importBusy)],
-              if (r != null) ...[const SizedBox(height: AppSpace.s), _ImportResult(report: r)],
+              if (_running) ...[const SizedBox(height: AppSpace.m), _Busy(l10n.importBusy)],
+              if (r != null) ...[const SizedBox(height: AppSpace.m), _ImportResult(report: r)],
+              if (idle && info.importable) ...[
+                const SizedBox(height: AppSpace.s),
+                Text(l10n.ampImportAfter, style: AppText.label.copyWith(color: t.textTertiary)),
+              ],
             ],
           ),
         ),
@@ -666,10 +912,12 @@ class _ImportDialogState extends State<_ImportDialog> {
             child: Text(l10n.cancel),
           ),
         if (r == null && info.importable)
-          FilledButton(
+          _hold(
             key: AppKeys.importConfirm,
-            onPressed: canImport ? () => unawaited(_import()) : null,
-            child: Text(l10n.importConfirm),
+            text: literal ? l10n.ampImportHoldLiteral : l10n.ampImportHold,
+            danger: danger,
+            enabled: idle,
+            onConfirmed: () => unawaited(_import(p)),
           ),
         if (r != null)
           FilledButton(
@@ -682,6 +930,116 @@ class _ImportDialogState extends State<_ImportDialog> {
   }
 }
 
+class _SubHeader extends StatelessWidget {
+  const _SubHeader(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.xs),
+      child: Text(text, style: AppText.sectionLabel.copyWith(color: t.textSecondary)),
+    );
+  }
+}
+
+/// A radio card of the import dialog (mac_54b/54c).
+class _Choice extends StatelessWidget {
+  const _Choice({
+    super.key,
+    required this.selected,
+    required this.title,
+    required this.hint,
+    required this.onTap,
+    this.hintLevel,
+  });
+
+  final bool selected;
+  final String title;
+  final String hint;
+  final VoidCallback? onTap;
+
+  /// Glyph before the hint (violet ? = seen in the emulator only, red when
+  /// chosen); none when null.
+  final StatusLevel? hintLevel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      button: true,
+      label: '$title. $hint',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpace.m),
+          decoration: BoxDecoration(
+            color: selected ? Color.alphaBlend(t.selectedFill, t.bgSurface) : null,
+            borderRadius: BorderRadius.circular(AppRadii.card),
+            border: Border.all(
+              color: selected ? t.accent.withValues(alpha: 0.7) : t.borderHairline,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                size: 20,
+                color: selected ? t.accent : t.textTertiary,
+              ),
+              const SizedBox(width: AppSpace.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.body.copyWith(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    if (hintLevel == null)
+                      Text(hint, style: AppText.label.copyWith(color: t.textSecondary))
+                    else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: Icon(
+                              statusLook(hintLevel!, t).icon,
+                              size: 14,
+                              color: statusLook(hintLevel!, t).color,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              hint,
+                              style: AppText.label.copyWith(color: t.textSecondary),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ImportResult extends StatelessWidget {
   const _ImportResult({required this.report});
   final DeviceApplyReport report;
@@ -689,7 +1047,6 @@ class _ImportResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final t = AppTokens.of(context);
     final r = report;
     final fir = r.firResults;
     final firFailed = fir != null && !fir.every((f) => f.ok);
@@ -706,17 +1063,12 @@ class _ImportResult extends StatelessWidget {
       text = l10n.importDiffers(mismatches);
       ok = false;
     } else if (r.ok) {
-      text = l10n.importDone;
+      text = l10n.ampImportDone;
       ok = true;
     } else {
       text = l10n.importFailed(r.error ?? '–');
       ok = false;
     }
-    return BlockNote(
-      text,
-      key: AppKeys.importResult,
-      icon: ok ? Icons.check_circle_outline : Icons.error_outline,
-      color: ok ? t.ok : t.error,
-    );
+    return AmpNote(text, key: AppKeys.importResult, level: ok ? StatusLevel.ok : StatusLevel.error);
   }
 }

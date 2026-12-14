@@ -116,9 +116,6 @@
   "settingsShowUnconfirmed": "Show unchecked functions",
   "settingsShowUnconfirmedHint": "Functions not yet checked on an amp, for example the dynamic EQ editor. Off by default.",
   "settingsFirMute": "Mute channel during FIR load",
-  "settingsLegacyConversion": "Firmware 1.18 preset files on 1.19 amps",
-  "conversionFirmware": "Adapt to this amp (recommended)",
-  "conversionLiteral": "Take values 1:1 from the file",
   "settingsDiagnostics": "Diagnostics",
   "settingsCopyLog": "Copy log",
   "logCopied": "Log copied",
@@ -1283,10 +1280,7 @@
   "deqRelease": "Release",
   "deqKnee": "Knee",
   "deviceSegment": "Amp",
-  "deviceOperation": "Operation",
   "rotaryLock": "Rotary lock",
-  "rotaryLocked": "locked",
-  "rotaryFree": "free",
   "rotaryLockImportNote": "On this amp the app sends this as a complete transfer; audio may drop out for about 1 second.",
   "rotaryLockNotTaken": "This amp does not take the rotary lock from the app (no command known for this firmware). Shown as the amp reports it.",
   "ampField": "{amp} {field}",
@@ -1300,7 +1294,6 @@
       }
     }
   },
-  "standbyNote": "Standby silences all four outputs; settings stay as they are. The fans keep running.",
   "deviceNotControllable": "The amp cannot be changed right now (offline, locked or still connecting).",
   "identifyTitle": "Identify",
   "identifyStart": "Let the amp blink",
@@ -1314,7 +1307,6 @@
       }
     }
   },
-  "identifyOff": "off",
   "identifySemantics": "Identify {amp}, {status}",
   "@identifySemantics": {
     "placeholders": {
@@ -1326,34 +1318,14 @@
       }
     }
   },
-  "identifyNote": "The app turns it off after {seconds} s. How the amp blinks is not yet checked on an amp.",
-  "@identifyNote": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "identifyFailed": "The amp did not confirm identify.",
   "deviceInfoTitle": "Amp info",
   "deviceSerial": "Serial number",
   "deviceSerialUnset": "not set",
   "deviceRunTime": "Operating hours",
-  "runTime": "{hours} h {minutes} min",
-  "@runTime": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "deviceMac": "MAC",
   "readAgain": "Read again",
   "deviceInfoFailed": "Amp info could not be read.",
-  "deviceInfoNote": "Read from the amp, never written (factory data). Whether the hours count during standby is open.",
   "evFirLoaded": "FIR loaded",
   "evFirRemoved": "FIR removed",
   "evFirFailed": "FIR transfer failed",
@@ -1516,7 +1488,6 @@
   "networkMask": "Subnet mask",
   "networkGateway": "Gateway",
   "networkEdit": "Change network …",
-  "networkNote": "Sent like the manufacturer's software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not yet checked on an amp.",
   "networkReadFailed": "The network setup could not be read. Changing it needs the current setup as the way back.",
   "networkIpProblemNote": "The amp reports an IP problem: its address does not fit the network.",
   "networkDialogTitle": "Network setup · {amp}",
@@ -2230,30 +2201,12 @@
   "evSceneNamesCleared": "All memory slot names cleared",
   "evPresetImported": "Preset file imported",
   "evPresetExported": "Preset file exported",
-  "toolsTitle": "Memory slots and files in the amp",
-  "toolsIntro": "Memory slots in the amp and preset files (.sd) as the manufacturer's software uses them. Show scenes are under Scenes.",
   "toolsSlots": "Amp slots …",
   "toolsExport": "Export .sd …",
   "toolsImport": "Import .sd …",
   "toolsOffline": "Not available offline: nothing is sent to amps.",
-  "slotsTitle": "Memory slots in {amp}",
-  "@slotsTitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      }
-    }
-  },
   "slotsReading": "Reading slots …",
   "slotsReadFailed": "The slot list could not be read.",
-  "slotsCountNote": "{count} memory slots as the amp reports them; not yet checked on an amp.",
-  "@slotsCountNote": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "slotEmpty": "empty",
   "slotShowTag": "Show scene: {name}",
   "@slotShowTag": {
@@ -2277,49 +2230,9 @@
       }
     }
   },
-  "slotRecallBody": "The amp takes the whole stored state and is locked for a moment. Afterwards the app reads back and checks the limiters.",
-  "slotSaveTitle": "Save the current state in slot {slot}?",
-  "@slotSaveTitle": {
-    "placeholders": {
-      "slot": {
-        "type": "int"
-      }
-    }
-  },
-  "slotSaveOverwrite": "Slot {slot} holds \"{name}\": it will be overwritten.",
-  "@slotSaveOverwrite": {
-    "placeholders": {
-      "slot": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "slotSaveShowScene": "Show scene \"{name}\" uses this slot and has to be saved again afterwards.",
-  "@slotSaveShowScene": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "slotNameLabel": "Name in the amp",
-  "slotClearTitle": "Clear all memory slot names?",
-  "slotClearBody": "The amp cannot delete a single slot: this clears the names of ALL slots (the stored data stays). Slots without a name count as empty and cannot be recalled. These names go:",
-  "slotClearShowScenes": "Show scenes stored in this amp have to be saved again afterwards.",
   "slotClearConfirm": "Clear all names",
   "slotBusyRecall": "Recalling … amp locked",
   "slotBusyClear": "Clearing names …",
-  "slotResultSaved": "Saved in slot {slot}.",
-  "@slotResultSaved": {
-    "placeholders": {
-      "slot": {
-        "type": "int"
-      }
-    }
-  },
   "slotResultRecalled": "Slot {slot} recalled and checked.",
   "@slotResultRecalled": {
     "placeholders": {
@@ -2336,7 +2249,6 @@
       }
     }
   },
-  "slotResultCleared": "All names cleared.",
   "slotResultFailed": "Not done: {reason}",
   "@slotResultFailed": {
     "placeholders": {
@@ -2345,30 +2257,12 @@
       }
     }
   },
-  "exportTitle": "Export {amp} as .sd",
-  "@exportTitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      }
-    }
-  },
-  "exportBody": "Reads the whole state of the amp and saves it in the form the vendor software writes. Nothing is sent.",
-  "exportWithFir": "Include FIR filters (4 outputs)",
   "exportConfirm": "Export",
   "exportBusy": "Reading the amp …",
   "exportDone": "Preset file saved: {where}",
   "@exportDone": {
     "placeholders": {
       "where": {
-        "type": "String"
-      }
-    }
-  },
-  "importTitle": "Import {file}?",
-  "@importTitle": {
-    "placeholders": {
-      "file": {
         "type": "String"
       }
     }
@@ -2381,15 +2275,6 @@
       }
     }
   },
-  "importFileDevice": "Amp in file",
-  "importFileScene": "Scene",
-  "importFilePlatform": "For firmware",
-  "importPlatformOlder": "1.18",
-  "importPlatformNewer": "1.19",
-  "importFileFir": "FIR filters",
-  "importFirIncluded": "included",
-  "importFirNone": "none",
-  "importNewerOnOlder": "This file is for firmware 1.19; this amp with 1.18 cannot take it.",
   "importClassDiffers": "Class {file} in the file, this amp is class {amp}: limiter voltages would not fit.",
   "@importClassDiffers": {
     "placeholders": {
@@ -2401,15 +2286,8 @@
       }
     }
   },
-  "importClassConfirm": "Import anyway",
-  "importConvertsDevice": "File for firmware 1.18: adapted like the manufacturer's software does (gates −70 dB). The amp adapts it itself and may change the input levels (0 → −18 dB, not yet checked on an amp); check them afterwards.",
-  "importConvertsLiteral": "File for firmware 1.18: values are taken 1:1 (setting).",
-  "importNotTaken": "Amps with firmware 1.19 do not take scene name, switching on signal loss, level fields, rotary lock and limiter maximum from a file; set them on the amp.",
-  "importApplyFir": "Load the FIR filters too",
-  "importLocked": "The amp is locked during the import; afterwards everything is read back and the limiters are checked.",
   "importConfirm": "Import",
   "importBusy": "Importing … amp locked",
-  "importDone": "Imported and checked.",
   "importDiffers": "{count, plural, =1{1 value differs} other{{count} values differ}} after the import.",
   "@importDiffers": {
     "placeholders": {
@@ -2564,22 +2442,6 @@
       }
     }
   },
-  "classTitle": "Power and bridge",
-  "classFromName": "Class (from the amp name)",
-  "classValue": "{cls} · max. gain {gain} dB",
-  "@classValue": {
-    "placeholders": {
-      "cls": {
-        "type": "int"
-      },
-      "gain": {
-        "type": "int"
-      }
-    }
-  },
-  "classHighVoltage": "70 V / 100 V variant",
-  "classUnknown": "not readable from the name",
-  "classMaxLabel": "Max. output voltage (as the amp reports)",
   "classMaxValue": "{rms} Vrms · {peak} Vp",
   "@classMaxValue": {
     "placeholders": {
@@ -2592,16 +2454,6 @@
     }
   },
   "classRated": "Per data sheet",
-  "classRatedEnter": "Enter …",
-  "classRatedDialogTitle": "Rated output voltage of {amp}",
-  "@classRatedDialogTitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      }
-    }
-  },
-  "classRatedDialogBody": "The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the class the amp works with. Stored in the show, never sent to the amp. Leave empty to remove.",
   "classRatedInvalid": "Enter a voltage between 10 and 400 V.",
   "classMatches": "Fits the class the amp works with.",
   "classMismatch": "The class in the amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp name corrected and measure the limiters with a meter.",
@@ -2622,28 +2474,7 @@
     }
   },
   "classNoMax": "The amp reports no usable limiter maximum; thresholds are only checked against the app ranges.",
-  "bridgePair": "Bridge Out {a}+{b}",
-  "@bridgePair": {
-    "placeholders": {
-      "a": {
-        "type": "int"
-      },
-      "b": {
-        "type": "int"
-      }
-    }
-  },
   "bridgeOff": "off (stereo)",
-  "bridgeOn": "on (value {value})",
-  "@bridgeOn": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
-  "bridgeDerived": "Bridge values as the amp stores them; their meaning is derived and not yet checked on an amp. Switching the bridge is not in the app yet.",
-  "bridgeWiring": "Bridge cable and bridge setting must match. With a bridge cable plugged in but the amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).",
   "limiterClassMax": "The amp reports its maximum of {rms} Vrms · {peak} Vp itself and refuses higher thresholds. Not yet checked on an amp.",
   "@limiterClassMax": {
     "placeholders": {
@@ -3032,6 +2863,160 @@
     }
   },
   "levelEditInfo": "Everything can be changed.",
+  "ampNameInShow": "Name in the show",
+  "ampLocation": "Location",
+  "ampNameInAmp": "Name in the amp",
+  "ampNameInAmpOnlyNewer": "firmware 1.19 only",
+  "ampNameInAmpHelp": "Stored in the amp itself; other control software shows it. Not yet checked on an amp.",
+  "ampNameInAmpFailed": "The amp did not confirm the name.",
+  "ampNameInAmpInvalid": "At most 32 characters: letters without accents, digits and simple punctuation.",
+  "ampIdentifyOff": "off · {seconds} s",
+  "@ampIdentifyOff": {"placeholders": {"seconds": {"type": "int"}}},
+  "ampIdentifyHelp": "The app turns blinking off again after {seconds} s. What the amp shows meanwhile is not yet checked on an amp.",
+  "@ampIdentifyHelp": {"placeholders": {"seconds": {"type": "int"}}},
+  "ampModel": "Model",
+  "ampModelValue": "{inputs} inputs · {outputs} outputs",
+  "@ampModelValue": {"placeholders": {"inputs": {"type": "int"}, "outputs": {"type": "int"}}},
+  "ampFirmware": "Firmware",
+  "ampRunTimeHours": "{hours} h",
+  "@ampRunTimeHours": {"placeholders": {"hours": {"type": "String"}}},
+  "ampRunTimeHelp": "As the amp reports them. Whether they keep counting in standby is not yet checked on an amp.",
+  "ampDataNote": "Read from the amp; the app never changes these values.",
+  "ampDataOlder": "Only firmware 1.19 reports serial number, operating hours and MAC.",
+  "ampPowerTitle": "Power and bridge",
+  "ampMaxVoltage": "Max. output voltage",
+  "ampMaxVoltageHelp": "The maximum the amp reports itself; it takes no higher limiter thresholds. Not yet measured on an amp.",
+  "ampReportedByAmp": "reported by the amp",
+  "ampRated": "Per data sheet",
+  "ampRatedFits": "fits",
+  "ampRatedDiffers": "differs",
+  "ampRatedNone": "not entered",
+  "ampRatedChange": "Change …",
+  "ampRatedEnter": "Enter …",
+  "ampRatedMismatch": "The amp reports {max} Vrms, the data sheet says {rated} Vrms. Every limiter then acts at another voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp checked by the manufacturer and measure the limiters with a meter.",
+  "@ampRatedMismatch": {"placeholders": {"max": {"type": "String"}, "rated": {"type": "String"}, "set": {"type": "String"}, "real": {"type": "String"}}},
+  "ampRatedDialogTitle": "Output voltage of {amp} per data sheet",
+  "@ampRatedDialogTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "ampRatedDialogBody": "The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the maximum the amp reports. Saved in the show, never sent to the amp. Leave empty to remove it.",
+  "ampBridge": "Bridge out {a} + {b}",
+  "@ampBridge": {"placeholders": {"a": {"type": "int"}, "b": {"type": "int"}}},
+  "ampBridgeOn": "on (bridged)",
+  "ampBridgeHelp": "How the amp stores the bridge; the meaning is derived and not yet checked on an amp. It can only be switched on the amp.",
+  "ampBridgeWiring": "Bridge cable plugged in? Then the pair must be bridged in the amp too, otherwise the limiter does not protect.",
+  "ampOperationTitle": "Controls on the amp",
+  "ampRotaryFree": "free · the amp's knob works",
+  "ampRotaryLocked": "locked · the amp's knob does nothing",
+  "ampStandbyOn": "Switch to standby …",
+  "ampStandbyOff": "End standby …",
+  "ampStandbyActive": "in standby · all outputs silent",
+  "ampStandbyNote": "Standby silences all four outputs; the settings stay. The fans keep running.",
+  "ampStandbyBodyQuiet": "Standby silences all four outputs. The settings stay.",
+  "ampStandbyAffected": "Affected: {channels} (signal)",
+  "@ampStandbyAffected": {"placeholders": {"channels": {"type": "String"}}},
+  "ampStandbyHold": "Hold 2 s: standby",
+  "ampStandbyOffTitle": "End standby of {amp}?",
+  "@ampStandbyOffTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "ampStandbyOffBody": "All four outputs play again with their settings afterwards.",
+  "ampStandbyOffHold": "Hold 2 s: end standby",
+  "ampHoldKeysNote": "Esc cancels. The Enter key triggers nothing.",
+  "ampNetworkHold": "Hold 2 s: change network",
+  "ampFilesTitle": "Memory slots and files in the amp",
+  "ampSlots": "Memory slots",
+  "ampSlotsOpen": "Open …",
+  "ampSlotsSummary": "{count} slots · {used} used",
+  "@ampSlotsSummary": {"placeholders": {"count": {"type": "int"}, "used": {"type": "int"}}},
+  "ampSlotsHelp": "The amp reports the number of slots. Not yet checked on an amp.",
+  "ampPresetFile": "Preset file (.sd)",
+  "ampImport": "Import …",
+  "ampExport": "Export …",
+  "ampFilesNote": "Show scenes across several amps are under Scenes.",
+  "ampSlotsDialogTitle": "Memory slots in the amp · {amp}",
+  "@ampSlotsDialogTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "ampSlotsDialogIntro": "The amp's own memory slots, as in the vendor software. Show scenes across several amps are in the sidebar under Scenes.",
+  "ampSlotShowScene": "Show scene",
+  "ampSlotShowSceneOf": "Show scene \"{name}\"",
+  "@ampSlotShowSceneOf": {"placeholders": {"name": {"type": "String"}}},
+  "ampSlotRecall": "Recall …",
+  "ampSlotSave": "Save here …",
+  "ampSlotsCount": "{count} memory slots, as the amp reports them. Not yet checked on an amp.",
+  "@ampSlotsCount": {"placeholders": {"count": {"type": "int"}}},
+  "ampSlotsClearAll": "Delete all names …",
+  "ampSlotRecallBody": "The amp takes the whole stored scene, all four inputs and outputs.",
+  "ampSlotRecallOnlyName": "The app cannot read what is inside beforehand; it only knows the name.",
+  "ampSlotRecallCheck": "Afterwards it reads everything back. If a limiter rises or a high-pass goes, it offers \"Back to the previous state\".",
+  "ampSignalDropout": "Signal is playing. Whether the sound drops out briefly is not yet checked on an amp.",
+  "ampSlotRecallHold": "Hold 2 s: recall",
+  "ampRestoreBefore": "Back to the previous state",
+  "ampRestoreBusy": "Sending the previous state … amp locked",
+  "ampRestoreDone": "Previous state back in the amp and verified.",
+  "ampSlotSaveTitle": "Save the current state in memory slot {slot}?",
+  "@ampSlotSaveTitle": {"placeholders": {"slot": {"type": "int"}}},
+  "ampSlotSaveBody": "The sound does not change.",
+  "ampSlotNameLabel": "Slot name",
+  "ampSlotSaveOverwrite": "Memory slot {slot} holds \"{name}\" and is overwritten.",
+  "@ampSlotSaveOverwrite": {"placeholders": {"slot": {"type": "int"}, "name": {"type": "String"}}},
+  "ampSlotOverwriteTitle": "Overwrite memory slot {slot} \"{name}\"?",
+  "@ampSlotOverwriteTitle": {"placeholders": {"slot": {"type": "int"}, "name": {"type": "String"}}},
+  "ampSlotOverwriteBody": "The current state of {amp} is saved in slot {slot}. The sound does not change.",
+  "@ampSlotOverwriteBody": {"placeholders": {"amp": {"type": "String"}, "slot": {"type": "int"}}},
+  "ampSlotOverwriteScene": "Slot {slot} belongs to the show scene \"{scene}\". Whoever recalls it gets the new state in this amp afterwards.",
+  "@ampSlotOverwriteScene": {"placeholders": {"slot": {"type": "int"}, "scene": {"type": "String"}}},
+  "ampSlotOverwriteUpdate": "To renew the show scene itself, use \"Update\" there.",
+  "ampSlotOverwrite": "Overwrite",
+  "ampClearTitle": "Delete all memory slot names in {amp}?",
+  "@ampClearTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "ampClearBody": "The amp cannot delete a single memory slot, only all names at once. Slots without a name can no longer be recalled. The sound does not change.",
+  "ampClearLost": "Gone: {names}",
+  "@ampClearLost": {"placeholders": {"names": {"type": "String"}}},
+  "ampClearScenes": "{count, plural, =1{The show scene {names} is then missing in this amp.} other{The show scenes {names} are then missing in this amp.}}",
+  "@ampClearScenes": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
+  "ampClearResave": "Save the show scenes in this amp again right after (recommended)",
+  "ampClearConfirm": "Delete all names",
+  "ampResultSaved": "Saved in memory slot {slot}.",
+  "@ampResultSaved": {"placeholders": {"slot": {"type": "int"}}},
+  "ampResultCleared": "All names deleted.",
+  "ampResultResaved": "Saved again: {names}.",
+  "@ampResultResaved": {"placeholders": {"names": {"type": "String"}}},
+  "ampResultNotResaved": "Not saved again because the amp holds another state now: {names}. On recall the app transfers these show scenes completely.",
+  "@ampResultNotResaved": {"placeholders": {"names": {"type": "String"}}},
+  "ampExportTitle": "Export {amp} as an .sd file",
+  "@ampExportTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "ampExportBody": "The app reads the whole state of the amp and saves it as an .sd file. The vendor software can open it too. Nothing is sent.",
+  "ampExportFir": "The FIR filters of the {count} outputs go into the file too.",
+  "@ampExportFir": {"placeholders": {"count": {"type": "int"}}},
+  "ampImportTitle": "Import \"{file}\" into {amp}?",
+  "@ampImportTitle": {"placeholders": {"file": {"type": "String"}, "amp": {"type": "String"}}},
+  "ampImportReplaces": "All settings of all four inputs and outputs are replaced: crossovers, EQ, limiters, matrix, levels. The sound may drop out for about 1 second.",
+  "ampImportOlder": "The file comes from an amp with firmware 1.18.",
+  "ampImportHow": "How should the values arrive?",
+  "ampImportAdapt": "Adapt to this amp (recommended)",
+  "ampImportAdaptHint": "The amp converts levels and gain for itself. The vendor software does the same.",
+  "ampImportLiteral": "Take the values 1:1 from the file",
+  "ampImportLiteralHint": "Can be much louder, e.g. input 0 dB instead of −18 dB (not yet checked on an amp).",
+  "ampImportPerFile": "Applies to this file only.",
+  "ampImportChanges": "What changes",
+  "ampImportCount": "{count, plural, =0{No value differs from the amp} =1{1 value differs from the amp} other{{count} values differ from the amp}}",
+  "@ampImportCount": {"placeholders": {"count": {"type": "int"}}},
+  "ampImportUnknown": "The amp's state is not read yet, so the changes cannot be shown beforehand.",
+  "ampLimiterRises": "Limiters are raised: {list}. This can damage the speakers.",
+  "@ampLimiterRises": {"placeholders": {"list": {"type": "String"}}},
+  "ampLimiterRise": "{channel} {from} → {to} {unit}",
+  "@ampLimiterRise": {"placeholders": {"channel": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "unit": {"type": "String"}}},
+  "ampLimiterOff": "{channel} {kind} off",
+  "@ampLimiterOff": {"placeholders": {"channel": {"type": "String"}, "kind": {"type": "String"}}},
+  "ampHighPassGone": "High-pass goes: {channels}. Low frequencies then reach the speakers unfiltered and can damage them.",
+  "@ampHighPassGone": {"placeholders": {"channels": {"type": "String"}}},
+  "ampImportFirNone": "FIR filters in the file: none · the FIR in the amp stays",
+  "ampImportFirSome": "FIR filters in the file: {count, plural, =1{1 output} other{{count} outputs}} · loaded too",
+  "@ampImportFirSome": {"placeholders": {"count": {"type": "int"}}},
+  "ampImportClassFits": "The file fits this amp (same power)",
+  "ampImportClassDiffers": "The file comes from an amp with another power rating. The limiters act at other voltages here than in the file and can damage the speakers.",
+  "ampImportNotTaken": "This amp does not take the rotary lock, scene name, priorities, gain fields and limiter maximum from a file.",
+  "ampImportNewerOnOlder": "This file is for firmware 1.19. This amp with firmware 1.18 cannot take it.",
+  "ampImportAfter": "Afterwards the app reads everything back and checks it.",
+  "ampImportHold": "Hold 2 s: import",
+  "ampImportHoldLiteral": "Hold 2 s: import 1:1",
+  "ampImportDone": "Imported and confirmed by the amp.",
   "newShowButton": "New show…",
   "startColShow": "Show",
   "startColSaved": "Saved",

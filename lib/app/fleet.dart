@@ -104,6 +104,13 @@ class FleetDevice {
   /// A scene save, recall or import runs on this amp (U7).
   SceneJob? sceneJob;
 
+  /// The amp's own name (customer name, function 60, newer platform) as
+  /// last read back, why the last read or write failed, and whether a
+  /// write runs. Not part of the state image (design v4 amp page).
+  String? customerName;
+  AppProblem? customerNameProblem;
+  bool customerNameBusy = false;
+
   /// Identify ("wink") as last read back; null before the first read.
   bool? identify;
   AppProblem? identifyProblem;
@@ -246,6 +253,12 @@ class FleetDevice {
   bool get carriesSignal =>
       telemetry?.channels.any((c) => (c.outputVoltage ?? 0) > 0.5 || (c.signalLevel ?? 0) > 0.01) ??
       false;
+
+  /// Output [ch] carries signal right now (same rule as [carriesSignal]).
+  bool carriesSignalOn(int ch) {
+    final c = telemetry?.channels.elementAtOrNull(ch);
+    return c != null && ((c.outputVoltage ?? 0) > 0.5 || (c.signalLevel ?? 0) > 0.01);
+  }
 }
 
 /// Why a parameter cannot be written on an amp (see [FleetDevice.writeBlock]).
@@ -1138,6 +1151,55 @@ class Fleet extends ChangeNotifier {
       FleetWriteKind.channel,
       LogSubject(block: LogBlock.identify, value: on),
       'identify=$on',
+      _asWrite(r.verified, r.error, r.problem, rounds: r.attempts),
+    );
+    notifyListeners();
+    return r;
+  }
+
+  /// Reads the amp's own name (function 60, newer platform). Read only.
+  Future<void> readCustomerName(String host) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.hasDeviceFunctions || !d.controllable) return;
+    DeviceValueResult<String> r;
+    try {
+      r = await p.adapter.readCustomerName();
+    } on DeviceCommException catch (e) {
+      r = DeviceValueResult(operation: 'customer name', error: e.message, problem: e.problem);
+    }
+    if (_disposed) return;
+    if (r.value != null) d.customerName = r.value;
+    if (!d.customerNameBusy) d.customerNameProblem = r.ok ? null : r.problem;
+    notifyListeners();
+  }
+
+  /// Writes the amp's own name (function 60, newer platform), verified by
+  /// read-back. Throws [ValidationException] for a name the amp cannot
+  /// store (more than 32 bytes, characters outside Latin-1).
+  Future<DeviceValueResult<String>?> setCustomerName(String host, String name) async {
+    final d = _devices[host];
+    final p = d?.parameters;
+    if (d == null || p == null || !d.hasDeviceFunctions || !d.controllable) return null;
+    if (d.customerNameBusy) return null;
+    const ParameterCommands().customerName(name); // validates before anything is sent
+    d.customerNameBusy = true;
+    notifyListeners();
+    DeviceValueResult<String> r;
+    try {
+      r = await p.adapter.setCustomerName(name);
+    } on DeviceCommException catch (e) {
+      r = DeviceValueResult(operation: 'customer name', error: e.message, problem: e.problem);
+    }
+    if (_disposed) return r;
+    d.customerNameBusy = false;
+    if (r.value != null) d.customerName = r.value;
+    d.customerNameProblem = r.verified ? null : r.problem;
+    onWrite?.call(
+      d,
+      FleetWriteKind.channel,
+      LogSubject(block: LogBlock.name, value: name),
+      'customerName="$name"',
       _asWrite(r.verified, r.error, r.problem, rounds: r.attempts),
     );
     notifyListeners();

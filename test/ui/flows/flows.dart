@@ -569,7 +569,10 @@ Future<void> dynamicsFlow(AppHarness h, {String host = '192.0.2.11'}) async {
     await h.settle(const Duration(seconds: 1));
     expect(amp.identify, isFalse);
   } else {
-    expect(find.byKey(AppKeys.identify(host)), findsNothing);
+    // Older firmware: shown, but not available (only Firmware 1.19).
+    await h.tap(find.byKey(AppKeys.identify(host)));
+    await h.settle(const Duration(seconds: 1));
+    expect(amp.identify, isFalse);
   }
 }
 
@@ -680,7 +683,7 @@ Future<void> networkFlow(AppHarness h, {String host = '192.0.2.14'}) async {
     await h.settle(const Duration(milliseconds: 200));
     await h.tap(find.byKey(AppKeys.networkNext));
     expect(find.byKey(AppKeys.networkConfirmSummary), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.networkApply));
+    await h.hold(find.byKey(AppKeys.networkApply), const Duration(milliseconds: 2100));
     for (var i = 0; i < 40 && find.byKey(AppKeys.networkResult).evaluate().isEmpty; i++) {
       await h.settle(const Duration(milliseconds: 500));
     }
