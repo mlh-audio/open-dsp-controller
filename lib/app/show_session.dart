@@ -21,9 +21,11 @@ class ShowSession {
     Set<String>? dismissedHints,
     this.preparedOffline = false,
     Iterable<String>? pendingSend,
+    Map<String, Uint8List>? offlineBase,
   }) : hosts = [...?hosts],
        dismissedHints = {...?dismissedHints} {
     if (pendingSend != null) this.pendingSend.addAll(pendingSend);
+    if (offlineBase != null) this.offlineBase.addAll(offlineBase);
     for (final a in show.amps) {
       final h = a.host;
       if (h != null && !this.hosts.contains(h)) this.hosts.add(h);
@@ -54,6 +56,33 @@ class ShowSession {
   /// been connected since: connecting compares every amp first.
   bool preparedOffline;
   DateTime? savedAt;
+
+  /// Per amp id: the state when offline work began (design v4 11, "n
+  /// Änderungen vorbereitet"). Kept until the show is connected again.
+  final Map<String, Uint8List> offlineBase = {};
+
+  /// Offline work begins: every amp without a base keeps its current state
+  /// as the base the prepared changes are counted against.
+  void beginOffline() {
+    for (final a in show.amps) {
+      offlineBase.putIfAbsent(a.id, () => Uint8List.fromList(a.stateView));
+    }
+  }
+
+  /// Values of the amp at [host] changed since offline work began: its
+  /// stand-in's state against the base (only parameters [where] accepts);
+  /// 0 without a base or state.
+  int preparedChanges(String host, Fleet fleet, {bool Function(DeviceParameter p)? where}) {
+    final a = ampOf(host);
+    final base = a == null ? null : offlineBase[a.id];
+    final now = fleet.device(host)?.parameters?.store.image;
+    if (a == null || base == null || now == null || base.length != now.length) return 0;
+    var n = 0;
+    for (final p in ShowEditor.parametersOf(a)) {
+      if ((where == null || where(p)) && p.differs(now, base)) n++;
+    }
+    return n;
+  }
 
   String get name => show.name;
 
@@ -248,5 +277,6 @@ class ShowSession {
     dismissedHints: Set.of(dismissedHints),
     offline: preparedOffline,
     pendingSend: pendingSend.toList()..sort(),
+    offlineBase: preparedOffline ? Map.of(offlineBase) : const {},
   );
 }

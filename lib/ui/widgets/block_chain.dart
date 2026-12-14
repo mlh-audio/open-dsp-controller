@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/event_log.dart' show LogBlock;
+
 import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../keys.dart';
@@ -32,6 +34,26 @@ enum ChainBlock {
   dynamicEq,
   limiter,
   output;
+
+  /// The parameter blocks this page edits (offline change count, design
+  /// v4 11).
+  Set<LogBlock> get logBlocks => switch (this) {
+    ChainBlock.source => const {LogBlock.source},
+    ChainBlock.matrix => const {LogBlock.matrix},
+    ChainBlock.noiseGate => const {LogBlock.gate},
+    ChainBlock.hpLp => const {LogBlock.crossover},
+    ChainBlock.peq => const {LogBlock.peq},
+    ChainBlock.fir => const {LogBlock.fir},
+    ChainBlock.dynamicEq => const {LogBlock.dynamicEq},
+    ChainBlock.limiter => const {LogBlock.limiter},
+    ChainBlock.output => const {
+      LogBlock.output,
+      LogBlock.level,
+      LogBlock.mute,
+      LogBlock.delay,
+      LogBlock.polarity,
+    },
+  };
 
   /// `source`, `hplp`, … used in widget keys.
   String get id => name.toLowerCase();

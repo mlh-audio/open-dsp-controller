@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
+import '../../app/event_log.dart' show LogBlock;
 import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../keys.dart';
@@ -172,6 +173,15 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                 key: AppKeys.confirmationLine(device.host),
                 device: device,
                 offline: widget.controller.mode == AppMode.offline,
+                prepared: widget.controller.preparedChanges(
+                  device.host,
+                  where: widget.devicePage || widget.matrixPage
+                      ? null
+                      : (p) =>
+                            p.channel == ref.index &&
+                            p.io == ref.io &&
+                            block.logBlocks.contains(LogBlock.of(p)),
+                ),
               );
               final selector = Wrap(
                 spacing: AppSpace.m,
@@ -256,7 +266,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  line,
+                  // A long offline line ("Nur in der Show · n Änderungen …")
+                  // ellipsizes instead of squeezing the channel selector.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
+                    child: line,
+                  ),
                   if (copy != null) ...[const SizedBox(height: AppSpace.xs), copy],
                 ],
               );
@@ -335,7 +350,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
       // Mac: channel bar, then the chain; iPad (touch): the chain first,
       // the bar under it (mockups mac_30 / ipad_18).
       ...() {
-        final bar = ChannelBar(fleet: fleet, device: device, channel: ref);
+        final bar = ChannelBar(
+          fleet: fleet,
+          device: device,
+          channel: ref,
+          offline: widget.controller.mode == AppMode.offline,
+        );
         final chain = BlockChainRow(
           device: device,
           channel: ref,
