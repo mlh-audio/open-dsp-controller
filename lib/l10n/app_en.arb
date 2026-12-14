@@ -3475,5 +3475,17 @@
   },
   "wakeBody": "All four outputs play again at their current level.",
   "wakeHold": "Hold 2 s: End standby",
-  "holdFooter": "Esc cancels. Return does not trigger it."
+  "holdFooter": "Esc cancels. Return does not trigger it.",
+  "inspectorNoChannel": "No channel selected",
+  "inspectorNoChannelHint": "Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.",
+  "inspectorDone": "Done",
+  "inspectorClose": "Close the inspector",
+  "liveVoltage": "Voltage",
+  "liveCurrent": "Current",
+  "liveLoad": "Load (estimated)",
+  "liveTemp": "Temperature",
+  "liveGr": "Gain reduction",
+  "delayInMetres": "Delay in metres",
+  "responseFootnoteOutput": "Crossover, EQ and FIR combined",
+  "responseFootnoteInput": "Crossover and EQ combined"
 }

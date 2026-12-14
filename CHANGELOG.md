@@ -8,6 +8,31 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R5c: overview inspector
+
+Last part of R5 (DECISIONS 2, mockups mac_01, mac_01b, ipad_01b).
+
+#### Changed
+- The inspector is built from flat sections divided by hairlines instead of
+  cards: level, live values, frequency response, signal flow.
+- The level fader runs from −80 to +12 dB. It has a mixer-style taper (fine
+  near 0 dB) and a labelled scale under it (−80 dB, −20, −10, 0, +12).
+  Before it was linear, with no scale.
+- The delay can also be typed in metres (343 m/s). Before, the metres value
+  was text only.
+- Live values are one row each with full names and units: Spannung Vpk,
+  Strom A, Last (geschätzt) Ω, Temperatur °C, Pegelreduktion dB.
+- The small frequency response has a grid with labelled dB and Hz axes. A
+  note under it says what it includes: crossover, EQ and FIR on outputs,
+  crossover and EQ on inputs.
+- The signal flow list lost its round markers, which looked like radio
+  buttons. The open block is still highlighted.
+- With no channel selected, the overview's inspector says "Kein Kanal
+  gewählt" and explains what clicking a channel in the table shows.
+- iPad: the overview table keeps the full width and has no inspector
+  button. Tapping a channel slides the inspector in from the right.
+  "Fertig" (44 pt) closes it and clears the selection.
+
 ### R5b: overview table
 
 Second part of R5 (DECISIONS 2, mockups mac_01, 01d, 01f, 01g, 01h).

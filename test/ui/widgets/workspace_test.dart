@@ -54,8 +54,10 @@ void main() {
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Delay, 0\.00 ms, confirmed$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Polarity, Normal, confirmed$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Name, Sub L, confirmed$')), findsOneWidget);
-      expect(find.text('0.00 m'), findsOneWidget);
-      expect(find.byTooltip('≈ 0.00 m at 343 m/s'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Out 1 Delay in metres, 0\.00 m, confirmed$')),
+        findsOneWidget,
+      );
     });
 
     testApp('German workspace uses German numbers and words', (h) async {

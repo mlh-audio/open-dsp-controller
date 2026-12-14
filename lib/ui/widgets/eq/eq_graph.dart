@@ -865,10 +865,14 @@ class _PhasePainter extends CustomPainter {
 
 /// The small computed curve in the inspector (addendum 4.4).
 class EqMiniCurve extends StatelessWidget {
-  const EqMiniCurve({super.key, required this.response, this.height = 84});
+  const EqMiniCurve({super.key, required this.response, this.height = 84, this.axes = false});
 
   final ChannelEqResponse response;
   final double height;
+
+  /// Labelled axes: dB on the left, Hz below (design v4 rule: every curve
+  /// has a grid with labelled Hz and dB axes, the unit at the axis end).
+  final bool axes;
 
   @override
   Widget build(BuildContext context) {
@@ -876,38 +880,71 @@ class EqMiniCurve extends StatelessWidget {
     return SizedBox(
       height: height,
       child: RepaintBoundary(
-        child: CustomPaint(size: Size.infinite, painter: _MiniPainter(response, t)),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _MiniPainter(response, t, axes: axes),
+        ),
       ),
     );
   }
 }
 
 class _MiniPainter extends CustomPainter {
-  _MiniPainter(this.response, this.t);
+  _MiniPainter(this.response, this.t, {required this.axes});
   final ChannelEqResponse response;
   final AppTokens t;
+  final bool axes;
+
+  static const _dbMarks = [12.0, 6.0, 0.0, -6.0, -12.0];
+  static const _hzMarks = [(100.0, '100'), (1000.0, '1k'), (10000.0, '10k Hz')];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final g = _MiniGeo(size);
+    final geo = EqGeometry(
+      size,
+      dbRange: 15,
+      padding: axes ? const EdgeInsets.fromLTRB(40, 6, 6, 18) : EdgeInsets.zero,
+    );
     final rect = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)),
-      Paint()..color = t.bgWell,
-    );
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)));
-    for (final f in const [100.0, 1000.0, 10000.0]) {
-      final x = g.geo.xOf(f);
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), Paint()..color = t.borderHairline);
+    final radius = const Radius.circular(AppRadii.tile);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), Paint()..color = t.bgWell);
+    final plot = geo.plot;
+    final grid = Paint()..color = t.borderHairline;
+    if (axes) {
+      // Fine grid: every decade step and every 6 dB.
+      for (final decade in const [10.0, 100.0, 1000.0, 10000.0]) {
+        for (var k = 1; k <= 9; k++) {
+          final f = decade * k;
+          if (f < geo.fMin || f > geo.fMax) continue;
+          final x = geo.xOf(f);
+          canvas.drawLine(
+            Offset(x, plot.top),
+            Offset(x, plot.bottom),
+            k == 1
+                ? grid
+                : (Paint()..color = t.borderHairline.withValues(alpha: t.borderHairline.a * 0.45)),
+          );
+        }
+      }
+      for (final db in _dbMarks) {
+        final y = geo.yOf(db);
+        canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), grid);
+        _label(canvas, _dbText(db), Offset(plot.left - 4, y), alignRight: true);
+      }
+      for (final (f, text) in _hzMarks) {
+        _label(canvas, text, Offset(geo.xOf(f), plot.bottom + 9), centre: true);
+      }
+    } else {
+      for (final f in const [100.0, 1000.0, 10000.0]) {
+        final x = geo.xOf(f);
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+      }
+      canvas.drawLine(Offset(0, geo.yOf(0)), Offset(size.width, geo.yOf(0)), grid);
     }
-    canvas.drawLine(
-      Offset(0, g.geo.yOf(0)),
-      Offset(size.width, g.geo.yOf(0)),
-      Paint()..color = t.borderHairline,
-    );
+    canvas.save();
+    canvas.clipRect(axes ? plot : rect);
     final r = response.total;
-    final path = _curve(g.geo, r, [for (final v in r.magnitudeDb) g.geo.yOf(v)]);
+    final path = _curve(geo, r, [for (final v in r.magnitudeDb) geo.yOf(v)]);
     canvas.drawPath(
       path,
       Paint()
@@ -918,11 +955,36 @@ class _MiniPainter extends CustomPainter {
     canvas.restore();
   }
 
-  @override
-  bool shouldRepaint(_MiniPainter old) => !identical(old.response, response) || old.t != t;
-}
+  static String _dbText(double db) {
+    final n = db.round();
+    if (n == 0) return '0';
+    final s = n > 0 ? '+$n' : '\u2212${-n}';
+    return n == 12 ? '$s dB' : s;
+  }
 
-class _MiniGeo {
-  _MiniGeo(Size size) : geo = EqGeometry(size, dbRange: 15, padding: EdgeInsets.zero);
-  final EqGeometry geo;
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    bool alignRight = false,
+    bool centre = false,
+  }) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: AppText.label.copyWith(
+          fontSize: 9.5,
+          color: t.textTertiary,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final dx = alignRight ? at.dx - tp.width : (centre ? at.dx - tp.width / 2 : at.dx);
+    tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  }
+
+  @override
+  bool shouldRepaint(_MiniPainter old) =>
+      !identical(old.response, response) || old.t != t || old.axes != axes;
 }

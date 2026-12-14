@@ -53,6 +53,23 @@ void main() {
       size: size,
     );
 
+    // Design v4 R5c: the inspector with a channel (mockup mac_01; iPad
+    // slides it in from the right, ipad_01b).
+    testApp(
+      'overview inspector $tag',
+      (h) async {
+        await h.settle(const Duration(seconds: 2));
+        await h.tap(find.byKey(AppKeys.channelRow(DemoFleet.hosts[0], 2)));
+        await h.settle(const Duration(milliseconds: 600));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/overview_inspector_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     // Design v4 R5b: the amp's "…" menu (mockup mac_01g) and the standby
     // question with its 2 s hold (mac_01h).
     testApp(
