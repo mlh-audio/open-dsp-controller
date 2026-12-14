@@ -6130,4 +6130,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncOff => 'off';
+
+  @override
+  String confirmShowOnlyPrepared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return 'Only in the show · $_temp0 on this page, not sent yet';
+  }
+
+  @override
+  String ovPrepared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes prepared',
+      one: '1 change prepared',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelBarNotConnected => 'not connected';
+
+  @override
+  String get offlineAddHint => 'Adding amps only works when the amps are connected.';
 }

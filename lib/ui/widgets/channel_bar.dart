@@ -13,6 +13,7 @@ import 'dynamics_panels.dart' show LimiterReductionBar;
 import 'inspector.dart' show MuteSquare, PolaritySegments;
 import 'level_fader.dart';
 import 'operate_gate.dart';
+import 'state_badges.dart' show StatusIcon, StatusLevel, statusLook;
 import 'sync_parameter_field.dart';
 
 /// Speed of sound for the delay in metres (20 °C), as in the inspector.
@@ -23,11 +24,21 @@ const double _soundMs = 0.343;
 /// channel selector). Level field + fader with scale + M, delay in ms and
 /// m; outputs add polarity and the live values, inputs the input meter.
 class ChannelBar extends StatelessWidget {
-  const ChannelBar({super.key, required this.fleet, required this.device, required this.channel});
+  const ChannelBar({
+    super.key,
+    required this.fleet,
+    required this.device,
+    required this.channel,
+    this.offline = false,
+  });
 
   final Fleet fleet;
   final FleetDevice device;
   final WorkspaceChannel channel;
+
+  /// Offline mode: the stand-in has no live values ("nicht verbunden",
+  /// design v4 11).
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -154,19 +165,29 @@ class ChannelBar extends StatelessWidget {
           );
 
     // Rebuilt per heartbeat of this amp only.
-    final live = ListenableBuilder(
-      listenable: device.telemetryListenable,
-      builder: (context, _) {
-        final channels = device.telemetry?.channels;
-        final tel = channels == null || channels.length != 4 ? null : channels[ch];
-        final fresh =
-            device.state?.telemetry == TelemetryFreshness.fresh &&
-            device.health != FleetHealth.offline;
-        return channel.isInput
-            ? _InputMeter(device: device, channel: ch, tel: tel, fresh: fresh)
-            : _LiveValues(device: device, channel: ch, tel: tel, fresh: fresh);
-      },
-    );
+    final live = offline
+        ? Row(
+            key: AppKeys.channelBarLive(device.host, ch),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StatusIcon(statusLook(StatusLevel.offline, t), size: 12),
+              const SizedBox(width: AppSpace.xs + 2),
+              Text(l10n.channelBarNotConnected, style: labelStyle),
+            ],
+          )
+        : ListenableBuilder(
+            listenable: device.telemetryListenable,
+            builder: (context, _) {
+              final channels = device.telemetry?.channels;
+              final tel = channels == null || channels.length != 4 ? null : channels[ch];
+              final fresh =
+                  device.state?.telemetry == TelemetryFreshness.fresh &&
+                  device.health != FleetHealth.offline;
+              return channel.isInput
+                  ? _InputMeter(device: device, channel: ch, tel: tel, fresh: fresh)
+                  : _LiveValues(device: device, channel: ch, tel: tel, fresh: fresh);
+            },
+          );
 
     Widget divider() => Container(
       width: 1,

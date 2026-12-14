@@ -9668,6 +9668,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'off'**
   String get syncOff;
+
+  /// No description provided for @confirmShowOnlyPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Only in the show · {count, plural, =1{1 change} other{{count} changes}} on this page, not sent yet'**
+  String confirmShowOnlyPrepared(int count);
+
+  /// No description provided for @ovPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change prepared} other{{count} changes prepared}}'**
+  String ovPrepared(int count);
+
+  /// No description provided for @channelBarNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'not connected'**
+  String get channelBarNotConnected;
+
+  /// No description provided for @offlineAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding amps only works when the amps are connected.'**
+  String get offlineAddHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

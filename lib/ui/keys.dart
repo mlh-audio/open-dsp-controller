@@ -693,6 +693,7 @@ abstract final class AppKeys {
   static const syncClose = ValueKey('btn_sync_close');
   static const syncAllDone = ValueKey('sync_all_done');
   static const syncLater = ValueKey('btn_sync_later');
+  static const offlineAddHint = ValueKey('offline_add_hint');
   static const syncApply = ValueKey('btn_sync_apply');
   static const syncHoldNote = ValueKey('sync_hold_note');
   static const syncAssignDialog = ValueKey('dlg_sync_assign');
