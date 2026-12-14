@@ -67,6 +67,19 @@ class ActiveProblem {
   bool _same(ActiveProblem o) => o.key == key && o.problem == problem && o.deviceName == deviceName;
 }
 
+/// A counted problem that went away by itself (design v4 9): listed under
+/// "Kurz aufgetreten" until the user marks it seen, when nobody looked at
+/// the list while it lasted; under "Zuletzt gelöst" otherwise.
+@immutable
+class EndedProblem {
+  const EndedProblem(this.problem, this.until);
+
+  final ActiveProblem problem;
+  final DateTime until;
+
+  String get key => problem.key;
+}
+
 /// The input of [ProblemCenter]: what the app knows right now.
 abstract interface class ProblemSource implements Listenable {
   Fleet? get fleet;
@@ -91,6 +104,20 @@ class ProblemCenter extends ChangeNotifier {
   final Map<String, ActiveProblem> _reported = {};
   final Map<String, DateTime> _firstSeen = {};
 
+  /// Keys of current problems the user saw in the list.
+  final Set<String> _seen = {};
+  final Map<String, EndedProblem> _recent = {};
+  final List<EndedProblem> _resolved = [];
+
+  bool _looking = false;
+
+  /// Logs a channel problem when it appears and when it ends (event log).
+  void Function(ActiveProblem problem)? onAppeared;
+  void Function(ActiveProblem problem)? onEnded;
+
+  /// How many recently resolved problems the list keeps.
+  static const resolvedKept = 3;
+
   /// Heartbeat listeners per amp (channel status comes with the heartbeat,
   /// which does not notify the fleet).
   final Map<FleetDevice, VoidCallback> _telemetry = {};
@@ -110,6 +137,47 @@ class ProblemCenter extends ChangeNotifier {
       if (w == null || p.severity.index > w.index) w = p.severity;
     }
     return w;
+  }
+
+  /// Counted problems that came and went while nobody looked, newest
+  /// first; they stay until [acknowledge].
+  List<EndedProblem> get recent =>
+      _recent.values.toList()..sort((a, b) => b.until.compareTo(a.until));
+
+  /// The last problems that ended after the user saw them, newest first.
+  List<EndedProblem> get resolved => List.unmodifiable(_resolved);
+
+  /// Current problems that do not count (hints, info), worst first.
+  List<ActiveProblem> get hints => [
+    for (final p in _current)
+      if (!p.counts) p,
+  ];
+
+  /// Current warnings and errors, worst first.
+  List<ActiveProblem> get counted => [
+    for (final p in _current)
+      if (p.counts) p,
+  ];
+
+  /// The list is open: every current problem counts as seen.
+  void setLooking(bool looking) {
+    _looking = looking;
+    if (looking) _seen.addAll(_current.map((p) => p.key));
+  }
+
+  /// "Gesehen": a recently ended problem moves to the resolved ones.
+  void acknowledge(String key) {
+    final e = _recent.remove(key);
+    if (e == null) return;
+    _keepResolved(e);
+    notifyListeners();
+  }
+
+  void _keepResolved(EndedProblem e) {
+    _resolved
+      ..removeWhere((x) => x.key == e.key)
+      ..insert(0, e);
+    if (_resolved.length > resolvedKept) _resolved.removeRange(resolvedKept, _resolved.length);
   }
 
   /// Current problems of one amp (its card shows them).
@@ -238,9 +306,46 @@ class ProblemCenter extends ChangeNotifier {
       ..removeWhere((k, _) => !next.any((p) => p.key == k))
       ..addAll({for (final p in next) p.key: _firstSeen[p.key] ?? p.since});
     final fixed = [for (final p in next) p._since(_firstSeen[p.key]!)];
-    if (_equal(fixed, _current)) return;
+    final ended = _ended(fixed, fleet);
+    if (_equal(fixed, _current) && !ended) return;
+    final before = {for (final p in _current) p.key};
     _current = List.unmodifiable(fixed);
+    if (_looking) _seen.addAll(fixed.map((p) => p.key));
+    for (final p in fixed) {
+      if (!before.contains(p.key) && p.key.startsWith('ch:')) onAppeared?.call(p);
+    }
     notifyListeners();
+  }
+
+  /// Moves counted amp and channel problems that went away by themselves
+  /// to [recent] or [resolved]. Problems of an amp that left the show, and
+  /// one-off ones the user cleared, just go. True when anything moved.
+  bool _ended(List<ActiveProblem> next, Fleet? fleet) {
+    final now = {for (final p in next) p.key};
+    final hosts = {for (final d in fleet?.devices ?? const <FleetDevice>[]) d.host};
+    var moved = false;
+    for (final p in _current) {
+      if (now.contains(p.key)) continue;
+      final seen = _seen.remove(p.key);
+      if (p.key.startsWith('ch:')) onEnded?.call(p);
+      final own = p.key.startsWith('ch:') || p.key.startsWith('dev:');
+      if (!own || p.host == null || !hosts.contains(p.host)) continue;
+      // The same problem again replaces its earlier entry.
+      _recent.remove(p.key);
+      final e = EndedProblem(p, _clock());
+      if (!p.counts) continue;
+      if (seen) {
+        _keepResolved(e);
+      } else {
+        _recent[p.key] = e;
+      }
+      moved = true;
+    }
+    // Problems of amps that left the show are gone for good.
+    final before = _recent.length + _resolved.length;
+    _recent.removeWhere((_, e) => !hosts.contains(e.problem.host));
+    _resolved.removeWhere((e) => !hosts.contains(e.problem.host));
+    return moved || before != _recent.length + _resolved.length;
   }
 
   /// FIR read or transfer that failed; clears with the next good read or
@@ -339,8 +444,12 @@ class ProblemCenter extends ChangeNotifier {
     final t = d.telemetry;
     if (t == null) return;
     for (var i = 0; i < t.channels.length; i++) {
-      final status = t.channels[i].status;
-      final code = channelProblemCode(status.condition);
+      final c = t.channels[i];
+      final status = c.status;
+      var code = channelProblemCode(status.condition);
+      // A channel that had a load this session lost it: a warning; one
+      // that never had one is a spare channel, only a hint (DECISIONS 9).
+      if (code == ProblemCode.chOpenLoad && d.hadLoad(c.channel)) code = ProblemCode.chLoadLost;
       if (code == null) continue;
       add(
         'ch:${d.host}:$i:${code.id}',

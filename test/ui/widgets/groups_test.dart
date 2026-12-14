@@ -45,7 +45,11 @@ void main() {
     expect(find.byKey(AppKeys.screenGroups), findsOneWidget);
     expect(find.byKey(AppKeys.groupOffset(g.id)), findsOneWidget);
     expect(find.byKey(AppKeys.sidebarGroup(g.id)), findsOneWidget);
-    expect(find.byKey(AppKeys.groupInspector), findsOneWidget);
+    // Design v4: no inspector on the group page; name, count and the
+    // confirmation line are in the top bar.
+    expect(find.byKey(AppKeys.groupInspector), findsNothing);
+    expect(find.byKey(AppKeys.inspectorToggle), findsNothing);
+    expect(find.textContaining('Group · 2 channels in 1 amp'), findsOneWidget);
     // Nothing was written to the amps by creating the group.
     for (final host in DemoFleet.hosts) {
       expect(h.demo.amp(host).applied, isEmpty, reason: host);
@@ -90,15 +94,15 @@ void main() {
     expect(h.device(a1).outputVolume(2), -1);
     expect(h.device(a2).outputVolume(1), -4);
     expect(h.controller.groups.group(id)!.volumeOffsetDb, -1);
-    for (final key in [
-      AppKeys.groupMemberState(id, '${a1}_output0'),
-      AppKeys.groupMemberState(id, '${a2}_output1'),
-    ]) {
-      expect(
-        find.descendant(of: find.byKey(key), matching: find.text('confirmed')),
-        findsOneWidget,
-      );
+    // Every member confirmed: the state column shows what the channel does
+    // (no write problem, no Retry).
+    final gs = h.controller.groups;
+    final g = gs.group(id)!;
+    for (final m in g.members) {
+      expect(gs.statusOf(g, m).state, MemberState.confirmed);
     }
+    expect(find.text('Retry'), findsNothing);
+    expect(find.byKey(AppKeys.groupMemberState(id, '${a1}_output0')), findsOneWidget);
   });
 
   testApp('group mute mutes every member and shows the read-back', (h) async {
@@ -150,7 +154,7 @@ void main() {
     final g = h.controller.groups.group(id)!;
     expect(g.peqSlots, [7, 8]);
     expect(find.byKey(AppKeys.groupBand(id, 7)), findsOneWidget);
-    expect(find.byKey(AppKeys.groupEqInfo), findsOneWidget);
+    expect(find.byKey(AppKeys.groupEqNote), findsOneWidget);
     // Switch band 8 on: both members get it.
     await h.tap(find.byKey(AppKeys.groupBandOn(id, 8)));
     await h.settle();
@@ -179,6 +183,14 @@ void main() {
     await h.settle();
     expect(band(2, 3), g.peqBands[3]);
     expect(find.byKey(AppKeys.groupConflict(id, c)), findsNothing);
+    // "Bänder ändern …" also adds a band (up to 4): the band count follows.
+    await h.tap(find.byKey(AppKeys.groupEqChoose(id)));
+    await h.tap(find.byKey(AppKeys.groupSlotOption(5)));
+    await h.tap(find.byKey(AppKeys.groupSlotConfirm));
+    await h.settle();
+    expect(g.peqSlots, [3, 5, 8]);
+    expect(g.peqBandCount, 3);
+    expect(find.text('uses bands 3, 5 and 8 of every channel'), findsOneWidget);
   });
 
   testApp('inspector of a grouped channel shows its group and relative level', (h) async {
@@ -211,11 +223,66 @@ void main() {
     final g = h.controller.groups.groups.single;
     expect(g.name, 'Delays');
     expect(g.members.map((m) => m.channel), [1, 2]);
-    // Deleting asks; member values stay.
+    // Deleting asks ("…" menu); member values stay; undo brings it back.
+    final before = h.device(a2).outputVolume(1);
+    await h.tap(find.byKey(AppKeys.groupMenu));
     await h.tap(find.byKey(AppKeys.groupDelete));
+    expect(find.text('Can be undone.'), findsOneWidget);
     await h.tap(find.byKey(AppKeys.groupDeleteConfirm));
     expect(h.controller.groups.groups, isEmpty);
     expect(find.byKey(AppKeys.groupsEmpty), findsOneWidget);
+    expect(h.device(a2).outputVolume(1), before);
+    await h.tap(find.byKey(AppKeys.undo));
+    await h.settle();
+    expect(h.controller.groups.groups.single.name, 'Delays');
+    expect(h.controller.groups.groups.single.members, hasLength(2));
+    await h.tap(find.byKey(AppKeys.redo));
+    await h.settle();
+    expect(h.controller.groups.groups, isEmpty);
+  });
+
+  testApp('remove a channel and leave it out of the group EQ from its row menu', (h) async {
+    final id = await groupFromSelection(h, [(a1, 0), (a1, 1)], name: 'Subs');
+    await h.tap(find.byKey(AppKeys.groupEqReserve(id)));
+    await h.settle();
+    final m1 = '${a1}_output1';
+    expect(find.text('Bands 7, 8'), findsNWidgets(2));
+    // Leave Sub R out of the group EQ: the row offers the way back.
+    await h.tap(find.byKey(AppKeys.groupMemberMenu(id, m1)));
+    await h.tap(find.byKey(AppKeys.groupMemberLeaveOut(id, m1)));
+    await h.settle();
+    expect(find.text('left out'), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.groupTakeBackIn(id, m1)));
+    await h.settle();
+    expect(find.text('left out'), findsNothing);
+    // Remove it from the group; undo puts it back.
+    await h.tap(find.byKey(AppKeys.groupMemberMenu(id, m1)));
+    await h.tap(find.byKey(AppKeys.groupMemberRemove(id, m1)));
+    await h.settle();
+    expect(h.controller.groups.group(id)!.members, hasLength(1));
+    expect(find.byKey(AppKeys.groupMember(id, m1)), findsNothing);
+    await h.tap(find.byKey(AppKeys.undo));
+    await h.settle();
+    expect(h.controller.groups.group(id)!.members, hasLength(2));
+    expect(find.byKey(AppKeys.groupMember(id, m1)), findsOneWidget);
+  });
+
+  testApp('rename from the menu and by double click on the name', (h) async {
+    final id = await groupFromSelection(h, [(a1, 0), (a1, 1)], name: 'Subs');
+    await h.tap(find.byKey(AppKeys.groupMenu));
+    await h.tap(find.byKey(AppKeys.groupMenuRename));
+    await h.tester.enterText(find.byKey(AppKeys.groupNameField), 'Bass');
+    await h.tap(find.byKey(AppKeys.groupNameConfirm));
+    expect(h.controller.groups.group(id)!.name, 'Bass');
+    expect(find.byKey(AppKeys.sidebarGroup(id)), findsOneWidget);
+    final title = find.byKey(AppKeys.topBarTitle);
+    await h.tester.tap(title);
+    await h.tester.pump(const Duration(milliseconds: 50));
+    await h.tester.tap(title);
+    await h.settle();
+    await h.tester.enterText(find.byKey(AppKeys.groupNameField), 'Subs');
+    await h.tap(find.byKey(AppKeys.groupNameConfirm));
+    expect(h.controller.groups.group(id)!.name, 'Subs');
   });
 
   testApp('offline member: shown offline, retry after it is back', (h) async {

@@ -34,7 +34,11 @@ class TopBar extends StatelessWidget {
     this.onOpenLog,
     this.showModeBadge = false,
     this.titleAction,
+    this.onTitleDoubleTap,
   });
+
+  /// Double click on the title (group page: rename, DECISIONS 6).
+  final VoidCallback? onTitleDoubleTap;
 
   /// A button right of the title (overview: "Auswählen", mockup mac_01).
   final Widget? titleAction;
@@ -119,11 +123,14 @@ class TopBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            title,
-                            key: AppKeys.topBarTitle,
-                            style: AppText.screenTitle.copyWith(color: t.textPrimary),
-                            overflow: TextOverflow.ellipsis,
+                          GestureDetector(
+                            onDoubleTap: onTitleDoubleTap,
+                            child: Text(
+                              title,
+                              key: AppKeys.topBarTitle,
+                              style: AppText.screenTitle.copyWith(color: t.textPrimary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           if (subtitle != null)
                             Text(

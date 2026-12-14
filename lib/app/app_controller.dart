@@ -142,7 +142,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
        library = library ?? MemoryShowLibrary(),
        eventLog = eventLog ?? EventLog(),
        _settings = initialSettings {
-    problems = ProblemCenter(this, clock: this.eventLog.now);
+    problems = ProblemCenter(this, clock: this.eventLog.now)
+      ..onAppeared = _logChannelProblem
+      ..onEnded = _logChannelProblemEnded;
     groups = GroupController(session: () => _show, fleet: () => _fleet)
       ..addListener(notifyListeners);
     scenes = SceneController(
@@ -335,7 +337,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
     final entry = _recent.where((e) => e.id == id).firstOrNull;
     final file = entry == null ? null : await library.load(id);
     if (entry == null || file == null) {
-      eventLog.add(EventKind.showOpenFailed, EventSeverity.warning, detail: entry?.name ?? id);
+      eventLog.add(
+        EventKind.showOpenFailed,
+        EventSeverity.warning,
+        detail: entry?.name ?? id,
+        subject: LogSubject(name: entry?.name),
+      );
       await _reloadLibrary();
       notifyListeners();
       return false;
@@ -365,6 +372,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     eventLog.add(
       kind,
       failed.isEmpty && !o.noSlot ? EventSeverity.info : EventSeverity.warning,
+      subject: LogSubject(name: o.sceneName, count: failed.length),
       detail: [
         '"${o.sceneName}"',
         if (o.operation == SceneOperation.restore) 'previous state',
@@ -417,7 +425,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
       show: file,
       preparedOffline: true,
     )..dirty = true;
-    eventLog.add(EventKind.showOpened, EventSeverity.info, detail: '${file.name} (${picked.name})');
+    eventLog.add(
+      EventKind.showOpened,
+      EventSeverity.info,
+      detail: '${file.name} (${picked.name})',
+      subject: LogSubject(name: file.name),
+    );
     await _openSession(session, AppMode.offline);
     await saveShow();
     return ShowFileOpen.opened;
@@ -465,7 +478,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
         Uint8List.fromList(utf8.encode(s.show.encode())),
       );
       if (where != null) {
-        eventLog.add(EventKind.showSaved, EventSeverity.info, detail: '${s.name} → $where');
+        eventLog.add(
+          EventKind.showSaved,
+          EventSeverity.info,
+          detail: '${s.name} → $where',
+          subject: LogSubject(name: s.name),
+        );
       }
       return where;
     } on Object catch (e) {
@@ -520,11 +538,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
         EventKind.presetImported,
         r.ok ? EventSeverity.info : EventSeverity.warning,
         device: _label(host),
+        host: host,
         detail: [
           info.fileName,
           if (info.converts) conversion == V118Conversion.literal ? 'values 1:1' : 'adapted',
           if (!r.ok) r.error ?? 'differs',
         ].join(', '),
+        subject: LogSubject(name: info.fileName),
       );
     }
     return r;
@@ -554,7 +574,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
           EventKind.presetExported,
           EventSeverity.info,
           device: _label(host),
+          host: host,
           detail: where,
+          subject: LogSubject(name: where.split(RegExp(r'[/\\]')).last),
         );
       }
       return where;
@@ -574,7 +596,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
         EventKind.sceneStored,
         r.ok ? EventSeverity.info : EventSeverity.warning,
         device: _label(host),
+        host: host,
         detail: '"$name", device slot ${slot + 1}${r.ok ? '' : ', ${r.error ?? 'not verified'}'}',
+        subject: LogSubject(name: name),
       );
     }
     return r;
@@ -590,7 +614,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
         EventKind.sceneRecalled,
         r.ok ? EventSeverity.info : EventSeverity.warning,
         device: _label(host),
+        host: host,
         detail: '"$name", device slot ${slot + 1}${r.ok ? '' : ', ${r.error ?? 'differs'}'}',
+        subject: LogSubject(name: name),
       );
     }
     return r;
@@ -612,6 +638,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
         EventKind.presetImported,
         r.ok ? EventSeverity.info : EventSeverity.warning,
         device: _label(host),
+        host: host,
         detail: ['state before slot recall', if (!r.ok) r.error ?? 'differs'].join(', '),
       );
     }
@@ -647,6 +674,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
       EventKind.sceneNamesCleared,
       r.ok ? EventSeverity.info : EventSeverity.warning,
       device: _label(host),
+      host: host,
       detail: r.ok ? null : r.error ?? 'not verified',
     );
     final saved = <String>[];
@@ -719,6 +747,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
         device: x.label,
         detail: x.ok ? null : '${x.remaining} values differ',
         code: x.ok ? null : x.problem?.code,
+        subject: x.ok ? null : LogSubject(count: x.remaining),
       );
     }
     if (r.isNotEmpty) await saveShow();
@@ -748,7 +777,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   Future<void> _openSession(ShowSession session, AppMode mode) async {
     _show = session;
-    eventLog.add(EventKind.showOpened, EventSeverity.info, detail: session.name);
+    eventLog.add(
+      EventKind.showOpened,
+      EventSeverity.info,
+      detail: session.name,
+      subject: LogSubject(name: session.name),
+    );
     await setMode(mode);
     _autosave?.cancel();
     if (!session.demo) {
@@ -926,7 +960,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
       _fileProblem(ProblemCode.fileIo, 'find show file: $e', e);
       return ShowFileOpen.invalid;
     }
-    eventLog.add(EventKind.showOpened, EventSeverity.info, detail: '${file.name} (${picked.name})');
+    eventLog.add(
+      EventKind.showOpened,
+      EventSeverity.info,
+      detail: '${file.name} (${picked.name})',
+      subject: LogSubject(name: file.name),
+    );
     await _reloadLibrary();
     notifyListeners();
     return ShowFileOpen.opened;
@@ -1096,14 +1135,41 @@ class AppController extends ChangeNotifier implements ProblemSource {
       kind,
       severity,
       device: d.displayName,
+      host: d.host,
       detail: problem?.technical ?? d.state?.error,
       code: problem?.code,
     );
   }
 
-  void _logProblem(FleetDevice? d, AppProblem p) => eventLog.addProblem(p, device: d?.displayName);
+  /// A channel problem came or went (protection, temperature, open load):
+  /// one line each in the log ("Delay L · Kanalschutz aktiv").
+  void _logChannelProblem(ActiveProblem p) => eventLog.addProblem(
+    p.problem,
+    device: p.deviceName,
+    host: p.host,
+    subject: LogSubject(channel: p.channel, io: p.io),
+  );
 
-  void _logWrite(FleetDevice d, FleetWriteKind kind, String what, ParameterWriteResult r) {
+  void _logChannelProblemEnded(ActiveProblem p) => eventLog.add(
+    EventKind.problemEnded,
+    EventSeverity.info,
+    device: p.deviceName,
+    host: p.host,
+    code: p.code,
+    detail: p.problem.technical,
+    subject: LogSubject(channel: p.channel, io: p.io),
+  );
+
+  void _logProblem(FleetDevice? d, AppProblem p) =>
+      eventLog.addProblem(p, device: d?.displayName, host: d?.host);
+
+  void _logWrite(
+    FleetDevice d,
+    FleetWriteKind kind,
+    LogSubject what,
+    String technical,
+    ParameterWriteResult r,
+  ) {
     if (r.ok) d.confirmedAt = eventLog.now();
     final EventKind ev;
     final EventSeverity sev;
@@ -1114,6 +1180,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
         ev,
         sev,
         device: d.displayName,
+        host: d.host,
         detail: r.ok ? null : (r.error ?? 'deviating'),
         code: r.ok ? null : r.problem?.code,
       );
@@ -1124,7 +1191,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
         kind == FleetWriteKind.undo ? EventKind.undone : EventKind.redone,
         EventSeverity.info,
         device: d.displayName,
-        detail: what,
+        host: d.host,
+        detail: technical,
+        subject: what,
       );
       return;
     }
@@ -1144,8 +1213,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
       ev,
       sev,
       device: d.displayName,
-      detail: '$what$attempts$why',
+      host: d.host,
+      detail: '$technical$attempts$why',
       code: r.ok ? null : r.problem?.code,
+      subject: what,
     );
   }
 
@@ -1156,7 +1227,14 @@ class AppController extends ChangeNotifier implements ProblemSource {
         r.operation == 'remove' ? EventKind.firRemoved : EventKind.firLoaded,
         EventSeverity.info,
         device: d.displayName,
+        host: d.host,
         detail: r.operation == 'remove' ? out : '$out "${d.firs[r.channel]?.filter?.name ?? ''}"',
+        subject: LogSubject(
+          channel: r.channel,
+          io: ChannelIo.output,
+          block: LogBlock.fir,
+          name: r.operation == 'remove' ? null : d.firs[r.channel]?.filter?.name,
+        ),
       );
       return;
     }
@@ -1164,13 +1242,15 @@ class AppController extends ChangeNotifier implements ProblemSource {
       EventKind.firFailed,
       EventSeverity.warning,
       device: d.displayName,
+      host: d.host,
       detail: '$out ${r.operation}: ${r.error ?? 'not verified'}',
       code: r.problem?.code,
+      subject: LogSubject(channel: r.channel, io: ChannelIo.output, block: LogBlock.fir),
     );
   }
 
   void _logReconnected(FleetDevice d, List<ExternalChange> changes) {
-    eventLog.add(EventKind.deviceOnline, EventSeverity.info, device: d.displayName);
+    eventLog.add(EventKind.deviceOnline, EventSeverity.info, device: d.displayName, host: d.host);
     _logExternalChanges(d, changes);
   }
 
@@ -1180,7 +1260,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
         EventKind.changedOnDevice,
         EventSeverity.info,
         device: d.displayName,
+        host: d.host,
         detail: '${c.parameter.name}: ${c.oldValue} → ${c.newValue}',
+        subject: LogSubject.ofValues({c.parameter: c.newValue}),
       );
     }
   }
@@ -1332,6 +1414,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
       EventKind.muteAllJoined,
       r.ok ? EventSeverity.info : EventSeverity.warning,
       device: d.displayName,
+      host: d.host,
       detail: r.ok ? null : (r.error ?? 'deviating'),
       code: r.ok ? null : r.problem?.code,
     );
@@ -1393,7 +1476,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
     if (!DeviceDiscovery.isValidIpv4(h)) return false;
     _show?.addHost(h);
     if (_mode == AppMode.live) _fleet?.addHost(h);
-    eventLog.add(EventKind.hostAdded, EventSeverity.info, detail: h);
+    eventLog.add(
+      EventKind.hostAdded,
+      EventSeverity.info,
+      host: h,
+      detail: h,
+      subject: LogSubject(name: h),
+    );
     return true;
   }
 
@@ -1424,7 +1513,14 @@ class AppController extends ChangeNotifier implements ProblemSource {
       f.removeHost(from);
       f.addHost(to).label ??= label;
     }
-    eventLog.add(EventKind.hostMoved, EventSeverity.info, detail: '$from → $to');
+    eventLog.add(
+      EventKind.hostMoved,
+      EventSeverity.info,
+      device: label,
+      host: to,
+      detail: '$from → $to',
+      subject: LogSubject(name: '$from → $to'),
+    );
     notifyListeners();
   }
 
@@ -1456,20 +1552,25 @@ class AppController extends ChangeNotifier implements ProblemSource {
               EventKind.networkChanged,
               EventSeverity.info,
               device: name,
+              host: c.currentHost,
               detail: '$what (${c.currentHost})',
+              subject: LogSubject(name: what),
             );
           case NetworkChangeOutcome.appliedUnverified:
             eventLog.add(
               EventKind.networkChanged,
               EventSeverity.warning,
               device: name,
+              host: c.currentHost,
               detail: '$what (${c.currentHost}), not read back',
+              subject: LogSubject(name: what),
             );
           case NetworkChangeOutcome.reverted:
             eventLog.add(
               EventKind.networkReverted,
               EventSeverity.warning,
               device: name,
+              host: c.currentHost,
               detail: c.currentHost,
             );
           case NetworkChangeOutcome.notFound || NetworkChangeOutcome.failed || null:
@@ -1477,8 +1578,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
               EventKind.networkNotFound,
               EventSeverity.error,
               device: name,
+              host: host,
               detail: what,
               code: c.problem?.code,
+              subject: LogSubject(name: what),
             );
         }
       },
@@ -1491,7 +1594,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
   void removeManualHost(String host) {
     _show?.removeHost(host);
     if (_mode == AppMode.live) _fleet?.removeHost(host);
-    eventLog.add(EventKind.hostRemoved, EventSeverity.info, detail: host);
+    eventLog.add(
+      EventKind.hostRemoved,
+      EventSeverity.info,
+      host: host,
+      detail: host,
+      subject: LogSubject(name: host),
+    );
   }
 
   void updateSettings(AppSettings next) {

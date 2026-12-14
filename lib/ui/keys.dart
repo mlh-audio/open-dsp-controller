@@ -478,6 +478,13 @@ abstract final class AppKeys {
   static const eventLogPanel = ValueKey('event_log_panel');
   static const eventLogOnlyProblems = ValueKey('event_log_only_problems');
   static const eventLogClear = ValueKey('event_log_clear');
+  static const eventLogShowAll = ValueKey('event_log_show_all');
+  static const eventLogShowProblems = ValueKey('event_log_show_problems');
+  static const eventLogAmpFilter = ValueKey('event_log_amp_filter');
+  static const eventLogSheet = ValueKey('event_log_sheet');
+  static const eventLogDone = ValueKey('btn_event_log_done');
+  static const eventLogLatest = ValueKey('event_log_latest');
+  static ValueKey<String> eventLogRow(int i) => ValueKey('event_log_row_$i');
 
   static const settingsLanguage = ValueKey('settings_language');
   static ValueKey<String> settingsLanguageItem(String name) => ValueKey('settings_language_$name');
@@ -514,6 +521,12 @@ abstract final class AppKeys {
   static const problemAccept = ValueKey('btn_problem_accept');
   static const problemSetAgain = ValueKey('btn_problem_set_again');
   static const problemShowMe = ValueKey('btn_problem_show_me');
+  static const problemSupport = ValueKey('btn_problem_support');
+  static const problemValues = ValueKey('problem_values');
+  static const problemResendWarning = ValueKey('problem_resend_warning');
+  static ValueKey<String> problemRecent(String key) => ValueKey('problem_recent_$key');
+  static ValueKey<String> problemResolved(String key) => ValueKey('problem_resolved_$key');
+  static ValueKey<String> problemSeen(String key) => ValueKey('btn_problem_seen_$key');
   static ValueKey<String> problemNoticeRetry(String host) => ValueKey('btn_problem_retry_$host');
   static const networkRetry = ValueKey('btn_network_retry');
   static const diagSave = ValueKey('btn_diag_save');
@@ -533,8 +546,9 @@ abstract final class AppKeys {
   static const groupNameConfirm = ValueKey('btn_group_name_confirm');
   static const groupMoveCancel = ValueKey('btn_group_move_cancel');
   static const groupMoveConfirm = ValueKey('btn_group_move_confirm');
-  static const groupName = ValueKey('group_name');
-  static const groupNameInline = ValueKey('group_name_inline');
+  static const groupMenu = ValueKey('btn_group_menu');
+  static const groupMenuRename = ValueKey('menu_group_rename');
+  static const groupMenuAdd = ValueKey('menu_group_add_channels');
   static const groupDelete = ValueKey('btn_group_delete');
   static const groupDeleteCancel = ValueKey('btn_group_delete_cancel');
   static const groupDeleteConfirm = ValueKey('btn_group_delete_confirm');
@@ -550,14 +564,21 @@ abstract final class AppKeys {
       ValueKey('group_member_state_${id}_$m');
   static ValueKey<String> groupMemberRetry(String id, String m) =>
       ValueKey('btn_group_member_retry_${id}_$m');
+  static ValueKey<String> groupMemberMeter(String id, String m) =>
+      ValueKey('group_member_meter_${id}_$m');
+  static ValueKey<String> groupMemberMenu(String id, String m) =>
+      ValueKey('btn_group_member_menu_${id}_$m');
+  static ValueKey<String> groupMemberOpen(String id, String m) =>
+      ValueKey('menu_group_member_open_${id}_$m');
+  static ValueKey<String> groupMemberLeaveOut(String id, String m) =>
+      ValueKey('menu_group_member_leave_out_${id}_$m');
   static ValueKey<String> groupMemberRemove(String id, String m) =>
       ValueKey('btn_group_member_remove_${id}_$m');
   static ValueKey<String> groupAddChannels(String id) => ValueKey('btn_group_add_channels_$id');
   static ValueKey<String> groupEq(String id) => ValueKey('group_eq_$id');
-  static ValueKey<String> groupEqCount(String id) => ValueKey('group_eq_count_$id');
   static ValueKey<String> groupEqReserve(String id) => ValueKey('btn_group_eq_reserve_$id');
   static ValueKey<String> groupEqChoose(String id) => ValueKey('btn_group_eq_choose_$id');
-  static const groupEqInfo = ValueKey('group_eq_info');
+  static const groupEqNote = ValueKey('group_eq_note');
   static ValueKey<String> groupBand(String id, int slot) => ValueKey('group_band_${id}_$slot');
   static ValueKey<String> groupBandOn(String id, int slot) => ValueKey('group_band_on_${id}_$slot');
   static ValueKey<String> groupBandType(String id, int slot) =>

@@ -272,7 +272,7 @@ class SpeakerPresetController extends ChangeNotifier {
     ParameterWriteResult? w;
     if (bands.isNotEmpty) {
       w = await f.setChannelValues(host, bands);
-      if (w != null && !w.ok) return _done(d, p, PresetApplyResult(bands: w));
+      if (w != null && !w.ok) return _done(d, ch, p, PresetApplyResult(bands: w));
     }
     final diff = <ParameterKind, Object>{
       for (final e in p.limiter.values.entries)
@@ -303,7 +303,7 @@ class SpeakerPresetController extends ChangeNotifier {
               : null,
         ),
       );
-      if (l != null && !l.ok) return _done(d, p, PresetApplyResult(bands: w, limiter: l));
+      if (l != null && !l.ok) return _done(d, ch, p, PresetApplyResult(bands: w, limiter: l));
     }
     FirWriteResult? fr;
     final fir = p.fir;
@@ -315,15 +315,17 @@ class SpeakerPresetController extends ChangeNotifier {
     }
     final r = PresetApplyResult(bands: w, limiter: l, fir: fr);
     if (r.ok) _bind(s, f, host, ch, p);
-    return _done(d, p, r);
+    return _done(d, ch, p, r);
   }
 
-  PresetApplyResult _done(FleetDevice d, SpeakerPreset p, PresetApplyResult r) {
+  PresetApplyResult _done(FleetDevice d, int ch, SpeakerPreset p, PresetApplyResult r) {
     log.add(
       EventKind.speakerPresetApplied,
       r.ok ? EventSeverity.info : EventSeverity.warning,
       device: d.displayName,
+      host: d.host,
       detail: r.ok ? p.name : '${p.name}: ${r.error ?? 'not confirmed'}',
+      subject: LogSubject(channel: ch, io: ChannelIo.output, name: p.name),
     );
     notifyListeners();
     return r;
@@ -356,7 +358,9 @@ class SpeakerPresetController extends ChangeNotifier {
       EventKind.speakerPresetLocked,
       EventSeverity.info,
       device: f.device(host)?.displayName ?? host,
+      host: host,
       detail: 'out${ch + 1} ${p.name}',
+      subject: LogSubject(channel: ch, io: ChannelIo.output, name: p.name),
     );
     notifyListeners();
     return true;
@@ -388,7 +392,9 @@ class SpeakerPresetController extends ChangeNotifier {
       locked ? EventKind.speakerPresetLocked : EventKind.speakerPresetUnlocked,
       EventSeverity.info,
       device: fleet()?.device(host)?.displayName ?? host,
+      host: host,
       detail: 'out${ch + 1} ${p?.name ?? b.presetId}',
+      subject: LogSubject(channel: ch, io: ChannelIo.output, name: p?.name),
     );
     notifyListeners();
     return true;

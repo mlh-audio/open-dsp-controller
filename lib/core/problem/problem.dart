@@ -130,6 +130,10 @@ enum ProblemCode {
   chPowerError('CH_POWER_ERROR', ProblemScope.channel, ProblemSeverity.error),
   chOverTemp('CH_OVER_TEMP', ProblemScope.channel, ProblemSeverity.error),
   chOpenLoad('CH_OPEN_LOAD', ProblemScope.channel, ProblemSeverity.hint),
+
+  /// Open load on a channel that drove a load earlier in this session
+  /// (design v4 9): a speaker or cable was lost, not a spare output.
+  chLoadLost('CH_LOAD_LOST', ProblemScope.channel, ProblemSeverity.warning),
   chClip('CH_CLIP', ProblemScope.channel, ProblemSeverity.warning),
   chLimiting('CH_LIMITING', ProblemScope.channel, ProblemSeverity.info),
   chUnknown('CH_UNKNOWN', ProblemScope.channel, ProblemSeverity.info, report: true),
