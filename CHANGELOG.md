@@ -47,6 +47,12 @@ Design v4 step R6, part b (DECISIONS 3a–3c, mockups mac_30–32c, ipad_18–20
 - Texts: "1. Quelle", "2. Quelle", "Reserve", "Quellenabgleich"; the flow
   line shows only the chain.
 
+#### Fixed
+- "Mute all" restore: a health change of an amp while the restore was still
+  on its way counted as the amp coming back and muted it again (seen as an
+  intermittent Mac UI test failure on main). No amp joins "mute all" while
+  the restore or "unmute all" is being sent.
+
 #### Removed
 - The routing page's import workaround paragraph (developer wording).
 
