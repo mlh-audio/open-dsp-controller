@@ -17,7 +17,7 @@ const newer = '192.0.2.14';
 void main() {
   group('channel workspace (demo)', () {
     testApp('opens from the card on In 1 with routing, back returns', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
       expect(OpenDspApp.shellKey.currentState!.workspace?.channel, const WorkspaceChannel.input(0));
       expect(find.byKey(AppKeys.block('source')), findsOneWidget);
@@ -59,7 +59,7 @@ void main() {
     });
 
     testApp('German workspace uses German numbers and words', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       expect(find.bySemanticsLabel(RegExp(r'^Ein 1 Pegel, 0,0 dB, bestätigt$')), findsOneWidget);
       expect(find.byKey(AppKeys.priorityFlow(older, 0)), findsOneWidget);
       final flow = h.tester.widget<Text>(find.byKey(AppKeys.priorityFlow(older, 0))).data!;
@@ -67,7 +67,7 @@ void main() {
     }, settings: const AppSettings(language: AppLanguage.german));
 
     testApp('older platform offers analog and AES, priorities writable', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       final picker = h.tester.widget<DropdownButton<int>>(find.byKey(AppKeys.source(older, 0)));
       expect([for (final DropdownMenuItem<int> i in picker.items!) i.value], [0, 2]);
       expect(picker.onChanged, isNotNull);
@@ -78,7 +78,7 @@ void main() {
     });
 
     testApp('newer platform: priority chain and names writable by single command', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(newer)));
+      await h.openAmpPage(newer);
       final d = h.device(newer);
       expect(d.writeBlock(DeviceParameter.priorityFirst(0)), isNull);
       expect(d.writeBlock(DeviceParameter.priorityThreshold(0)), isNull);
@@ -118,7 +118,7 @@ void main() {
     });
 
     testApp('offline amp: workspace stays, controls are disabled', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       h.demo.setScenario(older, const DemoScenario(DemoScenarioKind.offline));
       await h.settle(const Duration(milliseconds: 4500));
       expect(h.health(older), FleetHealth.offline);
@@ -141,7 +141,7 @@ void main() {
       // Changed on the device (front panel) while the app watches.
       final p = DeviceParameter.volume(1, ChannelIo.input);
       amp.image.setRange(p.offset, p.offset + p.length, p.encode(-9.0));
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       await h.settle(const Duration(seconds: 1));
       expect(h.device(older).volume(1, ChannelIo.input), -9.0);
       expect(h.device(older).stateOf(p), ParameterSyncState.changedOnDevice);

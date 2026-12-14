@@ -1800,7 +1800,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintAddLocations.
   ///
   /// In en, this message translates to:
-  /// **'note where each amp is. Double-click “Add location”.'**
+  /// **'note where each amp stands: “…” › “Change location…”.'**
   String get hintAddLocations;
 
   /// No description provided for @hintNameOutputs.
@@ -7724,6 +7724,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get addIpConfirm;
+
+  /// No description provided for @ovColChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get ovColChannel;
+
+  /// No description provided for @ovColSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'dBFS'**
+  String get ovColSignal;
+
+  /// No description provided for @ovColGr.
+  ///
+  /// In en, this message translates to:
+  /// **'GR dB'**
+  String get ovColGr;
+
+  /// No description provided for @ovColVp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vp'**
+  String get ovColVp;
+
+  /// No description provided for @ovColLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Ω'**
+  String get ovColLoad;
+
+  /// No description provided for @ovColTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get ovColTemp;
+
+  /// No description provided for @ovColStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ovColStatus;
+
+  /// No description provided for @ovColLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level dB'**
+  String get ovColLevel;
+
+  /// No description provided for @ovColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get ovColGroup;
+
+  /// No description provided for @ovColGrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction of the limiter in dB (0 = no reduction).'**
+  String get ovColGrHint;
+
+  /// No description provided for @ovColVpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Output voltage, peak, in volts.'**
+  String get ovColVpHint;
+
+  /// No description provided for @ovColLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load estimated from voltage and current (V / A). Only shown while current flows.'**
+  String get ovColLoadHint;
+
+  /// No description provided for @ovMeterUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal level from the amp\'s status message, shown in dBFS. The scale is derived and not yet checked on an amp.'**
+  String get ovMeterUnverified;
+
+  /// No description provided for @ovTempUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.'**
+  String get ovTempUnverified;
+
+  /// No description provided for @ovLoadOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get ovLoadOpen;
+
+  /// No description provided for @ovClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip'**
+  String get ovClip;
+
+  /// No description provided for @ovPsu.
+  ///
+  /// In en, this message translates to:
+  /// **'PSU {value} °C'**
+  String ovPsu(String value);
+
+  /// No description provided for @ovOfflineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'offline since {time} · {ip} · {count} channels in the show'**
+  String ovOfflineLine(String time, String ip, int count);
+
+  /// No description provided for @ovConnectingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'connecting · reading the state, nothing is sent'**
+  String get ovConnectingLine;
+
+  /// No description provided for @ovReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get ovReconnect;
+
+  /// No description provided for @ovFindAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the network for amps…'**
+  String get ovFindAmps;
+
+  /// No description provided for @ovSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click selects.'**
+  String get ovSelectHint;
+
+  /// No description provided for @ovStandbyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'In standby'**
+  String get ovStandbyOn;
+
+  /// No description provided for @ampMenuSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {amp}'**
+  String ampMenuSemantics(String amp);
+
+  /// No description provided for @ampMenuOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open amp page'**
+  String get ampMenuOpenPage;
+
+  /// No description provided for @ampMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get ampMenuRename;
+
+  /// No description provided for @ampMenuLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location…'**
+  String get ampMenuLocation;
+
+  /// No description provided for @ampMenuIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get ampMenuIdentify;
+
+  /// No description provided for @ampMenuIdentifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'to find it in the rack'**
+  String get ampMenuIdentifyHint;
+
+  /// No description provided for @ampMenuIdentifyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop flashing'**
+  String get ampMenuIdentifyStop;
+
+  /// No description provided for @ampMenuIdentifyOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'firmware 1.19 only'**
+  String get ampMenuIdentifyOlder;
+
+  /// No description provided for @ampMenuStandby.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby…'**
+  String get ampMenuStandby;
+
+  /// No description provided for @ampMenuWake.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby…'**
+  String get ampMenuWake;
+
+  /// No description provided for @ampMenuRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from show…'**
+  String get ampMenuRemove;
+
+  /// No description provided for @ampMenuScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo scenario'**
+  String get ampMenuScenario;
+
+  /// No description provided for @renameAmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename amp?'**
+  String get renameAmpTitle;
+
+  /// No description provided for @ampNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ampNameLabel;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location?'**
+  String get locationTitle;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. stage left. Leave empty to remove it.'**
+  String get locationHint;
+
+  /// No description provided for @removeAmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {amp} from the show?'**
+  String removeAmpTitle(String amp);
+
+  /// No description provided for @removeAmpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups.'**
+  String get removeAmpBody;
+
+  /// No description provided for @removeAmpConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAmpConfirm;
+
+  /// No description provided for @standbyBodyQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby silences all four outputs of this amp.'**
+  String get standbyBodyQuiet;
+
+  /// No description provided for @standbyAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected: {channels} (signal)'**
+  String standbyAffected(String channels);
+
+  /// No description provided for @standbyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Standby'**
+  String get standbyHold;
+
+  /// No description provided for @wakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby of {amp}?'**
+  String wakeTitle(String amp);
+
+  /// No description provided for @wakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All four outputs play again at their current level.'**
+  String get wakeBody;
+
+  /// No description provided for @wakeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: End standby'**
+  String get wakeHold;
+
+  /// No description provided for @holdFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels. Return does not trigger it.'**
+  String get holdFooter;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

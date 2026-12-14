@@ -230,7 +230,7 @@ void main() {
 
   group('device page', () {
     testApp('older platform: rotary lock and standby, no identify', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       await h.tap(find.byKey(AppKeys.deviceSelect(older)));
       expect(OpenDspApp.shellKey.currentState!.devicePage, isTrue);
       expect(find.byKey(AppKeys.devicePanel(older)), findsOneWidget);
@@ -258,7 +258,7 @@ void main() {
     testApp('newer platform: identify with auto-off, serial and run time', (h) async {
       final amp = h.demo.amp(newer);
       amp.serial = 'SN-TEST-0001';
-      await h.tap(find.byKey(AppKeys.openWorkspace(newer)));
+      await h.openAmpPage(newer);
       await h.tap(find.byKey(AppKeys.deviceSelect(newer)));
       await h.settle(const Duration(seconds: 1));
       expect(find.text('SN-TEST-0001'), findsOneWidget);

@@ -38,17 +38,14 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
   for (final host in hosts) {
     final g = h.controller.fleet!.device(host)!.generation!;
     for (final s in DemoScenario.available(g)) {
-      await h.choose(find.byKey(AppKeys.scenario(host)), AppKeys.scenarioItem(host, s.id));
+      await h.demoScenario(host, s.id);
       expect(h.demo.scenario(host), s);
       // Offline needs 3.5 s without any datagram.
       await h.settle(const Duration(milliseconds: 4500));
       expect(h.health(host), expectedHealth(s, g), reason: '$host ${s.id}');
       if (s.kind == DemoScenarioKind.foreignLock) {
         // The lock outlives the last notice by MonitorConfig.foreignLockTimeout.
-        await h.choose(
-          find.byKey(AppKeys.scenario(host)),
-          AppKeys.scenarioItem(host, DemoScenario.normal.id),
-        );
+        await h.demoScenario(host, DemoScenario.normal.id);
         await h.settle(const MonitorConfig().foreignLockTimeout);
         expect(h.health(host), FleetHealth.inSync, reason: '$host lock released');
       }
@@ -58,10 +55,7 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
         expect(find.byKey(AppKeys.channelStatus(host, 1)), findsOneWidget);
       }
     }
-    await h.choose(
-      find.byKey(AppKeys.scenario(host)),
-      AppKeys.scenarioItem(host, DemoScenario.normal.id),
-    );
+    await h.demoScenario(host, DemoScenario.normal.id);
     await h.settle(const Duration(seconds: 2));
     expect(h.health(host), FleetHealth.inSync, reason: '$host back to normal');
   }
@@ -100,7 +94,8 @@ Future<void> manualIpFlow(AppHarness h) async {
   await h.settle(const Duration(seconds: 5));
   expect(h.health(host), FleetHealth.noAnswer);
 
-  await h.tap(find.byKey(AppKeys.removeHost(host)));
+  await h.ampMenu(host, AppKeys.removeHost(host));
+  await h.tap(find.byKey(AppKeys.removeHostConfirm));
   expect(find.byKey(AppKeys.device(host)), findsNothing);
   expect(h.controller.show!.hosts, isEmpty);
 }
@@ -148,18 +143,19 @@ Future<void> quickControlsFlow(AppHarness h, {String host = '192.0.2.11'}) async
   expect(volP.decode(amp.image), -7.5);
   expect(h.device(host).outputVolume(0), -7.5);
 
-  // Standby while signal is present asks first; cancel changes nothing.
+  // Standby asks with a 2 s hold (DECISIONS 2); cancel changes nothing.
   await h.tap(find.byKey(AppKeys.standby(host)));
   expect(find.byKey(AppKeys.standbyConfirm), findsOneWidget);
   await h.tap(find.byKey(AppKeys.standbyCancel));
   expect(DeviceParameter.standby.decode(amp.image), isFalse);
   await h.tap(find.byKey(AppKeys.standby(host)));
-  await h.tap(find.byKey(AppKeys.standbyConfirm));
+  await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 2200));
   await h.settle(const Duration(seconds: 1));
   expect(DeviceParameter.standby.decode(amp.image), isTrue);
   expect(h.device(host).standby, isTrue);
-  // Waking up needs no confirmation.
+  // Ending standby (the amp gets loud) asks the same way.
   await h.tap(find.byKey(AppKeys.standby(host)));
+  await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 2200));
   await h.settle(const Duration(seconds: 1));
   expect(DeviceParameter.standby.decode(amp.image), isFalse);
 }
@@ -271,7 +267,7 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   final amp = h.demo.amp(host);
   Object stored(DeviceParameter p) => p.decode(amp.image);
 
-  await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+  await h.openAmpPage(host);
   expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
   expect(find.byKey(AppKeys.importHint), findsOneWidget, reason: 'inputs open on routing');
 
@@ -650,9 +646,8 @@ Future<void> networkFlow(AppHarness h, {String host = '192.0.2.14'}) async {
   }
   expect(h.device(host).controllable, isTrue);
   // A short window can leave the card under the top bar.
-  await h.tester.ensureVisible(find.byKey(AppKeys.openWorkspace(host)));
   await h.settle(const Duration(milliseconds: 300));
-  await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+  await h.openAmpPage(host);
   await h.tap(find.byKey(AppKeys.deviceSelect(host)));
   await h.settle(const Duration(seconds: 1));
   await change(host, moved);

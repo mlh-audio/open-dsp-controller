@@ -14,9 +14,10 @@ void main() {
 
     // A control on the screen does nothing.
     final host = DemoFleet.hosts.first;
-    await h.tester.tap(find.byKey(AppKeys.scenario(host)), warnIfMissed: false);
+    await h.centre(find.byKey(AppKeys.ampMenu(host)));
+    await h.tester.tap(find.byKey(AppKeys.ampMenu(host)), warnIfMissed: false);
     await h.settle();
-    expect(find.byKey(AppKeys.scenarioItem(host, 'offline')), findsNothing);
+    expect(find.byKey(AppKeys.scenario(host)), findsNothing);
 
     // Navigation still works.
     await h.tap(find.byKey(AppKeys.navSettings));

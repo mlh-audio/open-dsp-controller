@@ -49,9 +49,10 @@ void main() {
       expect(h.device(host).outputVolume(1), -6);
 
       // Anything else does nothing, and says why.
-      await h.tester.tap(find.byKey(AppKeys.scenario(host)), warnIfMissed: false);
+      await h.centre(find.byKey(AppKeys.ampMenu(host)));
+      await h.tester.tap(find.byKey(AppKeys.ampMenu(host)), warnIfMissed: false);
       await h.settle();
-      expect(find.byKey(AppKeys.scenarioItem(host, 'offline')), findsNothing);
+      expect(find.byKey(AppKeys.scenario(host)), findsNothing);
       expect(find.byKey(AppKeys.lockedHint), findsOneWidget);
 
       // Only stricter levels are offered in the menu.
