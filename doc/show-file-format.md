@@ -86,6 +86,7 @@ readers and not written back.
 | `platform` | `"v118"` (state 2232 bytes) or `"v119"` (state 2687 bytes). Must match the platform digits of the device name in the state. |
 | `state` | The device state image, base64. Same layout as the device's sync read and the preset file's state part. Expected gain class and platform come from the device name in its first 32 bytes. |
 | `outputPresets` | Optional object: output channel (`"0"`–`"3"`) → `{ "preset": "<speaker preset id>", "locked": true }`. The preset must be in `speakerPresets`. App-side only. |
+| `speakerLimits` | Optional object: output channel (`"0"`–`"3"`) → loudspeaker limit `{ "rmsVrms": 80, "peakVp": 112.8, "watts": 800, "ohms": 8, "rating": "continuous" }` (`watts`, `ohms`, `rating` optional; rating `continuous` / `program` / `peak`). Set by the limiter calculator or a speaker preset; the limiter page asks before a threshold goes above it. App-side only. |
 | `firs` | `null` (the show does not manage FIR for this amp; sending leaves the device's FIR alone) or exactly 4 entries, one per output: `name` (up to 32 printable ASCII characters) and `taps` = 512 float32 little-endian (2048 bytes) base64. |
 
 ## Group
@@ -200,3 +201,4 @@ entry format). Presets no output uses are dropped when the show is saved.
 | `peq` | Optional: exactly 8 bands (slots 1–8). Missing: the preset leaves the PEQ alone (room tuning). |
 | `fir` | Optional: FIR as in `firs`. Missing: the preset leaves the FIR alone. |
 | `limiter` | RMS and peak limiter values; thresholds are volts at the amp output, so they need an amp of the right class. |
+| `speakerLimit` | Optional loudspeaker limit (same entry as in `speakerLimits`). Missing: the limiter thresholds are the limit. Applying the preset copies it to the output. |

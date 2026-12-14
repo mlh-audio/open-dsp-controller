@@ -3,7 +3,7 @@
 // write path against our own amp model, not the device.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons, InkWell;
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
@@ -144,8 +144,9 @@ void main() {
       expect(h.controller.eq.compareOf(key)?.channel, subL);
       expect(h.controller.eq.sumOn(key), isTrue);
       expect(find.byKey(AppKeys.eqCompareLegend), findsOneWidget);
-      expect(find.textContaining('Demo Amp 1 · Sub L (computed)'), findsOneWidget);
-      expect(find.textContaining('Sum (computed, electrical only'), findsOneWidget);
+      // Same amp: the chip and the legend use the short name.
+      expect(find.text('Sub L'), findsWidgets);
+      expect(find.text('Sum'), findsOneWidget, reason: 'legend');
 
       final d = h.device(host);
       final view = h.controller.eq.compareView(
@@ -160,13 +161,14 @@ void main() {
       expect(view.otherLevelDb, -3);
       // Far from the crossover each side dominates the sum.
       final sum = view.sum!;
-      final own = h.controller.eq.response(d, ChannelIo.output, topL).total;
+      // Whole paths (DECISIONS 4b): input Weiche/PEQ + matrix + output.
+      final own = view.own.total;
       expect(sum.magnitudeAt(5000), closeTo(own.magnitudeAt(5000), 0.5));
       expect(sum.magnitudeAt(40), closeTo(view.other.total.magnitudeAt(40) - 3, 0.5));
 
       await h.tap(find.byKey(AppKeys.eqCompareSum));
       expect(h.controller.eq.sumOn(key), isFalse);
-      expect(find.textContaining('Sum (computed'), findsNothing);
+      expect(find.text('Sum'), findsNothing);
       await h.choose(find.byKey(AppKeys.eqCompare), AppKeys.eqCompareNone);
       expect(h.controller.eq.compareOf(key), isNull);
       expect(find.byKey(AppKeys.eqCompareLegend), findsNothing);
@@ -187,7 +189,7 @@ void main() {
     testApp('limiter shows the Amp maximum and refuses a threshold above it', (h) async {
       await openLimiter(h, topL);
       // The simulated amp reports 90 Vrms / 130 Vp.
-      expect(find.textContaining('Maximum of this amp: 90.0 Vrms · 130.0 Vp'), findsOneWidget);
+      expect(find.textContaining('maximum of 90.0 Vrms · 130.0 Vp'), findsOneWidget);
       h.demo.amp(host).applied.clear();
       await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '95');
       await h.settle(const Duration(seconds: 1));
@@ -235,21 +237,26 @@ void main() {
       expect(find.text('Fits the class the amp works with.'), findsOneWidget);
     });
 
-    testApp('a bridged pair shows on the device page and the limiter (twice the voltage)', (
+    testApp('a bridged pair shows on the device page and the output page (twice the voltage)', (
       h,
     ) async {
+      Future<void> openOutput(int ch) async {
+        await h.tap(find.byKey(AppKeys.openChannel(host, ch)));
+        await h.tap(find.byKey(AppKeys.block(ChainBlock.output.id)));
+      }
+
       // Set on the amp; opening the amp page again reads the state again.
-      await openLimiter(h, topL);
+      await openOutput(topL);
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
       DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 1);
       await h.tap(find.byKey(AppKeys.navOverview));
-      await openLimiter(h, topL);
+      await openOutput(topL);
       await h.settle(const Duration(seconds: 2));
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsOneWidget);
       expect(find.textContaining('Out 3+4 bridged'), findsOneWidget);
       expect(find.textContaining('≈ 56.0 Vrms (computed)'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
-      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.output.id)));
       expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.text('on (value 1)'), findsOneWidget);
@@ -303,8 +310,12 @@ void main() {
         h.controller.eventLog.events.where((e) => e.kind == EventKind.speakerPresetUnlocked),
         hasLength(1),
       );
-      // Unlocked: the limiter can be changed again.
+      // Unlocked: the limiter can be changed again. The preset is the
+      // speaker limit (28 Vrms), so raising above it asks first (4f).
       await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '30');
+      await h.settle(const Duration(milliseconds: 300));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(lim(ParameterKind.rmsThreshold, topL).decode(h.demo.amp(host).image), 30.0);
       expect(find.text('1 value differs from the preset'), findsOneWidget);
@@ -367,6 +378,8 @@ void main() {
       await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
       expect(find.byKey(AppKeys.limiterRmsThreshold(host, subR)), findsOneWidget);
       await typeValue(h, AppKeys.limiterRmsThreshold(host, subR), '33');
+      await h.settle(const Duration(milliseconds: 300));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(find.text('1 value differs from the preset'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.presetReapply));
@@ -378,6 +391,10 @@ void main() {
       // Locked: the bar offers only "Entsperren" (design v4, mac_42d).
       expect(find.byKey(AppKeys.presetLoad), findsNothing);
       expect(find.byKey(AppKeys.presetSave), findsNothing);
+      // Weiche of a locked preset: note, lock glyphs, no bypass (mac_42d).
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.hpLp.id)));
+      expect(find.byKey(AppKeys.eqXoPresetLocked), findsOneWidget);
+      expect(h.tester.widget<InkWell>(find.byKey(AppKeys.eqBypass)).onTap, isNull);
       // Delete from the library (asks first); the show keeps its copy.
       await h.tap(find.byKey(AppKeys.presetLockToggle));
       await h.tap(find.byKey(AppKeys.presetLoad));

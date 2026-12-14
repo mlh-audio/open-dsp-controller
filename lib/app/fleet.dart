@@ -174,6 +174,10 @@ class FleetDevice {
   ParameterSyncState stateOf(DeviceParameter p) =>
       parameters?.store.stateOf(p) ?? ParameterSyncState.unknown;
 
+  /// Value this app sent for [p] that the amp has not confirmed (a
+  /// deviating parameter keeps it for "Erneut senden"), or null.
+  Object? targetOf(DeviceParameter p) => parameters?.store.entry(p).target;
+
   double? outputVolume(int ch) => value(DeviceParameter.volume(ch, ChannelIo.output)) as double?;
   bool? outputMuted(int ch) => value(DeviceParameter.mute(ch, ChannelIo.output)) as bool?;
   bool? get standby => value(DeviceParameter.standby) as bool?;
