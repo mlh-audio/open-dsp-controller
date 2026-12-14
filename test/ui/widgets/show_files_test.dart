@@ -139,6 +139,44 @@ void main() {
     liveNetwork: discoveryNetwork,
   );
 
+  testApp(
+    'offline output pages: no questions here, changed values marked "prepared" (R8)',
+    (h) async {
+      await openLiveAmp(h);
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+      await h.settle(const Duration(seconds: 2));
+      expect(h.controller.mode, AppMode.offline);
+      await h.tap(find.byKey(AppKeys.openChannel(a1, 0)));
+      await h.settle();
+
+      // Limiter: the hint replaces the live gain reduction; turning the
+      // peak limiter off asks nothing (the comparison asks when sending).
+      await h.tap(find.byKey(AppKeys.block('limiter')));
+      await h.settle();
+      expect(find.byKey(AppKeys.limiterOfflineHint(a1, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.fieldPrepared(a1, 0, 'peakBypass')), findsNothing);
+      await h.tap(find.byKey(AppKeys.limiterPeakActive(a1, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsNothing);
+      expect(find.byKey(AppKeys.fieldPrepared(a1, 0, 'peakBypass')), findsOneWidget);
+      expect(find.text('prepared, not yet sent'), findsOneWidget);
+
+      // Ausgang: no mode question, no live load / status, mode marked.
+      await h.tap(find.byKey(AppKeys.block('output')));
+      await h.settle();
+      expect(find.byKey(AppKeys.outputOfflineHint(a1, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.outputMeasured(a1, 0)), findsNothing);
+      await h.tap(find.byKey(AppKeys.outputModeItem(a1, 0, OutputMode.line70V.code)));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.outputModeDialog), findsNothing);
+      expect(find.byKey(AppKeys.fieldPrepared(a1, 0, 'outputMode')), findsOneWidget);
+      expect(h.controller.preparedChanges(a1), 2);
+    },
+    mode: AppMode.live,
+    library: MemoryShowLibrary.new,
+    liveNetwork: discoveryNetwork,
+  );
+
   testApp('save show file: the file is the show; opening it adds it offline', (h) async {
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuSaveShowFile);
     await h.settle();

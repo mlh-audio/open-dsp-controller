@@ -14,7 +14,7 @@ import '../../theme/layout.dart';
 import '../../theme/tokens.dart';
 import '../app_dialog.dart';
 import '../choice_segments.dart';
-import '../hold_button.dart';
+import '../danger_dialog.dart';
 import '../state_badges.dart';
 import '../sync_parameter_field.dart';
 import 'eq_graph.dart';
@@ -77,7 +77,7 @@ extension EqTexts on AppLocalizations {
       : filterBand(slot);
 }
 
-String _hz(double hz, String locale) => hz >= 1000
+String formatHz(double hz, String locale) => hz >= 1000
     ? '${formatNumber(hz / 1000, locale, decimals: hz >= 10000 ? 1 : 2)} kHz'
     : '${formatNumber(hz, locale, decimals: hz < 100 ? 1 : 0)} Hz';
 
@@ -277,15 +277,15 @@ class _EqEditorState extends State<EqEditor> {
     final outs = _fedOutputs;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => _DangerDialog(
+      builder: (context) => DangerDialog(
         key: AppKeys.eqHpOffDialog,
         title: l10n.hpOffTitle(name),
         body: _io == ChannelIo.input
             ? l10n.hpOffBodyInput(name, _outputNames(context, outs))
             : null,
         warning: _io == ChannelIo.input
-            ? l10n.hpOffWarnInput(_hz(hp.freqHz, locale), _outputNames(context, outs))
-            : l10n.hpOffWarnOutput(_hz(hp.freqHz, locale)),
+            ? l10n.hpOffWarnInput(formatHz(hp.freqHz, locale), _outputNames(context, outs))
+            : l10n.hpOffWarnOutput(formatHz(hp.freqHz, locale)),
         holdText: l10n.hpOffHold,
       ),
     );
@@ -306,15 +306,15 @@ class _EqEditorState extends State<EqEditor> {
       final outs = _fedOutputs;
       final ok = await showDialog<bool>(
         context: context,
-        builder: (context) => _DangerDialog(
+        builder: (context) => DangerDialog(
           key: AppKeys.eqBypassDialog,
           title: l10n.bypassTitle(name),
           body: _io == ChannelIo.input
               ? l10n.bypassBodyInput(_outputNames(context, outs))
               : l10n.bypassBodyOutput,
           warning: _io == ChannelIo.input
-              ? l10n.hpOffWarnInput(_hz(hp.freqHz, locale), _outputNames(context, outs))
-              : l10n.hpOffWarnOutput(_hz(hp.freqHz, locale)),
+              ? l10n.hpOffWarnInput(formatHz(hp.freqHz, locale), _outputNames(context, outs))
+              : l10n.hpOffWarnOutput(formatHz(hp.freqHz, locale)),
           unverified: l10n.bypassUnverified,
           holdText: l10n.bypassHold,
         ),
@@ -722,7 +722,7 @@ class _BandTile extends StatelessWidget {
     final valueText = b == null
         ? l10n.eqUnknown
         : [
-            _hz(b.freqHz, locale),
+            formatHz(b.freqHz, locale),
             if (!isPass) '${formatNumber(b.gainDb, locale, decimals: 1)} dB',
             if (!isPass) 'Q ${formatNumber(b.q, locale, decimals: 2)}',
           ].join(', ');
@@ -793,7 +793,7 @@ class _BandTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      b == null ? '–' : _hz(b.freqHz, locale),
+                      b == null ? '–' : formatHz(b.freqHz, locale),
                       maxLines: 1,
                       style: AppText.value.copyWith(
                         color: dim,
@@ -1079,7 +1079,7 @@ class _BandDetail extends StatelessWidget {
     return [
       if (!b.enabled) l10n.valueOff,
       l10n.bandType(slot, b.type, short: true),
-      _hz(b.freqHz, locale),
+      formatHz(b.freqHz, locale),
       if (slot != highPassSlot && slot != lowPassSlot) ...[
         '${formatNumber(b.gainDb, locale, decimals: 1)} dB',
         'Q ${formatNumber(b.q, locale, decimals: 2)}',

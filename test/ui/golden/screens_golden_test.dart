@@ -6,6 +6,8 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -722,6 +724,70 @@ void main() {
     );
 
     testApp(
+      'fir load boost $tag',
+      (h) async {
+        // Load dialog with a file that boosts > 6 dB: orange, 2 s hold (mac_44b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        final taps = List<double>.generate(48, (i) => i == 0 ? 1.0 : (i < 24 ? 0.09 : 0.0));
+        (h.controller.firFiles as MemoryFirFileSource).next = PickedFile(
+          'sub18_v3.txt',
+          Uint8List.fromList(utf8.encode(taps.join('\n'))),
+        );
+        await h.tap(find.byKey(AppKeys.firLoad));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/fir_load_boost_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'fir off ask $tag',
+      (h) async {
+        // Switching an active FIR off: level 3 (mac_44c).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        await h.tap(find.byKey(AppKeys.firBypass));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/fir_off_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace deq $tag',
+      (h) async {
+        // Dyn. EQ reported on by the amp: warn block and page (mac_45).
+        final host = DemoFleet.hosts[3];
+        unawaited(
+          h.controller.fleet!.setParameter(
+            host,
+            DeviceParameter.deq(ParameterKind.deqBypass, 0),
+            false,
+          ),
+        );
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.block('dynamiceq')));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_deq_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace limiter $tag',
       (h) async {
         // Sub L of the first amp limits a little; its peak limiter is
@@ -740,6 +806,47 @@ void main() {
     );
 
     testApp(
+      'workspace limiter calc $tag',
+      (h) async {
+        // Calculator: 500 W continuous at 8 Ω -> 63.2 Vrms / 89.1 Vp,
+        // applied: thresholds and the white speaker mark.
+        const host = '192.0.2.11';
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.block('limiter')));
+        await h.settle(const Duration(milliseconds: 500));
+        await h.tester.enterText(find.byKey(AppKeys.limiterCalcPower(host, 0)), '500');
+        await h.tap(find.byKey(AppKeys.limiterCalcOhms(8)));
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.tap(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.settle(const Duration(seconds: 1));
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.settle(const Duration(milliseconds: 300));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_limiter_calc_$tag.png'),
+        );
+        // Raising the RMS threshold above the mark asks (level 3).
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterRmsThreshold(host, 0)));
+        await h.tap(find.byKey(AppKeys.limiterRmsThreshold(host, 0)));
+        await h.tester.enterText(
+          find.descendant(
+            of: find.byKey(AppKeys.limiterRmsThreshold(host, 0)),
+            matching: find.byType(EditableText),
+          ),
+          '75',
+        );
+        await h.tester.testTextInput.receiveAction(TextInputAction.done);
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/limiter_raise_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace output $tag',
       (h) async {
         // Newer platform: output mode, load, polarity hint.
@@ -749,6 +856,25 @@ void main() {
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_output_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'output mode ask $tag',
+      (h) async {
+        // Level 3 question for 70 V on the newer platform (mac_47b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[3], 0)));
+        await h.tap(find.byKey(AppKeys.block('output')));
+        await h.tap(
+          find.byKey(AppKeys.outputModeItem(DemoFleet.hosts[3], 0, OutputMode.line70V.code)),
+        );
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/output_mode_ask_$tag.png'),
         );
       },
       settings: settings,

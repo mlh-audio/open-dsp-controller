@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../fir/fir_filter.dart';
@@ -10,6 +11,7 @@ import '../preset/preset_file.dart';
 import '../preset/preset_v118.dart';
 import '../protocol/function_codes.dart';
 
+part 'speaker_limit.dart';
 part 'speaker_preset.dart';
 
 /// A show file could not be read: wrong format, unsupported version, or
@@ -259,9 +261,16 @@ class ShowAmp {
     this.host,
     this.ratedVrms,
     Map<int, PresetBinding>? outputPresets,
+    Map<int, SpeakerLimit>? speakerLimits,
   }) : _state = Uint8List.fromList(state),
        _firs = firs == null ? null : List.of(firs),
-       outputPresets = {...?outputPresets} {
+       outputPresets = {...?outputPresets},
+       speakerLimits = {...?speakerLimits} {
+    for (final ch in this.speakerLimits.keys) {
+      if (ch < 0 || ch >= PresetFile.outputCount) {
+        throw ShowFormatException('amp "$id": speaker limit on unknown output ${ch + 1}');
+      }
+    }
     for (final ch in this.outputPresets.keys) {
       if (ch < 0 || ch >= PresetFile.outputCount) {
         throw ShowFormatException('amp "$id": speaker preset on unknown output ${ch + 1}');
@@ -306,6 +315,10 @@ class ShowAmp {
 
   /// Output channel (0–3) -> the speaker preset it uses, and its lock.
   final Map<int, PresetBinding> outputPresets;
+
+  /// Output channel (0–3) -> the loudspeaker limit set by the limiter
+  /// calculator or a speaker preset (DECISIONS 4f).
+  final Map<int, SpeakerLimit> speakerLimits;
 
   Uint8List _state;
   List<FirFilter>? _firs;
@@ -355,7 +368,20 @@ class ShowAmp {
       for (final e in outputPresets.entries)
         e.key: PresetBinding(presetId: e.value.presetId, locked: e.value.locked),
     },
+    speakerLimits: speakerLimits,
   );
+
+  static Map<int, SpeakerLimit>? _optLimits(Map<String, Object?> m, String id) {
+    final v = m['speakerLimits'];
+    if (v == null) return null;
+    final map = _map(v, 'amp "$id" speakerLimits');
+    return {
+      for (final e in map.entries)
+        (int.tryParse(e.key) ??
+                (throw ShowFormatException('amp "$id": invalid output "${e.key}"'))):
+            SpeakerLimit.fromJson(e.value, 'amp "$id" speaker limit ${e.key}'),
+    };
+  }
 
   static Map<int, PresetBinding>? _optPresets(Map<String, Object?> m, String id) {
     final v = m['outputPresets'];
@@ -391,6 +417,8 @@ class ShowAmp {
     if (ratedVrms != null) 'ratedVrms': ratedVrms,
     if (outputPresets.isNotEmpty)
       'outputPresets': {for (final e in outputPresets.entries) '${e.key}': e.value.toJson()},
+    if (speakerLimits.isNotEmpty)
+      'speakerLimits': {for (final e in speakerLimits.entries) '${e.key}': e.value.toJson()},
     'mac': mac,
     'host': host,
     'platform': platform.name,
@@ -411,6 +439,7 @@ class ShowAmp {
       location: m['location'] as String? ?? '',
       ratedVrms: _optRated(m, id),
       outputPresets: _optPresets(m, id),
+      speakerLimits: _optLimits(m, id),
       mac: _optString(m, 'mac'),
       host: _optString(m, 'host'),
       platform: platform,

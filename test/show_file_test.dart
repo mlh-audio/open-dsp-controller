@@ -150,6 +150,44 @@ void main() {
       expect(back.amp('a2').outputPresets, isEmpty);
     });
 
+    test('speaker limits: per output and in speaker presets (DECISIONS 4f)', () {
+      final show = sampleShow();
+      expect(jsonDecode(show.encode()).toString(), isNot(contains('speakerLimit')));
+      final calc = SpeakerLimit.fromPower(800, 8, PowerRating.continuous);
+      expect(calc.rmsVrms, 80);
+      expect(calc.peakVp, 112.8, reason: 'Vp = Vrms × 1.41 (decided 2026-12-14)');
+      // Program and peak power count as 2× and 4× continuous power.
+      expect(SpeakerLimit.fromPower(1600, 8, PowerRating.program).rmsVrms, 80);
+      expect(SpeakerLimit.fromPower(3200, 8, PowerRating.peak).rmsVrms, 80);
+      expect(SpeakerLimit.powerAt(80, 8), 800);
+      show.amp('a1').speakerLimits[1] = calc;
+      show.amp('a2').speakerLimits[0] = const SpeakerLimit(rmsVrms: 40, peakVp: 60);
+      final back = ShowFile.decode(show.encode());
+      expect(back.encode(), show.encode());
+      expect(back.amp('a1').speakerLimits[1], calc);
+      expect(back.amp('a2').speakerLimits[0], const SpeakerLimit(rmsVrms: 40, peakVp: 60));
+      expect(back.amp('a1').copy().speakerLimits[1], calc);
+
+      // A preset without its own limit stands for its thresholds.
+      final p = samplePreset();
+      expect(p.speakerLimit, isNull);
+      expect(p.effectiveLimit.rmsVrms, p.limiter.rmsThresholdVrms);
+      final withLimit = SpeakerPreset.fromJson({...p.toJson(), 'speakerLimit': calc.toJson()});
+      expect(withLimit.speakerLimit, calc);
+      expect(withLimit.sameSettings(p), isFalse);
+      expect(SpeakerPreset.fromJson(withLimit.toJson()).speakerLimit, calc);
+
+      final bad = jsonDecode(show.encode()) as Map<String, dynamic>;
+      (bad['amps'] as List).first['speakerLimits'] = {
+        '0': {'rmsVrms': -1, 'peakVp': 10},
+      };
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+      (bad['amps'] as List).first['speakerLimits'] = {
+        '7': {'rmsVrms': 10, 'peakVp': 14},
+      };
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+    });
+
     test('mute all: the earlier mutes are kept with the show (DECISIONS 17)', () {
       final show = sampleShow();
       expect(show.muteAll, isNull);

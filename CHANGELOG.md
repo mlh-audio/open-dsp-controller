@@ -8,6 +8,92 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R8c: output Ausgang page
+
+Design v4 step R8, part c (DECISIONS 4g; mockups mac_47, mac_47b, ipad_37).
+
+#### Added
+- Ausgang page: header "Low-Z · 8 Ω · Aktiv"; Ausgangsmodus as segments
+  with one explaining sentence (70/100 V codes derived, violet ?);
+  Nennimpedanz with "wird im Limiter-Rechner vorgeschlagen"; "Last
+  gemessen ≈ x Ω" from voltage and current (green when it fits the nominal
+  impedance, orange below half or above four times); "Zustand" from the
+  amp's channel status.
+- Bridge pair card (read-only, meaning derived) with the bridge cable
+  warning and the bridged voltage note, moved here from the limiter.
+- Offline work on the output pages (design v4 11): the limiter shows "the
+  questions come when sending in the comparison" instead of the live gain
+  reduction and asks nothing; the Ausgang page changes the mode without the
+  question and shows "nicht verbunden" for load and status; changed values
+  on limiter, Ausgang and gate pages are marked "vorbereitet, noch nicht
+  gesendet". The comparison now also asks before sending a changed output
+  mode (danger level 3).
+
+#### Changed
+- Changing the output mode in either direction is a red 2 s hold that
+  lists what else changes (gain, high-pass to 100 Hz on 1.19 for 70 V,
+  limiter stays in volts, sound drop on 1.18); typing the mode is gone.
+
+#### Removed
+- Old output panel, duplicate polarity display (the channel bar has it).
+
+### R8b: output Limiter page with speaker limit and calculator
+
+Design v4 step R8, part b (DECISIONS 4f; mockups mac_46, mac_46b, mac_46c,
+ipad_36).
+
+#### Added
+- Limiter page: header "RMS x Vrms · Peak y Vp", reduction meter with a
+  0 … −24 dB scale and "greift ein", RMS and Peak cards with on/off,
+  threshold field + slider (scale up to the amp maximum), "≈ W an Ω",
+  "= Vrms × 1,41", Release "= ms", Auto, Halten/Abfall with violet ?.
+- Loudspeaker limit per output (`ShowAmp.speakerLimits`, show file key
+  `speakerLimits`; speaker presets carry an optional `speakerLimit`):
+  white mark on the sliders, red zone above it, the slider stops at the
+  mark; raising a threshold above it is a red 2 s hold with the
+  consequence in watts and percent.
+- Calculator "Aus Lautsprecher-Daten berechnen": power, rating
+  (continuous / program ÷ 2 / peak ÷ 4), impedance 2/4/8/16 Ω;
+  Vrms = √(P · R), Vp = Vrms × 1.41; "Übernehmen" sets both thresholds
+  (capped at the amp maximum) and the speaker limit.
+- Deviating limiter values show "Amp hält …, gesendet …" + "Erneut senden".
+
+#### Changed
+- Turning a limiter off is a red 2 s hold; turning on stays instant.
+- Amp maximum note without gain class, marked as not yet checked on an amp.
+
+#### Removed
+- Old limiter panel and the "Wertebereiche" placeholder note.
+
+### R8a: output FIR page and Dyn. EQ only when on
+
+Design v4 step R8, part a (DECISIONS 4d, 4e; mockups mac_44, mac_44b,
+mac_44c, mac_45, ipad_34, ipad_35).
+
+#### Added
+- FIR page: page header "FIR  name · an" with Frequenzgang / Phase /
+  Laufzeit; a card with the on/off switch, name, "512 Taps · 10,7 ms lang ·
+  im Amp gespeichert", the read-back status and "Datei laden …",
+  "Entfernen", "…" (Zurücklesen, Vorherigen laden). Curve computed from the
+  taps with the whole channel faint behind it.
+- Notes on where the FIR lives: scenes in the amp do not change it; whether
+  this show file takes the amp's FIR along is said per amp.
+- Switching an active FIR off or removing it is a level 3 question (2 s
+  hold in red, one sentence on the consequence); switching on is instant.
+- Load dialog: file curve with axes, "Größte Anhebung" with frequency;
+  more than +6 dB is shown orange with a sentence and loads only with a
+  2 s hold (Marvin, 2026-12-14). "Name im Amp" with "höchstens 32 Zeichen".
+- Dyn. EQ: the block shows only when the amp reports it on (or with
+  "Ungeprüfte Funktionen anzeigen"), in the warning colour "an ·
+  ungeprüft". Its page: switch, warning with "Ausschalten" (instant, one
+  undo step), what was read from the amp (bands, crossover frequencies,
+  curve meaning unknown). New problem `CH_DEQ_ACTIVE` lists it under
+  Probleme. Raw editor only with the setting.
+- Shared `DangerDialog` (level 3) and `PageSwitch`.
+
+#### Changed
+- Demo amps start with the Dyn. EQ in the factory state (off).
+
 ### R7b: output Weiche and PEQ pages
 
 Design v4 step R7, part b (DECISIONS 4b, 4c; mockups mac_42, mac_42b,

@@ -189,7 +189,7 @@ void main() {
     testApp('limiter shows the Amp maximum and refuses a threshold above it', (h) async {
       await openLimiter(h, topL);
       // The simulated amp reports 90 Vrms / 130 Vp.
-      expect(find.textContaining('Maximum of this amp: 90.0 Vrms · 130.0 Vp'), findsOneWidget);
+      expect(find.textContaining('maximum of 90.0 Vrms · 130.0 Vp'), findsOneWidget);
       h.demo.amp(host).applied.clear();
       await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '95');
       await h.settle(const Duration(seconds: 1));
@@ -237,21 +237,26 @@ void main() {
       expect(find.text('Fits the class the amp works with.'), findsOneWidget);
     });
 
-    testApp('a bridged pair shows on the device page and the limiter (twice the voltage)', (
+    testApp('a bridged pair shows on the device page and the output page (twice the voltage)', (
       h,
     ) async {
+      Future<void> openOutput(int ch) async {
+        await h.tap(find.byKey(AppKeys.openChannel(host, ch)));
+        await h.tap(find.byKey(AppKeys.block(ChainBlock.output.id)));
+      }
+
       // Set on the amp; opening the amp page again reads the state again.
-      await openLimiter(h, topL);
+      await openOutput(topL);
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
       DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 1);
       await h.tap(find.byKey(AppKeys.navOverview));
-      await openLimiter(h, topL);
+      await openOutput(topL);
       await h.settle(const Duration(seconds: 2));
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsOneWidget);
       expect(find.textContaining('Out 3+4 bridged'), findsOneWidget);
       expect(find.textContaining('≈ 56.0 Vrms (computed)'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
-      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.output.id)));
       expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.text('on (value 1)'), findsOneWidget);
@@ -305,8 +310,12 @@ void main() {
         h.controller.eventLog.events.where((e) => e.kind == EventKind.speakerPresetUnlocked),
         hasLength(1),
       );
-      // Unlocked: the limiter can be changed again.
+      // Unlocked: the limiter can be changed again. The preset is the
+      // speaker limit (28 Vrms), so raising above it asks first (4f).
       await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '30');
+      await h.settle(const Duration(milliseconds: 300));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(lim(ParameterKind.rmsThreshold, topL).decode(h.demo.amp(host).image), 30.0);
       expect(find.text('1 value differs from the preset'), findsOneWidget);
@@ -369,6 +378,8 @@ void main() {
       await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
       expect(find.byKey(AppKeys.limiterRmsThreshold(host, subR)), findsOneWidget);
       await typeValue(h, AppKeys.limiterRmsThreshold(host, subR), '33');
+      await h.settle(const Duration(milliseconds: 300));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(find.text('1 value differs from the preset'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.presetReapply));

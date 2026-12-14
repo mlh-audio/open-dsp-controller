@@ -9,12 +9,19 @@ import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../problem_texts.dart';
+import '../screens/channel_workspace_screen.dart' show WorkspaceChannel, channelDisplayName;
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
+import 'choice_segments.dart';
+import 'danger_dialog.dart';
+import 'eq/eq_editor.dart' show formatHz;
 import 'eq/eq_graph.dart';
+import 'hold_button.dart';
+import 'page_parts.dart';
 import 'problems.dart';
-import 'sync_toggle.dart';
+import 'state_badges.dart';
 
 /// FIR of one output (UI spec 5.4): name and state from the device, the
 /// computed curve, bypass, `Load file…`, `Remove`, `Read back`, and the
@@ -47,8 +54,11 @@ class FirPanel extends StatefulWidget {
   State<FirPanel> createState() => _FirPanelState();
 }
 
+enum _FirView { response, phase, delay }
+
 class _FirPanelState extends State<FirPanel> {
   FirFileException? _fileError;
+  _FirView _view = _FirView.response;
 
   /// The filter last sent from this panel, for `Send again`.
   FirFilter? _lastSent;
@@ -99,79 +109,207 @@ class _FirPanelState extends State<FirPanel> {
     final result = d.firResults[_ch];
     final before = d.firBefore[_ch];
     final locale = Localizations.localeOf(context).toString();
+    final touch = TouchLayout.of(context);
+    final name = filter == null ? l10n.firUnknown : (loaded ? filter.name : l10n.firNone);
+    final onText = bypassed == null ? null : (bypassed ? l10n.valueOff : l10n.valueOn);
+    final ms = formatNumber(FirFilter.tapCount / assumedSampleRate * 1000, locale);
 
-    return Column(
-      key: AppKeys.firPanel,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final status = busy
+        ? _Progress(activity: activity, mutes: widget.controller.settings.muteDuringFirLoad)
+        : _status(context, result, filter, bypassed);
+    final actions = Wrap(
+      spacing: AppSpace.s,
+      runSpacing: AppSpace.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
+        OutlinedButton.icon(
+          key: AppKeys.firLoad,
+          onPressed: usable ? _pickAndLoad : null,
+          icon: const Icon(Icons.file_open_outlined, size: 18),
+          label: Text(l10n.firLoadFile),
+        ),
+        OutlinedButton(
+          key: AppKeys.firRemove,
+          onPressed: usable && loaded ? () => _remove(filter, bypassed) : null,
+          child: Text(l10n.firRemove),
+        ),
+        PopupMenuButton<String>(
+          key: AppKeys.firMore,
+          tooltip: l10n.eqMore,
+          onSelected: (v) {
+            switch (v) {
+              case 'read':
+                widget.fleet.readFir(d.host, _ch);
+              case 'restore':
+                if (before != null) _restore(before);
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              key: AppKeys.firReadBack,
+              value: 'read',
+              enabled: d.controllable && !busy,
+              child: Text(l10n.firReadBack),
+            ),
+            if (before != null)
+              PopupMenuItem(
+                key: AppKeys.firRestore,
+                value: 'restore',
+                enabled: usable,
+                child: Text(l10n.firRestore(before.isUnitImpulse ? l10n.firNone : before.name)),
+              ),
+          ],
+          child: Container(
+            height: touch ? 44 : 36,
+            width: touch ? 44 : 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: t.bgControl,
+              borderRadius: BorderRadius.circular(AppRadii.control),
+            ),
+            child: Icon(Icons.more_horiz, size: 18, color: t.textSecondary),
+          ),
+        ),
+      ],
+    );
+    final head = Container(
+      key: AppKeys.firPanel,
+      padding: const EdgeInsets.all(AppSpace.l),
+      decoration: BoxDecoration(
+        color: t.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: t.borderHairline),
+      ),
+      child: Wrap(
+        spacing: AppSpace.l,
+        runSpacing: AppSpace.m,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PageSwitch(
+                key: AppKeys.firBypass,
+                name: '${widget.channelName} FIR',
+                // Design v4 (4d): the switch reads "on / off" (FIR on = not bypassed).
+                value: bypassed == null ? null : !bypassed,
+                state: d.stateOf(bypassP),
+                enabled: d.canWrite(bypassP) && !busy && !presetLocked,
+                onChanged: (on) => _setOn(on, filter, loaded),
+              ),
+              const SizedBox(width: AppSpace.m),
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    filter == null ? l10n.firUnknown : (loaded ? filter.name : l10n.firNone),
-                    key: AppKeys.firName,
-                    style: AppText.cardHeader.copyWith(
-                      color: filter == null ? t.textTertiary : t.textPrimary,
-                      fontSize: 16,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        name,
+                        key: AppKeys.firName,
+                        style: AppText.cardHeader.copyWith(
+                          color: filter == null ? t.textTertiary : t.textPrimary,
+                          fontSize: 16,
+                        ),
+                      ),
+                      if (onText != null && loaded) ...[
+                        const SizedBox(width: AppSpace.s),
+                        Text(onText, style: AppText.body.copyWith(color: t.textSecondary)),
+                      ],
+                      const SizedBox(width: AppSpace.xs),
+                      Tooltip(message: l10n.firTapsUnverified, child: const UnconfirmedMarker()),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    l10n.firTaps(
-                      FirFilter.tapCount,
-                      formatNumber(FirFilter.tapCount / assumedSampleRate * 1000, locale),
-                    ),
+                    l10n.firInfoLine(FirFilter.tapCount, ms),
                     key: AppKeys.firInfo,
                     style: AppText.label.copyWith(color: t.textTertiary),
                   ),
                 ],
               ),
+            ],
+          ),
+          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: status),
+          actions,
+        ],
+      ),
+    );
+
+    final fir = loaded ? widget.controller.eq.firCurve(filter) : null;
+    final whole = widget.controller.eq.response(d, ChannelIo.output, _ch).total;
+    final graph = fir == null
+        ? null
+        : _view == _FirView.response
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: _legend(context, l10n.legendFir, l10n.legendWholeChannelFir)),
+              const SizedBox(height: AppSpace.xs),
+              EqGraph(
+                key: AppKeys.firCurve,
+                response: _flat,
+                bands: List<FilterBand?>.filled(filterSlotCount, null),
+                selected: peqSlots.first,
+                states: List.filled(filterSlotCount, ParameterSyncState.confirmed),
+                slots: const {},
+                main: fir.total,
+                backdrop: whole,
+                dbRange: 12,
+                height: touch ? 300 : 360,
+                enabled: false,
+                semanticLabel: l10n.firGraphSemantics(widget.channelName, name),
+                formatCursor: (hz, db) =>
+                    '${formatHz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
+                callbacks: _noCallbacks,
+              ),
+            ],
+          )
+        : EqPhaseGraph(
+            key: AppKeys.firCurve,
+            main: fir.total,
+            groupDelay: _view == _FirView.delay,
+            height: touch ? 300 : 360,
+            semanticLabel: l10n.firViewSemantics(
+              _view == _FirView.delay ? l10n.eqViewGroupDelay : l10n.eqViewPhase,
+              widget.channelName,
             ),
-            const SizedBox(width: AppSpace.m),
-            SyncToggle(
-              key: AppKeys.firBypass,
-              label: 'FIR',
-              semanticLabel: '${widget.channelName} FIR',
-              // Design v4 (4d): the switch reads "on / off" (FIR on = not bypassed).
-              value: bypassed == null ? null : !bypassed,
-              state: d.stateOf(bypassP),
-              onText: l10n.chainFirActive,
-              offText: l10n.chainFirBypassed,
-              enabled: d.canWrite(bypassP) && !busy && !presetLocked,
-              onChanged: (on) => widget.fleet.setFirBypass(d.host, _ch, !on),
+          );
+    final show = widget.controller.show;
+    final manages = show?.ampOf(d.host)?.firs != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BlockPageHeader(
+          title: l10n.blockFir,
+          summary: onText == null || !loaded ? name : '$name · $onText',
+          actions: [
+            ChoiceSegments<_FirView>(
+              key: AppKeys.firView,
+              label: l10n.outViewLabel,
+              value: _view,
+              enabled: loaded,
+              onChanged: (v) => setState(() => _view = v),
+              segments: [
+                ChoiceSegment(_FirView.response, l10n.eqResponse, key: AppKeys.firViewResponse),
+                ChoiceSegment(_FirView.phase, l10n.eqViewPhase, key: AppKeys.firViewPhase),
+                ChoiceSegment(_FirView.delay, l10n.eqViewGroupDelay, key: AppKeys.firViewDelay),
+              ],
             ),
           ],
         ),
-        if (loaded && bypassed == true)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s),
-            child: Text(
-              l10n.firBypassedHint,
-              key: AppKeys.firBypassHint,
-              style: AppText.body.copyWith(color: t.hint),
-            ),
+        head,
+        if (loaded && bypassed == true) ...[
+          const SizedBox(height: AppSpace.s),
+          Text(
+            l10n.firBypassedHint,
+            key: AppKeys.firBypassHint,
+            style: AppText.body.copyWith(color: t.hint),
           ),
-        if (loaded) ...[
-          const SizedBox(height: AppSpace.m),
-          EqMiniCurve(
-            key: AppKeys.firCurve,
-            response: widget.controller.eq.firCurve(filter),
-            height: 110,
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(l10n.firComputed, style: AppText.label.copyWith(color: t.textTertiary)),
-        ],
-        if (busy) ...[
-          const SizedBox(height: AppSpace.m),
-          _Progress(activity: activity, mutes: widget.controller.settings.muteDuringFirLoad),
-        ],
-        if (!busy && result != null) ...[
-          const SizedBox(height: AppSpace.m),
-          _resultRow(context, result, bypassed),
         ],
         ListenableBuilder(
           listenable: widget.controller.problems,
@@ -211,43 +349,104 @@ class _FirPanelState extends State<FirPanel> {
           const SizedBox(height: AppSpace.s),
           _FileError(error: _fileError!),
         ],
-        const SizedBox(height: AppSpace.l),
-        Wrap(
-          spacing: AppSpace.s,
-          runSpacing: AppSpace.s,
-          children: [
-            FilledButton.icon(
-              key: AppKeys.firLoad,
-              onPressed: usable ? _pickAndLoad : null,
-              icon: const Icon(Icons.file_open_outlined, size: 18),
-              label: Text(l10n.firLoadFile),
-            ),
-            OutlinedButton(
-              key: AppKeys.firRemove,
-              onPressed: usable && filter != null && loaded ? _remove : null,
-              child: Text(l10n.firRemove),
-            ),
-            TextButton(
-              key: AppKeys.firReadBack,
-              onPressed: d.controllable && !busy ? () => widget.fleet.readFir(d.host, _ch) : null,
-              child: Text(l10n.firReadBack),
-            ),
-            if (before != null)
-              OutlinedButton(
-                key: AppKeys.firRestore,
-                onPressed: usable ? () => _restore(before) : null,
-                child: Text(l10n.firRestore(before.isUnitImpulse ? l10n.firNone : before.name)),
-              ),
-          ],
+        if (graph != null) ...[
+          const SizedBox(height: AppSpace.m),
+          graph,
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
+            child: Text(l10n.firComputed, style: AppText.label.copyWith(color: t.textTertiary)),
+          ),
+        ],
+        const SizedBox(height: AppSpace.m),
+        PageNote(
+          show == null
+              ? l10n.firSceneNote
+              : (manages ? l10n.firSceneNoteManaged : l10n.firSceneNoteUnmanaged),
         ),
-        const SizedBox(height: AppSpace.s),
-        Text(
-          '${l10n.firFileHelp} ${l10n.firStoredInAmp}',
-          style: AppText.label.copyWith(color: t.textTertiary),
+        PageNote(l10n.firTapsUnverified, level: StatusLevel.unverified),
+        PageNote(l10n.firFileHelp),
+      ],
+    );
+  }
+
+  static final ChannelEqResponse _flat = ChannelEqResponse.of(const []);
+
+  static final EqGraphCallbacks _noCallbacks = EqGraphCallbacks(
+    onSelect: (_) {},
+    onDrag: (_, _) {},
+    onDragEnd: (_) {},
+    onQ: (_, _) {},
+    onEditValues: (_) {},
+    onZoom: (_, _) {},
+  );
+
+  Widget _legend(BuildContext context, String main, String back) {
+    final t = AppTokens.of(context);
+    Widget item(Color c, double h, String s) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 18, height: h, color: c),
+        const SizedBox(width: AppSpace.xs),
+        Text(s, style: AppText.label.copyWith(color: t.textSecondary)),
+      ],
+    );
+    return Wrap(
+      spacing: AppSpace.l,
+      children: [item(t.accent, 2, main), item(t.textSecondary.withValues(alpha: 0.55), 1.2, back)],
+    );
+  }
+
+  /// `● Zurückgelesen: stimmt mit der Datei überein` (or what is known).
+  Widget _status(BuildContext context, FirWriteResult? r, FirFilter? filter, bool? bypassed) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final String text;
+    var ok = true;
+    if (r != null && r.ok) {
+      text = [
+        r.operation == 'remove' ? l10n.firResultRemoved : l10n.firStatusMatches,
+        if (r.operation == 'load' && bypassed == true) l10n.firStillBypassed,
+      ].join(' ');
+    } else if (filter != null) {
+      text = l10n.firStatusRead;
+    } else {
+      ok = false;
+      text = l10n.firUnknown;
+    }
+    return Row(
+      key: r != null ? AppKeys.firResult : null,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.circle, size: 8, color: ok ? t.ok : t.textTertiary),
+        const SizedBox(width: AppSpace.s),
+        Flexible(
+          child: Text(text, style: AppText.body.copyWith(color: t.textPrimary)),
         ),
       ],
     );
   }
+
+  /// Switching on is instant; switching an active, loaded FIR off is a
+  /// level 3 question (DECISIONS 4d, mac_44c).
+  Future<void> _setOn(bool on, FirFilter? filter, bool loaded) async {
+    final l10n = context.l10n;
+    if (!on && loaded) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (_) => DangerDialog(
+          key: AppKeys.firOffDialog,
+          title: l10n.firOffTitle(_shortName),
+          warning: l10n.firOffWarn(filter!.name),
+          holdText: l10n.firOffHold,
+          footer: l10n.firOffFooter,
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    await widget.fleet.setFirBypass(_d.host, _ch, !on);
+  }
+
+  String get _shortName => channelDisplayName(context, _d, WorkspaceChannel.output(_ch));
 
   /// FIR problems of this output from the problem center (the same ones
   /// the top bar counts).
@@ -255,62 +454,6 @@ class _FirPanelState extends State<FirPanel> {
     for (final p in widget.controller.problems.current)
       if (p.key.startsWith('fir:${_d.host}:$_ch:')) p,
   ];
-
-  Widget _resultRow(BuildContext context, FirWriteResult r, bool? bypassed) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    if (!r.ok) return const SizedBox.shrink(key: AppKeys.firResult);
-    final locale = Localizations.localeOf(context).toString();
-    final text = r.operation == 'remove'
-        ? l10n.firResultRemoved
-        : l10n.firResultLoaded(_sci(r.comparison?.maxError ?? 0, locale));
-    return Container(
-      key: AppKeys.firResult,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
-      decoration: BoxDecoration(
-        color: t.ok.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.tile),
-        border: Border.all(color: t.ok.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.check_circle_outline, size: 18, color: t.ok),
-          const SizedBox(width: AppSpace.s),
-          Expanded(
-            child: Text(
-              [
-                text,
-                if (r.operation == 'load' && bypassed == true) l10n.firStillBypassed,
-              ].join(' '),
-              style: AppText.body.copyWith(color: t.textPrimary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static String _sci(double v, String locale) {
-    if (v == 0) return '0';
-    final parts = v.toStringAsExponential(1).split('e'); // 3.0e-8
-    final mant = locale.startsWith('de') ? parts[0].replaceAll('.', ',') : parts[0];
-    const sup = {
-      '-': '⁻',
-      '0': '⁰',
-      '1': '¹',
-      '2': '²',
-      '3': '³',
-      '4': '⁴',
-      '5': '⁵',
-      '6': '⁶',
-      '7': '⁷',
-      '8': '⁸',
-      '9': '⁹',
-    };
-    final exp = int.parse(parts[1]).toString().split('').map((c) => sup[c] ?? c).join();
-    return '$mant·10$exp';
-  }
 
   Future<void> _pickAndLoad() async {
     final c = widget.controller;
@@ -345,17 +488,43 @@ class _FirPanelState extends State<FirPanel> {
     await widget.fleet.loadFir(_d.host, _ch, filter, mute: mute);
   }
 
-  Future<void> _remove() async {
+  Future<void> _remove(FirFilter? filter, bool? bypassed) async {
     final l10n = context.l10n;
-    final mute = await showDialog<bool>(
-      context: context,
-      builder: (_) => _ConfirmDialog(
-        title: l10n.firRemoveTitle(widget.channelName),
-        body: l10n.firRemoveBody(_d.displayName, widget.channelName),
-        confirm: l10n.firRemove,
-        mute: widget.controller.settings.muteDuringFirLoad,
-      ),
-    );
+    bool? mute;
+    if (bypassed == false && filter != null) {
+      // Active FIR: level 3 (DECISIONS 4d), with the mute choice.
+      var m = widget.controller.settings.muteDuringFirLoad;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (_) => DangerDialog(
+          key: AppKeys.firOffDialog,
+          title: l10n.firRemoveTitle(_shortName),
+          body: l10n.firRemoveBody(_d.displayName, widget.channelName),
+          warning: l10n.firOffWarn(filter.name),
+          holdText: l10n.firRemoveHold,
+          extra: StatefulBuilder(
+            builder: (context, setLocal) => CheckboxListTile(
+              key: AppKeys.firDialogMute,
+              contentPadding: EdgeInsets.zero,
+              value: m,
+              onChanged: (v) => setLocal(() => m = v ?? true),
+              title: Text(l10n.firMuteDuring),
+            ),
+          ),
+        ),
+      );
+      if (ok == true) mute = m;
+    } else {
+      mute = await showDialog<bool>(
+        context: context,
+        builder: (_) => _ConfirmDialog(
+          title: l10n.firRemoveTitle(_shortName),
+          body: l10n.firRemoveBody(_d.displayName, widget.channelName),
+          confirm: l10n.firRemove,
+          mute: widget.controller.settings.muteDuringFirLoad,
+        ),
+      );
+    }
     if (mute == null || !mounted) return;
     _lastSent = null;
     await widget.fleet.removeFir(_d.host, _ch, mute: mute);
@@ -515,11 +684,30 @@ class _LoadDialogState extends State<_LoadDialog> {
 
   bool get _nameOk => _printable.hasMatch(_name.text) && _name.text.trim().isNotEmpty;
 
+  /// Largest boost of the file's curve (20 Hz … 20 kHz).
+  late final ({double db, double hz}) _boost = () {
+    final r = widget.controller.eq.firCurve(_preview).total;
+    var best = (db: double.negativeInfinity, hz: 1000.0);
+    for (var i = 0; i < r.freqs.length; i++) {
+      final f = r.freqs[i];
+      if (f < 20 || f > 20000) continue;
+      if (r.magnitudeDb[i] > best.db) best = (db: r.magnitudeDb[i], hz: f);
+    }
+    return best;
+  }();
+
+  /// Above +6 dB: orange + 2 s hold (DECISIONS 4d, proposal).
+  bool get _tooLoud => _boost.db > 6.0;
+
+  void _confirm() =>
+      Navigator.of(context).pop(_LoadChoice(widget.file.import.toFilter(_name.text.trim()), _mute));
+
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final imp = widget.file.import;
+    final locale = Localizations.localeOf(context).toString();
     return AppDialog(
       key: AppKeys.firDialog,
       title: Text(l10n.firConfirmTitle(widget.channel)),
@@ -538,20 +726,65 @@ class _LoadDialogState extends State<_LoadDialog> {
               style: AppText.label.copyWith(color: t.textSecondary),
             ),
             const SizedBox(height: AppSpace.s),
-            EqMiniCurve(response: widget.controller.eq.firCurve(_preview), height: 90),
+            EqMiniCurve(response: widget.controller.eq.firCurve(_preview), height: 120, axes: true),
             const SizedBox(height: AppSpace.xs),
             Text(l10n.firComputed, style: AppText.label.copyWith(color: t.textTertiary)),
             const SizedBox(height: AppSpace.m),
-            TextField(
-              key: AppKeys.firDialogName,
-              controller: _name,
-              maxLength: FirFilter.nameLength,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\x20-\x7e]'))],
-              decoration: InputDecoration(
-                labelText: l10n.firNameField,
-                errorText: _nameOk ? null : l10n.firNameInvalid,
+            Row(
+              key: AppKeys.firDialogBoost,
+              children: [
+                Text(l10n.firMaxBoostLabel, style: AppText.body.copyWith(color: t.textSecondary)),
+                const SizedBox(width: AppSpace.m),
+                Text(
+                  l10n.firMaxBoost(
+                    '${_boost.db >= 0 ? '+' : ''}${formatNumber(_boost.db, locale, decimals: 1)}',
+                    formatHz(_boost.hz, locale),
+                  ),
+                  style: AppText.body.copyWith(
+                    color: _tooLoud ? t.deviating : t.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s),
+                Icon(
+                  _tooLoud ? Icons.warning_amber_rounded : Icons.circle,
+                  size: _tooLoud ? 16 : 8,
+                  color: _tooLoud ? t.deviating : t.ok,
+                ),
+              ],
+            ),
+            if (_tooLoud)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.xs),
+                child: Text(l10n.firBoostWarn, style: AppText.label.copyWith(color: t.deviating)),
               ),
-              onChanged: (_) => setState(() {}),
+            const SizedBox(height: AppSpace.m),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    l10n.firNameLabel,
+                    style: AppText.body.copyWith(color: t.textSecondary),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.m),
+                Expanded(
+                  child: TextField(
+                    key: AppKeys.firDialogName,
+                    controller: _name,
+                    maxLength: FirFilter.nameLength,
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\x20-\x7e]'))],
+                    decoration: InputDecoration(
+                      helperText: l10n.firNameHint,
+                      counterText: '',
+                      errorText: _nameOk ? null : l10n.firNameInvalid,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+              ],
             ),
             CheckboxListTile(
               key: AppKeys.firDialogMute,
@@ -566,19 +799,32 @@ class _LoadDialogState extends State<_LoadDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          key: AppKeys.firCancel,
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          key: AppKeys.firConfirm,
-          onPressed: _nameOk
-              ? () =>
-                    Navigator.of(context)
-                        .pop(_LoadChoice(widget.file.import.toFilter(_name.text.trim()), _mute))
-              : null,
-          child: Text(l10n.firConfirmLoad),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            TextButton(
+              key: AppKeys.firCancel,
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            if (_tooLoud)
+              HoldButton(
+                key: AppKeys.firBoostHold,
+                icon: Icons.touch_app_outlined,
+                label: l10n.firBoostHold,
+                text: l10n.firBoostHold,
+                level: HoldLevel.danger,
+                hold: const Duration(seconds: 2),
+                enabled: _nameOk,
+                onConfirmed: _confirm,
+              )
+            else
+              FilledButton(
+                key: AppKeys.firConfirm,
+                onPressed: _nameOk ? _confirm : null,
+                child: Text(l10n.firConfirmLoad),
+              ),
+          ],
         ),
       ],
     );

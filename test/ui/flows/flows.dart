@@ -511,8 +511,9 @@ Future<void> firFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   expect(DeviceParameter.firBypass(0).decode(amp.image), isFalse);
   expect(find.byKey(AppKeys.firBypassHint), findsNothing);
 
+  // Removing an active FIR is a level 3 question (DECISIONS 4d).
   await h.tap(find.byKey(AppKeys.firRemove));
-  await h.tap(find.byKey(AppKeys.firConfirm));
+  await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
   await h.settle(const Duration(seconds: 3));
   expect(amp.firs[0].isUnitImpulse, isTrue);
 }

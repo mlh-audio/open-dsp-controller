@@ -224,6 +224,8 @@ class DemoFleet extends Fleet {
       final withFir = index == 0 && ch >= 2;
       if (withFir) amp.firs[ch] = demoTopFir;
       put(DeviceParameter.firBypass(ch), !withFir);
+      // Dynamic EQ: factory state off (bypass byte 1, E1 analysis).
+      put(DeviceParameter.deq(ParameterKind.deqBypass, ch), true);
     }
     // Limiters and noise gate (U5): plausible values; the first amp's
     // Sub L limits a little (see the heartbeat). Gate off on the subs.

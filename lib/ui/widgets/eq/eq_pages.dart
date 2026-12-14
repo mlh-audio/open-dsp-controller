@@ -316,7 +316,7 @@ extension _EqPages on _EqEditorState {
     final cmp = out?.cmp;
     final lockedXo = _passSlots.any(_locked.contains);
     String one(FilterBand? b) =>
-        b == null ? '–' : (b.enabled ? _hz(b.freqHz, locale) : l10n.valueOff);
+        b == null ? '–' : (b.enabled ? formatHz(b.freqHz, locale) : l10n.valueOff);
     final cards = [
       for (final s in const [highPassSlot, lowPassSlot])
         _PassCard(
@@ -386,7 +386,7 @@ extension _EqPages on _EqEditorState {
               l10n.xoSummary(one(c.readBack[highPassSlot]), one(c.readBack[lowPassSlot])),
             ),
             formatCursor: (hz, db) =>
-                '${_hz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
+                '${formatHz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
             callbacks: _callbacks,
           ),
           _footnote(context, touch ? l10n.xoGesturesTouch : l10n.xoGestures),
@@ -647,7 +647,7 @@ extension _EqPages on _EqEditorState {
             groupSlots: owned,
             semanticLabel: l10n.eqGraphSemantics(c.name, active),
             formatCursor: (hz, db) =>
-                '${_hz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
+                '${formatHz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
             callbacks: _callbacks,
           ),
           _footnote(context, touch ? l10n.peqGesturesTouch : l10n.peqGestures),
@@ -850,7 +850,7 @@ extension _EqPages on _EqEditorState {
     if (cmp != null) {
       marker = crossoverHz(own.total, cmp.other.total, cmp.otherLevelDb);
       if (marker != null) {
-        final f = _hz(marker, locale);
+        final f = formatHz(marker, locale);
         if (delay) {
           final diff = own.total.groupDelayAt(marker) - cmp.other.total.groupDelayAt(marker);
           final ms = formatNumber(diff.abs(), locale, decimals: 1);
@@ -1570,85 +1570,6 @@ class _PeqTable extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// =============================================================================
-// Level 3 question (red 2 s hold + consequence; DECISIONS 14)
-
-class _DangerDialog extends StatelessWidget {
-  const _DangerDialog({
-    super.key,
-    required this.title,
-    required this.warning,
-    required this.holdText,
-    this.body,
-    this.unverified,
-  });
-
-  final String title;
-  final String? body;
-  final String warning;
-  final String? unverified;
-  final String holdText;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    Widget line(IconData icon, Color c, String s) => Padding(
-      padding: const EdgeInsets.only(top: AppSpace.s),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 16, color: c),
-          const SizedBox(width: AppSpace.s),
-          Expanded(
-            child: Text(s, style: AppText.body.copyWith(color: t.textPrimary)),
-          ),
-        ],
-      ),
-    );
-    return AppDialog(
-      title: Text(title),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (body != null) Text(body!, style: AppText.body.copyWith(color: t.textSecondary)),
-            line(Icons.warning_amber_rounded, t.deviating, warning),
-            if (unverified != null) line(Icons.help_outline, t.unverified, unverified!),
-            const SizedBox(height: AppSpace.m),
-            Text(l10n.dangerFooter, style: AppText.label.copyWith(color: t.textTertiary)),
-          ],
-        ),
-      ),
-      actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              key: AppKeys.eqDangerCancel,
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            const SizedBox(width: AppSpace.s),
-            HoldButton(
-              key: AppKeys.eqDangerHold,
-              icon: Icons.touch_app_outlined,
-              label: holdText,
-              text: holdText,
-              level: HoldLevel.danger,
-              hold: const Duration(seconds: 2),
-              onConfirmed: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

@@ -299,7 +299,7 @@ class AppShellState extends State<AppShell> {
       return;
     }
     final keep = _workspace?.block;
-    final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host));
+    final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host, channel));
     final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
     setState(() {
       _devicePage = false;
@@ -356,9 +356,10 @@ class AppShellState extends State<AppShell> {
 
   bool get matrixPage => _matrixPage && _workspace != null;
 
-  /// The dynamic EQ block shows for [host] (newer platform + setting).
-  bool _dynamicEq(String host) => ChainBlock.showsDynamicEq(
+  /// The dynamic EQ block shows for [host]/[channel] (DECISIONS 4e).
+  bool _dynamicEq(String host, WorkspaceChannel channel) => ChainBlock.showsDynamicEq(
     _c.fleet?.device(host),
+    channel,
     unconfirmed: _c.settings.showUnconfirmedFunctions,
   );
 
@@ -422,7 +423,7 @@ class AppShellState extends State<AppShell> {
       openBlock: ws != null && !_devicePage && ws.host == sel.host && ws.channel == sel.channel
           ? ws.block
           : null,
-      dynamicEq: _dynamicEq(sel.host),
+      dynamicEq: _dynamicEq(sel.host, sel.channel),
       groups: _c.groups,
       onOpenGroup: openGroup,
       onDone: onDone,
@@ -437,7 +438,10 @@ class AppShellState extends State<AppShell> {
   /// chain (dynamic EQ switched off in the settings).
   ChainBlock _validBlock(ShellWorkspace ws) =>
       ws.block.hasPage &&
-          ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
+          ChainBlock.chainOf(
+            ws.channel,
+            dynamicEq: _dynamicEq(ws.host, ws.channel),
+          ).contains(ws.block)
       ? ws.block
       : ChainBlock.defaultOf(ws.channel);
 
@@ -497,7 +501,7 @@ class AppShellState extends State<AppShell> {
         matrixPage: _matrixPage,
         matrixHighlight: _matrixHighlight,
         onMatrix: (ch) => openMatrix(ws.host, highlight: ch),
-        dynamicEq: _dynamicEq(ws.host),
+        dynamicEq: _dynamicEq(ws.host, ws.channel),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
         onOpenGroup: openGroup,

@@ -293,6 +293,7 @@ class ProblemCenter extends ChangeNotifier {
       }
       _addParameters(d, add);
       _addFir(d, add);
+      _addDeq(d, add);
       if (h != FleetHealth.telemetryStale) _addChannels(d, add);
     }
 
@@ -376,6 +377,45 @@ class ProblemCenter extends ChangeNotifier {
         d: d,
         io: ChannelIo.output,
         channel: e.key,
+      );
+    }
+  }
+
+  /// An output whose dynamic EQ is on (read from the amp): listed so it
+  /// stands out at the soundcheck (DECISIONS 4e).
+  static void _addDeq(
+    FleetDevice d,
+    void Function(
+      String key,
+      AppProblem problem,
+      ProblemPlace place, {
+      FleetDevice? d,
+      ChannelIo? io,
+      int? channel,
+      DeviceParameter? parameter,
+    })
+    add,
+  ) {
+    if (d.generation != PlatformGeneration.v119) return;
+    for (var ch = 0; ch < PresetV118.channelCount; ch++) {
+      final p = DeviceParameter.deq(ParameterKind.deqBypass, ch);
+      if (d.value(p) != false) continue;
+      add(
+        'deq:${d.host}:$ch:${ProblemCode.chDeqActive.id}',
+        AppProblem(
+          ProblemCode.chDeqActive,
+          facts: {
+            ProblemFact.host: d.host,
+            ProblemFact.deviceName: d.displayName,
+            ProblemFact.channel: ch,
+            ProblemFact.io: ChannelIo.output.name,
+          },
+        ),
+        ProblemPlace.channel,
+        d: d,
+        io: ChannelIo.output,
+        channel: ch,
+        parameter: p,
       );
     }
   }

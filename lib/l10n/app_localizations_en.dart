@@ -2232,12 +2232,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get limiterReleaseNote =>
-      'Release is a multiple of the attack time (× Atk), as the amp stores it.';
-
-  @override
   String get limiterPeakOvershoot =>
-      'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.';
+      'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.';
 
   @override
   String get peakUnverifiedText =>
@@ -2298,41 +2294,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.';
 
   @override
-  String get outputLoadNote => 'Nominal speaker impedance as stored in the amp.';
-
-  @override
   String get outputModeDone => 'Output mode set and read back';
 
   @override
   String outputModeFailed(String reason) {
     return 'Output mode not confirmed: $reason';
-  }
-
-  @override
-  String get outputModeEffectLimiter =>
-      'Limiter thresholds stay in volts at the output; check them for the new mode.';
-
-  @override
-  String get outputModeEffectHp =>
-      'The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).';
-
-  @override
-  String get outputModeEffectImport =>
-      'Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.';
-
-  @override
-  String outputModeConfirmTitle(String amp, String channel, String mode) {
-    return 'Set $channel of $amp to $mode?';
-  }
-
-  @override
-  String outputModeTypeToConfirm(String word) {
-    return 'Type $word to confirm';
-  }
-
-  @override
-  String outputModeApply(String mode) {
-    return 'Set $mode';
   }
 
   @override
@@ -4162,12 +4128,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String limiterClassMax(String rms, String peak) {
-    return 'Maximum of this amp: $rms Vrms · $peak Vp (as the amp reports). Higher thresholds are refused.';
+    return 'The amp reports its maximum of $rms Vrms · $peak Vp itself and refuses higher thresholds. Not yet checked on an amp.';
   }
 
   @override
   String get limiterClassMaxUnknown =>
-      'The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.';
+      'The amp reports no usable maximum for this output; thresholds are only checked against the app\'s ranges.';
 
   @override
   String limiterRealEstimate(String rms, String peak) {
@@ -4178,10 +4144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String limiterBridged(int a, int b, String rms) {
     return 'Out $a+$b bridged: the speaker sees up to twice the channel voltage, ≈ $rms Vrms (computed).';
   }
-
-  @override
-  String get limiterBridgeCheck =>
-      'Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).';
 
   @override
   String get evSpeakerPresetApplied => 'Speaker preset applied';
@@ -6009,4 +5971,455 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outViewLabel => 'View';
+
+  @override
+  String firInfoLine(int taps, String ms) {
+    return '$taps taps · $ms ms long · stored in the amp';
+  }
+
+  @override
+  String get firTapsUnverified => 'How exactly the amp uses the taps is not yet checked on an amp.';
+
+  @override
+  String get legendFir => 'FIR';
+
+  @override
+  String get legendWholeChannelFir => 'whole channel (crossover, PEQ, FIR)';
+
+  @override
+  String firGraphSemantics(String channel, String name) {
+    return 'FIR curve of $channel, $name, computed';
+  }
+
+  @override
+  String firViewSemantics(String view, String channel) {
+    return '$view of the FIR of $channel, computed';
+  }
+
+  @override
+  String get firStatusMatches => 'Read back: matches the file';
+
+  @override
+  String get firStatusRead => 'Read from the amp';
+
+  @override
+  String firOffTitle(String channel) {
+    return 'Switch off the FIR of $channel?';
+  }
+
+  @override
+  String firOffWarn(String name) {
+    return '“$name” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.';
+  }
+
+  @override
+  String get firOffHold => 'Hold 2 s: Switch off';
+
+  @override
+  String get firRemoveHold => 'Hold 2 s: Remove';
+
+  @override
+  String get firOffFooter =>
+      'The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.';
+
+  @override
+  String get firSceneNote => 'The FIR is stored in the amp. The amp\'s scenes do not change it.';
+
+  @override
+  String get firSceneNoteManaged =>
+      'The FIR is stored in the amp. The amp\'s scenes do not change it; the show file takes it along.';
+
+  @override
+  String get firSceneNoteUnmanaged =>
+      'The FIR is stored in the amp. The amp\'s scenes do not change it, and this show file does not take this amp\'s FIR along.';
+
+  @override
+  String get firMaxBoostLabel => 'Largest boost';
+
+  @override
+  String firMaxBoost(String db, String freq) {
+    return '$db dB at $freq';
+  }
+
+  @override
+  String get firNameLabel => 'Name in the amp';
+
+  @override
+  String get firNameHint => 'at most 32 characters';
+
+  @override
+  String get firBoostWarn =>
+      'This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.';
+
+  @override
+  String get firBoostHold => 'Hold 2 s: Load';
+
+  @override
+  String get problemChDeqActiveTitle => 'Dyn. EQ on';
+
+  @override
+  String get problemChDeqActiveCause =>
+      'The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.';
+
+  @override
+  String get problemChDeqActiveAction =>
+      'If you do not need it, switch it off on the “Dyn. EQ” page of the output.';
+
+  @override
+  String get chainDeqOn => 'on · unchecked';
+
+  @override
+  String get deqSummaryOn => 'on · effect not checked';
+
+  @override
+  String get deqOnInAmp => 'switched on in the amp';
+
+  @override
+  String get deqOffInAmp => 'off (factory state)';
+
+  @override
+  String get deqWarn =>
+      'What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.';
+
+  @override
+  String get deqTurnOff => 'Switch off';
+
+  @override
+  String get deqReadTitle => 'Read from the amp';
+
+  @override
+  String get deqBandsLabel => 'Bands';
+
+  @override
+  String get deqCrossoversLabel => 'Crossover frequencies';
+
+  @override
+  String get deqCurveLabel => 'Curve per band';
+
+  @override
+  String get deqCurveUnknown => 'Meaning unknown';
+
+  @override
+  String get deqUnverifiedNote =>
+      'The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer\'s amp software does not show it for this model.';
+
+  @override
+  String get deqNoteFactory =>
+      'The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.';
+
+  @override
+  String get deqNoteOff =>
+      'Switching off is instant and can be undone. Afterwards the block disappears from the chain.';
+
+  @override
+  String get deqNoteProblems => 'Also listed under Problems, so it stands out at the soundcheck.';
+
+  @override
+  String get deqNoteRaw => 'All raw values: Settings › Show unchecked functions.';
+
+  @override
+  String limiterSummary(String rms, String peak) {
+    return 'RMS $rms Vrms · Peak $peak Vp';
+  }
+
+  @override
+  String limiterSummaryOff(String name) {
+    return '$name off';
+  }
+
+  @override
+  String limiterGrActive(String value) {
+    return '$value dB · limiting';
+  }
+
+  @override
+  String limiterGrIdle(String value) {
+    return '$value dB · not limiting';
+  }
+
+  @override
+  String limiterPowerAt(String watts, String ohms) {
+    return '≈ $watts W into $ohms Ω';
+  }
+
+  @override
+  String limiterPeakFromRms(String rms) {
+    return '= $rms Vrms × 1.41';
+  }
+
+  @override
+  String limiterScaleMax(String value, String unit) {
+    return 'max $value $unit';
+  }
+
+  @override
+  String get limiterLimitMark => 'Speaker';
+
+  @override
+  String get limiterReleaseUnit => '× Attack';
+
+  @override
+  String limiterReleaseMs(String ms) {
+    return '= $ms ms';
+  }
+
+  @override
+  String limiterAutoSets(int attack, int release) {
+    return 'sets Attack $attack ms and Release $release × Attack';
+  }
+
+  @override
+  String get limiterInDsp => 'In the DSP';
+
+  @override
+  String get limiterNotAssigned => 'not confirmed';
+
+  @override
+  String limiterDeviation(String device, String sent) {
+    return 'Amp holds $device, sent $sent';
+  }
+
+  @override
+  String get limiterResend => 'Send again';
+
+  @override
+  String get limiterCalcTitle => 'Calculate from speaker data';
+
+  @override
+  String get limiterCalcFormula =>
+      'U = √(P × R), Peak = U × 1.41 · changes nothing until you apply';
+
+  @override
+  String get limiterCalcPower => 'Power handling';
+
+  @override
+  String get limiterRatingContinuous => 'Continuous (AES)';
+
+  @override
+  String get limiterRatingProgram => 'Program';
+
+  @override
+  String get limiterRatingPeak => 'Peak';
+
+  @override
+  String get limiterCalcImpedance => 'Impedance';
+
+  @override
+  String get limiterCalcApply => 'Apply';
+
+  @override
+  String get limiterCalcNote =>
+      'Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.';
+
+  @override
+  String get limiterCalcRatingNote =>
+      'Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.';
+
+  @override
+  String limiterCalcSemantics(String rms, String peak) {
+    return 'Calculated: $rms Vrms, $peak Vp';
+  }
+
+  @override
+  String limiterOffTitle(String limiter, String channel) {
+    return 'Turn off the $limiter of $channel?';
+  }
+
+  @override
+  String limiterRmsOffWarnPower(String rms, String watts, String ohms) {
+    return 'Then only the peak limiter limits. Continuous power above $rms Vrms (≈ $watts W into $ohms Ω) reaches the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String limiterRmsOffWarn(String rms) {
+    return 'Then only the peak limiter limits. Continuous power above $rms Vrms reaches the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String limiterPeakOffWarn(String peak) {
+    return 'Then only the RMS limiter limits. Short peaks above $peak Vp reach the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String get limiterOffHold => 'Turn off';
+
+  @override
+  String get limiterOffFooter => 'Esc cancels, Enter does nothing. Turning on is instant.';
+
+  @override
+  String get limiterRaiseTitle => 'Raise above the speaker limit?';
+
+  @override
+  String limiterRaiseWhat(String channel, String what, String from, String to) {
+    return '$channel · $what $from → $to';
+  }
+
+  @override
+  String get limiterRmsThresholdName => 'RMS threshold';
+
+  @override
+  String get limiterPeakThresholdName => 'Peak threshold';
+
+  @override
+  String limiterRaiseWarnPower(
+    String limit,
+    String limitWatts,
+    String ohms,
+    String value,
+    String watts,
+    String percent,
+  ) {
+    return 'The limit from the speaker data is $limit ($limitWatts W into $ohms Ω). $value is about $watts W, roughly $percent % more than the speaker handles continuously.';
+  }
+
+  @override
+  String limiterRaiseWarn(String limit, String value, String percent) {
+    return 'The limit from the speaker data is $limit. $value is roughly $percent % more power than the speaker handles.';
+  }
+
+  @override
+  String get limiterRaiseHold => 'Raise';
+
+  @override
+  String get limiterRaiseFooter =>
+      'Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.';
+
+  @override
+  String limiterLimitSemantics(String value) {
+    return 'Speaker limit $value';
+  }
+
+  @override
+  String limiterCalcAboveMax(String rms, String peak) {
+    return 'More than the amp can do: the thresholds are set to the amp maximum ($rms Vrms · $peak Vp).';
+  }
+
+  @override
+  String get outputModeExplain =>
+      'Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.';
+
+  @override
+  String get outputLoadHint => 'stored in the amp · suggested in the limiter calculator';
+
+  @override
+  String get outputMeasured => 'Load measured';
+
+  @override
+  String outputMeasuredValue(String ohms) {
+    return '≈ $ohms Ω';
+  }
+
+  @override
+  String get outputMeasuredFits =>
+      'fits the nominal impedance · from voltage and current, only with signal';
+
+  @override
+  String get outputMeasuredOff => 'far from the nominal impedance: wrong speaker or broken cable?';
+
+  @override
+  String get outputMeasuredNone => 'only with signal · from voltage and current';
+
+  @override
+  String get outputCondition => 'Condition';
+
+  @override
+  String get outputConditionHint =>
+      'reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …';
+
+  @override
+  String outputSummary(String mode, String ohms, String state) {
+    return '$mode · $ohms Ω · $state';
+  }
+
+  @override
+  String get outputUnverifiedNote =>
+      'What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.';
+
+  @override
+  String get outputPolarityNote => 'Polarity and level are in the channel bar above.';
+
+  @override
+  String outputModeAskTitle(String channel, String mode) {
+    return 'Set $channel to $mode?';
+  }
+
+  @override
+  String outputModeWarnLine(String mode, String ohms) {
+    return '$mode is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here $ohms Ω) level and protection no longer fit.';
+  }
+
+  @override
+  String outputModeWarnLineNoLoad(String mode) {
+    return '$mode is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.';
+  }
+
+  @override
+  String get outputModeWarnLowZ =>
+      'Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.';
+
+  @override
+  String get outputModeAlsoChanges => 'What else changes';
+
+  @override
+  String get outputModeHpChange => 'The amp sets the high-pass of this output to 100 Hz.';
+
+  @override
+  String get outputModeLimiterChange =>
+      'The limiter thresholds stay in volts. Check them afterwards.';
+
+  @override
+  String get outputModeDropChange =>
+      'While sending, the sound of all outputs can drop for about 1 second.';
+
+  @override
+  String outputModeHold(String mode) {
+    return 'Set to $mode';
+  }
+
+  @override
+  String get outputModeFooter =>
+      'Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.';
+
+  @override
+  String bridgeCardTitle(int a, int b) {
+    return 'Bridge Out $a + $b';
+  }
+
+  @override
+  String bridgeCardOff(String a, String b) {
+    return 'Stereo · $a and $b separate';
+  }
+
+  @override
+  String bridgeCardOn(int value, String a, String b) {
+    return 'bridged (value $value) · $a and $b together';
+  }
+
+  @override
+  String get bridgeCardWarn =>
+      'Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.';
+
+  @override
+  String get bridgeCardNote =>
+      'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.';
+
+  @override
+  String get fieldPrepared => 'prepared, not yet sent';
+
+  @override
+  String get limiterOfflineHint =>
+      'Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.';
+
+  @override
+  String get outputOfflineHint =>
+      'Offline the app does not ask here. The question about the output mode comes when sending in the comparison.';
+
+  @override
+  String syncDangerOutputMode(String channel) {
+    return '$channel: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.';
+  }
+
+  @override
+  String get problemResendOutputMode =>
+      'Send again changes the output mode: the amp changes the gain of this output.';
 }
