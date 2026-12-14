@@ -287,9 +287,13 @@ void main() {
       expect(find.textContaining('Band 8 of this channel belongs to group Tops'), findsOneWidget);
       expect(find.byKey(AppKeys.eqGroupTag(8)), findsOneWidget);
       expect(find.byKey(AppKeys.eqGroupTag(3)), findsNothing);
+      // Output PEQ table: `Belongs to` column with the group (mockup mac_43).
+      expect(find.text('Group Tops'), findsOneWidget);
 
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqBandSwitch(8)));
       await h.tap(find.byKey(AppKeys.eqBandSwitch(8)));
       expect(find.byKey(AppKeys.eqGroupAsk), findsOneWidget);
+      expect(find.textContaining('takes all group bands of Top L out'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.eqGroupAskGroup));
       await h.settle(const Duration(seconds: 1));
       expect(band(h, a1, 2, 8)?.enabled, isTrue);

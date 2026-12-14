@@ -412,6 +412,31 @@ class FrequencyResponse {
     });
   }
 
+  /// Response of [parts] in series on the same grid (whole signal path:
+  /// input filters, then the output's filters): magnitudes in dB and phases
+  /// add, group delays add exactly (no unwrapping of the product needed).
+  factory FrequencyResponse.series(List<FrequencyResponse> parts) {
+    if (parts.isEmpty) throw ArgumentError('nothing in series');
+    final f = parts.first.freqs;
+    for (final p in parts) {
+      if (p.freqs.length != f.length) throw ArgumentError('different grids');
+    }
+    final n = f.length;
+    final mag = Float64List(n), phase = Float64List(n), gd = Float64List(n);
+    for (var i = 0; i < n; i++) {
+      var m = 0.0, ph = 0.0, d = 0.0;
+      for (final p in parts) {
+        m += p.magnitudeDb[i];
+        ph += p.phaseDeg[i];
+        d += p.groupDelayMs[i];
+      }
+      mag[i] = math.max(m, -240);
+      phase[i] = _wrapDeg(ph);
+      gd[i] = d;
+    }
+    return FrequencyResponse._(f, mag, phase, gd);
+  }
+
   static (double, double) _firAt(List<double> taps, double w) {
     // Recurrence for cos/sin(wn): exact enough for 512 taps in doubles.
     final c1 = math.cos(w), s1 = math.sin(w);

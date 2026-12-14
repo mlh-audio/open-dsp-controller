@@ -470,6 +470,7 @@ class _ShowSyncDialogState extends State<ShowSyncDialog> {
       SendDanger.limiterOff => l10n.syncDangerLimiterOff(ch),
       SendDanger.bypass => l10n.syncDangerBypass(ch),
       SendDanger.highPassOff => l10n.syncDangerHpOff(ch),
+      SendDanger.outputMode => l10n.syncDangerOutputMode(ch),
     };
   }
 

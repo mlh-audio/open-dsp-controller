@@ -2,11 +2,17 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
+  /// Smallest window the desktop pages are laid out for (design v4: the
+  /// overview, chain and group pages need at least this much room).
+  static let minContentSize = NSSize(width: 1024, height: 700)
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
+    self.contentMinSize = MainFlutterWindow.minContentSize
+    self.center()
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     NativeFiles.register(with: flutterViewController)

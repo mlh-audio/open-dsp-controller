@@ -629,10 +629,11 @@ class EqGraphPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipRect(p);
-    // Single bands, faint; the selected one filled lightly.
+    // Single PEQ bands, faint; the selected one filled lightly. HP/LP have
+    // no curve of their own: the total already is their shape (mac_31/42).
     for (var s = 0; s < response.perSlot.length; s++) {
       final r = response.perSlot[s];
-      if (r == null || !shown(s)) continue;
+      if (r == null || !shown(s) || s == highPassSlot || s == lowPassSlot) continue;
       final ys = [for (final v in r.magnitudeDb) g.yOf(v)];
       final path = _curve(g, r, ys);
       final sel = s == selected;
@@ -642,6 +643,11 @@ class EqGraphPainter extends CustomPainter {
           ..lineTo(g.xOf(math.max(fMin, r.freqs.first)), g.yOf(0))
           ..close();
         canvas.drawPath(fill, Paint()..color = t.accent.withValues(alpha: 0.10));
+      }
+      // Bands a group owns (DECISIONS 4c): dotted, in the group colour.
+      if (groupSlots.contains(s) && !sel) {
+        _dotted(canvas, path, Paint()..color = t.group.withValues(alpha: 0.7));
+        continue;
       }
       canvas.drawPath(
         path,
@@ -682,8 +688,8 @@ class EqGraphPainter extends CustomPainter {
         _curve(g, sm, [for (final v in sm.magnitudeDb) g.yOf(v)]),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = t.textPrimary.withValues(alpha: 0.75),
+          ..strokeWidth = 2.4
+          ..color = t.textPrimary.withValues(alpha: 0.85),
       );
     }
 
@@ -746,6 +752,22 @@ class EqGraphPainter extends CustomPainter {
             ..color = ring,
         );
         _label(canvas, s == highPassSlot ? hpLabel : lpLabel, o, t.textPrimary, 9);
+      } else if (groupSlots.contains(s)) {
+        // Group bands: square handles (DECISIONS 4c), so the shape tells
+        // them apart, not only the colour.
+        final r = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: o, width: 18, height: 18),
+          const Radius.circular(3),
+        );
+        canvas.drawRRect(r, Paint()..color = sel ? t.group : t.bgElevated);
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4
+            ..color = ring,
+        );
+        _label(canvas, '$s', o, sel ? t.onAccent : t.textPrimary, 10);
       } else {
         canvas.drawCircle(o, 9, Paint()..color = sel ? t.accent : t.bgElevated);
         canvas.drawCircle(
@@ -811,25 +833,54 @@ class EqGraphPainter extends CustomPainter {
   }
 }
 
-/// Phase (−180…180°) or group delay (ms) of the computed response, same
-/// frequency axis as the magnitude graph (addendum 10).
+/// Phase (−180…180°) or delay (group delay, ms) of a computed signal path,
+/// same frequency axis as the magnitude graph (DECISIONS 4b: view only, no
+/// handles). [compare] is drawn dashed; [markerHz] draws a dashed vertical
+/// line with [markerText] (crossover between the two).
 class EqPhaseGraph extends StatelessWidget {
   const EqPhaseGraph({
     super.key,
-    required this.response,
+    required this.main,
     required this.groupDelay,
     required this.semanticLabel,
+    this.compare,
+    this.markerHz,
+    this.markerText,
+    this.dimmed = false,
     this.fMin = 20,
     this.fMax = 20000,
     this.height = 120,
   });
 
-  final ChannelEqResponse response;
+  final FrequencyResponse main;
+  final FrequencyResponse? compare;
   final bool groupDelay;
   final String semanticLabel;
+  final double? markerHz;
+  final String? markerText;
+
+  /// Filters bypassed: the main curve in grey.
+  final bool dimmed;
   final double fMin;
   final double fMax;
   final double height;
+
+  /// Top of the delay scale for [main] and [compare] (ms, rounded up).
+  static double delayTop(
+    FrequencyResponse main,
+    FrequencyResponse? compare,
+    double fMin,
+    double fMax,
+  ) {
+    var maxGd = 1.0;
+    for (final r in [main, ?compare]) {
+      for (var i = 0; i < r.freqs.length; i++) {
+        if (r.freqs[i] >= fMin && r.freqs[i] <= fMax) maxGd = math.max(maxGd, r.groupDelayMs[i]);
+      }
+    }
+    final step = maxGd > 20 ? 5.0 : (maxGd > 8 ? 2.0 : 1.0);
+    return math.min(((maxGd * 1.1) / step).ceilToDouble() * step, 200);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -842,7 +893,17 @@ class EqPhaseGraph extends StatelessWidget {
         child: RepaintBoundary(
           child: CustomPaint(
             size: Size.infinite,
-            painter: _PhasePainter(response, groupDelay, fMin, fMax, t),
+            painter: _PhasePainter(
+              main,
+              compare,
+              groupDelay,
+              fMin,
+              fMax,
+              t,
+              markerHz,
+              markerText,
+              dimmed,
+            ),
           ),
         ),
       ),
@@ -851,13 +912,27 @@ class EqPhaseGraph extends StatelessWidget {
 }
 
 class _PhasePainter extends CustomPainter {
-  _PhasePainter(this.response, this.groupDelay, this.fMin, this.fMax, this.t);
+  _PhasePainter(
+    this.main,
+    this.compare,
+    this.groupDelay,
+    this.fMin,
+    this.fMax,
+    this.t,
+    this.markerHz,
+    this.markerText,
+    this.dimmed,
+  );
 
-  final ChannelEqResponse response;
+  final FrequencyResponse main;
+  final FrequencyResponse? compare;
   final bool groupDelay;
   final double fMin;
   final double fMax;
   final AppTokens t;
+  final double? markerHz;
+  final String? markerText;
+  final bool dimmed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -868,18 +943,13 @@ class _PhasePainter extends CustomPainter {
       Paint()..color = t.bgWell,
     );
     _paintFreqGrid(canvas, g, t);
-    final r = response.total;
     final double lo, hi;
     final List<double> ticks;
     if (groupDelay) {
-      var maxGd = 1.0;
-      for (var i = 0; i < r.freqs.length; i++) {
-        if (r.freqs[i] >= fMin && r.freqs[i] <= fMax) maxGd = math.max(maxGd, r.groupDelayMs[i]);
-      }
-      final top = (maxGd * 1.15 / 2).ceilToDouble() * 2;
       lo = 0;
-      hi = math.min(top, 200);
-      ticks = [0, hi / 2, hi];
+      hi = EqPhaseGraph.delayTop(main, compare, fMin, fMax);
+      final step = hi > 40 ? 10.0 : (hi > 20 ? 5.0 : (hi > 8 ? 2.0 : 1.0));
+      ticks = [for (var v = 0.0; v <= hi + 0.001; v += step) v];
     } else {
       lo = -180;
       hi = 180;
@@ -889,51 +959,116 @@ class _PhasePainter extends CustomPainter {
     for (final v in ticks) {
       final y = yOf(v);
       canvas.drawLine(Offset(p.left, y), Offset(p.right, y), Paint()..color = t.borderHairline);
-      _text(
-        canvas,
-        groupDelay ? v.toStringAsFixed(v < 10 && v != 0 ? 1 : 0) : '${v.toStringAsFixed(0)}°',
-        Offset(p.left - 6, y),
-        t.textTertiary,
-        right: true,
-      );
+      final n = v.round();
+      final text = groupDelay
+          ? (v == hi ? '$n ms' : '$n')
+          : (n > 0 ? '+$n°' : (n < 0 ? '\u2212${-n}°' : '0°'));
+      _text(canvas, text, Offset(p.left - 6, y), t.textTertiary, right: true);
     }
-    if (groupDelay) _paintUnit(canvas, p, 'ms', t);
     canvas.save();
     canvas.clipRect(p);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = t.hint;
-    if (groupDelay) {
-      canvas.drawPath(_curve(g, r, [for (final v in r.groupDelayMs) yOf(v)]), paint);
-    } else {
+    void draw(FrequencyResponse r, Paint paint, {bool dashed = false}) {
+      if (groupDelay) {
+        final path = _curve(g, r, [for (final v in r.groupDelayMs) yOf(v)]);
+        dashed ? _dashed(canvas, path, paint) : canvas.drawPath(path, paint);
+        return;
+      }
       // Phase is wrapped: break the line where it jumps.
       Path? path;
       double? prev;
+      void flush() {
+        if (path == null) return;
+        dashed ? _dashed(canvas, path, paint) : canvas.drawPath(path, paint);
+      }
+
       for (var i = 0; i < r.freqs.length; i++) {
         final f = r.freqs[i];
         if (f < fMin * 0.98 || f > fMax * 1.02) continue;
         final v = r.phaseDeg[i];
         final o = Offset(g.xOf(f), yOf(v));
         if (path == null || (prev != null && (v - prev).abs() > 180)) {
-          if (path != null) canvas.drawPath(path, paint);
+          flush();
           path = Path()..moveTo(o.dx, o.dy);
         } else {
           path.lineTo(o.dx, o.dy);
         }
         prev = v;
       }
-      if (path != null) canvas.drawPath(path, paint);
+      flush();
     }
+
+    final cmp = compare;
+    if (cmp != null) {
+      draw(
+        cmp,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = t.textSecondary.withValues(alpha: 0.85),
+        dashed: true,
+      );
+    }
+    draw(
+      main,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = dimmed ? t.textTertiary : t.accent,
+    );
     canvas.restore();
+
+    final m = markerHz;
+    if (m != null && m >= fMin && m <= fMax) {
+      final x = g.xOf(m);
+      final line = Path()
+        ..moveTo(x, p.top)
+        ..lineTo(x, p.bottom);
+      _dashed(
+        canvas,
+        line,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = t.textSecondary,
+      );
+      final label = markerText;
+      if (label != null) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: AppText.label.copyWith(color: t.textPrimary, fontSize: 11),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final w = tp.width + 16, h = tp.height + 8;
+        var left = x + 8;
+        if (left + w > p.right) left = x - 8 - w;
+        final r = RRect.fromRectAndRadius(
+          Rect.fromLTWH(left, p.bottom - h - 8, w, h),
+          const Radius.circular(4),
+        );
+        canvas.drawRRect(r, Paint()..color = t.bgElevated);
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..color = t.borderHairline,
+        );
+        tp.paint(canvas, Offset(left + 8, p.bottom - h - 4));
+      }
+    }
   }
 
   @override
   bool shouldRepaint(_PhasePainter old) =>
-      !identical(old.response, response) ||
+      !identical(old.main, main) ||
+      !identical(old.compare, compare) ||
       old.groupDelay != groupDelay ||
       old.fMin != fMin ||
       old.fMax != fMax ||
+      old.markerHz != markerHz ||
+      old.markerText != markerText ||
+      old.dimmed != dimmed ||
       old.t != t;
 }
 

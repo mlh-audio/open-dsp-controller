@@ -3885,16 +3885,10 @@ abstract class AppLocalizations {
   /// **'Auto sets attack {attack} ms and release {release} × attack; both are locked while auto is on.'**
   String limiterAutoNote(int attack, int release);
 
-  /// No description provided for @limiterReleaseNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Release is a multiple of the attack time (× Atk), as the amp stores it.'**
-  String get limiterReleaseNote;
-
   /// No description provided for @limiterPeakOvershoot.
   ///
   /// In en, this message translates to:
-  /// **'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.'**
+  /// **'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.'**
   String get limiterPeakOvershoot;
 
   /// No description provided for @peakUnverifiedText.
@@ -3993,12 +3987,6 @@ abstract class AppLocalizations {
   /// **'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.'**
   String get outputModeImportNote;
 
-  /// No description provided for @outputLoadNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Nominal speaker impedance as stored in the amp.'**
-  String get outputLoadNote;
-
   /// No description provided for @outputModeDone.
   ///
   /// In en, this message translates to:
@@ -4010,42 +3998,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Output mode not confirmed: {reason}'**
   String outputModeFailed(String reason);
-
-  /// No description provided for @outputModeEffectLimiter.
-  ///
-  /// In en, this message translates to:
-  /// **'Limiter thresholds stay in volts at the output; check them for the new mode.'**
-  String get outputModeEffectLimiter;
-
-  /// No description provided for @outputModeEffectHp.
-  ///
-  /// In en, this message translates to:
-  /// **'The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).'**
-  String get outputModeEffectHp;
-
-  /// No description provided for @outputModeEffectImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.'**
-  String get outputModeEffectImport;
-
-  /// No description provided for @outputModeConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set {channel} of {amp} to {mode}?'**
-  String outputModeConfirmTitle(String amp, String channel, String mode);
-
-  /// No description provided for @outputModeTypeToConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Type {word} to confirm'**
-  String outputModeTypeToConfirm(String word);
-
-  /// No description provided for @outputModeApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Set {mode}'**
-  String outputModeApply(String mode);
 
   /// No description provided for @deqBand.
   ///
@@ -6708,13 +6660,13 @@ abstract class AppLocalizations {
   /// No description provided for @limiterClassMax.
   ///
   /// In en, this message translates to:
-  /// **'Maximum of this amp: {rms} Vrms · {peak} Vp (as the amp reports). Higher thresholds are refused.'**
+  /// **'The amp reports its maximum of {rms} Vrms · {peak} Vp itself and refuses higher thresholds. Not yet checked on an amp.'**
   String limiterClassMax(String rms, String peak);
 
   /// No description provided for @limiterClassMaxUnknown.
   ///
   /// In en, this message translates to:
-  /// **'The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.'**
+  /// **'The amp reports no usable maximum for this output; thresholds are only checked against the app\'s ranges.'**
   String get limiterClassMaxUnknown;
 
   /// No description provided for @limiterRealEstimate.
@@ -6728,12 +6680,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Out {a}+{b} bridged: the speaker sees up to twice the channel voltage, ≈ {rms} Vrms (computed).'**
   String limiterBridged(int a, int b, String rms);
-
-  /// No description provided for @limiterBridgeCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).'**
-  String get limiterBridgeCheck;
 
   /// No description provided for @evSpeakerPresetApplied.
   ///
@@ -9267,17 +9213,948 @@ abstract class AppLocalizations {
   /// **'off'**
   String get syncOff;
 
-  /// No description provided for @liveGroupsSubtitle.
+  /// No description provided for @confirmShowOnlyPrepared.
   ///
   /// In en, this message translates to:
-  /// **'{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}'**
-  String liveGroupsSubtitle(int groups, int channels);
+  /// **'Only in the show · {count, plural, =1{1 change} other{{count} changes}} on this page, not sent yet'**
+  String confirmShowOnlyPrepared(int count);
+
+  /// No description provided for @ovPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change prepared} other{{count} changes prepared}}'**
+  String ovPrepared(int count);
+
+  /// No description provided for @channelBarNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'not connected'**
+  String get channelBarNotConnected;
+
+  /// No description provided for @offlineAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding amps only works when the amps are connected.'**
+  String get offlineAddHint;
+
+  /// No description provided for @outCompareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with'**
+  String get outCompareLabel;
+
+  /// No description provided for @outShowSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sum'**
+  String get outShowSum;
+
+  /// No description provided for @outSumExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.'**
+  String get outSumExplain;
+
+  /// No description provided for @outSumExplainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'added electrically, without speakers and room'**
+  String get outSumExplainShort;
+
+  /// No description provided for @outSumOnlyResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The sum is shown in the frequency response only.'**
+  String get outSumOnlyResponse;
+
+  /// No description provided for @outPathFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Path from input {input}'**
+  String outPathFrom(String input);
+
+  /// No description provided for @outPathFromLoudest.
+  ///
+  /// In en, this message translates to:
+  /// **'Path from input {input} (loudest of {count})'**
+  String outPathFromLoudest(String input, int count);
+
+  /// No description provided for @outPathNoInput.
+  ///
+  /// In en, this message translates to:
+  /// **'No input routed: output alone'**
+  String get outPathNoInput;
+
+  /// No description provided for @legendWholePath.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} whole path'**
+  String legendWholePath(String channel);
+
+  /// No description provided for @legendSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get legendSum;
+
+  /// No description provided for @legendGroupBands.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands of group {group}'**
+  String legendGroupBands(String group);
+
+  /// No description provided for @outMarkerPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover {freq} · difference {deg}°'**
+  String outMarkerPhase(String freq, String deg);
+
+  /// No description provided for @outMarkerDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover {freq} · {channel} {ms} ms later'**
+  String outMarkerDelay(String freq, String channel, String ms);
+
+  /// No description provided for @outMarkerSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover {freq} · same delay'**
+  String outMarkerSame(String freq);
+
+  /// No description provided for @outPhaseFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase incl. delay and polarity from the bar above. {path}. Computed, not measured · 48 kHz'**
+  String outPhaseFootnote(String path);
+
+  /// No description provided for @outDelayFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay incl. delay from the bar above, FIR latency compensated. {path}. Computed, not measured · 48 kHz'**
+  String outDelayFootnote(String path);
+
+  /// No description provided for @outPhaseRange.
+  ///
+  /// In en, this message translates to:
+  /// **'±180°'**
+  String get outPhaseRange;
+
+  /// No description provided for @outDelayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'0 … {ms} ms'**
+  String outDelayRange(String ms);
+
+  /// No description provided for @peqColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Belongs to'**
+  String get peqColGroup;
+
+  /// No description provided for @groupChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {group}'**
+  String groupChip(String group);
+
+  /// No description provided for @eqGroupAskDetachNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“Only this channel” takes all group bands of {channel} out of the group. They keep their values and then belong to this channel.'**
+  String eqGroupAskDetachNote(String channel);
+
+  /// No description provided for @xoPresetLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The crossover belongs to speaker preset “{name}”. To change it, unlock above.'**
+  String xoPresetLocked(String name);
+
+  /// No description provided for @outViewSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{view} of {channel}, {path}, computed'**
+  String outViewSemantics(String view, String channel, String path);
+
+  /// No description provided for @outViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get outViewLabel;
+
+  /// No description provided for @firInfoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{taps} taps · {ms} ms long · stored in the amp'**
+  String firInfoLine(int taps, String ms);
+
+  /// No description provided for @firTapsUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'How exactly the amp uses the taps is not yet checked on an amp.'**
+  String get firTapsUnverified;
+
+  /// No description provided for @legendFir.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR'**
+  String get legendFir;
+
+  /// No description provided for @legendWholeChannelFir.
+  ///
+  /// In en, this message translates to:
+  /// **'whole channel (crossover, PEQ, FIR)'**
+  String get legendWholeChannelFir;
+
+  /// No description provided for @firGraphSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR curve of {channel}, {name}, computed'**
+  String firGraphSemantics(String channel, String name);
+
+  /// No description provided for @firViewSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{view} of the FIR of {channel}, computed'**
+  String firViewSemantics(String view, String channel);
+
+  /// No description provided for @firStatusMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Read back: matches the file'**
+  String get firStatusMatches;
+
+  /// No description provided for @firStatusRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the amp'**
+  String get firStatusRead;
+
+  /// No description provided for @firOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off the FIR of {channel}?'**
+  String firOffTitle(String channel);
+
+  /// No description provided for @firOffWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.'**
+  String firOffWarn(String name);
+
+  /// No description provided for @firOffHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Switch off'**
+  String get firOffHold;
+
+  /// No description provided for @firRemoveHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Remove'**
+  String get firRemoveHold;
+
+  /// No description provided for @firOffFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.'**
+  String get firOffFooter;
+
+  /// No description provided for @firSceneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is stored in the amp. The amp\'s scenes do not change it.'**
+  String get firSceneNote;
+
+  /// No description provided for @firSceneNoteManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is stored in the amp. The amp\'s scenes do not change it; the show file takes it along.'**
+  String get firSceneNoteManaged;
+
+  /// No description provided for @firSceneNoteUnmanaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is stored in the amp. The amp\'s scenes do not change it, and this show file does not take this amp\'s FIR along.'**
+  String get firSceneNoteUnmanaged;
+
+  /// No description provided for @firMaxBoostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest boost'**
+  String get firMaxBoostLabel;
+
+  /// No description provided for @firMaxBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'{db} dB at {freq}'**
+  String firMaxBoost(String db, String freq);
+
+  /// No description provided for @firNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the amp'**
+  String get firNameLabel;
+
+  /// No description provided for @firNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'at most 32 characters'**
+  String get firNameHint;
+
+  /// No description provided for @firBoostWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.'**
+  String get firBoostWarn;
+
+  /// No description provided for @firBoostHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Load'**
+  String get firBoostHold;
+
+  /// No description provided for @problemChDeqActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dyn. EQ on'**
+  String get problemChDeqActiveTitle;
+
+  /// No description provided for @problemChDeqActiveCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.'**
+  String get problemChDeqActiveCause;
+
+  /// No description provided for @problemChDeqActiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not need it, switch it off on the “Dyn. EQ” page of the output.'**
+  String get problemChDeqActiveAction;
+
+  /// No description provided for @chainDeqOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on · unchecked'**
+  String get chainDeqOn;
+
+  /// No description provided for @deqSummaryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on · effect not checked'**
+  String get deqSummaryOn;
+
+  /// No description provided for @deqOnInAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'switched on in the amp'**
+  String get deqOnInAmp;
+
+  /// No description provided for @deqOffInAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'off (factory state)'**
+  String get deqOffInAmp;
+
+  /// No description provided for @deqWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.'**
+  String get deqWarn;
+
+  /// No description provided for @deqTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off'**
+  String get deqTurnOff;
+
+  /// No description provided for @deqReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the amp'**
+  String get deqReadTitle;
+
+  /// No description provided for @deqBandsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands'**
+  String get deqBandsLabel;
+
+  /// No description provided for @deqCrossoversLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover frequencies'**
+  String get deqCrossoversLabel;
+
+  /// No description provided for @deqCurveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Curve per band'**
+  String get deqCurveLabel;
+
+  /// No description provided for @deqCurveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning unknown'**
+  String get deqCurveUnknown;
+
+  /// No description provided for @deqUnverifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer\'s amp software does not show it for this model.'**
+  String get deqUnverifiedNote;
+
+  /// No description provided for @deqNoteFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.'**
+  String get deqNoteFactory;
+
+  /// No description provided for @deqNoteOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching off is instant and can be undone. Afterwards the block disappears from the chain.'**
+  String get deqNoteOff;
+
+  /// No description provided for @deqNoteProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Also listed under Problems, so it stands out at the soundcheck.'**
+  String get deqNoteProblems;
+
+  /// No description provided for @deqNoteRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'All raw values: Settings › Show unchecked functions.'**
+  String get deqNoteRaw;
+
+  /// No description provided for @limiterSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS {rms} Vrms · Peak {peak} Vp'**
+  String limiterSummary(String rms, String peak);
+
+  /// No description provided for @limiterSummaryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} off'**
+  String limiterSummaryOff(String name);
+
+  /// No description provided for @limiterGrActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} dB · limiting'**
+  String limiterGrActive(String value);
+
+  /// No description provided for @limiterGrIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} dB · not limiting'**
+  String limiterGrIdle(String value);
+
+  /// No description provided for @limiterPowerAt.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {watts} W into {ohms} Ω'**
+  String limiterPowerAt(String watts, String ohms);
+
+  /// No description provided for @limiterPeakFromRms.
+  ///
+  /// In en, this message translates to:
+  /// **'= {rms} Vrms × 1.41'**
+  String limiterPeakFromRms(String rms);
+
+  /// No description provided for @limiterScaleMax.
+  ///
+  /// In en, this message translates to:
+  /// **'max {value} {unit}'**
+  String limiterScaleMax(String value, String unit);
+
+  /// No description provided for @limiterLimitMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get limiterLimitMark;
+
+  /// No description provided for @limiterReleaseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'× Attack'**
+  String get limiterReleaseUnit;
+
+  /// No description provided for @limiterReleaseMs.
+  ///
+  /// In en, this message translates to:
+  /// **'= {ms} ms'**
+  String limiterReleaseMs(String ms);
+
+  /// No description provided for @limiterAutoSets.
+  ///
+  /// In en, this message translates to:
+  /// **'sets Attack {attack} ms and Release {release} × Attack'**
+  String limiterAutoSets(int attack, int release);
+
+  /// No description provided for @limiterInDsp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the DSP'**
+  String get limiterInDsp;
+
+  /// No description provided for @limiterNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'not confirmed'**
+  String get limiterNotAssigned;
+
+  /// No description provided for @limiterDeviation.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp holds {device}, sent {sent}'**
+  String limiterDeviation(String device, String sent);
+
+  /// No description provided for @limiterResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get limiterResend;
+
+  /// No description provided for @limiterCalcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate from speaker data'**
+  String get limiterCalcTitle;
+
+  /// No description provided for @limiterCalcFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'U = √(P × R), Peak = U × 1.41 · changes nothing until you apply'**
+  String get limiterCalcFormula;
+
+  /// No description provided for @limiterCalcPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power handling'**
+  String get limiterCalcPower;
+
+  /// No description provided for @limiterRatingContinuous.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous (AES)'**
+  String get limiterRatingContinuous;
+
+  /// No description provided for @limiterRatingProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get limiterRatingProgram;
+
+  /// No description provided for @limiterRatingPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get limiterRatingPeak;
+
+  /// No description provided for @limiterCalcImpedance.
+  ///
+  /// In en, this message translates to:
+  /// **'Impedance'**
+  String get limiterCalcImpedance;
+
+  /// No description provided for @limiterCalcApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get limiterCalcApply;
+
+  /// No description provided for @limiterCalcNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.'**
+  String get limiterCalcNote;
+
+  /// No description provided for @limiterCalcRatingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.'**
+  String get limiterCalcRatingNote;
+
+  /// No description provided for @limiterCalcSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated: {rms} Vrms, {peak} Vp'**
+  String limiterCalcSemantics(String rms, String peak);
+
+  /// No description provided for @limiterOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the {limiter} of {channel}?'**
+  String limiterOffTitle(String limiter, String channel);
+
+  /// No description provided for @limiterRmsOffWarnPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Then only the peak limiter limits. Continuous power above {rms} Vrms (≈ {watts} W into {ohms} Ω) reaches the speaker unchecked and can damage it.'**
+  String limiterRmsOffWarnPower(String rms, String watts, String ohms);
+
+  /// No description provided for @limiterRmsOffWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then only the peak limiter limits. Continuous power above {rms} Vrms reaches the speaker unchecked and can damage it.'**
+  String limiterRmsOffWarn(String rms);
+
+  /// No description provided for @limiterPeakOffWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then only the RMS limiter limits. Short peaks above {peak} Vp reach the speaker unchecked and can damage it.'**
+  String limiterPeakOffWarn(String peak);
+
+  /// No description provided for @limiterOffHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get limiterOffHold;
+
+  /// No description provided for @limiterOffFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels, Enter does nothing. Turning on is instant.'**
+  String get limiterOffFooter;
+
+  /// No description provided for @limiterRaiseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise above the speaker limit?'**
+  String get limiterRaiseTitle;
+
+  /// No description provided for @limiterRaiseWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} · {what} {from} → {to}'**
+  String limiterRaiseWhat(String channel, String what, String from, String to);
+
+  /// No description provided for @limiterRmsThresholdName.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS threshold'**
+  String get limiterRmsThresholdName;
+
+  /// No description provided for @limiterPeakThresholdName.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak threshold'**
+  String get limiterPeakThresholdName;
+
+  /// No description provided for @limiterRaiseWarnPower.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit from the speaker data is {limit} ({limitWatts} W into {ohms} Ω). {value} is about {watts} W, roughly {percent} % more than the speaker handles continuously.'**
+  String limiterRaiseWarnPower(
+    String limit,
+    String limitWatts,
+    String ohms,
+    String value,
+    String watts,
+    String percent,
+  );
+
+  /// No description provided for @limiterRaiseWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit from the speaker data is {limit}. {value} is roughly {percent} % more power than the speaker handles.'**
+  String limiterRaiseWarn(String limit, String value, String percent);
+
+  /// No description provided for @limiterRaiseHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise'**
+  String get limiterRaiseHold;
+
+  /// No description provided for @limiterRaiseFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.'**
+  String get limiterRaiseFooter;
+
+  /// No description provided for @limiterLimitSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker limit {value}'**
+  String limiterLimitSemantics(String value);
+
+  /// No description provided for @limiterCalcAboveMax.
+  ///
+  /// In en, this message translates to:
+  /// **'More than the amp can do: the thresholds are set to the amp maximum ({rms} Vrms · {peak} Vp).'**
+  String limiterCalcAboveMax(String rms, String peak);
+
+  /// No description provided for @outputModeExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.'**
+  String get outputModeExplain;
+
+  /// No description provided for @outputLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'stored in the amp · suggested in the limiter calculator'**
+  String get outputLoadHint;
+
+  /// No description provided for @outputMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Load measured'**
+  String get outputMeasured;
+
+  /// No description provided for @outputMeasuredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {ohms} Ω'**
+  String outputMeasuredValue(String ohms);
+
+  /// No description provided for @outputMeasuredFits.
+  ///
+  /// In en, this message translates to:
+  /// **'fits the nominal impedance · from voltage and current, only with signal'**
+  String get outputMeasuredFits;
+
+  /// No description provided for @outputMeasuredOff.
+  ///
+  /// In en, this message translates to:
+  /// **'far from the nominal impedance: wrong speaker or broken cable?'**
+  String get outputMeasuredOff;
+
+  /// No description provided for @outputMeasuredNone.
+  ///
+  /// In en, this message translates to:
+  /// **'only with signal · from voltage and current'**
+  String get outputMeasuredNone;
+
+  /// No description provided for @outputCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get outputCondition;
+
+  /// No description provided for @outputConditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …'**
+  String get outputConditionHint;
+
+  /// No description provided for @outputSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} · {ohms} Ω · {state}'**
+  String outputSummary(String mode, String ohms, String state);
+
+  /// No description provided for @outputUnverifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.'**
+  String get outputUnverifiedNote;
+
+  /// No description provided for @outputPolarityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarity and level are in the channel bar above.'**
+  String get outputPolarityNote;
+
+  /// No description provided for @outputModeAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {channel} to {mode}?'**
+  String outputModeAskTitle(String channel, String mode);
+
+  /// No description provided for @outputModeWarnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here {ohms} Ω) level and protection no longer fit.'**
+  String outputModeWarnLine(String mode, String ohms);
+
+  /// No description provided for @outputModeWarnLineNoLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.'**
+  String outputModeWarnLineNoLoad(String mode);
+
+  /// No description provided for @outputModeWarnLowZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.'**
+  String get outputModeWarnLowZ;
+
+  /// No description provided for @outputModeAlsoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What else changes'**
+  String get outputModeAlsoChanges;
+
+  /// No description provided for @outputModeHpChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp sets the high-pass of this output to 100 Hz.'**
+  String get outputModeHpChange;
+
+  /// No description provided for @outputModeLimiterChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The limiter thresholds stay in volts. Check them afterwards.'**
+  String get outputModeLimiterChange;
+
+  /// No description provided for @outputModeDropChange.
+  ///
+  /// In en, this message translates to:
+  /// **'While sending, the sound of all outputs can drop for about 1 second.'**
+  String get outputModeDropChange;
+
+  /// No description provided for @outputModeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to {mode}'**
+  String outputModeHold(String mode);
+
+  /// No description provided for @outputModeFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.'**
+  String get outputModeFooter;
+
+  /// No description provided for @bridgeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge Out {a} + {b}'**
+  String bridgeCardTitle(int a, int b);
+
+  /// No description provided for @bridgeCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Stereo · {a} and {b} separate'**
+  String bridgeCardOff(String a, String b);
+
+  /// No description provided for @bridgeCardOn.
+  ///
+  /// In en, this message translates to:
+  /// **'bridged (value {value}) · {a} and {b} together'**
+  String bridgeCardOn(int value, String a, String b);
+
+  /// No description provided for @bridgeCardWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.'**
+  String get bridgeCardWarn;
+
+  /// No description provided for @bridgeCardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.'**
+  String get bridgeCardNote;
+
+  /// No description provided for @fieldPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'prepared, not yet sent'**
+  String get fieldPrepared;
+
+  /// No description provided for @limiterOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.'**
+  String get limiterOfflineHint;
+
+  /// No description provided for @outputOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline the app does not ask here. The question about the output mode comes when sending in the comparison.'**
+  String get outputOfflineHint;
+
+  /// No description provided for @syncDangerOutputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel}: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.'**
+  String syncDangerOutputMode(String channel);
+
+  /// No description provided for @problemResendOutputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again changes the output mode: the amp changes the gain of this output.'**
+  String get problemResendOutputMode;
+
+  /// No description provided for @liveSwitchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: the show changes, nothing is sent.'**
+  String get liveSwitchOffline;
+
+  /// No description provided for @liveInspectorBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}'**
+  String liveInspectorBands(int count, String list);
+
+  /// No description provided for @liveChannelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 channel} other{{count} channels}}'**
+  String liveChannelCount(int count);
+
+  /// No description provided for @liveSceneNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'no change since'**
+  String get liveSceneNoChange;
+
+  /// No description provided for @liveInspectorBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {slot}'**
+  String liveInspectorBand(int slot);
+
+  /// No description provided for @liveSceneChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change since} other{{count} changes since}}'**
+  String liveSceneChanges(int count);
+
+  /// No description provided for @liveLimitingMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter active · {value}'**
+  String liveLimitingMember(String value);
 
   /// No description provided for @liveMutedOf.
   ///
   /// In en, this message translates to:
   /// **'{muted} of {total} muted'**
   String liveMutedOf(int muted, int total);
+
+  /// No description provided for @liveNoActiveScene.
+  ///
+  /// In en, this message translates to:
+  /// **'no scene active'**
+  String get liveNoActiveScene;
+
+  /// No description provided for @liveAmpsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{ok} of {total} amps ok'**
+  String liveAmpsOk(int ok, int total);
+
+  /// No description provided for @liveSceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get liveSceneLabel;
+
+  /// No description provided for @sceneDiffValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ'**
+  String sceneDiffValues(int count, int amps);
+
+  /// No description provided for @liveInspectorRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'relative · the channels keep their spacing'**
+  String get liveInspectorRelative;
 
   /// No description provided for @liveSwitchHold.
   ///
@@ -9291,11 +10168,17 @@ abstract class AppLocalizations {
   /// **'active since {time}'**
   String liveSceneSince(String time);
 
-  /// No description provided for @liveChannelCount.
+  /// No description provided for @sceneDiffNone.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 channel} other{{count} channels}}'**
-  String liveChannelCount(int count);
+  /// **'same as now'**
+  String get sceneDiffNone;
+
+  /// No description provided for @liveSwitchNoScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenes yet. Save them on the Scenes page.'**
+  String get liveSwitchNoScenes;
 
   /// No description provided for @liveSwitchSkipped.
   ///
@@ -9303,41 +10186,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}'**
   String liveSwitchSkipped(int count, String names);
 
-  /// No description provided for @liveFaderScale.
-  ///
-  /// In en, this message translates to:
-  /// **'Level dB'**
-  String get liveFaderScale;
-
-  /// No description provided for @liveInspectorRelative.
-  ///
-  /// In en, this message translates to:
-  /// **'relative · the channels keep their spacing'**
-  String get liveInspectorRelative;
-
-  /// No description provided for @sceneDiffValues.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ'**
-  String sceneDiffValues(int count, int amps);
-
   /// No description provided for @liveSwitchTitle.
   ///
   /// In en, this message translates to:
   /// **'Change scene'**
   String get liveSwitchTitle;
 
-  /// No description provided for @liveLimitingMember.
+  /// No description provided for @liveGroupsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Limiter active · {value}'**
-  String liveLimitingMember(String value);
-
-  /// No description provided for @liveSwitchOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline: the show changes, nothing is sent.'**
-  String get liveSwitchOffline;
+  /// **'{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}'**
+  String liveGroupsSubtitle(int groups, int channels);
 
   /// No description provided for @sceneDiffGroupLevels.
   ///
@@ -9345,35 +10204,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 group level differs} other{{count} group levels differ}}'**
   String sceneDiffGroupLevels(int count);
 
-  /// No description provided for @liveSwitchViaSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'Recalled from the memory slots in the amps.'**
-  String get liveSwitchViaSlots;
-
-  /// No description provided for @liveNoActiveScene.
-  ///
-  /// In en, this message translates to:
-  /// **'no scene active'**
-  String get liveNoActiveScene;
-
   /// No description provided for @liveGrLabel.
   ///
   /// In en, this message translates to:
   /// **'GR'**
   String get liveGrLabel;
-
-  /// No description provided for @liveInspectorBands.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}'**
-  String liveInspectorBands(int count, String list);
-
-  /// No description provided for @liveSwitchFooter.
-  ///
-  /// In en, this message translates to:
-  /// **'See the differences first under Scenes. Esc cancels.'**
-  String get liveSwitchFooter;
 
   /// No description provided for @sceneDiffGroups.
   ///
@@ -9387,53 +10222,29 @@ abstract class AppLocalizations {
   /// **'{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.'**
   String liveSwitchImport(String names);
 
+  /// No description provided for @liveSwitchFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'See the differences first under Scenes. Esc cancels.'**
+  String get liveSwitchFooter;
+
+  /// No description provided for @liveFaderScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Level dB'**
+  String get liveFaderScale;
+
+  /// No description provided for @liveSwitchViaSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalled from the memory slots in the amps.'**
+  String get liveSwitchViaSlots;
+
   /// No description provided for @liveSceneSwitch.
   ///
   /// In en, this message translates to:
   /// **'Change scene …'**
   String get liveSceneSwitch;
-
-  /// No description provided for @liveInspectorBand.
-  ///
-  /// In en, this message translates to:
-  /// **'Band {slot}'**
-  String liveInspectorBand(int slot);
-
-  /// No description provided for @liveSceneLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Scene'**
-  String get liveSceneLabel;
-
-  /// No description provided for @liveSceneNoChange.
-  ///
-  /// In en, this message translates to:
-  /// **'no change since'**
-  String get liveSceneNoChange;
-
-  /// No description provided for @liveSceneChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change since} other{{count} changes since}}'**
-  String liveSceneChanges(int count);
-
-  /// No description provided for @liveSwitchNoScenes.
-  ///
-  /// In en, this message translates to:
-  /// **'No scenes yet. Save them on the Scenes page.'**
-  String get liveSwitchNoScenes;
-
-  /// No description provided for @sceneDiffNone.
-  ///
-  /// In en, this message translates to:
-  /// **'same as now'**
-  String get sceneDiffNone;
-
-  /// No description provided for @liveAmpsOk.
-  ///
-  /// In en, this message translates to:
-  /// **'{ok} of {total} amps ok'**
-  String liveAmpsOk(int ok, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

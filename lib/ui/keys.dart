@@ -195,6 +195,11 @@ abstract final class AppKeys {
   static const eqPhaseGraph = ValueKey('eq_phase_graph');
   static const eqViewPhase = ValueKey('btn_eq_view_phase');
   static const eqViewGroupDelay = ValueKey('btn_eq_view_gd');
+  static const eqView = ValueKey('eq_view');
+  static const eqViewResponse = ValueKey('btn_eq_view_response');
+  static const eqPathCaption = ValueKey('eq_path_caption');
+  static const eqXoPresetLocked = ValueKey('eq_xo_preset_locked');
+  static ValueKey<String> eqPassRow(int slot) => ValueKey('eq_pass_row_$slot');
   static const eqBypass = ValueKey('btn_eq_bypass');
   static const eqRange = ValueKey('btn_eq_range');
   static ValueKey<String> eqRangeItem(int db) => ValueKey('eq_range_$db');
@@ -275,6 +280,12 @@ abstract final class AppKeys {
   static const eqCompareLegend = ValueKey('eq_compare_legend');
   static const eqPresetLocked = ValueKey('eq_preset_locked');
   static const firPresetLocked = ValueKey('fir_preset_locked');
+  static ValueKey<String> outputOfflineHint(String host, int ch) =>
+      ValueKey('outputOfflineHint-$host-$ch');
+  static ValueKey<String> limiterOfflineHint(String host, int ch) =>
+      ValueKey('limiterOfflineHint-$host-$ch');
+  static ValueKey<String> fieldPrepared(String host, int ch, String field) =>
+      ValueKey('fieldPrepared-$host-$ch-$field');
   static ValueKey<String> limiterPresetLocked(String host, int ch) =>
       ValueKey('limiter_preset_locked_${host}_$ch');
 
@@ -308,6 +319,14 @@ abstract final class AppKeys {
 
   /// FIR panel (outputs, U4 part 2, spec 5.4).
   static const firPanel = ValueKey('fir_panel');
+  static const firMore = ValueKey('btn_fir_more');
+  static const firView = ValueKey('fir_view');
+  static const firViewResponse = ValueKey('fir_view_response');
+  static const firViewPhase = ValueKey('fir_view_phase');
+  static const firViewDelay = ValueKey('fir_view_delay');
+  static const firOffDialog = ValueKey('fir_off_dialog');
+  static const firDialogBoost = ValueKey('fir_dialog_boost');
+  static const firBoostHold = ValueKey('btn_fir_boost_hold');
   static const firName = ValueKey('fir_name');
   static const firInfo = ValueKey('fir_info');
   static const firCurve = ValueKey('fir_curve');
@@ -378,8 +397,33 @@ abstract final class AppKeys {
       ValueKey('lim_pk_hold_${host}_$ch');
   static ValueKey<String> limiterPeakDecay(String host, int ch) =>
       ValueKey('lim_pk_decay_${host}_$ch');
-  static const limiterRanges = ValueKey('lim_ranges_placeholder');
   static ValueKey<String> limiterGr(String host, int ch) => ValueKey('lim_gr_${host}_$ch');
+
+  // Limiter page (design v4, R8b).
+  static ValueKey<String> limiterRmsSlider(String host, int ch) =>
+      ValueKey('lim_rms_slider_${host}_$ch');
+  static ValueKey<String> limiterPeakSlider(String host, int ch) =>
+      ValueKey('lim_pk_slider_${host}_$ch');
+  static ValueKey<String> limiterRmsPower(String host, int ch) =>
+      ValueKey('lim_rms_power_${host}_$ch');
+  static ValueKey<String> limiterResend(String host, int ch, String kind) =>
+      ValueKey('btn_lim_resend_${kind}_${host}_$ch');
+  static ValueKey<String> outputMeasured(String host, int ch) =>
+      ValueKey('out_measured_${host}_$ch');
+  static ValueKey<String> outputCondition(String host, int ch) =>
+      ValueKey('out_condition_${host}_$ch');
+  static const limiterOffDialog = ValueKey('dlg_limiter_off');
+  static const limiterRaiseDialog = ValueKey('dlg_limiter_raise');
+  static ValueKey<String> limiterCalcPower(String host, int ch) =>
+      ValueKey('lim_calc_power_${host}_$ch');
+  static ValueKey<String> limiterCalcRating(String rating) => ValueKey('lim_calc_rating_$rating');
+  static ValueKey<String> limiterCalcOhms(int ohms) => ValueKey('lim_calc_ohms_$ohms');
+  static ValueKey<String> limiterCalcResult(String host, int ch) =>
+      ValueKey('lim_calc_result_${host}_$ch');
+  static ValueKey<String> limiterCalcApply(String host, int ch) =>
+      ValueKey('btn_lim_calc_apply_${host}_$ch');
+  static ValueKey<String> limiterCalcAboveMax(String host, int ch) =>
+      ValueKey('lim_calc_above_${host}_$ch');
   static ValueKey<String> peakUnverified(String host, int ch) =>
       ValueKey('pk_unverified_${host}_$ch');
   static ValueKey<String> peakWriteAgain(String host, int ch) =>
@@ -405,11 +449,10 @@ abstract final class AppKeys {
   static ValueKey<String> outputPolarityInfo(String host, int ch) =>
       ValueKey('out_polarity_${host}_$ch');
   static const outputModeDialog = ValueKey('out_mode_dialog');
-  static const outputModeConfirmField = ValueKey('out_mode_confirm_field');
-  static const outputModeConfirm = ValueKey('btn_out_mode_confirm');
-  static const outputModeCancel = ValueKey('btn_out_mode_cancel');
   static const deqPanel = ValueKey('deq_panel');
   static ValueKey<String> deqActive(String host, int ch) => ValueKey('deq_on_${host}_$ch');
+  static ValueKey<String> deqWarn(String host, int ch) => ValueKey('deq_warn_${host}_$ch');
+  static ValueKey<String> deqTurnOff(String host, int ch) => ValueKey('btn_deq_off_${host}_$ch');
   static ValueKey<String> deqField(String host, int ch, String kind, int band) =>
       ValueKey('deq_${kind}_${host}_${ch}_$band');
   static ValueKey<String> deviceSelect(String host) => ValueKey('ws_sel_${host}_device');
@@ -698,6 +741,7 @@ abstract final class AppKeys {
   static const syncClose = ValueKey('btn_sync_close');
   static const syncAllDone = ValueKey('sync_all_done');
   static const syncLater = ValueKey('btn_sync_later');
+  static const offlineAddHint = ValueKey('offline_add_hint');
   static const syncApply = ValueKey('btn_sync_apply');
   static const syncHoldNote = ValueKey('sync_hold_note');
   static const syncAssignDialog = ValueKey('dlg_sync_assign');

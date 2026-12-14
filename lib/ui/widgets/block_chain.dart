@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/event_log.dart' show LogBlock;
+
 import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../keys.dart';
@@ -33,6 +35,26 @@ enum ChainBlock {
   limiter,
   output;
 
+  /// The parameter blocks this page edits (offline change count, design
+  /// v4 11).
+  Set<LogBlock> get logBlocks => switch (this) {
+    ChainBlock.source => const {LogBlock.source},
+    ChainBlock.matrix => const {LogBlock.matrix},
+    ChainBlock.noiseGate => const {LogBlock.gate},
+    ChainBlock.hpLp => const {LogBlock.crossover},
+    ChainBlock.peq => const {LogBlock.peq},
+    ChainBlock.fir => const {LogBlock.fir},
+    ChainBlock.dynamicEq => const {LogBlock.dynamicEq},
+    ChainBlock.limiter => const {LogBlock.limiter},
+    ChainBlock.output => const {
+      LogBlock.output,
+      LogBlock.level,
+      LogBlock.mute,
+      LogBlock.delay,
+      LogBlock.polarity,
+    },
+  };
+
   /// `source`, `hplp`, … used in widget keys.
   String get id => name.toLowerCase();
 
@@ -59,10 +81,21 @@ enum ChainBlock {
       ? const [source, hpLp, peq, matrix]
       : [matrix, noiseGate, hpLp, peq, fir, if (dynamicEq) ChainBlock.dynamicEq, limiter, output];
 
-  /// The dynamic EQ block shows on [device] (newer platform) when the user
-  /// enabled unconfirmed functions.
-  static bool showsDynamicEq(FleetDevice? device, {required bool unconfirmed}) =>
-      unconfirmed && device?.generation == PlatformGeneration.v119;
+  /// The dynamic EQ block shows on [device] (newer platform) for output
+  /// [channel] when the amp reports it on, or when the user enabled
+  /// unconfirmed functions (DECISIONS 4e: off = no block, no page).
+  static bool showsDynamicEq(
+    FleetDevice? device,
+    WorkspaceChannel channel, {
+    required bool unconfirmed,
+  }) {
+    if (device?.generation != PlatformGeneration.v119 || channel.isInput) return false;
+    return unconfirmed || dynamicEqOn(device!, channel.index);
+  }
+
+  /// The amp reports the dynamic EQ of output [ch] on (factory: off).
+  static bool dynamicEqOn(FleetDevice device, int ch) =>
+      device.value(DeviceParameter.deq(ParameterKind.deqBypass, ch)) == false;
 
   /// The block that opens first: the first processing block of the chain
   /// (the matrix junction is a menu, not a page).
@@ -199,6 +232,10 @@ class ChainSummary {
       (b == ChainBlock.hpLp || b == ChainBlock.peq) &&
       device.value(DeviceParameter.channelBypass(channel.index, channel.io)) == true;
 
+  /// Summary in the warning colour: Weiche/PEQ bypassed, dynamic EQ on.
+  bool warn(ChainBlock b) =>
+      bypassed(b) || (b == ChainBlock.dynamicEq && ChainBlock.dynamicEqOn(device, channel.index));
+
   String summary(ChainBlock b) {
     final l = _l10n;
     final ch = channel.index;
@@ -240,7 +277,7 @@ class ChainSummary {
         return thr == null ? l.valueOn : '${l.valueOn} · ${_num(thr.toDouble())} dB';
       case ChainBlock.dynamicEq:
         final bypassed = device.value(DeviceParameter.deq(ParameterKind.deqBypass, ch)) as bool?;
-        return bypassed == null ? '–' : (bypassed ? l.chainFirBypassed : l.chainFirActive);
+        return bypassed == null ? '–' : (bypassed ? l.valueOff : l.chainDeqOn);
       case ChainBlock.limiter:
         String one(ParameterKind thr, ParameterKind byp) {
           final v = device.value(DeviceParameter.limiter(thr, ch)) as double?;
@@ -330,7 +367,7 @@ class BlockChainRow extends StatelessWidget {
         icon: b.icon,
         title: sum.title(b),
         summary: sum.summary(b),
-        warn: sum.bypassed(b),
+        warn: sum.warn(b),
         state: sum.state(b),
         selected: b == open,
         locked: locked.contains(b),
@@ -505,7 +542,7 @@ class BlockTile extends StatelessWidget {
     this.warn = false,
   });
 
-  /// Summary in the warning colour (Weiche/PEQ bypassed).
+  /// Summary in the warning colour (Weiche/PEQ bypassed, dynamic EQ on).
   final bool warn;
 
   final IconData? icon;

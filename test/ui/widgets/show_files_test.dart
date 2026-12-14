@@ -80,6 +80,103 @@ void main() {
     );
   });
 
+  testApp(
+    'offline: no live values, prepared changes per amp and page, kept until connected (R11c)',
+    (h) async {
+      final net = h.factory.liveNetwork!;
+      await openLiveAmp(h);
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+      await h.settle(const Duration(seconds: 2));
+      String info() => h.tester.widget<Text>(find.byKey(AppKeys.deviceInfo(a1))).data!;
+      expect(info(), a1);
+      expect(find.byKey(AppKeys.overviewFindAmps), findsNothing);
+      expect(find.text('Adding amps only works when the amps are connected.'), findsOneWidget);
+      unawaited(h.controller.fleet!.setOutputVolume(a1, 0, -7));
+      unawaited(h.controller.fleet!.setOutputVolume(a1, 1, -8));
+      await h.settle(const Duration(seconds: 1));
+      expect(info(), '$a1 · 2 changes prepared');
+      expect(h.controller.preparedChanges(a1), 2);
+
+      // The page counts only its own values; live values say "not connected".
+      // Outputs open on the gate page.
+      await h.tap(find.byKey(AppKeys.openChannel(a1, 0)));
+      await h.settle();
+      expect(find.text('not connected'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.confirmationLine(a1)),
+          matching: find.text('Only in the show'),
+        ),
+        findsOneWidget,
+      );
+      await h.tap(find.byKey(AppKeys.block('output')));
+      await h.settle();
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.confirmationLine(a1)),
+          matching: find.text('Only in the show · 1 change on this page, not sent yet'),
+        ),
+        findsOneWidget,
+      );
+
+      // Closing and opening the show keeps the count.
+      final id = h.controller.show!.id;
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+      await h.openRecent(id);
+      await h.settle(const Duration(seconds: 2));
+      expect(h.controller.mode, AppMode.offline);
+      expect(h.controller.preparedChanges(a1), 2);
+
+      // Connected: the count is gone (the dialog compares with the amp).
+      await h.tap(find.byKey(AppKeys.offlineConnect));
+      await h.settle(const Duration(seconds: 3));
+      expect(h.controller.preparedChanges(a1), 0);
+      expect(h.controller.show!.offlineBase, isEmpty);
+      expect(deviceVolume(net), isNot(-7.0));
+    },
+    mode: AppMode.live,
+    library: MemoryShowLibrary.new,
+    liveNetwork: discoveryNetwork,
+  );
+
+  testApp(
+    'offline output pages: no questions here, changed values marked "prepared" (R8)',
+    (h) async {
+      await openLiveAmp(h);
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+      await h.settle(const Duration(seconds: 2));
+      expect(h.controller.mode, AppMode.offline);
+      await h.tap(find.byKey(AppKeys.openChannel(a1, 0)));
+      await h.settle();
+
+      // Limiter: the hint replaces the live gain reduction; turning the
+      // peak limiter off asks nothing (the comparison asks when sending).
+      await h.tap(find.byKey(AppKeys.block('limiter')));
+      await h.settle();
+      expect(find.byKey(AppKeys.limiterOfflineHint(a1, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.fieldPrepared(a1, 0, 'peakBypass')), findsNothing);
+      await h.tap(find.byKey(AppKeys.limiterPeakActive(a1, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsNothing);
+      expect(find.byKey(AppKeys.fieldPrepared(a1, 0, 'peakBypass')), findsOneWidget);
+      expect(find.text('prepared, not yet sent'), findsOneWidget);
+
+      // Ausgang: no mode question, no live load / status, mode marked.
+      await h.tap(find.byKey(AppKeys.block('output')));
+      await h.settle();
+      expect(find.byKey(AppKeys.outputOfflineHint(a1, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.outputMeasured(a1, 0)), findsNothing);
+      await h.tap(find.byKey(AppKeys.outputModeItem(a1, 0, OutputMode.line70V.code)));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.outputModeDialog), findsNothing);
+      expect(find.byKey(AppKeys.fieldPrepared(a1, 0, 'outputMode')), findsOneWidget);
+      expect(h.controller.preparedChanges(a1), 2);
+    },
+    mode: AppMode.live,
+    library: MemoryShowLibrary.new,
+    liveNetwork: discoveryNetwork,
+  );
+
   testApp('save show file: the file is the show; opening it adds it offline', (h) async {
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuSaveShowFile);
     await h.settle();

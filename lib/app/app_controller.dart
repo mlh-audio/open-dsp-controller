@@ -355,7 +355,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
       dismissedHints: entry.dismissedHints,
       preparedOffline: entry.offline && _canGoOffline(file),
       pendingSend: entry.pendingSend,
+      offlineBase: entry.offlineBase,
     );
+    if (session.preparedOffline) session.beginOffline();
     await _openSession(session, session.preparedOffline ? AppMode.offline : AppMode.live);
     return true;
   }
@@ -420,11 +422,14 @@ class AppController extends ChangeNotifier implements ProblemSource {
     }
     await closeShow();
     final now = eventLog.now();
-    final session = ShowSession(
-      id: 'show-${now.toUtc().microsecondsSinceEpoch}',
-      show: file,
-      preparedOffline: true,
-    )..dirty = true;
+    final session =
+        ShowSession(
+            id: 'show-${now.toUtc().microsecondsSinceEpoch}',
+            show: file,
+            preparedOffline: true,
+          )
+          ..dirty = true
+          ..beginOffline();
     eventLog.add(
       EventKind.showOpened,
       EventSeverity.info,
@@ -639,6 +644,21 @@ class AppController extends ChangeNotifier implements ProblemSource {
   String _label(String host) =>
       _fleet?.devices.where((x) => x.host == host).firstOrNull?.displayName ?? host;
 
+  /// Offline: values of the amp at [host] changed since offline work
+  /// began (design v4 11, "n Änderungen vorbereitet"), only those [where]
+  /// accepts. 0 in live and demo mode.
+  int preparedChanges(String host, {bool Function(DeviceParameter p)? where}) {
+    final s = _show;
+    final f = _fleet;
+    if (s == null || f == null || _mode != AppMode.offline) return 0;
+    return s.preparedChanges(host, f, where: where);
+  }
+
+  /// Offline: [p] of the amp at [host] was changed since offline work
+  /// began ("vorbereitet, noch nicht gesendet", design v4 11).
+  bool isPrepared(String host, DeviceParameter p) =>
+      preparedChanges(host, where: (x) => x == p) > 0;
+
   /// Live show → offline (U7): the amps are closed, the show keeps their
   /// last read states and stand-ins take the edits. Not for the demo show
   /// or a show with amps whose state is not read yet.
@@ -650,7 +670,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
     if (s.show.amps.isEmpty || !_canGoOffline(s.show)) return false;
     s
       ..preparedOffline = true
-      ..dirty = true;
+      ..dirty = true
+      ..beginOffline();
     await setMode(AppMode.offline);
     await saveShow();
     return true;
@@ -667,7 +688,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
     s
       ..pendingSend.addAll(s.show.amps.map((a) => a.id))
       ..preparedOffline = false
-      ..dirty = true;
+      ..dirty = true
+      ..offlineBase.clear();
     for (final a in s.show.amps) {
       if (a.host != null) s.addHost(a.host!);
     }

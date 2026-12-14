@@ -54,20 +54,31 @@ void main() {
 
     testApp('an output without FIR shows pass-through; Remove is off', (h) async {
       await openFir(h, ch: sub);
-      expect(find.text('No FIR (pass-through)'), findsOneWidget);
+      expect(find.text('No FIR (pass-through)'), findsWidgets);
       expect(find.byKey(AppKeys.firCurve), findsNothing);
       expect(h.tester.widget<OutlinedButton>(find.byKey(AppKeys.firRemove)).onPressed, isNull);
     });
 
-    testApp('bypass switch writes the FIR bypass and reads it back', (h) async {
+    testApp('switching an active FIR off asks first (level 3); on is instant', (h) async {
       await openFir(h);
       await h.tap(find.byKey(AppKeys.firBypass));
+      expect(find.byKey(AppKeys.firOffDialog), findsOneWidget);
+      expect(find.textContaining('“Top LinPhase v2” is active right now'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      expect(DeviceParameter.firBypass(top).decode(h.demo.amp(host).image), isFalse);
+      await h.tap(find.byKey(AppKeys.firBypass));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       final amp = h.demo.amp(host);
       expect(DeviceParameter.firBypass(top).decode(amp.image), isTrue);
       expect(find.byKey(AppKeys.firBypassHint), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Top L FIR, off, confirmed$')), findsOneWidget);
       expect(h.controller.fleet!.history.canUndo, isTrue);
+      // Back on: no question.
+      await h.tap(find.byKey(AppKeys.firBypass));
+      expect(find.byKey(AppKeys.firOffDialog), findsNothing);
+      await h.settle(const Duration(seconds: 1));
+      expect(DeviceParameter.firBypass(top).decode(h.demo.amp(host).image), isFalse);
     });
 
     testApp('load: confirm dialog with values and name, muted transfer, read-back', (h) async {
@@ -84,8 +95,8 @@ void main() {
       expect(amp.firs[sub].taps[7], closeTo(0.125, 1e-7));
       expect(amp.firs[sub].taps[8], 0);
       expect(find.byKey(AppKeys.firResult), findsOneWidget);
-      expect(find.textContaining('Loaded and read back: matches'), findsOneWidget);
-      expect(find.text('Sub 8-avg'), findsOneWidget);
+      expect(find.textContaining('Read back: matches the file'), findsOneWidget);
+      expect(find.text('Sub 8-avg'), findsOneWidget, reason: 'card; header shows name · off');
       // Muted for the transfer, restored afterwards (Sub L was unmuted).
       final mutes = amp.applied.where((c) => c.header.function == FunctionCode.mute).toList();
       expect(mutes.length, 2);
@@ -94,7 +105,9 @@ void main() {
         h.controller.eventLog.events.where((e) => e.kind == EventKind.firLoaded),
         hasLength(1),
       );
-      // Undo with the same confirmation: the previous (pass-through) FIR.
+      // Undo with the same confirmation: the previous (pass-through) FIR,
+      // in the "…" menu.
+      await h.tap(find.byKey(AppKeys.firMore));
       expect(find.byKey(AppKeys.firRestore), findsOneWidget);
     });
 
@@ -176,11 +189,11 @@ void main() {
       expect(find.text('x'), findsOneWidget);
       expect(h.device(host).firs[sub]!.filter!.taps[100], closeTo(0.25, 1e-6));
       expect(find.byKey(AppKeys.firResult), findsOneWidget);
-      expect(find.textContaining('Loaded and read back'), findsNothing);
+      expect(find.textContaining('Read back: matches the file'), findsNothing);
       await h.tap(find.byKey(AppKeys.firResend));
       await h.settle(const Duration(seconds: 3));
       expect(amp.firLoads, 4);
-      expect(find.textContaining('Loaded and read back: matches'), findsOneWidget);
+      expect(find.textContaining('Read back: matches the file'), findsOneWidget);
       expect(
         h.controller.problems.current.where((p) => p.code == ProblemCode.firReadbackDiffers),
         isEmpty,
@@ -188,17 +201,18 @@ void main() {
       );
     });
 
-    testApp('remove resets to pass-through after a confirmation; restore loads it back', (h) async {
+    testApp('removing an active FIR asks first (level 3); restore loads it back', (h) async {
       await openFir(h);
       final amp = h.demo.amp(host);
       await h.tap(find.byKey(AppKeys.firRemove));
-      expect(find.byKey(AppKeys.firDialog), findsOneWidget);
-      await h.tap(find.byKey(AppKeys.firConfirm));
+      expect(find.byKey(AppKeys.firOffDialog), findsOneWidget);
+      expect(find.byKey(AppKeys.firDialogMute), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 3));
       expect(amp.firs[top].isUnitImpulse, isTrue);
-      expect(find.text('No FIR (pass-through)'), findsOneWidget);
+      expect(find.text('No FIR (pass-through)'), findsWidgets);
       expect(find.textContaining('Removed and read back'), findsOneWidget);
-      await h.tap(find.byKey(AppKeys.firRestore));
+      await h.choose(find.byKey(AppKeys.firMore), AppKeys.firRestore);
       await h.tap(find.byKey(AppKeys.firConfirm));
       await h.settle(const Duration(seconds: 3));
       expect(amp.firs[top].name, 'Top LinPhase v2');
@@ -209,19 +223,33 @@ void main() {
       );
     });
 
-    testApp('EQ graph of an output carries the FIR curve and its state', (h) async {
-      await h.tap(find.byKey(AppKeys.openChannel(host, top)));
-      await h.tap(find.byKey(AppKeys.block('peq')));
-      await h.settle(const Duration(seconds: 1));
-      expect(find.byKey(AppKeys.eqFirLegend), findsOneWidget);
-      expect(find.text('··· FIR on · FIR latency 5.3 ms left out of phase'), findsOneWidget);
-      final r = h.controller.eq.response(h.device(host), ChannelIo.output, top);
+    testApp('the whole path of an output carries the FIR (DECISIONS 4b)', (h) async {
+      final d = h.device(host);
+      await openFir(h);
+      final r = h.controller.eq.response(d, ChannelIo.output, top);
       expect(r.fir, isNotNull);
       expect(r.firActive, isTrue);
-      // Sub L: pass-through FIR, nothing drawn.
-      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
-      await h.settle(const Duration(seconds: 1));
-      expect(find.byKey(AppKeys.eqFirLegend), findsNothing);
+      expect(h.controller.eq.path(d, top).firLatencyMs, greaterThan(0));
+      // Sub L: pass-through FIR, no latency.
+      expect(h.controller.eq.path(d, 0).firLatencyMs, 0);
+      expect(find.text('whole channel (crossover, PEQ, FIR)'), findsOneWidget);
+      // Phase and delay views of the FIR itself.
+      await h.tap(find.byKey(AppKeys.firViewPhase));
+      expect(find.bySemanticsLabel(RegExp(r'^Phase of the FIR of Top L')), findsOneWidget);
+    });
+
+    testApp('a file that boosts more than 6 dB: orange, 2 s hold to load', (h) async {
+      await openFir(h, ch: sub);
+      final amp = h.demo.amp(host);
+      offer(h, csv('Loud.csv', [3.0]));
+      await h.tap(find.byKey(AppKeys.firLoad));
+      expect(find.byKey(AppKeys.firDialogBoost), findsOneWidget);
+      expect(find.textContaining('+9.5 dB at'), findsOneWidget);
+      expect(find.textContaining('boosts by more than 6 dB'), findsOneWidget);
+      expect(find.byKey(AppKeys.firConfirm), findsNothing);
+      await h.hold(find.byKey(AppKeys.firBoostHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 3));
+      expect(amp.firs[sub].taps[0], closeTo(3.0, 1e-6));
     });
   });
 }

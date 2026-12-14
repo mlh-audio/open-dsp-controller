@@ -1219,8 +1219,7 @@
       }
     }
   },
-  "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the amp stores it.",
-  "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.",
+  "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.",
   "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
   "peakWriteAgain": "Write again",
   "peakMeasured": "Measured, fine",
@@ -1261,45 +1260,11 @@
     }
   },
   "outputModeImportNote": "On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.",
-  "outputLoadNote": "Nominal speaker impedance as stored in the amp.",
   "outputModeDone": "Output mode set and read back",
   "outputModeFailed": "Output mode not confirmed: {reason}",
   "@outputModeFailed": {
     "placeholders": {
       "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "outputModeEffectLimiter": "Limiter thresholds stay in volts at the output; check them for the new mode.",
-  "outputModeEffectHp": "The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).",
-  "outputModeEffectImport": "Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.",
-  "outputModeConfirmTitle": "Set {channel} of {amp} to {mode}?",
-  "@outputModeConfirmTitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      },
-      "channel": {
-        "type": "String"
-      },
-      "mode": {
-        "type": "String"
-      }
-    }
-  },
-  "outputModeTypeToConfirm": "Type {word} to confirm",
-  "@outputModeTypeToConfirm": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
-  "outputModeApply": "Set {mode}",
-  "@outputModeApply": {
-    "placeholders": {
-      "mode": {
         "type": "String"
       }
     }
@@ -2772,7 +2737,7 @@
   },
   "bridgeDerived": "Bridge values as the amp stores them; their meaning is derived and not yet checked on an amp. Switching the bridge is not in the app yet.",
   "bridgeWiring": "Bridge cable and bridge setting must match. With a bridge cable plugged in but the amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).",
-  "limiterClassMax": "Maximum of this amp: {rms} Vrms · {peak} Vp (as the amp reports). Higher thresholds are refused.",
+  "limiterClassMax": "The amp reports its maximum of {rms} Vrms · {peak} Vp itself and refuses higher thresholds. Not yet checked on an amp.",
   "@limiterClassMax": {
     "placeholders": {
       "rms": {
@@ -2783,7 +2748,7 @@
       }
     }
   },
-  "limiterClassMaxUnknown": "The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.",
+  "limiterClassMaxUnknown": "The amp reports no usable maximum for this output; thresholds are only checked against the app's ranges.",
   "limiterRealEstimate": "Class does not fit the rated voltage: real ≈ {rms} Vrms · {peak} Vp (estimate, measure it).",
   "@limiterRealEstimate": {
     "placeholders": {
@@ -2809,7 +2774,6 @@
       }
     }
   },
-  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).",
   "evSpeakerPresetApplied": "Speaker preset applied",
   "evSpeakerPresetUnlocked": "Speaker preset unlocked",
   "evSpeakerPresetLocked": "Speaker preset locked",
@@ -4132,6 +4096,662 @@
   },
   "syncChanged": "different",
   "syncOff": "off",
+  "confirmShowOnlyPrepared": "Only in the show · {count, plural, =1{1 change} other{{count} changes}} on this page, not sent yet",
+  "@confirmShowOnlyPrepared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ovPrepared": "{count, plural, =1{1 change prepared} other{{count} changes prepared}}",
+  "@ovPrepared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelBarNotConnected": "not connected",
+  "offlineAddHint": "Adding amps only works when the amps are connected.",
+  "outCompareLabel": "Compare with",
+  "outShowSum": "Show sum",
+  "outSumExplain": "Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.",
+  "outSumExplainShort": "added electrically, without speakers and room",
+  "outSumOnlyResponse": "The sum is shown in the frequency response only.",
+  "outPathFrom": "Path from input {input}",
+  "@outPathFrom": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      }
+    }
+  },
+  "outPathFromLoudest": "Path from input {input} (loudest of {count})",
+  "@outPathFromLoudest": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outPathNoInput": "No input routed: output alone",
+  "legendWholePath": "{channel} whole path",
+  "@legendWholePath": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "legendSum": "Sum",
+  "legendGroupBands": "Bands of group {group}",
+  "@legendGroupBands": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "outMarkerPhase": "Crossover {freq} · difference {deg}°",
+  "@outMarkerPhase": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "outMarkerDelay": "Crossover {freq} · {channel} {ms} ms later",
+  "@outMarkerDelay": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "outMarkerSame": "Crossover {freq} · same delay",
+  "@outMarkerSame": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "outPhaseFootnote": "Phase incl. delay and polarity from the bar above. {path}. Computed, not measured · 48 kHz",
+  "@outPhaseFootnote": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "outDelayFootnote": "Delay incl. delay from the bar above, FIR latency compensated. {path}. Computed, not measured · 48 kHz",
+  "@outDelayFootnote": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "outPhaseRange": "±180°",
+  "outDelayRange": "0 … {ms} ms",
+  "@outDelayRange": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "peqColGroup": "Belongs to",
+  "groupChip": "Group {group}",
+  "@groupChip": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "eqGroupAskDetachNote": "“Only this channel” takes all group bands of {channel} out of the group. They keep their values and then belong to this channel.",
+  "@eqGroupAskDetachNote": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPresetLocked": "The crossover belongs to speaker preset “{name}”. To change it, unlock above.",
+  "@xoPresetLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outViewSemantics": "{view} of {channel}, {path}, computed",
+  "@outViewSemantics": {
+    "placeholders": {
+      "view": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "outViewLabel": "View",
+  "firInfoLine": "{taps} taps · {ms} ms long · stored in the amp",
+  "@firInfoLine": {
+    "placeholders": {
+      "taps": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "firTapsUnverified": "How exactly the amp uses the taps is not yet checked on an amp.",
+  "legendFir": "FIR",
+  "legendWholeChannelFir": "whole channel (crossover, PEQ, FIR)",
+  "firGraphSemantics": "FIR curve of {channel}, {name}, computed",
+  "@firGraphSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firViewSemantics": "{view} of the FIR of {channel}, computed",
+  "@firViewSemantics": {
+    "placeholders": {
+      "view": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firStatusMatches": "Read back: matches the file",
+  "firStatusRead": "Read from the amp",
+  "firOffTitle": "Switch off the FIR of {channel}?",
+  "@firOffTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firOffWarn": "“{name}” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.",
+  "@firOffWarn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firOffHold": "Hold 2 s: Switch off",
+  "firRemoveHold": "Hold 2 s: Remove",
+  "firOffFooter": "The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.",
+  "firSceneNote": "The FIR is stored in the amp. The amp's scenes do not change it.",
+  "firSceneNoteManaged": "The FIR is stored in the amp. The amp's scenes do not change it; the show file takes it along.",
+  "firSceneNoteUnmanaged": "The FIR is stored in the amp. The amp's scenes do not change it, and this show file does not take this amp's FIR along.",
+  "firMaxBoostLabel": "Largest boost",
+  "firMaxBoost": "{db} dB at {freq}",
+  "@firMaxBoost": {
+    "placeholders": {
+      "db": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "firNameLabel": "Name in the amp",
+  "firNameHint": "at most 32 characters",
+  "firBoostWarn": "This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.",
+  "firBoostHold": "Hold 2 s: Load",
+  "problemChDeqActiveTitle": "Dyn. EQ on",
+  "problemChDeqActiveCause": "The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.",
+  "problemChDeqActiveAction": "If you do not need it, switch it off on the “Dyn. EQ” page of the output.",
+  "chainDeqOn": "on · unchecked",
+  "deqSummaryOn": "on · effect not checked",
+  "deqOnInAmp": "switched on in the amp",
+  "deqOffInAmp": "off (factory state)",
+  "deqWarn": "What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.",
+  "deqTurnOff": "Switch off",
+  "deqReadTitle": "Read from the amp",
+  "deqBandsLabel": "Bands",
+  "deqCrossoversLabel": "Crossover frequencies",
+  "deqCurveLabel": "Curve per band",
+  "deqCurveUnknown": "Meaning unknown",
+  "deqUnverifiedNote": "The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer's amp software does not show it for this model.",
+  "deqNoteFactory": "The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.",
+  "deqNoteOff": "Switching off is instant and can be undone. Afterwards the block disappears from the chain.",
+  "deqNoteProblems": "Also listed under Problems, so it stands out at the soundcheck.",
+  "deqNoteRaw": "All raw values: Settings › Show unchecked functions.",
+  "limiterSummary": "RMS {rms} Vrms · Peak {peak} Vp",
+  "@limiterSummary": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterSummaryOff": "{name} off",
+  "@limiterSummaryOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterGrActive": "{value} dB · limiting",
+  "@limiterGrActive": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterGrIdle": "{value} dB · not limiting",
+  "@limiterGrIdle": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterPowerAt": "≈ {watts} W into {ohms} Ω",
+  "@limiterPowerAt": {
+    "placeholders": {
+      "watts": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterPeakFromRms": "= {rms} Vrms × 1.41",
+  "@limiterPeakFromRms": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterScaleMax": "max {value} {unit}",
+  "@limiterScaleMax": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterLimitMark": "Speaker",
+  "limiterReleaseUnit": "× Attack",
+  "limiterReleaseMs": "= {ms} ms",
+  "@limiterReleaseMs": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterAutoSets": "sets Attack {attack} ms and Release {release} × Attack",
+  "@limiterAutoSets": {
+    "placeholders": {
+      "attack": {
+        "type": "int"
+      },
+      "release": {
+        "type": "int"
+      }
+    }
+  },
+  "limiterInDsp": "In the DSP",
+  "limiterNotAssigned": "not confirmed",
+  "limiterDeviation": "Amp holds {device}, sent {sent}",
+  "@limiterDeviation": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterResend": "Send again",
+  "limiterCalcTitle": "Calculate from speaker data",
+  "limiterCalcFormula": "U = √(P × R), Peak = U × 1.41 · changes nothing until you apply",
+  "limiterCalcPower": "Power handling",
+  "limiterRatingContinuous": "Continuous (AES)",
+  "limiterRatingProgram": "Program",
+  "limiterRatingPeak": "Peak",
+  "limiterCalcImpedance": "Impedance",
+  "limiterCalcApply": "Apply",
+  "limiterCalcNote": "Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.",
+  "limiterCalcRatingNote": "Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.",
+  "limiterCalcSemantics": "Calculated: {rms} Vrms, {peak} Vp",
+  "@limiterCalcSemantics": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterOffTitle": "Turn off the {limiter} of {channel}?",
+  "@limiterOffTitle": {
+    "placeholders": {
+      "limiter": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRmsOffWarnPower": "Then only the peak limiter limits. Continuous power above {rms} Vrms (≈ {watts} W into {ohms} Ω) reaches the speaker unchecked and can damage it.",
+  "@limiterRmsOffWarnPower": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRmsOffWarn": "Then only the peak limiter limits. Continuous power above {rms} Vrms reaches the speaker unchecked and can damage it.",
+  "@limiterRmsOffWarn": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterPeakOffWarn": "Then only the RMS limiter limits. Short peaks above {peak} Vp reach the speaker unchecked and can damage it.",
+  "@limiterPeakOffWarn": {
+    "placeholders": {
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterOffHold": "Turn off",
+  "limiterOffFooter": "Esc cancels, Enter does nothing. Turning on is instant.",
+  "limiterRaiseTitle": "Raise above the speaker limit?",
+  "limiterRaiseWhat": "{channel} · {what} {from} → {to}",
+  "@limiterRaiseWhat": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRmsThresholdName": "RMS threshold",
+  "limiterPeakThresholdName": "Peak threshold",
+  "limiterRaiseWarnPower": "The limit from the speaker data is {limit} ({limitWatts} W into {ohms} Ω). {value} is about {watts} W, roughly {percent} % more than the speaker handles continuously.",
+  "@limiterRaiseWarnPower": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "limitWatts": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRaiseWarn": "The limit from the speaker data is {limit}. {value} is roughly {percent} % more power than the speaker handles.",
+  "@limiterRaiseWarn": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRaiseHold": "Raise",
+  "limiterRaiseFooter": "Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.",
+  "limiterLimitSemantics": "Speaker limit {value}",
+  "@limiterLimitSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterCalcAboveMax": "More than the amp can do: the thresholds are set to the amp maximum ({rms} Vrms · {peak} Vp).",
+  "@limiterCalcAboveMax": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeExplain": "Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.",
+  "outputLoadHint": "stored in the amp · suggested in the limiter calculator",
+  "outputMeasured": "Load measured",
+  "outputMeasuredValue": "≈ {ohms} Ω",
+  "@outputMeasuredValue": {
+    "placeholders": {
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "outputMeasuredFits": "fits the nominal impedance · from voltage and current, only with signal",
+  "outputMeasuredOff": "far from the nominal impedance: wrong speaker or broken cable?",
+  "outputMeasuredNone": "only with signal · from voltage and current",
+  "outputCondition": "Condition",
+  "outputConditionHint": "reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …",
+  "outputSummary": "{mode} · {ohms} Ω · {state}",
+  "@outputSummary": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "outputUnverifiedNote": "What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.",
+  "outputPolarityNote": "Polarity and level are in the channel bar above.",
+  "outputModeAskTitle": "Set {channel} to {mode}?",
+  "@outputModeAskTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeWarnLine": "{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here {ohms} Ω) level and protection no longer fit.",
+  "@outputModeWarnLine": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeWarnLineNoLoad": "{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.",
+  "@outputModeWarnLineNoLoad": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeWarnLowZ": "Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.",
+  "outputModeAlsoChanges": "What else changes",
+  "outputModeHpChange": "The amp sets the high-pass of this output to 100 Hz.",
+  "outputModeLimiterChange": "The limiter thresholds stay in volts. Check them afterwards.",
+  "outputModeDropChange": "While sending, the sound of all outputs can drop for about 1 second.",
+  "outputModeHold": "Set to {mode}",
+  "@outputModeHold": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeFooter": "Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.",
+  "bridgeCardTitle": "Bridge Out {a} + {b}",
+  "@bridgeCardTitle": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "bridgeCardOff": "Stereo · {a} and {b} separate",
+  "@bridgeCardOff": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeCardOn": "bridged (value {value}) · {a} and {b} together",
+  "@bridgeCardOn": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeCardWarn": "Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.",
+  "bridgeCardNote": "This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.",
+  "fieldPrepared": "prepared, not yet sent",
+  "limiterOfflineHint": "Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.",
+  "outputOfflineHint": "Offline the app does not ask here. The question about the output mode comes when sending in the comparison.",
+  "syncDangerOutputMode": "{channel}: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.",
+  "@syncDangerOutputMode": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "problemResendOutputMode": "Send again changes the output mode: the amp changes the gain of this output.",
+  "liveSwitchOffline": "Offline: the show changes, nothing is sent.",
+  "liveInspectorBands": "{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}",
+  "@liveSwitchSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveGroupsSubtitle": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
+      }
+    }
+  },
+  "liveChannelCount": "{count, plural, =1{1 channel} other{{count} channels}}",
+  "@liveSceneChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSceneNoChange": "no change since",
+  "liveInspectorBand": "Band {slot}",
+  "liveSceneChanges": "{count, plural, =1{1 change since} other{{count} changes since}}",
+  "liveLimitingMember": "Limiter active · {value}",
+  "liveMutedOf": "{muted} of {total} muted",
   "@liveChannelCount": {
     "placeholders": {
       "count": {
@@ -4139,17 +4759,71 @@
       }
     }
   },
-  "liveGroupsSubtitle": "{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
-  "@liveSwitchHold": {
+  "liveNoActiveScene": "no scene active",
+  "liveAmpsOk": "{ok} of {total} amps ok",
+  "@sceneDiffGroupLevels": {
     "placeholders": {
-      "name": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSceneLabel": "Scene",
+  "sceneDiffValues": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ",
+  "liveInspectorRelative": "relative · the channels keep their spacing",
+  "@liveInspectorBands": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
         "type": "String"
       }
     }
   },
-  "liveMutedOf": "{muted} of {total} muted",
   "liveSwitchHold": "Hold 2 s: recall “{name}”",
   "liveSceneSince": "active since {time}",
+  "@liveLimitingMember": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneDiffGroups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneDiffNone": "same as now",
+  "liveSwitchNoScenes": "No scenes yet. Save them on the Scenes page.",
+  "liveSwitchSkipped": "{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}",
+  "liveSwitchTitle": "Change scene",
+  "liveGroupsSubtitle": "{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
+  "@liveInspectorBand": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "@liveSwitchImport": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveSceneSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneDiffGroupLevels": "{count, plural, =1{1 group level differs} other{{count} group levels differ}}",
   "@sceneDiffValues": {
     "placeholders": {
       "count": {
@@ -4160,69 +4834,14 @@
       }
     }
   },
-  "liveChannelCount": "{count, plural, =1{1 channel} other{{count} channels}}",
-  "@liveLimitingMember": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "liveSwitchSkipped": "{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}",
-  "liveFaderScale": "Level dB",
-  "liveInspectorRelative": "relative · the channels keep their spacing",
-  "sceneDiffValues": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ",
-  "liveSwitchTitle": "Change scene",
-  "liveLimitingMember": "Limiter active · {value}",
-  "liveSwitchOffline": "Offline: the show changes, nothing is sent.",
-  "sceneDiffGroupLevels": "{count, plural, =1{1 group level differs} other{{count} group levels differ}}",
-  "@liveInspectorBand": {
-    "placeholders": {
-      "slot": {
-        "type": "int"
-      }
-    }
-  },
-  "liveSwitchViaSlots": "Recalled from the memory slots in the amps.",
-  "liveNoActiveScene": "no scene active",
   "liveGrLabel": "GR",
-  "liveInspectorBands": "{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}",
-  "liveSwitchFooter": "See the differences first under Scenes. Esc cancels.",
-  "@sceneDiffGroupLevels": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sceneDiffGroups": "{count, plural, =1{1 group differs} other{{count} groups differ}}",
-  "@liveSceneChanges": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "liveSwitchImport": "{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.",
-  "liveSceneSwitch": "Change scene …",
-  "@liveSceneSince": {
+  "liveSwitchFooter": "See the differences first under Scenes. Esc cancels.",
+  "liveFaderScale": "Level dB",
+  "@liveSwitchHold": {
     "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "liveInspectorBand": "Band {slot}",
-  "@sceneDiffGroups": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@liveSwitchImport": {
-    "placeholders": {
-      "names": {
+      "name": {
         "type": "String"
       }
     }
@@ -4237,7 +4856,6 @@
       }
     }
   },
-  "liveSceneLabel": "Scene",
   "@liveAmpsOk": {
     "placeholders": {
       "ok": {
@@ -4248,39 +4866,6 @@
       }
     }
   },
-  "@liveGroupsSubtitle": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "channels": {
-        "type": "int"
-      }
-    }
-  },
-  "liveSceneNoChange": "no change since",
-  "@liveInspectorBands": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "list": {
-        "type": "String"
-      }
-    }
-  },
-  "liveSceneChanges": "{count, plural, =1{1 change since} other{{count} changes since}}",
-  "liveSwitchNoScenes": "No scenes yet. Save them on the Scenes page.",
-  "sceneDiffNone": "same as now",
-  "@liveSwitchSkipped": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "liveAmpsOk": "{ok} of {total} amps ok"
+  "liveSwitchViaSlots": "Recalled from the memory slots in the amps.",
+  "liveSceneSwitch": "Change scene …"
 }
