@@ -446,7 +446,7 @@
       }
     }
   },
-  "priorityThresholdHint": "Unit dB assumed, not yet checked on an amp",
+  "priorityThresholdHint": "Unit dB assumed, not yet checked on an amp.",
   "gainMatchTitle": "Source matching",
   "gainMatchSemantics": "{source} {field}",
   "@gainMatchSemantics": {
@@ -460,7 +460,7 @@
     }
   },
   "readOnlyPriorities": "The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.",
-  "matrixHint": "Inputs across, outputs down. Select a cell to change its level and mute.",
+  "matrixHint": "Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
     "placeholders": {

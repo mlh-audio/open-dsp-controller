@@ -1272,7 +1272,7 @@ abstract class AppLocalizations {
   /// No description provided for @priorityThresholdHint.
   ///
   /// In en, this message translates to:
-  /// **'Unit dB assumed, not yet checked on an amp'**
+  /// **'Unit dB assumed, not yet checked on an amp.'**
   String get priorityThresholdHint;
 
   /// No description provided for @gainMatchTitle.
@@ -1296,7 +1296,7 @@ abstract class AppLocalizations {
   /// No description provided for @matrixHint.
   ///
   /// In en, this message translates to:
-  /// **'Inputs across, outputs down. Select a cell to change its level and mute.'**
+  /// **'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.'**
   String get matrixHint;
 
   /// No description provided for @matrixCellSemantics.

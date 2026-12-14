@@ -669,7 +669,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get priorityThresholdHint => 'Unit dB assumed, not yet checked on an amp';
+  String get priorityThresholdHint => 'Unit dB assumed, not yet checked on an amp.';
 
   @override
   String get gainMatchTitle => 'Source matching';
@@ -685,7 +685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matrixHint =>
-      'Inputs across, outputs down. Select a cell to change its level and mute.';
+      'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.';
 
   @override
   String matrixCellSemantics(

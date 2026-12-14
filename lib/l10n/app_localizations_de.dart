@@ -668,7 +668,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get priorityThresholdHint => 'Einheit dB angenommen, noch nicht am Amp geprüft';
+  String get priorityThresholdHint => 'Einheit dB angenommen, noch nicht am Amp geprüft.';
 
   @override
   String get gainMatchTitle => 'Quellenabgleich';
@@ -684,7 +684,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get matrixHint =>
-      'Eingänge waagerecht, Ausgänge senkrecht. Wähle eine Zelle, um Pegel und Stumm zu ändern.';
+      'Jedes Feld ist ein Weg von einem Eingang zu einem Ausgang. Feld wählen zum Einstellen, Doppelklick oder langes Drücken schaltet den Weg an oder aus. Die Werte liegen im Amp beim jeweiligen Ausgang.';
 
   @override
   String matrixCellSemantics(
@@ -984,8 +984,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hintNameAmps => 'gib deinen Amps Namen. Doppelklick auf einen Namen benennt ihn um.';
 
   @override
-  String get hintAddLocations =>
-      'notiere, wo jeder Amp steht. Doppelklick auf „Standort hinzufügen“.';
+  String get hintAddLocations => 'notiere, wo jeder Amp steht: „…“ › „Standort ändern …“.';
 
   @override
   String get hintNameOutputs =>
