@@ -70,6 +70,8 @@ abstract final class AppKeys {
   // Inspector.
   static const inspector = ValueKey('inspector');
   static const inspectorEmpty = ValueKey('inspector_empty');
+  static const inspectorDone = ValueKey('inspector_done');
+  static const inspectorSlideIn = ValueKey('inspector_slide_in');
   static ValueKey<String> inspectorBlock(String block) => ValueKey('insp_block_$block');
   static ValueKey<String> inspectorTelemetry(String host, int ch) =>
       ValueKey('insp_tel_${host}_$ch');
@@ -159,6 +161,8 @@ abstract final class AppKeys {
   static ValueKey<String> channelVolume(String host, String ch) => ValueKey('ws_vol_${host}_$ch');
   static ValueKey<String> channelMute(String host, String ch) => ValueKey('ws_mute_${host}_$ch');
   static ValueKey<String> channelDelay(String host, String ch) => ValueKey('ws_delay_${host}_$ch');
+  static ValueKey<String> channelDelayMetres(String host, String ch) =>
+      ValueKey('ws_delay_m_${host}_$ch');
   static ValueKey<String> channelFader(String host, String ch) => ValueKey('ws_fader_${host}_$ch');
   static ValueKey<String> polarity(String host, int ch) => ValueKey('ws_polarity_${host}_$ch');
   static ValueKey<String> source(String host, int ch) => ValueKey('ws_source_${host}_$ch');
@@ -323,8 +327,6 @@ abstract final class AppKeys {
       ValueKey('ws_bar_live_${host}_$ch');
   static ValueKey<String> channelBarLimiting(String host, int ch) =>
       ValueKey('ws_bar_limiting_${host}_$ch');
-  static ValueKey<String> channelDelayMetres(String host, String ch) =>
-      ValueKey('ws_delay_m_${host}_$ch');
   static ValueKey<String> inputMeter(String host, int ch) => ValueKey('ws_in_meter_${host}_$ch');
 
   // Dynamics, output and device (U5).
