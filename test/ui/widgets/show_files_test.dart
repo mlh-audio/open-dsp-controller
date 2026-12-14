@@ -9,11 +9,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/widgets/hold_button.dart';
 
 import '../support/app_harness.dart';
 
@@ -116,32 +118,42 @@ void main() {
   });
 
   testApp(
-    'offline edits reach the amp only after compare and send',
+    'offline edits reach the amp only after the choice "An Amp senden" and a hold (R11)',
     (h) async {
       final net = h.factory.liveNetwork!;
       await openLiveAmp(h);
       final before = deviceVolume(net)!;
       await prepareOffline(h, -12);
-      // Connected: nothing sent, the show keeps its prepared state.
+      // Connected: nothing sent, the show keeps its prepared state, and the
+      // dialog asks once by itself.
       expect(deviceVolume(net), before);
       expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), -12.0);
-      expect(find.byKey(AppKeys.syncBanner), findsOneWidget);
+      expect(find.byKey(AppKeys.syncDialog), findsOneWidget);
+      expect(find.text('Show and amps differ'), findsOneWidget);
+      final id = h.controller.show!.ampOf(a1)!.id;
+      expect(find.byKey(AppKeys.syncRow(id)), findsOneWidget);
+      // One row per value, in user words: in the show -> in the amp.
+      expect(find.text('−12.0 dB'), findsOneWidget);
+      expect(find.text('Hold 2 s: Apply (1 send)'), findsOneWidget);
+
+      // "Later": nothing sent, the bar reminds; the dialog does not come back.
+      await h.tap(find.byKey(AppKeys.syncLater));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.syncDialog), findsNothing);
       expect(
         find.text('1 amp has different values than the show. Nothing was sent.'),
         findsOneWidget,
       );
+      expect(deviceVolume(net), before);
 
       await h.tap(find.byKey(AppKeys.syncReview));
-      final id = h.controller.show!.ampOf(a1)!.id;
-      expect(find.byKey(AppKeys.syncRow(id)), findsOneWidget);
-      expect(find.text('1 difference'), findsOneWidget);
-      await h.tap(find.byKey(AppKeys.syncSend(id)));
-      await h.tap(find.byKey(AppKeys.syncSendConfirm));
+      await h.hold(find.byKey(AppKeys.syncApply), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 5));
       expect(deviceVolume(net), -12.0);
       expect(h.controller.show!.pendingSend, isEmpty);
       expect(find.byKey(AppKeys.syncAllDone), findsOneWidget);
       expect(find.byKey(AppKeys.syncResult(id)), findsOneWidget);
+      expect(find.textContaining('sent and checked on the amp'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.syncClose));
       expect(find.byKey(AppKeys.syncBanner), findsNothing);
     },
@@ -150,19 +162,81 @@ void main() {
   );
 
   testApp(
-    'take from amp drops the prepared state',
+    'take from amp drops the prepared state with a normal button',
     (h) async {
       final net = h.factory.liveNetwork!;
       await openLiveAmp(h);
       final before = deviceVolume(net)!;
       await prepareOffline(h, -20);
-      await h.tap(find.byKey(AppKeys.syncReview));
       final id = h.controller.show!.ampOf(a1)!.id;
+      expect(find.byKey(AppKeys.syncDialog), findsOneWidget);
       await h.tap(find.byKey(AppKeys.syncTake(id)));
-      await h.tap(find.byKey(AppKeys.syncTakeConfirm));
+      expect(find.text('The show takes the amp\'s state. The sound does not change.'), findsOneWidget);
+      expect(find.text('Apply (1 from amp)'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.syncApply));
       await h.settle();
       expect(h.controller.show!.pendingSend, isEmpty);
       expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), before);
+      expect(deviceVolume(net), before);
+      expect(find.text("show took the amp's state"), findsOneWidget);
+    },
+    mode: AppMode.live,
+    liveNetwork: discoveryNetwork,
+  );
+
+  testApp(
+    'sending a higher limiter is a red hold with a consequence sentence (R11)',
+    (h) async {
+      await openLiveAmp(h);
+      final net = h.factory.liveNetwork!;
+      final thr = DeviceParameter.limiter(ParameterKind.rmsThreshold, 0);
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+      await h.settle(const Duration(seconds: 2));
+      // Meanwhile someone lowered the limiter on the amp itself: sending
+      // the show raises it again.
+      final inShow = thr.decode(h.controller.show!.ampOf(a1)!.stateView) as double;
+      thr.writeInto(net.amps[a1]!.image, inShow - 10);
+      await h.tap(find.byKey(AppKeys.offlineConnect));
+      await h.settle(const Duration(seconds: 3));
+      expect(find.byKey(AppKeys.syncDialog), findsOneWidget);
+      final hold = h.tester.widget<HoldButton>(find.byKey(AppKeys.syncApply));
+      expect(hold.level, HoldLevel.danger);
+      expect(find.textContaining('the limiter rises'), findsOneWidget);
+      // Taking from the amp changes no sound: no red, no hold.
+      final id = h.controller.show!.ampOf(a1)!.id;
+      await h.tap(find.byKey(AppKeys.syncTake(id)));
+      expect(find.textContaining('the limiter rises'), findsNothing);
+      expect(h.tester.widget(find.byKey(AppKeys.syncApply)), isA<FilledButton>());
+    },
+    mode: AppMode.live,
+    liveNetwork: discoveryNetwork,
+  );
+
+  testApp(
+    'another amp at the IP: nothing sent until it is assigned (R11, A1)',
+    (h) async {
+      final net = h.factory.liveNetwork!;
+      await openLiveAmp(h);
+      final before = deviceVolume(net)!;
+      await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
+      await h.settle(const Duration(seconds: 2));
+      unawaited(h.controller.fleet!.setOutputVolume(a1, 0, -15));
+      await h.settle(const Duration(seconds: 1));
+      // Meanwhile the amp at this IP was swapped for another one.
+      net.amps[a1]!.discoveryMac = [0x02, 0, 0, 0, 0, 0x99];
+      await h.tap(find.byKey(AppKeys.offlineConnect));
+      await h.settle(const Duration(seconds: 3));
+      final amp = h.controller.show!.ampOf(a1)!;
+      expect(find.byKey(AppKeys.syncDialog), findsOneWidget);
+      expect(find.byKey(AppKeys.syncAssign(amp.id)), findsOneWidget);
+      expect(find.byKey(AppKeys.syncChoice(amp.id)), findsNothing);
+      await h.tap(find.byKey(AppKeys.syncAssign(amp.id)));
+      expect(find.byKey(AppKeys.syncAssignDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.syncAssignTo(a1)));
+      await h.settle();
+      // Assigned: compared, a choice per value, still nothing sent.
+      expect(amp.mac, '02:00:00:00:00:99');
+      expect(find.byKey(AppKeys.syncChoice(amp.id)), findsOneWidget);
       expect(deviceVolume(net), before);
     },
     mode: AppMode.live,
@@ -174,6 +248,7 @@ void main() {
     (h) async {
       await openLiveAmp(h);
       await prepareOffline(h, -9);
+      await h.tap(find.byKey(AppKeys.syncLater));
       final id = h.controller.show!.id;
       expect(h.controller.show!.pendingSend, hasLength(1));
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
@@ -183,6 +258,8 @@ void main() {
       // Still compared, never overwritten by the device.
       expect(h.controller.show!.pendingSend, hasLength(1));
       expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), -9.0);
+      // Asked again for the reopened show; "Later" leaves the bar.
+      await h.tap(find.byKey(AppKeys.syncLater));
       expect(find.byKey(AppKeys.syncBanner), findsOneWidget);
 
       // Work offline and close: opens offline.
