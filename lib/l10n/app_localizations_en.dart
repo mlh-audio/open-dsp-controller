@@ -5006,7 +5006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAmpBody =>
-      'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups.';
+      'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.';
 
   @override
   String get removeAmpConfirm => 'Remove';
@@ -5035,4 +5035,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holdFooter => 'Esc cancels. Return does not trigger it.';
+
+  @override
+  String get inspectorNoChannel => 'No channel selected';
+
+  @override
+  String get inspectorNoChannelHint =>
+      'Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.';
+
+  @override
+  String get inspectorDone => 'Done';
+
+  @override
+  String get inspectorClose => 'Close the inspector';
+
+  @override
+  String get liveVoltage => 'Voltage';
+
+  @override
+  String get liveCurrent => 'Current';
+
+  @override
+  String get liveLoad => 'Load (estimated)';
+
+  @override
+  String get liveTemp => 'Temperature';
+
+  @override
+  String get liveGr => 'Gain reduction';
+
+  @override
+  String get delayInMetres => 'Delay in metres';
+
+  @override
+  String get responseFootnoteOutput => 'Crossover, EQ and FIR combined';
+
+  @override
+  String get responseFootnoteInput => 'Crossover and EQ combined';
 }

@@ -1322,5 +1322,17 @@
   "wakeTitle": "Standby von {amp} beenden?",
   "wakeBody": "Alle vier Ausgänge spielen wieder mit ihrem aktuellen Pegel.",
   "wakeHold": "2 s halten: Standby beenden",
-  "holdFooter": "Esc bricht ab. Die Eingabetaste löst es nicht aus."
+  "holdFooter": "Esc bricht ab. Die Eingabetaste löst es nicht aus.",
+  "inspectorNoChannel": "Kein Kanal gewählt",
+  "inspectorNoChannelHint": "Klicke in der Tabelle auf einen Kanal. Hier stehen dann Pegel, Delay, Live-Werte, Frequenzgang und Signalfluss.",
+  "inspectorDone": "Fertig",
+  "inspectorClose": "Inspector schließen",
+  "liveVoltage": "Spannung",
+  "liveCurrent": "Strom",
+  "liveLoad": "Last (geschätzt)",
+  "liveTemp": "Temperatur",
+  "liveGr": "Pegelreduktion",
+  "delayInMetres": "Delay in Metern",
+  "responseFootnoteOutput": "Weiche, EQ und FIR zusammen",
+  "responseFootnoteInput": "Weiche und EQ zusammen"
 }

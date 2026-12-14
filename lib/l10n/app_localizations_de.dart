@@ -5037,7 +5037,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get removeAmpBody =>
-      'Am Amp ändert sich nichts. Die App verbindet sich nicht mehr mit ihm, und seine Kanäle verlassen ihre Gruppen.';
+      'Am Amp ändert sich nichts. Die App verbindet sich nicht mehr mit ihm, und seine Kanäle verlassen Gruppen und Szenen.';
 
   @override
   String get removeAmpConfirm => 'Entfernen';
@@ -5066,4 +5066,41 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get holdFooter => 'Esc bricht ab. Die Eingabetaste löst es nicht aus.';
+
+  @override
+  String get inspectorNoChannel => 'Kein Kanal gewählt';
+
+  @override
+  String get inspectorNoChannelHint =>
+      'Klicke in der Tabelle auf einen Kanal. Hier stehen dann Pegel, Delay, Live-Werte, Frequenzgang und Signalfluss.';
+
+  @override
+  String get inspectorDone => 'Fertig';
+
+  @override
+  String get inspectorClose => 'Inspector schließen';
+
+  @override
+  String get liveVoltage => 'Spannung';
+
+  @override
+  String get liveCurrent => 'Strom';
+
+  @override
+  String get liveLoad => 'Last (geschätzt)';
+
+  @override
+  String get liveTemp => 'Temperatur';
+
+  @override
+  String get liveGr => 'Pegelreduktion';
+
+  @override
+  String get delayInMetres => 'Delay in Metern';
+
+  @override
+  String get responseFootnoteOutput => 'Weiche, EQ und FIR zusammen';
+
+  @override
+  String get responseFootnoteInput => 'Weiche und EQ zusammen';
 }

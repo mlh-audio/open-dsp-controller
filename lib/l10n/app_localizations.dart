@@ -7974,7 +7974,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeAmpBody.
   ///
   /// In en, this message translates to:
-  /// **'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups.'**
+  /// **'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.'**
   String get removeAmpBody;
 
   /// No description provided for @removeAmpConfirm.
@@ -8024,6 +8024,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Esc cancels. Return does not trigger it.'**
   String get holdFooter;
+
+  /// No description provided for @inspectorNoChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'No channel selected'**
+  String get inspectorNoChannel;
+
+  /// No description provided for @inspectorNoChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.'**
+  String get inspectorNoChannelHint;
+
+  /// No description provided for @inspectorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get inspectorDone;
+
+  /// No description provided for @inspectorClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the inspector'**
+  String get inspectorClose;
+
+  /// No description provided for @liveVoltage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voltage'**
+  String get liveVoltage;
+
+  /// No description provided for @liveCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get liveCurrent;
+
+  /// No description provided for @liveLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load (estimated)'**
+  String get liveLoad;
+
+  /// No description provided for @liveTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get liveTemp;
+
+  /// No description provided for @liveGr.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction'**
+  String get liveGr;
+
+  /// No description provided for @delayInMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay in metres'**
+  String get delayInMetres;
+
+  /// No description provided for @responseFootnoteOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover, EQ and FIR combined'**
+  String get responseFootnoteOutput;
+
+  /// No description provided for @responseFootnoteInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover and EQ combined'**
+  String get responseFootnoteInput;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

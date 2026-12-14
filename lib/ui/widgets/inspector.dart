@@ -8,11 +8,13 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'block_chain.dart';
 import 'dynamics_panels.dart' show LimiterReductionBar;
 import 'eq/eq_graph.dart';
 import 'group_widgets.dart';
+import 'level_fader.dart';
 import 'operate_gate.dart';
 import 'panel.dart';
 import 'state_badges.dart';
@@ -44,10 +46,6 @@ class ChannelControls extends StatefulWidget {
 }
 
 class _ChannelControlsState extends State<ChannelControls> {
-  /// Fader position while dragging; written once when the drag ends (one
-  /// undo step, addendum 8).
-  double? _fader;
-
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
@@ -112,12 +110,7 @@ class _ChannelControlsState extends State<ChannelControls> {
     final metresText = delay == null ? null : formatNumber(delay * _soundMs, locale, decimals: 2);
     final metres = metresText == null
         ? null
-        : widget.inline
-        ? Text(l10n.delayMetres(metresText), style: AppText.label.copyWith(color: t.textTertiary))
-        : Tooltip(
-            message: l10n.delayMetres(metresText),
-            child: Text('$metresText m', style: AppText.value.copyWith(color: t.textSecondary)),
-          );
+        : Text(l10n.delayMetres(metresText), style: AppText.label.copyWith(color: t.textTertiary));
     final polarity = channel.isInput
         ? null
         : widget.inline
@@ -169,93 +162,97 @@ class _ChannelControlsState extends State<ChannelControls> {
       );
     }
 
-    final lo = limits.volumeDb.min;
-    final hi = limits.volumeDb.max;
-    final faderValue = (_fader ?? volume ?? lo).clamp(lo, hi);
-    final canFade = device.canWrite(volP) && volume != null;
+    // Delay also as distance (343 m/s): editable like the ms field.
+    final metresField = SyncParameterField(
+      key: AppKeys.channelDelayMetres(host, channel.id),
+      label: l10n.delayInMetres,
+      semanticLabel: l10n.channelField(number, l10n.delayInMetres),
+      showLabel: false,
+      value: delay == null ? null : delay * _soundMs,
+      state: device.stateOf(delayP),
+      unit: 'm',
+      decimals: 2,
+      min: limits.delayMs.min * _soundMs,
+      max: limits.delayMs.max * _soundMs,
+      dragStep: 0.05,
+      enabled: device.canWrite(delayP),
+      onSubmitted: (v) => fleet.setParameter(host, delayP, v / _soundMs),
+    );
     final state = device.stateOf(volP);
+    Widget row(String label, Widget control) => Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppText.body.copyWith(color: t.textSecondary),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Flexible(
+            flex: 3,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: control,
+            ),
+          ),
+        ],
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         name,
-        const SizedBox(height: AppSpace.m),
-        Panel(
-          padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.s),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        const InspectorDivider(),
+        SectionLabel(l10n.fieldLevel, trailing: _StateWord(state: state)),
+        const SizedBox(height: AppSpace.xs),
+        Row(
+          children: [
+            Expanded(child: volumeField),
+            mute,
+          ],
+        ),
+        const SizedBox(height: AppSpace.xs),
+        OperateAllowed(
+          child: LevelFader(
+            key: AppKeys.channelFader(host, channel.id),
+            value: volume,
+            min: limits.volumeDb.min,
+            max: limits.volumeDb.max,
+            semanticsLabel: l10n.faderSemantics(number),
+            enabled: device.canWrite(volP),
+            onChanged: (v) => fleet.setParameter(host, volP, v),
+          ),
+        ),
+        row(
+          l10n.fieldDelay,
+          Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              SectionLabel(l10n.fieldLevel, trailing: _StateWord(state: state)),
-              const SizedBox(height: AppSpace.s),
-              Row(
-                children: [
-                  Expanded(child: volumeField),
-                  mute,
-                ],
-              ),
-              Semantics(
-                label: l10n.faderSemantics(number),
-                child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    thumbShape: const _FaderCap(),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-                  ),
-                  child: Slider(
-                    key: AppKeys.channelFader(host, channel.id),
-                    value: faderValue,
-                    min: lo,
-                    max: hi,
-                    onChanged: canFade ? (v) => setState(() => _fader = (v * 2).round() / 2) : null,
-                    onChangeEnd: canFade
-                        ? (v) {
-                            final target = (v * 2).round() / 2;
-                            setState(() => _fader = null);
-                            if (target != volume) fleet.setParameter(host, volP, target);
-                          }
-                        : null,
-                  ),
-                ),
-              ),
-              Divider(color: t.borderHairline),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.fieldDelay,
-                      style: AppText.body.copyWith(color: t.textSecondary),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Flexible(
-                    flex: 3,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [delayField, ?metres]),
-                    ),
-                  ),
-                ],
-              ),
-              if (polarity != null)
-                Row(
-                  children: [
-                    Text(l10n.fieldPolarity, style: AppText.body.copyWith(color: t.textSecondary)),
-                    const Spacer(),
-                    Flexible(
-                      flex: 3,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: polarity,
-                      ),
-                    ),
-                  ],
-                ),
+              delayField,
+              const SizedBox(width: AppSpace.s),
+              metresField,
             ],
           ),
         ),
+        ?(polarity == null ? null : row(l10n.fieldPolarity, polarity)),
       ],
     );
   }
+}
+
+/// Hairline between the inspector's sections (mockup mac_01: flat
+/// sections, no cards).
+class InspectorDivider extends StatelessWidget {
+  const InspectorDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+    child: Divider(height: 1, thickness: 1, color: AppTokens.of(context).borderHairline),
+  );
 }
 
 /// `✓ confirmed` / `◌ sending` next to a card title.
@@ -278,66 +275,6 @@ class _StateWord extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Fader cap: shaded, with grip lines (addendum 9).
-class _FaderCap extends SliderComponentShape {
-  const _FaderCap();
-
-  static const Size _size = Size(14, 24);
-
-  @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) => _size;
-
-  @override
-  void paint(
-    PaintingContext context,
-    Offset center, {
-    required Animation<double> activationAnimation,
-    required Animation<double> enableAnimation,
-    required bool isDiscrete,
-    required TextPainter labelPainter,
-    required RenderBox parentBox,
-    required SliderThemeData sliderTheme,
-    required TextDirection textDirection,
-    required double value,
-    required double textScaleFactor,
-    required Size sizeWithOverflow,
-  }) {
-    final canvas = context.canvas;
-    final rect = Rect.fromCenter(center: center, width: _size.width, height: _size.height);
-    final r = RRect.fromRectAndRadius(rect, const Radius.circular(4));
-    final base = sliderTheme.thumbColor ?? const Color(0xFFEEF1F5);
-    final disabled = enableAnimation.value < 0.5;
-    canvas.drawRRect(
-      r.shift(const Offset(0, 2)),
-      Paint()
-        ..color = const Color(0x66000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
-    canvas.drawRRect(
-      r,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            base.withValues(alpha: disabled ? 0.4 : 1),
-            Color.lerp(base, const Color(0xFF000000), 0.25)!.withValues(alpha: disabled ? 0.4 : 1),
-          ],
-        ).createShader(rect),
-    );
-    final grip = Paint()
-      ..color = const Color(0x55000000)
-      ..strokeWidth = 1;
-    for (final dy in [-4.0, 0.0, 4.0]) {
-      canvas.drawLine(
-        Offset(rect.left + 3, center.dy + dy),
-        Offset(rect.right - 3, center.dy + dy),
-        grip,
-      );
-    }
   }
 }
 
@@ -524,7 +461,11 @@ class ChannelInspector extends StatelessWidget {
     this.eq,
     this.groups,
     this.onOpenGroup,
+    this.onDone,
   });
+
+  /// iPad: closes the inspector that slid in from the right ("Fertig").
+  final VoidCallback? onDone;
 
   /// The show's groups: the channel's group and its relative level (U6).
   final GroupController? groups;
@@ -559,43 +500,68 @@ class ChannelInspector extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            '${device.displayName} · ${l10n.channel(channel.io, channel.index)}',
-            style: AppText.label.copyWith(color: t.textTertiary),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${device.displayName} · ${l10n.channel(channel.io, channel.index)}',
+                  style: AppText.label.copyWith(color: t.textTertiary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (onDone != null)
+                Semantics(
+                  label: l10n.inspectorClose,
+                  button: true,
+                  excludeSemantics: true,
+                  child: TouchButtons(
+                    child: OutlinedButton(
+                      key: AppKeys.inspectorDone,
+                      onPressed: onDone,
+                      child: Text(l10n.inspectorDone),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: AppSpace.xs),
           ChannelControls(fleet: fleet, device: device, channel: channel),
           if (groups?.groupOf((host: device.host, io: channel.io, channel: channel.index))
               case final g?) ...[
-            const SizedBox(height: AppSpace.m),
-            Panel(
+            const InspectorDivider(),
+            Column(
               key: AppKeys.inspectorGroup,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
                         l10n.colGroup,
-                        style: AppText.sectionLabel.copyWith(color: t.textTertiary),
+                        style: AppText.body.copyWith(color: t.textSecondary),
                       ),
-                      const SizedBox(width: AppSpace.m),
-                      Flexible(
+                    ),
+                    Flexible(
+                      flex: 2,
+                      child: Align(
+                        alignment: Alignment.centerRight,
                         child: GroupTag(
                           g.name,
                           onTap: onOpenGroup == null ? null : () => onOpenGroup!(g.id),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.xs),
-                  Text(
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
                     l10n.groupOffsetRelative(formatOffset(context, g.volumeOffsetDb)),
-                    style: AppText.label.copyWith(color: t.textSecondary),
+                    style: AppText.label.copyWith(color: t.textTertiary),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
           // Rebuilt per heartbeat of this amp only, not with the whole fleet.
@@ -606,48 +572,53 @@ class ChannelInspector extends StatelessWidget {
                   ? null
                   : device.telemetry!.channels[channel.index];
               if (tel == null) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: AppSpace.m),
-                child: _TelemetryCard(
-                  device: device,
-                  channel: channel.index,
-                  tel: tel,
-                  fresh: fresh,
-                ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const InspectorDivider(),
+                  _TelemetryCard(device: device, channel: channel.index, tel: tel, fresh: fresh),
+                ],
               );
             },
           ),
           if (eq != null &&
               EqWorkbench.bandsOf(device, channel.io, channel.index).every((b) => b != null)) ...[
-            const SizedBox(height: AppSpace.m),
-            Panel(
-              padding: const EdgeInsets.all(AppSpace.m),
-              child: Semantics(
-                label: '${l10n.eqResponse}, ${l10n.eqComputedShort}',
-                button: true,
-                excludeSemantics: true,
-                child: InkWell(
-                  key: AppKeys.inspectorResponse,
-                  onTap: () => onOpenBlock(ChainBlock.peq),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SectionLabel(
-                        l10n.eqResponse,
-                        trailing: Text(
-                          l10n.eqComputedShort,
-                          style: AppText.label.copyWith(color: t.textTertiary),
-                        ),
+            const InspectorDivider(),
+            Semantics(
+              label: '${l10n.eqResponse}, ${l10n.eqComputedShort}',
+              button: true,
+              excludeSemantics: true,
+              child: InkWell(
+                key: AppKeys.inspectorResponse,
+                onTap: () => onOpenBlock(ChainBlock.peq),
+                borderRadius: BorderRadius.circular(AppRadii.control),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionLabel(
+                      l10n.eqResponse,
+                      trailing: Text(
+                        l10n.eqComputedShort,
+                        style: AppText.label.copyWith(color: t.textTertiary),
                       ),
-                      const SizedBox(height: AppSpace.s),
-                      EqMiniCurve(response: eq!.response(device, channel.io, channel.index)),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppSpace.s),
+                    EqMiniCurve(
+                      response: eq!.response(device, channel.io, channel.index),
+                      height: 120,
+                      axes: true,
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                    Text(
+                      channel.isInput ? l10n.responseFootnoteInput : l10n.responseFootnoteOutput,
+                      style: AppText.label.copyWith(color: t.textTertiary),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
-          const SizedBox(height: AppSpace.xl),
+          const InspectorDivider(),
           SectionLabel(l10n.signalFlow),
           const SizedBox(height: AppSpace.s),
           for (final b in ChainBlock.chainOf(channel, dynamicEq: dynamicEq))
@@ -684,89 +655,97 @@ class _TelemetryCard extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     String n(double? v, String unit, {int d = 1}) =>
-        v == null ? '–' : '${formatNumber(v, locale, decimals: d)} $unit';
+        v == null ? '–' : '${formatNumber(v, locale, decimals: d)}${unit.isEmpty ? '' : ' $unit'}';
     // Third field: a hint for values not confirmed on a real amp.
-    final cells = <(String, String, String?)>[
-      (l10n.colVpk, n(tel.outputVoltage, 'V'), null),
-      (l10n.colAmps, n(tel.outputCurrent, 'A'), null),
+    final rows = <(String, String, String, String?)>[
+      (l10n.liveVoltage, n(tel.outputVoltage, ''), 'Vpk', null),
+      (l10n.liveCurrent, n(tel.outputCurrent, ''), 'A', null),
       (
-        l10n.colLoad,
-        tel.loadEstimateOhm == null ? '—' : '≈ ${n(tel.loadEstimateOhm, 'Ω')}',
+        l10n.liveLoad,
+        tel.loadEstimateOhm == null ? '–' : '≈ ${n(tel.loadEstimateOhm, '')}',
+        'Ω',
         l10n.loadEstimateHint,
       ),
       (
-        l10n.colTemp,
-        tel.temperature == null ? '–' : n(tel.temperature, '°', d: 0),
+        l10n.liveTemp,
+        tel.temperature == null ? '–' : n(tel.temperature, '', d: 0),
+        '°C',
         l10n.tempUnitHint,
       ),
-      (l10n.colGr, n(tel.limiterReductionDb, 'dB'), null),
+      (l10n.liveGr, n(tel.limiterReductionDb, ''), 'dB', null),
     ];
     final color = fresh ? t.textPrimary : t.offline;
-    return Panel(
+    final valueStyle = AppText.value.copyWith(
+      color: color,
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Column(
       key: AppKeys.inspectorTelemetry(device.host, channel),
-      padding: const EdgeInsets.all(AppSpace.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionLabel(l10n.liveValues, trailing: ChannelStatusChip(tel.status)),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(l10n.liveValues, trailing: ChannelStatusChip(tel.status)),
+        const SizedBox(height: AppSpace.s),
+        if ((tel.limiterReductionDb ?? 0) < LimiterReductionBar.activeBelowDb) ...[
+          Semantics(
+            label: l10n.limiterReducing(n(tel.limiterReductionDb, 'dB')),
+            excludeSemantics: true,
+            child: Container(
+              key: AppKeys.inspectorLimiting(device.host, channel),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 4),
+              decoration: BoxDecoration(
+                color: t.deviating.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppRadii.control),
+                border: Border.all(color: t.deviating.withValues(alpha: 0.6)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.compress_rounded, size: 15, color: t.deviating),
+                  const SizedBox(width: AppSpace.s),
+                  Expanded(
+                    child: Text(
+                      l10n.limiterReducing(n(tel.limiterReductionDb, 'dB')),
+                      style: AppText.label.copyWith(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpace.s),
-          if ((tel.limiterReductionDb ?? 0) < LimiterReductionBar.activeBelowDb) ...[
-            Semantics(
-              label: l10n.limiterReducing(n(tel.limiterReductionDb, 'dB')),
+        ],
+        for (final (label, value, unit, hint) in rows)
+          _MaybeTooltip(
+            message: hint,
+            child: Semantics(
+              label: hint == null ? '$label, $value $unit' : '$label, $value $unit, $hint',
               excludeSemantics: true,
-              child: Container(
-                key: AppKeys.inspectorLimiting(device.host, channel),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 4),
-                decoration: BoxDecoration(
-                  color: t.deviating.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadii.control),
-                  border: Border.all(color: t.deviating.withValues(alpha: 0.6)),
-                ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    Icon(Icons.compress_rounded, size: 15, color: t.deviating),
-                    const SizedBox(width: AppSpace.s),
                     Expanded(
                       child: Text(
-                        l10n.limiterReducing(n(tel.limiterReductionDb, 'dB')),
-                        style: AppText.label.copyWith(
-                          color: t.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        label,
+                        style: AppText.body.copyWith(color: t.textSecondary),
+                        overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                    Text(value, style: valueStyle),
+                    const SizedBox(width: 4),
+                    SizedBox(
+                      width: 26,
+                      child: Text(unit, style: AppText.label.copyWith(color: t.textTertiary)),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: AppSpace.s),
-          ],
-          Wrap(
-            spacing: AppSpace.l,
-            runSpacing: AppSpace.s,
-            children: [
-              for (final (label, value, hint) in cells)
-                SizedBox(
-                  width: 74,
-                  child: _MaybeTooltip(
-                    message: hint,
-                    child: Semantics(
-                      label: hint == null ? '$label, $value' : '$label, $value, $hint',
-                      excludeSemantics: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(label, style: AppText.label.copyWith(color: t.textTertiary)),
-                          Text(value, style: AppText.value.copyWith(color: color)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -826,16 +805,6 @@ class _FlowRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
                 child: Row(
                   children: [
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: selected ? t.accent : null,
-                        border: Border.all(color: selected ? t.accent : t.textTertiary, width: 1.5),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.m),
                     SizedBox(
                       width: 88,
                       child: Text(
@@ -868,13 +837,17 @@ class _FlowRow extends StatelessWidget {
 }
 
 /// Inspector without a selection: says what is missing (addendum 9,
-/// empty states).
+/// empty states). On the overview it names the table (mockup mac_01b).
 class InspectorEmpty extends StatelessWidget {
-  const InspectorEmpty({super.key});
+  const InspectorEmpty({super.key, this.overview = false});
+
+  /// Shown next to the overview table: "Kein Kanal gewählt" with the hint.
+  final bool overview;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
+    final l10n = context.l10n;
     return Center(
       key: AppKeys.inspectorEmpty,
       child: Padding(
@@ -882,12 +855,24 @@ class InspectorEmpty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.tune_rounded, size: 28, color: t.textTertiary),
+            Icon(
+              overview ? Icons.touch_app_outlined : Icons.tune_rounded,
+              size: 28,
+              color: t.textTertiary,
+            ),
             const SizedBox(height: AppSpace.m),
+            if (overview) ...[
+              Text(
+                l10n.inspectorNoChannel,
+                textAlign: TextAlign.center,
+                style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: AppSpace.xs),
+            ],
             Text(
-              context.l10n.inspectorEmpty,
+              overview ? l10n.inspectorNoChannelHint : l10n.inspectorEmpty,
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: t.textSecondary),
+              style: AppText.label.copyWith(color: t.textSecondary),
             ),
           ],
         ),

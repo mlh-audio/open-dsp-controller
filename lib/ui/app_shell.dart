@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'screens/overview_screen.dart';
 import 'screens/scenes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
+import 'theme/layout.dart';
 import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
@@ -55,6 +57,9 @@ class AppShell extends StatefulWidget {
   static const double inspectorBreakpoint = 1180;
 
   static const double inspectorWidth = 320;
+
+  /// The iPad overview's inspector that slides in from the right.
+  static const double slideInWidth = 380;
 
   @override
   State<AppShell> createState() => AppShellState();
@@ -307,7 +312,7 @@ class AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _inspectorContent() {
+  Widget _inspectorContent({VoidCallback? onDone}) {
     final group = _destination == ShellDestination.groups && _workspace == null && _groupId != null
         ? _c.groups.group(_groupId!)
         : null;
@@ -333,7 +338,9 @@ class AppShellState extends State<AppShell> {
     final fleet = _c.fleet;
     final device = sel == null ? null : fleet?.device(sel.host);
     if (sel == null || fleet == null || device == null || device.parameters?.store.image == null) {
-      return const InspectorEmpty();
+      return InspectorEmpty(
+        overview: _destination == ShellDestination.overview && _workspace == null,
+      );
     }
     final ws = _workspace;
     return ChannelInspector(
@@ -348,6 +355,7 @@ class AppShellState extends State<AppShell> {
       dynamicEq: _dynamicEq(sel.host),
       groups: _c.groups,
       onOpenGroup: openGroup,
+      onDone: onDone,
       onOpenBlock: (b) {
         if (Navigator.of(context).canPop()) Navigator.of(context).maybePop();
         openWorkspace(sel.host, sel.channel, block: b);
@@ -527,11 +535,31 @@ class AppShellState extends State<AppShell> {
     ];
     final emptyOverview =
         _destination == ShellDestination.overview && OverviewScreen.showsEmptyState(_c);
+    // iPad overview (DECISIONS 2): the table keeps the full width; a tap on
+    // a channel slides the inspector in from the right, "Fertig" closes it.
+    final slideIn =
+        TouchLayout.of(context) && _destination == ShellDestination.overview && ws == null;
+    final slideOpen =
+        slideIn && sel != null && fleet?.device(sel.host)?.parameters?.store.image != null;
     final centre = Column(
       children: [
         // View only: every control except navigation, meters and unlock is
         // disabled (section 3.1).
-        Expanded(child: _gate(locked, screen)),
+        Expanded(
+          child: slideIn
+              ? _SlideInInspector(
+                  open: slideOpen,
+                  width: math.min(AppShell.slideInWidth, width * 0.48),
+                  screen: _gate(locked, screen),
+                  inspector: slideOpen
+                      ? _gate(
+                          locked,
+                          _inspectorContent(onDone: () => setState(() => _selection = null)),
+                        )
+                      : null,
+                )
+              : _gate(locked, screen),
+        ),
         if (!emptyOverview) NextStepBar(controller: _c),
       ],
     );
@@ -543,7 +571,8 @@ class AppShellState extends State<AppShell> {
       onBack: ws == null ? null : () => go(ShellDestination.overview),
       onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
       inspectorOpen: docked && _inspectorOpen,
-      onToggleInspector: () => toggleInspector(docked),
+      // The iPad overview opens its inspector by a tap on a channel.
+      onToggleInspector: slideIn ? null : () => toggleInspector(docked),
       onSettings: () => go(ShellDestination.settings),
       // Without the sidebar the mode label sits next to the title.
       showModeBadge: !wide,
@@ -563,7 +592,7 @@ class AppShellState extends State<AppShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: centre),
-              if (docked && _inspectorOpen && !emptyOverview) ...[
+              if (docked && _inspectorOpen && !emptyOverview && !slideIn) ...[
                 Container(width: 1, color: t.edge),
                 Container(
                   width: AppShell.inspectorWidth,
@@ -749,5 +778,71 @@ Future<void> runUndo(BuildContext context, bool undo) async {
     messenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.undoFailed, key: AppKeys.undoResult)));
+  }
+}
+
+/// The iPad overview's inspector: slides in from the right over the table
+/// (mockup ipad_01b) and out again with "Fertig".
+class _SlideInInspector extends StatefulWidget {
+  const _SlideInInspector({
+    required this.open,
+    required this.width,
+    required this.screen,
+    required this.inspector,
+  });
+
+  final bool open;
+  final double width;
+  final Widget screen;
+  final Widget? inspector;
+
+  @override
+  State<_SlideInInspector> createState() => _SlideInInspectorState();
+}
+
+class _SlideInInspectorState extends State<_SlideInInspector> {
+  /// The last content, kept while the panel slides out.
+  Widget? _last;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    if (widget.inspector != null) _last = widget.inspector;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return ClipRect(
+      child: Stack(
+        children: [
+          Positioned.fill(child: widget.screen),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: widget.width,
+            child: AnimatedSlide(
+              offset: widget.open ? Offset.zero : const Offset(1, 0),
+              duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              onEnd: () {
+                if (!widget.open && _last != null) setState(() => _last = null);
+              },
+              child: Offstage(
+                offstage: !widget.open && _last == null,
+                child: Container(
+                  key: AppKeys.inspectorSlideIn,
+                  decoration: BoxDecoration(
+                    color: t.bgBase,
+                    border: Border(left: BorderSide(color: t.edge)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x40000000), blurRadius: 16, offset: Offset(-4, 0)),
+                    ],
+                  ),
+                  child: _last ?? const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
