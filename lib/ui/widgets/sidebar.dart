@@ -101,7 +101,7 @@ class Sidebar extends StatelessWidget {
                   l10n.sidebarAmps,
                   action: IconButton(
                     key: AppKeys.discoveryToggle,
-                    tooltip: l10n.discoveryToggle,
+                    tooltip: offline ? l10n.offlineAddHint : l10n.discoveryToggle,
                     isSelected: fleet?.discoveryOpen ?? false,
                     iconSize: 16,
                     visualDensity: VisualDensity.compact,

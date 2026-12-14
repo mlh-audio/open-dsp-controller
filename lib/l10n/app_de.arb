@@ -1534,5 +1534,9 @@
   "syncFirOther": "anderer Filter",
   "syncOtherValues": "{count, plural, =1{1 weiterer Wert} other{{count} weitere Werte}}",
   "syncChanged": "anders",
-  "syncOff": "aus"
+  "syncOff": "aus",
+  "confirmShowOnlyPrepared": "Nur in der Show · {count, plural, =1{1 Änderung} other{{count} Änderungen}} auf dieser Seite, noch nicht gesendet",
+  "ovPrepared": "{count, plural, =1{1 Änderung vorbereitet} other{{count} Änderungen vorbereitet}}",
+  "channelBarNotConnected": "nicht verbunden",
+  "offlineAddHint": "Amps hinzufügen geht nur, wenn die Amps verbunden sind."
 }
