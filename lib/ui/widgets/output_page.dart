@@ -33,6 +33,8 @@ class OutputPage extends StatefulWidget {
     required this.output,
     required this.channelName,
     required this.channelNameOf,
+    this.offline = false,
+    this.isPrepared,
   });
 
   final Fleet fleet;
@@ -42,6 +44,13 @@ class OutputPage extends StatefulWidget {
 
   /// Display name of another output (bridge partner).
   final String Function(int output) channelNameOf;
+
+  /// Offline work (design v4 11): the mode question comes when sending in
+  /// the comparison, live values are not shown, changed values are marked.
+  final bool offline;
+
+  /// Offline: whether a value was changed since offline work began.
+  final bool Function(DeviceParameter p)? isPrepared;
 
   /// The estimate fits between these factors of the nominal impedance. A
   /// speaker's impedance rises well above its nominal value at resonance
@@ -62,6 +71,10 @@ class _OutputPageState extends State<OutputPage> {
 
   FleetDevice get _d => widget.device;
   int get _ch => widget.output;
+
+  Widget? _prepared(DeviceParameter p) => widget.offline && (widget.isPrepared?.call(p) ?? false)
+      ? PreparedMark(key: AppKeys.fieldPrepared(_d.host, _ch, p.kind.name))
+      : null;
 
   String _modeName(OutputMode m) => switch (m) {
     OutputMode.lowZ => context.l10n.outputModeLowZ,
@@ -99,35 +112,40 @@ class _OutputPageState extends State<OutputPage> {
         ],
       ),
     );
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => DangerDialog(
-        key: AppKeys.outputModeDialog,
-        title: l10n.outputModeAskTitle(widget.channelName, name),
-        warning: warning,
-        holdText: l10n.outputModeHold(name),
-        footer: l10n.outputModeFooter,
-        extra: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.outputModeAlsoChanges,
-              style: AppText.label.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600),
-            ),
-            // Seen on the 1.19 emulator for 70 V; not yet on an amp.
-            if (newer && mode == OutputMode.line70V)
-              Row(
+    final ok = widget.offline
+        ? true
+        : await showDialog<bool>(
+            context: context,
+            builder: (_) => DangerDialog(
+              key: AppKeys.outputModeDialog,
+              title: l10n.outputModeAskTitle(widget.channelName, name),
+              warning: warning,
+              holdText: l10n.outputModeHold(name),
+              footer: l10n.outputModeFooter,
+              extra: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: line(StatusLevel.warning, l10n.outputModeHpChange)),
-                  const UnconfirmedMarker(),
+                  Text(
+                    l10n.outputModeAlsoChanges,
+                    style: AppText.label.copyWith(
+                      color: t.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  // Seen on the 1.19 emulator for 70 V; not yet on an amp.
+                  if (newer && mode == OutputMode.line70V)
+                    Row(
+                      children: [
+                        Expanded(child: line(StatusLevel.warning, l10n.outputModeHpChange)),
+                        const UnconfirmedMarker(),
+                      ],
+                    ),
+                  line(StatusLevel.warning, l10n.outputModeLimiterChange),
+                  if (!newer) line(StatusLevel.info, l10n.outputModeDropChange),
                 ],
               ),
-            line(StatusLevel.warning, l10n.outputModeLimiterChange),
-            if (!newer) line(StatusLevel.info, l10n.outputModeDropChange),
-          ],
-        ),
-      ),
-    );
+            ),
+          );
     if (ok != true || !mounted) return;
     setState(() {
       _busy = true;
@@ -233,7 +251,13 @@ class _OutputPageState extends State<OutputPage> {
                 )
               else
                 ParameterStateGlyph(state),
+              ?_prepared(modeP),
               SizedBox(width: double.infinity, child: hint(l10n.outputModeExplain)),
+              if (widget.offline)
+                SizedBox(
+                  width: double.infinity,
+                  child: PageNote(l10n.outputOfflineHint, key: AppKeys.outputOfflineHint(host, ch)),
+                ),
             ]),
             row(label(l10n.outputLoad, marker: true), [
               SizedBox(
@@ -253,46 +277,52 @@ class _OutputPageState extends State<OutputPage> {
                   onSubmitted: (v) => widget.fleet.setParameter(host, loadP, v),
                 ),
               ),
+              ?_prepared(loadP),
               hint(l10n.outputLoadHint),
             ]),
-            row(label(l10n.outputMeasured), [
-              Row(
-                key: AppKeys.outputMeasured(host, ch),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    estimate == null
-                        ? '–'
-                        : l10n.outputMeasuredValue(formatNumber(estimate, locale, decimals: 1)),
-                    style: AppText.value.copyWith(
-                      color: t.textPrimary,
-                      fontWeight: FontWeight.w600,
+            if (widget.offline) ...[
+              row(label(l10n.outputMeasured), [hint(l10n.channelBarNotConnected)]),
+              row(label(l10n.outputCondition), [hint(l10n.channelBarNotConnected)]),
+            ] else ...[
+              row(label(l10n.outputMeasured), [
+                Row(
+                  key: AppKeys.outputMeasured(host, ch),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      estimate == null
+                          ? '–'
+                          : l10n.outputMeasuredValue(formatNumber(estimate, locale, decimals: 1)),
+                      style: AppText.value.copyWith(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  if (fits != null) ...[
-                    const SizedBox(width: AppSpace.s),
-                    StatusIcon(
-                      statusLook(fits ? StatusLevel.ok : StatusLevel.warning, t),
-                      size: 12,
-                    ),
+                    if (fits != null) ...[
+                      const SizedBox(width: AppSpace.s),
+                      StatusIcon(
+                        statusLook(fits ? StatusLevel.ok : StatusLevel.warning, t),
+                        size: 12,
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              hint(
-                estimate == null
-                    ? l10n.outputMeasuredNone
-                    : fits == false
-                    ? l10n.outputMeasuredOff
-                    : l10n.outputMeasuredFits,
-              ),
-            ]),
-            row(label(l10n.outputCondition), [
-              if (status == null)
-                Text('–', style: AppText.body.copyWith(color: t.textPrimary))
-              else
-                ChannelStatusChip(status, key: AppKeys.outputCondition(host, ch)),
-              hint(l10n.outputConditionHint),
-            ]),
+                ),
+                hint(
+                  estimate == null
+                      ? l10n.outputMeasuredNone
+                      : fits == false
+                      ? l10n.outputMeasuredOff
+                      : l10n.outputMeasuredFits,
+                ),
+              ]),
+              row(label(l10n.outputCondition), [
+                if (status == null)
+                  Text('–', style: AppText.body.copyWith(color: t.textPrimary))
+                else
+                  ChannelStatusChip(status, key: AppKeys.outputCondition(host, ch)),
+                hint(l10n.outputConditionHint),
+              ]),
+            ],
             Divider(height: AppSpace.l, color: t.borderHairline),
             PageNote(l10n.outputUnverifiedNote, level: StatusLevel.unverified),
             PageNote(l10n.outputPolarityNote, key: AppKeys.outputPolarityInfo(host, ch)),

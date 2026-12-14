@@ -4716,5 +4716,17 @@
     }
   },
   "bridgeCardWarn": "Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.",
-  "bridgeCardNote": "This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp."
+  "bridgeCardNote": "This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.",
+  "fieldPrepared": "prepared, not yet sent",
+  "limiterOfflineHint": "Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.",
+  "outputOfflineHint": "Offline the app does not ask here. The question about the output mode comes when sending in the comparison.",
+  "syncDangerOutputMode": "{channel}: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.",
+  "@syncDangerOutputMode": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "problemResendOutputMode": "Send again changes the output mode: the amp changes the gain of this output."
 }

@@ -278,3 +278,25 @@ class PageSwitch extends StatelessWidget {
     );
   }
 }
+
+/// "vorbereitet, noch nicht gesendet" next to a value changed offline
+/// (design v4 11).
+class PreparedMark extends StatelessWidget {
+  const PreparedMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.edit_note_rounded, size: 15, color: t.accent),
+        const SizedBox(width: 4),
+        Text(
+          context.l10n.fieldPrepared,
+          style: AppText.label.copyWith(color: t.accent),
+        ),
+      ],
+    );
+  }
+}

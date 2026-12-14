@@ -21,6 +21,13 @@ Design v4 step R8, part c (DECISIONS 4g; mockups mac_47, mac_47b, ipad_37).
   amp's channel status.
 - Bridge pair card (read-only, meaning derived) with the bridge cable
   warning and the bridged voltage note, moved here from the limiter.
+- Offline work on the output pages (design v4 11): the limiter shows "the
+  questions come when sending in the comparison" instead of the live gain
+  reduction and asks nothing; the Ausgang page changes the mode without the
+  question and shows "nicht verbunden" for load and status; changed values
+  on limiter, Ausgang and gate pages are marked "vorbereitet, noch nicht
+  gesendet". The comparison now also asks before sending a changed output
+  mode (danger level 3).
 
 #### Changed
 - Changing the output mode in either direction is a red 2 s hold that

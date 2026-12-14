@@ -715,7 +715,8 @@ abstract final class ProblemHelp {
 
 /// What re-sending a deviating value would do, when it can harm a
 /// speaker (level 3, DECISIONS 9 + 14): raise a limiter, switch a limiter
-/// or the high-pass off, bypass the filters. Null: a normal button.
+/// or the high-pass off, bypass the filters, change the output mode.
+/// Null: a normal button.
 String? resendDanger(AppLocalizations l10n, ActiveProblem p) {
   final param = p.parameter;
   final f = p.problem.facts;
@@ -726,6 +727,7 @@ String? resendDanger(AppLocalizations l10n, ActiveProblem p) {
     SendDanger.limiterOff => l10n.problemResendLimiterOff,
     SendDanger.bypass => l10n.problemResendBypass,
     SendDanger.highPassOff => l10n.problemResendHpOff,
+    SendDanger.outputMode => l10n.problemResendOutputMode,
     null => null,
   };
 }
@@ -733,7 +735,7 @@ String? resendDanger(AppLocalizations l10n, ActiveProblem p) {
 /// Why sending [sent] over the amp's [amp] value of [param] can harm a
 /// speaker (design v4 level 3): a limiter rises or goes off, the filters
 /// are bypassed or the high-pass goes off. Null when it is safe.
-enum SendDanger { limiterRaise, limiterOff, bypass, highPassOff }
+enum SendDanger { limiterRaise, limiterOff, bypass, highPassOff, outputMode }
 
 SendDanger? sendDanger(DeviceParameter param, Object? sent, Object? amp) {
   switch (param.kind) {
@@ -746,6 +748,9 @@ SendDanger? sendDanger(DeviceParameter param, Object? sent, Object? amp) {
     case ParameterKind.filterBand when param.index == highPassSlot:
       final on = amp is FilterBand && amp.enabled;
       if (sent is FilterBand && !sent.enabled && on) return SendDanger.highPassOff;
+    // Either direction changes the gain (DECISIONS 4g: level 3 both ways).
+    case ParameterKind.outputMode:
+      if (sent != null && amp != null && sent != amp) return SendDanger.outputMode;
     default:
       break;
   }

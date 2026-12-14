@@ -6431,4 +6431,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get bridgeCardNote =>
       'So speichert es der Amp; die Bedeutung ist abgeleitet. Umschalten kommt erst, wenn es am Amp geprüft ist.';
+
+  @override
+  String get fieldPrepared => 'vorbereitet, noch nicht gesendet';
+
+  @override
+  String get limiterOfflineHint =>
+      'Offline fragt die App hier nicht nach. Die Abfragen (Ausschalten, über die Lautsprecher-Grenze anheben) kommen beim Senden im Abgleich.';
+
+  @override
+  String get outputOfflineHint =>
+      'Offline fragt die App hier nicht nach. Die Abfrage zum Ausgangsmodus kommt beim Senden im Abgleich.';
+
+  @override
+  String syncDangerOutputMode(String channel) {
+    return '$channel: Der Ausgangsmodus ändert sich. Der Amp ändert dabei die Verstärkung dieses Ausgangs; Pegel und Schutz müssen zu den angeschlossenen Lautsprechern passen.';
+  }
+
+  @override
+  String get problemResendOutputMode =>
+      'Erneut senden ändert den Ausgangsmodus: der Amp ändert dabei die Verstärkung dieses Ausgangs.';
 }

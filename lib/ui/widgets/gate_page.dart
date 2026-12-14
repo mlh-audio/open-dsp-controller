@@ -24,11 +24,25 @@ const double subLowPassHz = 200;
 /// no gate lamp. A sub (active low-pass below 200 Hz) with the gate on
 /// gets a warning with "Gate ausschalten" (safer direction: instant, undo).
 class GatePage extends StatelessWidget {
-  const GatePage({super.key, required this.fleet, required this.device, required this.output});
+  const GatePage({
+    super.key,
+    required this.fleet,
+    required this.device,
+    required this.output,
+    this.isPrepared,
+  });
 
   final Fleet fleet;
   final FleetDevice device;
   final int output;
+
+  /// Offline work: whether a value was changed since offline work began
+  /// ("vorbereitet, noch nicht gesendet", design v4 11). Null when online.
+  final bool Function(DeviceParameter p)? isPrepared;
+
+  Widget? _prepared(DeviceParameter p) => isPrepared?.call(p) ?? false
+      ? PreparedMark(key: AppKeys.fieldPrepared(device.host, output, p.kind.name))
+      : null;
 
   /// The low-pass of [output] when it makes the output a sub, else null.
   static FilterBand? subLowPass(FleetDevice d, int output) {
@@ -85,6 +99,7 @@ class GatePage extends StatelessWidget {
             ),
             const SizedBox(width: AppSpace.xs),
             ParameterStateGlyph(device.stateOf(gate)),
+            if (_prepared(gate) case final mark?) ...[const SizedBox(width: AppSpace.s), mark],
           ],
         ),
         const SizedBox(height: AppSpace.xs),
@@ -119,6 +134,7 @@ class GatePage extends StatelessWidget {
                 enabled: canThr,
                 onSubmitted: (v) => fleet.setParameter(host, thr, v.round()),
               ),
+              ?_prepared(thr),
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: ScaleSlider(

@@ -654,6 +654,11 @@ class AppController extends ChangeNotifier implements ProblemSource {
     return s.preparedChanges(host, f, where: where);
   }
 
+  /// Offline: [p] of the amp at [host] was changed since offline work
+  /// began ("vorbereitet, noch nicht gesendet", design v4 11).
+  bool isPrepared(String host, DeviceParameter p) =>
+      preparedChanges(host, where: (x) => x == p) > 0;
+
   /// Live show → offline (U7): the amps are closed, the show keeps their
   /// last read states and stand-ins take the edits. Not for the demo show
   /// or a show with amps whose state is not read yet.

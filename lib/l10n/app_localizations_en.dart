@@ -6402,4 +6402,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bridgeCardNote =>
       'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.';
+
+  @override
+  String get fieldPrepared => 'prepared, not yet sent';
+
+  @override
+  String get limiterOfflineHint =>
+      'Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.';
+
+  @override
+  String get outputOfflineHint =>
+      'Offline the app does not ask here. The question about the output mode comes when sending in the comparison.';
+
+  @override
+  String syncDangerOutputMode(String channel) {
+    return '$channel: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.';
+  }
+
+  @override
+  String get problemResendOutputMode =>
+      'Send again changes the output mode: the amp changes the gain of this output.';
 }

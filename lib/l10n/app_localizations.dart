@@ -10077,6 +10077,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.'**
   String get bridgeCardNote;
+
+  /// No description provided for @fieldPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'prepared, not yet sent'**
+  String get fieldPrepared;
+
+  /// No description provided for @limiterOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.'**
+  String get limiterOfflineHint;
+
+  /// No description provided for @outputOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline the app does not ask here. The question about the output mode comes when sending in the comparison.'**
+  String get outputOfflineHint;
+
+  /// No description provided for @syncDangerOutputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel}: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.'**
+  String syncDangerOutputMode(String channel);
+
+  /// No description provided for @problemResendOutputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again changes the output mode: the amp changes the gain of this output.'**
+  String get problemResendOutputMode;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

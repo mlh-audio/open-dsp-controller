@@ -280,6 +280,12 @@ abstract final class AppKeys {
   static const eqCompareLegend = ValueKey('eq_compare_legend');
   static const eqPresetLocked = ValueKey('eq_preset_locked');
   static const firPresetLocked = ValueKey('fir_preset_locked');
+  static ValueKey<String> outputOfflineHint(String host, int ch) =>
+      ValueKey('outputOfflineHint-$host-$ch');
+  static ValueKey<String> limiterOfflineHint(String host, int ch) =>
+      ValueKey('limiterOfflineHint-$host-$ch');
+  static ValueKey<String> fieldPrepared(String host, int ch, String field) =>
+      ValueKey('fieldPrepared-$host-$ch-$field');
   static ValueKey<String> limiterPresetLocked(String host, int ch) =>
       ValueKey('limiter_preset_locked_${host}_$ch');
 

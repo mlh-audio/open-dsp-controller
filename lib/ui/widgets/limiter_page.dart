@@ -42,6 +42,8 @@ class LimiterPage extends StatelessWidget {
     required this.channelName,
     this.ratedVrms,
     this.lockedBy,
+    this.offline = false,
+    this.isPrepared,
   });
 
   final Fleet fleet;
@@ -49,6 +51,13 @@ class LimiterPage extends StatelessWidget {
   final int output;
   final SpeakerPresetController presets;
   final String channelName;
+
+  /// Offline work (design v4 11): no questions here (they come when
+  /// sending in the comparison), no live meter, changed values marked.
+  final bool offline;
+
+  /// Offline: whether a value was changed since offline work began.
+  final bool Function(DeviceParameter p)? isPrepared;
 
   /// Rated output voltage the user entered for this amp (class check).
   final double? ratedVrms;
@@ -68,6 +77,8 @@ class LimiterPage extends StatelessWidget {
       ratedVrms: ratedVrms,
       lockedBy: lockedBy,
       limit: presets.speakerLimitOf(device.host, output),
+      offline: offline,
+      isPrepared: isPrepared,
     ),
   );
 }
@@ -82,6 +93,8 @@ class _LimiterBody extends StatelessWidget {
     required this.ratedVrms,
     required this.lockedBy,
     required this.limit,
+    required this.offline,
+    required this.isPrepared,
   });
 
   final Fleet fleet;
@@ -92,6 +105,10 @@ class _LimiterBody extends StatelessWidget {
   final double? ratedVrms;
   final String? lockedBy;
   final SpeakerLimit? limit;
+  final bool offline;
+  final bool Function(DeviceParameter p)? isPrepared;
+
+  bool _prepared(ParameterKind k) => offline && (isPrepared?.call(_p(k)) ?? false);
 
   DeviceParameter _p(ParameterKind k) => DeviceParameter.limiter(k, output);
   double? _d(ParameterKind k) => switch (device.value(_p(k))) {
@@ -171,7 +188,10 @@ class _LimiterBody extends StatelessWidget {
           summary: summary,
           summaryColor: off ? t.error : null,
         ),
-        _ReductionScale(device: device, output: output),
+        if (offline)
+          PageNote(l10n.limiterOfflineHint, key: AppKeys.limiterOfflineHint(host, output))
+        else
+          _ReductionScale(device: device, output: output),
         if (lockedBy != null) ...[
           const SizedBox(height: AppSpace.s),
           Row(
@@ -228,7 +248,7 @@ class _LimiterBody extends StatelessWidget {
     final unit = peak ? 'Vp' : 'Vrms';
     final current = _d(kind);
     final lim = peak ? limit?.peakVp : limit?.rmsVrms;
-    if (lim != null && v > lim + 0.05 && (current == null || v > current + 0.05)) {
+    if (!offline && lim != null && v > lim + 0.05 && (current == null || v > current + 0.05)) {
       String vu(double x) => '${formatNumber(x, locale, decimals: 1)} $unit';
       String w(double x) => formatNumber(_roundPower(x), locale, decimals: 0);
       final ratio = (v / lim) * (v / lim);
@@ -271,7 +291,7 @@ class _LimiterBody extends StatelessWidget {
   Future<void> setOn(BuildContext context, {required bool peak, required bool on}) async {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    if (!on) {
+    if (!on && !offline) {
       final rms = _d(ParameterKind.rmsThreshold);
       final pk = _d(ParameterKind.peakThreshold);
       String v1(double? x) => x == null ? '–' : formatNumber(x, locale, decimals: 1);
@@ -344,7 +364,13 @@ class _LimiterBody extends StatelessWidget {
   }
 
   /// `⚠ Amp hält 50, gesendet 40  [Erneut senden]` for a deviating value.
+  /// Offline it shows "vorbereitet, noch nicht gesendet" instead.
   Widget? deviation(BuildContext context, ParameterKind kind, {int decimals = 0}) {
+    if (offline) {
+      return _prepared(kind)
+          ? PreparedMark(key: AppKeys.fieldPrepared(device.host, output, kind.name))
+          : null;
+    }
     if (device.stateOf(_p(kind)) != ParameterSyncState.deviating) return null;
     final sent = device.targetOf(_p(kind));
     final held = device.value(_p(kind));
@@ -528,6 +554,8 @@ class _RmsCard extends StatelessWidget {
         onChanged: (v) => b.setOn(context, peak: false, on: v),
       ),
       children: [
+        // Offline: the changed on/off state is marked under the title.
+        ?b.deviation(context, ParameterKind.rmsBypass),
         _Row(
           label: l10n.limiterThresholdVrms,
           children: [
@@ -669,6 +697,8 @@ class _PeakCard extends StatelessWidget {
         onChanged: (v) => b.setOn(context, peak: true, on: v),
       ),
       children: [
+        // Offline: the changed on/off state is marked under the title.
+        ?b.deviation(context, ParameterKind.peakBypass),
         _Row(
           label: l10n.limiterThresholdVp,
           children: [
@@ -733,7 +763,7 @@ class _PeakCard extends StatelessWidget {
             ?b.deviation(context, ParameterKind.peakDecay),
           ],
         ),
-        if (unverified)
+        if (unverified && !b.offline)
           _Row(
             key: AppKeys.peakUnverified(host, out),
             label: l10n.limiterInDsp,

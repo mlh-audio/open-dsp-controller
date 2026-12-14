@@ -470,7 +470,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           ),
         );
       case ChainBlock.noiseGate:
-        return GatePage(fleet: fleet, device: device, output: ref.index);
+        return GatePage(
+          fleet: fleet,
+          device: device,
+          output: ref.index,
+          isPrepared: _prepared(device),
+        );
       case ChainBlock.dynamicEq:
         return DeqPage(
           fleet: fleet,
@@ -487,6 +492,8 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           channelName: channelDisplayName(context, device, ref),
           ratedVrms: widget.controller.ratedVrmsOf(device.host),
           lockedBy: _lockedBy(device, ref),
+          offline: _offline,
+          isPrepared: _prepared(device),
         );
       case ChainBlock.output:
         return OutputPage(
@@ -496,6 +503,8 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           channelName: channelDisplayName(context, device, ref),
           channelNameOf: (o) =>
               channelDisplayName(context, device, WorkspaceChannel(ChannelIo.output, o)),
+          offline: _offline,
+          isPrepared: _prepared(device),
         );
     }
   }
@@ -503,6 +512,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
 
 /// Name of the locked speaker preset of an output (limiter lock).
 extension on _ChannelWorkspaceScreenState {
+  bool get _offline => widget.controller.mode == AppMode.offline;
+
+  /// Offline: "vorbereitet" check for the pages; null when online.
+  bool Function(DeviceParameter p)? _prepared(FleetDevice device) =>
+      _offline ? (p) => widget.controller.isPrepared(device.host, p) : null;
+
   String? _lockedBy(FleetDevice device, WorkspaceChannel ref) {
     if (ref.io != ChannelIo.output) return null;
     final lock = widget.controller.speakerPresets.lockOf(device.host, ref.index);
