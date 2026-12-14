@@ -5004,8 +5004,8 @@ abstract class AppLocalizations {
   /// No description provided for @groupDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'The channels keep their current values on the amps. The group EQ bands keep their values.'**
-  String get groupDeleteBody;
+  /// **'{names} keep their current values on the amp, including level and the group EQ bands. Only the shared control goes away.'**
+  String groupDeleteBody(String names);
 
   /// No description provided for @groupLevel.
   ///
@@ -5082,7 +5082,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupNoMembers.
   ///
   /// In en, this message translates to:
-  /// **'No channels yet. Select channels on the overview and choose “Add to group”.'**
+  /// **'No channels yet. “Add channels …” picks them on the overview.'**
   String get groupNoMembers;
 
   /// No description provided for @groupNoMembersShort.
@@ -5100,7 +5100,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupAddChannels.
   ///
   /// In en, this message translates to:
-  /// **'Add channels'**
+  /// **'Add channels …'**
   String get groupAddChannels;
 
   /// No description provided for @groupEq.
@@ -5121,29 +5121,11 @@ abstract class AppLocalizations {
   /// **'uses no bands'**
   String get groupEqNone;
 
-  /// No description provided for @groupEqBandCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Bands for this group'**
-  String get groupEqBandCount;
-
   /// No description provided for @groupEqReserve.
   ///
   /// In en, this message translates to:
   /// **'Choose bands'**
   String get groupEqReserve;
-
-  /// No description provided for @groupEqSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'Bands {list} · change'**
-  String groupEqSlots(String list);
-
-  /// No description provided for @groupEqInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'The group writes only its own bands. Crossover and the other bands stay per channel.'**
-  String get groupEqInfo;
 
   /// No description provided for @groupEqConflicts.
   ///
@@ -5208,7 +5190,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupChooseBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose up to {count}. Bands in use stay untouched on those channels until you take them over.'**
+  /// **'Choose 1 to {count} bands. Bands in use stay untouched on those channels until you take them over.'**
   String groupChooseBody(int count);
 
   /// No description provided for @groupSlotFree.
@@ -8642,6 +8624,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To use on other outputs: “Copy channel” at the top, then paste there.'**
   String get gateCopyNote;
+
+  /// No description provided for @groupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group · {count, plural, =0{no channels} =1{1 channel} other{{count} channels}} in {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}'**
+  String groupSubtitle(int count, int amps);
+
+  /// No description provided for @pageConfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed by the amp {time}'**
+  String pageConfirmedAt(String time);
+
+  /// No description provided for @pageConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'confirmed by the amp'**
+  String get pageConfirmed;
+
+  /// No description provided for @pageSending.
+  ///
+  /// In en, this message translates to:
+  /// **'sending …'**
+  String get pageSending;
+
+  /// No description provided for @pageDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'values differ from the amp'**
+  String get pageDeviating;
+
+  /// No description provided for @pageShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'only in the show'**
+  String get pageShowOnly;
+
+  /// No description provided for @groupMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'More for this group'**
+  String get groupMenu;
+
+  /// No description provided for @groupRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename …'**
+  String get groupRename;
+
+  /// No description provided for @groupRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename group?'**
+  String get groupRenameTitle;
+
+  /// No description provided for @groupRenameConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get groupRenameConfirm;
+
+  /// No description provided for @groupDeleteMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group …'**
+  String get groupDeleteMenu;
+
+  /// No description provided for @groupDeleteBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The group has no channels. Nothing changes on the amp.'**
+  String get groupDeleteBodyEmpty;
+
+  /// No description provided for @groupDeleteUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be undone.'**
+  String get groupDeleteUndo;
+
+  /// No description provided for @groupLevelTrailing.
+  ///
+  /// In en, this message translates to:
+  /// **'relative · spacing stays'**
+  String get groupLevelTrailing;
+
+  /// No description provided for @groupChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get groupChannels;
+
+  /// No description provided for @groupColChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get groupColChannel;
+
+  /// No description provided for @groupColAmpOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp · output'**
+  String get groupColAmpOutput;
+
+  /// No description provided for @groupColChannelAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel · amp'**
+  String get groupColChannelAmp;
+
+  /// No description provided for @groupColState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get groupColState;
+
+  /// No description provided for @groupColEq.
+  ///
+  /// In en, this message translates to:
+  /// **'Group EQ'**
+  String get groupColEq;
+
+  /// No description provided for @groupMemberBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Band {list}} other{Bands {list}}}'**
+  String groupMemberBands(int count, String list);
+
+  /// No description provided for @groupMemberExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'left out'**
+  String get groupMemberExcluded;
+
+  /// No description provided for @groupMemberConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{band {list} in use} other{bands {list} in use}}'**
+  String groupMemberConflict(int count, String list);
+
+  /// No description provided for @groupMemberMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {name}'**
+  String groupMemberMenu(String name);
+
+  /// No description provided for @groupMemberOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open channel'**
+  String get groupMemberOpen;
+
+  /// No description provided for @groupMemberLeaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out of the group EQ'**
+  String get groupMemberLeaveOut;
+
+  /// No description provided for @groupMemberRemoveMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get groupMemberRemoveMenu;
+
+  /// No description provided for @groupEqUses.
+  ///
+  /// In en, this message translates to:
+  /// **'uses {count, plural, =1{band {list}} other{bands {list}}} of every channel'**
+  String groupEqUses(int count, String list);
+
+  /// No description provided for @groupEqNoBands.
+  ///
+  /// In en, this message translates to:
+  /// **'uses no bands yet'**
+  String get groupEqNoBands;
+
+  /// No description provided for @groupEqChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change bands …'**
+  String get groupEqChange;
+
+  /// No description provided for @groupEqNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover and the other bands stay per channel. In the channels the group bands are marked square and dotted. Curve computed, not measured.'**
+  String get groupEqNote;
+
+  /// No description provided for @listAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b}'**
+  String listAnd(String a, String b);
+
+  /// No description provided for @groupColLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get groupColLevel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

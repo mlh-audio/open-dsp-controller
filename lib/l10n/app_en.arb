@@ -1746,7 +1746,7 @@
       }
     }
   },
-  "groupDeleteBody": "The channels keep their current values on the amps. The group EQ bands keep their values.",
+  "groupDeleteBody": "{names} keep their current values on the amp, including level and the group EQ bands. Only the shared control goes away.",
   "groupLevel": "Group level",
   "groupLevelSemantics": "{name} group level, relative",
   "@groupLevelSemantics": {
@@ -1794,7 +1794,7 @@
     }
   },
   "groupRetry": "Retry",
-  "groupNoMembers": "No channels yet. Select channels on the overview and choose “Add to group”.",
+  "groupNoMembers": "No channels yet. “Add channels …” picks them on the overview.",
   "groupNoMembersShort": "No channels yet.",
   "groupMemberRemove": "Remove {name} from the group",
   "@groupMemberRemove": {
@@ -1804,7 +1804,7 @@
       }
     }
   },
-  "groupAddChannels": "Add channels",
+  "groupAddChannels": "Add channels …",
   "groupEq": "Group EQ",
   "groupEqReserved": "{count, plural, =1{uses 1 band} other{uses {count} bands}}",
   "@groupEqReserved": {
@@ -1815,17 +1815,7 @@
     }
   },
   "groupEqNone": "uses no bands",
-  "groupEqBandCount": "Bands for this group",
   "groupEqReserve": "Choose bands",
-  "groupEqSlots": "Bands {list} · change",
-  "@groupEqSlots": {
-    "placeholders": {
-      "list": {
-        "type": "String"
-      }
-    }
-  },
-  "groupEqInfo": "The group writes only its own bands. Crossover and the other bands stay per channel.",
   "groupEqConflicts": "Not written by the group",
   "groupConflictInUse": "{name}: band {slot} is in use ({value}).",
   "@groupConflictInUse": {
@@ -1885,7 +1875,7 @@
   },
   "groupTakeBackIn": "Take back in",
   "groupChooseTitle": "Bands for the group EQ",
-  "groupChooseBody": "Choose up to {count}. Bands in use stay untouched on those channels until you take them over.",
+  "groupChooseBody": "Choose 1 to {count} bands. Bands in use stay untouched on those channels until you take them over.",
   "@groupChooseBody": {
     "placeholders": {
       "count": {
@@ -3746,5 +3736,109 @@
   },
   "gateTurnOff": "Switch gate off",
   "gateFactoryNote": "After a factory reset the gate is on at every output.",
-  "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there."
+  "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there.",
+  "groupSubtitle": "Group · {count, plural, =0{no channels} =1{1 channel} other{{count} channels}} in {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}",
+  "@groupSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "pageConfirmedAt": "confirmed by the amp {time}",
+  "@pageConfirmedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pageConfirmed": "confirmed by the amp",
+  "pageSending": "sending …",
+  "pageDeviating": "values differ from the amp",
+  "pageShowOnly": "only in the show",
+  "groupMenu": "More for this group",
+  "groupRename": "Rename …",
+  "groupRenameTitle": "Rename group?",
+  "groupRenameConfirm": "Rename",
+  "groupDeleteMenu": "Delete group …",
+  "@groupDeleteBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "groupDeleteBodyEmpty": "The group has no channels. Nothing changes on the amp.",
+  "groupDeleteUndo": "Can be undone.",
+  "groupLevelTrailing": "relative · spacing stays",
+  "groupChannels": "Channels",
+  "groupColChannel": "Channel",
+  "groupColAmpOutput": "Amp · output",
+  "groupColChannelAmp": "Channel · amp",
+  "groupColState": "State",
+  "groupColEq": "Group EQ",
+  "groupMemberBands": "{count, plural, =1{Band {list}} other{Bands {list}}}",
+  "@groupMemberBands": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMemberExcluded": "left out",
+  "groupMemberConflict": "{count, plural, =1{band {list} in use} other{bands {list} in use}}",
+  "@groupMemberConflict": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMemberMenu": "More for {name}",
+  "@groupMemberMenu": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMemberOpen": "Open channel",
+  "groupMemberLeaveOut": "Leave out of the group EQ",
+  "groupMemberRemoveMenu": "Remove from group",
+  "groupEqUses": "uses {count, plural, =1{band {list}} other{bands {list}}} of every channel",
+  "@groupEqUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupEqNoBands": "uses no bands yet",
+  "groupEqChange": "Change bands …",
+  "groupEqNote": "Crossover and the other bands stay per channel. In the channels the group bands are marked square and dotted. Curve computed, not measured.",
+  "listAnd": "{a} and {b}",
+  "@listAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "groupColLevel": "Level"
 }

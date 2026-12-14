@@ -531,8 +531,9 @@ abstract final class AppKeys {
   static const groupNameConfirm = ValueKey('btn_group_name_confirm');
   static const groupMoveCancel = ValueKey('btn_group_move_cancel');
   static const groupMoveConfirm = ValueKey('btn_group_move_confirm');
-  static const groupName = ValueKey('group_name');
-  static const groupNameInline = ValueKey('group_name_inline');
+  static const groupMenu = ValueKey('btn_group_menu');
+  static const groupMenuRename = ValueKey('menu_group_rename');
+  static const groupMenuAdd = ValueKey('menu_group_add_channels');
   static const groupDelete = ValueKey('btn_group_delete');
   static const groupDeleteCancel = ValueKey('btn_group_delete_cancel');
   static const groupDeleteConfirm = ValueKey('btn_group_delete_confirm');
@@ -548,14 +549,21 @@ abstract final class AppKeys {
       ValueKey('group_member_state_${id}_$m');
   static ValueKey<String> groupMemberRetry(String id, String m) =>
       ValueKey('btn_group_member_retry_${id}_$m');
+  static ValueKey<String> groupMemberMeter(String id, String m) =>
+      ValueKey('group_member_meter_${id}_$m');
+  static ValueKey<String> groupMemberMenu(String id, String m) =>
+      ValueKey('btn_group_member_menu_${id}_$m');
+  static ValueKey<String> groupMemberOpen(String id, String m) =>
+      ValueKey('menu_group_member_open_${id}_$m');
+  static ValueKey<String> groupMemberLeaveOut(String id, String m) =>
+      ValueKey('menu_group_member_leave_out_${id}_$m');
   static ValueKey<String> groupMemberRemove(String id, String m) =>
       ValueKey('btn_group_member_remove_${id}_$m');
   static ValueKey<String> groupAddChannels(String id) => ValueKey('btn_group_add_channels_$id');
   static ValueKey<String> groupEq(String id) => ValueKey('group_eq_$id');
-  static ValueKey<String> groupEqCount(String id) => ValueKey('group_eq_count_$id');
   static ValueKey<String> groupEqReserve(String id) => ValueKey('btn_group_eq_reserve_$id');
   static ValueKey<String> groupEqChoose(String id) => ValueKey('btn_group_eq_choose_$id');
-  static const groupEqInfo = ValueKey('group_eq_info');
+  static const groupEqNote = ValueKey('group_eq_note');
   static ValueKey<String> groupBand(String id, int slot) => ValueKey('group_band_${id}_$slot');
   static ValueKey<String> groupBandOn(String id, int slot) => ValueKey('group_band_on_${id}_$slot');
   static ValueKey<String> groupBandType(String id, int slot) =>
