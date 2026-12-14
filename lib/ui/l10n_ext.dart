@@ -6,7 +6,6 @@ import '../app/fleet.dart';
 import '../core/core.dart';
 import '../demo/demo_fleet.dart';
 import '../l10n/app_localizations.dart';
-import 'problem_texts.dart';
 
 export '../l10n/app_localizations.dart';
 
@@ -88,65 +87,6 @@ extension AppLocalizationsX on AppLocalizations {
       channelStatus(ChannelStatus.decode(generation, s.statusCode!)),
     ),
   };
-
-  String event(LogEvent e) {
-    final text = switch (e.kind) {
-      // A coded problem reads as its catalogue title.
-      EventKind.problem || EventKind.transportFailed when e.code != null => problemTitle(e.code!),
-      EventKind.modeLive => evModeLive,
-      EventKind.modeDemo => evModeDemo,
-      EventKind.modeOffline => evModeOffline,
-      EventKind.hostAdded => evHostAdded,
-      EventKind.hostRemoved => evHostRemoved,
-      EventKind.transportFailed => evTransportFailed,
-      EventKind.deviceConnecting => healthConnecting,
-      EventKind.deviceNoAnswer => healthNoAnswer,
-      EventKind.deviceOnline => evDeviceOnline,
-      EventKind.deviceInSync => healthInSync,
-      EventKind.deviceOffline => healthOffline,
-      EventKind.deviceError => healthError,
-      EventKind.deviceLocked => healthLocked,
-      EventKind.deviceDeviating => healthDeviating,
-      EventKind.deviceTelemetryStale => healthTelemetryStale,
-      EventKind.deviceUnsupported => evDeviceUnsupported,
-      EventKind.uiLocked => evUiLocked,
-      EventKind.uiUnlocked => evUiUnlocked,
-      EventKind.uiOperate => evUiOperate,
-      EventKind.muteAllJoined => evMuteAllJoined,
-      EventKind.writeConfirmed => evWriteConfirmed,
-      EventKind.writeDeviating => evWriteDeviating,
-      EventKind.writeFailed => evWriteFailed,
-      EventKind.muteAll => evMuteAll,
-      EventKind.unmuteAll => evUnmuteAll,
-      EventKind.mutesRestored => evMutesRestored,
-      EventKind.undone => evUndone,
-      EventKind.redone => evRedone,
-      EventKind.changedOnDevice => paramChangedOnDevice,
-      EventKind.showOpened => evShowOpened,
-      EventKind.showOpenFailed => evShowOpenFailed,
-      EventKind.showSaveFailed => evShowSaveFailed,
-      EventKind.showSaved => evShowSaved,
-      EventKind.showSent => evShowSent,
-      EventKind.showTaken => evShowTaken,
-      EventKind.sceneStored => evSceneStored,
-      EventKind.sceneRecalled => evSceneRecalled,
-      EventKind.sceneNamesCleared => evSceneNamesCleared,
-      EventKind.presetImported => evPresetImported,
-      EventKind.presetExported => evPresetExported,
-      EventKind.networkChanged => evNetworkChanged,
-      EventKind.networkReverted => evNetworkReverted,
-      EventKind.networkNotFound => evNetworkNotFound,
-      EventKind.hostMoved => evHostMoved,
-      EventKind.firLoaded => evFirLoaded,
-      EventKind.firRemoved => evFirRemoved,
-      EventKind.firFailed => evFirFailed,
-      EventKind.speakerPresetApplied => evSpeakerPresetApplied,
-      EventKind.speakerPresetUnlocked => evSpeakerPresetUnlocked,
-      EventKind.speakerPresetLocked => evSpeakerPresetLocked,
-      EventKind.problem => evProblem,
-    };
-    return e.detail == null ? text : '$text: ${e.detail}';
-  }
 
   String discoveryStatus(DiscoveryStatus s) => switch (s) {
     DiscoveryStatus.normal => discNormal,
