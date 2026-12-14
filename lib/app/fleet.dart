@@ -460,6 +460,10 @@ class Fleet extends ChangeNotifier {
   /// Amps being muted because they came back during "mute all".
   final Set<String> _joining = {};
 
+  /// A restore (or unmute all) is being sent. Its own health changes must
+  /// not count as an amp coming back, or it would be muted again.
+  bool _unmuting = false;
+
   bool _discoveryOpen = false;
   int _probesWhileOpen = 0;
 
@@ -1559,11 +1563,17 @@ class Fleet extends ChangeNotifier {
         }
       }
     }
-    final results = await _sendMutes(
-      targets,
-      (d) => {for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): muted},
-      muted ? FleetWriteKind.muteAll : FleetWriteKind.unmuteAll,
-    );
+    if (!muted) _unmuting = true;
+    final List<FleetMuteResult> results;
+    try {
+      results = await _sendMutes(
+        targets,
+        (d) => {for (var ch = 0; ch < 4; ch++) DeviceParameter.mute(ch, ChannelIo.output): muted},
+        muted ? FleetWriteKind.muteAll : FleetWriteKind.unmuteAll,
+      );
+    } finally {
+      if (!muted) _unmuting = false;
+    }
     if (muted) {
       _muteUnconfirmed
         ..clear()
@@ -1584,7 +1594,9 @@ class Fleet extends ChangeNotifier {
   /// Null when nothing had to be done.
   Future<FleetMuteResult?> muteJoining(String host) async {
     final d = _devices[host];
-    if (!_muteAllActive || d == null || !d.controllable || !_joining.add(host)) return null;
+    if (!_muteAllActive || _unmuting || d == null || !d.controllable || !_joining.add(host)) {
+      return null;
+    }
     try {
       final now = List.generate(4, d.outputMuted);
       if (now.every((m) => m == true)) {
@@ -1622,14 +1634,21 @@ class Fleet extends ChangeNotifier {
       for (final d in controllableDevices)
         if (_muteSnapshot.containsKey(d.host)) d,
     ];
-    final results = await _sendMutes(
-      targets,
-      (d) => {
-        for (var ch = 0; ch < 4; ch++)
-          DeviceParameter.mute(ch, ChannelIo.output): _muteSnapshot[d.host]![ch],
-      },
-      FleetWriteKind.unmuteAll,
-    );
+    final snapshot = {for (final d in targets) d.host: _muteSnapshot[d.host]!};
+    _unmuting = true;
+    final List<FleetMuteResult> results;
+    try {
+      results = await _sendMutes(
+        targets,
+        (d) => {
+          for (var ch = 0; ch < 4; ch++)
+            DeviceParameter.mute(ch, ChannelIo.output): snapshot[d.host]![ch],
+        },
+        FleetWriteKind.unmuteAll,
+      );
+    } finally {
+      _unmuting = false;
+    }
     for (final r in results) {
       if (r.ok) _muteSnapshot.remove(r.device.host);
     }

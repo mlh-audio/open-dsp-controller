@@ -165,7 +165,7 @@ void main() {
       expect(gate.decode(amp.image), isFalse);
       await h.tester.ensureVisible(find.byKey(AppKeys.noiseGate(older, 2)));
       await h.settle(const Duration(milliseconds: 100));
-      expect(find.bySemanticsLabel(RegExp(r'^Out 3 Noise gate, off, confirmed$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Out 3 Gate, off, confirmed$')), findsOneWidget);
     });
 
     testApp('newer platform: threshold in dB (single command 87)', (h) async {

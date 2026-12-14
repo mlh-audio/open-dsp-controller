@@ -300,6 +300,77 @@ void main() {
     );
 
     testApp(
+      'workspace routing pending $tag',
+      (h) async {
+        // Design v4 R6b: the older platform collects source changes and
+        // sends them with one button (connection "Automatic" + a level).
+        final host = DemoFleet.hosts[0];
+        await h.openAmpPage(host);
+        await h.tap(find.byKey(AppKeys.sourceItem(host, 0, 3)));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_routing_pending_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace input crossover $tag',
+      (h) async {
+        // The input Weiche page (DECISIONS 3b).
+        await h.openAmpPage(DemoFleet.hosts[0]);
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.tester.ensureVisible(find.byKey(AppKeys.eqPassCard(highPassSlot)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_input_crossover_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace input peq $tag',
+      (h) async {
+        // The input PEQ page (DECISIONS 3c): table on desktop, band
+        // buttons + editor on iPad.
+        await h.openAmpPage(DemoFleet.hosts[0]);
+        await h.tap(find.byKey(AppKeys.block('peq')));
+        await h.tester.ensureVisible(find.byKey(AppKeys.eqGraph));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_input_peq_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace bypass dialog $tag',
+      (h) async {
+        // "Filter überbrücken" with an active high-pass: level 3 question
+        // naming the high-pass and the outputs it protects (mac_32c).
+        await h.openAmpPage(DemoFleet.hosts[0]);
+        await h.tap(find.byKey(AppKeys.block('peq')));
+        await h.tap(find.byKey(AppKeys.eqBypass));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_bypass_dialog_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace matrix $tag',
       (h) async {
         // Design v4 R6a: the central matrix page, opened from the matrix

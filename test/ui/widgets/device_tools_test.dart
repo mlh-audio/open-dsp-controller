@@ -74,7 +74,7 @@ void main() {
     await openSlots(h, older);
     expect(h.controller.fleet!.device(older)!.sceneDirectory!.slotCount, 24);
     expect(
-      find.text('24 memory slots, as the amp reports them. Not yet checked on a real amp.'),
+      find.text('24 memory slots, as the amp reports them. Not yet checked on an amp.'),
       findsOneWidget,
     );
     expect(find.text('Konzert'), findsOneWidget);

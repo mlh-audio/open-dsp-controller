@@ -17,6 +17,7 @@ import 'group_controller.dart';
 import 'log_store.dart';
 import 'network_change.dart';
 import 'next_step.dart';
+import 'pending_imports.dart';
 import 'problem_center.dart';
 import 'scene_controller.dart';
 import 'settings.dart';
@@ -201,6 +202,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   /// Copied channel settings (copy/paste of a whole channel).
   final ChannelClipboard clipboard = ChannelClipboard();
+
+  /// Older-platform source settings waiting for "An Amp senden" (R6b).
+  late final PendingImports pendingImports = PendingImports(live: () => _mode != AppMode.offline)
+    ..addListener(notifyListeners);
 
   final FleetFactory fleetFactory;
   final SettingsStore settingsStore;
@@ -796,6 +801,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     _show = null;
     eq.clear();
     clipboard.clear();
+    pendingImports.clear();
     groups.reset();
     scenes.reset();
     showSync.reset();
@@ -1535,6 +1541,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     problems.dispose();
     eq.dispose();
     clipboard.dispose();
+    pendingImports.dispose();
     groups.dispose();
     scenes.dispose();
     showSync.dispose();

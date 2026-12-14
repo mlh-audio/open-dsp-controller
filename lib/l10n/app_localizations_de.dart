@@ -31,13 +31,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get summaryNoDevices => 'Keine Amps';
 
   @override
-  String get healthInSync => 'synchron';
+  String get healthInSync => 'bestätigt';
 
   @override
   String get healthSending => 'sendet';
 
   @override
-  String get healthDeviating => 'abweichend';
+  String get healthDeviating => 'weicht ab';
 
   @override
   String get healthError => 'Fehler';
@@ -46,7 +46,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthLocked => 'gesperrt';
 
   @override
-  String get healthTelemetryStale => 'Telemetrie veraltet';
+  String get healthTelemetryStale => 'Live-Werte nicht aktuell';
 
   @override
   String get healthOffline => 'offline';
@@ -70,17 +70,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paramSending => 'wird gesendet';
 
   @override
-  String get paramDeviating => 'abweichend';
+  String get paramDeviating => 'weicht ab';
 
   @override
-  String get paramUnverified => 'nicht verifiziert';
+  String get paramUnverified => 'nicht geprüft';
 
   @override
   String get paramChangedOnDevice => 'am Amp geändert';
 
   @override
-  String get unconfirmedFunction =>
-      'Nicht bestätigte Funktion: noch nicht an einem echten Amp geprüft';
+  String get unconfirmedFunction => 'Noch nicht am Amp geprüft';
 
   @override
   String get condActive => 'Aktiv';
@@ -92,7 +91,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get condFault => 'Schutz / Fehler';
 
   @override
-  String get condOpenLoad => 'Keine Last (Hinweis)';
+  String get condOpenLoad => 'Keine Last';
 
   @override
   String get condWarning => 'Warnung';
@@ -113,13 +112,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get condPowerError => 'Netzteilfehler';
 
   @override
-  String get condIdle => 'Leerlauf';
+  String get condIdle => 'Bereit';
 
   @override
   String get condOverTemperature => 'Übertemperatur';
 
   @override
-  String get condLimiting => 'Begrenzung aktiv';
+  String get condLimiting => 'Limiter greift';
 
   @override
   String get condSleep => 'Ruhezustand';
@@ -135,13 +134,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get platformOlder => 'Ältere Plattform';
+  String get platformOlder => 'Firmware 1.18';
 
   @override
-  String get platformNewer => 'Neuere Plattform';
+  String get platformNewer => 'Firmware 1.19';
 
   @override
-  String get platformUnknown => 'Plattform unbekannt';
+  String get platformUnknown => 'Firmware unbekannt';
 
   @override
   String get emptyLiveTitle => 'Noch keine Amps';
@@ -185,13 +184,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scenarioDeviating => 'Abweichende Werte';
 
   @override
-  String get scenarioUnverifiedPeak => 'Peak-Limiter nicht verifiziert';
+  String get scenarioUnverifiedPeak => 'Peak-Limiter nicht geprüft';
 
   @override
-  String get scenarioForeignLock => 'Import durch anderes Steuerprogramm';
+  String get scenarioForeignLock => 'Andere Software überträgt gerade';
 
   @override
-  String get scenarioTelemetryStale => 'Telemetrie veraltet';
+  String get scenarioTelemetryStale => 'Live-Werte nicht aktuell';
 
   @override
   String get scenarioOffline => 'Offline';
@@ -237,32 +236,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsFunctions => 'Funktionen';
 
   @override
-  String get settingsShowUnconfirmed => 'Nicht bestätigte Funktionen anzeigen';
+  String get settingsShowUnconfirmed => 'Ungeprüfte Funktionen anzeigen';
 
   @override
   String get settingsShowUnconfirmedHint =>
-      'Zum Beispiel den Dynamic-EQ-Editor. Standardmäßig aus.';
+      'Funktionen, die noch nicht am Amp geprüft sind, zum Beispiel der Dyn.-EQ-Editor. Standardmäßig aus.';
 
   @override
   String get settingsFirMute => 'Kanal beim Laden eines FIR stummschalten';
 
   @override
-  String get settingsLegacyConversion => 'Dateien der älteren Plattform auf der neueren';
-
-  @override
-  String get conversionFirmware => 'Firmware konvertiert';
-
-  @override
-  String get conversionLiteral => 'Werte wörtlich übernehmen';
-
-  @override
   String get settingsDiagnostics => 'Diagnose';
 
   @override
-  String get settingsCopyLog => 'Ereignisprotokoll kopieren';
+  String get settingsCopyLog => 'Protokoll kopieren';
 
   @override
-  String get logCopied => 'Ereignisprotokoll kopiert';
+  String get logCopied => 'Protokoll kopiert';
 
   @override
   String get settingsAboutLicences => 'Über und Lizenzen';
@@ -272,7 +262,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einstellungen werden auf diesem Computer bzw. iPad gespeichert und bleiben nach dem Beenden erhalten.';
 
   @override
-  String get aboutDescription => 'Steuerung für 4-Kanal-DSP-Endstufen.';
+  String get aboutDescription => 'Steuerung für DSP-Amps mit 4 Kanälen.';
 
   @override
   String aboutVersion(String version, String build) {
@@ -300,13 +290,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventLogOnlyProblems => 'Nur Probleme';
 
   @override
-  String get eventLogClear => 'Leeren';
+  String get eventLogClear => 'Ansicht leeren';
 
   @override
-  String get eventLogShow => 'Ereignisprotokoll anzeigen';
+  String get eventLogShow => 'Protokoll öffnen';
 
   @override
-  String get eventLogHide => 'Ereignisprotokoll ausblenden';
+  String get eventLogHide => 'Protokoll schließen';
 
   @override
   String get evModeLive => 'Live-Modus gestartet';
@@ -327,7 +317,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evDeviceOnline => 'Online';
 
   @override
-  String get evDeviceUnsupported => 'Plattform nicht unterstützt, es wird nichts gesendet';
+  String get evDeviceUnsupported => 'Firmware nicht unterstützt, es wird nichts gesendet';
 
   @override
   String get evUiLocked => 'Bediensperre: Gesperrt (nur ansehen)';
@@ -392,7 +382,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get discoveryIpProblemHint =>
-      'Der Amp meldet ein Problem mit seiner IP-Adresse (z. B. link-lokale Adresse oder anderes Subnetz). Die App versucht trotzdem, ihn zu öffnen; ein Amp der neueren Plattform kann mit „Netzwerk einrichten“ eine neue Einstellung bekommen.';
+      'Der Amp meldet ein Problem mit seiner IP-Adresse (z. B. link-lokale Adresse oder anderes Subnetz). Die App versucht trotzdem, ihn zu öffnen; ein Amp mit Firmware 1.19 kann mit „Netzwerk einrichten“ eine neue Einstellung bekommen.';
 
   @override
   String discoveryLastSeen(int seconds) {
@@ -456,16 +446,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get colGr => 'GR';
 
   @override
-  String get colVpk => 'Vpk';
+  String get colVpk => 'Vp';
 
   @override
   String get colAmps => 'A';
 
   @override
-  String get colLoad => 'Ω gesch.';
+  String get colLoad => 'Last Ω';
 
   @override
-  String get colTemp => 'Temp';
+  String get colTemp => '°C';
 
   @override
   String get colStatus => 'Status';
@@ -477,10 +467,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get colMute => 'M';
 
   @override
-  String get loadEstimateHint => 'Lastschätzung V/A, nur über 0,1 A; nicht bestätigt';
+  String get loadEstimateHint =>
+      'Last geschätzt aus Spannung und Strom, erst ab 0,1 A. Noch nicht am Amp geprüft.';
 
   @override
-  String get tempUnitHint => 'Einheit auf Hardware nicht bestätigt';
+  String get tempUnitHint => 'Einheit noch nicht am Amp geprüft';
 
   @override
   String get grHint => 'Pegelreduktion des Limiters in dB (0 = keine)';
@@ -502,23 +493,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get valueOff => 'aus';
 
   @override
-  String gainClass(int value) {
-    return 'Klasse G$value';
-  }
-
-  @override
   String ioLayout(int inputs, int outputs) {
-    return '$inputs ein / $outputs aus';
-  }
-
-  @override
-  String sceneLabel(String name) {
-    return 'Szene „$name“';
+    return '$inputs Eingänge · $outputs Ausgänge';
   }
 
   @override
   String psuTemp(String value) {
-    return 'Netzteil $value°';
+    return 'Netzteil $value °C';
   }
 
   @override
@@ -556,7 +537,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evWriteConfirmed => 'Bestätigt';
 
   @override
-  String get evWriteDeviating => 'Amp hat einen anderen Wert behalten';
+  String get evWriteDeviating => 'Wert weicht ab';
 
   @override
   String get evWriteFailed => 'Nicht bestätigt';
@@ -578,7 +559,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get openWorkspace => 'Kanalansicht öffnen';
+  String get openWorkspace => 'Amp-Seite öffnen';
 
   @override
   String get workspaceBack => 'Übersicht';
@@ -661,30 +642,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get priorityTitle => 'Prioritätskette';
+  String get priorityFirst => '1. Quelle';
 
   @override
-  String get priorityFirst => 'Erste';
-
-  @override
-  String get prioritySecond => 'Zweite';
+  String get prioritySecond => '2. Quelle';
 
   @override
   String get priorityBackup => 'Reserve';
 
   @override
-  String get priorityThreshold => 'Umschalten unter';
+  String get priorityThreshold => 'Schwelle';
 
   @override
-  String priorityFlow(String first, String second, String backup, String threshold) {
-    return '$first → $second → $backup · umschalten unter $threshold dB';
+  String priorityFlow(String first, String second, String backup) {
+    return '$first → $second → $backup';
   }
 
   @override
-  String get priorityThresholdHint => 'Einheit dB angenommen, auf Hardware nicht bestätigt';
+  String get priorityThresholdHint => 'Einheit dB angenommen, noch nicht am Amp geprüft.';
 
   @override
-  String get gainMatchTitle => 'Pegelanpassung je Quelle';
+  String get gainMatchTitle => 'Quellenabgleich';
 
   @override
   String gainMatchSemantics(String source, String field) {
@@ -692,12 +670,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get importHint =>
-      'Name, Quelle, Prioritäten und Pegelanpassung haben keinen bekannten Einzelbefehl. Sie werden als vollständiger geprüfter Import gesendet (Workaround): Der Amp ist dabei etwa eine Sekunde gesperrt, aktive Peak-Limiter gelten danach als ungeprüft.';
-
-  @override
   String get readOnlyPriorities =>
-      'Diese Plattform übernimmt die Prioritätskette nicht aus einem Import, und ein Einzelbefehl ist nicht bekannt. Sie wird deshalb nur angezeigt.';
+      'Die Umschaltung bei Signalausfall kann die App bei diesem Amp nicht ändern, dafür ist kein Befehl bekannt. Sie wird nur angezeigt.';
 
   @override
   String get matrixHint =>
@@ -837,7 +811,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blockMatrix => 'Matrix';
 
   @override
-  String get blockHpLp => 'HP / LP';
+  String get blockHpLp => 'Weiche';
 
   @override
   String get blockPeq => 'PEQ';
@@ -870,10 +844,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get chainFirActive => 'aktiv';
+  String get chainFirActive => 'an';
 
   @override
-  String get chainFirBypassed => 'umgangen';
+  String get chainFirBypassed => 'aus';
 
   @override
   String chainLimiter(String rms, String peak) {
@@ -977,11 +951,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ampLocationSemantics(String location) {
-    return 'Ort, $location. Doppelklick oder lange drücken zum Bearbeiten.';
+    return 'Standort, $location. Doppelklick oder lange drücken zum Bearbeiten.';
   }
 
   @override
-  String get addLocation => 'Ort hinzufügen';
+  String get addLocation => 'Standort hinzufügen';
 
   @override
   String get nextStep => 'Nächster Schritt';
@@ -1034,11 +1008,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemNetPortInUseCause =>
-      'Ein anderes Programm auf diesem Rechner nutzt den Steuer-Port (UDP 45454) schon, oft die Software des Herstellers oder ein zweites Fenster dieser App.';
+      'Ein anderes Programm auf diesem Rechner nutzt den Steuer-Port schon, oft die Software des Herstellers oder ein zweites Fenster dieser App.';
 
   @override
   String get problemNetPortInUseAction =>
-      'Beende das andere Programm und tippe dann auf Erneut versuchen.';
+      'Beende das andere Programm und wähle dann „Erneut versuchen“.';
 
   @override
   String get problemNetBindFailedTitle => 'Netzwerk konnte nicht geöffnet werden';
@@ -1049,7 +1023,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemNetBindFailedAction =>
-      'Prüfe, ob ein Netzwerk verbunden ist, und tippe auf Erneut versuchen. Passiert es wieder, speichere eine Diagnosedatei und schicke sie an den Support.';
+      'Prüfe, ob ein Netzwerk verbunden ist, und wähle „Erneut versuchen“. Passiert es wieder, speichere eine Diagnosedatei und schicke sie an den Support.';
 
   @override
   String get problemNetNoInterfaceTitle => 'Kein Netzwerk verbunden';
@@ -1093,7 +1067,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemNetSocketLostAction =>
-      'Tippe auf Erneut versuchen, um das Netzwerk neu zu öffnen. Deine Show bleibt offen.';
+      'Wähle „Erneut versuchen“, um das Netzwerk neu zu öffnen. Deine Show bleibt offen.';
 
   @override
   String get problemDiscNothingFoundTitle => 'Keine Amps gefunden';
@@ -1126,7 +1100,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemDiscIpProblemAction =>
-      'Gib dem Amp eine Adresse, die zum Netzwerk passt: auf seiner Amp-Seite (Netzwerk) oder, wenn er sich nicht öffnen lässt, mit „Netzwerk einrichten“ in der Suche (neuere Plattform).';
+      'Gib dem Amp eine Adresse, die zum Netzwerk passt: auf seiner Amp-Seite (Netzwerk) oder, wenn er sich nicht öffnen lässt, mit „Netzwerk einrichten“ in der Suche (Firmware 1.19).';
 
   @override
   String get problemDiscDuplicateIpTitle => 'Zwei Amps mit derselben IP-Adresse';
@@ -1159,7 +1133,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemDevNoAnswerAction =>
-      'Prüfe Strom, Kabel und IP-Adresse und tippe dann auf Erneut versuchen.';
+      'Prüfe Strom, Kabel und IP-Adresse und wähle dann „Erneut verbinden“.';
 
   @override
   String get problemDevConnectSlowTitle => 'Verbinden dauert lange';
@@ -1249,11 +1223,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nutze für diesen Amp die Software des Herstellers oder schicke eine Diagnosedatei an den Support.';
 
   @override
-  String get problemDevClassMismatchTitle => 'Leistungsklasse passt nicht';
+  String get problemDevClassMismatchTitle => 'Leistung des Amps passt nicht';
 
   @override
   String get problemDevClassMismatchCause =>
-      'Die Leistungsklasse des Amps weicht von der in der Show oder im Preset ab. Limiter- und Gain-Werte passen eventuell nicht.';
+      'Die Leistung des Amps (maximale Ausgangsspannung) weicht von der in der Show oder im Preset ab. Limiter- und Pegelwerte passen eventuell nicht.';
 
   @override
   String get problemDevClassMismatchAction =>
@@ -1311,7 +1285,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemDevStateUndecodableAction =>
-      'Tippe auf Erneut versuchen. Bleibt es, speichere eine Diagnosedatei und schicke sie an den Support.';
+      'Warte einen Moment. Bleibt es, speichere eine Diagnosedatei und schicke sie an den Support.';
 
   @override
   String get problemDevResumedTitle => 'App fortgesetzt';
@@ -1346,7 +1320,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Setze den Wert erneut oder warte auf das nächste automatische Lesen.';
 
   @override
-  String get problemWriteDeviatingTitle => 'Amp hat anderen Wert';
+  String get problemWriteDeviatingTitle => 'Wert weicht ab';
 
   @override
   String get problemWriteDeviatingCause =>
@@ -1394,7 +1368,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemWriteBlockedPlatformCause =>
-      'Diese Einstellung gibt es nur auf der anderen Amp-Plattform.';
+      'Diese Einstellung gibt es nur bei der anderen Firmware (1.18 oder 1.19).';
 
   @override
   String get problemWriteBlockedPlatformAction => 'Nichts zu tun.';
@@ -1404,7 +1378,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemWriteNotTakenByImportCause =>
-      'Diese Plattform übernimmt die Einstellung nicht aus einer Preset-Übertragung, und ein direkter Befehl dafür ist noch nicht bekannt. Die App zeigt den Wert, kann ihn aber nicht ändern.';
+      'Bei dieser Firmware kann die App die Einstellung nicht senden, ein Befehl dafür ist noch nicht bekannt. Die App zeigt den Wert, kann ihn aber nicht ändern.';
 
   @override
   String get problemWriteNotTakenByImportAction =>
@@ -1448,18 +1422,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemLimPeakUnverifiedCause =>
-      'Bekannte Einschränkung der älteren Plattform: eine Peak-Limiter-Änderung kann nicht zurückgelesen werden, deshalb kann die App nicht bestätigen, dass sie wirkt.';
+      'Bekannte Einschränkung bei Firmware 1.18: Eine Änderung am Peak-Limiter lässt sich nicht zurücklesen, deshalb kann die App nicht bestätigen, dass sie wirkt.';
 
   @override
   String get problemLimPeakUnverifiedAction =>
-      'Nutze Neu schreiben am Kanal, um den Limiter erneut zu senden. Prüfe die Ausgabe am Amp, wenn es darauf ankommt.';
+      'Wähle „Erneut schreiben“ am Kanal, um den Limiter erneut zu senden. Prüfe die Ausgabe am Amp, wenn es darauf ankommt.';
 
   @override
   String get problemLimAboveClassMaxTitle => 'Limiter über dem Maximum';
 
   @override
   String get problemLimAboveClassMaxCause =>
-      'Der Limiter-Wert liegt über dem, was die Leistungsklasse dieses Amps erlaubt. Es wurde nichts gesendet.';
+      'Der Limiter-Wert liegt über dem, was die Leistung dieses Amps erlaubt. Es wurde nichts gesendet.';
 
   @override
   String get problemLimAboveClassMaxAction =>
@@ -1532,7 +1506,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Prüfe Belüftung und Luftstrom und reduziere den Pegel. Der Kanal kommt zurück, wenn er abgekühlt ist.';
 
   @override
-  String get problemChOpenLoadTitle => 'Kein Lautsprecher erkannt';
+  String get problemChOpenLoadTitle => 'Keine Last erkannt';
 
   @override
   String get problemChOpenLoadCause =>
@@ -1575,26 +1549,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sieh auf das Display des Amps. Schicke eine Diagnosedatei, damit der Support diesen Status ergänzen kann.';
 
   @override
-  String get problemImportPlatformMismatchTitle => 'Preset ist für die andere Plattform';
+  String get problemImportPlatformMismatchTitle => 'Preset ist für die andere Firmware';
 
   @override
   String get problemImportPlatformMismatchCause =>
-      'Diese Preset-Datei wurde für die andere Amp-Plattform erstellt. Es wurde nichts gesendet.';
+      'Diese Preset-Datei wurde für die andere Firmware erstellt (1.18 oder 1.19). Es wurde nichts gesendet.';
 
   @override
   String get problemImportPlatformMismatchAction =>
-      'Öffne ein Preset, das für die Plattform dieses Amps erstellt wurde.';
+      'Öffne ein Preset, das für die Firmware dieses Amps erstellt wurde.';
 
   @override
   String get problemImportV119AsV118Title => 'Preset zu neu für diesen Amp';
 
   @override
   String get problemImportV119AsV118Cause =>
-      'Dieses Preset stammt von der neueren Plattform und kann nicht für die ältere umgewandelt werden. Es wurde nichts gesendet.';
+      'Dieses Preset ist für Firmware 1.19 und lässt sich nicht für 1.18 umwandeln. Es wurde nichts gesendet.';
 
   @override
-  String get problemImportV119AsV118Action =>
-      'Nutze ein Preset, das für die ältere Plattform erstellt wurde.';
+  String get problemImportV119AsV118Action => 'Nutze ein Preset für Firmware 1.18.';
 
   @override
   String get problemImportPresetInvalidTitle => 'Preset enthält ungültige Werte';
@@ -1633,7 +1606,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemImportFieldsIgnoredCause =>
-      'Diese Plattform ignoriert einige Felder einer Preset-Übertragung (bekannte Einschränkung). Sie behalten ihren aktuellen Wert am Amp.';
+      'Diese Firmware übernimmt einige Felder einer Preset-Übertragung nicht (bekannte Einschränkung). Sie behalten ihren aktuellen Wert am Amp.';
 
   @override
   String get problemImportFieldsIgnoredAction =>
@@ -1644,48 +1617,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemImportConvertedCause =>
-      'Das Preset stammt von der älteren Plattform und wurde für diesen Amp umgewandelt. Der Amp passt beim Übernehmen eventuell einige Pegel an.';
+      'Das Preset ist für Firmware 1.18 und wurde für diesen Amp angepasst. Der Amp passt beim Übernehmen eventuell einige Pegel an.';
 
   @override
   String get problemImportConvertedAction => 'Prüfe Pegel und Limiter nach der Übertragung.';
 
   @override
-  String get problemSceneDirUnreadableTitle => 'Szenenliste nicht lesbar';
+  String get problemSceneDirUnreadableTitle => 'Speicherplätze nicht lesbar';
 
   @override
   String get problemSceneDirUnreadableCause =>
-      'Die Liste der am Amp gespeicherten Szenen konnte nicht gelesen werden.';
+      'Die Liste der Speicherplätze im Amp konnte nicht gelesen werden.';
 
   @override
   String get problemSceneDirUnreadableAction => 'Prüfe die Verbindung und versuche es erneut.';
 
   @override
-  String get problemSceneSlotEmptyTitle => 'Szenenplatz ist leer';
+  String get problemSceneSlotEmptyTitle => 'Speicherplatz ist leer';
 
   @override
   String get problemSceneSlotEmptyCause =>
-      'Auf diesem Speicherplatz ist am Amp keine Szene gespeichert. Es wurde nichts abgerufen.';
+      'Auf diesem Speicherplatz ist am Amp nichts gespeichert. Es wurde nichts abgerufen.';
 
   @override
-  String get problemSceneSlotEmptyAction => 'Wähle einen Speicherplatz mit gespeicherter Szene.';
+  String get problemSceneSlotEmptyAction =>
+      'Wähle einen Speicherplatz, auf dem etwas gespeichert ist.';
 
   @override
-  String get problemSceneSlotErasedRestoredTitle => 'Leere Szene, Zustand wiederhergestellt';
+  String get problemSceneSlotErasedRestoredTitle =>
+      'Leerer Speicherplatz, Zustand wiederhergestellt';
 
   @override
   String get problemSceneSlotErasedRestoredCause =>
-      'Der Speicherplatz enthielt eine gelöschte Szene, die die Limiter des Amps geleert hätte. Die App hat den vorherigen Zustand wiederhergestellt.';
+      'Der Speicherplatz war gelöscht und hätte die Limiter des Amps geleert. Die App hat den vorherigen Zustand wiederhergestellt.';
 
   @override
   String get problemSceneSlotErasedRestoredAction =>
-      'Prüfe die Limiter des Amps und speichere dann eine gültige Szene auf diesen Speicherplatz.';
+      'Prüfe die Limiter des Amps und speichere dann einen gültigen Stand auf diesen Speicherplatz.';
 
   @override
-  String get problemSceneSlotErasedNotRestoredTitle => 'Leere Szene, Limiter evtl. aus';
+  String get problemSceneSlotErasedNotRestoredTitle => 'Leerer Speicherplatz, Limiter evtl. aus';
 
   @override
   String get problemSceneSlotErasedNotRestoredCause =>
-      'Der Speicherplatz enthielt eine gelöschte Szene, und das Wiederherstellen des vorherigen Zustands ist fehlgeschlagen. Die Limiter des Amps sind eventuell geleert.';
+      'Der Speicherplatz war gelöscht, und das Wiederherstellen des vorherigen Zustands ist fehlgeschlagen. Die Limiter des Amps sind eventuell geleert.';
 
   @override
   String get problemSceneSlotErasedNotRestoredAction =>
@@ -1700,7 +1675,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemSceneSaveUnconfirmedAction =>
-      'Speichere die Szene erneut und prüfe die Szenenliste.';
+      'Speichere die Szene erneut und prüfe die Speicherplätze im Amp.';
 
   @override
   String get problemFirFileInvalidTitle => 'FIR-Datei nicht nutzbar';
@@ -1934,7 +1909,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get problemsEmpty => 'Alles in Ordnung. Gelöste Probleme bleiben im Protokoll.';
 
   @override
-  String get problemsFullLog => 'Ganzes Protokoll';
+  String get problemsFullLog => 'Protokoll öffnen';
 
   @override
   String problemSince(String time) {
@@ -1969,10 +1944,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get problemShowMe => 'Zur Stelle';
 
   @override
-  String get problemAcceptDevice => 'Wert des Amps übernehmen';
+  String get problemAcceptDevice => 'Amp-Wert übernehmen';
 
   @override
-  String get problemSetAgain => 'Erneut setzen';
+  String get problemSetAgain => 'Erneut senden';
 
   @override
   String get diagSave => 'Diagnosedatei speichern';
@@ -1993,7 +1968,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get factParameter => 'Einstellung';
 
   @override
-  String get factRequested => 'Gesetzt';
+  String get factRequested => 'Gesendet';
 
   @override
   String get factDeviceValue => 'Amp meldet';
@@ -2037,7 +2012,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eqComputed => 'berechnet · 48 kHz angenommen';
+  String get eqComputed => 'berechnet, nicht gemessen · 48 kHz';
 
   @override
   String get eqComputedShort => 'berechnet';
@@ -2046,13 +2021,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eqViewPhase => 'Phase';
 
   @override
-  String get eqViewGroupDelay => 'Gruppenlaufzeit';
+  String get eqViewGroupDelay => 'Laufzeit';
 
   @override
-  String get eqBypass => 'Bypass';
+  String get eqBypass => 'Filter überbrücken';
 
   @override
-  String get eqBypassed => 'EQ überbrückt: die Kurve zeigt die Bänder, der Kanal umgeht sie';
+  String get eqBypassed =>
+      'Filter überbrückt: Die Kurve zeigt die Bänder, der Kanal umgeht Weiche und PEQ.';
 
   @override
   String eqRange(int db) {
@@ -2082,7 +2058,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eqNotInModel =>
-      'Wirkt bei diesem Typ nicht in der berechneten Kurve (Nutzung im Amp noch unbestätigt)';
+      'Wirkt bei diesem Typ nicht in der berechneten Kurve (Wirkung im Amp noch nicht geprüft)';
 
   @override
   String get eqFamilyButterworth => 'Butterworth';
@@ -2138,7 +2114,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String eqDeviating(String set, String amp) {
-    return 'Gesetzt $set · Amp hält $amp';
+    return 'Gesendet $set · Amp hält $amp';
   }
 
   @override
@@ -2187,7 +2163,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eqPasteHpLp => 'Hoch- und Tiefpass einschließen (Weiche)';
+  String get eqPasteHpLp => 'Weiche einschließen (Hoch- und Tiefpass)';
 
   @override
   String get eqPasteNothing => 'Die Bänder sind schon gleich.';
@@ -2219,20 +2195,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eqIncludesDelay => 'inkl. Delay und Polarität';
 
   @override
-  String get blockNoiseGate => 'Noise Gate';
+  String get blockNoiseGate => 'Gate';
 
   @override
   String get blockDynamicEq => 'Dyn. EQ';
 
   @override
-  String get rangesPlaceholder =>
-      'Wertebereiche sind Platzhalter (Emulator bzw. App-Grenzen), nicht am echten Amp bestätigt.';
+  String get rangesPlaceholder => 'Wertebereiche noch nicht am Amp geprüft.';
 
   @override
-  String get limiterActive => 'aktiv';
+  String get limiterActive => 'an';
 
   @override
-  String get limiterBypassed => 'umgangen';
+  String get limiterBypassed => 'aus';
 
   @override
   String get limiterThresholdVrms => 'Schwelle';
@@ -2305,7 +2280,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noiseGateFixed =>
-      'Schwelle und Zeiten sind im Amp fest (etwa −84 dBFS, abgeleitet) und nicht einstellbar.';
+      'Schwelle und Zeiten sind fest im Amp, Schwelle etwa −84 dBFS (noch nicht am Amp geprüft). Bei diesem Amp nicht einstellbar.';
 
   @override
   String get noiseGateFactory =>
@@ -2315,7 +2290,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get outputMode => 'Ausgangsmodus';
 
   @override
-  String get outputLoad => 'Last';
+  String get outputLoad => 'Nennimpedanz';
 
   @override
   String outputPolarityInfo(String value) {
@@ -2324,7 +2299,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get outputModeImportNote =>
-      'Ein Moduswechsel wird bei diesem Amp über einen vollständigen, geprüften Import geschrieben (Workaround): Der Amp ist dafür etwa eine Sekunde gesperrt, Peak-Limiter sind danach unbestätigt.';
+      'Bei diesem Amp sendet die App einen Moduswechsel als komplette Übertragung. Der Amp ist dabei etwa 1 Sekunde gesperrt, der Ton kann so lange aussetzen. Peak-Limiter gelten danach als nicht geprüft.';
 
   @override
   String get outputLoadNote => 'Nennimpedanz des Lautsprechers, wie im Amp gespeichert.';
@@ -2343,11 +2318,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get outputModeEffectHp =>
-      'Der Amp setzt dabei auch den Hochpass dieses Ausgangs auf 100 Hz (im Emulator beobachtet).';
+      'Der Amp setzt dabei auch den Hochpass dieses Ausgangs auf 100 Hz (noch nicht am Amp geprüft).';
 
   @override
   String get outputModeEffectImport =>
-      'Wird über einen vollständigen, geprüften Import geschrieben (Workaround); Peak-Limiter sind danach unbestätigt.';
+      'Der Ton kann etwa 1 Sekunde aussetzen (komplette Übertragung). Peak-Limiter gelten danach als nicht geprüft.';
 
   @override
   String outputModeConfirmTitle(String amp, String channel, String mode) {
@@ -2371,7 +2346,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deqUnconfirmed =>
-      'Unbestätigte Funktion: Der Amp speichert diese Werte, aber ihre Wirkung ist an keinem echten Amp geprüft. Punkte und Trennfrequenzen werden roh angezeigt.';
+      'Noch nicht am Amp geprüft: Der Amp speichert diese Werte, aber ihre Wirkung ist unbekannt. Punkte und Trennfrequenzen werden roh angezeigt.';
 
   @override
   String get deqPoints => 'Punkte';
@@ -2389,32 +2364,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deviceSegment => 'Amp';
 
   @override
-  String get deviceOperation => 'Bedienung';
-
-  @override
   String get rotaryLock => 'Drehgeber-Sperre';
 
   @override
-  String get rotaryLocked => 'gesperrt';
-
-  @override
-  String get rotaryFree => 'frei';
-
-  @override
   String get rotaryLockImportNote =>
-      'Wird bei diesem Amp über einen vollständigen, geprüften Import geschrieben (Workaround).';
+      'Bei diesem Amp sendet die App das als komplette Übertragung; der Ton kann etwa 1 Sekunde aussetzen.';
 
   @override
   String get rotaryLockNotTaken =>
-      'Dieser Amp übernimmt die Drehgeber-Sperre nicht von der App (für diese Plattform ist kein Befehl bekannt). Angezeigt wird, was der Amp meldet.';
+      'Dieser Amp übernimmt die Drehgeber-Sperre nicht von der App (für diese Firmware ist kein Befehl bekannt). Angezeigt wird, was der Amp meldet.';
 
   @override
   String ampField(String amp, String field) {
     return '$amp $field';
   }
-
-  @override
-  String get standbyNote => 'Standby schaltet alle vier Ausgänge stumm; die Einstellungen bleiben.';
 
   @override
   String get deviceNotControllable =>
@@ -2438,16 +2401,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get identifyOff => 'aus';
-
-  @override
   String identifySemantics(String amp, String status) {
     return '$amp identifizieren, $status';
-  }
-
-  @override
-  String identifyNote(int seconds) {
-    return 'Die App schaltet es nach $seconds s wieder aus. Was der Amp dabei anzeigt, ist an keinem echten Amp geprüft.';
   }
 
   @override
@@ -2466,11 +2421,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deviceRunTime => 'Betriebsstunden';
 
   @override
-  String runTime(int hours, int minutes) {
-    return '$hours h $minutes min';
-  }
-
-  @override
   String get deviceMac => 'MAC';
 
   @override
@@ -2478,10 +2428,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deviceInfoFailed => 'Amp-Daten konnten nicht gelesen werden.';
-
-  @override
-  String get deviceInfoNote =>
-      'Vom Amp gelesen, nie geschrieben (Werksdaten). Ob die Stunden im Standby weiterzählen, ist offen.';
 
   @override
   String get evFirLoaded => 'FIR geladen';
@@ -2504,7 +2450,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get firBypassedHint => 'Umgangen: Der geladene FIR wirkt erst, wenn du ihn aktivierst.';
+  String get firBypassedHint => 'Aus: Der geladene FIR wirkt erst, wenn du ihn einschaltest.';
 
   @override
   String get firLoadFile => 'Datei laden …';
@@ -2609,13 +2555,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get firComputed => 'Kurve aus den Taps berechnet · 48 kHz angenommen';
+  String get firComputed => 'Kurve aus den Taps berechnet, nicht gemessen · 48 kHz';
 
   @override
   String get firStoredInAmp => 'Im Amp gespeichert, unabhängig von Szenen.';
 
   @override
-  String get firStillBypassed => 'Der FIR ist noch umgangen. Aktiviere ihn, damit er wirkt.';
+  String get firStillBypassed => 'Der FIR ist noch aus. Schalte ihn ein, damit er wirkt.';
 
   @override
   String eqFirCurve(String state) {
@@ -2623,7 +2569,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eqTitleCrossover => 'Weiche (HP/LP) und EQ';
+  String get eqTitleCrossover => 'Weiche und PEQ';
 
   @override
   String eqFirLatency(String ms) {
@@ -2660,10 +2606,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get networkEdit => 'Netzwerk ändern …';
 
   @override
-  String get networkNote =>
-      'Wird wie in der Herstellersoftware gesendet: als Broadcast, den nur der Amp mit dieser MAC übernimmt. Wann der Amp die Einstellung anwendet und ob sie nach einem Neustart bleibt, ist an keinem echten Amp bestätigt.';
-
-  @override
   String get networkReadFailed =>
       'Die Netzwerkeinstellung konnte nicht gelesen werden. Zum Ändern braucht die App die aktuelle Einstellung als Weg zurück.';
 
@@ -2678,7 +2620,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get networkDhcpNote =>
-      'Der Amp holt sich eine Adresse vom DHCP-Server im Netzwerk. Ohne DHCP-Server bekommt er eventuell eine link-lokale Adresse (169.254.x.x, unbestätigt).';
+      'Der Amp holt sich eine Adresse vom DHCP-Server im Netzwerk. Ohne DHCP-Server bekommt er eventuell eine link-lokale Adresse (169.254.x.x, noch nicht am Amp geprüft).';
 
   @override
   String get networkGatewayHint => '0.0.0.0 = kein Gateway';
@@ -2748,7 +2690,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get networkConfirmUnconfirmed =>
-      'An einem echten Amp noch nicht bestätigt: wann er die Einstellung übernimmt (sofort oder erst nach einem Neustart) und ob er sie behält.';
+      'Noch nicht am Amp geprüft: wann er die Einstellung übernimmt (sofort oder erst nach einem Neustart) und ob er sie behält.';
 
   @override
   String get networkNoWayBack =>
@@ -2816,11 +2758,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get networkNotFoundBody =>
-      'Der Amp antwortet weder unter der neuen noch unter der alten Adresse. Eventuell übernimmt er eine Einstellung erst nach einem Neustart (unbestätigt). Starte ihn neu und suche dann erneut.';
+      'Der Amp antwortet weder unter der neuen noch unter der alten Adresse. Eventuell übernimmt er eine Einstellung erst nach einem Neustart (noch nicht am Amp geprüft). Starte ihn neu und suche dann erneut.';
 
   @override
   String get networkNotFoundNoWayBack =>
-      'Der Amp antwortet nicht unter der neuen Adresse. Eventuell übernimmt er eine Einstellung erst nach einem Neustart (unbestätigt). Starte ihn neu und suche dann erneut.';
+      'Der Amp antwortet nicht unter der neuen Adresse. Eventuell übernimmt er eine Einstellung erst nach einem Neustart (noch nicht am Amp geprüft). Starte ihn neu und suche dann erneut.';
 
   @override
   String get networkFailedTitle => 'Nichts gesendet';
@@ -2859,7 +2801,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memberDeviatingValues(String set, String device) {
-    return 'weicht ab · gesetzt $set / Amp $device dB';
+    return 'weicht ab · gesendet $set / Amp $device dB';
   }
 
   @override
@@ -2952,7 +2894,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupDeleteBody =>
-      'Die Kanäle behalten ihre aktuellen Werte auf den Amps. Von der Gruppe reservierte Bänder bleiben, wie sie sind.';
+      'Die Kanäle behalten ihre aktuellen Werte auf den Amps. Die Bänder des Gruppen-EQ behalten ihre Werte.';
 
   @override
   String get groupLevel => 'Gruppenpegel';
@@ -3023,20 +2965,20 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Bänder reserviert',
-      one: '1 Band reserviert',
+      other: 'nutzt $count Bänder',
+      one: 'nutzt 1 Band',
     );
     return '$_temp0';
   }
 
   @override
-  String get groupEqNone => 'keine Bänder reserviert';
+  String get groupEqNone => 'nutzt keine Bänder';
 
   @override
   String get groupEqBandCount => 'Bänder für diese Gruppe';
 
   @override
-  String get groupEqReserve => 'Bänder reservieren';
+  String get groupEqReserve => 'Bänder wählen';
 
   @override
   String groupEqSlots(String list) {
@@ -3045,7 +2987,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupEqInfo =>
-      'Die Gruppe schreibt nur ihre reservierten Bänder. HP/LP und die anderen Bänder bleiben pro Kanal.';
+      'Die Gruppe schreibt nur ihre eigenen Bänder. Weiche und die anderen Bänder bleiben pro Kanal.';
 
   @override
   String get groupEqConflicts => 'Von der Gruppe nicht geschrieben';
@@ -3249,7 +3191,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String liveDeviating(int count) {
-    return '$count abweichend';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weichen ab',
+      one: '1 weicht ab',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3327,14 +3275,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jede Szene liegt in der Show und in jedem Amp auf einem festen Speicherplatz. Der Abruf nutzt den schnellen Szenen-Abruf der Amps.';
 
   @override
-  String get scenesStore => 'Aktuellen Stand als Szene sichern';
+  String get scenesStore => 'Aktuellen Stand als neue Szene speichern';
 
   @override
   String get scenesEmptyTitle => 'Noch keine Szenen';
 
   @override
   String get scenesEmptyBody =>
-      'Stelle die Amps so ein, wie du sie brauchst, und sichere den Stand als Szene. Später rufst du sie mit einem Schritt ab, auch von der Live-Seite.';
+      'Stelle die Amps so ein, wie du sie brauchst, und speichere den Stand als Szene. Später rufst du sie mit einem Schritt ab, auch von der Live-Seite.';
 
   @override
   String sceneDefaultName(int number) {
@@ -3342,7 +3290,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sceneStoreTitle => 'Szene sichern';
+  String get sceneStoreTitle => 'Szene speichern';
 
   @override
   String get sceneNameLabel => 'Name';
@@ -3375,7 +3323,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scenePowerWarning => 'Amps während des Speicherns nicht ausschalten.';
 
   @override
-  String get sceneSave => 'Sichern';
+  String get sceneSave => 'Speichern';
 
   @override
   String sceneUpdateTitle(String name) {
@@ -3425,7 +3373,7 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Amp',
       zero: 'keine Amps',
     );
-    return '$_temp0 · gesichert $time';
+    return '$_temp0 · gespeichert $time';
   }
 
   @override
@@ -3506,14 +3454,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sceneAmpViaImport =>
-      'nicht im Speicherplatz: per Import gesendet, danach im Speicherplatz gespeichert';
+      'Speicherplatz passt nicht: komplett gesendet, danach im Speicherplatz gespeichert';
 
   @override
   String get sceneAmpSkipped => 'offline oder beschäftigt: wird übersprungen';
 
   @override
   String get sceneSignalNote =>
-      'Signal läuft gerade. Ob der Abruf kurz unterbricht, ist am echten Amp noch nicht geprüft.';
+      'Signal läuft gerade. Ob der Abruf kurz unterbricht, ist noch nicht am Amp geprüft.';
 
   @override
   String get sceneHoldToRecall => 'Halten zum Abrufen';
@@ -3577,10 +3525,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sceneAmpOk => 'erledigt';
 
   @override
-  String get sceneAmpCorrected => 'Speicherplatz enthielt anderes: per Import korrigiert';
+  String get sceneAmpCorrected =>
+      'Speicherplatz enthielt anderes: komplett gesendet und korrigiert';
 
   @override
-  String get sceneAmpImported => 'per Import gesendet';
+  String get sceneAmpImported => 'komplett gesendet';
 
   @override
   String get sceneAmpSlotStored => 'Speicherplatz gespeichert';
@@ -3623,7 +3572,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveScenes => 'Szenen';
 
   @override
-  String get liveNoScenes => 'Noch keine Szenen: auf der Seite Szenen sichern.';
+  String get liveNoScenes => 'Noch keine Szenen: auf der Seite Szenen speichern.';
 
   @override
   String get evModeOffline => 'Offline-Modus: nichts wird gesendet';
@@ -3638,7 +3587,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evShowTaken => 'Show hat den Stand des Amps übernommen';
 
   @override
-  String get evSceneStored => 'Szene gesichert';
+  String get evSceneStored => 'Szene gespeichert';
 
   @override
   String get evSceneRecalled => 'Szene abgerufen';
@@ -3684,11 +3633,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncReview => 'Ansehen …';
 
   @override
-  String get syncTitle => 'Vorbereitete Show und Amps';
+  String get syncTitle => 'Show und Amps unterscheiden sich';
 
   @override
   String get syncIntro =>
-      'Es wurde nichts gesendet. Sende pro Amp den vorbereiteten Stand oder übernimm den Stand des Amps in die Show.';
+      'Wähle pro Amp, welcher Stand gilt. Verbunden, es wurde noch nichts gesendet.';
 
   @override
   String syncDifferences(int count) {
@@ -3711,7 +3660,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncOtherDevice => 'unter dieser IP antwortet ein anderes Gerät: wird nicht gesendet';
 
   @override
-  String get syncMismatch => 'Plattform oder Leistungsklasse passt nicht: wird nicht gesendet';
+  String get syncMismatch => 'Firmware oder Leistung passt nicht: wird nicht gesendet';
 
   @override
   String get syncSend => 'An Amp senden';
@@ -3725,11 +3674,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get syncSendTitle => 'Vorbereitete Show senden?';
+  String get syncSendTitle => 'Stand der Show senden?';
 
   @override
   String get syncSendBody =>
-      'Jeder Amp bekommt seinen ganzen vorbereiteten Stand per geprüftem Import und ist dabei kurz gesperrt. FIR-Filter werden nicht gesendet.';
+      'Jeder Amp bekommt den ganzen Stand aus der Show und ist dabei kurz gesperrt; danach liest die App zurück. Beim Senden kann der Ton etwa 1 Sekunde aussetzen. FIR-Filter werden noch nicht mitgesendet.';
 
   @override
   String syncSendItem(String amp, int count) {
@@ -3771,7 +3720,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get syncAllDone => 'Alle Amps haben die vorbereitete Show.';
+  String get syncAllDone => 'Alle Amps haben den Stand der Show.';
 
   @override
   String get sceneAmpOfflineShow => 'offline: Die Show ändert sich, nichts wird gesendet';
@@ -3781,20 +3730,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Offline: Die Szene wird nur in der Show gespeichert. In die Speicherplätze der Amps kommt sie, wenn sie verbunden aktualisiert oder abgerufen wird.';
 
   @override
-  String get evSceneNamesCleared => 'Alle Szenennamen gelöscht';
+  String get evSceneNamesCleared => 'Alle Namen der Speicherplätze gelöscht';
 
   @override
   String get evPresetImported => 'Preset-Datei importiert';
 
   @override
   String get evPresetExported => 'Preset-Datei exportiert';
-
-  @override
-  String get toolsTitle => 'Werkzeuge';
-
-  @override
-  String get toolsIntro =>
-      'Szenen-Speicherplätze im Amp und Preset-Dateien (.sd) wie in der Hersteller-Software. Show-Szenen findest du unter Szenen.';
 
   @override
   String get toolsSlots => 'Speicherplätze im Amp …';
@@ -3809,75 +3751,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolsOffline => 'Offline nicht verfügbar: an Amps wird nichts gesendet.';
 
   @override
-  String slotsTitle(String amp) {
-    return 'Szenen-Speicherplätze in $amp';
-  }
-
-  @override
   String get slotsReading => 'Speicherplätze werden gelesen …';
 
   @override
   String get slotsReadFailed => 'Die Speicherplatz-Liste konnte nicht gelesen werden.';
 
   @override
-  String slotsCountNote(int count) {
-    return '$count Speicherplätze, wie der Amp sie meldet; am echten Amp noch nicht bestätigt.';
-  }
-
-  @override
   String get slotEmpty => 'leer';
 
   @override
   String slotShowTag(String name) {
-    return 'Show: $name';
+    return 'Show-Szene: $name';
   }
 
   @override
   String get slotRecall => 'Abrufen';
 
   @override
-  String get slotSave => 'Hier sichern';
+  String get slotSave => 'Hier speichern …';
 
   @override
-  String get slotClearAll => 'Alle Szenennamen löschen …';
+  String get slotClearAll => 'Alle Namen löschen …';
 
   @override
   String slotRecallTitle(int slot, String name) {
     return 'Speicherplatz $slot „$name“ abrufen?';
   }
-
-  @override
-  String get slotRecallBody =>
-      'Der Amp übernimmt die ganze gespeicherte Szene und ist kurz gesperrt. Danach liest die App zurück und prüft die Limiter.';
-
-  @override
-  String slotSaveTitle(int slot) {
-    return 'Aktuellen Stand in Speicherplatz $slot sichern?';
-  }
-
-  @override
-  String slotSaveOverwrite(int slot, String name) {
-    return 'Speicherplatz $slot enthält „$name“: wird überschrieben.';
-  }
-
-  @override
-  String slotSaveShowScene(String name) {
-    return 'Die Show-Szene „$name“ nutzt diesen Speicherplatz und muss danach neu gesichert werden.';
-  }
-
-  @override
-  String get slotNameLabel => 'Name im Amp';
-
-  @override
-  String get slotClearTitle => 'Alle Szenennamen löschen?';
-
-  @override
-  String get slotClearBody =>
-      'Der Amp kann keinen einzelnen Speicherplatz löschen: das löscht die Namen ALLER Speicherplätze (die Daten bleiben). Speicherplätze ohne Namen gelten als leer und lassen sich nicht abrufen. Diese Namen gehen:';
-
-  @override
-  String get slotClearShowScenes =>
-      'Show-Szenen, die in diesem Amp liegen, müssen danach neu gesichert werden.';
 
   @override
   String get slotClearConfirm => 'Alle Namen löschen';
@@ -3887,11 +3786,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get slotBusyClear => 'Namen werden gelöscht …';
-
-  @override
-  String slotResultSaved(int slot) {
-    return 'In Speicherplatz $slot gesichert.';
-  }
 
   @override
   String slotResultRecalled(int slot) {
@@ -3904,24 +3798,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get slotResultCleared => 'Alle Szenennamen gelöscht.';
-
-  @override
   String slotResultFailed(String reason) {
     return 'Nicht erledigt: $reason';
   }
-
-  @override
-  String exportTitle(String amp) {
-    return '$amp als .sd exportieren';
-  }
-
-  @override
-  String get exportBody =>
-      'Liest den ganzen Stand des Amps und speichert ihn in der Form, die die Hersteller-Software schreibt. Es wird nichts gesendet.';
-
-  @override
-  String get exportWithFir => 'FIR-Filter mitspeichern (4 Ausgänge)';
 
   @override
   String get exportConfirm => 'Exportieren';
@@ -3935,42 +3814,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String importTitle(String file) {
-    return '$file importieren?';
-  }
-
-  @override
   String importInvalid(String file) {
     return '$file ist keine Preset-Datei in bekannter Form. Es wurde nichts gesendet.';
   }
-
-  @override
-  String get importFileDevice => 'Amp in der Datei';
-
-  @override
-  String get importFileScene => 'Szene';
-
-  @override
-  String get importFilePlatform => 'Plattform';
-
-  @override
-  String get importPlatformOlder => 'ältere (2232 Byte)';
-
-  @override
-  String get importPlatformNewer => 'neuere (2687 Byte)';
-
-  @override
-  String get importFileFir => 'FIR-Filter';
-
-  @override
-  String get importFirIncluded => 'enthalten';
-
-  @override
-  String get importFirNone => 'keine';
-
-  @override
-  String get importNewerOnOlder =>
-      'Diese Datei ist für die neuere Plattform; dieser Amp kann sie nicht übernehmen (keine Umwandlung).';
 
   @override
   String importClassDiffers(int file, int amp) {
@@ -3978,35 +3824,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get importClassConfirm => 'Trotzdem importieren';
-
-  @override
-  String get importConvertsDevice =>
-      'Ältere Datei: wird wie in der Hersteller-Software umgewandelt (Noise-Gates −70 dB). Der Amp wandelt selbst um und ändert eventuell die Eingangspegel (Emulator: 0 → −18 dB); prüfe sie danach.';
-
-  @override
-  String get importConvertsLiteral =>
-      'Ältere Datei: Werte werden wörtlich übernommen (Einstellung).';
-
-  @override
-  String get importNotTaken =>
-      'Die neuere Plattform übernimmt Szenenname, Prioritäten, Gain-Felder, Drehgeber-Sperre und Limiter-Maximum nicht aus einer Datei; stelle sie am Amp ein.';
-
-  @override
-  String get importApplyFir => 'FIR-Filter mitladen';
-
-  @override
-  String get importLocked =>
-      'Der Amp ist während des Imports gesperrt; danach wird alles zurückgelesen und die Limiter werden geprüft.';
-
-  @override
   String get importConfirm => 'Importieren';
 
   @override
   String get importBusy => 'Wird importiert … Amp gesperrt';
-
-  @override
-  String get importDone => 'Importiert und geprüft.';
 
   @override
   String importDiffers(int count) {
@@ -4032,7 +3853,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get channelCopyTip =>
-      'EQ, Weiche, Delay, Polarität, Gate und Limiter dieses Kanals kopieren';
+      'Weiche, PEQ, Pegel, Delay, Polarität, Gate und Limiter dieses Kanals kopieren';
 
   @override
   String channelCopied(String source) {
@@ -4053,7 +3874,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String channelPasteTitle(String source) {
-    return 'Einstellungen von $source einfügen';
+    return 'Einstellungen von $source einfügen?';
   }
 
   @override
@@ -4063,7 +3884,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get channelPasteWhere => 'Wohin';
 
   @override
-  String get channelPasteSectionEq => 'EQ und Weiche (alle 10 Filter)';
+  String get channelPasteSectionEq => 'Weiche und PEQ (alle 10 Filter)';
 
   @override
   String get channelPasteSectionLevel => 'Pegel';
@@ -4075,10 +3896,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get channelPasteSectionPolarity => 'Polarität';
 
   @override
-  String get channelPasteSectionNoiseGate => 'Noise Gate';
+  String get channelPasteSectionNoiseGate => 'Gate';
 
   @override
-  String get channelPasteSectionLimiters => 'Limiter (RMS und Spitze)';
+  String get channelPasteSectionLimiters => 'Limiter RMS und Peak';
 
   @override
   String get channelPastePreview => 'Änderungen';
@@ -4123,7 +3944,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get channelPasteHint =>
-      'Jeder Amp bekommt einen geprüften Schreibvorgang (ein Rückgängig-Schritt); Limiter werden über ihren eigenen Weg geschrieben und zurückgelesen und sind kein Rückgängig-Schritt. Stummschaltung, Namen und Routing werden nie eingefügt.';
+      'Rückgängig geht danach in einem Schritt, außer bei den Limitern. Stumm, Namen und Matrix werden nie eingefügt.';
 
   @override
   String channelPasteConfirm(int count) {
@@ -4194,44 +4015,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get classTitle => 'Leistungsklasse und Brücke';
-
-  @override
-  String get classFromName => 'Klasse (aus dem Amp-Namen)';
-
-  @override
-  String classValue(int cls, int gain) {
-    return '$cls · max. Verstärkung $gain dB';
-  }
-
-  @override
-  String get classHighVoltage => '70-V/100-V-Variante';
-
-  @override
-  String get classUnknown => 'aus dem Namen nicht lesbar';
-
-  @override
-  String get classMaxLabel => 'Limiter-Maximum (meldet der Amp)';
-
-  @override
   String classMaxValue(String rms, String peak) {
     return '$rms Vrms · $peak Vp';
   }
 
   @override
-  String get classRated => 'Nennspannung (Datenblatt)';
-
-  @override
-  String get classRatedEnter => 'Eintragen …';
-
-  @override
-  String classRatedDialogTitle(String amp) {
-    return 'Nenn-Ausgangsspannung von $amp';
-  }
-
-  @override
-  String get classRatedDialogBody =>
-      'Die Ausgangsspannung (Vrms) aus dem Datenblatt dieses Amp-Modells. Die App vergleicht sie mit der Klasse, mit der der Amp rechnet. Wird in der Show gespeichert, nie an den Amp gesendet. Leer lassen zum Entfernen.';
+  String get classRated => 'Laut Datenblatt';
 
   @override
   String get classRatedInvalid => 'Eine Spannung zwischen 10 und 400 V eingeben.';
@@ -4249,29 +4038,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Amp meldet kein brauchbares Limiter-Maximum; Schwellen werden nur gegen die App-Bereiche geprüft.';
 
   @override
-  String bridgePair(int a, int b) {
-    return 'Brücke Aus $a+$b';
-  }
-
-  @override
   String get bridgeOff => 'aus (Stereo)';
 
   @override
-  String bridgeOn(int value) {
-    return 'an (Wert $value)';
-  }
-
-  @override
-  String get bridgeDerived =>
-      'Brückenwerte, wie der Amp sie speichert; ihre Bedeutung ist abgeleitet und noch nicht am echten Amp geprüft. Umschalten der Brücke gibt es in der App noch nicht.';
-
-  @override
-  String get bridgeWiring =>
-      'Brückenkabel und Brückeneinstellung müssen zusammenpassen. Steckt ein Brückenkabel, der Amp steht aber auf Stereo, begrenzt jeder Kanal nur seine Hälfte: am Lautsprecher liegt deutlich mehr an als eingestellt (Praxisbeispiel: 93 V eingestellt, 114 V gemessen).';
-
-  @override
-  String limiterClassMax(String rms, String peak, String cls) {
-    return 'Maximum dieses Amps: $rms Vrms · $peak Vp (meldet der Amp, Klasse $cls). Höhere Schwellen werden abgelehnt.';
+  String limiterClassMax(String rms, String peak) {
+    return 'Maximum dieses Amps: $rms Vrms · $peak Vp (meldet der Amp). Höhere Schwellen werden abgelehnt.';
   }
 
   @override
@@ -4290,7 +4061,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get limiterBridgeCheck =>
-      'Brückenkabel gesteckt? Dann muss das Paar auch im Amp gebrückt sein, sonst schützt der Limiter den Lautsprecher nicht (Amp › Leistungsklasse und Brücke).';
+      'Brückenkabel gesteckt? Dann muss das Paar auch im Amp gebrückt sein, sonst schützt der Limiter den Lautsprecher nicht (Amp › Leistung und Brücke).';
 
   @override
   String get evSpeakerPresetApplied => 'Lautsprecher-Preset angewendet';
@@ -4354,10 +4125,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get presetReapply => 'Erneut anwenden';
 
   @override
-  String get presetLoad => 'Preset laden…';
+  String get presetLoad => 'Preset laden …';
 
   @override
-  String get presetSave => 'Als Preset speichern…';
+  String get presetSave => 'Als Preset speichern …';
 
   @override
   String get presetUnlock => 'Entsperren';
@@ -4378,7 +4149,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get presetLibraryEmpty =>
-      'Noch keine Presets. Richte einen Ausgang ein und speichere ihn mit „Als Preset speichern…“.';
+      'Noch keine Presets. Richte einen Ausgang ein und speichere ihn mit „Als Preset speichern …“.';
 
   @override
   String presetSumCrossover(String hp, String lp) {
@@ -4417,7 +4188,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get presetApplyNote =>
-      'Sendet die Werte mit Rückleseprüfung und sperrt sie auf diesem Ausgang. Limiter-Schwellen sind Volt am Amp-Ausgang: Klasse des Amps prüfen.';
+      'Sendet die Werte, prüft sie danach und sperrt sie auf diesem Ausgang. Limiter-Schwellen sind Volt am Ausgang des Amps.';
 
   @override
   String get presetDelete => 'Löschen';
@@ -4759,7 +4530,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ampNameInAmpHelp =>
-      'Speichert der Amp selbst, andere Steuersoftware zeigt ihn an. Am echten Amp noch nicht geprüft.';
+      'Speichert der Amp selbst, andere Steuersoftware zeigt ihn an. Noch nicht am Amp geprüft.';
 
   @override
   String get ampNameInAmpFailed => 'Der Amp hat den Namen nicht bestätigt.';
@@ -4775,7 +4546,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ampIdentifyHelp(int seconds) {
-    return 'Die App schaltet das Blinken nach $seconds s wieder aus. Was der Amp dabei anzeigt, ist am echten Amp noch nicht geprüft.';
+    return 'Die App schaltet das Blinken nach $seconds s wieder aus. Was der Amp dabei anzeigt, ist am Amp noch nicht geprüft.';
   }
 
   @override
@@ -4796,7 +4567,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ampRunTimeHelp =>
-      'So meldet der Amp sie. Ob sie im Standby weiterzählen, ist am echten Amp noch nicht geprüft.';
+      'So meldet der Amp sie. Ob sie im Standby weiterzählen, ist am Amp noch nicht geprüft.';
 
   @override
   String get ampDataNote => 'Vom Amp gelesen, die App ändert diese Werte nie.';
@@ -4812,7 +4583,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ampMaxVoltageHelp =>
-      'Das Maximum, das der Amp selbst meldet; höhere Limiter-Schwellen nimmt er nicht an. Am echten Amp noch nicht nachgemessen.';
+      'Das Maximum, das der Amp selbst meldet; höhere Limiter-Schwellen nimmt er nicht an. Noch nicht am Amp nachgemessen.';
 
   @override
   String get ampReportedByAmp => 'meldet der Amp';
@@ -4859,7 +4630,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ampBridgeHelp =>
-      'So speichert der Amp die Brücke; die Bedeutung ist abgeleitet und am echten Amp noch nicht geprüft. Umschalten geht nur am Amp.';
+      'So speichert der Amp die Brücke; die Bedeutung ist abgeleitet und am Amp noch nicht geprüft. Umschalten geht nur am Amp.';
 
   @override
   String get ampBridgeWiring =>
@@ -4932,8 +4703,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get ampSlotsHelp =>
-      'Die Zahl der Plätze meldet der Amp. Am echten Amp noch nicht geprüft.';
+  String get ampSlotsHelp => 'Die Zahl der Plätze meldet der Amp. Noch nicht am Amp geprüft.';
 
   @override
   String get ampPresetFile => 'Preset-Datei (.sd)';
@@ -4972,7 +4742,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ampSlotsCount(int count) {
-    return '$count Speicherplätze, wie der Amp sie meldet. Am echten Amp noch nicht geprüft.';
+    return '$count Speicherplätze, wie der Amp sie meldet. Noch nicht am Amp geprüft.';
   }
 
   @override
@@ -4992,7 +4762,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ampSignalDropout =>
-      'Signal läuft gerade. Ob der Ton kurz aussetzt, ist am echten Amp noch nicht geprüft.';
+      'Signal läuft gerade. Ob der Ton kurz aussetzt, ist am Amp noch nicht geprüft.';
 
   @override
   String get ampSlotRecallHold => '2 s halten: Abrufen';
@@ -5135,7 +4905,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ampImportLiteralHint =>
-      'Kann deutlich lauter sein, z. B. Eingang 0 dB statt −18 dB (im Emulator gesehen, am Amp noch nicht geprüft).';
+      'Kann deutlich lauter sein, z. B. Eingang 0 dB statt −18 dB (noch nicht am Amp geprüft).';
 
   @override
   String get ampImportPerFile => 'Gilt nur für diese Datei.';
@@ -5675,4 +5445,217 @@ class AppLocalizationsDe extends AppLocalizations {
   String channelRenameSemantics(String channel, String name) {
     return '$channel umbenennen, jetziger Name $name';
   }
+
+  @override
+  String get sourceAuto => 'Automatisch';
+
+  @override
+  String get sourceIntro => 'Woher das Signal für diesen Eingang kommt.';
+
+  @override
+  String get sourceConnection => 'Anschluss';
+
+  @override
+  String get sourceConnectionHint =>
+      'Welche Einstellung welchem Anschluss entspricht, ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get sourceNotAvailable => 'Diesen Anschluss hat der Amp nicht';
+
+  @override
+  String get analogJack => 'Analog-Buchse';
+
+  @override
+  String get analogJackHint =>
+      'Welche Analog-Buchse diesen Eingang speist. Noch nicht am Amp geprüft.';
+
+  @override
+  String analogJackItem(int n) {
+    return 'In $n';
+  }
+
+  @override
+  String get failoverTitle => 'Umschalten bei Signalausfall';
+
+  @override
+  String get failoverIntroActive =>
+      'Gilt, weil Anschluss „Automatisch“ gewählt ist. Fällt die aktive Quelle unter die Schwelle, schaltet der Amp auf die nächste in der Reihe.';
+
+  @override
+  String get failoverIntroInactive => 'Gilt nur, wenn Anschluss „Automatisch“ gewählt ist.';
+
+  @override
+  String get gainMatchIntro =>
+      'Gleicht Pegel und Laufzeit der Quellen an, damit beim Umschalten nichts springt.';
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen noch nicht gesendet.',
+      one: '1 Änderung noch nicht gesendet.',
+    );
+    return '$_temp0 Beim Senden kann der Ton etwa 1 Sekunde aussetzen.';
+  }
+
+  @override
+  String get pendingMarker => 'noch nicht gesendet';
+
+  @override
+  String get pendingDiscard => 'Verwerfen';
+
+  @override
+  String get pendingSend => 'An Amp senden';
+
+  @override
+  String namesAnd(String first, String last) {
+    return '$first und $last';
+  }
+
+  @override
+  String get xoTitle => 'Weiche';
+
+  @override
+  String xoSummary(String hp, String lp) {
+    return 'Hochpass $hp · Tiefpass $lp';
+  }
+
+  @override
+  String get xoRange => '−30 … +6 dB';
+
+  @override
+  String xoGraphSemantics(String name, String summary) {
+    return '$name Weichenkurve, berechnet: $summary';
+  }
+
+  @override
+  String get legendCrossover => 'Weiche';
+
+  @override
+  String get legendWholeChannel => 'ganzer Kanal mit PEQ';
+
+  @override
+  String get legendPeqTotal => 'PEQ gesamt';
+
+  @override
+  String get legendCrossoverOwnPage => 'Weiche (eigene Seite)';
+
+  @override
+  String get eqComputedFs => 'Kurve aus den Amp-Werten berechnet, nicht gemessen · 48 kHz';
+
+  @override
+  String get xoGestures => 'Punkt ziehen: Frequenz · ⇧ fein';
+
+  @override
+  String get xoGesturesTouch => 'Punkt ziehen: Frequenz';
+
+  @override
+  String get peqGestures =>
+      'Punkt ziehen: Frequenz und Gain · Scrollen: Q · ⇧ fein · Doppelklick: Werte';
+
+  @override
+  String get peqGesturesTouch => 'Punkt ziehen: Frequenz und Gain · zwei Finger: Q';
+
+  @override
+  String get passCardHp => 'Hochpass (HP)';
+
+  @override
+  String get passCardLp => 'Tiefpass (LP)';
+
+  @override
+  String get passFamilyLabel => 'Charakteristik';
+
+  @override
+  String get passSlope => 'Steilheit';
+
+  @override
+  String get slopeUnit => 'dB/Okt';
+
+  @override
+  String get slopeNotForFamily => 'Bessel und Linkwitz-Riley gibt es nur mit 12, 24 und 48 dB/Okt.';
+
+  @override
+  String get xoFooter =>
+      'Bessel und Linkwitz-Riley gibt es nur mit 12, 24 und 48 dB/Okt. · „Filter überbrücken“ schaltet Weiche und PEQ zusammen ab.';
+
+  @override
+  String get filterBypass => 'Filter überbrücken';
+
+  @override
+  String get bypassBanner =>
+      'Weiche und PEQ sind überbrückt. Das Signal läuft ohne diese Filter durch.';
+
+  @override
+  String get bypassReenable => 'Wieder einschalten';
+
+  @override
+  String get peqTitle => 'PEQ';
+
+  @override
+  String get peqBypassNote => 'Überbrücken wirkt auf Weiche und PEQ zusammen';
+
+  @override
+  String get eqMore => 'Weitere EQ-Aktionen';
+
+  @override
+  String get peqColOn => 'An';
+
+  @override
+  String get peqColBand => 'Band';
+
+  @override
+  String get peqColFreq => 'Frequenz Hz';
+
+  @override
+  String get peqColGain => 'Gain dB';
+
+  @override
+  String get chainBypassed => 'überbrückt';
+
+  @override
+  String hpOffTitle(String name) {
+    return 'Hochpass von $name ausschalten?';
+  }
+
+  @override
+  String hpOffBodyInput(String name, String outputs) {
+    return '$name speist $outputs.';
+  }
+
+  @override
+  String hpOffWarnInput(String freq, String outputs) {
+    return 'Der Hochpass bei $freq fällt weg. $outputs bekommen dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String hpOffWarnOutput(String freq) {
+    return 'Der Hochpass bei $freq fällt weg. Der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String get hpOffHold => '2 s halten: Ausschalten';
+
+  @override
+  String bypassTitle(String name) {
+    return 'Weiche und PEQ von $name überbrücken?';
+  }
+
+  @override
+  String bypassBodyInput(String outputs) {
+    return 'Der Eingang läuft dann ohne Filter. Er speist $outputs.';
+  }
+
+  @override
+  String get bypassBodyOutput => 'Der Ausgang läuft dann ohne Filter.';
+
+  @override
+  String get bypassUnverified => 'Was der Amp genau überbrückt, ist noch nicht am Amp geprüft.';
+
+  @override
+  String get bypassHold => '2 s halten: Überbrücken';
+
+  @override
+  String get dangerFooter =>
+      'Esc bricht ab. Die Eingabetaste löst nichts aus. Wieder einschalten geht jederzeit sofort.';
 }

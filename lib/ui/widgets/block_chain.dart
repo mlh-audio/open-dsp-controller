@@ -194,6 +194,11 @@ class ChainSummary {
   FilterBand? band(int slot) =>
       device.value(DeviceParameter.filterBand(channel.index, channel.io, slot)) as FilterBand?;
 
+  /// Weiche and PEQ are bypassed together ("Filter überbrücken").
+  bool bypassed(ChainBlock b) =>
+      (b == ChainBlock.hpLp || b == ChainBlock.peq) &&
+      device.value(DeviceParameter.channelBypass(channel.index, channel.io)) == true;
+
   String summary(ChainBlock b) {
     final l = _l10n;
     final ch = channel.index;
@@ -214,6 +219,8 @@ class ChainSummary {
         return ins.isEmpty
             ? l.chainNoRoute
             : '← ${ins.map((i) => _name(WorkspaceChannel.input(i))).join(', ')}';
+      case ChainBlock.hpLp || ChainBlock.peq when bypassed(b):
+        return l.chainBypassed;
       case ChainBlock.hpLp:
         String one(FilterBand? f) => f == null ? '–' : (f.enabled ? freq(f.freqHz) : l.valueOff);
         return l.chainHpLp(one(band(highPassSlot)), one(band(lowPassSlot)));
@@ -323,6 +330,7 @@ class BlockChainRow extends StatelessWidget {
         icon: b.icon,
         title: sum.title(b),
         summary: sum.summary(b),
+        warn: sum.bypassed(b),
         state: sum.state(b),
         selected: b == open,
         locked: locked.contains(b),
@@ -494,7 +502,11 @@ class BlockTile extends StatelessWidget {
     required this.onTap,
     this.locked = false,
     this.junction = false,
+    this.warn = false,
   });
+
+  /// Summary in the warning colour (Weiche/PEQ bypassed).
+  final bool warn;
 
   final IconData? icon;
   final String title;
@@ -582,7 +594,9 @@ class BlockTile extends StatelessWidget {
                           // Keep numbers with their label and unit on one line.
                           summary.replaceAll(_noBreak, ' ').replaceAll('-', '‑'),
                           style: AppText.label.copyWith(
-                            color: selected ? t.textSecondary : t.textTertiary,
+                            color: warn
+                                ? t.deviating
+                                : (selected ? t.textSecondary : t.textTertiary),
                             fontFeatures: const [FontFeature.tabularFigures()],
                             height: 1.2,
                           ),

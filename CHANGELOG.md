@@ -47,6 +47,102 @@ agreed in the page review.
   (on by default). Only show scenes that match the amp's current state
   are saved again; the others are named and sent completely on recall.
 
+### R3: design v4 texts and glossary
+
+Third step of the design v4 implementation: every user text (German and
+English) follows the agreed glossary and page decisions (DECISIONS.md,
+global rules, sections 2-17, polish list). Layouts stay; new page
+structure follows from R4 on.
+
+#### Changed
+- Glossary: "Speichern / Gespeichert" (never "Sichern"), "Speicherplätze im
+  Amp" (never "Szenen im Amp" or "Szenenplatz"), "Bereit" for status code 8
+  (was "Leerlauf"), "Keine Last", "Vp" (was "Vpk"), "Weiche" as block name
+  (was "HP / LP"), "Gate" (was "Noise Gate"), "Filter überbrücken" (was
+  "Bypass" / "EQ überbrückt"), FIR and limiter "an / aus" (was "aktiv /
+  umgangen"), "Laufzeit" (was "Gruppenlaufzeit"), "Nennimpedanz" (was
+  "Last"), "Quellenabgleich" and "Umschalten bei Signalausfall", "Standort"
+  (was "Ort"), "Leistung und Brücke", "Speicherplätze und Dateien im Amp"
+  (was "Werkzeuge"), "Protokoll" (was "Ereignisprotokoll").
+- Problem texts: "Wert weicht ab", "Erneut senden", "Amp-Wert übernehmen",
+  "Gesendet" vs "Amp meldet", "Keine Last erkannt", "Protokoll öffnen";
+  help texts say "wähle „Erneut versuchen“" instead of "tippe"; the port
+  number moved out of the cause text (it stays in the support facts).
+- Offline or silent amps offer "Erneut verbinden" everywhere (was
+  "Erneut versuchen"); network problems keep "Erneut versuchen".
+- Show sync: "Show und Amps unterscheiden sich" / "Wähle pro Amp, welcher
+  Stand gilt"; .sd conversion choice "An diesen Amp anpassen (empfohlen)" /
+  "Werte 1:1 aus der Datei übernehmen" (was "wörtlich").
+- No developer words in user texts: "Plattform" became "Firmware 1.18 /
+  1.19" (also in the .sd import dialog, without byte sizes), "Telemetrie"
+  became "Live-Werte", "vollständiger geprüfter Import (Workaround)"
+  became "komplette Übertragung" plus the audible effect ("der Ton kann
+  etwa 1 Sekunde aussetzen"), "Emulator", "Platzhalter", "unbestätigt",
+  "auf Hardware nicht bestätigt" became "noch nicht am Amp geprüft".
+- "bestätigt" now only means a value the amp confirmed; unchecked
+  functions say "noch nicht am Amp geprüft" (setting "Ungeprüfte
+  Funktionen anzeigen").
+- The amp header in the overview shows IP and PSU temperature only (gain
+  class "G39", channel layout and scene removed); the channel page subtitle
+  and the limiter maximum note no longer show the gain class.
+- The FIR switch reads "an / aus" (on = FIR active), no longer "on =
+  bypassed".
+- Standby note: "Die Lüfter laufen weiter."
+- English texts mirror the German ones and write "amp" in lowercase in
+  running text.
+
+#### Added
+- Glossary test (`test/ui/widgets/glossary_test.dart`): fails when an old or
+  internal word comes back into the German or English texts.
+
+### R6b: input Quelle, Weiche and PEQ pages, "Filter überbrücken"
+
+Design v4 step R6, part b (DECISIONS 3a–3c, mockups mac_30–32c, ipad_18–20).
+
+#### Added
+- Quelle page of an input as cards: connection Analog / Dante / AES /
+  Automatic (connections the amp does not offer are greyed), analog jack
+  (In 1–4), "Umschalten bei Signalausfall" (1st / 2nd source, backup,
+  threshold, flow line; active only with Automatic) and source matching
+  (level and delay per source). Unverified meanings carry the violet ?.
+- Older platform: source settings are collected (`PendingImports`) and sent
+  together with "An Amp senden" as one verified import, or dropped with
+  "Verwerfen"; the bar says that sending can interrupt the sound for about a
+  second. Values waiting to be sent carry a blue dot. The newer platform
+  applies each change at once (single commands).
+- Input Weiche page: crossover curve −30 … +6 dB with HP/LP handles and the
+  whole channel as a faint context curve; cards for high-pass and low-pass
+  with on/off, frequency, characteristic and slope (Bessel and
+  Linkwitz-Riley only at 12/24/48 dB/oct; changing the characteristic keeps
+  the closest slope).
+- Input PEQ page: PEQ total with the crossover dashed as context, all eight
+  bands in an editable table on desktop (band buttons + editor on iPad),
+  "…" menu (copy, paste, reset zoom). No phase view on inputs.
+- "Filter überbrücken" (channel bypass) on the Weiche and PEQ pages: orange
+  when on, banner with "Wieder einschalten", chain blocks say "überbrückt".
+  With an active high-pass where it matters (an output, or an input that
+  feeds outputs) it asks first: red 2 s hold naming the high-pass and the
+  outputs. Switching a high-pass off asks the same way; switching back on is
+  always instant. The output editor uses the same questions.
+- `ChoiceSegments` (segmented choice with greyed options), EQ graph options
+  for a subset of handles, its own main curve, a context curve and an
+  asymmetric dB axis; `EqWorkbench.partial` (response of some slots only).
+- Demo: the first amp's mix inputs have a 25 Hz high-pass and two bands.
+
+#### Changed
+- Source code 3 is shown as "Automatisch" / "Automatic".
+- Texts: "1. Quelle", "2. Quelle", "Reserve", "Quellenabgleich"; the flow
+  line shows only the chain.
+
+#### Fixed
+- "Mute all" restore: a health change of an amp while the restore was still
+  on its way counted as the amp coming back and muted it again (seen as an
+  intermittent Mac UI test failure on main). No amp joins "mute all" while
+  the restore or "unmute all" is being sent.
+
+#### Removed
+- The routing page's import workaround paragraph (developer wording).
+
 ### R6a: amp page frame, matrix junction and central matrix page
 
 First part of R6 (DECISIONS 3a, 3d; mockups mac_30, mac_34, mac_35,

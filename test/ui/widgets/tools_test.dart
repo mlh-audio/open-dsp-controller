@@ -46,8 +46,8 @@ void main() {
       expect((source as dynamic).onSelected, isNull);
       // Preview: limiters (3 values) and gate of Sub R change; level is not ticked.
       expect(find.textContaining('Demo Amp 1 · Sub R'), findsWidgets);
-      expect(find.textContaining('Limiters: 3 values'), findsWidgets);
-      expect(find.textContaining('Noise gate'), findsWidgets);
+      expect(find.textContaining('Limiters RMS and peak: 3 values'), findsWidgets);
+      expect(find.textContaining('Gate'), findsWidgets);
       // The level chip, but no preview row for the level.
       expect(
         find.descendant(
@@ -187,7 +187,7 @@ void main() {
     testApp('limiter shows the Amp maximum and refuses a threshold above it', (h) async {
       await openLimiter(h, topL);
       // The simulated amp reports 90 Vrms / 130 Vp.
-      expect(find.textContaining('Maximum of this Amp: 90.0 Vrms · 130.0 Vp'), findsOneWidget);
+      expect(find.textContaining('Maximum of this amp: 90.0 Vrms · 130.0 Vp'), findsOneWidget);
       h.demo.amp(host).applied.clear();
       await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '95');
       await h.settle(const Duration(seconds: 1));
@@ -283,7 +283,7 @@ void main() {
       expect(lock.slots, {highPassSlot, lowPassSlot});
       expect(h.controller.show!.show.speakerPresets.single.name, 'Top 12/1');
       expect(find.byKey(AppKeys.presetState), findsOneWidget);
-      expect(find.text('matches the Amp'), findsOneWidget);
+      expect(find.text('matches the amp'), findsOneWidget);
       // HP/LP and limiter are locked, the PEQ stays free.
       expect(lockGlyph(ChainBlock.hpLp), findsOneWidget);
       expect(lockGlyph(ChainBlock.limiter), findsOneWidget);
@@ -338,7 +338,7 @@ void main() {
       expect(lim(ParameterKind.peakThreshold, subR).decode(amp.image), 56.0);
       expect(presets.lockOf(host, subR)!.locked, isTrue);
       expect(lockGlyph(ChainBlock.peq), findsOneWidget);
-      expect(find.text('matches the Amp'), findsOneWidget);
+      expect(find.text('matches the amp'), findsOneWidget);
       expect(
         h.controller.eventLog.events.where((e) => e.kind == EventKind.speakerPresetApplied),
         hasLength(1),
@@ -370,7 +370,7 @@ void main() {
       await h.settle(const Duration(seconds: 3));
       expect(lim(ParameterKind.rmsThreshold, subR).decode(amp.image), 28.0);
       expect(presets.lockOf(host, subR)!.locked, isTrue);
-      expect(find.text('matches the Amp'), findsOneWidget);
+      expect(find.text('matches the amp'), findsOneWidget);
 
       // Delete from the library (asks first); the show keeps its copy.
       await h.tap(find.byKey(AppKeys.presetLoad));

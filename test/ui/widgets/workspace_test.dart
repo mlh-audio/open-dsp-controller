@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show DropdownButton, DropdownMenuItem;
+import 'package:material_ui/material_ui.dart' show DropdownButton, DropdownMenuItem, InkWell;
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
@@ -23,7 +23,7 @@ void main() {
       expect(find.byKey(AppKeys.block('source')), findsOneWidget);
       expect(find.byKey(AppKeys.blockDetail('source')), findsOneWidget);
       expect(find.byKey(AppKeys.block('limiter')), findsNothing, reason: 'outputs only');
-      expect(find.byKey(AppKeys.importHint), findsOneWidget);
+      expect(find.byKey(AppKeys.routingPanel(older, 0)), findsOneWidget);
       expect(find.byKey(AppKeys.polarity(older, 0)), findsNothing, reason: 'outputs only');
       for (final ref in WorkspaceChannel.all) {
         expect(find.byKey(AppKeys.channelSelect(older, ref.id)), findsOneWidget);
@@ -94,19 +94,53 @@ void main() {
       await h.openAmpPage(older);
       expect(find.bySemanticsLabel(RegExp(r'^Ein 1 Pegel, 0,0 dB, bestätigt$')), findsOneWidget);
       expect(find.byKey(AppKeys.priorityFlow(older, 0)), findsOneWidget);
-      final flow = h.tester.widget<Text>(find.byKey(AppKeys.priorityFlow(older, 0))).data!;
-      expect(flow, 'Analog → AES → Analog · umschalten unter −40 dB');
+      expect(find.bySemanticsLabel('Analog → AES → Analog'), findsOneWidget);
+      expect(find.text('Umschalten bei Signalausfall'), findsOneWidget);
+      expect(find.text('Quellenabgleich'), findsOneWidget);
     }, settings: const AppSettings(language: AppLanguage.german));
 
     testApp('older platform offers analog and AES, priorities writable', (h) async {
       await h.openAmpPage(older);
-      final picker = h.tester.widget<DropdownButton<int>>(find.byKey(AppKeys.source(older, 0)));
-      expect([for (final DropdownMenuItem<int> i in picker.items!) i.value], [0, 2]);
-      expect(picker.onChanged, isNotNull);
+      // Connection: Analog, AES and Automatic; no Dante on this amp.
+      InkWell seg(int code) =>
+          h.tester.widget<InkWell>(find.byKey(AppKeys.sourceItem(older, 0, code)));
+      expect(seg(1).onTap, isNull, reason: 'no Dante');
+      expect(seg(2).onTap, isNotNull);
+      expect(seg(3).onTap, isNotNull);
+      expect(seg(0).onTap, isNull, reason: 'already chosen');
+      // The failover chain applies only with "Automatic".
+      DropdownButton<int> prio(int i) => h.tester.widget<DropdownButton<int>>(
+        find.descendant(
+          of: find.byKey(AppKeys.priority(older, 0, i)),
+          matching: find.byType(DropdownButton<int>),
+        ),
+      );
+      expect(prio(0).onChanged, isNull);
+      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 3)));
+      expect(prio(0).onChanged, isNotNull);
+      expect([for (final DropdownMenuItem<int> i in prio(0).items!) i.value], [0, 2]);
       expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 0)), findsOneWidget);
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 2)), findsOneWidget);
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 1)), findsNothing, reason: 'no Dante');
+    });
+
+    testApp('older platform: collected source changes can be discarded', (h) async {
+      await h.openAmpPage(older);
+      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 2)));
+      expect(find.byKey(AppKeys.pendingBar(older, 0)), findsOneWidget);
+      expect(
+        find.textContaining('1 change not sent yet. Sending can interrupt the sound'),
+        findsOneWidget,
+      );
+      // Choosing the amp's value again drops the entry.
+      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 0)));
+      expect(find.byKey(AppKeys.pendingBar(older, 0)), findsNothing);
+      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 2)));
+      await h.tap(find.byKey(AppKeys.pendingDiscard));
+      expect(find.byKey(AppKeys.pendingBar(older, 0)), findsNothing);
+      await h.settle(const Duration(seconds: 2));
+      expect(h.device(older).value(DeviceParameter.source(0)), 0, reason: 'nothing sent');
     });
 
     testApp('newer platform: priority chain and names writable by single command', (h) async {
@@ -119,7 +153,17 @@ void main() {
       // Still not taken by its import and no single command known.
       expect(d.writeBlock(DeviceParameter.sceneName), WriteBlock.notTakenByImport);
       expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
-      final p = h.tester.widget<DropdownButton<int>>(find.byKey(AppKeys.priority(newer, 0, 0)));
+      // Applied at once on this platform: no bar of changes not sent.
+      await h.tap(find.byKey(AppKeys.sourceItem(newer, 0, 3)));
+      await h.settle(const Duration(seconds: 3));
+      expect(find.byKey(AppKeys.pendingBar(newer, 0)), findsNothing);
+      expect(d.value(DeviceParameter.source(0)), 3);
+      final p = h.tester.widget<DropdownButton<int>>(
+        find.descendant(
+          of: find.byKey(AppKeys.priority(newer, 0, 0)),
+          matching: find.byType(DropdownButton<int>),
+        ),
+      );
       expect(p.onChanged, isNotNull);
     });
 
