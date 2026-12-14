@@ -157,7 +157,7 @@ void main() {
     }, size: TestSizes.wide);
 
     testApp('amp page: confirmation line with the time of the read-back', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.settle();
       expect(
         find.descendant(

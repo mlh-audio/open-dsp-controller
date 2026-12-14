@@ -121,7 +121,7 @@ void main() {
     });
 
     testApp('inputs paste only into inputs; Paste hides on outputs', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.tap(find.byKey(AppKeys.block('peq')));
       await h.tap(find.byKey(AppKeys.channelCopy));
       expect(h.controller.clipboard.copy?.io, ChannelIo.input);
@@ -204,7 +204,7 @@ void main() {
     testApp('device page: class, maximum, rated voltage mismatch, estimate on the limiter', (
       h,
     ) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.byKey(AppKeys.classSection(host)), findsOneWidget);
       expect(find.text('39 · max. gain 39 dB'), findsOneWidget);

@@ -33,7 +33,11 @@ class TopBar extends StatelessWidget {
     this.onJump,
     this.onOpenLog,
     this.showModeBadge = false,
+    this.titleAction,
   });
+
+  /// A button right of the title (overview: "Auswählen", mockup mac_01).
+  final Widget? titleAction;
 
   /// Shows `DEMO` / `OFFLINE` next to the title (sidebar hidden).
   final bool showModeBadge;
@@ -137,6 +141,7 @@ class TopBar extends StatelessWidget {
                         key: c.mode == AppMode.demo ? AppKeys.demoBanner : AppKeys.offlineBadge,
                       ),
                     ],
+                    if (titleAction != null) ...[const SizedBox(width: AppSpace.m), titleAction!],
                   ],
                 ),
               ),

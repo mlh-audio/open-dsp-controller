@@ -27,7 +27,12 @@ class SyncParameterField extends StatefulWidget {
     this.dragStep,
     this.semanticLabel,
     this.valueStyle,
+    this.showUnit = true,
   });
+
+  /// False: the unit is only in the semantics and the edit field (table
+  /// cells whose header names it, e.g. "Pegel dB").
+  final bool showUnit;
 
   final String label;
   final double? value;
@@ -176,7 +181,7 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
             ),
           )
         : Text(
-            '$valueText$unit',
+            widget.showUnit ? '$valueText$unit' : valueText,
             style: AppText.value.copyWith(color: widget.enabled ? t.textPrimary : t.textSecondary),
           );
 

@@ -58,8 +58,8 @@
   "platformNewer": "Newer platform",
   "platformUnknown": "Platform unknown",
   "emptyLiveTitle": "No amps yet",
-  "emptyLiveBody": "Search the network or add an amp by its IP address.",
-  "emptyLiveTryDemo": "Try the demo",
+  "emptyLiveBody": "Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.",
+  "emptyLiveTryDemo": "No amp at hand? Try the demo",
   "manualIpLabel": "Manual IP",
   "manualIpHint": "e.g. 192.168.1.20 or 127.0.0.2",
   "addHost": "Add",
@@ -663,13 +663,10 @@
   "limiterRms": "RMS limiter",
   "limiterPeak": "Peak limiter",
   "untitledShow": "Untitled show",
-  "startSubtitle": "Start a new show or open one you worked on before.",
+  "startSubtitle": "Start a new show or open an earlier one.",
   "newShow": "New show",
-  "newShowHint": "Empty show; add amps whenever you like.",
   "findAmps": "Find amps",
-  "findAmpsHint": "New show that searches the network for amps right away.",
-  "recentShows": "Shows",
-  "noShowsYet": "No shows yet. Every show is saved automatically.",
+  "recentShows": "Recently opened",
   "groupsInShow": "{count, plural, =0{no groups} =1{1 group} other{{count} groups}}",
   "@groupsInShow": {
     "placeholders": {
@@ -744,7 +741,7 @@
   "nextStepDismiss": "Hide this hint",
   "hintFindAmps": "add the amps of this show.",
   "hintNameAmps": "give your amps names. Double-click a name to rename it.",
-  "hintAddLocations": "note where each amp is. Double-click “Add location”.",
+  "hintAddLocations": "note where each amp stands: “…” › “Change location…”.",
   "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
   "settingsNextStepHints": "Show next-step hints",
   "settingsNextStepHintsHint": "One line at the bottom of the work area",
@@ -1967,7 +1964,6 @@
   },
   "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”.",
   "groupSuggestionFill": "Add",
-  "startFromTemplate": "From a template:",
   "templateTopSub": "Top/Sub",
   "templateMonitor": "Monitor",
   "templateGroupSubs": "Subs",
@@ -3278,6 +3274,204 @@
     }
   },
   "levelEditInfo": "Everything can be changed.",
+  "newShowButton": "New show…",
+  "startColShow": "Show",
+  "startColSaved": "Saved",
+  "startColAmps": "Amps",
+  "startColGroups": "Groups",
+  "startColScenes": "Scenes",
+  "startHintKeys": "Return opens the selected show.",
+  "startHintDrop": "You can also drag show files into the window.",
+  "startEmptyTitle": "No shows yet",
+  "startEmptyBody": "Create a new show or open a show file.",
+  "startDemoBody": "Four simulated amps to try things out. Nothing is sent and nothing is saved.",
+  "startMissingFile": "File missing",
+  "startFindFile": "Find…",
+  "startFindFileSemantics": "{name}: file missing. Find the show file",
+  "@startFindFileSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startVersion": "Version {version}",
+  "@startVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "startAbout": "About the app",
+  "startDropHere": "Release to open the show file",
+  "startRowSemantics": "{name}, saved {date}, {amps}, {groups}, {scenes}",
+  "@startRowSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amps": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "scenes": {
+        "type": "String"
+      }
+    }
+  },
+  "showMenuSemantics": "Actions for {name}",
+  "@showMenuSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "showMenuOpen": "Open",
+  "showMenuRename": "Rename…",
+  "showMenuDuplicate": "Duplicate",
+  "showMenuRevealFinder": "Show in Finder",
+  "showMenuRevealExplorer": "Show in Explorer",
+  "showMenuRevealFiles": "Show in Files",
+  "showMenuDelete": "Delete…",
+  "showRevealFailed": "The file could not be shown.",
+  "renameShowTitle": "Rename show?",
+  "renameShowConfirm": "Rename",
+  "showNameLabel": "Name",
+  "showCopyWord": "copy",
+  "deleteShowConfirm": "Delete",
+  "deleteShowMissingBody": "The show file is already gone. The entry is removed from the list. The amps keep their settings.",
+  "newShowDefaultName": "New show {date}",
+  "@newShowDefaultName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newShowGroups": "Create groups",
+  "newShowGroupsNone": "None",
+  "newShowGroupsNoneHint": "The show starts without groups. You can create groups at any time. Nothing changes on the amps.",
+  "newShowGroupsHint": "Creates the empty groups {first} and {second}. You assign the channels afterwards. Nothing changes on the amps.",
+  "@newShowGroupsHint": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "newShowCreate": "Create",
+  "emptyLiveAddIp": "Add by IP address…",
+  "addIpTitle": "Add an amp by IP address?",
+  "addIpBody": "The app only reads the amp. Nothing is sent.",
+  "addIpConfirm": "Add",
+  "ovColChannel": "Channel",
+  "ovColSignal": "dBFS",
+  "ovColGr": "GR dB",
+  "ovColVp": "Vp",
+  "ovColLoad": "Load Ω",
+  "ovColTemp": "°C",
+  "ovColStatus": "Status",
+  "ovColLevel": "Level dB",
+  "ovColGroup": "Group",
+  "ovColGrHint": "Gain reduction of the limiter in dB (0 = no reduction).",
+  "ovColVpHint": "Output voltage, peak, in volts.",
+  "ovColLoadHint": "Load estimated from voltage and current (V / A). Only shown while current flows.",
+  "ovMeterUnverified": "Signal level from the amp's status message, shown in dBFS. The scale is derived and not yet checked on an amp.",
+  "ovTempUnverified": "Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.",
+  "ovLoadOpen": "open",
+  "ovClip": "Clip",
+  "ovPsu": "PSU {value} °C",
+  "@ovPsu": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ovOfflineLine": "offline since {time} · {ip} · {count} channels in the show",
+  "@ovOfflineLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ovConnectingLine": "connecting · reading the state, nothing is sent",
+  "ovReconnect": "Reconnect",
+  "ovFindAmps": "Search the network for amps…",
+  "ovSelectHint": "Click selects.",
+  "ovStandbyOn": "In standby",
+  "ampMenuSemantics": "Actions for {amp}",
+  "@ampMenuSemantics": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "ampMenuOpenPage": "Open amp page",
+  "ampMenuRename": "Rename…",
+  "ampMenuLocation": "Change location…",
+  "ampMenuIdentify": "Flash",
+  "ampMenuIdentifyHint": "to find it in the rack",
+  "ampMenuIdentifyStop": "Stop flashing",
+  "ampMenuIdentifyOlder": "firmware 1.19 only",
+  "ampMenuStandby": "Standby…",
+  "ampMenuWake": "End standby…",
+  "ampMenuRemove": "Remove from show…",
+  "ampMenuScenario": "Demo scenario",
+  "renameAmpTitle": "Rename amp?",
+  "ampNameLabel": "Name",
+  "locationTitle": "Change location?",
+  "locationLabel": "Location",
+  "locationHint": "e.g. stage left. Leave empty to remove it.",
+  "removeAmpTitle": "Remove {amp} from the show?",
+  "@removeAmpTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAmpBody": "Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.",
+  "removeAmpConfirm": "Remove",
+  "standbyBodyQuiet": "Standby silences all four outputs of this amp.",
+  "standbyAffected": "Affected: {channels} (signal)",
+  "@standbyAffected": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "standbyHold": "Hold 2 s: Standby",
+  "wakeTitle": "End standby of {amp}?",
+  "@wakeTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "wakeBody": "All four outputs play again at their current level.",
+  "wakeHold": "Hold 2 s: End standby",
+  "holdFooter": "Esc cancels. Return does not trigger it.",
   "inputLevel": "Input level",
   "outputLevel": "Output level",
   "channelDelayMetres": "{channel} delay in metres",

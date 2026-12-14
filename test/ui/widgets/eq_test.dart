@@ -319,7 +319,7 @@ void main() {
     });
 
     testApp('input EQ: same editor, inputs flat by default', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.tap(find.byKey(AppKeys.block('peq')));
       expect(
         find.bySemanticsLabel(RegExp(r'^EQ curve of Mix L, computed, 0 bands active$')),

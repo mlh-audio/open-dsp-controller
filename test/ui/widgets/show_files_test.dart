@@ -67,7 +67,7 @@ void main() {
       '4 amps in the show · not connected',
     );
     final host = h.controller.show!.show.amps.first.host!;
-    await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+    await h.openAmpPage(host);
     await h.settle();
     expect(
       find.descendant(
@@ -178,7 +178,7 @@ void main() {
       expect(h.controller.show!.pendingSend, hasLength(1));
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
       expect(h.controller.recentShows.single.pendingSend, hasLength(1));
-      await h.tap(find.byKey(AppKeys.recentShow(id)));
+      await h.openRecent(id);
       await h.settle(const Duration(seconds: 2));
       // Still compared, never overwritten by the device.
       expect(h.controller.show!.pendingSend, hasLength(1));
@@ -189,7 +189,7 @@ void main() {
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
       await h.settle(const Duration(seconds: 1));
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-      await h.tap(find.byKey(AppKeys.recentShow(id)));
+      await h.openRecent(id);
       await h.settle(const Duration(seconds: 1));
       expect(h.controller.mode, AppMode.offline);
     },

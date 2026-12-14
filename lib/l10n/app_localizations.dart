@@ -354,13 +354,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyLiveBody.
   ///
   /// In en, this message translates to:
-  /// **'Search the network or add an amp by its IP address.'**
+  /// **'Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.'**
   String get emptyLiveBody;
 
   /// No description provided for @emptyLiveTryDemo.
   ///
   /// In en, this message translates to:
-  /// **'Try the demo'**
+  /// **'No amp at hand? Try the demo'**
   String get emptyLiveTryDemo;
 
   /// No description provided for @manualIpLabel.
@@ -1644,7 +1644,7 @@ abstract class AppLocalizations {
   /// No description provided for @startSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Start a new show or open one you worked on before.'**
+  /// **'Start a new show or open an earlier one.'**
   String get startSubtitle;
 
   /// No description provided for @newShow.
@@ -1653,35 +1653,17 @@ abstract class AppLocalizations {
   /// **'New show'**
   String get newShow;
 
-  /// No description provided for @newShowHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Empty show; add amps whenever you like.'**
-  String get newShowHint;
-
   /// No description provided for @findAmps.
   ///
   /// In en, this message translates to:
   /// **'Find amps'**
   String get findAmps;
 
-  /// No description provided for @findAmpsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'New show that searches the network for amps right away.'**
-  String get findAmpsHint;
-
   /// No description provided for @recentShows.
   ///
   /// In en, this message translates to:
-  /// **'Shows'**
+  /// **'Recently opened'**
   String get recentShows;
-
-  /// No description provided for @noShowsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No shows yet. Every show is saved automatically.'**
-  String get noShowsYet;
 
   /// No description provided for @groupsInShow.
   ///
@@ -1794,7 +1776,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintAddLocations.
   ///
   /// In en, this message translates to:
-  /// **'note where each amp is. Double-click “Add location”.'**
+  /// **'note where each amp stands: “…” › “Change location…”.'**
   String get hintAddLocations;
 
   /// No description provided for @hintNameOutputs.
@@ -5343,12 +5325,6 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get groupSuggestionFill;
 
-  /// No description provided for @startFromTemplate.
-  ///
-  /// In en, this message translates to:
-  /// **'From a template:'**
-  String get startFromTemplate;
-
   /// No description provided for @templateTopSub.
   ///
   /// In en, this message translates to:
@@ -7466,6 +7442,564 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything can be changed.'**
   String get levelEditInfo;
+
+  /// No description provided for @newShowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New show…'**
+  String get newShowButton;
+
+  /// No description provided for @startColShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get startColShow;
+
+  /// No description provided for @startColSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get startColSaved;
+
+  /// No description provided for @startColAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Amps'**
+  String get startColAmps;
+
+  /// No description provided for @startColGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get startColGroups;
+
+  /// No description provided for @startColScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get startColScenes;
+
+  /// No description provided for @startHintKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Return opens the selected show.'**
+  String get startHintKeys;
+
+  /// No description provided for @startHintDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also drag show files into the window.'**
+  String get startHintDrop;
+
+  /// No description provided for @startEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shows yet'**
+  String get startEmptyTitle;
+
+  /// No description provided for @startEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new show or open a show file.'**
+  String get startEmptyBody;
+
+  /// No description provided for @startDemoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Four simulated amps to try things out. Nothing is sent and nothing is saved.'**
+  String get startDemoBody;
+
+  /// No description provided for @startMissingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File missing'**
+  String get startMissingFile;
+
+  /// No description provided for @startFindFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Find…'**
+  String get startFindFile;
+
+  /// No description provided for @startFindFileSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: file missing. Find the show file'**
+  String startFindFileSemantics(String name);
+
+  /// No description provided for @startVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String startVersion(String version);
+
+  /// No description provided for @startAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get startAbout;
+
+  /// No description provided for @startDropHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to open the show file'**
+  String get startDropHere;
+
+  /// No description provided for @startRowSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, saved {date}, {amps}, {groups}, {scenes}'**
+  String startRowSemantics(String name, String date, String amps, String groups, String scenes);
+
+  /// No description provided for @showMenuSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String showMenuSemantics(String name);
+
+  /// No description provided for @showMenuOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get showMenuOpen;
+
+  /// No description provided for @showMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get showMenuRename;
+
+  /// No description provided for @showMenuDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get showMenuDuplicate;
+
+  /// No description provided for @showMenuRevealFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get showMenuRevealFinder;
+
+  /// No description provided for @showMenuRevealExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Explorer'**
+  String get showMenuRevealExplorer;
+
+  /// No description provided for @showMenuRevealFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Files'**
+  String get showMenuRevealFiles;
+
+  /// No description provided for @showMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get showMenuDelete;
+
+  /// No description provided for @showRevealFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be shown.'**
+  String get showRevealFailed;
+
+  /// No description provided for @renameShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename show?'**
+  String get renameShowTitle;
+
+  /// No description provided for @renameShowConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameShowConfirm;
+
+  /// No description provided for @showNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get showNameLabel;
+
+  /// No description provided for @showCopyWord.
+  ///
+  /// In en, this message translates to:
+  /// **'copy'**
+  String get showCopyWord;
+
+  /// No description provided for @deleteShowConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteShowConfirm;
+
+  /// No description provided for @deleteShowMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The show file is already gone. The entry is removed from the list. The amps keep their settings.'**
+  String get deleteShowMissingBody;
+
+  /// No description provided for @newShowDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'New show {date}'**
+  String newShowDefaultName(String date);
+
+  /// No description provided for @newShowGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Create groups'**
+  String get newShowGroups;
+
+  /// No description provided for @newShowGroupsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get newShowGroupsNone;
+
+  /// No description provided for @newShowGroupsNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The show starts without groups. You can create groups at any time. Nothing changes on the amps.'**
+  String get newShowGroupsNoneHint;
+
+  /// No description provided for @newShowGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates the empty groups {first} and {second}. You assign the channels afterwards. Nothing changes on the amps.'**
+  String newShowGroupsHint(String first, String second);
+
+  /// No description provided for @newShowCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get newShowCreate;
+
+  /// No description provided for @emptyLiveAddIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by IP address…'**
+  String get emptyLiveAddIp;
+
+  /// No description provided for @addIpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an amp by IP address?'**
+  String get addIpTitle;
+
+  /// No description provided for @addIpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app only reads the amp. Nothing is sent.'**
+  String get addIpBody;
+
+  /// No description provided for @addIpConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addIpConfirm;
+
+  /// No description provided for @ovColChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get ovColChannel;
+
+  /// No description provided for @ovColSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'dBFS'**
+  String get ovColSignal;
+
+  /// No description provided for @ovColGr.
+  ///
+  /// In en, this message translates to:
+  /// **'GR dB'**
+  String get ovColGr;
+
+  /// No description provided for @ovColVp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vp'**
+  String get ovColVp;
+
+  /// No description provided for @ovColLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Ω'**
+  String get ovColLoad;
+
+  /// No description provided for @ovColTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get ovColTemp;
+
+  /// No description provided for @ovColStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ovColStatus;
+
+  /// No description provided for @ovColLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level dB'**
+  String get ovColLevel;
+
+  /// No description provided for @ovColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get ovColGroup;
+
+  /// No description provided for @ovColGrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction of the limiter in dB (0 = no reduction).'**
+  String get ovColGrHint;
+
+  /// No description provided for @ovColVpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Output voltage, peak, in volts.'**
+  String get ovColVpHint;
+
+  /// No description provided for @ovColLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load estimated from voltage and current (V / A). Only shown while current flows.'**
+  String get ovColLoadHint;
+
+  /// No description provided for @ovMeterUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal level from the amp\'s status message, shown in dBFS. The scale is derived and not yet checked on an amp.'**
+  String get ovMeterUnverified;
+
+  /// No description provided for @ovTempUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.'**
+  String get ovTempUnverified;
+
+  /// No description provided for @ovLoadOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get ovLoadOpen;
+
+  /// No description provided for @ovClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip'**
+  String get ovClip;
+
+  /// No description provided for @ovPsu.
+  ///
+  /// In en, this message translates to:
+  /// **'PSU {value} °C'**
+  String ovPsu(String value);
+
+  /// No description provided for @ovOfflineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'offline since {time} · {ip} · {count} channels in the show'**
+  String ovOfflineLine(String time, String ip, int count);
+
+  /// No description provided for @ovConnectingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'connecting · reading the state, nothing is sent'**
+  String get ovConnectingLine;
+
+  /// No description provided for @ovReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get ovReconnect;
+
+  /// No description provided for @ovFindAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the network for amps…'**
+  String get ovFindAmps;
+
+  /// No description provided for @ovSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click selects.'**
+  String get ovSelectHint;
+
+  /// No description provided for @ovStandbyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'In standby'**
+  String get ovStandbyOn;
+
+  /// No description provided for @ampMenuSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {amp}'**
+  String ampMenuSemantics(String amp);
+
+  /// No description provided for @ampMenuOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open amp page'**
+  String get ampMenuOpenPage;
+
+  /// No description provided for @ampMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get ampMenuRename;
+
+  /// No description provided for @ampMenuLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location…'**
+  String get ampMenuLocation;
+
+  /// No description provided for @ampMenuIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get ampMenuIdentify;
+
+  /// No description provided for @ampMenuIdentifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'to find it in the rack'**
+  String get ampMenuIdentifyHint;
+
+  /// No description provided for @ampMenuIdentifyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop flashing'**
+  String get ampMenuIdentifyStop;
+
+  /// No description provided for @ampMenuIdentifyOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'firmware 1.19 only'**
+  String get ampMenuIdentifyOlder;
+
+  /// No description provided for @ampMenuStandby.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby…'**
+  String get ampMenuStandby;
+
+  /// No description provided for @ampMenuWake.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby…'**
+  String get ampMenuWake;
+
+  /// No description provided for @ampMenuRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from show…'**
+  String get ampMenuRemove;
+
+  /// No description provided for @ampMenuScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo scenario'**
+  String get ampMenuScenario;
+
+  /// No description provided for @renameAmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename amp?'**
+  String get renameAmpTitle;
+
+  /// No description provided for @ampNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ampNameLabel;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location?'**
+  String get locationTitle;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. stage left. Leave empty to remove it.'**
+  String get locationHint;
+
+  /// No description provided for @removeAmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {amp} from the show?'**
+  String removeAmpTitle(String amp);
+
+  /// No description provided for @removeAmpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.'**
+  String get removeAmpBody;
+
+  /// No description provided for @removeAmpConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAmpConfirm;
+
+  /// No description provided for @standbyBodyQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby silences all four outputs of this amp.'**
+  String get standbyBodyQuiet;
+
+  /// No description provided for @standbyAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected: {channels} (signal)'**
+  String standbyAffected(String channels);
+
+  /// No description provided for @standbyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Standby'**
+  String get standbyHold;
+
+  /// No description provided for @wakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby of {amp}?'**
+  String wakeTitle(String amp);
+
+  /// No description provided for @wakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All four outputs play again at their current level.'**
+  String get wakeBody;
+
+  /// No description provided for @wakeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: End standby'**
+  String get wakeHold;
+
+  /// No description provided for @holdFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels. Return does not trigger it.'**
+  String get holdFooter;
 
   /// No description provided for @inputLevel.
   ///

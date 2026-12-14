@@ -147,10 +147,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyLiveTitle => 'Noch keine Amps';
 
   @override
-  String get emptyLiveBody => 'Suche im Netzwerk oder füge einen Amp über seine IP-Adresse hinzu.';
+  String get emptyLiveBody =>
+      'Suche im Netzwerk oder füge einen Amp über seine IP-Adresse hinzu. Beim Hinzufügen liest die App nur, sie sendet nichts.';
 
   @override
-  String get emptyLiveTryDemo => 'Demo ausprobieren';
+  String get emptyLiveTryDemo => 'Kein Amp zur Hand? Demo ausprobieren';
 
   @override
   String get manualIpLabel => 'Manuelle IP';
@@ -903,25 +904,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get untitledShow => 'Unbenannte Show';
 
   @override
-  String get startSubtitle => 'Starte eine neue Show oder öffne eine frühere.';
+  String get startSubtitle => 'Neue Show beginnen oder eine frühere öffnen.';
 
   @override
   String get newShow => 'Neue Show';
 
   @override
-  String get newShowHint => 'Leere Show; Amps fügst du jederzeit hinzu.';
-
-  @override
   String get findAmps => 'Amps suchen';
 
   @override
-  String get findAmpsHint => 'Neue Show, die sofort im Netzwerk nach Amps sucht.';
-
-  @override
-  String get recentShows => 'Shows';
-
-  @override
-  String get noShowsYet => 'Noch keine Shows. Jede Show wird automatisch gespeichert.';
+  String get recentShows => 'Zuletzt geöffnet';
 
   @override
   String groupsInShow(int count) {
@@ -1009,7 +1001,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hintNameAmps => 'gib deinen Amps Namen. Doppelklick auf einen Namen benennt ihn um.';
 
   @override
-  String get hintAddLocations => 'notiere, wo jeder Amp steht. Doppelklick auf „Ort hinzufügen“.';
+  String get hintAddLocations => 'notiere, wo jeder Amp steht: „…“ › „Standort ändern …“.';
 
   @override
   String get hintNameOutputs =>
@@ -3174,9 +3166,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupSuggestionFill => 'Hinzufügen';
 
   @override
-  String get startFromTemplate => 'Aus Vorlage:';
-
-  @override
   String get templateTopSub => 'Top/Sub';
 
   @override
@@ -4755,6 +4744,316 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get levelEditInfo => 'Alles lässt sich ändern.';
+
+  @override
+  String get newShowButton => 'Neue Show …';
+
+  @override
+  String get startColShow => 'Show';
+
+  @override
+  String get startColSaved => 'Gespeichert';
+
+  @override
+  String get startColAmps => 'Amps';
+
+  @override
+  String get startColGroups => 'Gruppen';
+
+  @override
+  String get startColScenes => 'Szenen';
+
+  @override
+  String get startHintKeys => 'Eingabetaste öffnet die markierte Show.';
+
+  @override
+  String get startHintDrop => 'Show-Dateien kannst du auch ins Fenster ziehen.';
+
+  @override
+  String get startEmptyTitle => 'Noch keine Shows';
+
+  @override
+  String get startEmptyBody => 'Lege eine neue Show an oder öffne eine Show-Datei.';
+
+  @override
+  String get startDemoBody =>
+      'Vier simulierte Amps zum Ausprobieren. Es wird nichts gesendet und nichts gespeichert.';
+
+  @override
+  String get startMissingFile => 'Datei fehlt';
+
+  @override
+  String get startFindFile => 'Suchen …';
+
+  @override
+  String startFindFileSemantics(String name) {
+    return '$name: Datei fehlt. Show-Datei suchen';
+  }
+
+  @override
+  String startVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get startAbout => 'Über die App';
+
+  @override
+  String get startDropHere => 'Loslassen, um die Show-Datei zu öffnen';
+
+  @override
+  String startRowSemantics(String name, String date, String amps, String groups, String scenes) {
+    return '$name, gespeichert $date, $amps, $groups, $scenes';
+  }
+
+  @override
+  String showMenuSemantics(String name) {
+    return 'Aktionen für $name';
+  }
+
+  @override
+  String get showMenuOpen => 'Öffnen';
+
+  @override
+  String get showMenuRename => 'Umbenennen …';
+
+  @override
+  String get showMenuDuplicate => 'Duplizieren';
+
+  @override
+  String get showMenuRevealFinder => 'Im Finder zeigen';
+
+  @override
+  String get showMenuRevealExplorer => 'Im Explorer zeigen';
+
+  @override
+  String get showMenuRevealFiles => 'In Dateien zeigen';
+
+  @override
+  String get showMenuDelete => 'Löschen …';
+
+  @override
+  String get showRevealFailed => 'Die Datei konnte nicht gezeigt werden.';
+
+  @override
+  String get renameShowTitle => 'Show umbenennen?';
+
+  @override
+  String get renameShowConfirm => 'Umbenennen';
+
+  @override
+  String get showNameLabel => 'Name';
+
+  @override
+  String get showCopyWord => 'Kopie';
+
+  @override
+  String get deleteShowConfirm => 'Löschen';
+
+  @override
+  String get deleteShowMissingBody =>
+      'Die Show-Datei ist schon nicht mehr da. Der Eintrag wird aus der Liste entfernt. Die Amps behalten ihre Einstellungen.';
+
+  @override
+  String newShowDefaultName(String date) {
+    return 'Neue Show $date';
+  }
+
+  @override
+  String get newShowGroups => 'Gruppen anlegen';
+
+  @override
+  String get newShowGroupsNone => 'Keine';
+
+  @override
+  String get newShowGroupsNoneHint =>
+      'Die Show beginnt ohne Gruppen. Gruppen kannst du jederzeit anlegen. An den Amps ändert sich dadurch nichts.';
+
+  @override
+  String newShowGroupsHint(String first, String second) {
+    return 'Legt die leeren Gruppen $first und $second an. Die Kanäle ordnest du danach zu. An den Amps ändert sich dadurch nichts.';
+  }
+
+  @override
+  String get newShowCreate => 'Anlegen';
+
+  @override
+  String get emptyLiveAddIp => 'Per IP-Adresse hinzufügen …';
+
+  @override
+  String get addIpTitle => 'Amp per IP-Adresse hinzufügen?';
+
+  @override
+  String get addIpBody => 'Die App liest den Amp nur. Es wird nichts gesendet.';
+
+  @override
+  String get addIpConfirm => 'Hinzufügen';
+
+  @override
+  String get ovColChannel => 'Kanal';
+
+  @override
+  String get ovColSignal => 'dBFS';
+
+  @override
+  String get ovColGr => 'GR dB';
+
+  @override
+  String get ovColVp => 'Vp';
+
+  @override
+  String get ovColLoad => 'Last Ω';
+
+  @override
+  String get ovColTemp => '°C';
+
+  @override
+  String get ovColStatus => 'Status';
+
+  @override
+  String get ovColLevel => 'Pegel dB';
+
+  @override
+  String get ovColGroup => 'Gruppe';
+
+  @override
+  String get ovColGrHint => 'Pegelreduktion des Limiters in dB (0 = keine Reduktion).';
+
+  @override
+  String get ovColVpHint => 'Ausgangsspannung als Spitzenwert in Volt.';
+
+  @override
+  String get ovColLoadHint =>
+      'Last geschätzt aus Spannung und Strom (V / A). Nur wenn Strom fließt.';
+
+  @override
+  String get ovMeterUnverified =>
+      'Signalpegel aus der Statusmeldung des Amps, in dBFS. Die Skala ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovTempUnverified =>
+      'Kanaltemperatur, wie der Amp sie meldet. Die Einheit °C ist angenommen und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovLoadOpen => 'offen';
+
+  @override
+  String get ovClip => 'Clip';
+
+  @override
+  String ovPsu(String value) {
+    return 'Netzteil $value °C';
+  }
+
+  @override
+  String ovOfflineLine(String time, String ip, int count) {
+    return 'offline seit $time · $ip · $count Kanäle in der Show';
+  }
+
+  @override
+  String get ovConnectingLine => 'wird verbunden · Zustand wird gelesen, es wird nichts gesendet';
+
+  @override
+  String get ovReconnect => 'Erneut verbinden';
+
+  @override
+  String get ovFindAmps => 'Amps im Netzwerk suchen …';
+
+  @override
+  String get ovSelectHint => 'Klicken wählt aus.';
+
+  @override
+  String get ovStandbyOn => 'Im Standby';
+
+  @override
+  String ampMenuSemantics(String amp) {
+    return 'Aktionen für $amp';
+  }
+
+  @override
+  String get ampMenuOpenPage => 'Amp-Seite öffnen';
+
+  @override
+  String get ampMenuRename => 'Umbenennen …';
+
+  @override
+  String get ampMenuLocation => 'Standort ändern …';
+
+  @override
+  String get ampMenuIdentify => 'Blinken lassen';
+
+  @override
+  String get ampMenuIdentifyHint => 'zum Finden im Rack';
+
+  @override
+  String get ampMenuIdentifyStop => 'Blinken beenden';
+
+  @override
+  String get ampMenuIdentifyOlder => 'nur Firmware 1.19';
+
+  @override
+  String get ampMenuStandby => 'Standby …';
+
+  @override
+  String get ampMenuWake => 'Standby beenden …';
+
+  @override
+  String get ampMenuRemove => 'Aus der Show entfernen …';
+
+  @override
+  String get ampMenuScenario => 'Demo-Szenario';
+
+  @override
+  String get renameAmpTitle => 'Amp umbenennen?';
+
+  @override
+  String get ampNameLabel => 'Name';
+
+  @override
+  String get locationTitle => 'Standort ändern?';
+
+  @override
+  String get locationLabel => 'Standort';
+
+  @override
+  String get locationHint => 'z. B. Bühne links. Leer lassen, um ihn zu entfernen.';
+
+  @override
+  String removeAmpTitle(String amp) {
+    return '$amp aus der Show entfernen?';
+  }
+
+  @override
+  String get removeAmpBody =>
+      'Am Amp ändert sich nichts. Die App verbindet sich nicht mehr mit ihm, und seine Kanäle verlassen Gruppen und Szenen.';
+
+  @override
+  String get removeAmpConfirm => 'Entfernen';
+
+  @override
+  String get standbyBodyQuiet => 'Standby schaltet alle vier Ausgänge dieses Amps still.';
+
+  @override
+  String standbyAffected(String channels) {
+    return 'Betroffen: $channels (Signal)';
+  }
+
+  @override
+  String get standbyHold => '2 s halten: Standby';
+
+  @override
+  String wakeTitle(String amp) {
+    return 'Standby von $amp beenden?';
+  }
+
+  @override
+  String get wakeBody => 'Alle vier Ausgänge spielen wieder mit ihrem aktuellen Pegel.';
+
+  @override
+  String get wakeHold => '2 s halten: Standby beenden';
+
+  @override
+  String get holdFooter => 'Esc bricht ab. Die Eingabetaste löst es nicht aus.';
 
   @override
   String get inputLevel => 'Eingangspegel';

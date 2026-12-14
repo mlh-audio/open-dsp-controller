@@ -49,9 +49,10 @@ void main() {
       expect(h.device(host).outputVolume(1), -6);
 
       // Anything else does nothing, and says why.
-      await h.tester.tap(find.byKey(AppKeys.scenario(host)), warnIfMissed: false);
+      await h.centre(find.byKey(AppKeys.ampMenu(host)));
+      await h.tester.tap(find.byKey(AppKeys.ampMenu(host)), warnIfMissed: false);
       await h.settle();
-      expect(find.byKey(AppKeys.scenarioItem(host, 'offline')), findsNothing);
+      expect(find.byKey(AppKeys.scenario(host)), findsNothing);
       expect(find.byKey(AppKeys.lockedHint), findsOneWidget);
 
       // Only stricter levels are offered in the menu.
@@ -159,7 +160,7 @@ void main() {
         expect(saved.muteAll!.before[saved.amps.single.id], before);
 
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-        await h.tap(find.byKey(AppKeys.recentShow(entry.id)));
+        await h.openRecent(entry.id);
         await h.settle(const Duration(seconds: 3));
         expect(h.controller.fleet!.muteAllActive, isTrue);
         expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);
