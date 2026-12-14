@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/show_library.dart';
@@ -46,6 +47,37 @@ Future<void> prepareOffline(AppHarness h, double db) async {
 }
 
 void main() {
+  testApp('offline frame: OFFLINE label, bar, status bar and "Only in the show" (R4)', (h) async {
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuSaveShowFile);
+    await h.settle();
+    files(h).next = PickedFile('Demo show.dspshow', files(h).saved['Demo show.dspshow']!);
+    await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuOpenShowFile);
+    await h.settle(const Duration(seconds: 2));
+    expect(h.controller.mode, AppMode.offline);
+    expect(find.byKey(AppKeys.offlineBadge), findsOneWidget);
+    expect(find.text('OFFLINE'), findsOneWidget);
+    expect(
+      find.text('Nothing is sent. Changes only go into the show. The amps keep playing as before.'),
+      findsOneWidget,
+    );
+    expect(find.text('Connect to amps …'), findsOneWidget);
+    expect(find.text('Offline mode: nothing is sent'), findsOneWidget);
+    expect(
+      h.tester.widget<Text>(find.byKey(AppKeys.statusBarSummary)).data,
+      '4 amps in the show · not connected',
+    );
+    final host = h.controller.show!.show.amps.first.host!;
+    await h.openAmpPage(host);
+    await h.settle();
+    expect(
+      find.descendant(
+        of: find.byKey(AppKeys.confirmationLine(host)),
+        matching: find.text('Only in the show'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testApp('save show file: the file is the show; opening it adds it offline', (h) async {
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuSaveShowFile);
     await h.settle();
@@ -94,7 +126,10 @@ void main() {
       expect(deviceVolume(net), before);
       expect(vol0.decode(h.controller.show!.ampOf(a1)!.stateView), -12.0);
       expect(find.byKey(AppKeys.syncBanner), findsOneWidget);
-      expect(find.text('1 amp differs from the prepared show: nothing was sent'), findsOneWidget);
+      expect(
+        find.text('1 amp has different values than the show. Nothing was sent.'),
+        findsOneWidget,
+      );
 
       await h.tap(find.byKey(AppKeys.syncReview));
       final id = h.controller.show!.ampOf(a1)!.id;
@@ -143,7 +178,7 @@ void main() {
       expect(h.controller.show!.pendingSend, hasLength(1));
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
       expect(h.controller.recentShows.single.pendingSend, hasLength(1));
-      await h.tap(find.byKey(AppKeys.recentShow(id)));
+      await h.openRecent(id);
       await h.settle(const Duration(seconds: 2));
       // Still compared, never overwritten by the device.
       expect(h.controller.show!.pendingSend, hasLength(1));
@@ -154,7 +189,7 @@ void main() {
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuWorkOffline);
       await h.settle(const Duration(seconds: 1));
       await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-      await h.tap(find.byKey(AppKeys.recentShow(id)));
+      await h.openRecent(id);
       await h.settle(const Duration(seconds: 1));
       expect(h.controller.mode, AppMode.offline);
     },

@@ -16,11 +16,33 @@ abstract final class AppKeys {
   // Show (addendum decision 3, start screen 4.1, renaming 4.2, hint 3).
   static const screenStart = ValueKey('screen_start');
   static const startNewShow = ValueKey('btn_start_new_show');
-  static const startFindAmps = ValueKey('btn_start_find_amps');
   static const startDemo = ValueKey('btn_start_demo');
   static const startNoShows = ValueKey('start_no_shows');
   static ValueKey<String> recentShow(String id) => ValueKey('recent_show_$id');
   static ValueKey<String> recentShowDelete(String id) => ValueKey('btn_recent_show_delete_$id');
+  static ValueKey<String> recentShowMenu(String id) => ValueKey('btn_recent_show_menu_$id');
+  static ValueKey<String> recentShowOpen(String id) => ValueKey('btn_recent_show_open_$id');
+  static ValueKey<String> recentShowRename(String id) => ValueKey('btn_recent_show_rename_$id');
+  static ValueKey<String> recentShowDuplicate(String id) =>
+      ValueKey('btn_recent_show_duplicate_$id');
+  static ValueKey<String> recentShowReveal(String id) => ValueKey('btn_recent_show_reveal_$id');
+  static ValueKey<String> recentShowFind(String id) => ValueKey('btn_recent_show_find_$id');
+  static const startHint = ValueKey('start_hint');
+  static const startSettings = ValueKey('btn_start_settings');
+  static const startAbout = ValueKey('btn_start_about');
+  static const startDropZone = ValueKey('start_drop_zone');
+  static const newShowName = ValueKey('field_new_show_name');
+  static const newShowGroups = ValueKey('seg_new_show_groups');
+  static const newShowGroupsNone = ValueKey('seg_new_show_groups_none');
+  static const newShowGroupsTopSub = ValueKey('seg_new_show_groups_top_sub');
+  static const newShowGroupsMonitor = ValueKey('seg_new_show_groups_monitor');
+  static const newShowCreate = ValueKey('btn_new_show_create');
+  static const renameShowField = ValueKey('field_rename_show');
+  static const renameShowConfirm = ValueKey('btn_rename_show_confirm');
+  static const emptyAddIp = ValueKey('btn_empty_add_ip');
+  static const emptyLive = ValueKey('empty_live');
+  static const addIpField = ValueKey('field_add_ip');
+  static const addIpConfirm = ValueKey('btn_add_ip_confirm');
   static const recentShowDeleteConfirm = ValueKey('btn_recent_show_delete_confirm');
   static const showName = ValueKey('show_name');
   static const showNameField = ValueKey('show_name_field');
@@ -38,7 +60,6 @@ abstract final class AppKeys {
 
   // Top bar.
   static const topBarTitle = ValueKey('top_bar_title');
-  static const connectionState = ValueKey('connection_state');
   static const inspectorToggle = ValueKey('btn_inspector');
   static const undo = ValueKey('btn_undo');
   static const redo = ValueKey('btn_redo');
@@ -49,17 +70,25 @@ abstract final class AppKeys {
   // Inspector.
   static const inspector = ValueKey('inspector');
   static const inspectorEmpty = ValueKey('inspector_empty');
+  static const inspectorDone = ValueKey('inspector_done');
+  static const inspectorSlideIn = ValueKey('inspector_slide_in');
   static ValueKey<String> inspectorBlock(String block) => ValueKey('insp_block_$block');
   static ValueKey<String> inspectorTelemetry(String host, int ch) =>
       ValueKey('insp_tel_${host}_$ch');
 
-  static const fleetSummary = ValueKey('fleet_summary');
   static const modeLive = ValueKey('btn_mode_live');
   static const modeDemo = ValueKey('btn_mode_demo');
   static const demoBanner = ValueKey('demo_banner');
   static const uiLock = ValueKey('btn_ui_lock');
   static const uiUnlock = ValueKey('btn_ui_unlock');
   static const uiLockedBanner = ValueKey('ui_locked_banner');
+  static const lockedHint = ValueKey('locked_hint');
+  static ValueKey<String> lockLevel(String level) => ValueKey('menu_lock_$level');
+  static const muteAllBar = ValueKey('mute_all_bar');
+  static const muteAllRetry = ValueKey('btn_mute_all_retry');
+  static const muteAllDialog = ValueKey('dlg_mute_all');
+  static const muteAllDialogHold = ValueKey('btn_mute_all_dialog_hold');
+  static const holdPopover = ValueKey('hold_popover');
   static const moreMenu = ValueKey('btn_more');
   static const menuAbout = ValueKey('menu_about');
   static const menuSettings = ValueKey('menu_settings');
@@ -95,6 +124,21 @@ abstract final class AppKeys {
   static ValueKey<String> offlineSince(String host) => ValueKey('offline_since_$host');
   static ValueKey<String> deviceInfo(String host) => ValueKey('device_info_$host');
   static const standbyConfirm = ValueKey('btn_standby_confirm');
+  static ValueKey<String> ampMenu(String host) => ValueKey('btn_amp_menu_$host');
+  static ValueKey<String> ampMenuRename(String host) => ValueKey('amp_menu_rename_$host');
+  static ValueKey<String> ampMenuLocation(String host) => ValueKey('amp_menu_location_$host');
+  static ValueKey<String> ampMenuIdentify(String host) => ValueKey('amp_menu_identify_$host');
+  static ValueKey<String> ampMenuStandby(String host) => ValueKey('amp_menu_standby_$host');
+  static const renameAmpField = ValueKey('field_rename_amp');
+  static const renameAmpConfirm = ValueKey('btn_rename_amp_confirm');
+  static const locationField = ValueKey('field_location');
+  static const locationConfirm = ValueKey('btn_location_confirm');
+  static const removeHostConfirm = ValueKey('btn_remove_host_confirm');
+  static const overviewHeader = ValueKey('overview_header');
+  static const overviewFindAmps = ValueKey('btn_overview_find_amps');
+  static const overviewAddIp = ValueKey('btn_overview_add_ip');
+  static ValueKey<String> clipBox(String host, int ch) => ValueKey('clip_${host}_$ch');
+  static ValueKey<String> loadEstimate(String host, int ch) => ValueKey('load_${host}_$ch');
   static const standbyCancel = ValueKey('btn_standby_cancel');
   static const emptySearch = ValueKey('btn_empty_search');
 
@@ -106,17 +150,18 @@ abstract final class AppKeys {
   static const workspaceBack = ValueKey('btn_ws_back');
   static const workspaceUnavailable = ValueKey('ws_unavailable');
 
-  /// Block chain (addendum 4.3); ids: source, input, matrix, hplp, peq,
+  /// Block chain (addendum 4.3); ids: source, matrix, hplp, peq,
   /// fir, limiter, output.
   static ValueKey<String> block(String id) => ValueKey('block_$id');
   static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
-  static const importHint = ValueKey('ws_import_hint');
   static const readOnlyHint = ValueKey('ws_read_only_hint');
   static ValueKey<String> channelSelect(String host, String ch) => ValueKey('ws_sel_${host}_$ch');
   static ValueKey<String> channelName(String host, String ch) => ValueKey('ws_name_${host}_$ch');
   static ValueKey<String> channelVolume(String host, String ch) => ValueKey('ws_vol_${host}_$ch');
   static ValueKey<String> channelMute(String host, String ch) => ValueKey('ws_mute_${host}_$ch');
   static ValueKey<String> channelDelay(String host, String ch) => ValueKey('ws_delay_${host}_$ch');
+  static ValueKey<String> channelDelayMetres(String host, String ch) =>
+      ValueKey('ws_delay_m_${host}_$ch');
   static ValueKey<String> channelFader(String host, String ch) => ValueKey('ws_fader_${host}_$ch');
   static ValueKey<String> polarity(String host, int ch) => ValueKey('ws_polarity_${host}_$ch');
   static ValueKey<String> source(String host, int ch) => ValueKey('ws_source_${host}_$ch');
@@ -129,6 +174,13 @@ abstract final class AppKeys {
   static ValueKey<String> priorityThreshold(String host, int ch) =>
       ValueKey('ws_prio_thr_${host}_$ch');
   static ValueKey<String> priorityFlow(String host, int ch) => ValueKey('ws_prio_flow_${host}_$ch');
+  static ValueKey<String> routingPanel(String host, int ch) => ValueKey('ws_routing_${host}_$ch');
+  static ValueKey<String> analogJack(String host, int ch) => ValueKey('ws_jack_${host}_$ch');
+  static ValueKey<String> analogJackItem(String host, int ch, int code) =>
+      ValueKey('ws_jack_${host}_${ch}_$code');
+  static ValueKey<String> pendingBar(String host, int ch) => ValueKey('ws_pending_${host}_$ch');
+  static const pendingDiscard = ValueKey('ws_pending_discard');
+  static const pendingSend = ValueKey('ws_pending_send');
   static ValueKey<String> gainMatchLevel(String host, int ch, int source) =>
       ValueKey('ws_gm_level_${host}_${ch}_$source');
   static ValueKey<String> gainMatchDelay(String host, int ch, int source) =>
@@ -149,6 +201,28 @@ abstract final class AppKeys {
   static const eqZoomReset = ValueKey('btn_eq_zoom_reset');
   static const eqCursor = ValueKey('eq_cursor');
   static const eqComputed = ValueKey('eq_computed');
+  static const eqHpOffDialog = ValueKey('eq_hp_off_dialog');
+  static const eqBypassDialog = ValueKey('eq_bypass_dialog');
+  static const eqDangerHold = ValueKey('eq_danger_hold');
+  static const eqDangerCancel = ValueKey('eq_danger_cancel');
+  static const eqBypassBanner = ValueKey('eq_bypass_banner');
+  static const eqBypassReenable = ValueKey('eq_bypass_reenable');
+  static const eqMore = ValueKey('eq_more');
+  static const eqPeqTable = ValueKey('eq_peq_table');
+  static ValueKey<String> eqPassCard(int slot) => ValueKey('eq_pass_card_$slot');
+  static ValueKey<String> eqPassFreq(int slot) => ValueKey('eq_pass_freq_$slot');
+  static ValueKey<String> eqPassFamily(int slot) => ValueKey('eq_pass_family_$slot');
+  static ValueKey<String> eqPassFamilyItem(int slot, String family) =>
+      ValueKey('eq_pass_family_${slot}_$family');
+  static ValueKey<String> eqPassSlope(int slot) => ValueKey('eq_pass_slope_$slot');
+  static ValueKey<String> eqPassSlopeItem(int slot, int db) =>
+      ValueKey('eq_pass_slope_${slot}_$db');
+  static ValueKey<String> eqRowType(int slot) => ValueKey('eq_row_type_$slot');
+  static ValueKey<String> eqRowTypeItem(int slot, int code) =>
+      ValueKey('eq_row_type_${slot}_$code');
+  static ValueKey<String> eqRowFreq(int slot) => ValueKey('eq_row_freq_$slot');
+  static ValueKey<String> eqRowGain(int slot) => ValueKey('eq_row_gain_$slot');
+  static ValueKey<String> eqRowQ(int slot) => ValueKey('eq_row_q_$slot');
   static ValueKey<String> eqBand(int slot) => ValueKey('eq_band_$slot');
   static ValueKey<String> eqBandSwitch(int slot) => ValueKey('eq_band_switch_$slot');
   static const eqBandDetail = ValueKey('eq_band_detail');
@@ -260,10 +334,28 @@ abstract final class AppKeys {
   static ValueKey<String> matrixCell(String host, int input, int output) =>
       ValueKey('matrix_${host}_${input + 1}_${output + 1}');
   static const matrixGain = ValueKey('matrix_gain');
-  static const matrixMute = ValueKey('matrix_mute');
-  static const matrixStepDown = ValueKey('matrix_step_down');
-  static const matrixStepUp = ValueKey('matrix_step_up');
-  static const matrixClose = ValueKey('matrix_close');
+  static const matrixFader = ValueKey('matrix_fader');
+  static const matrixRouteSwitch = ValueKey('matrix_route');
+  static const matrixDetail = ValueKey('matrix_detail');
+  static const matrixDetailTitle = ValueKey('matrix_detail_title');
+  static const matrixTotal = ValueKey('matrix_total');
+  static const matrixMarked = ValueKey('matrix_marked');
+  static const matrixOpenInput = ValueKey('matrix_open_input');
+  static const matrixOpenOutput = ValueKey('matrix_open_output');
+  static ValueKey<String> matrixSelect(String host) => ValueKey('ws_matrix_$host');
+
+  // Matrix junction block in the chain and its menu (DECISIONS 3d).
+  static const matrixMenuOpen = ValueKey('matrix_menu_open');
+  static ValueKey<String> matrixMenuChannel(String ch) => ValueKey('matrix_menu_$ch');
+
+  // Channel bar of the amp page (design v4).
+  static const chainStrip = ValueKey('chain_strip');
+  static ValueKey<String> channelBar(String host, String ch) => ValueKey('ws_bar_${host}_$ch');
+  static ValueKey<String> channelBarLive(String host, int ch) =>
+      ValueKey('ws_bar_live_${host}_$ch');
+  static ValueKey<String> channelBarLimiting(String host, int ch) =>
+      ValueKey('ws_bar_limiting_${host}_$ch');
+  static ValueKey<String> inputMeter(String host, int ch) => ValueKey('ws_in_meter_${host}_$ch');
 
   // Dynamics, output and device (U5).
   static ValueKey<String> limiterRmsActive(String host, int ch) =>
@@ -515,9 +607,6 @@ abstract final class AppKeys {
   static ValueKey<String> liveMute(String id) => ValueKey('btn_live_mute_$id');
 
   // Show templates (start screen).
-  static const startTemplates = ValueKey('start_templates');
-  static const startTemplateTopSub = ValueKey('btn_start_template_top_sub');
-  static const startTemplateMonitor = ValueKey('btn_start_template_monitor');
 
   // Group bands in the channel EQ.
   static const eqGroupBanner = ValueKey('eq_group_banner');
@@ -566,6 +655,9 @@ abstract final class AppKeys {
   static const menuOpenShowFile = ValueKey('menu_open_show_file');
   static const startOpenShowFile = ValueKey('btn_start_open_show_file');
   static const offlineBanner = ValueKey('offline_banner');
+  static const offlineBadge = ValueKey('offline_badge');
+  static const statusBarSummary = ValueKey('status_bar_summary');
+  static ValueKey<String> confirmationLine(String host) => ValueKey('confirmation_line_$host');
   static const offlineConnect = ValueKey('btn_offline_connect');
   static const syncBanner = ValueKey('sync_banner');
   static const syncReview = ValueKey('btn_sync_review');

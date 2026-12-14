@@ -19,8 +19,9 @@ class EqGeometry {
     this.fMin = 20,
     this.fMax = 20000,
     this.dbRange = 12,
+    double? dbTop,
     this.padding = const EdgeInsets.fromLTRB(left, top, right, bottom),
-  });
+  }) : dbTop = dbTop ?? dbRange;
 
   /// Room for the dB labels left and the frequency labels below.
   static const double left = 34;
@@ -31,7 +32,11 @@ class EqGeometry {
   final Size size;
   final double fMin;
   final double fMax;
+
+  /// The axis runs from −[dbRange] to +[dbTop] (symmetric by default;
+  /// the crossover page uses −30 … +6 dB).
   final double dbRange;
+  final double dbTop;
   final EdgeInsets padding;
 
   Rect get plot => padding.deflateRect(Offset.zero & size);
@@ -50,20 +55,22 @@ class EqGeometry {
 
   double yOf(double db) {
     final p = plot;
-    return p.center.dy - db / dbRange * p.height / 2;
+    return p.top + (dbTop - db) / (dbTop + dbRange) * p.height;
   }
 
   double dbOf(double y) {
     final p = plot;
-    return (p.center.dy - y) / (p.height / 2) * dbRange;
+    return dbTop - (y - p.top) / p.height * (dbTop + dbRange);
   }
 
   /// Where the handle of [slot] sits: parametric bands with gain at their
   /// gain, every other band on the computed curve at its frequency.
-  Offset handle(int slot, FilterBand band, ChannelEqResponse r) {
+  /// [on] is the curve the handles sit on when the graph draws another
+  /// one than the channel total (crossover or PEQ page).
+  Offset handle(int slot, FilterBand band, ChannelEqResponse r, {FrequencyResponse? on}) {
     final db = slot != highPassSlot && slot != lowPassSlot && _usesGain(band)
         ? band.gainDb
-        : r.total.magnitudeAt(band.freqHz);
+        : (on ?? r.total).magnitudeAt(band.freqHz);
     final p = plot;
     return Offset(xOf(band.freqHz).clamp(p.left, p.right), yOf(db).clamp(p.top + 9, p.bottom - 9));
   }
@@ -121,7 +128,28 @@ class EqGraph extends StatefulWidget {
     this.compare,
     this.compareLevelDb = 0,
     this.sum,
+    this.slots,
+    this.main,
+    this.backdrop,
+    this.backdropDashed = false,
+    this.dbTop,
   });
+
+  /// Slots with handles and faint single curves; null = all ten. The
+  /// crossover page shows HP/LP only, the PEQ page bands 1–8 (R6b).
+  final Set<int>? slots;
+
+  /// The accent curve instead of the channel total (crossover alone, PEQ
+  /// alone); the handles sit on it.
+  final FrequencyResponse? main;
+
+  /// A context curve under [main], faint: solid (whole channel on the
+  /// crossover page) or [backdropDashed] (crossover on the PEQ page).
+  final FrequencyResponse? backdrop;
+  final bool backdropDashed;
+
+  /// Top of the dB axis (default +[dbRange]).
+  final double? dbTop;
 
   /// Slots owned by the channel's group: their handles get the group colour.
   final Set<int> groupSlots;
@@ -159,8 +187,15 @@ class _EqGraphState extends State<EqGraph> {
   Offset? _dragOrigin;
   Offset? _hover;
 
-  EqGeometry _geo(Size size) =>
-      EqGeometry(size, fMin: widget.fMin, fMax: widget.fMax, dbRange: widget.dbRange);
+  EqGeometry _geo(Size size) => EqGeometry(
+    size,
+    fMin: widget.fMin,
+    fMax: widget.fMax,
+    dbRange: widget.dbRange,
+    dbTop: widget.dbTop,
+  );
+
+  bool _shown(int s) => widget.slots?.contains(s) ?? true;
 
   int? _hit(Offset pos, Size size) {
     final g = _geo(size);
@@ -170,8 +205,8 @@ class _EqGraphState extends State<EqGraph> {
     final order = [widget.selected, for (var s = filterSlotCount - 1; s >= 0; s--) s];
     for (final s in order) {
       final b = widget.bands[s];
-      if (b == null || !b.enabled) continue;
-      final d = (g.handle(s, b, widget.response) - pos).distance;
+      if (b == null || !b.enabled || !_shown(s)) continue;
+      final d = (g.handle(s, b, widget.response, on: widget.main) - pos).distance;
       if (d < bestD) {
         bestD = d;
         best = s;
@@ -303,7 +338,10 @@ class _EqGraphState extends State<EqGraph> {
                 : () {
                     final g = _geo(size);
                     final hz = g.fOf(_hover!.dx);
-                    return widget.formatCursor(hz, widget.response.total.magnitudeAt(hz));
+                    return widget.formatCursor(
+                      hz,
+                      (widget.main ?? widget.response.total).magnitudeAt(hz),
+                    );
                   }();
             return MouseRegion(
               cursor: _drag != null ? SystemMouseCursors.grabbing : SystemMouseCursors.precise,
@@ -356,6 +394,11 @@ class _EqGraphState extends State<EqGraph> {
                               sum: widget.sum,
                               hpLabel: 'HP',
                               lpLabel: 'LP',
+                              slots: widget.slots,
+                              main: widget.main,
+                              backdrop: widget.backdrop,
+                              backdropDashed: widget.backdropDashed,
+                              dbTop: widget.dbTop,
                             ),
                           ),
                         ),
@@ -526,12 +569,22 @@ class EqGraphPainter extends CustomPainter {
     this.compare,
     this.compareLevelDb = 0,
     this.sum,
+    this.slots,
+    this.main,
+    this.backdrop,
+    this.backdropDashed = false,
+    this.dbTop,
   });
 
   final Set<int> groupSlots;
   final FrequencyResponse? compare;
   final double compareLevelDb;
   final FrequencyResponse? sum;
+  final Set<int>? slots;
+  final FrequencyResponse? main;
+  final FrequencyResponse? backdrop;
+  final bool backdropDashed;
+  final double? dbTop;
 
   final ChannelEqResponse response;
   final List<FilterBand?> bands;
@@ -547,8 +600,9 @@ class EqGraphPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = tokens;
-    final g = EqGeometry(size, fMin: fMin, fMax: fMax, dbRange: dbRange);
+    final g = EqGeometry(size, fMin: fMin, fMax: fMax, dbRange: dbRange, dbTop: dbTop);
     final p = g.plot;
+    bool shown(int s) => slots?.contains(s) ?? true;
     canvas.drawRRect(
       RRect.fromRectAndRadius(p.inflate(1), const Radius.circular(AppRadii.tile)),
       Paint()..color = t.bgWell,
@@ -558,7 +612,7 @@ class EqGraphPainter extends CustomPainter {
     _paintFreqGrid(canvas, g, t);
     // dB grid.
     final step = dbRange <= 3 ? 1.0 : (dbRange <= 6 ? 2.0 : (dbRange <= 12 ? 6.0 : 6.0));
-    for (var db = -dbRange; db <= dbRange + 0.01; db += step) {
+    for (var db = -dbRange; db <= g.dbTop + 0.01; db += step) {
       final y = g.yOf(db);
       canvas.drawLine(
         Offset(p.left, y),
@@ -578,7 +632,7 @@ class EqGraphPainter extends CustomPainter {
     // Single bands, faint; the selected one filled lightly.
     for (var s = 0; s < response.perSlot.length; s++) {
       final r = response.perSlot[s];
-      if (r == null) continue;
+      if (r == null || !shown(s)) continue;
       final ys = [for (final v in r.magnitudeDb) g.yOf(v)];
       final path = _curve(g, r, ys);
       final sel = s == selected;
@@ -633,8 +687,23 @@ class EqGraphPainter extends CustomPainter {
       );
     }
 
+    // Context curve (whole channel / crossover), faint.
+    final bd = backdrop;
+    if (bd != null) {
+      final path = _curve(g, bd, [for (final v in bd.magnitudeDb) g.yOf(v)]);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = t.textSecondary.withValues(alpha: backdropDashed ? 0.7 : 0.55);
+      if (backdropDashed) {
+        _dashed(canvas, path, paint);
+      } else {
+        canvas.drawPath(path, paint);
+      }
+    }
+
     // Total: one accent line (design v4: no fill under it, no glow).
-    final total = response.total;
+    final total = main ?? response.total;
     final ys = [for (final v in total.magnitudeDb) g.yOf(v)];
     final path = _curve(g, total, ys);
     final color = response.bypassed ? t.textTertiary : t.accent;
@@ -655,8 +724,8 @@ class EqGraphPainter extends CustomPainter {
       selected,
     ]) {
       final b = bands[s];
-      if (b == null || !b.enabled) continue;
-      final o = g.handle(s, b, response);
+      if (b == null || !b.enabled || !shown(s)) continue;
+      final o = g.handle(s, b, response, on: main);
       final sel = s == selected;
       final state = states[s];
       final ring = state == ParameterSyncState.deviating
@@ -726,6 +795,11 @@ class EqGraphPainter extends CustomPainter {
       !identical(old.compare, compare) ||
       old.compareLevelDb != compareLevelDb ||
       !identical(old.sum, sum) ||
+      !identical(old.main, main) ||
+      !identical(old.backdrop, backdrop) ||
+      old.backdropDashed != backdropDashed ||
+      old.dbTop != dbTop ||
+      !setEquals(old.slots, slots) ||
       old.tokens != tokens;
 
   static bool _sameList(List<Object?> a, List<Object?> b) {
@@ -865,10 +939,14 @@ class _PhasePainter extends CustomPainter {
 
 /// The small computed curve in the inspector (addendum 4.4).
 class EqMiniCurve extends StatelessWidget {
-  const EqMiniCurve({super.key, required this.response, this.height = 84});
+  const EqMiniCurve({super.key, required this.response, this.height = 84, this.axes = false});
 
   final ChannelEqResponse response;
   final double height;
+
+  /// Labelled axes: dB on the left, Hz below (design v4 rule: every curve
+  /// has a grid with labelled Hz and dB axes, the unit at the axis end).
+  final bool axes;
 
   @override
   Widget build(BuildContext context) {
@@ -876,38 +954,71 @@ class EqMiniCurve extends StatelessWidget {
     return SizedBox(
       height: height,
       child: RepaintBoundary(
-        child: CustomPaint(size: Size.infinite, painter: _MiniPainter(response, t)),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _MiniPainter(response, t, axes: axes),
+        ),
       ),
     );
   }
 }
 
 class _MiniPainter extends CustomPainter {
-  _MiniPainter(this.response, this.t);
+  _MiniPainter(this.response, this.t, {required this.axes});
   final ChannelEqResponse response;
   final AppTokens t;
+  final bool axes;
+
+  static const _dbMarks = [12.0, 6.0, 0.0, -6.0, -12.0];
+  static const _hzMarks = [(100.0, '100'), (1000.0, '1k'), (10000.0, '10k Hz')];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final g = _MiniGeo(size);
+    final geo = EqGeometry(
+      size,
+      dbRange: 15,
+      padding: axes ? const EdgeInsets.fromLTRB(40, 6, 6, 18) : EdgeInsets.zero,
+    );
     final rect = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)),
-      Paint()..color = t.bgWell,
-    );
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.tile)));
-    for (final f in const [100.0, 1000.0, 10000.0]) {
-      final x = g.geo.xOf(f);
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), Paint()..color = t.borderHairline);
+    final radius = const Radius.circular(AppRadii.tile);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), Paint()..color = t.bgWell);
+    final plot = geo.plot;
+    final grid = Paint()..color = t.borderHairline;
+    if (axes) {
+      // Fine grid: every decade step and every 6 dB.
+      for (final decade in const [10.0, 100.0, 1000.0, 10000.0]) {
+        for (var k = 1; k <= 9; k++) {
+          final f = decade * k;
+          if (f < geo.fMin || f > geo.fMax) continue;
+          final x = geo.xOf(f);
+          canvas.drawLine(
+            Offset(x, plot.top),
+            Offset(x, plot.bottom),
+            k == 1
+                ? grid
+                : (Paint()..color = t.borderHairline.withValues(alpha: t.borderHairline.a * 0.45)),
+          );
+        }
+      }
+      for (final db in _dbMarks) {
+        final y = geo.yOf(db);
+        canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), grid);
+        _label(canvas, _dbText(db), Offset(plot.left - 4, y), alignRight: true);
+      }
+      for (final (f, text) in _hzMarks) {
+        _label(canvas, text, Offset(geo.xOf(f), plot.bottom + 9), centre: true);
+      }
+    } else {
+      for (final f in const [100.0, 1000.0, 10000.0]) {
+        final x = geo.xOf(f);
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+      }
+      canvas.drawLine(Offset(0, geo.yOf(0)), Offset(size.width, geo.yOf(0)), grid);
     }
-    canvas.drawLine(
-      Offset(0, g.geo.yOf(0)),
-      Offset(size.width, g.geo.yOf(0)),
-      Paint()..color = t.borderHairline,
-    );
+    canvas.save();
+    canvas.clipRect(axes ? plot : rect);
     final r = response.total;
-    final path = _curve(g.geo, r, [for (final v in r.magnitudeDb) g.geo.yOf(v)]);
+    final path = _curve(geo, r, [for (final v in r.magnitudeDb) geo.yOf(v)]);
     canvas.drawPath(
       path,
       Paint()
@@ -918,11 +1029,36 @@ class _MiniPainter extends CustomPainter {
     canvas.restore();
   }
 
-  @override
-  bool shouldRepaint(_MiniPainter old) => !identical(old.response, response) || old.t != t;
-}
+  static String _dbText(double db) {
+    final n = db.round();
+    if (n == 0) return '0';
+    final s = n > 0 ? '+$n' : '\u2212${-n}';
+    return n == 12 ? '$s dB' : s;
+  }
 
-class _MiniGeo {
-  _MiniGeo(Size size) : geo = EqGeometry(size, dbRange: 15, padding: EdgeInsets.zero);
-  final EqGeometry geo;
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    bool alignRight = false,
+    bool centre = false,
+  }) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: AppText.label.copyWith(
+          fontSize: 9.5,
+          color: t.textTertiary,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final dx = alignRight ? at.dx - tp.width : (centre ? at.dx - tp.width / 2 : at.dx);
+    tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  }
+
+  @override
+  bool shouldRepaint(_MiniPainter old) =>
+      !identical(old.response, response) || old.t != t || old.axes != axes;
 }

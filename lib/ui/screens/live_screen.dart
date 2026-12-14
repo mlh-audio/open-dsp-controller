@@ -11,6 +11,7 @@ import '../problem_texts.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/group_widgets.dart';
+import '../widgets/operate_gate.dart';
 import '../widgets/panel.dart';
 import '../widgets/problems.dart';
 import '../widgets/sync_parameter_field.dart';
@@ -466,7 +467,8 @@ class _LiveGroupColumnState extends State<LiveGroupColumn> {
     final groups = _groups;
     final empty = g.members.isEmpty;
     final locked = widget.controller.uiLocked;
-    final enabled = !empty && !locked;
+    // Betrieb keeps level and mute (DECISIONS 10); Gesperrt does not.
+    final enabled = !empty && !widget.controller.operateLocked;
     final value = _drag ?? g.volumeOffsetDb;
     final muted = groups.mutedNow(g);
     final states = [for (final m in g.members) groups.statusOf(g, m).state];
@@ -557,33 +559,37 @@ class _LiveGroupColumnState extends State<LiveGroupColumn> {
                           ),
                           const SizedBox(width: AppSpace.s),
                           Expanded(
-                            child: _VerticalFader(
-                              key: AppKeys.liveFader(g.id),
-                              value: value,
-                              enabled: enabled,
-                              semanticsLabel: l10n.groupFaderSemantics(g.name),
-                              onStart: _start,
-                              onChanged: _move,
-                              onEnd: _end,
+                            child: OperateAllowed(
+                              child: _VerticalFader(
+                                key: AppKeys.liveFader(g.id),
+                                value: value,
+                                enabled: enabled,
+                                semanticsLabel: l10n.groupFaderSemantics(g.name),
+                                onStart: _start,
+                                onChanged: _move,
+                                onEnd: _end,
+                              ),
                             ),
                           ),
                         ],
                       ),
               ),
               const SizedBox(height: AppSpace.s),
-              SyncParameterField(
-                key: AppKeys.liveValue(g.id),
-                label: l10n.groupLevel,
-                semanticLabel: l10n.groupLevelSemantics(g.name),
-                showLabel: false,
-                value: value,
-                state: busy ? ParameterSyncState.sending : ParameterSyncState.confirmed,
-                unit: 'dB',
-                min: groupOffsetRange.min,
-                max: groupOffsetRange.max,
-                enabled: enabled,
-                valueStyle: AppText.displayValue,
-                onSubmitted: (v) => groups.setVolume(g.id, v),
+              OperateAllowed(
+                child: SyncParameterField(
+                  key: AppKeys.liveValue(g.id),
+                  label: l10n.groupLevel,
+                  semanticLabel: l10n.groupLevelSemantics(g.name),
+                  showLabel: false,
+                  value: value,
+                  state: busy ? ParameterSyncState.sending : ParameterSyncState.confirmed,
+                  unit: 'dB',
+                  min: groupOffsetRange.min,
+                  max: groupOffsetRange.max,
+                  enabled: enabled,
+                  valueStyle: AppText.displayValue,
+                  onSubmitted: (v) => groups.setVolume(g.id, v),
+                ),
               ),
               ListenableBuilder(
                 listenable: live,
@@ -600,38 +606,44 @@ class _LiveGroupColumnState extends State<LiveGroupColumn> {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      key: AppKeys.liveMinus(g.id),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 44),
-                        padding: EdgeInsets.zero,
+                    child: OperateAllowed(
+                      child: OutlinedButton(
+                        key: AppKeys.liveMinus(g.id),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: enabled ? () => groups.nudge(g.id, -1) : null,
+                        child: const Text('−1 dB', maxLines: 1),
                       ),
-                      onPressed: enabled ? () => groups.nudge(g.id, -1) : null,
-                      child: const Text('−1 dB', maxLines: 1),
                     ),
                   ),
                   const SizedBox(width: AppSpace.xs),
                   Expanded(
-                    child: OutlinedButton(
-                      key: AppKeys.livePlus(g.id),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 44),
-                        padding: EdgeInsets.zero,
+                    child: OperateAllowed(
+                      child: OutlinedButton(
+                        key: AppKeys.livePlus(g.id),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: enabled ? () => groups.nudge(g.id, 1) : null,
+                        child: const Text('+1 dB', maxLines: 1),
                       ),
-                      onPressed: enabled ? () => groups.nudge(g.id, 1) : null,
-                      child: const Text('+1 dB', maxLines: 1),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpace.s),
-              GroupMuteButton(
-                key: AppKeys.liveMute(g.id),
-                label: l10n.groupMuteSemantics(g.name),
-                muted: muted,
-                enabled: enabled,
-                height: 44,
-                onTap: () => groups.setMute(g.id, muted: muted != true),
+              OperateAllowed(
+                child: GroupMuteButton(
+                  key: AppKeys.liveMute(g.id),
+                  label: l10n.groupMuteSemantics(g.name),
+                  muted: muted,
+                  enabled: enabled,
+                  height: 44,
+                  onTap: () => groups.setMute(g.id, muted: muted != true),
+                ),
               ),
             ],
           ),

@@ -56,6 +56,271 @@ structure follows from R4 on.
 - Glossary test (`test/ui/widgets/glossary_test.dart`): fails when an old or
   internal word comes back into the German or English texts.
 
+### R6b: input Quelle, Weiche and PEQ pages, "Filter überbrücken"
+
+Design v4 step R6, part b (DECISIONS 3a–3c, mockups mac_30–32c, ipad_18–20).
+
+#### Added
+- Quelle page of an input as cards: connection Analog / Dante / AES /
+  Automatic (connections the amp does not offer are greyed), analog jack
+  (In 1–4), "Umschalten bei Signalausfall" (1st / 2nd source, backup,
+  threshold, flow line; active only with Automatic) and source matching
+  (level and delay per source). Unverified meanings carry the violet ?.
+- Older platform: source settings are collected (`PendingImports`) and sent
+  together with "An Amp senden" as one verified import, or dropped with
+  "Verwerfen"; the bar says that sending can interrupt the sound for about a
+  second. Values waiting to be sent carry a blue dot. The newer platform
+  applies each change at once (single commands).
+- Input Weiche page: crossover curve −30 … +6 dB with HP/LP handles and the
+  whole channel as a faint context curve; cards for high-pass and low-pass
+  with on/off, frequency, characteristic and slope (Bessel and
+  Linkwitz-Riley only at 12/24/48 dB/oct; changing the characteristic keeps
+  the closest slope).
+- Input PEQ page: PEQ total with the crossover dashed as context, all eight
+  bands in an editable table on desktop (band buttons + editor on iPad),
+  "…" menu (copy, paste, reset zoom). No phase view on inputs.
+- "Filter überbrücken" (channel bypass) on the Weiche and PEQ pages: orange
+  when on, banner with "Wieder einschalten", chain blocks say "überbrückt".
+  With an active high-pass where it matters (an output, or an input that
+  feeds outputs) it asks first: red 2 s hold naming the high-pass and the
+  outputs. Switching a high-pass off asks the same way; switching back on is
+  always instant. The output editor uses the same questions.
+- `ChoiceSegments` (segmented choice with greyed options), EQ graph options
+  for a subset of handles, its own main curve, a context curve and an
+  asymmetric dB axis; `EqWorkbench.partial` (response of some slots only).
+- Demo: the first amp's mix inputs have a 25 Hz high-pass and two bands.
+
+#### Changed
+- Source code 3 is shown as "Automatisch" / "Automatic".
+- Texts: "1. Quelle", "2. Quelle", "Reserve", "Quellenabgleich"; the flow
+  line shows only the chain.
+
+#### Fixed
+- "Mute all" restore: a health change of an amp while the restore was still
+  on its way counted as the amp coming back and muted it again (seen as an
+  intermittent Mac UI test failure on main). No amp joins "mute all" while
+  the restore or "unmute all" is being sent.
+
+#### Removed
+- The routing page's import workaround paragraph (developer wording).
+
+### R6a: amp page frame, matrix junction and central matrix page
+
+First part of R6 (DECISIONS 3a, 3d; mockups mac_30, mac_34, mac_35,
+ipad_18, ipad_22).
+
+#### Added
+- Channel bar on every amp page instead of the inspector: Eingangspegel /
+  Ausgangspegel as field + fader (−80..+12 dB with fader taper and a
+  labelled dB scale) + M, delay in ms and in m (typing metres writes ms).
+  Outputs add polarity and the live values Vp, A, °C (violet ?) and GR.
+  Inputs add the input meter: the level the amp reports for the input
+  (20·log10, dBFS scale −48..0) with a clip box from the 1.19 input clip
+  flag; both marked "noch nicht am Amp geprüft".
+- Central matrix page per amp (one editable 4×4 grid, inputs as columns,
+  outputs as rows): opened with the new "Matrix" button in the "Ganzer
+  Amp" group or from the chain. Off cells say "aus" and keep their level.
+  A click selects a cell; double click (or long press) switches the
+  route. The detail panel shows Weg an/aus (violet ?), Pegel as field +
+  fader with scale, "Gesamt bis Ausgang" (input level + matrix level +
+  output level, computed by the app) and links to both channels. The
+  channel it was opened from is marked.
+- Matrix junction block: last block of an input chain ("→ Sub L, Sub R"),
+  first block of an output chain ("← Mix L, Mix R"). Its menu opens the
+  matrix page or goes straight on to the outputs / back to the inputs,
+  each with its matrix level.
+
+#### Changed
+- Channel selector: labelled groups "Eingänge", "Ausgänge", "Ganzer Amp"
+  (Matrix, Amp) with the channel names in the segments.
+- The chain is one flat strip joined by chevrons (arrows into and out of
+  the matrix); blocks have one summary line.
+- Outputs open on their first processing block (Gate) instead of the
+  matrix; the output "Eingang" block (routing of the feeding input) is
+  gone, the matrix junction replaces it.
+- No inspector and no inspector button on amp pages (the overview keeps
+  it). Header subtitle "Eingang 2 · 192.0.2.11".
+
+#### Removed
+- Matrix cell dialog with ±1 dB steps (the detail panel replaces it).
+
+### R5c: overview inspector
+
+Last part of R5 (DECISIONS 2, mockups mac_01, mac_01b, ipad_01b).
+
+#### Changed
+- The inspector is built from flat sections divided by hairlines instead of
+  cards: level, live values, frequency response, signal flow.
+- The level fader runs from −80 to +12 dB. It has a mixer-style taper (fine
+  near 0 dB) and a labelled scale under it (−80 dB, −20, −10, 0, +12).
+  Before it was linear, with no scale.
+- The delay can also be typed in metres (343 m/s). Before, the metres value
+  was text only.
+- Live values are one row each with full names and units: Spannung Vpk,
+  Strom A, Last (geschätzt) Ω, Temperatur °C, Pegelreduktion dB.
+- The small frequency response has a grid with labelled dB and Hz axes. A
+  note under it says what it includes: crossover, EQ and FIR on outputs,
+  crossover and EQ on inputs.
+- The signal flow list lost its round markers, which looked like radio
+  buttons. The open block is still highlighted.
+- With no channel selected, the overview's inspector says "Kein Kanal
+  gewählt" and explains what clicking a channel in the table shows.
+- iPad: the overview table keeps the full width and has no inspector
+  button. Tapping a channel slides the inspector in from the right.
+  "Fertig" (44 pt) closes it and clears the selection.
+
+### R5b: overview table
+
+Second part of R5 (DECISIONS 2, mockups mac_01, 01d, 01f, 01g, 01h).
+
+#### Changed
+- The overview is one table instead of a card per amp. The header row
+  stays put while scrolling and names every unit: Kanal, signal meter
+  in dBFS with a scale (−24 / −12 / 0) and a clip box, GR dB, Vp,
+  Last Ω, °C, Status, Pegel dB, Gruppe, M. Narrower windows and the iPad
+  leave out columns (°C, Last Ω, GR, Vp, Gruppe, Status, in that order)
+  but always keep the header. Before, the header scrolled away, had no
+  units, and was missing completely below 660 px.
+- The amp row shows only name, location (when set), IP and
+  "Netzteil 41 °C". Gain class, inputs/outputs and scene are gone.
+  Between two amps there is a 10 px darker gap.
+- Offline amp: one row with "offline seit 14:00 · IP · 4 Kanäle in der
+  Show" and "Erneut verbinden". Connecting: "wird verbunden · Zustand
+  wird gelesen, es wird nichts gesendet".
+- The amp's "…" menu holds Amp-Seite öffnen, Umbenennen …, Standort
+  ändern …, Blinken lassen (firmware 1.19), Standby …, and Aus der Show
+  entfernen … (asks first, red button). The open-channel and remove
+  icons are gone from the row.
+- Standby asks with a 2 s hold in both directions and names the outputs
+  that carry signal. Return never triggers it.
+- "Auswählen" sits next to the page title. The selection bar runs across
+  the table above its header.
+- The demo scenario moved from under every amp into the amp's "…" menu
+  as "Demo-Szenario" (Marvin's decision).
+- "Amps im Netzwerk suchen …" and "Per IP-Adresse hinzufügen …" sit at
+  the end of the table (live mode).
+
+#### Added
+- Signal level in dBFS (`ChannelTelemetry.signalDbfs`). Older firmware:
+  20·log10(level / 1.8), with the scaling proven in the emulator. Newer
+  firmware: 20·log10(level), as another controller program shows it.
+  The tap point is not confirmed for either, so the header shows the
+  violet "?".
+- Last Ω column: an estimate from V/A. "offen" shows red only when the
+  channel had a load before and lost it; a spare channel stays grey
+  (DECISIONS 9).
+
+### R5a: start screen and empty overview
+
+First part of R5 (DECISIONS 1 and 2, mockups mac_09*, ipad_07*, mac_01e).
+
+#### Added
+- Start screen as agreed: "Neue Show …" and "Show-Datei öffnen …", then
+  "Zuletzt geöffnet" as a table (Show, Gespeichert, Amps, Gruppen,
+  Szenen), the demo show below, and Einstellungen, version and "Über die
+  App" at the bottom left. Desktop: a click selects, a double click or
+  Enter opens, arrow keys move. iPad: a tap opens.
+- "Neue Show" dialog: the name (prefilled with today's date) and the
+  groups to create (Keine, Top/Sub, Monitor). The templates moved here
+  from the start screen.
+- Row menu per show: Öffnen, Umbenennen …, Duplizieren, Im Finder /
+  Explorer / Dateien zeigen, Löschen … (red button, no hold: only the
+  file is affected).
+- Missing show file: the row says "Datei fehlt" with "Suchen …"; the
+  picked file is linked to the show again.
+- Drag and drop of show files onto the window (macOS and Windows, native
+  code; no new package).
+- Empty overview of a new show: "Noch keine Amps" with "Netzwerk
+  durchsuchen", "Per IP-Adresse hinzufügen …" and the demo link; no
+  inspector and no next-step bar beside it.
+- Goldens: start screen with a missing file, the "Neue Show" dialog, the
+  row menu, the first start without shows, the empty overview; start
+  screen and empty overview also on iPad landscape.
+
+#### Changed
+- Show files are named after the show ("Stadtfest 2027.dspshow"), renamed
+  with it, and numbered when the name is taken. Older files named by id
+  keep working and are renamed on the next save. On iPad the files live
+  in the app's Documents folder, so they show in the Files app.
+- "Amps suchen" moved from the start screen to the overview.
+- iPad: buttons on the start screen, in its dialogs and in the empty
+  overview are 44 pt high.
+- The start table leaves out the count columns in a narrow window.
+
+#### Fixed
+- "Show-Datei öffnen …" did nothing in the real app (it used the in-memory
+  file source of the tests).
+
+### R4b: mute all and operating levels
+
+Second part of R4 (DECISIONS 10, 17): mute all with its memory and the
+three operating levels.
+
+#### Added
+- "Alle stummschalten": hold 1 s in the top bar, or Shift+Cmd+M (Windows
+  Ctrl+Shift+M) for a hold dialog. A hint explains it before the hold.
+- Red bar while all is muted: "Alle Ausgänge stumm · seit 14:00 · 3 von 3
+  erreichbaren Amps bestätigt · Demo Amp 4 offline", with "2 s halten:
+  Wiederherstellen" (preview of what gets loud) or, when the state from
+  before is not known, "2 s halten: Alle wieder laut". Not all amps
+  confirmed: the bar names them and offers "Erneut versuchen".
+- The state from before is saved with the show at once (`muteAll` in the
+  show file). After reopening the show the bar is back, and an amp that
+  comes back while all is muted is muted at once (logged).
+- Operating levels Bearbeiten / Betrieb (Cmd+L) / Gesperrt (Option+Cmd+L;
+  Windows Ctrl+L / Ctrl+Alt+L) from the lock menu. Betrieb allows only
+  level, mute and scene recall; Gesperrt nothing but navigation and mute
+  all. Back to Bearbeiten with a 2 s hold in the bar. Scrolling keeps
+  working; a press on a locked control says why nothing happens, and the
+  keyboard reaches only the allowed controls.
+
+#### Changed
+- Restoring needs Bearbeiten or Betrieb; muting all works on every level.
+- Restoring clears the memory; amps offline at that moment stay muted
+  and get nothing sent later without asking.
+
+### R4a: design v4 app frame
+
+Third step of the design v4 implementation (part 1 of R4, DECISIONS 2, 11,
+global save model): the frame around every page. Mute all, restore and
+the three-level operating lock follow in R4b.
+
+#### Changed
+- Top bar: title and subtitle left; undo, redo, problem counter, mute all,
+  lock, inspector and menu right. The amps summary and the connection
+  pill left the top bar.
+- Problem counter says "1 Problem" / "Keine Probleme" with its glyph; on
+  iPad it is a framed 44 pt button with glyph and number.
+- Sidebar: show name with save state ("Gespeichert 14:02") and a DEMO or
+  OFFLINE label instead of the yellow or grey window frame and the demo
+  banner. No app name and "Show" heading. Amps carry a status glyph
+  (dot, error circle, grey ring) and no IP address. Groups show their
+  channel count; the "Gruppen" heading opens the list of all groups.
+- One status bar at the bottom over screen and inspector: "Protokoll",
+  the latest entry (time, glyph, text) and the amps summary on the right
+  ("4 Amps · 3 synchron"; offline "4 Amps in der Show · nicht verbunden").
+- Offline bar: "Offline · Es wird nichts gesendet. Änderungen gehen nur in
+  die Show. Die Amps spielen weiter wie bisher." with "Mit Amps verbinden …";
+  the status bar says "Offline-Modus: nichts wird gesendet".
+- Show and amps differ: "n Amps haben andere Werte als die Show. Es wurde
+  nichts gesendet." with "Ansehen …" (DECISIONS 12 wording).
+- Bars under the top bar span the screen and the inspector.
+- Overview subtitle "4 Amps · 16 Kanäle"; amp page subtitle without the
+  gain class.
+
+#### Added
+- Confirmation line on the amp page (save model "live + sichtbare
+  Bestätigung"): "Am Amp bestätigt · 14:03", "Wird gesendet …", "Werte
+  weichen vom Amp ab" or, offline, "Nur in der Show". The time is the last
+  verified write or the read that brought the amp in sync.
+- Touch layout switch (`TouchLayout`): iPad gets 44 pt targets; the iPad
+  goldens use it.
+
+#### Removed
+- Demo and offline window frames, the demo banner, the connection pill,
+  the "Alle Gruppen" sidebar row and the group offset in the sidebar
+  (it stays on the groups page and the live page).
+
 ### CI: public repository
 
 #### Changed

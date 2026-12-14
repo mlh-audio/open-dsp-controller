@@ -65,7 +65,8 @@ void main() {
       RegExp(r'amplifier', caseSensitive: false): 'amp',
       RegExp(r'(?<=[a-z,;:]) Amps?\b'): 'lowercase "amp" in running text',
       RegExp(r'\bVpk\b'): 'Vp',
-      RegExp(r'^[Bb]ypass(ed)?$|EQ bypass|^Bypassed'): 'Bypass filters / on, off',
+      // "bypassed" stays as the chain state of "Bypass filters" (DECISIONS 3c).
+      RegExp(r'^Bypass$|EQ bypass'): 'Bypass filters / on, off',
       RegExp(r'reserved bands?|bands? reserved|[Rr]eserve bands'): 'uses band …',
       RegExp(r'Gain matching'): 'Source matching',
       RegExp(r'Set again'): 'Send again',

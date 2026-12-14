@@ -16,8 +16,10 @@ import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
 import 'package:open_dsp_controller/ui/theme/tokens.dart';
 import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
+import 'package:open_dsp_controller/ui/widgets/sidebar.dart';
+import 'package:open_dsp_controller/ui/widgets/top_bar.dart';
 
-import '../flows/flows.dart' show muteAllHold, typeValue;
+import '../flows/flows.dart' show restoreHold, typeValue;
 import '../support/app_harness.dart';
 
 const host = '192.0.2.11';
@@ -133,20 +135,87 @@ void main() {
       expect(find.byKey(AppKeys.inspectorEmpty), findsOneWidget);
     });
 
-    testApp('iPad portrait: inspector as a bottom sheet', (h) async {
-      expect(find.byKey(AppKeys.inspectorEmpty), findsNothing);
+    testApp('inspector: empty state names the table; fader has a dB scale', (h) async {
+      expect(find.text('No channel selected'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 1)));
+      final fader = find.byKey(AppKeys.channelFader(host, 'out2'));
+      for (final mark in ['−80 dB', '−20', '−10', '0', '+12']) {
+        expect(
+          find.descendant(of: fader, matching: find.text(mark)),
+          findsOneWidget,
+          reason: mark,
+        );
+      }
+      expect(find.byKey(AppKeys.channelDelayMetres(host, 'out2')), findsOneWidget);
+      expect(find.text('Crossover, EQ and FIR combined'), findsOneWidget);
+    });
+
+    testApp('delay in metres writes the delay in ms', (h) async {
       await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
-      await h.tap(find.byKey(AppKeys.inspectorToggle));
+      await typeValue(h, AppKeys.channelDelayMetres(host, 'out1'), '3.43');
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(host).delay(0, ChannelIo.output), closeTo(10, 0.05));
+    });
+
+    testApp('iPad: a tap on a channel slides the inspector in, "Done" closes it', (h) async {
+      expect(find.byKey(AppKeys.inspectorEmpty), findsNothing);
+      expect(find.byKey(AppKeys.inspectorToggle), findsNothing);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
       await h.settle(const Duration(milliseconds: 400));
-      expect(find.byKey(AppKeys.inspector), findsOneWidget);
+      expect(find.byKey(AppKeys.inspectorSlideIn), findsOneWidget);
       expect(find.byKey(AppKeys.channelVolume(host, 'out1')), findsOneWidget);
+      final done = h.tester.getSize(find.byKey(AppKeys.inspectorDone));
+      expect(done.height, greaterThanOrEqualTo(44));
+      await h.tap(find.byKey(AppKeys.inspectorDone));
+      await h.settle(const Duration(milliseconds: 400));
+      expect(find.byKey(AppKeys.inspector), findsNothing);
+      expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
     }, size: TestSizes.ipad);
 
-    testApp('wide window: connection state of the demo show', (h) async {
-      expect(find.byKey(AppKeys.connectionState), findsOneWidget);
-      final state = h.tester.widget<Semantics>(find.byKey(AppKeys.connectionState));
-      expect(state.properties.label, 'Demo show');
+    testApp('wide window: DEMO label in the sidebar, amps summary in the status bar', (h) async {
+      expect(find.byKey(AppKeys.demoBanner), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(Sidebar), matching: find.text('DEMO')),
+        findsOneWidget,
+      );
+      expect(
+        h.tester.widget<Text>(find.byKey(AppKeys.statusBarSummary)).data,
+        '4 amps · 4 in sync',
+      );
     }, size: TestSizes.wide);
+
+    testApp('amp page: confirmation line with the time of the read-back', (h) async {
+      await h.openAmpPage(host);
+      await h.settle();
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.confirmationLine(host)),
+          matching: find.textContaining(RegExp(r'^Confirmed by the amp · \d\d:\d\d$')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testApp('top bar counter: words on desktop, framed 44 pt button on iPad', (h) async {
+      expect(
+        find.descendant(of: find.byType(TopBar), matching: find.text('No problems')),
+        findsOneWidget,
+      );
+    });
+
+    testApp('iPad: the problem counter is a 44 pt target', (h) async {
+      h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
+      await h.settle(const Duration(milliseconds: 4500));
+      final size = h.tester.getSize(find.byKey(AppKeys.problemCounter));
+      expect(size.height, greaterThanOrEqualTo(44));
+      expect(size.width, greaterThanOrEqualTo(44));
+      expect(find.byKey(AppKeys.problemCount), findsOneWidget);
+    }, size: TestSizes.ipad);
+
+    testApp('narrow window: the DEMO label moves next to the title', (h) async {
+      expect(find.byType(Sidebar), findsNothing);
+      expect(find.descendant(of: find.byType(TopBar), matching: find.text('DEMO')), findsOneWidget);
+    }, size: TestSizes.narrow);
   });
 
   group('block chain as navigation (addendum 4.3)', () {
@@ -167,12 +236,12 @@ void main() {
       await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
       expect(find.bySemanticsLabel(RegExp(r'^PEQ, \d of 8 on, confirmed$')), findsWidgets);
       expect(find.bySemanticsLabel(RegExp(r'^Output, Low-Z · \d+ Ω, confirmed$')), findsWidgets);
-      expect(find.bySemanticsLabel(RegExp(r'^Matrix, In 1 \+ In 2, confirmed$')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'^Matrix, ← Mix L, Mix R, confirmed$')), findsWidgets);
     });
 
     testApp('a block opens below the chain; later editors show read values', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
-      expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
+      expect(find.byKey(AppKeys.blockDetail('noisegate')), findsOneWidget);
       await h.tap(find.byKey(AppKeys.block('hplp')));
       expect(find.byKey(AppKeys.blockDetail('hplp')), findsOneWidget);
       expect(find.byKey(AppKeys.eqEditor), findsOneWidget);
@@ -277,7 +346,7 @@ void main() {
     testApp('UI lock: undo is off', (h) async {
       await h.tap(find.byKey(AppKeys.mute(host, 0)));
       await h.settle(const Duration(seconds: 1));
-      await h.tap(find.byKey(AppKeys.uiLock));
+      await h.choose(find.byKey(AppKeys.uiLock), AppKeys.lockLevel('operate'));
       expect(await h.controller.undo(), UndoOutcome.unavailable);
       expect(h.device(host).outputMuted(0), isTrue);
     });
@@ -296,13 +365,40 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(h.controller.fleet!.canRestoreMutes, isFalse);
       expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
-      expect(find.bySemanticsLabel('Hold 2 s to unmute all outputs'), findsOneWidget);
-      await h.hold(find.byKey(AppKeys.unmuteAll), muteAllHold);
+      expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);
+      expect(find.textContaining('previous state not known'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hold 2 s: All loud again'), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.unmuteAll), restoreHold);
       await h.settle(const Duration(seconds: 2));
       expect(h.device(host).outputMuted(3), isFalse, reason: 'unmute all, nothing to restore');
     });
 
-    testApp('restore keeps the stored state of an amp that is offline', (h) async {
+    testApp('a health change during the restore does not mute the amp again', (h) async {
+      final fleet = h.controller.fleet!;
+      unawaited(fleet.muteAll());
+      await h.settle(const Duration(seconds: 2));
+      expect(fleet.canRestoreMutes, isTrue);
+      var done = false;
+      final pending = fleet.restoreMutes().whenComplete(() => done = true);
+      // The amp has confirmed its restored mutes while the others are still
+      // sending; now its health changes (e.g. a late heartbeat). That is no
+      // amp coming back, so it must not be muted again.
+      for (var i = 0; i < 300 && h.device(host).outputMuted(0) != false; i++) {
+        await h.tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(h.device(host).outputMuted(0), isFalse);
+      expect(done, isFalse, reason: 'restore still on its way');
+      expect(fleet.muteAllActive, isTrue);
+      final joined = fleet.muteJoining(host);
+      await h.settle(const Duration(seconds: 3));
+      await pending;
+      expect(await joined, isNull, reason: 'nothing sent');
+      expect(fleet.muteAllActive, isFalse);
+      expect(h.device(host).outputMuted(0), isFalse);
+      expect(h.device(host).outputMuted(3), isTrue, reason: 'muted before mute all');
+    });
+
+    testApp('restore leaves an offline amp alone and ends mute all', (h) async {
       const off = '192.0.2.13';
       final fleet = h.controller.fleet!;
       unawaited(fleet.muteAll());
@@ -314,7 +410,9 @@ void main() {
       await h.settle(const Duration(seconds: 3));
       final results = await pending;
       expect(results.map((r) => r.device.host), isNot(contains(off)));
-      expect(fleet.canRestoreMutes, isTrue, reason: '$off still to restore');
+      // Nothing is sent to it later without asking (DECISIONS 17).
+      expect(fleet.canRestoreMutes, isFalse);
+      expect(fleet.muteAllActive, isFalse);
       expect(h.device(host).outputMuted(0), isFalse);
       expect(h.device(host).outputMuted(3), isTrue, reason: 'muted before mute all');
     });

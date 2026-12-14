@@ -38,17 +38,14 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
   for (final host in hosts) {
     final g = h.controller.fleet!.device(host)!.generation!;
     for (final s in DemoScenario.available(g)) {
-      await h.choose(find.byKey(AppKeys.scenario(host)), AppKeys.scenarioItem(host, s.id));
+      await h.demoScenario(host, s.id);
       expect(h.demo.scenario(host), s);
       // Offline needs 3.5 s without any datagram.
       await h.settle(const Duration(milliseconds: 4500));
       expect(h.health(host), expectedHealth(s, g), reason: '$host ${s.id}');
       if (s.kind == DemoScenarioKind.foreignLock) {
         // The lock outlives the last notice by MonitorConfig.foreignLockTimeout.
-        await h.choose(
-          find.byKey(AppKeys.scenario(host)),
-          AppKeys.scenarioItem(host, DemoScenario.normal.id),
-        );
+        await h.demoScenario(host, DemoScenario.normal.id);
         await h.settle(const MonitorConfig().foreignLockTimeout);
         expect(h.health(host), FleetHealth.inSync, reason: '$host lock released');
       }
@@ -58,10 +55,7 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
         expect(find.byKey(AppKeys.channelStatus(host, 1)), findsOneWidget);
       }
     }
-    await h.choose(
-      find.byKey(AppKeys.scenario(host)),
-      AppKeys.scenarioItem(host, DemoScenario.normal.id),
-    );
+    await h.demoScenario(host, DemoScenario.normal.id);
     await h.settle(const Duration(seconds: 2));
     expect(h.health(host), FleetHealth.inSync, reason: '$host back to normal');
   }
@@ -72,11 +66,12 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
 /// and can be removed.
 Future<void> manualIpFlow(AppHarness h) async {
   if (h.controller.mode != AppMode.live) {
-    // Leaving the demo show leads to the start screen; "Find amps" starts
-    // a new live show with the discovery list open.
+    // Leaving the demo show leads to the start screen; a new show starts
+    // empty and "Netzwerk durchsuchen" opens the discovery list.
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
     expect(find.byKey(AppKeys.screenStart), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.startFindAmps));
+    await h.newShowFromStart();
+    await h.tap(find.byKey(AppKeys.emptySearch));
   }
   await h.tester.enterText(find.byKey(AppKeys.manualIpField), '127.0.0');
   await h.tap(find.byKey(AppKeys.addHost));
@@ -99,19 +94,20 @@ Future<void> manualIpFlow(AppHarness h) async {
   await h.settle(const Duration(seconds: 5));
   expect(h.health(host), FleetHealth.noAnswer);
 
-  await h.tap(find.byKey(AppKeys.removeHost(host)));
+  await h.ampMenu(host, AppKeys.removeHost(host));
+  await h.tap(find.byKey(AppKeys.removeHostConfirm));
   expect(find.byKey(AppKeys.device(host)), findsNothing);
   expect(h.controller.show!.hosts, isEmpty);
 }
 
 /// Lock, try a control, navigate, unlock by holding.
 Future<void> uiLockFlow(AppHarness h) async {
-  await h.tap(find.byKey(AppKeys.uiLock));
+  await h.choose(find.byKey(AppKeys.uiLock), AppKeys.lockLevel('operate'));
   expect(h.controller.uiLocked, isTrue);
   await h.tap(find.byKey(AppKeys.navSettings));
   expect(find.byKey(AppKeys.screenSettings), findsOneWidget);
   final g = await h.tester.startGesture(h.tester.getCenter(find.byKey(AppKeys.uiUnlock)));
-  await h.settle(const Duration(milliseconds: 1200));
+  await h.settle(restoreHold);
   await g.up();
   await h.settle();
   expect(h.controller.uiLocked, isFalse);
@@ -147,26 +143,28 @@ Future<void> quickControlsFlow(AppHarness h, {String host = '192.0.2.11'}) async
   expect(volP.decode(amp.image), -7.5);
   expect(h.device(host).outputVolume(0), -7.5);
 
-  // Standby while signal is present asks first; cancel changes nothing.
+  // Standby asks with a 2 s hold (DECISIONS 2); cancel changes nothing.
   await h.tap(find.byKey(AppKeys.standby(host)));
   expect(find.byKey(AppKeys.standbyConfirm), findsOneWidget);
   await h.tap(find.byKey(AppKeys.standbyCancel));
   expect(DeviceParameter.standby.decode(amp.image), isFalse);
   await h.tap(find.byKey(AppKeys.standby(host)));
-  await h.tap(find.byKey(AppKeys.standbyConfirm));
+  await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 2200));
   await h.settle(const Duration(seconds: 1));
   expect(DeviceParameter.standby.decode(amp.image), isTrue);
   expect(h.device(host).standby, isTrue);
-  // Waking up needs no confirmation.
+  // Ending standby (the amp gets loud) asks the same way.
   await h.tap(find.byKey(AppKeys.standby(host)));
+  await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 2200));
   await h.settle(const Duration(seconds: 1));
   expect(DeviceParameter.standby.decode(amp.image), isFalse);
 }
 
-/// Demo: one output is muted on purpose; hold "mute all" for 2 s (a short
-/// press or a 1 s hold does nothing), every output of every amp is muted;
-/// then hold "unmute": the previous states come back, the output muted on
-/// purpose stays muted (design addendum 8).
+/// Demo: one output is muted on purpose; hold "mute all" for 1 s (a short
+/// press or a half-second hold does nothing), every output of every amp is
+/// muted and the red bar shows; then hold "Wiederherstellen" for 2 s: the
+/// previous states come back, the output muted on purpose stays muted
+/// (DECISIONS 17).
 Future<void> muteAllFlow(AppHarness h) async {
   bool allMuted(bool muted) => DemoFleet.hosts.every(
     (host) => List.generate(
@@ -194,26 +192,35 @@ Future<void> muteAllFlow(AppHarness h) async {
   await h.tap(find.byKey(AppKeys.muteAll));
   await h.settle(const Duration(seconds: 1));
   expect(allMuted(true), isFalse, reason: 'a tap is not a hold');
-  await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 1200));
+  await h.hold(find.byKey(AppKeys.muteAll), const Duration(milliseconds: 500));
   await h.settle(const Duration(seconds: 1));
-  expect(allMuted(true), isFalse, reason: 'mute all needs 2 s');
+  expect(allMuted(true), isFalse, reason: 'mute all needs 1 s');
 
   await h.hold(find.byKey(AppKeys.muteAll), muteAllHold);
   await h.settle(const Duration(seconds: 2));
   expect(allMuted(true), isTrue);
-  expect(find.byKey(AppKeys.muteAllResult), findsOneWidget);
+  expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);
+  expect(find.textContaining('4 of 4 reachable amps confirmed'), findsOneWidget);
   expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
 
+  // A 1 s hold does not restore (2 s).
   await h.hold(find.byKey(AppKeys.unmuteAll), muteAllHold);
+  await h.settle(const Duration(seconds: 1));
+  expect(allMuted(true), isTrue, reason: 'restore needs 2 s');
+
+  await h.hold(find.byKey(AppKeys.unmuteAll), restoreHold);
   await h.settle(const Duration(seconds: 2));
   expect(kept.decode(h.demo.amp(host).image), isTrue, reason: 'muted on purpose stays muted');
   expect(mutes(), before, reason: 'every output back to its state before mute all');
-  expect(find.byKey(AppKeys.muteAll), findsOneWidget);
+  expect(find.byKey(AppKeys.muteAllBar), findsNothing);
   expect(h.controller.fleet!.canRestoreMutes, isFalse);
 }
 
-/// Hold time of mute all plus a margin (addendum 8: 2 s).
-const muteAllHold = Duration(milliseconds: 2300);
+/// Hold time of mute all plus a margin (DECISIONS 17: 1 s).
+const muteAllHold = Duration(milliseconds: 1300);
+
+/// Hold time of restore / "Alle wieder laut" plus a margin (2 s).
+const restoreHold = Duration(milliseconds: 2300);
 
 /// Live on a simulated network: the discovery list shows MAC, status,
 /// network state and the IP problem flag; opening an amp only reads.
@@ -260,9 +267,13 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   final amp = h.demo.amp(host);
   Object stored(DeviceParameter p) => p.decode(amp.image);
 
-  await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+  await h.openAmpPage(host);
   expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
-  expect(find.byKey(AppKeys.importHint), findsOneWidget, reason: 'inputs open on routing');
+  expect(
+    find.byKey(AppKeys.routingPanel(host, 0)),
+    findsOneWidget,
+    reason: 'inputs open on Quelle',
+  );
 
   // Single commands: level, mute, delay.
   await typeValue(h, AppKeys.channelVolume(host, 'in1'), '-4,5');
@@ -296,31 +307,52 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   expect(stored(DeviceParameter.sourceName(0)), 'Stage Mix');
   expect(h.device(host).sourceName(0), 'Stage Mix');
 
-  // Source: the amp offers analog + AES (older platform / AES card).
-  expect(h.device(host).offeredSources, [0, 2]);
-  await h.choose(find.byKey(AppKeys.source(host, 0)), AppKeys.sourceItem(host, 0, 2));
-  await h.settle(const Duration(seconds: 3));
-  expect(stored(DeviceParameter.source(0)), 2);
+  // Source (DECISIONS 3a): "Automatic" switches by the failover chain.
+  // The older platform collects these changes and sends them together
+  // (one verified import); the newer one applies each at once.
+  final older = h.device(host).generation == PlatformGeneration.v118;
+  final digital = h.device(host).offeredSources.last;
+  if (older) expect(h.device(host).offeredSources, [0, 2]);
+  await h.tap(find.byKey(AppKeys.sourceItem(host, 0, 3)));
+  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
+  if (older) {
+    expect(stored(DeviceParameter.source(0)), 0, reason: 'collected, not sent');
+    expect(find.byKey(AppKeys.pendingBar(host, 0)), findsOneWidget);
+  } else {
+    expect(stored(DeviceParameter.source(0)), 3);
+    expect(find.byKey(AppKeys.pendingBar(host, 0)), findsNothing);
+  }
 
-  // Gain matching of the AES source.
-  await typeValue(h, AppKeys.gainMatchLevel(host, 0, 2), '-6');
-  await h.settle(const Duration(seconds: 3));
-  expect(stored(DeviceParameter.gainMatchingLevel(0, 2)), -6.0);
+  // Source matching of the digital source.
+  await typeValue(h, AppKeys.gainMatchLevel(host, 0, digital), '-6');
+  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
 
-  // Both platforms write the priority chain: the older one through a
-  // verified import, the newer one with its single command 80 (M11).
+  // The failover chain is active with "Automatic".
   expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
   await h.choose(find.byKey(AppKeys.priority(host, 0, 1)), AppKeys.priorityItem(host, 0, 1, 0));
-  await h.settle(const Duration(seconds: 3));
-  expect(stored(DeviceParameter.prioritySecond(0)), 0);
+  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
   await typeValue(h, AppKeys.priorityThreshold(host, 0), '-30');
-  await h.settle(const Duration(seconds: 3));
+  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
+  if (older) {
+    expect(find.textContaining('4 changes not sent yet.'), findsOneWidget);
+    expect(stored(DeviceParameter.priorityThreshold(0)), -40, reason: 'still collected');
+    await h.tap(find.byKey(AppKeys.pendingSend));
+    await h.settle(const Duration(seconds: 3));
+    expect(find.byKey(AppKeys.pendingBar(host, 0)), findsNothing);
+  }
+  expect(stored(DeviceParameter.source(0)), 3);
+  expect(stored(DeviceParameter.gainMatchingLevel(0, digital)), -6.0);
+  expect(stored(DeviceParameter.prioritySecond(0)), 0);
   expect(stored(DeviceParameter.priorityThreshold(0)), -30);
 
   // Output 2: polarity (outputs only), then back to the overview.
   await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
-  expect(find.byKey(AppKeys.importHint), findsNothing, reason: 'outputs open on the matrix');
-  expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+  expect(
+    find.byKey(AppKeys.routingPanel(host, 1)),
+    findsNothing,
+    reason: 'outputs open on the gate',
+  );
+  expect(find.byKey(AppKeys.blockDetail('noisegate')), findsOneWidget);
   await h.tap(find.byKey(AppKeys.polarity(host, 1)));
   await h.settle(const Duration(seconds: 1));
   expect(stored(DeviceParameter.polarity(1)), isTrue);
@@ -329,14 +361,19 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
 }
 
-/// Demo: opens Out 2 from its row, changes the matrix cell In 1 → Out 2 by
-/// typing and a step, mutes it, and checks the simulated amp.
+/// Demo: opens Out 2 from its row, goes to the central matrix page through
+/// the chain's matrix junction, changes the cell In 1 → Out 2 by typing,
+/// switches the route off with a double click and on again with the
+/// switch, and checks the simulated amp.
 Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   final amp = h.demo.amp(host);
   final gainP = DeviceParameter.matrixGain(1, 0);
   final muteP = DeviceParameter.matrixMute(1, 0);
 
   await h.tap(find.byKey(AppKeys.openChannel(host, 1)));
+  await h.tap(find.byKey(AppKeys.block('matrix')));
+  await h.tap(find.byKey(AppKeys.matrixMenuOpen));
+  expect(find.byKey(AppKeys.matrixMarked), findsOneWidget, reason: 'opened from Out 2');
   expect(
     find.byKey(AppKeys.matrixPanel),
     findsOneWidget,
@@ -353,23 +390,25 @@ Future<void> matrixFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   }
 
   await h.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
+  await h.settle(const Duration(milliseconds: 400));
   await typeValue(h, AppKeys.matrixGain, '-12');
   await h.settle(const Duration(seconds: 1));
   expect(gainP.decode(amp.image), -12.0);
 
-  await h.tap(find.byKey(AppKeys.matrixStepUp));
-  await h.settle(const Duration(seconds: 1));
-  expect(gainP.decode(amp.image), -11.0);
-
+  // Double click switches the route; the stored level stays.
   final wasMuted = muteP.decode(amp.image) as bool;
-  await h.tap(find.byKey(AppKeys.matrixMute));
+  await h.tester.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
+  await h.tester.pump(const Duration(milliseconds: 60));
+  await h.tester.tap(find.byKey(AppKeys.matrixCell(host, 0, 1)));
   await h.settle(const Duration(seconds: 1));
   expect(muteP.decode(amp.image), !wasMuted);
-  expect(gainP.decode(amp.image), -11.0, reason: 'mute keeps the gain');
+  expect(gainP.decode(amp.image), -12.0, reason: 'switching the route keeps the level');
 
-  await h.tap(find.byKey(AppKeys.matrixClose));
-  expect(find.byKey(AppKeys.matrixGain), findsNothing);
-  expect(h.device(host).value(gainP), -11.0);
+  // The route switch in the detail panel switches it back.
+  await h.tap(find.byKey(AppKeys.matrixRouteSwitch));
+  await h.settle(const Duration(seconds: 1));
+  expect(muteP.decode(amp.image), wasMuted);
+  expect(h.device(host).value(gainP), -12.0);
   expect(h.device(host).stateOf(gainP), ParameterSyncState.confirmed);
 }
 
@@ -639,9 +678,8 @@ Future<void> networkFlow(AppHarness h, {String host = '192.0.2.14'}) async {
   }
   expect(h.device(host).controllable, isTrue);
   // A short window can leave the card under the top bar.
-  await h.tester.ensureVisible(find.byKey(AppKeys.openWorkspace(host)));
   await h.settle(const Duration(milliseconds: 300));
-  await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+  await h.openAmpPage(host);
   await h.tap(find.byKey(AppKeys.deviceSelect(host)));
   await h.settle(const Duration(seconds: 1));
   await change(host, moved);

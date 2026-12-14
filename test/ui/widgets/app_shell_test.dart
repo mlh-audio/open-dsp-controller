@@ -8,14 +8,14 @@ import 'package:open_dsp_controller/ui/keys.dart';
 import '../support/app_harness.dart';
 
 void main() {
-  testApp('demo starts with four amps in sync and a DEMO banner', (h) async {
+  testApp('demo starts with four amps in sync and a DEMO label', (h) async {
     expect(find.byKey(AppKeys.demoBanner), findsOneWidget);
     expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
     for (final host in DemoFleet.hosts) {
       expect(find.byKey(AppKeys.device(host)), findsOneWidget);
       expect(h.health(host), FleetHealth.inSync, reason: host);
     }
-    expect(find.text('4/4 in sync'), findsOneWidget);
+    expect(find.text('4 amps · 4 in sync'), findsOneWidget);
   });
 
   testApp('sidebar reaches every destination', (h) async {
@@ -49,7 +49,7 @@ void main() {
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
     expect(find.byKey(AppKeys.screenStart), findsOneWidget);
     expect(h.controller.show, isNull);
-    await h.tap(find.byKey(AppKeys.startNewShow));
+    await h.newShowFromStart();
     expect(h.controller.mode, AppMode.live);
     expect(find.byKey(AppKeys.demoBanner), findsNothing);
     expect(find.byKey(AppKeys.emptyTryDemo), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
 
   testApp('German UI', (h) async {
     expect(find.text('Übersicht'), findsWidgets);
-    expect(find.text('DEMO – kein echter Amp'), findsOneWidget);
-    expect(find.text('4/4 synchron'), findsOneWidget);
+    expect(find.text('DEMO'), findsOneWidget);
+    expect(find.text('4 Amps · 4 synchron'), findsOneWidget);
   }, settings: const AppSettings(language: AppLanguage.german));
 }

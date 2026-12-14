@@ -16,8 +16,9 @@ enum ChainBlock {
   /// Inputs: source and priority chain.
   source,
 
-  /// Outputs: the inputs that feed this output.
-  input,
+  /// The junction to the central matrix page (DECISIONS 3d): last block of
+  /// an input chain, first block of an output chain. Opens a menu, not a
+  /// block page.
   matrix,
 
   /// Outputs: noise gate (on/off; newer platform also a threshold). The
@@ -38,7 +39,7 @@ enum ChainBlock {
   /// Symbol before the title (design v4, DECISIONS 3d). Decoration only:
   /// the title is always shown.
   IconData get icon => switch (this) {
-    source || input => Icons.input_rounded,
+    source => Icons.input_rounded,
     matrix => Icons.grid_on_rounded,
     noiseGate => Icons.noise_control_off_rounded,
     hpLp => Icons.call_split_rounded,
@@ -49,33 +50,26 @@ enum ChainBlock {
     output => Icons.speaker_outlined,
   };
 
-  /// Inputs: source, HP/LP, PEQ, then the matrix they feed. Level, mute
-  /// and delay are in the channel card (inspector), the one place for them.
-  /// Outputs: the full chain of the addendum plus the noise gate after the
-  /// matrix (where it sits in the DSP is not known) and, with [dynamicEq],
-  /// the dynamic EQ before the limiters (U5).
+  /// Inputs: source, crossover, PEQ, then the matrix they feed. Outputs:
+  /// the matrix that feeds them, the noise gate (where it sits in the DSP
+  /// is not known), crossover, PEQ, FIR, with [dynamicEq] the dynamic EQ
+  /// before the limiters (U5), limiter and output. Level, mute and delay
+  /// are in the channel bar above the chain.
   static List<ChainBlock> chainOf(WorkspaceChannel ref, {bool dynamicEq = false}) => ref.isInput
       ? const [source, hpLp, peq, matrix]
-      : [
-          input,
-          matrix,
-          noiseGate,
-          hpLp,
-          peq,
-          fir,
-          if (dynamicEq) ChainBlock.dynamicEq,
-          limiter,
-          output,
-        ];
+      : [matrix, noiseGate, hpLp, peq, fir, if (dynamicEq) ChainBlock.dynamicEq, limiter, output];
 
   /// The dynamic EQ block shows on [device] (newer platform) when the user
   /// enabled unconfirmed functions.
   static bool showsDynamicEq(FleetDevice? device, {required bool unconfirmed}) =>
       unconfirmed && device?.generation == PlatformGeneration.v119;
 
-  /// The block that opens first: routing for inputs, the matrix for
-  /// outputs (as in U3).
-  static ChainBlock defaultOf(WorkspaceChannel ref) => ref.isInput ? source : matrix;
+  /// The block that opens first: the first processing block of the chain
+  /// (the matrix junction is a menu, not a page).
+  static ChainBlock defaultOf(WorkspaceChannel ref) => ref.isInput ? source : noiseGate;
+
+  /// Blocks that open a page below the chain.
+  bool get hasPage => this != matrix;
 }
 
 /// Read-back summaries of the blocks. Every text comes from the device
@@ -92,7 +86,6 @@ class ChainSummary {
 
   String title(ChainBlock b) => switch (b) {
     ChainBlock.source => _l10n.blockSource,
-    ChainBlock.input => _l10n.blockInput,
     ChainBlock.matrix => _l10n.blockMatrix,
     ChainBlock.noiseGate => _l10n.blockNoiseGate,
     ChainBlock.dynamicEq => _l10n.blockDynamicEq,
@@ -114,7 +107,6 @@ class ChainSummary {
         DeviceParameter.prioritySecond(ch),
         DeviceParameter.priorityBackup(ch),
       ],
-      ChainBlock.input => [for (var i = 0; i < 4; i++) DeviceParameter.matrixMute(ch, i)],
       ChainBlock.matrix =>
         channel.isInput
             ? [
@@ -188,6 +180,11 @@ class ChainSummary {
       if (device.value(DeviceParameter.matrixMute(o, channel.index)) == false) o,
   ];
 
+  String _name(WorkspaceChannel ref) {
+    final stored = ref.isInput ? device.sourceName(ref.index) : device.speakerName(ref.index);
+    return stored == null || stored.trim().isEmpty ? _l10n.channel(ref.io, ref.index) : stored;
+  }
+
   String _num(double v, {int decimals = 0}) => formatNumber(v, _locale, decimals: decimals);
 
   /// `90 Hz`, `1,2 kHz`.
@@ -197,6 +194,11 @@ class ChainSummary {
   FilterBand? band(int slot) =>
       device.value(DeviceParameter.filterBand(channel.index, channel.io, slot)) as FilterBand?;
 
+  /// Weiche and PEQ are bypassed together ("Filter überbrücken").
+  bool bypassed(ChainBlock b) =>
+      (b == ChainBlock.hpLp || b == ChainBlock.peq) &&
+      device.value(DeviceParameter.channelBypass(channel.index, channel.io)) == true;
+
   String summary(ChainBlock b) {
     final l = _l10n;
     final ch = channel.index;
@@ -205,27 +207,20 @@ class ChainSummary {
       case ChainBlock.source:
         final s = device.value(DeviceParameter.source(ch)) as int?;
         return s == null ? '–' : l.source(s);
-      case ChainBlock.input:
-        final ins = feedingInputs();
-        if (ins.isEmpty) return l.chainNoRoute;
-        if (ins.length == 1) {
-          final s = device.value(DeviceParameter.source(ins.first)) as int?;
-          final name = l.channelIn(ins.first + 1);
-          return s == null ? name : '$name · ${l.source(s)}';
-        }
-        return ins.map((i) => l.channelIn(i + 1)).join(' + ');
       case ChainBlock.matrix:
+        // Where the signal goes (input) or comes from (output), by name.
         if (channel.isInput) {
           final outs = fedOutputs();
           return outs.isEmpty
               ? l.chainNoRoute
-              : '→ ${outs.map((o) => l.channelOut(o + 1)).join(', ')}';
+              : '→ ${outs.map((o) => _name(WorkspaceChannel.output(o))).join(', ')}';
         }
         final ins = feedingInputs();
         return ins.isEmpty
             ? l.chainNoRoute
-            // The output is the open channel: its inputs say it all.
-            : ins.map((i) => l.channelIn(i + 1)).join(' + ');
+            : '← ${ins.map((i) => _name(WorkspaceChannel.input(i))).join(', ')}';
+      case ChainBlock.hpLp || ChainBlock.peq when bypassed(b):
+        return l.chainBypassed;
       case ChainBlock.hpLp:
         String one(FilterBand? f) => f == null ? '–' : (f.enabled ? freq(f.freqHz) : l.valueOff);
         return l.chainHpLp(one(band(highPassSlot)), one(band(lowPassSlot)));
@@ -273,8 +268,12 @@ class ChainSummary {
   };
 }
 
-/// The block chain as navigation (addendum 4.3): one tile per block,
-/// connected by a hairline; the open block is marked with the accent.
+/// The block chain as navigation (design v4 strip, mockups mac_30 /
+/// mac_35): one block per step, joined by chevrons; the open block has the
+/// neutral selection fill. The matrix is a junction block (outlined, with a
+/// menu arrow) where it really sits: at the end of an input chain and at
+/// the start of an output chain. Its menu opens the central matrix page or
+/// goes straight on to the channels on the other side.
 class BlockChainRow extends StatelessWidget {
   const BlockChainRow({
     super.key,
@@ -282,6 +281,8 @@ class BlockChainRow extends StatelessWidget {
     required this.channel,
     required this.open,
     required this.onOpen,
+    required this.onOpenMatrix,
+    required this.onOpenChannel,
     this.dynamicEq = false,
     this.locked = const {},
   });
@@ -291,69 +292,205 @@ class BlockChainRow extends StatelessWidget {
   final ChainBlock open;
   final ValueChanged<ChainBlock> onOpen;
 
+  /// Opens the central matrix page with this channel marked.
+  final VoidCallback onOpenMatrix;
+
+  /// Opens another channel of the amp (matrix menu).
+  final ValueChanged<WorkspaceChannel> onOpenChannel;
+
   /// Blocks locked by the channel's speaker preset (lock glyph).
   final Set<ChainBlock> locked;
 
   /// Show the dynamic EQ block (see [ChainBlock.showsDynamicEq]).
   final bool dynamicEq;
 
-  /// Narrower tiles than this wrap to a second line.
-  static const double minTile = 124;
+  /// Narrower blocks than this wrap to a second line.
+  static const double minTile = 112;
+
+  /// Room between two blocks for the chevron.
+  static const double gap = 22;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final sum = ChainSummary(context, device, channel);
     final blocks = ChainBlock.chainOf(channel, dynamicEq: dynamicEq);
-    return LayoutBuilder(
-      builder: (context, c) {
-        const gap = 8.0;
-        // As many rows as needed, then the blocks spread evenly over them
-        // (9 output blocks: 5 + 4, not 7 + 2), so the tiles stay wide
-        // enough for their summaries.
-        final fit = ((c.maxWidth + gap) / (minTile + gap)).floor().clamp(1, blocks.length);
-        final rows = (blocks.length / fit).ceil();
-        final perRow = (blocks.length / rows).ceil();
-        final width = (c.maxWidth - (perRow - 1) * gap) / perRow;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final (i, b) in blocks.indexed)
-              SizedBox(
-                width: width,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    BlockTile(
-                      key: AppKeys.block(b.id),
-                      icon: b.icon,
-                      title: sum.title(b),
-                      summary: sum.summary(b),
-                      state: sum.state(b),
-                      selected: b == open,
-                      locked: locked.contains(b),
-                      onTap: () => onOpen(b),
-                    ),
-                    // Connector to the next block on the same line.
-                    if (i < blocks.length - 1 && (i + 1) % perRow != 0)
-                      Positioned(
-                        right: -gap,
-                        top: BlockTile.height / 2,
-                        child: Container(width: gap, height: 1, color: t.borderStrong),
-                      ),
-                  ],
-                ),
-              ),
-          ],
+    Widget tile(ChainBlock b) {
+      if (b == ChainBlock.matrix) {
+        return _MatrixJunction(
+          device: device,
+          channel: channel,
+          summary: sum,
+          onOpenMatrix: onOpenMatrix,
+          onOpenChannel: onOpenChannel,
         );
-      },
+      }
+      return BlockTile(
+        key: AppKeys.block(b.id),
+        icon: b.icon,
+        title: sum.title(b),
+        summary: sum.summary(b),
+        warn: sum.bypassed(b),
+        state: sum.state(b),
+        selected: b == open,
+        locked: locked.contains(b),
+        onTap: () => onOpen(b),
+      );
+    }
+
+    // Arrow into or out of the matrix (signal flow), chevron elsewhere.
+    Widget joint(int i) {
+      final toMatrix = blocks[i + 1] == ChainBlock.matrix || blocks[i] == ChainBlock.matrix;
+      return SizedBox(
+        width: gap,
+        height: BlockTile.height,
+        child: Center(
+          child: Icon(
+            toMatrix ? Icons.arrow_forward_rounded : Icons.chevron_right_rounded,
+            size: toMatrix ? 15 : 16,
+            color: t.textTertiary,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: AppKeys.chainStrip,
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final fit = ((c.maxWidth + gap) / (minTile + gap)).floor().clamp(1, blocks.length);
+          if (fit >= blocks.length) {
+            return Row(
+              children: [
+                for (final (i, b) in blocks.indexed) ...[
+                  Expanded(child: tile(b)),
+                  if (i < blocks.length - 1) joint(i),
+                ],
+              ],
+            );
+          }
+          // Narrow window: as many rows as needed, blocks spread evenly.
+          final rows = (blocks.length / fit).ceil();
+          final perRow = (blocks.length / rows).ceil();
+          final width = (c.maxWidth - (perRow - 1) * gap) / perRow;
+          return Wrap(
+            runSpacing: AppSpace.s,
+            children: [
+              for (final (i, b) in blocks.indexed) ...[
+                SizedBox(width: width, child: tile(b)),
+                if (i < blocks.length - 1 && (i + 1) % perRow != 0) joint(i),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
+/// The matrix junction block and its menu (DECISIONS 3d, mockup mac_35):
+/// `Matrix-Seite öffnen`, then the channels on the other side of the matrix
+/// with their matrix level (`Weiter zum Ausgang` / `Zurück zum Eingang`).
+class _MatrixJunction extends StatelessWidget {
+  const _MatrixJunction({
+    required this.device,
+    required this.channel,
+    required this.summary,
+    required this.onOpenMatrix,
+    required this.onOpenChannel,
+  });
+
+  final FleetDevice device;
+  final WorkspaceChannel channel;
+  final ChainSummary summary;
+  final VoidCallback onOpenMatrix;
+  final ValueChanged<WorkspaceChannel> onOpenChannel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final others = channel.isInput
+        ? [for (final o in summary.fedOutputs()) WorkspaceChannel.output(o)]
+        : [for (final i in summary.feedingInputs()) WorkspaceChannel.input(i)];
+    String detail(WorkspaceChannel other) {
+      final input = channel.isInput ? channel.index : other.index;
+      final output = channel.isInput ? other.index : channel.index;
+      final g = device.value(DeviceParameter.matrixGain(output, input)) as double?;
+      final long = other.isInput
+          ? l10n.channelInLong(other.index + 1)
+          : l10n.channelOutLong(other.index + 1);
+      return g == null ? long : '$long · ${formatNumber(g, locale, decimals: 1)} dB';
+    }
+
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
+      menuChildren: [
+        MenuItemButton(
+          key: AppKeys.matrixMenuOpen,
+          leadingIcon: const Icon(Icons.grid_on_rounded, size: 18),
+          onPressed: onOpenMatrix,
+          child: Text(l10n.matrixOpenPage),
+        ),
+        if (others.isNotEmpty) ...[
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.m, 2),
+            child: Text(
+              channel.isInput ? l10n.matrixGoToOutput : l10n.matrixBackToInput,
+              style: AppText.label.copyWith(color: t.textTertiary),
+            ),
+          ),
+          for (final other in others)
+            MenuItemButton(
+              key: AppKeys.matrixMenuChannel(other.id),
+              trailingIcon: const Icon(Icons.chevron_right_rounded, size: 18),
+              onPressed: () => onOpenChannel(other),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 200),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      channelName(context, device, other),
+                      style: AppText.body.copyWith(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(detail(other), style: AppText.label.copyWith(color: t.textSecondary)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ],
+      builder: (context, menu, _) => BlockTile(
+        key: AppKeys.block(ChainBlock.matrix.id),
+        icon: ChainBlock.matrix.icon,
+        title: summary.title(ChainBlock.matrix),
+        summary: summary.summary(ChainBlock.matrix),
+        state: summary.state(ChainBlock.matrix),
+        selected: false,
+        junction: true,
+        onTap: () => menu.isOpen ? menu.close() : menu.open(),
+      ),
+    );
+  }
+}
+
+/// A channel's name, or `Ein n` / `Aus n` when it has none.
+String channelName(BuildContext context, FleetDevice d, WorkspaceChannel ref) {
+  final stored = ref.isInput ? d.sourceName(ref.index) : d.speakerName(ref.index);
+  return stored == null || stored.trim().isEmpty ? context.l10n.channel(ref.io, ref.index) : stored;
+}
+
 /// One block: symbol, title, summary line and state glyph. Flat (design v4
-/// sheet ds2): hairline outline; selected = neutral selection fill.
+/// sheet ds2): no outline in the strip; selected = neutral selection fill;
+/// a [junction] (matrix) has an outline and a menu arrow.
 class BlockTile extends StatelessWidget {
   const BlockTile({
     super.key,
@@ -364,7 +501,12 @@ class BlockTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.locked = false,
+    this.junction = false,
+    this.warn = false,
   });
+
+  /// Summary in the warning colour (Weiche/PEQ bypassed).
+  final bool warn;
 
   final IconData? icon;
   final String title;
@@ -376,8 +518,11 @@ class BlockTile extends StatelessWidget {
   /// Belongs to the channel's speaker preset and is locked.
   final bool locked;
 
-  /// Room for the title and two summary lines.
-  static const double height = 76;
+  /// The matrix junction: outlined, with a menu arrow.
+  final bool junction;
+
+  /// Room for the title and two short summary lines.
+  static const double height = 58;
 
   @override
   Widget build(BuildContext context) {
@@ -401,64 +546,69 @@ class BlockTile extends StatelessWidget {
             duration: AppMotion.of(context, AppMotion.short),
             curve: AppMotion.curve,
             height: height,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
             decoration: BoxDecoration(
               borderRadius: r,
-              color: selected ? t.bgSelected : t.bgSurface,
-              border: Border.all(color: selected ? t.bgSelected : t.borderHairline),
+              color: selected ? t.bgSelected : null,
+              border: junction ? Border.all(color: t.borderStrong) : null,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    if (icon != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: Icon(
-                          icon,
-                          size: 15,
-                          color: selected ? t.textPrimary : t.textSecondary,
+                if (icon != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpace.s),
+                    child: Icon(icon, size: 16, color: selected ? t.textPrimary : t.textSecondary),
+                  ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: AppText.cardHeader.copyWith(
+                                fontSize: 13,
+                                color: t.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (locked)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: Icon(Icons.lock_rounded, size: 13, color: t.textTertiary),
+                            ),
+                          if (state != ParameterSyncState.confirmed) ...[
+                            const SizedBox(width: 4),
+                            SizedBox(width: 16, height: 16, child: ParameterStateGlyph(state)),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 1),
+                      Tooltip(
+                        message: summary,
+                        child: Text(
+                          // Keep numbers with their label and unit on one line.
+                          summary.replaceAll(_noBreak, ' ').replaceAll('-', '‑'),
+                          style: AppText.label.copyWith(
+                            color: warn
+                                ? t.deviating
+                                : (selected ? t.textSecondary : t.textTertiary),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            height: 1.2,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: AppText.cardHeader.copyWith(fontSize: 13, color: t.textPrimary),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (locked)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: Icon(Icons.lock_rounded, size: 13, color: t.textTertiary),
-                      ),
-                    if (state != ParameterSyncState.confirmed)
-                      SizedBox(width: 16, height: 16, child: ParameterStateGlyph(state)),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                // Two lines: narrow tiles (seven blocks on a laptop) keep
-                // the whole summary; the tooltip has it too.
-                Tooltip(
-                  message: summary,
-                  child: Text(
-                    // Keep numbers with their label and unit (`Ein 1`, `8 Ω`)
-                    // on one line; `a · b` becomes two lines.
-                    summary
-                        .replaceAll(' · ', '\n')
-                        .replaceAll(_noBreak, '\u00A0')
-                        .replaceAll('-', '\u2011'),
-                    style: AppText.label.copyWith(
-                      color: selected ? t.textSecondary : t.textTertiary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      height: 1.25,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    ],
                   ),
                 ),
+                if (junction)
+                  Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: t.textSecondary),
               ],
             ),
           ),

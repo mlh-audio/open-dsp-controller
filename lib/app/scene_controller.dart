@@ -195,6 +195,7 @@ class SceneController extends ChangeNotifier {
     required this.session,
     required this.fleet,
     this.uiLocked,
+    this.recallLocked,
     this.onOutcome,
     this.offline,
     DateTime Function()? clock,
@@ -216,6 +217,10 @@ class SceneController extends ChangeNotifier {
 
   /// Scene changes and recalls are refused while the UI lock is on.
   final bool Function()? uiLocked;
+
+  /// Recall is refused (Gesperrt). Betrieb locks editing ([uiLocked]) but
+  /// may recall scenes (DECISIONS 10). Defaults to [uiLocked].
+  final bool Function()? recallLocked;
 
   /// Slot count used before any directory was read (older platform, the
   /// smaller of the two; proven in the emulator).
@@ -240,6 +245,7 @@ class SceneController extends ChangeNotifier {
   SceneOutcome? get lastOutcome => _last;
 
   bool get _locked => uiLocked?.call() ?? false;
+  bool get _recallLocked => recallLocked?.call() ?? _locked;
 
   void dismissOutcome() {
     if (_last == null) return;
@@ -605,7 +611,7 @@ class SceneController extends ChangeNotifier {
     final s = scene(sceneId);
     final f = fleet();
     final show = session()?.show;
-    if (s == null || f == null || show == null || _busy != null || _locked) return null;
+    if (s == null || f == null || show == null || _busy != null || _recallLocked) return null;
     final plan = preview(sceneId)!;
     _busy = SceneOperation.recall;
     _busyScene = s.id;
@@ -739,7 +745,7 @@ class SceneController extends ChangeNotifier {
     final f = fleet();
     final show = session()?.show;
     if (last == null || last.previous.isEmpty || f == null || show == null) return null;
-    if (_busy != null || _locked) return null;
+    if (_busy != null || _recallLocked) return null;
     _busy = SceneOperation.restore;
     _busyScene = last.sceneId;
     _changed();
@@ -787,7 +793,7 @@ class SceneController extends ChangeNotifier {
     final last = _last;
     final f = fleet();
     final show = session()?.show;
-    if (last == null || f == null || show == null || _locked) return 0;
+    if (last == null || f == null || show == null || _recallLocked) return 0;
     var ok = 0;
     await Future.wait([
       for (final r in last.peakUnverified)

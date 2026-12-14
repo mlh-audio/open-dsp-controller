@@ -22,18 +22,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSettings => 'Einstellungen';
 
   @override
-  String get demoBanner => 'DEMO – kein echter Amp';
-
-  @override
-  String get lockUi => 'Bedienung sperren (nur ansehen)';
-
-  @override
-  String get unlockHold => 'Zum Entsperren halten';
-
-  @override
-  String get uiLockedBanner => 'Nur ansehen – Bedienung ist gesperrt';
-
-  @override
   String get moreMenu => 'Mehr';
 
   @override
@@ -41,16 +29,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get summaryNoDevices => 'Keine Amps';
-
-  @override
-  String summaryAllInSync(int count, int total) {
-    return '$count/$total synchron';
-  }
-
-  @override
-  String summaryWorst(int count, String state) {
-    return '$count $state';
-  }
 
   @override
   String get healthInSync => 'bestätigt';
@@ -168,10 +146,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyLiveTitle => 'Noch keine Amps';
 
   @override
-  String get emptyLiveBody => 'Suche im Netzwerk oder füge einen Amp über seine IP-Adresse hinzu.';
+  String get emptyLiveBody =>
+      'Suche im Netzwerk oder füge einen Amp über seine IP-Adresse hinzu. Beim Hinzufügen liest die App nur, sie sendet nichts.';
 
   @override
-  String get emptyLiveTryDemo => 'Demo ausprobieren';
+  String get emptyLiveTryDemo => 'Kein Amp zur Hand? Demo ausprobieren';
 
   @override
   String get manualIpLabel => 'Manuelle IP';
@@ -350,10 +329,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evDeviceUnsupported => 'Firmware nicht unterstützt, es wird nichts gesendet';
 
   @override
-  String get evUiLocked => 'Bedienung gesperrt';
+  String get evUiLocked => 'Bediensperre: Gesperrt (nur ansehen)';
 
   @override
-  String get evUiUnlocked => 'Bedienung entsperrt';
+  String get evUiUnlocked => 'Bediensperre: Bearbeiten';
 
   @override
   String get severityInfo => 'Info';
@@ -445,15 +424,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyLiveSearch => 'Netzwerk durchsuchen';
 
   @override
-  String get muteAllHold => '2 s halten: alle Ausgänge stumm';
+  String get muteAllHold => '1 s halten: alle Ausgänge stummschalten';
 
   @override
-  String get unmuteAllHold => '2 s halten: alle Ausgänge wieder laut';
-
-  @override
-  String muteAllResult(int ok, int total) {
-    return 'Alle stumm: $ok/$total Amps bestätigt';
-  }
+  String get unmuteAllHold => '2 s halten: Alle wieder laut';
 
   @override
   String unmuteAllResult(int ok, int total) {
@@ -569,9 +543,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get retry => 'Erneut versuchen';
 
   @override
-  String get reconnect => 'Erneut verbinden';
-
-  @override
   String get evWriteConfirmed => 'Bestätigt';
 
   @override
@@ -680,9 +651,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get priorityTitle => 'Umschalten bei Signalausfall';
-
-  @override
   String get priorityFirst => '1. Quelle';
 
   @override
@@ -695,8 +663,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get priorityThreshold => 'Schwelle';
 
   @override
-  String priorityFlow(String first, String second, String backup, String threshold) {
-    return '$first → $second → $backup · umschalten unter $threshold dB';
+  String priorityFlow(String first, String second, String backup) {
+    return '$first → $second → $backup';
   }
 
   @override
@@ -711,15 +679,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get importHint =>
-      'Name, Quelle, Umschaltung und Quellenabgleich sendet die App bei diesem Amp als komplette Übertragung. Der Amp ist dabei etwa 1 Sekunde gesperrt, der Ton kann so lange aussetzen. Aktive Peak-Limiter gelten danach als nicht geprüft.';
-
-  @override
   String get readOnlyPriorities =>
       'Die Umschaltung bei Signalausfall kann die App bei diesem Amp nicht ändern, dafür ist kein Befehl bekannt. Sie wird nur angezeigt.';
-
-  @override
-  String get matrixTitle => 'Matrix 4×4';
 
   @override
   String get matrixHint =>
@@ -735,12 +696,6 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return '$input auf $output, $value, $muted, $state';
   }
-
-  @override
-  String get matrixMutedWord => 'stumm';
-
-  @override
-  String get matrixOpenWord => 'offen';
 
   @override
   String matrixCellTitle(String input, String output) {
@@ -762,9 +717,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navScenes => 'Szenen';
-
-  @override
-  String get sidebarShow => 'Show';
 
   @override
   String get sidebarAmps => 'Amps';
@@ -794,20 +746,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectionDemo => 'Demo-Show';
 
   @override
-  String get connectionNone => 'Kein Amp verbunden';
-
-  @override
-  String connectionConnected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Mit $count Amps verbunden',
-      one: 'Mit 1 Amp verbunden',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get menuOpenDemo => 'Demo-Show öffnen';
 
   @override
@@ -831,17 +769,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get muteAllShort => 'Alle stumm';
+  String get muteAllShort => 'Alle stummschalten';
 
   @override
-  String get unmuteAllShort => 'Alle laut';
-
-  @override
-  String get unmuteRestore => 'Stumm · zurück';
-
-  @override
-  String get unmuteRestoreHold =>
-      '2 s halten: Stummschaltungen von vor „Alle stumm“ wiederherstellen';
+  String get unmuteRestoreHold => '2 s halten: Wiederherstellen';
 
   @override
   String get evMutesRestored => 'Stummschaltungen wiederhergestellt';
@@ -884,9 +815,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blockSource => 'Quelle';
-
-  @override
-  String get blockInput => 'Eingang';
 
   @override
   String get blockMatrix => 'Matrix';
@@ -959,25 +887,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get untitledShow => 'Unbenannte Show';
 
   @override
-  String get startSubtitle => 'Starte eine neue Show oder öffne eine frühere.';
+  String get startSubtitle => 'Neue Show beginnen oder eine frühere öffnen.';
 
   @override
   String get newShow => 'Neue Show';
 
   @override
-  String get newShowHint => 'Leere Show; Amps fügst du jederzeit hinzu.';
-
-  @override
   String get findAmps => 'Amps suchen';
 
   @override
-  String get findAmpsHint => 'Neue Show, die sofort im Netzwerk nach Amps sucht.';
-
-  @override
-  String get recentShows => 'Shows';
-
-  @override
-  String get noShowsYet => 'Noch keine Shows. Jede Show wird automatisch gespeichert.';
+  String get recentShows => 'Zuletzt geöffnet';
 
   @override
   String groupsInShow(int count) {
@@ -1019,7 +938,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuCloseShow => 'Show schließen';
 
   @override
-  String get showDemoNotSaved => 'Demo, wird nicht gespeichert';
+  String get showDemoNotSaved => 'Wird nicht gespeichert';
 
   @override
   String get showAutosave => 'Wird automatisch gespeichert';
@@ -3226,22 +3145,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String sidebarGroupSemantics(String name, String value) {
-    return 'Gruppe $name, $value dB relativ';
-  }
-
-  @override
-  String get sidebarAllGroups => 'Alle Gruppen';
-
-  @override
   String get hintBuildGroups =>
       'Gruppen bilden. Wähle Kanäle in der Übersicht und dann „Gruppe aus Auswahl“.';
 
   @override
   String get groupSuggestionFill => 'Hinzufügen';
-
-  @override
-  String get startFromTemplate => 'Aus Vorlage:';
 
   @override
   String get templateTopSub => 'Top/Sub';
@@ -3729,10 +3637,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evSceneRecalled => 'Szene abgerufen';
 
   @override
-  String get offlineBanner => 'OFFLINE – nichts wird gesendet';
-
-  @override
-  String get offlineConnect => 'Mit Amps verbinden';
+  String get offlineConnect => 'Mit Amps verbinden …';
 
   @override
   String get connectionOffline => 'Offline';
@@ -3762,14 +3667,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Amps weichen',
-      one: '1 Amp weicht',
+      other: '$count Amps haben',
+      one: '1 Amp hat',
     );
-    return '$_temp0 von der vorbereiteten Show ab: nichts wurde gesendet';
+    return '$_temp0 andere Werte als die Show. Es wurde nichts gesendet.';
   }
 
   @override
-  String get syncReview => 'Abgleichen';
+  String get syncReview => 'Ansehen …';
 
   @override
   String get syncTitle => 'Show und Amps unterscheiden sich';
@@ -3867,17 +3772,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sceneStoreOffline =>
       'Offline: Die Szene wird nur in der Show gespeichert. In die Speicherplätze der Amps kommt sie, wenn sie verbunden aktualisiert oder abgerufen wird.';
-
-  @override
-  String summaryOffline(int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total Amps offline',
-      one: '1 Amp offline',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get evSceneNamesCleared => 'Alle Namen der Speicherplätze gelöscht';
@@ -4571,4 +4465,945 @@ class AppLocalizationsDe extends AppLocalizations {
   String presetPasteLocked(String where) {
     return '$where: durch Lautsprecher-Preset gesperrte Teile werden übersprungen';
   }
+
+  @override
+  String get badgeDemo => 'DEMO';
+
+  @override
+  String get badgeOffline => 'OFFLINE';
+
+  @override
+  String get offlineBarTitle => 'Offline';
+
+  @override
+  String get offlineBarText =>
+      'Es wird nichts gesendet. Änderungen gehen nur in die Show. Die Amps spielen weiter wie bisher.';
+
+  @override
+  String get offlineBarShort => 'Es wird nichts gesendet.';
+
+  @override
+  String statusBarAmps(int total, int inSync) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 · $inSync synchron';
+  }
+
+  @override
+  String statusBarOfflineAmps(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Amps in der Show',
+      one: '1 Amp in der Show',
+    );
+    return '$_temp0 · nicht verbunden';
+  }
+
+  @override
+  String get statusBarOfflineMode => 'Offline-Modus: nichts wird gesendet';
+
+  @override
+  String get problemsNoneShort => 'Keine Probleme';
+
+  @override
+  String confirmedAt(String time) {
+    return 'Am Amp bestätigt · $time';
+  }
+
+  @override
+  String get confirmedPlain => 'Am Amp bestätigt';
+
+  @override
+  String get confirmSending => 'Wird gesendet …';
+
+  @override
+  String get confirmDeviating => 'Werte weichen vom Amp ab';
+
+  @override
+  String get confirmShowOnly => 'Nur in der Show';
+
+  @override
+  String sidebarGroupCount(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle',
+      one: '1 Kanal',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String overviewSubtitle(int amps, int channels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      channels,
+      locale: localeName,
+      other: '$channels Kanäle',
+      one: '1 Kanal',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get evUiOperate => 'Bediensperre: Betrieb (nur Pegel, Stumm, Szenen abrufen)';
+
+  @override
+  String get evMuteAllJoined => 'Beim Wiederverbinden stumm geschaltet (Alle stumm ist aktiv)';
+
+  @override
+  String muteAllHintTitle(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs Ausgänge',
+      one: '1 Ausgang',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return 'Alle $_temp0 in $_temp1 stummschalten';
+  }
+
+  @override
+  String get muteAllHintHold => '1 s halten, bis der Balken voll ist. Loslassen bricht ab.';
+
+  @override
+  String get muteAllHintMemory => 'Die App merkt sich, welche Ausgänge vorher schon stumm waren.';
+
+  @override
+  String muteAllHintOffline(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names sind offline und können nicht stumm geschaltet werden.',
+      one: '$names ist offline und kann nicht stumm geschaltet werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get muteAllHintReturn =>
+      'Kommt ein Amp zurück, solange alles stumm ist, wird er sofort stumm geschaltet.';
+
+  @override
+  String get muteAllDialogTitle => 'Alle Ausgänge stummschalten?';
+
+  @override
+  String get muteBarTitle => 'Alle Ausgänge stumm';
+
+  @override
+  String muteBarSince(String time) {
+    return 'seit $time';
+  }
+
+  @override
+  String muteBarConfirmed(int ok, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total erreichbaren Amps',
+      one: '1 erreichbaren Amp',
+    );
+    return '$ok von $_temp0 bestätigt';
+  }
+
+  @override
+  String muteBarOffline(String names) {
+    return '$names offline';
+  }
+
+  @override
+  String get muteBarUnknown => 'vorheriger Stand nicht bekannt';
+
+  @override
+  String get muteBarPartialTitle => 'Nicht alle Amps stumm';
+
+  @override
+  String muteBarPartial(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names haben nicht bestätigt und spielen eventuell noch',
+      one: '$names hat nicht bestätigt und spielt eventuell noch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get muteBarRetry => 'Erneut versuchen';
+
+  @override
+  String restorePreviewTitle(String time) {
+    return 'Wiederherstellen: zurück zum Stand von $time';
+  }
+
+  @override
+  String restorePreviewLoud(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs Ausgänge',
+      one: '1 Ausgang',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return 'Werden wieder laut: $_temp0 in $_temp1.';
+  }
+
+  @override
+  String restorePreviewStay(String list) {
+    return 'Bleiben stumm, weil sie vorher schon stumm waren: $list.';
+  }
+
+  @override
+  String get restorePreviewKept => 'Pegel und alle anderen Werte wurden nicht verändert.';
+
+  @override
+  String unmuteAllPreviewTitle(int outputs, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outputs,
+      locale: localeName,
+      other: '$outputs Ausgänge',
+      one: '1 Ausgang',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return 'Alle wieder laut: $_temp0 in $_temp1';
+  }
+
+  @override
+  String get unmuteAllPreviewWarn =>
+      'Auch Ausgänge, die absichtlich stumm waren, werden laut. Einzelne Ausgänge schaltest du mit M wieder laut.';
+
+  @override
+  String get levelEdit => 'Bearbeiten';
+
+  @override
+  String get levelOperate => 'Betrieb';
+
+  @override
+  String get levelLocked => 'Gesperrt';
+
+  @override
+  String get levelOperateBar =>
+      'Nur Pegel, Stumm und Szenen abrufen. Alles andere ist nur zum Ansehen.';
+
+  @override
+  String get levelOperateShort => 'Nur Pegel, Stumm, Szenen.';
+
+  @override
+  String get levelLockedBar =>
+      'Nur ansehen. Alle stummschalten geht weiter, Wiederherstellen erst nach dem Entsperren.';
+
+  @override
+  String get levelLockedShort => 'Nur ansehen.';
+
+  @override
+  String get levelUnlockHold => '2 s halten: Bearbeiten';
+
+  @override
+  String get levelOperateHint =>
+      'Betrieb: nur Pegel, Stumm und Szenen abrufen. Zum Bearbeiten 2 s halten.';
+
+  @override
+  String get levelLockedHint => 'Gesperrt: nur ansehen. Zum Bearbeiten 2 s halten.';
+
+  @override
+  String lockMenuTooltip(String level) {
+    return 'Bediensperre: $level';
+  }
+
+  @override
+  String get levelEditInfo => 'Alles lässt sich ändern.';
+
+  @override
+  String get newShowButton => 'Neue Show …';
+
+  @override
+  String get startColShow => 'Show';
+
+  @override
+  String get startColSaved => 'Gespeichert';
+
+  @override
+  String get startColAmps => 'Amps';
+
+  @override
+  String get startColGroups => 'Gruppen';
+
+  @override
+  String get startColScenes => 'Szenen';
+
+  @override
+  String get startHintKeys => 'Eingabetaste öffnet die markierte Show.';
+
+  @override
+  String get startHintDrop => 'Show-Dateien kannst du auch ins Fenster ziehen.';
+
+  @override
+  String get startEmptyTitle => 'Noch keine Shows';
+
+  @override
+  String get startEmptyBody => 'Lege eine neue Show an oder öffne eine Show-Datei.';
+
+  @override
+  String get startDemoBody =>
+      'Vier simulierte Amps zum Ausprobieren. Es wird nichts gesendet und nichts gespeichert.';
+
+  @override
+  String get startMissingFile => 'Datei fehlt';
+
+  @override
+  String get startFindFile => 'Suchen …';
+
+  @override
+  String startFindFileSemantics(String name) {
+    return '$name: Datei fehlt. Show-Datei suchen';
+  }
+
+  @override
+  String startVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get startAbout => 'Über die App';
+
+  @override
+  String get startDropHere => 'Loslassen, um die Show-Datei zu öffnen';
+
+  @override
+  String startRowSemantics(String name, String date, String amps, String groups, String scenes) {
+    return '$name, gespeichert $date, $amps, $groups, $scenes';
+  }
+
+  @override
+  String showMenuSemantics(String name) {
+    return 'Aktionen für $name';
+  }
+
+  @override
+  String get showMenuOpen => 'Öffnen';
+
+  @override
+  String get showMenuRename => 'Umbenennen …';
+
+  @override
+  String get showMenuDuplicate => 'Duplizieren';
+
+  @override
+  String get showMenuRevealFinder => 'Im Finder zeigen';
+
+  @override
+  String get showMenuRevealExplorer => 'Im Explorer zeigen';
+
+  @override
+  String get showMenuRevealFiles => 'In Dateien zeigen';
+
+  @override
+  String get showMenuDelete => 'Löschen …';
+
+  @override
+  String get showRevealFailed => 'Die Datei konnte nicht gezeigt werden.';
+
+  @override
+  String get renameShowTitle => 'Show umbenennen?';
+
+  @override
+  String get renameShowConfirm => 'Umbenennen';
+
+  @override
+  String get showNameLabel => 'Name';
+
+  @override
+  String get showCopyWord => 'Kopie';
+
+  @override
+  String get deleteShowConfirm => 'Löschen';
+
+  @override
+  String get deleteShowMissingBody =>
+      'Die Show-Datei ist schon nicht mehr da. Der Eintrag wird aus der Liste entfernt. Die Amps behalten ihre Einstellungen.';
+
+  @override
+  String newShowDefaultName(String date) {
+    return 'Neue Show $date';
+  }
+
+  @override
+  String get newShowGroups => 'Gruppen anlegen';
+
+  @override
+  String get newShowGroupsNone => 'Keine';
+
+  @override
+  String get newShowGroupsNoneHint =>
+      'Die Show beginnt ohne Gruppen. Gruppen kannst du jederzeit anlegen. An den Amps ändert sich dadurch nichts.';
+
+  @override
+  String newShowGroupsHint(String first, String second) {
+    return 'Legt die leeren Gruppen $first und $second an. Die Kanäle ordnest du danach zu. An den Amps ändert sich dadurch nichts.';
+  }
+
+  @override
+  String get newShowCreate => 'Anlegen';
+
+  @override
+  String get emptyLiveAddIp => 'Per IP-Adresse hinzufügen …';
+
+  @override
+  String get addIpTitle => 'Amp per IP-Adresse hinzufügen?';
+
+  @override
+  String get addIpBody => 'Die App liest den Amp nur. Es wird nichts gesendet.';
+
+  @override
+  String get addIpConfirm => 'Hinzufügen';
+
+  @override
+  String get ovColChannel => 'Kanal';
+
+  @override
+  String get ovColSignal => 'dBFS';
+
+  @override
+  String get ovColGr => 'GR dB';
+
+  @override
+  String get ovColVp => 'Vp';
+
+  @override
+  String get ovColLoad => 'Last Ω';
+
+  @override
+  String get ovColTemp => '°C';
+
+  @override
+  String get ovColStatus => 'Status';
+
+  @override
+  String get ovColLevel => 'Pegel dB';
+
+  @override
+  String get ovColGroup => 'Gruppe';
+
+  @override
+  String get ovColGrHint => 'Pegelreduktion des Limiters in dB (0 = keine Reduktion).';
+
+  @override
+  String get ovColVpHint => 'Ausgangsspannung als Spitzenwert in Volt.';
+
+  @override
+  String get ovColLoadHint =>
+      'Last geschätzt aus Spannung und Strom (V / A). Nur wenn Strom fließt.';
+
+  @override
+  String get ovMeterUnverified =>
+      'Signalpegel aus der Statusmeldung des Amps, in dBFS. Die Skala ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovTempUnverified =>
+      'Kanaltemperatur, wie der Amp sie meldet. Die Einheit °C ist angenommen und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovLoadOpen => 'offen';
+
+  @override
+  String get ovClip => 'Clip';
+
+  @override
+  String ovPsu(String value) {
+    return 'Netzteil $value °C';
+  }
+
+  @override
+  String ovOfflineLine(String time, String ip, int count) {
+    return 'offline seit $time · $ip · $count Kanäle in der Show';
+  }
+
+  @override
+  String get ovConnectingLine => 'wird verbunden · Zustand wird gelesen, es wird nichts gesendet';
+
+  @override
+  String get ovReconnect => 'Erneut verbinden';
+
+  @override
+  String get ovFindAmps => 'Amps im Netzwerk suchen …';
+
+  @override
+  String get ovSelectHint => 'Klicken wählt aus.';
+
+  @override
+  String get ovStandbyOn => 'Im Standby';
+
+  @override
+  String ampMenuSemantics(String amp) {
+    return 'Aktionen für $amp';
+  }
+
+  @override
+  String get ampMenuOpenPage => 'Amp-Seite öffnen';
+
+  @override
+  String get ampMenuRename => 'Umbenennen …';
+
+  @override
+  String get ampMenuLocation => 'Standort ändern …';
+
+  @override
+  String get ampMenuIdentify => 'Blinken lassen';
+
+  @override
+  String get ampMenuIdentifyHint => 'zum Finden im Rack';
+
+  @override
+  String get ampMenuIdentifyStop => 'Blinken beenden';
+
+  @override
+  String get ampMenuIdentifyOlder => 'nur Firmware 1.19';
+
+  @override
+  String get ampMenuStandby => 'Standby …';
+
+  @override
+  String get ampMenuWake => 'Standby beenden …';
+
+  @override
+  String get ampMenuRemove => 'Aus der Show entfernen …';
+
+  @override
+  String get ampMenuScenario => 'Demo-Szenario';
+
+  @override
+  String get renameAmpTitle => 'Amp umbenennen?';
+
+  @override
+  String get ampNameLabel => 'Name';
+
+  @override
+  String get locationTitle => 'Standort ändern?';
+
+  @override
+  String get locationLabel => 'Standort';
+
+  @override
+  String get locationHint => 'z. B. Bühne links. Leer lassen, um ihn zu entfernen.';
+
+  @override
+  String removeAmpTitle(String amp) {
+    return '$amp aus der Show entfernen?';
+  }
+
+  @override
+  String get removeAmpBody =>
+      'Am Amp ändert sich nichts. Die App verbindet sich nicht mehr mit ihm, und seine Kanäle verlassen Gruppen und Szenen.';
+
+  @override
+  String get removeAmpConfirm => 'Entfernen';
+
+  @override
+  String get standbyBodyQuiet => 'Standby schaltet alle vier Ausgänge dieses Amps still.';
+
+  @override
+  String standbyAffected(String channels) {
+    return 'Betroffen: $channels (Signal)';
+  }
+
+  @override
+  String get standbyHold => '2 s halten: Standby';
+
+  @override
+  String wakeTitle(String amp) {
+    return 'Standby von $amp beenden?';
+  }
+
+  @override
+  String get wakeBody => 'Alle vier Ausgänge spielen wieder mit ihrem aktuellen Pegel.';
+
+  @override
+  String get wakeHold => '2 s halten: Standby beenden';
+
+  @override
+  String get holdFooter => 'Esc bricht ab. Die Eingabetaste löst es nicht aus.';
+
+  @override
+  String get inspectorNoChannel => 'Kein Kanal gewählt';
+
+  @override
+  String get inspectorNoChannelHint =>
+      'Klicke in der Tabelle auf einen Kanal. Hier stehen dann Pegel, Delay, Live-Werte, Frequenzgang und Signalfluss.';
+
+  @override
+  String get inspectorDone => 'Fertig';
+
+  @override
+  String get inspectorClose => 'Inspector schließen';
+
+  @override
+  String get liveVoltage => 'Spannung';
+
+  @override
+  String get liveCurrent => 'Strom';
+
+  @override
+  String get liveLoad => 'Last (geschätzt)';
+
+  @override
+  String get liveTemp => 'Temperatur';
+
+  @override
+  String get liveGr => 'Pegelreduktion';
+
+  @override
+  String get delayInMetres => 'Delay in Metern';
+
+  @override
+  String get responseFootnoteOutput => 'Weiche, EQ und FIR zusammen';
+
+  @override
+  String get responseFootnoteInput => 'Weiche und EQ zusammen';
+
+  @override
+  String get inputLevel => 'Eingangspegel';
+
+  @override
+  String get outputLevel => 'Ausgangspegel';
+
+  @override
+  String channelDelayMetres(String channel) {
+    return '$channel Delay in Metern';
+  }
+
+  @override
+  String get inputMeterLabel => 'Eingang';
+
+  @override
+  String get inputMeterHint =>
+      'Pegel, den der Amp für diesen Eingang meldet (so angezeigt wie in der Software des Herstellers). Noch nicht am Amp geprüft.';
+
+  @override
+  String inputMeterSemantics(String value, String clip) {
+    return 'Eingangspegel $value$clip, noch nicht am Amp geprüft';
+  }
+
+  @override
+  String get inputClipOn => ', übersteuert';
+
+  @override
+  String get selectorInputs => 'Eingänge';
+
+  @override
+  String get selectorOutputs => 'Ausgänge';
+
+  @override
+  String get selectorWholeAmp => 'Ganzer Amp';
+
+  @override
+  String channelInLong(int number) {
+    return 'Eingang $number';
+  }
+
+  @override
+  String channelOutLong(int number) {
+    return 'Ausgang $number';
+  }
+
+  @override
+  String matrixSubtitle(String amp) {
+    return '$amp · 4 Eingänge auf 4 Ausgänge';
+  }
+
+  @override
+  String matrixMarked(String channel) {
+    return 'Markiert: $channel (von dort geöffnet)';
+  }
+
+  @override
+  String get matrixAxes => 'Eingänge →\nAusgänge ↓';
+
+  @override
+  String get matrixOffUnverified =>
+      'Dass „aus“ am Amp wirklich „geht nicht auf diesen Ausgang“ bedeutet, ist noch nicht am Amp geprüft.';
+
+  @override
+  String get matrixOnWord => 'an';
+
+  @override
+  String get matrixOffWord => 'aus';
+
+  @override
+  String get matrixToggleHint => 'Weg an- oder ausschalten';
+
+  @override
+  String get matrixRoute => 'Weg';
+
+  @override
+  String matrixOpenInput(String name) {
+    return 'Eingang $name öffnen';
+  }
+
+  @override
+  String matrixOpenOutput(String name) {
+    return 'Ausgang $name öffnen';
+  }
+
+  @override
+  String get matrixTotal => 'Gesamt bis Ausgang';
+
+  @override
+  String matrixTotalParts(String input, String matrix, String output) {
+    return 'Eingang $input · Matrix $matrix · Ausgang $output';
+  }
+
+  @override
+  String get matrixOpenPage => 'Matrix-Seite öffnen';
+
+  @override
+  String get matrixGoToOutput => 'Weiter zum Ausgang';
+
+  @override
+  String get matrixBackToInput => 'Zurück zum Eingang';
+
+  @override
+  String get channelRename => 'Umbenennen …';
+
+  @override
+  String channelRenameSemantics(String channel, String name) {
+    return '$channel umbenennen, jetziger Name $name';
+  }
+
+  @override
+  String get sourceAuto => 'Automatisch';
+
+  @override
+  String get sourceIntro => 'Woher das Signal für diesen Eingang kommt.';
+
+  @override
+  String get sourceConnection => 'Anschluss';
+
+  @override
+  String get sourceConnectionHint =>
+      'Welche Einstellung welchem Anschluss entspricht, ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get sourceNotAvailable => 'Diesen Anschluss hat der Amp nicht';
+
+  @override
+  String get analogJack => 'Analog-Buchse';
+
+  @override
+  String get analogJackHint =>
+      'Welche Analog-Buchse diesen Eingang speist. Noch nicht am Amp geprüft.';
+
+  @override
+  String analogJackItem(int n) {
+    return 'In $n';
+  }
+
+  @override
+  String get failoverTitle => 'Umschalten bei Signalausfall';
+
+  @override
+  String get failoverIntroActive =>
+      'Gilt, weil Anschluss „Automatisch“ gewählt ist. Fällt die aktive Quelle unter die Schwelle, schaltet der Amp auf die nächste in der Reihe.';
+
+  @override
+  String get failoverIntroInactive => 'Gilt nur, wenn Anschluss „Automatisch“ gewählt ist.';
+
+  @override
+  String get gainMatchIntro =>
+      'Gleicht Pegel und Laufzeit der Quellen an, damit beim Umschalten nichts springt.';
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen noch nicht gesendet.',
+      one: '1 Änderung noch nicht gesendet.',
+    );
+    return '$_temp0 Beim Senden kann der Ton etwa 1 Sekunde aussetzen.';
+  }
+
+  @override
+  String get pendingMarker => 'noch nicht gesendet';
+
+  @override
+  String get pendingDiscard => 'Verwerfen';
+
+  @override
+  String get pendingSend => 'An Amp senden';
+
+  @override
+  String namesAnd(String first, String last) {
+    return '$first und $last';
+  }
+
+  @override
+  String get xoTitle => 'Weiche';
+
+  @override
+  String xoSummary(String hp, String lp) {
+    return 'Hochpass $hp · Tiefpass $lp';
+  }
+
+  @override
+  String get xoRange => '−30 … +6 dB';
+
+  @override
+  String xoGraphSemantics(String name, String summary) {
+    return '$name Weichenkurve, berechnet: $summary';
+  }
+
+  @override
+  String get legendCrossover => 'Weiche';
+
+  @override
+  String get legendWholeChannel => 'ganzer Kanal mit PEQ';
+
+  @override
+  String get legendPeqTotal => 'PEQ gesamt';
+
+  @override
+  String get legendCrossoverOwnPage => 'Weiche (eigene Seite)';
+
+  @override
+  String get eqComputedFs => 'Kurve aus den Amp-Werten berechnet, nicht gemessen · 48 kHz';
+
+  @override
+  String get xoGestures => 'Punkt ziehen: Frequenz · ⇧ fein';
+
+  @override
+  String get xoGesturesTouch => 'Punkt ziehen: Frequenz';
+
+  @override
+  String get peqGestures =>
+      'Punkt ziehen: Frequenz und Gain · Scrollen: Q · ⇧ fein · Doppelklick: Werte';
+
+  @override
+  String get peqGesturesTouch => 'Punkt ziehen: Frequenz und Gain · zwei Finger: Q';
+
+  @override
+  String get passCardHp => 'Hochpass (HP)';
+
+  @override
+  String get passCardLp => 'Tiefpass (LP)';
+
+  @override
+  String get passFamilyLabel => 'Charakteristik';
+
+  @override
+  String get passSlope => 'Steilheit';
+
+  @override
+  String get slopeUnit => 'dB/Okt';
+
+  @override
+  String get slopeNotForFamily => 'Bessel und Linkwitz-Riley gibt es nur mit 12, 24 und 48 dB/Okt.';
+
+  @override
+  String get xoFooter =>
+      'Bessel und Linkwitz-Riley gibt es nur mit 12, 24 und 48 dB/Okt. · „Filter überbrücken“ schaltet Weiche und PEQ zusammen ab.';
+
+  @override
+  String get filterBypass => 'Filter überbrücken';
+
+  @override
+  String get bypassBanner =>
+      'Weiche und PEQ sind überbrückt. Das Signal läuft ohne diese Filter durch.';
+
+  @override
+  String get bypassReenable => 'Wieder einschalten';
+
+  @override
+  String get peqTitle => 'PEQ';
+
+  @override
+  String get peqBypassNote => 'Überbrücken wirkt auf Weiche und PEQ zusammen';
+
+  @override
+  String get eqMore => 'Weitere EQ-Aktionen';
+
+  @override
+  String get peqColOn => 'An';
+
+  @override
+  String get peqColBand => 'Band';
+
+  @override
+  String get peqColFreq => 'Frequenz Hz';
+
+  @override
+  String get peqColGain => 'Gain dB';
+
+  @override
+  String get chainBypassed => 'überbrückt';
+
+  @override
+  String hpOffTitle(String name) {
+    return 'Hochpass von $name ausschalten?';
+  }
+
+  @override
+  String hpOffBodyInput(String name, String outputs) {
+    return '$name speist $outputs.';
+  }
+
+  @override
+  String hpOffWarnInput(String freq, String outputs) {
+    return 'Der Hochpass bei $freq fällt weg. $outputs bekommen dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String hpOffWarnOutput(String freq) {
+    return 'Der Hochpass bei $freq fällt weg. Der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String get hpOffHold => '2 s halten: Ausschalten';
+
+  @override
+  String bypassTitle(String name) {
+    return 'Weiche und PEQ von $name überbrücken?';
+  }
+
+  @override
+  String bypassBodyInput(String outputs) {
+    return 'Der Eingang läuft dann ohne Filter. Er speist $outputs.';
+  }
+
+  @override
+  String get bypassBodyOutput => 'Der Ausgang läuft dann ohne Filter.';
+
+  @override
+  String get bypassUnverified => 'Was der Amp genau überbrückt, ist noch nicht am Amp geprüft.';
+
+  @override
+  String get bypassHold => '2 s halten: Überbrücken';
+
+  @override
+  String get dangerFooter =>
+      'Esc bricht ab. Die Eingabetaste löst nichts aus. Wieder einschalten geht jederzeit sofort.';
 }

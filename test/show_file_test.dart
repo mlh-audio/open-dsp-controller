@@ -150,6 +150,30 @@ void main() {
       expect(back.amp('a2').outputPresets, isEmpty);
     });
 
+    test('mute all: the earlier mutes are kept with the show (DECISIONS 17)', () {
+      final show = sampleShow();
+      expect(show.muteAll, isNull);
+      expect(jsonDecode(show.encode()), isNot(contains('muteAll')));
+      show.muteAll = MuteAllRecord(
+        since: DateTime.utc(2026, 12, 13, 20, 15),
+        before: {
+          'a1': [false, true, false, false],
+          'a2': [false, false, false, false],
+        },
+      );
+      final back = ShowFile.decode(show.encode());
+      expect(back.muteAll!.since, DateTime.utc(2026, 12, 13, 20, 15));
+      expect(back.muteAll!.before['a1'], [false, true, false, false]);
+      expect(back.muteAll!.before['a2'], [false, false, false, false]);
+      expect(back.encode(), show.encode());
+
+      final bad = jsonDecode(show.encode()) as Map<String, Object?>;
+      (bad['muteAll']! as Map<String, Object?>)['before'] = {
+        'a1': [true, false],
+      };
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+    });
+
     test('speaker presets: PEQ and FIR are optional, unknown preset refused', () {
       final p = SpeakerPreset.fromJson(
         jsonDecode(jsonEncode(samplePreset(withPeq: false, withFir: false).toJson())),

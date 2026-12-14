@@ -15,6 +15,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart' show MethodCall;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
@@ -26,6 +27,8 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/screens/overview_screen.dart';
 import 'package:open_dsp_controller/ui/widgets/inspector.dart';
 import 'package:open_dsp_controller/ui/widgets/sidebar.dart';
 
@@ -116,7 +119,12 @@ abstract final class TestSizes {
   static const desktop = Size(1280, 800);
   static const wide = Size(1600, 1000);
   static const ipad = Size(1024, 1366);
+
+  /// iPad Pro 12.9" held sideways (design v4: landscape and portrait).
+  static const ipadLandscape = Size(1366, 1024);
   static const narrow = Size(600, 900);
+
+  static bool isIpad(Size size) => size == ipad || size == ipadLandscape;
 }
 
 class AppHarness {
@@ -162,7 +170,13 @@ class AppHarness {
       library: library,
       eventLog: EventLog(clock: () => harnessEpoch),
     );
-    await tester.pumpWidget(OpenDspApp(controller: controller, nativeMenu: false));
+    await tester.pumpWidget(
+      OpenDspApp(
+        controller: controller,
+        nativeMenu: false,
+        touch: size != null && TestSizes.isIpad(size),
+      ),
+    );
     unawaited(controller.start(mode: mode));
     final h = AppHarness._(tester, controller, factory);
     await h.settle(warmUp);
@@ -214,7 +228,13 @@ class AppHarness {
         scrollable: find.byElementPredicate((e) => e == candidates.first),
       );
     }
-    await tester.ensureVisible(f);
+    // In the overview a row scrolled to the top edge would sit under the
+    // pinned header row: centre it there.
+    if (find.ancestor(of: f, matching: find.byType(OverviewScreen)).evaluate().isNotEmpty) {
+      await centre(f);
+    } else {
+      await tester.ensureVisible(f);
+    }
     await tester.pump();
     await tester.tap(f);
     // A single tap on a control that also takes a double tap (inline
@@ -224,6 +244,71 @@ class AppHarness {
     // next check runs before the tap took effect (matrix flow on the Mac
     // runner: "workspace null").
     await settle(_realTime ? const Duration(milliseconds: 700) : const Duration(milliseconds: 300));
+  }
+
+  /// Scrolls [f] to the middle of its list: in the overview a row at the
+  /// top edge would sit under the pinned header row.
+  Future<void> centre(Finder f) async {
+    await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+    await tester.pump();
+  }
+
+  /// Opens [item] of the amp's "…" menu in the overview (mockup mac_01g).
+  Future<void> ampMenu(String host, Key item) async {
+    await centre(find.byKey(AppKeys.ampMenu(host)));
+    await tap(find.byKey(AppKeys.ampMenu(host)));
+    await settle(const Duration(milliseconds: 200));
+    await tap(find.byKey(item));
+  }
+
+  /// Demo: picks scenario [id] in the amp's menu ("Demo-Szenario").
+  Future<void> demoScenario(String host, String id) async {
+    await centre(find.byKey(AppKeys.ampMenu(host)));
+    await tap(find.byKey(AppKeys.ampMenu(host)));
+    await settle(const Duration(milliseconds: 200));
+    await tap(find.byKey(AppKeys.scenario(host)));
+    await settle(const Duration(milliseconds: 200));
+    await tap(find.byKey(AppKeys.scenarioItem(host, id)));
+  }
+
+  /// "Amp-Seite öffnen" from the amp's menu.
+  Future<void> openAmpPage(String host) => ampMenu(host, AppKeys.openWorkspace(host));
+
+  /// Double-taps [f] (start screen: a double click opens a show on the
+  /// desktop; a single click selects it).
+  Future<void> doubleTap(Finder f) async {
+    await tester.ensureVisible(f);
+    await tester.pump();
+    await tester.tap(f);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(f);
+    await settle(const Duration(milliseconds: 400));
+  }
+
+  /// Files dropped onto the window, as the native side reports them
+  /// (`open_dsp/files` "dropped").
+  Future<void> dropFiles(List<Map<String, Object?>> files) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      nativeFilesChannel.name,
+      nativeFilesChannel.codec.encodeMethodCall(MethodCall('dropped', files)),
+      (_) {},
+    );
+    await settle();
+  }
+
+  /// Opens the show [id] from the start screen's list.
+  Future<void> openRecent(String id) => doubleTap(find.byKey(AppKeys.recentShow(id)));
+
+  /// Creates a new show from the start screen through the "Neue Show"
+  /// dialog; [name] replaces the suggested name, [template] picks the
+  /// groups (a segment key).
+  Future<void> newShowFromStart({String? name, Key? template}) async {
+    await tap(find.byKey(AppKeys.startNewShow));
+    await settle(const Duration(milliseconds: 300));
+    if (name != null) await tester.enterText(find.byKey(AppKeys.newShowName), name);
+    if (template != null) await tap(find.byKey(template));
+    await tap(find.byKey(AppKeys.newShowCreate));
+    await settle(const Duration(milliseconds: 500));
   }
 
   /// Opens a dropdown or popup and picks the item with [itemKey]; scrolls

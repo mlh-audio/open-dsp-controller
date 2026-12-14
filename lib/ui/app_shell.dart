@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
@@ -15,13 +16,17 @@ import 'screens/overview_screen.dart';
 import 'screens/scenes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
-import 'theme/app_theme.dart';
+import 'theme/layout.dart';
 import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
+import 'widgets/hold_button.dart';
 import 'widgets/inspector.dart';
+import 'widgets/mute_all.dart';
 import 'widgets/next_step_bar.dart';
+import 'widgets/operate_gate.dart';
+import 'widgets/shell_bars.dart';
 import 'widgets/show_sync_dialog.dart';
 import 'widgets/sidebar.dart';
 import 'widgets/top_bar.dart';
@@ -53,6 +58,9 @@ class AppShell extends StatefulWidget {
 
   static const double inspectorWidth = 320;
 
+  /// The iPad overview's inspector that slides in from the right.
+  static const double slideInWidth = 380;
+
   @override
   State<AppShell> createState() => AppShellState();
 }
@@ -74,6 +82,11 @@ class AppShellState extends State<AppShell> {
 
   /// The amp page shows its `Device` page instead of a channel (U5).
   bool _devicePage = false;
+
+  /// The amp page shows the central matrix page (DECISIONS 3d), with the
+  /// channel it was opened from marked.
+  bool _matrixPage = false;
+  WorkspaceChannel? _matrixHighlight;
   bool _inspectorOpen = true;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -166,6 +179,7 @@ class AppShellState extends State<AppShell> {
       _destination = ShellDestination.groups;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
       _groupId = id;
     });
     _closeDrawer();
@@ -185,6 +199,7 @@ class AppShellState extends State<AppShell> {
       _destination = ShellDestination.overview;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
       _picking = true;
     });
     _closeDrawer();
@@ -194,6 +209,22 @@ class AppShellState extends State<AppShell> {
     _picking = on;
     if (!on) _picked.clear();
   });
+
+  /// "Auswählen" next to the title on the overview, once an amp's state
+  /// is read (only those channels can join groups).
+  Widget? _selectAction() {
+    if (_destination != ShellDestination.overview || _workspace != null) return null;
+    final devices = _c.fleet?.devices ?? const [];
+    if (!devices.any((d) => d.parameters?.store.image != null)) return null;
+    return OverviewSelectButton(
+      selection: OverviewSelection(
+        active: _picking,
+        picked: _picked,
+        onToggle: _togglePick,
+        onActive: _setPicking,
+      ),
+    );
+  }
 
   void _togglePick(GroupChannel c) => setState(() {
     if (!_picked.remove(c)) _picked.add(c);
@@ -216,6 +247,7 @@ class AppShellState extends State<AppShell> {
       _destination = d;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
     });
     _closeDrawer();
   }
@@ -223,13 +255,23 @@ class AppShellState extends State<AppShell> {
   /// Opens the amp page of [host] on [channel] (spec 5, addendum 4.3) with
   /// [block] open, or the channel's default block. Selects the channel.
   void openWorkspace(String host, WorkspaceChannel channel, {ChainBlock? block}) {
+    // The matrix junction has no page of its own: the matrix page opens.
+    if (block == ChainBlock.matrix) {
+      openMatrix(host, highlight: channel);
+      return;
+    }
     final keep = _workspace?.block;
     final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host));
     final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
     setState(() {
       _devicePage = false;
+      _matrixPage = false;
       _destination = ShellDestination.overview;
-      _workspace = (host: host, channel: channel, block: open ?? ChainBlock.defaultOf(channel));
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: open != null && open.hasPage ? open : ChainBlock.defaultOf(channel),
+      );
       _selection = (host: host, channel: channel);
     });
     _closeDrawer();
@@ -248,9 +290,33 @@ class AppShellState extends State<AppShell> {
         block: ws != null && ws.host == host ? ws.block : ChainBlock.defaultOf(channel),
       );
       _devicePage = true;
+      _matrixPage = false;
     });
     _closeDrawer();
   }
+
+  /// Opens the central matrix page of [host] (DECISIONS 3d) with
+  /// [highlight] marked: the channel it was opened from, or none (the
+  /// `Matrix` button). Keeps the channel and block to come back to.
+  void openMatrix(String host, {WorkspaceChannel? highlight}) {
+    final ws = _workspace;
+    final same = ws != null && ws.host == host;
+    final channel = highlight ?? (same ? ws.channel : const WorkspaceChannel.input(0));
+    setState(() {
+      _destination = ShellDestination.overview;
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: same && ws.channel == channel ? ws.block : ChainBlock.defaultOf(channel),
+      );
+      _devicePage = false;
+      _matrixPage = true;
+      _matrixHighlight = highlight;
+    });
+    _closeDrawer();
+  }
+
+  bool get matrixPage => _matrixPage && _workspace != null;
 
   /// The dynamic EQ block shows for [host] (newer platform + setting).
   bool _dynamicEq(String host) => ChainBlock.showsDynamicEq(
@@ -288,7 +354,7 @@ class AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _inspectorContent() {
+  Widget _inspectorContent({VoidCallback? onDone}) {
     final group = _destination == ShellDestination.groups && _workspace == null && _groupId != null
         ? _c.groups.group(_groupId!)
         : null;
@@ -314,7 +380,9 @@ class AppShellState extends State<AppShell> {
     final fleet = _c.fleet;
     final device = sel == null ? null : fleet?.device(sel.host);
     if (sel == null || fleet == null || device == null || device.parameters?.store.image == null) {
-      return const InspectorEmpty();
+      return InspectorEmpty(
+        overview: _destination == ShellDestination.overview && _workspace == null,
+      );
     }
     final ws = _workspace;
     return ChannelInspector(
@@ -329,6 +397,7 @@ class AppShellState extends State<AppShell> {
       dynamicEq: _dynamicEq(sel.host),
       groups: _c.groups,
       onOpenGroup: openGroup,
+      onDone: onDone,
       onOpenBlock: (b) {
         if (Navigator.of(context).canPop()) Navigator.of(context).maybePop();
         openWorkspace(sel.host, sel.channel, block: b);
@@ -339,7 +408,8 @@ class AppShellState extends State<AppShell> {
   /// The open block, or the channel's default when the block left the
   /// chain (dynamic EQ switched off in the settings).
   ChainBlock _validBlock(ShellWorkspace ws) =>
-      ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
+      ws.block.hasPage &&
+          ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
       ? ws.block
       : ChainBlock.defaultOf(ws.channel);
 
@@ -368,7 +438,6 @@ class AppShellState extends State<AppShell> {
     // A group deleted meanwhile (or undone show) drops back to the list.
     if (_groupId != null && _c.groups.group(_groupId!) == null) _groupId = null;
     if (_liveGroup != null && _c.groups.group(_liveGroup!) == null) _liveGroup = null;
-    final demo = _c.mode == AppMode.demo;
     final locked = _c.uiLocked;
     final fleet = _c.fleet;
 
@@ -383,9 +452,11 @@ class AppShellState extends State<AppShell> {
         host: ws.host,
         channel: ws.channel,
         block: _validBlock(ws),
-        inlineControls: !(docked && _inspectorOpen),
         devicePage: _devicePage,
         onDevice: () => openDevice(ws.host),
+        matrixPage: _matrixPage,
+        matrixHighlight: _matrixHighlight,
+        onMatrix: (ch) => openMatrix(ws.host, highlight: ch),
         dynamicEq: _dynamicEq(ws.host),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
@@ -456,56 +527,85 @@ class AppShellState extends State<AppShell> {
 
     final offline = _c.mode == AppMode.offline;
     final pending = _c.mode == AppMode.live ? _c.showSync.pending.length : 0;
+    // Bars under the top bar, over the whole width (screen and inspector).
+    // Demo has no bar and no frame any more: the sidebar says DEMO (F15).
+    final bars = <Widget>[
+      if (offline)
+        ShellBar(
+          key: AppKeys.offlineBanner,
+          icon: Icons.radio_button_unchecked,
+          title: l10n.offlineBarTitle,
+          text: l10n.offlineBarText,
+          shortText: l10n.offlineBarShort,
+          action: FilledButton.tonalIcon(
+            key: AppKeys.offlineConnect,
+            onPressed: locked ? null : () => unawaited(_c.connectShow()),
+            icon: const Icon(Icons.link_rounded, size: 16),
+            label: Text(l10n.offlineConnect),
+          ),
+        ),
+      if (pending > 0)
+        ShellBar(
+          key: AppKeys.syncBanner,
+          tone: ShellBarTone.warning,
+          icon: Icons.warning_amber_rounded,
+          title: l10n.syncBanner(pending),
+          action: FilledButton.tonal(
+            key: AppKeys.syncReview,
+            onPressed: () => ShowSyncDialog.open(context, _c),
+            child: Text(l10n.syncReview),
+          ),
+        ),
+      // "Alle stummschalten" is active: the red state bar (DECISIONS 17).
+      MuteAllBar(controller: _c),
+      // Operating lock (DECISIONS 10): what still works, and the way back.
+      if (locked)
+        ShellBar(
+          key: AppKeys.uiLockedBanner,
+          icon: _c.level == OperatingLevel.operate ? Icons.tune_rounded : Icons.lock_outline,
+          title: _c.level == OperatingLevel.operate ? l10n.levelOperate : l10n.levelLocked,
+          text: _c.level == OperatingLevel.operate ? l10n.levelOperateBar : l10n.levelLockedBar,
+          shortText: _c.level == OperatingLevel.operate
+              ? l10n.levelOperateShort
+              : l10n.levelLockedShort,
+          action: HoldButton(
+            key: AppKeys.uiUnlock,
+            icon: Icons.lock_open_rounded,
+            hold: const Duration(seconds: 2),
+            text: l10n.levelUnlockHold,
+            label: l10n.levelUnlockHold,
+            onConfirmed: _c.unlockUi,
+          ),
+        ),
+    ];
+    final emptyOverview =
+        _destination == ShellDestination.overview && OverviewScreen.showsEmptyState(_c);
+    // iPad overview (DECISIONS 2): the table keeps the full width; a tap on
+    // a channel slides the inspector in from the right, "Fertig" closes it.
+    final slideIn =
+        TouchLayout.of(context) && _destination == ShellDestination.overview && ws == null;
+    final slideOpen =
+        slideIn && sel != null && fleet?.device(sel.host)?.parameters?.store.image != null;
     final centre = Column(
       children: [
-        if (demo)
-          _Banner(
-            key: AppKeys.demoBanner,
-            color: t.demoFrame,
-            icon: Icons.science_outlined,
-            text: l10n.demoBanner,
-          ),
-        if (offline)
-          _Banner(
-            key: AppKeys.offlineBanner,
-            color: t.offlineFrame,
-            icon: Icons.cloud_off_rounded,
-            text: l10n.offlineBanner,
-            action: TextButton(
-              key: AppKeys.offlineConnect,
-              onPressed: locked ? null : () => unawaited(_c.connectShow()),
-              child: Text(l10n.offlineConnect),
-            ),
-          ),
-        if (pending > 0)
-          _Banner(
-            key: AppKeys.syncBanner,
-            color: t.deviating,
-            icon: Icons.compare_arrows_rounded,
-            text: l10n.syncBanner(pending),
-            action: TextButton(
-              key: AppKeys.syncReview,
-              onPressed: () => ShowSyncDialog.open(context, _c),
-              child: Text(l10n.syncReview),
-            ),
-          ),
-        if (locked)
-          _Banner(
-            key: AppKeys.uiLockedBanner,
-            color: t.textSecondary,
-            icon: Icons.lock_outline,
-            text: l10n.uiLockedBanner,
-          ),
         // View only: every control except navigation, meters and unlock is
         // disabled (section 3.1).
         Expanded(
-          child: AbsorbPointer(
-            absorbing: locked,
-            child: ExcludeFocus(excluding: locked, child: screen),
-          ),
+          child: slideIn
+              ? _SlideInInspector(
+                  open: slideOpen,
+                  width: math.min(AppShell.slideInWidth, width * 0.48),
+                  screen: _gate(locked, screen),
+                  inspector: slideOpen
+                      ? _gate(
+                          locked,
+                          _inspectorContent(onDone: () => setState(() => _selection = null)),
+                        )
+                      : null,
+                )
+              : _gate(locked, screen),
         ),
-        NextStepBar(controller: _c),
-        EventLogPanel(log: _c.eventLog, open: logOpen, controller: _c),
+        if (!emptyOverview) NextStepBar(controller: _c),
       ],
     );
 
@@ -516,35 +616,42 @@ class AppShellState extends State<AppShell> {
       onBack: ws == null ? null : () => go(ShellDestination.overview),
       onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
       inspectorOpen: docked && _inspectorOpen,
-      onToggleInspector: () => toggleInspector(docked),
+      // Amp pages have the channel bar instead (design v4); the iPad
+      // overview opens its inspector by a tap on a channel.
+      onToggleInspector: ws == null && !slideIn ? () => toggleInspector(docked) : null,
       onSettings: () => go(ShellDestination.settings),
+      // Without the sidebar the mode label sits next to the title.
+      showModeBadge: !wide,
       onAbout: () => AboutScreen.open(context),
       onJump: jumpTo,
       onOpenLog: openLog,
+      // Narrow window: no room next to the title (⌘/Ctrl-click still selects).
+      titleAction: wide ? _selectAction() : null,
     );
 
     final main = Column(
       children: [
         topBar,
+        ...bars,
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: centre),
-              if (docked && _inspectorOpen) ...[
+              if (docked && _inspectorOpen && ws == null && !emptyOverview && !slideIn) ...[
                 Container(width: 1, color: t.edge),
                 Container(
                   width: AppShell.inspectorWidth,
                   color: t.bgBase,
-                  child: AbsorbPointer(
-                    absorbing: locked,
-                    child: ExcludeFocus(excluding: locked, child: _inspectorContent()),
-                  ),
+                  child: _gate(locked, _inspectorContent()),
                 ),
               ],
             ],
           ),
         ),
+        // One status bar at the bottom (F16): the log with its latest
+        // entry, and the amps summary on the right.
+        EventLogPanel(log: _c.eventLog, open: logOpen, controller: _c),
       ],
     );
 
@@ -563,37 +670,79 @@ class AppShellState extends State<AppShell> {
             runUndo(context, false),
         const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
             runUndo(context, false),
+        // Operating lock (DECISIONS 13): ⌘L Betrieb, ⌥⌘L Gesperrt; only
+        // towards stricter, back to Bearbeiten is the 2 s hold.
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true): () =>
+            _stricter(OperatingLevel.operate),
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
+            _stricter(OperatingLevel.operate),
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true, alt: true): () =>
+            _stricter(OperatingLevel.locked),
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true, alt: true): () =>
+            _stricter(OperatingLevel.locked),
+        // Mute all (⇧⌘M) never mutes directly: it opens the 1 s hold.
+        const SingleActivator(LogicalKeyboardKey.keyM, meta: true, shift: true): () =>
+            MuteAllButton.openHoldDialog(context, _c),
+        const SingleActivator(LogicalKeyboardKey.keyM, control: true, shift: true): () =>
+            MuteAllButton.openHoldDialog(context, _c),
       },
       child: Focus(
         autofocus: true,
         child: Scaffold(
           key: _scaffoldKey,
           drawer: wide ? null : Drawer(width: Sidebar.width, child: sidebar),
-          body: DecoratedBox(
-            // Demo mode has its own frame colour (section 3.1), drawn over
-            // the sidebar and the inspector.
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: demo
-                  ? Border.all(color: t.demoFrame, width: 3)
-                  : offline
-                  ? Border.all(color: t.offlineFrame, width: 3)
-                  : null,
-            ),
-            child: wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      sidebar,
-                      Container(width: 1, color: t.edge),
-                      Expanded(child: main),
-                    ],
-                  )
-                : main,
-          ),
+          body: wide
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    sidebar,
+                    Container(width: 1, color: t.edge),
+                    Expanded(child: main),
+                  ],
+                )
+              : main,
         ),
       ),
     );
+  }
+
+  void _stricter(OperatingLevel l) {
+    if (l.index > _c.level.index) _c.setLevel(l);
+  }
+
+  /// Operating lock over a part of the window (DECISIONS 10): Betrieb lets
+  /// level, mute and scene recall through ([OperateAllowed]), Gesperrt
+  /// nothing; scrolling works in both. The keyboard follows the same
+  /// rule ([OperateFocus]).
+  Widget _gate(bool locked, Widget child) => OperateGate(
+    active: locked,
+    allowOperate: _c.level == OperatingLevel.operate,
+    onBlocked: _sayLocked,
+    child: OperateFocus(
+      locked: locked,
+      allowOperate: _c.level == OperatingLevel.operate,
+      child: child,
+    ),
+  );
+
+  /// A press on a locked control says why nothing happens.
+  void _sayLocked() {
+    final l10n = context.l10n;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          key: AppKeys.lockedHint,
+          duration: const Duration(seconds: 3),
+          // Floating and narrow: the sidebar stays reachable (navigation
+          // works while locked).
+          behavior: SnackBarBehavior.floating,
+          width: 440,
+          content: Text(
+            _c.level == OperatingLevel.operate ? l10n.levelOperateHint : l10n.levelLockedHint,
+          ),
+        ),
+      );
   }
 
   String _title(BuildContext context) {
@@ -602,6 +751,7 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = _c.fleet?.device(ws.host);
       if (d == null) return l10n.navOverview;
+      if (_matrixPage && !_devicePage) return '${d.displayName} · ${l10n.blockMatrix}';
       return '${d.displayName} · ${channelDisplayName(context, d, ws.channel)}';
     }
     return switch (_destination) {
@@ -623,12 +773,17 @@ class AppShellState extends State<AppShell> {
     if (ws != null) {
       final d = fleet?.device(ws.host);
       if (d == null) return null;
-      return [l10n.channel(ws.channel.io, ws.channel.index), d.host].join(' · ');
+      // No gain class or other internals in the header (design v4).
+      if (_matrixPage && !_devicePage) return d.host;
+      final ch = ws.channel;
+      final long = ch.isInput
+          ? l10n.channelInLong(ch.index + 1)
+          : l10n.channelOutLong(ch.index + 1);
+      return [long, d.host].join(' · ');
     }
     if (_destination == ShellDestination.overview && fleet != null) {
-      final show = _c.show;
-      final name = show == null || show.demo ? null : show.name;
-      return [?name, l10n.ampsInShow(fleet.devices.length)].join(' · ');
+      final amps = fleet.devices.length;
+      return amps == 0 ? l10n.ampsInShow(0) : l10n.overviewSubtitle(amps, amps * 4);
     }
     return null;
   }
@@ -678,33 +833,66 @@ Future<void> runUndo(BuildContext context, bool undo) async {
   }
 }
 
-class _Banner extends StatelessWidget {
-  const _Banner({
-    super.key,
-    required this.color,
-    required this.icon,
-    required this.text,
-    this.action,
+/// The iPad overview's inspector: slides in from the right over the table
+/// (mockup ipad_01b) and out again with "Fertig".
+class _SlideInInspector extends StatefulWidget {
+  const _SlideInInspector({
+    required this.open,
+    required this.width,
+    required this.screen,
+    required this.inspector,
   });
-  final Color color;
-  final IconData icon;
-  final String text;
-  final Widget? action;
+
+  final bool open;
+  final double width;
+  final Widget screen;
+  final Widget? inspector;
+
+  @override
+  State<_SlideInInspector> createState() => _SlideInInspectorState();
+}
+
+class _SlideInInspectorState extends State<_SlideInInspector> {
+  /// The last content, kept while the panel slides out.
+  Widget? _last;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: color.withValues(alpha: 0.12),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: 6),
-      child: Row(
+    final t = AppTokens.of(context);
+    if (widget.inspector != null) _last = widget.inspector;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return ClipRect(
+      child: Stack(
         children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: AppSpace.s),
-          Expanded(
-            child: Text(text, style: AppText.sectionLabel.copyWith(color: color)),
+          Positioned.fill(child: widget.screen),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: widget.width,
+            child: AnimatedSlide(
+              offset: widget.open ? Offset.zero : const Offset(1, 0),
+              duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              onEnd: () {
+                if (!widget.open && _last != null) setState(() => _last = null);
+              },
+              child: Offstage(
+                offstage: !widget.open && _last == null,
+                child: Container(
+                  key: AppKeys.inspectorSlideIn,
+                  decoration: BoxDecoration(
+                    color: t.bgBase,
+                    border: Border(left: BorderSide(color: t.edge)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x40000000), blurRadius: 16, offset: Offset(-4, 0)),
+                    ],
+                  ),
+                  child: _last ?? const SizedBox.shrink(),
+                ),
+              ),
+            ),
           ),
-          ?action,
         ],
       ),
     );

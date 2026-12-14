@@ -12,6 +12,7 @@ import '../theme/tokens.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/group_widgets.dart' show formatOffset;
 import '../widgets/hold_button.dart';
+import '../widgets/operate_gate.dart';
 import '../widgets/panel.dart';
 
 /// Scenes of the show (UI design addendum section 7): one list with
@@ -181,6 +182,8 @@ class _SceneTile extends StatelessWidget {
     final active = total > 0 && diffs == 0;
     final slot = scene.slot;
     final enabled = !controller.uiLocked && scenes.busy == null;
+    // Betrieb may recall (DECISIONS 10).
+    final canRecall = !controller.operateLocked && scenes.busy == null;
     final busyHere = scenes.busySceneId == scene.id;
     final where = slot == null || stored == 0
         ? l10n.sceneNotStored
@@ -274,10 +277,14 @@ class _SceneTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpace.m),
-          FilledButton.tonal(
-            key: AppKeys.sceneRecall(scene.id),
-            onPressed: enabled ? () => showSceneRecallSheet(context, controller, scene.id) : null,
-            child: Text(l10n.sceneRecall),
+          OperateAllowed(
+            child: FilledButton.tonal(
+              key: AppKeys.sceneRecall(scene.id),
+              onPressed: canRecall
+                  ? () => showSceneRecallSheet(context, controller, scene.id)
+                  : null,
+              child: Text(l10n.sceneRecall),
+            ),
           ),
           PopupMenuButton<String>(
             key: AppKeys.sceneMenu(scene.id),
@@ -704,7 +711,7 @@ class _RecallSheet extends StatelessWidget {
               label: l10n.sceneHoldToRecall,
               text: l10n.sceneHoldToRecall,
               hold: const Duration(seconds: 2),
-              enabled: reached > 0 && !controller.uiLocked,
+              enabled: reached > 0 && !controller.operateLocked,
               onConfirmed: () {
                 Navigator.of(context).pop();
                 unawaited(controller.scenes.recall(preview.scene.id));
@@ -746,7 +753,8 @@ class SceneOutcomePanel extends StatelessWidget {
     };
     final peaks = o.peakUnverified.fold(0, (n, a) => n + a.peakUnverified.length);
     final color = o.ok ? t.ok : t.deviating;
-    final enabled = !controller.uiLocked && scenes.busy == null;
+    // Going back after a recall belongs to the recall (Betrieb may).
+    final enabled = !controller.operateLocked && scenes.busy == null;
     String ampText(SceneAmpResult a) {
       if (a.skippedOffline) return l10n.sceneAmpOffline;
       if (!a.ok) {
@@ -763,83 +771,85 @@ class SceneOutcomePanel extends StatelessWidget {
       ].join(' · ');
     }
 
-    return Panel(
-      key: AppKeys.sceneOutcome,
-      borderColor: o.ok ? null : t.deviating,
-      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.s, AppSpace.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                o.ok ? Icons.check_circle_outline_rounded : Icons.error_outline_rounded,
-                size: 18,
-                color: color,
-              ),
-              const SizedBox(width: AppSpace.s),
-              Expanded(
-                child: Text(
-                  [title, if (o.failed > 0) l10n.sceneResultFailed(o.failed)].join(' · '),
-                  style: AppText.cardHeader.copyWith(color: t.textPrimary),
+    return OperateAllowed(
+      child: Panel(
+        key: AppKeys.sceneOutcome,
+        borderColor: o.ok ? null : t.deviating,
+        padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.s, AppSpace.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  o.ok ? Icons.check_circle_outline_rounded : Icons.error_outline_rounded,
+                  size: 18,
+                  color: color,
                 ),
-              ),
-              IconButton(
-                key: AppKeys.sceneOutcomeDismiss,
-                tooltip: l10n.close,
-                onPressed: scenes.dismissOutcome,
-                icon: const Icon(Icons.close_rounded, size: 18),
+                const SizedBox(width: AppSpace.s),
+                Expanded(
+                  child: Text(
+                    [title, if (o.failed > 0) l10n.sceneResultFailed(o.failed)].join(' · '),
+                    style: AppText.cardHeader.copyWith(color: t.textPrimary),
+                  ),
+                ),
+                IconButton(
+                  key: AppKeys.sceneOutcomeDismiss,
+                  tooltip: l10n.close,
+                  onPressed: scenes.dismissOutcome,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                ),
+              ],
+            ),
+            if (o.amps.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.xs),
+              for (final a in o.amps)
+                Padding(
+                  key: AppKeys.sceneOutcomeAmp(a.ampId),
+                  padding: const EdgeInsets.only(left: 26, top: 2),
+                  child: Text(
+                    '${a.label}: ${ampText(a)}',
+                    style: AppText.body.copyWith(color: a.ok ? t.textSecondary : t.deviating),
+                  ),
+                ),
+            ],
+            if (peaks > 0) ...[
+              const SizedBox(height: AppSpace.s),
+              Padding(
+                padding: const EdgeInsets.only(left: 26),
+                child: Text(
+                  l10n.scenePeaks(peaks),
+                  style: AppText.body.copyWith(color: t.unverified),
+                ),
               ),
             ],
-          ),
-          if (o.amps.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.xs),
-            for (final a in o.amps)
+            if (peaks > 0 || o.previous.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s),
               Padding(
-                key: AppKeys.sceneOutcomeAmp(a.ampId),
-                padding: const EdgeInsets.only(left: 26, top: 2),
-                child: Text(
-                  '${a.label}: ${ampText(a)}',
-                  style: AppText.body.copyWith(color: a.ok ? t.textSecondary : t.deviating),
+                padding: const EdgeInsets.only(left: 18),
+                child: Wrap(
+                  spacing: AppSpace.s,
+                  children: [
+                    if (peaks > 0)
+                      TextButton.icon(
+                        key: AppKeys.sceneRewritePeaks,
+                        onPressed: enabled ? scenes.rewritePeaks : null,
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: Text(l10n.sceneRewritePeaks),
+                      ),
+                    if (o.previous.isNotEmpty)
+                      TextButton.icon(
+                        key: AppKeys.sceneRestorePrevious,
+                        onPressed: enabled ? scenes.restorePrevious : null,
+                        icon: const Icon(Icons.undo_rounded, size: 16),
+                        label: Text(l10n.sceneRestorePrevious),
+                      ),
+                  ],
                 ),
               ),
+            ],
           ],
-          if (peaks > 0) ...[
-            const SizedBox(height: AppSpace.s),
-            Padding(
-              padding: const EdgeInsets.only(left: 26),
-              child: Text(
-                l10n.scenePeaks(peaks),
-                style: AppText.body.copyWith(color: t.unverified),
-              ),
-            ),
-          ],
-          if (peaks > 0 || o.previous.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s),
-            Padding(
-              padding: const EdgeInsets.only(left: 18),
-              child: Wrap(
-                spacing: AppSpace.s,
-                children: [
-                  if (peaks > 0)
-                    TextButton.icon(
-                      key: AppKeys.sceneRewritePeaks,
-                      onPressed: enabled ? scenes.rewritePeaks : null,
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: Text(l10n.sceneRewritePeaks),
-                    ),
-                  if (o.previous.isNotEmpty)
-                    TextButton.icon(
-                      key: AppKeys.sceneRestorePrevious,
-                      onPressed: enabled ? scenes.restorePrevious : null,
-                      icon: const Icon(Icons.undo_rounded, size: 16),
-                      label: Text(l10n.sceneRestorePrevious),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -858,7 +868,7 @@ class LiveSceneBar extends StatelessWidget {
     final l10n = context.l10n;
     final scenes = controller.scenes;
     final list = scenes.scenes;
-    final enabled = !controller.uiLocked && scenes.busy == null;
+    final enabled = !controller.operateLocked && scenes.busy == null;
     return Container(
       key: AppKeys.liveScenes,
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
@@ -932,22 +942,24 @@ class _LiveSceneButton extends StatelessWidget {
       minimumSize: WidgetStatePropertyAll(Size(64, 44)),
       maximumSize: WidgetStatePropertyAll(Size(220, 44)),
     );
-    return Semantics(
-      selected: active,
-      child: active
-          ? FilledButton.tonalIcon(
-              key: AppKeys.liveScene(scene.id),
-              style: style,
-              onPressed: onPressed,
-              icon: const Icon(Icons.play_arrow_rounded, size: 16),
-              label: label,
-            )
-          : OutlinedButton(
-              key: AppKeys.liveScene(scene.id),
-              style: style,
-              onPressed: onPressed,
-              child: label,
-            ),
+    return OperateAllowed(
+      child: Semantics(
+        selected: active,
+        child: active
+            ? FilledButton.tonalIcon(
+                key: AppKeys.liveScene(scene.id),
+                style: style,
+                onPressed: onPressed,
+                icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                label: label,
+              )
+            : OutlinedButton(
+                key: AppKeys.liveScene(scene.id),
+                style: style,
+                onPressed: onPressed,
+                child: label,
+              ),
+      ),
     );
   }
 }

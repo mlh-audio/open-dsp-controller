@@ -26,7 +26,7 @@ void main() {
     void onBeat() => heartbeats++;
     device.telemetryListenable.addListener(onBeat);
 
-    double? level() => tester.widget<LevelMeter>(find.byKey(AppKeys.meter(host, 0))).level;
+    double? level() => tester.widget<DbfsMeter>(find.byKey(AppKeys.meter(host, 0))).dbfs;
     final before = level();
     var rebuilds = 0;
     debugOnRebuildDirtyWidget = (_, _) => rebuilds++;

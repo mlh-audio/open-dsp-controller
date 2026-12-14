@@ -6,16 +6,18 @@ import 'package:open_dsp_controller/ui/keys.dart';
 import '../support/app_harness.dart';
 
 void main() {
-  testApp('UI lock: controls blocked, navigation works, hold 1 s unlocks', (h) async {
-    await h.tap(find.byKey(AppKeys.uiLock));
+  testApp('Gesperrt: controls blocked, navigation works, hold 2 s unlocks', (h) async {
+    await h.choose(find.byKey(AppKeys.uiLock), AppKeys.lockLevel('locked'));
     expect(h.controller.uiLocked, isTrue);
     expect(find.byKey(AppKeys.uiLockedBanner), findsOneWidget);
+    expect(find.textContaining('Locked'), findsWidgets);
 
     // A control on the screen does nothing.
     final host = DemoFleet.hosts.first;
-    await h.tester.tap(find.byKey(AppKeys.scenario(host)), warnIfMissed: false);
+    await h.centre(find.byKey(AppKeys.ampMenu(host)));
+    await h.tester.tap(find.byKey(AppKeys.ampMenu(host)), warnIfMissed: false);
     await h.settle();
-    expect(find.byKey(AppKeys.scenarioItem(host, 'offline')), findsNothing);
+    expect(find.byKey(AppKeys.scenario(host)), findsNothing);
 
     // Navigation still works.
     await h.tap(find.byKey(AppKeys.navSettings));
@@ -29,9 +31,16 @@ void main() {
     await h.settle(const Duration(milliseconds: 600));
     expect(h.controller.uiLocked, isTrue);
 
-    // Holding for a second does.
+    // Neither does one second.
     g = await h.tester.startGesture(h.tester.getCenter(unlock));
     await h.settle(const Duration(milliseconds: 1100));
+    await g.up();
+    await h.settle(const Duration(milliseconds: 600));
+    expect(h.controller.uiLocked, isTrue);
+
+    // Holding for two seconds does.
+    g = await h.tester.startGesture(h.tester.getCenter(unlock));
+    await h.settle(const Duration(milliseconds: 2100));
     await g.up();
     await h.settle();
     expect(h.controller.uiLocked, isFalse);

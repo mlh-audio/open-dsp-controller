@@ -4,35 +4,9 @@
   "navOverview": "Overview",
   "navGroups": "Groups",
   "navSettings": "Settings",
-  "demoBanner": "DEMO – no real amp",
-  "lockUi": "Lock controls (view only)",
-  "unlockHold": "Hold to unlock",
-  "uiLockedBanner": "View only – controls are locked",
   "moreMenu": "More",
   "about": "About",
   "summaryNoDevices": "No amps",
-  "summaryAllInSync": "{count}/{total} in sync",
-  "@summaryAllInSync": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "summaryWorst": "{count} {state}",
-  "@summaryWorst": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "state": {
-        "type": "String"
-      }
-    }
-  },
   "healthInSync": "confirmed",
   "healthSending": "sending",
   "healthDeviating": "differs",
@@ -84,8 +58,8 @@
   "platformNewer": "Firmware 1.19",
   "platformUnknown": "Firmware unknown",
   "emptyLiveTitle": "No amps yet",
-  "emptyLiveBody": "Search the network or add an amp by its IP address.",
-  "emptyLiveTryDemo": "Try the demo",
+  "emptyLiveBody": "Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.",
+  "emptyLiveTryDemo": "No amp at hand? Try the demo",
   "manualIpLabel": "Manual IP",
   "manualIpHint": "e.g. 192.168.1.20 or 127.0.0.2",
   "addHost": "Add",
@@ -188,8 +162,8 @@
   "evTransportFailed": "Network could not be opened",
   "evDeviceOnline": "Online",
   "evDeviceUnsupported": "Firmware not supported, nothing is sent",
-  "evUiLocked": "Controls locked",
-  "evUiUnlocked": "Controls unlocked",
+  "evUiLocked": "Operating lock: Locked (view only)",
+  "evUiUnlocked": "Operating lock: Edit",
   "severityInfo": "Info",
   "severityWarning": "Warning",
   "severityError": "Error",
@@ -238,19 +212,8 @@
   "discNormal": "Normal",
   "discUnknown": "Status ?",
   "emptyLiveSearch": "Search the network",
-  "muteAllHold": "Hold 2 s to mute all outputs",
-  "unmuteAllHold": "Hold 2 s to unmute all outputs",
-  "muteAllResult": "Mute all: {ok}/{total} amps confirmed",
-  "@muteAllResult": {
-    "placeholders": {
-      "ok": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "muteAllHold": "Hold 1 s to mute all outputs",
+  "unmuteAllHold": "Hold 2 s: All loud again",
   "unmuteAllResult": "Unmute all: {ok}/{total} amps confirmed",
   "@unmuteAllResult": {
     "placeholders": {
@@ -363,10 +326,6 @@
     }
   },
   "retry": "Retry",
-  "reconnect": "Reconnect",
-  "@reconnect": {
-    "description": "Button: connect again to an offline or silent amp."
-  },
   "evWriteConfirmed": "Confirmed",
   "evWriteDeviating": "Value differs",
   "evWriteFailed": "Not confirmed",
@@ -469,12 +428,11 @@
       }
     }
   },
-  "priorityTitle": "Switch on signal loss",
   "priorityFirst": "1st source",
   "prioritySecond": "2nd source",
   "priorityBackup": "Backup",
   "priorityThreshold": "Threshold",
-  "priorityFlow": "{first} → {second} → {backup} · switch below {threshold} dB",
+  "priorityFlow": "{first} → {second} → {backup}",
   "@priorityFlow": {
     "placeholders": {
       "first": {
@@ -484,9 +442,6 @@
         "type": "String"
       },
       "backup": {
-        "type": "String"
-      },
-      "threshold": {
         "type": "String"
       }
     }
@@ -504,9 +459,7 @@
       }
     }
   },
-  "importHint": "On this amp the app sends name, source, switching and source matching as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Active peak limiters count as not checked afterwards.",
   "readOnlyPriorities": "The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.",
-  "matrixTitle": "Matrix 4×4",
   "matrixHint": "Inputs across, outputs down. Select a cell to change its level and mute.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
@@ -528,8 +481,6 @@
       }
     }
   },
-  "matrixMutedWord": "muted",
-  "matrixOpenWord": "open",
   "matrixCellTitle": "{input} → {output}",
   "@matrixCellTitle": {
     "placeholders": {
@@ -559,7 +510,6 @@
   },
   "navLivePage": "Live page",
   "navScenes": "Scenes",
-  "sidebarShow": "Show",
   "sidebarAmps": "Amps",
   "sidebarNoAmps": "No amp in this show yet",
   "sidebarNoGroups": "No groups yet",
@@ -573,15 +523,6 @@
     }
   },
   "connectionDemo": "Demo show",
-  "connectionNone": "No amp connected",
-  "connectionConnected": "{count, plural, =1{Connected to 1 amp} other{Connected to {count} amps}}",
-  "@connectionConnected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "menuOpenDemo": "Open demo show",
   "menuLeaveDemo": "Leave demo show",
   "inspectorToggle": "Show or hide the inspector",
@@ -597,9 +538,7 @@
     }
   },
   "muteAllShort": "Mute all",
-  "unmuteAllShort": "Unmute all",
-  "unmuteRestore": "Muted · restore",
-  "unmuteRestoreHold": "Hold 2 s: restore the mute states from before mute all",
+  "unmuteRestoreHold": "Hold 2 s: Restore",
   "evMutesRestored": "Mute states restored",
   "evUndone": "Undone",
   "evRedone": "Redone",
@@ -633,7 +572,6 @@
   "undoConflictOverwrite": "Write anyway",
   "undoFailed": "Undo was not confirmed by the amp",
   "blockSource": "Source",
-  "blockInput": "Input",
   "blockMatrix": "Matrix",
   "blockHpLp": "Crossover",
   "blockPeq": "PEQ",
@@ -704,13 +642,10 @@
   "limiterRms": "RMS limiter",
   "limiterPeak": "Peak limiter",
   "untitledShow": "Untitled show",
-  "startSubtitle": "Start a new show or open one you worked on before.",
+  "startSubtitle": "Start a new show or open an earlier one.",
   "newShow": "New show",
-  "newShowHint": "Empty show; add amps whenever you like.",
   "findAmps": "Find amps",
-  "findAmpsHint": "New show that searches the network for amps right away.",
-  "recentShows": "Shows",
-  "noShowsYet": "No shows yet. Every show is saved automatically.",
+  "recentShows": "Recently opened",
   "groupsInShow": "{count, plural, =0{no groups} =1{1 group} other{{count} groups}}",
   "@groupsInShow": {
     "placeholders": {
@@ -738,7 +673,7 @@
   },
   "deleteShowBody": "The show is removed from this computer. The amps keep their settings.",
   "menuCloseShow": "Close show",
-  "showDemoNotSaved": "Demo, not saved",
+  "showDemoNotSaved": "Not saved",
   "showAutosave": "Saved automatically",
   "showSavedAt": "Saved {time}",
   "@showSavedAt": {
@@ -785,7 +720,7 @@
   "nextStepDismiss": "Hide this hint",
   "hintFindAmps": "add the amps of this show.",
   "hintNameAmps": "give your amps names. Double-click a name to rename it.",
-  "hintAddLocations": "note where each amp is. Double-click “Add location”.",
+  "hintAddLocations": "note where each amp stands: “…” › “Change location…”.",
   "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
   "settingsNextStepHints": "Show next-step hints",
   "settingsNextStepHintsHint": "One line at the bottom of the work area",
@@ -2006,21 +1941,8 @@
       }
     }
   },
-  "sidebarGroupSemantics": "Group {name}, {value} dB relative",
-  "@sidebarGroupSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "sidebarAllGroups": "All groups",
   "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”.",
   "groupSuggestionFill": "Add",
-  "startFromTemplate": "From a template:",
   "templateTopSub": "Top/Sub",
   "templateMonitor": "Monitor",
   "templateGroupSubs": "Subs",
@@ -2423,8 +2345,7 @@
   "evShowTaken": "Show took the amp's state",
   "evSceneStored": "Scene saved",
   "evSceneRecalled": "Scene recalled",
-  "offlineBanner": "OFFLINE – nothing is sent",
-  "offlineConnect": "Connect to amps",
+  "offlineConnect": "Connect to amps …",
   "connectionOffline": "Offline",
   "menuWorkOffline": "Work offline",
   "menuSaveShowFile": "Save show file …",
@@ -2439,7 +2360,7 @@
   },
   "showFileInvalid": "This file is not a show file this app can read.",
   "showFileNewer": "This show file was written by a newer version of the app.",
-  "syncBanner": "{count, plural, =1{1 amp differs} other{{count} amps differ}} from the prepared show: nothing was sent",
+  "syncBanner": "{count, plural, =1{1 amp has} other{{count} amps have}} different values than the show. Nothing was sent.",
   "@syncBanner": {
     "placeholders": {
       "count": {
@@ -2447,7 +2368,7 @@
       }
     }
   },
-  "syncReview": "Compare",
+  "syncReview": "View …",
   "syncTitle": "Show and amps differ",
   "syncIntro": "Choose for each amp which state counts. Connected, nothing has been sent yet.",
   "syncDifferences": "{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}",
@@ -2523,14 +2444,6 @@
   "syncAllDone": "Every amp holds the show's state.",
   "sceneAmpOfflineShow": "offline: the show changes, nothing is sent",
   "sceneStoreOffline": "Offline: the scene is saved in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
-  "summaryOffline": "{total, plural, =1{1 amp offline} other{{total} amps offline}}",
-  "@summaryOffline": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "evSceneNamesCleared": "All memory slot names cleared",
   "evPresetImported": "Preset file imported",
   "evPresetExported": "Preset file exported",
@@ -3147,5 +3060,666 @@
         "type": "String"
       }
     }
-  }
+  },
+  "badgeDemo": "DEMO",
+  "badgeOffline": "OFFLINE",
+  "offlineBarTitle": "Offline",
+  "offlineBarText": "Nothing is sent. Changes only go into the show. The amps keep playing as before.",
+  "offlineBarShort": "Nothing is sent.",
+  "statusBarAmps": "{total, plural, =1{1 amp} other{{total} amps}} · {inSync} in sync",
+  "@statusBarAmps": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "inSync": {
+        "type": "int"
+      }
+    }
+  },
+  "statusBarOfflineAmps": "{total, plural, =1{1 amp in the show} other{{total} amps in the show}} · not connected",
+  "@statusBarOfflineAmps": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statusBarOfflineMode": "Offline mode: nothing is sent",
+  "problemsNoneShort": "No problems",
+  "confirmedAt": "Confirmed by the amp · {time}",
+  "@confirmedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedPlain": "Confirmed by the amp",
+  "confirmSending": "Sending …",
+  "confirmDeviating": "Values differ from the amp",
+  "confirmShowOnly": "Only in the show",
+  "sidebarGroupCount": "{name}, {count, plural, =1{1 channel} other{{count} channels}}",
+  "@sidebarGroupCount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewSubtitle": "{amps, plural, =1{1 amp} other{{amps} amps}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
+  "@overviewSubtitle": {
+    "placeholders": {
+      "amps": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
+      }
+    }
+  },
+  "evUiOperate": "Operating lock: Operate (only level, mute, scene recall)",
+  "evMuteAllJoined": "Muted on reconnect (mute all is active)",
+  "muteAllHintTitle": "Mute all {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}",
+  "@muteAllHintTitle": {
+    "placeholders": {
+      "outputs": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "muteAllHintHold": "Hold 1 s until the bar is full. Letting go cancels.",
+  "muteAllHintMemory": "The app remembers which outputs were muted before.",
+  "muteAllHintOffline": "{count, plural, =1{{names} is offline and cannot be muted.} other{{names} are offline and cannot be muted.}}",
+  "@muteAllHintOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteAllHintReturn": "An amp that comes back while all is muted is muted at once.",
+  "muteAllDialogTitle": "Mute all outputs?",
+  "muteBarTitle": "All outputs muted",
+  "muteBarSince": "since {time}",
+  "@muteBarSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "muteBarConfirmed": "{ok} of {total, plural, =1{1 reachable amp} other{{total} reachable amps}} confirmed",
+  "@muteBarConfirmed": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "muteBarOffline": "{names} offline",
+  "@muteBarOffline": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteBarUnknown": "previous state not known",
+  "muteBarPartialTitle": "Not all amps muted",
+  "muteBarPartial": "{count, plural, =1{{names} has not confirmed and may still be playing} other{{names} have not confirmed and may still be playing}}",
+  "@muteBarPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "muteBarRetry": "Try again",
+  "restorePreviewTitle": "Restore: back to the state of {time}",
+  "@restorePreviewTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePreviewLoud": "Get loud again: {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}.",
+  "@restorePreviewLoud": {
+    "placeholders": {
+      "outputs": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "restorePreviewStay": "Stay muted because they were muted before: {list}.",
+  "@restorePreviewStay": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePreviewKept": "Levels and all other values were not changed.",
+  "unmuteAllPreviewTitle": "All loud again: {outputs, plural, =1{1 output} other{{outputs} outputs}} in {amps, plural, =1{1 amp} other{{amps} amps}}",
+  "@unmuteAllPreviewTitle": {
+    "placeholders": {
+      "outputs": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "unmuteAllPreviewWarn": "Outputs that were muted on purpose get loud too. Single outputs can be unmuted with M.",
+  "levelEdit": "Edit",
+  "levelOperate": "Operate",
+  "levelLocked": "Locked",
+  "levelOperateBar": "Only level, mute and scene recall. Everything else is view only.",
+  "levelOperateShort": "Only level, mute, scenes.",
+  "levelLockedBar": "View only. Mute all still works; restoring needs unlocking.",
+  "levelLockedShort": "View only.",
+  "levelUnlockHold": "Hold 2 s: Edit",
+  "levelOperateHint": "Operate: only level, mute and scene recall. Hold 2 s to edit.",
+  "levelLockedHint": "Locked: view only. Hold 2 s to edit.",
+  "lockMenuTooltip": "Operating lock: {level}",
+  "@lockMenuTooltip": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "levelEditInfo": "Everything can be changed.",
+  "newShowButton": "New show…",
+  "startColShow": "Show",
+  "startColSaved": "Saved",
+  "startColAmps": "Amps",
+  "startColGroups": "Groups",
+  "startColScenes": "Scenes",
+  "startHintKeys": "Return opens the selected show.",
+  "startHintDrop": "You can also drag show files into the window.",
+  "startEmptyTitle": "No shows yet",
+  "startEmptyBody": "Create a new show or open a show file.",
+  "startDemoBody": "Four simulated amps to try things out. Nothing is sent and nothing is saved.",
+  "startMissingFile": "File missing",
+  "startFindFile": "Find…",
+  "startFindFileSemantics": "{name}: file missing. Find the show file",
+  "@startFindFileSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startVersion": "Version {version}",
+  "@startVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "startAbout": "About the app",
+  "startDropHere": "Release to open the show file",
+  "startRowSemantics": "{name}, saved {date}, {amps}, {groups}, {scenes}",
+  "@startRowSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amps": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "scenes": {
+        "type": "String"
+      }
+    }
+  },
+  "showMenuSemantics": "Actions for {name}",
+  "@showMenuSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "showMenuOpen": "Open",
+  "showMenuRename": "Rename…",
+  "showMenuDuplicate": "Duplicate",
+  "showMenuRevealFinder": "Show in Finder",
+  "showMenuRevealExplorer": "Show in Explorer",
+  "showMenuRevealFiles": "Show in Files",
+  "showMenuDelete": "Delete…",
+  "showRevealFailed": "The file could not be shown.",
+  "renameShowTitle": "Rename show?",
+  "renameShowConfirm": "Rename",
+  "showNameLabel": "Name",
+  "showCopyWord": "copy",
+  "deleteShowConfirm": "Delete",
+  "deleteShowMissingBody": "The show file is already gone. The entry is removed from the list. The amps keep their settings.",
+  "newShowDefaultName": "New show {date}",
+  "@newShowDefaultName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newShowGroups": "Create groups",
+  "newShowGroupsNone": "None",
+  "newShowGroupsNoneHint": "The show starts without groups. You can create groups at any time. Nothing changes on the amps.",
+  "newShowGroupsHint": "Creates the empty groups {first} and {second}. You assign the channels afterwards. Nothing changes on the amps.",
+  "@newShowGroupsHint": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "newShowCreate": "Create",
+  "emptyLiveAddIp": "Add by IP address…",
+  "addIpTitle": "Add an amp by IP address?",
+  "addIpBody": "The app only reads the amp. Nothing is sent.",
+  "addIpConfirm": "Add",
+  "ovColChannel": "Channel",
+  "ovColSignal": "dBFS",
+  "ovColGr": "GR dB",
+  "ovColVp": "Vp",
+  "ovColLoad": "Load Ω",
+  "ovColTemp": "°C",
+  "ovColStatus": "Status",
+  "ovColLevel": "Level dB",
+  "ovColGroup": "Group",
+  "ovColGrHint": "Gain reduction of the limiter in dB (0 = no reduction).",
+  "ovColVpHint": "Output voltage, peak, in volts.",
+  "ovColLoadHint": "Load estimated from voltage and current (V / A). Only shown while current flows.",
+  "ovMeterUnverified": "Signal level from the amp's status message, shown in dBFS. The scale is derived and not yet checked on an amp.",
+  "ovTempUnverified": "Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.",
+  "ovLoadOpen": "open",
+  "ovClip": "Clip",
+  "ovPsu": "PSU {value} °C",
+  "@ovPsu": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ovOfflineLine": "offline since {time} · {ip} · {count} channels in the show",
+  "@ovOfflineLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ovConnectingLine": "connecting · reading the state, nothing is sent",
+  "ovReconnect": "Reconnect",
+  "ovFindAmps": "Search the network for amps…",
+  "ovSelectHint": "Click selects.",
+  "ovStandbyOn": "In standby",
+  "ampMenuSemantics": "Actions for {amp}",
+  "@ampMenuSemantics": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "ampMenuOpenPage": "Open amp page",
+  "ampMenuRename": "Rename…",
+  "ampMenuLocation": "Change location…",
+  "ampMenuIdentify": "Flash",
+  "ampMenuIdentifyHint": "to find it in the rack",
+  "ampMenuIdentifyStop": "Stop flashing",
+  "ampMenuIdentifyOlder": "firmware 1.19 only",
+  "ampMenuStandby": "Standby…",
+  "ampMenuWake": "End standby…",
+  "ampMenuRemove": "Remove from show…",
+  "ampMenuScenario": "Demo scenario",
+  "renameAmpTitle": "Rename amp?",
+  "ampNameLabel": "Name",
+  "locationTitle": "Change location?",
+  "locationLabel": "Location",
+  "locationHint": "e.g. stage left. Leave empty to remove it.",
+  "removeAmpTitle": "Remove {amp} from the show?",
+  "@removeAmpTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAmpBody": "Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.",
+  "removeAmpConfirm": "Remove",
+  "standbyBodyQuiet": "Standby silences all four outputs of this amp.",
+  "standbyAffected": "Affected: {channels} (signal)",
+  "@standbyAffected": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "standbyHold": "Hold 2 s: Standby",
+  "wakeTitle": "End standby of {amp}?",
+  "@wakeTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "wakeBody": "All four outputs play again at their current level.",
+  "wakeHold": "Hold 2 s: End standby",
+  "holdFooter": "Esc cancels. Return does not trigger it.",
+  "inspectorNoChannel": "No channel selected",
+  "inspectorNoChannelHint": "Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.",
+  "inspectorDone": "Done",
+  "inspectorClose": "Close the inspector",
+  "liveVoltage": "Voltage",
+  "liveCurrent": "Current",
+  "liveLoad": "Load (estimated)",
+  "liveTemp": "Temperature",
+  "liveGr": "Gain reduction",
+  "delayInMetres": "Delay in metres",
+  "responseFootnoteOutput": "Crossover, EQ and FIR combined",
+  "responseFootnoteInput": "Crossover and EQ combined",
+  "inputLevel": "Input level",
+  "outputLevel": "Output level",
+  "channelDelayMetres": "{channel} delay in metres",
+  "@channelDelayMetres": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "inputMeterLabel": "Input",
+  "inputMeterHint": "Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.",
+  "inputMeterSemantics": "Input level {value}{clip}, not yet checked on an amp",
+  "@inputMeterSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "clip": {
+        "type": "String"
+      }
+    }
+  },
+  "inputClipOn": ", clipping",
+  "selectorInputs": "Inputs",
+  "selectorOutputs": "Outputs",
+  "selectorWholeAmp": "Whole amp",
+  "channelInLong": "Input {number}",
+  "@channelInLong": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "channelOutLong": "Output {number}",
+  "@channelOutLong": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixSubtitle": "{amp} · 4 inputs to 4 outputs",
+  "@matrixSubtitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixMarked": "Marked: {channel} (opened from there)",
+  "@matrixMarked": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixAxes": "Inputs →\nOutputs ↓",
+  "matrixOffUnverified": "That \"off\" really means \"does not reach this output\" is not yet checked on an amp.",
+  "matrixOnWord": "on",
+  "matrixOffWord": "off",
+  "matrixToggleHint": "switch the route on or off",
+  "matrixRoute": "Route",
+  "matrixOpenInput": "Open input {name}",
+  "@matrixOpenInput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixOpenOutput": "Open output {name}",
+  "@matrixOpenOutput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixTotal": "Total to output",
+  "matrixTotalParts": "Input {input} · Matrix {matrix} · Output {output}",
+  "@matrixTotalParts": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "matrix": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixOpenPage": "Open matrix page",
+  "matrixGoToOutput": "On to output",
+  "matrixBackToInput": "Back to input",
+  "channelRename": "Rename …",
+  "channelRenameSemantics": "Rename {channel}, current name {name}",
+  "@channelRenameSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceAuto": "Automatic",
+  "sourceIntro": "Where the signal for this input comes from.",
+  "sourceConnection": "Connection",
+  "sourceConnectionHint": "Which setting means which connection is derived from the amp’s memory and not yet checked on an amp.",
+  "sourceNotAvailable": "This amp has no such connection",
+  "analogJack": "Analog jack",
+  "analogJackHint": "Which analog jack feeds this input. Not yet checked on an amp.",
+  "analogJackItem": "In {n}",
+  "@analogJackItem": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "failoverTitle": "Switch on signal loss",
+  "failoverIntroActive": "Applies because connection “Automatic” is selected. If the active source drops below the threshold, the amp switches to the next one in line.",
+  "failoverIntroInactive": "Only applies with connection “Automatic”.",
+  "gainMatchIntro": "Matches level and delay of the sources so nothing jumps when switching.",
+  "pendingChanges": "{count, plural, =1{1 change not sent yet.} other{{count} changes not sent yet.}} Sending can interrupt the sound for about 1 second.",
+  "@pendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingMarker": "not sent yet",
+  "pendingDiscard": "Discard",
+  "pendingSend": "Send to amp",
+  "namesAnd": "{first} and {last}",
+  "@namesAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "xoTitle": "Crossover",
+  "xoSummary": "High-pass {hp} · Low-pass {lp}",
+  "@xoSummary": {
+    "placeholders": {
+      "hp": {
+        "type": "String"
+      },
+      "lp": {
+        "type": "String"
+      }
+    }
+  },
+  "xoRange": "−30 … +6 dB",
+  "xoGraphSemantics": "{name} crossover curve, computed: {summary}",
+  "@xoGraphSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "legendCrossover": "Crossover",
+  "legendWholeChannel": "whole channel with PEQ",
+  "legendPeqTotal": "PEQ total",
+  "legendCrossoverOwnPage": "Crossover (own page)",
+  "eqComputedFs": "Curve computed from the amp values, not measured · 48 kHz",
+  "xoGestures": "Drag a point: frequency · ⇧ fine",
+  "xoGesturesTouch": "Drag a point: frequency",
+  "peqGestures": "Drag a point: frequency and gain · Scroll: Q · ⇧ fine · Double click: values",
+  "peqGesturesTouch": "Drag a point: frequency and gain · two fingers: Q",
+  "passCardHp": "High-pass (HP)",
+  "passCardLp": "Low-pass (LP)",
+  "passFamilyLabel": "Characteristic",
+  "passSlope": "Slope",
+  "slopeUnit": "dB/oct",
+  "slopeNotForFamily": "Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct.",
+  "xoFooter": "Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct. · “Bypass filters” switches crossover and PEQ off together.",
+  "filterBypass": "Bypass filters",
+  "bypassBanner": "Crossover and PEQ are bypassed. The signal passes without these filters.",
+  "bypassReenable": "Switch back on",
+  "peqTitle": "PEQ",
+  "peqBypassNote": "Bypass acts on crossover and PEQ together",
+  "eqMore": "More EQ actions",
+  "peqColOn": "On",
+  "peqColBand": "Band",
+  "peqColFreq": "Frequency Hz",
+  "peqColGain": "Gain dB",
+  "chainBypassed": "bypassed",
+  "hpOffTitle": "Switch off the high-pass of {name}?",
+  "@hpOffTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffBodyInput": "{name} feeds {outputs}.",
+  "@hpOffBodyInput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "outputs": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffWarnInput": "The high-pass at {freq} is gone. {outputs} then also get the lowest frequencies.",
+  "@hpOffWarnInput": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "outputs": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffWarnOutput": "The high-pass at {freq} is gone. The speaker then also gets the lowest frequencies.",
+  "@hpOffWarnOutput": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffHold": "Hold 2 s: switch off",
+  "bypassTitle": "Bypass crossover and PEQ of {name}?",
+  "@bypassTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bypassBodyInput": "The input then runs without filters. It feeds {outputs}.",
+  "@bypassBodyInput": {
+    "placeholders": {
+      "outputs": {
+        "type": "String"
+      }
+    }
+  },
+  "bypassBodyOutput": "The output then runs without filters.",
+  "bypassUnverified": "What exactly the amp bypasses is not yet checked on an amp.",
+  "bypassHold": "Hold 2 s: bypass",
+  "dangerFooter": "Esc cancels. Enter does nothing. Switching back on works instantly at any time."
 }

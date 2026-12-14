@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/fleet.dart';
@@ -253,6 +254,71 @@ class ChannelStatusChip extends StatelessWidget {
               word,
               style: AppText.label.copyWith(
                 color: status.severity == StatusSeverity.error ? t.error : t.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The confirmation line in a page header (design v4 save model, "live +
+/// sichtbare Bestätigung"): every change is sent at once and verified by
+/// read-back, so instead of a Save button the page says where its values
+/// stand: "Am Amp bestätigt · 14:03", "Wird gesendet …", "Werte weichen vom
+/// Amp ab" (orange; the value itself offers "Erneut senden"), or, in
+/// offline mode, "Nur in der Show". Other amp states use their own word.
+class ConfirmationLine extends StatelessWidget {
+  const ConfirmationLine({super.key, required this.device, this.offline = false});
+
+  final FleetDevice device;
+
+  /// Offline mode: nothing is sent, values live only in the show.
+  final bool offline;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final health = device.health;
+    final StateLook look;
+    final String text;
+    if (offline) {
+      look = StateLook(Icons.description_outlined, t.textSecondary);
+      text = l10n.confirmShowOnly;
+    } else {
+      look = healthLook(health, t);
+      final at = device.confirmedAt;
+      text = switch (health) {
+        FleetHealth.inSync when at != null => l10n.confirmedAt(
+          DateFormat.Hm(Localizations.localeOf(context).toLanguageTag()).format(at.toLocal()),
+        ),
+        FleetHealth.inSync => l10n.confirmedPlain,
+        FleetHealth.sending => l10n.confirmSending,
+        FleetHealth.deviating => l10n.confirmDeviating,
+        _ => l10n.health(health),
+      };
+    }
+    return Semantics(
+      liveRegion: true,
+      label: text,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusIcon(look, size: 14),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: AppText.label.copyWith(
+                color: !offline && health == FleetHealth.deviating
+                    ? t.deviating
+                    : !offline && health == FleetHealth.error
+                    ? t.error
+                    : t.textSecondary,
               ),
               overflow: TextOverflow.ellipsis,
             ),

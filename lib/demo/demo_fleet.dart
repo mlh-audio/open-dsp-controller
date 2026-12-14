@@ -176,12 +176,28 @@ class DemoFleet extends Fleet {
       put(DeviceParameter.priorityThreshold(ch), -40);
       put(DeviceParameter.gainMatchingLevel(ch, 2), -2.0);
     }
-    // Filters (U4): inputs flat; outputs with a plausible tuning so the
-    // EQ editor has something to show. Subs and tops on the first amp.
+    // Filters (U4): outputs with a plausible tuning so the EQ editor has
+    // something to show. Subs and tops on the first amp. Inputs flat,
+    // except the first amp's mix inputs (R6b): a 25 Hz high-pass and two
+    // gentle bands, as on the input pages of the mockups.
     FilterBand band(int type, double f, {double g = 0, double q = 0.707, bool on = true}) =>
         FilterBand(type: type, enabled: on, gainDb: g, freqHz: f, q: q);
     for (var ch = 0; ch < 4; ch++) {
-      put(DeviceParameter.filterBand(ch, ChannelIo.input, highPassSlot), band(4, 20, on: false));
+      final mix = index == 0 && ch < 2;
+      put(
+        DeviceParameter.filterBand(ch, ChannelIo.input, highPassSlot),
+        mix ? band(PassType.bw24.code, 25) : band(4, 20, on: false),
+      );
+      if (mix) {
+        put(
+          DeviceParameter.filterBand(ch, ChannelIo.input, 1),
+          band(PeqType.peaking.code, 120, g: -2, q: 1),
+        );
+        put(
+          DeviceParameter.filterBand(ch, ChannelIo.input, 2),
+          band(PeqType.highShelf.code, 8000, g: 1.5, q: 0.7),
+        );
+      }
       put(DeviceParameter.filterBand(ch, ChannelIo.input, lowPassSlot), band(6, 20000, on: false));
       final sub = index == 0 && ch < 2;
       final top = index == 0 && ch >= 2;
