@@ -112,7 +112,7 @@ void main() {
         ParameterSyncState.confirmed,
       );
       expect(
-        find.bySemanticsLabel(RegExp(r'^Out 3 Threshold, 22\.5 Vrms, confirmed$')),
+        find.bySemanticsLabel(RegExp(r'RMS threshold, 22\.5 Vrms, confirmed$')),
         findsOneWidget,
       );
       // Peak hold and bypass.
@@ -120,11 +120,101 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(lim(ParameterKind.peakHold, 2).decode(amp.image), 50);
       await h.tap(find.byKey(AppKeys.limiterPeakActive(older, 2)));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(lim(ParameterKind.peakBypass, 2).decode(amp.image), isTrue);
       // The older platform has no RMS auto.
       expect(find.byKey(AppKeys.limiterRmsAuto(older, 2)), findsNothing);
-      expect(find.byKey(AppKeys.limiterRanges), findsOneWidget);
+    });
+
+    testApp('turning a limiter off asks with a red 2 s hold; on is instant', (h) async {
+      await open(h, older, 2, ChainBlock.limiter);
+      final amp = h.demo.amp(older);
+      final bypass = lim(ParameterKind.rmsBypass, 2);
+      expect(bypass.decode(amp.image), isFalse);
+      await h.tap(find.byKey(AppKeys.limiterRmsActive(older, 2)));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsOneWidget);
+      expect(find.textContaining('Then only the peak limiter limits'), findsOneWidget);
+      // A short press does nothing; cancel keeps the limiter on.
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 600));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(amp.image), isFalse);
+      // Held: off.
+      await h.tap(find.byKey(AppKeys.limiterRmsActive(older, 2)));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(amp.image), isTrue);
+      // On again: no question.
+      await h.tap(find.byKey(AppKeys.limiterRmsActive(older, 2)));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsNothing);
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(amp.image), isFalse);
+    });
+
+    testApp('calculator sets both thresholds and the speaker limit; above it asks', (h) async {
+      await open(h, older, 2, ChainBlock.limiter);
+      final amp = h.demo.amp(older);
+      final rms = lim(ParameterKind.rmsThreshold, 2);
+      final peak = lim(ParameterKind.peakThreshold, 2);
+      // Program power is turned into continuous power: 400 W program at
+      // 8 Ω = 200 W continuous -> 40 Vrms, 56.4 Vp.
+      await h.tester.enterText(find.byKey(AppKeys.limiterCalcPower(older, 2)), '400');
+      await h.tap(find.byKey(AppKeys.limiterCalcRating('program')));
+      await h.tap(find.byKey(AppKeys.limiterCalcOhms(8)));
+      expect(find.bySemanticsLabel('Calculated: 40.0 Vrms, 56.4 Vp'), findsOneWidget);
+      // Nothing is sent before Apply.
+      expect(rms.decode(amp.image), isNot(40.0));
+      await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(older, 2)));
+      await h.tap(find.byKey(AppKeys.limiterCalcApply(older, 2)));
+      await h.settle(const Duration(seconds: 1));
+      expect(rms.decode(amp.image), 40.0);
+      expect(peak.decode(amp.image), closeTo(56.4, 0.01));
+      expect(
+        h.controller.speakerPresets.speakerLimitOf(older, 2),
+        const SpeakerLimit(
+          rmsVrms: 40,
+          peakVp: 56.4,
+          watts: 400,
+          ohms: 8,
+          rating: PowerRating.program,
+        ),
+      );
+      expect(h.controller.show!.dirty, isTrue);
+      expect(h.controller.show!.ampOf(older)!.speakerLimits[2]?.rmsVrms, 40);
+
+      // Lowering and raising up to the limit: no question.
+      await h.tester.ensureVisible(find.byKey(AppKeys.limiterRmsThreshold(older, 2)));
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '35');
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsNothing);
+      expect(rms.decode(amp.image), 35.0);
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '40');
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsNothing);
+      expect(rms.decode(amp.image), 40.0);
+      // Above it: level 3 with the consequence in watts and percent.
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '50');
+      await h.settle(const Duration(milliseconds: 300));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsOneWidget);
+      expect(find.textContaining('50.0 Vrms is about 310 W, roughly 55 %'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(rms.decode(amp.image), 40.0);
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '50');
+      await h.settle(const Duration(milliseconds: 300));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      expect(rms.decode(amp.image), 50.0);
+      // The peak threshold has its own limit.
+      await h.tester.ensureVisible(find.byKey(AppKeys.limiterPeakThreshold(older, 2)));
+      await typeValue(h, AppKeys.limiterPeakThreshold(older, 2), '70');
+      await h.settle(const Duration(milliseconds: 300));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(peak.decode(amp.image), closeTo(56.4, 0.01));
     });
 
     testApp('newer platform: RMS auto sets 16 ms / 16 and locks both fields', (h) async {

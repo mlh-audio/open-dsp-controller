@@ -1220,7 +1220,7 @@
     }
   },
   "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the amp stores it.",
-  "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.",
+  "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.",
   "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
   "peakWriteAgain": "Write again",
   "peakMeasured": "Measured, fine",
@@ -2784,7 +2784,7 @@
   },
   "bridgeDerived": "Bridge values as the amp stores them; their meaning is derived and not yet checked on an amp. Switching the bridge is not in the app yet.",
   "bridgeWiring": "Bridge cable and bridge setting must match. With a bridge cable plugged in but the amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).",
-  "limiterClassMax": "Maximum of this amp: {rms} Vrms · {peak} Vp (as the amp reports). Higher thresholds are refused.",
+  "limiterClassMax": "The amp reports its maximum of {rms} Vrms · {peak} Vp itself and refuses higher thresholds. Not yet checked on an amp.",
   "@limiterClassMax": {
     "placeholders": {
       "rms": {
@@ -2795,7 +2795,7 @@
       }
     }
   },
-  "limiterClassMaxUnknown": "The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.",
+  "limiterClassMaxUnknown": "The amp reports no usable maximum for this output; thresholds are only checked against the app's ranges.",
   "limiterRealEstimate": "Class does not fit the rated voltage: real ≈ {rms} Vrms · {peak} Vp (estimate, measure it).",
   "@limiterRealEstimate": {
     "placeholders": {
@@ -4396,5 +4396,247 @@
   "deqNoteFactory": "The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.",
   "deqNoteOff": "Switching off is instant and can be undone. Afterwards the block disappears from the chain.",
   "deqNoteProblems": "Also listed under Problems, so it stands out at the soundcheck.",
-  "deqNoteRaw": "All raw values: Settings › Show unchecked functions."
+  "deqNoteRaw": "All raw values: Settings › Show unchecked functions.",
+  "limiterSummary": "RMS {rms} Vrms · Peak {peak} Vp",
+  "@limiterSummary": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterSummaryOff": "{name} off",
+  "@limiterSummaryOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterGrActive": "{value} dB · limiting",
+  "@limiterGrActive": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterGrIdle": "{value} dB · not limiting",
+  "@limiterGrIdle": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterPowerAt": "≈ {watts} W into {ohms} Ω",
+  "@limiterPowerAt": {
+    "placeholders": {
+      "watts": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterPeakFromRms": "= {rms} Vrms × 1.41",
+  "@limiterPeakFromRms": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterScaleMax": "max {value} {unit}",
+  "@limiterScaleMax": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterLimitMark": "Speaker",
+  "limiterReleaseUnit": "× Attack",
+  "limiterReleaseMs": "= {ms} ms",
+  "@limiterReleaseMs": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterAutoSets": "sets Attack {attack} ms and Release {release} × Attack",
+  "@limiterAutoSets": {
+    "placeholders": {
+      "attack": {
+        "type": "int"
+      },
+      "release": {
+        "type": "int"
+      }
+    }
+  },
+  "limiterInDsp": "In the DSP",
+  "limiterNotAssigned": "not confirmed",
+  "limiterDeviation": "Amp holds {device}, sent {sent}",
+  "@limiterDeviation": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterResend": "Send again",
+  "limiterCalcTitle": "Calculate from speaker data",
+  "limiterCalcFormula": "U = √(P × R), Peak = U × 1.41 · changes nothing until you apply",
+  "limiterCalcPower": "Power handling",
+  "limiterRatingContinuous": "Continuous (AES)",
+  "limiterRatingProgram": "Program",
+  "limiterRatingPeak": "Peak",
+  "limiterCalcImpedance": "Impedance",
+  "limiterCalcApply": "Apply",
+  "limiterCalcNote": "Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.",
+  "limiterCalcRatingNote": "Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.",
+  "limiterCalcSemantics": "Calculated: {rms} Vrms, {peak} Vp",
+  "@limiterCalcSemantics": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterOffTitle": "Turn off the {limiter} of {channel}?",
+  "@limiterOffTitle": {
+    "placeholders": {
+      "limiter": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRmsOffWarnPower": "Then only the peak limiter limits. Continuous power above {rms} Vrms (≈ {watts} W into {ohms} Ω) reaches the speaker unchecked and can damage it.",
+  "@limiterRmsOffWarnPower": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRmsOffWarn": "Then only the peak limiter limits. Continuous power above {rms} Vrms reaches the speaker unchecked and can damage it.",
+  "@limiterRmsOffWarn": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterPeakOffWarn": "Then only the RMS limiter limits. Short peaks above {peak} Vp reach the speaker unchecked and can damage it.",
+  "@limiterPeakOffWarn": {
+    "placeholders": {
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterOffHold": "Turn off",
+  "limiterOffFooter": "Esc cancels, Enter does nothing. Turning on is instant.",
+  "limiterRaiseTitle": "Raise above the speaker limit?",
+  "limiterRaiseWhat": "{channel} · {what} {from} → {to}",
+  "@limiterRaiseWhat": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRmsThresholdName": "RMS threshold",
+  "limiterPeakThresholdName": "Peak threshold",
+  "limiterRaiseWarnPower": "The limit from the speaker data is {limit} ({limitWatts} W into {ohms} Ω). {value} is about {watts} W, roughly {percent} % more than the speaker handles continuously.",
+  "@limiterRaiseWarnPower": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "limitWatts": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRaiseWarn": "The limit from the speaker data is {limit}. {value} is roughly {percent} % more power than the speaker handles.",
+  "@limiterRaiseWarn": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterRaiseHold": "Raise",
+  "limiterRaiseFooter": "Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.",
+  "limiterLimitSemantics": "Speaker limit {value}",
+  "@limiterLimitSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "limiterCalcAboveMax": "More than the amp can do: the thresholds are set to the amp maximum ({rms} Vrms · {peak} Vp).",
+  "@limiterCalcAboveMax": {
+    "placeholders": {
+      "rms": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  }
 }

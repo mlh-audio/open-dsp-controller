@@ -2240,10 +2240,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get limiterRelease => 'Release';
 
   @override
-  String get limiterHold => 'Hold';
+  String get limiterHold => 'Halten';
 
   @override
-  String get limiterDecay => 'Decay';
+  String get limiterDecay => 'Abfall';
 
   @override
   String limiterAutoNote(int attack, int release) {
@@ -2256,7 +2256,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get limiterPeakOvershoot =>
-      'Der Peak-Limiter lässt eventuell bis etwa 2 dB mehr durch als eingestellt (abgeleitet). Den RMS-Limiter als Hauptschutz nutzen und Peak-Werte mit einem Messgerät prüfen.';
+      'Der Peak-Limiter lässt eventuell bis etwa 2 dB mehr durch als eingestellt. Den RMS-Limiter als Hauptschutz nutzen.';
 
   @override
   String get peakUnverifiedText =>
@@ -4187,12 +4187,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String limiterClassMax(String rms, String peak) {
-    return 'Maximum dieses Amps: $rms Vrms · $peak Vp (meldet der Amp). Höhere Schwellen werden abgelehnt.';
+    return 'Amp-Maximum $rms Vrms · $peak Vp meldet der Amp selbst; höhere Schwellen nimmt er nicht an. Noch nicht am Amp geprüft.';
   }
 
   @override
   String get limiterClassMaxUnknown =>
-      'Der Amp meldet für diesen Ausgang kein brauchbares Maximum; Schwellen werden nur gegen die App-Bereiche geprüft.';
+      'Der Amp meldet für diesen Ausgang kein brauchbares Maximum; Schwellen werden nur gegen die Bereiche der App geprüft.';
 
   @override
   String limiterRealEstimate(String rms, String peak) {
@@ -6088,15 +6088,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gilt genauso für „Entfernen“. Esc bricht ab, die Eingabetaste löst nichts aus. Einschalten geht sofort.';
 
   @override
-  String get firSceneNote => 'Der FIR liegt im Amp. Szenen im Amp ändern ihn nicht.';
+  String get firSceneNote => 'Der FIR liegt im Amp. Die Speicherplätze im Amp ändern ihn nicht.';
 
   @override
   String get firSceneNoteManaged =>
-      'Der FIR liegt im Amp. Szenen im Amp ändern ihn nicht; die Show-Datei nimmt ihn mit.';
+      'Der FIR liegt im Amp. Die Speicherplätze im Amp ändern ihn nicht; die Show-Datei nimmt ihn mit.';
 
   @override
   String get firSceneNoteUnmanaged =>
-      'Der FIR liegt im Amp. Szenen im Amp ändern ihn nicht, und diese Show-Datei nimmt die FIR dieses Amps nicht mit.';
+      'Der FIR liegt im Amp. Die Speicherplätze im Amp ändern ihn nicht, und diese Show-Datei nimmt die FIR dieses Amps nicht mit.';
 
   @override
   String get firMaxBoostLabel => 'Größte Anhebung';
@@ -6181,4 +6181,182 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deqNoteRaw => 'Alle Rohwerte: Einstellungen › Ungeprüfte Funktionen anzeigen.';
+
+  @override
+  String limiterSummary(String rms, String peak) {
+    return 'RMS $rms Vrms · Peak $peak Vp';
+  }
+
+  @override
+  String limiterSummaryOff(String name) {
+    return '$name aus';
+  }
+
+  @override
+  String limiterGrActive(String value) {
+    return '$value dB · greift ein';
+  }
+
+  @override
+  String limiterGrIdle(String value) {
+    return '$value dB · greift nicht ein';
+  }
+
+  @override
+  String limiterPowerAt(String watts, String ohms) {
+    return '≈ $watts W an $ohms Ω';
+  }
+
+  @override
+  String limiterPeakFromRms(String rms) {
+    return '= $rms Vrms × 1,41';
+  }
+
+  @override
+  String limiterScaleMax(String value, String unit) {
+    return 'max $value $unit';
+  }
+
+  @override
+  String get limiterLimitMark => 'Lautsprecher';
+
+  @override
+  String get limiterReleaseUnit => '× Attack';
+
+  @override
+  String limiterReleaseMs(String ms) {
+    return '= $ms ms';
+  }
+
+  @override
+  String limiterAutoSets(int attack, int release) {
+    return 'setzt Attack $attack ms und Release $release × Attack';
+  }
+
+  @override
+  String get limiterInDsp => 'Im DSP';
+
+  @override
+  String get limiterNotAssigned => 'nicht belegt';
+
+  @override
+  String limiterDeviation(String device, String sent) {
+    return 'Amp hält $device, gesendet $sent';
+  }
+
+  @override
+  String get limiterResend => 'Erneut senden';
+
+  @override
+  String get limiterCalcTitle => 'Aus Lautsprecher-Daten berechnen';
+
+  @override
+  String get limiterCalcFormula =>
+      'U = √(P × R), Peak = U × 1,41 · ändert erst beim Übernehmen etwas';
+
+  @override
+  String get limiterCalcPower => 'Belastbarkeit';
+
+  @override
+  String get limiterRatingContinuous => 'Dauer (AES)';
+
+  @override
+  String get limiterRatingProgram => 'Programm';
+
+  @override
+  String get limiterRatingPeak => 'Spitze';
+
+  @override
+  String get limiterCalcImpedance => 'Impedanz';
+
+  @override
+  String get limiterCalcApply => 'Übernehmen';
+
+  @override
+  String get limiterCalcNote =>
+      'Übernehmen setzt beide Schwellen und die Lautsprecher-Grenze (Marke am Regler). Ein Lautsprecher-Preset speichert sie mit.';
+
+  @override
+  String get limiterCalcRatingNote =>
+      'Programm- und Spitzenleistung rechnet die App auf Dauerleistung um (÷ 2 bzw. ÷ 4), wie in Datenblättern üblich.';
+
+  @override
+  String limiterCalcSemantics(String rms, String peak) {
+    return 'Berechnet: $rms Vrms, $peak Vp';
+  }
+
+  @override
+  String limiterOffTitle(String limiter, String channel) {
+    return '$limiter von $channel ausschalten?';
+  }
+
+  @override
+  String limiterRmsOffWarnPower(String rms, String watts, String ohms) {
+    return 'Dann begrenzt nur noch der Peak-Limiter. Dauerleistung über $rms Vrms (≈ $watts W an $ohms Ω) kommt ungebremst am Lautsprecher an und kann ihn beschädigen.';
+  }
+
+  @override
+  String limiterRmsOffWarn(String rms) {
+    return 'Dann begrenzt nur noch der Peak-Limiter. Dauerleistung über $rms Vrms kommt ungebremst am Lautsprecher an und kann ihn beschädigen.';
+  }
+
+  @override
+  String limiterPeakOffWarn(String peak) {
+    return 'Dann begrenzt nur noch der RMS-Limiter. Kurze Spitzen über $peak Vp kommen ungebremst am Lautsprecher an und können ihn beschädigen.';
+  }
+
+  @override
+  String get limiterOffHold => 'Ausschalten';
+
+  @override
+  String get limiterOffFooter =>
+      'Esc bricht ab, die Eingabetaste löst nichts aus. Einschalten geht sofort.';
+
+  @override
+  String get limiterRaiseTitle => 'Über die Lautsprecher-Grenze anheben?';
+
+  @override
+  String limiterRaiseWhat(String channel, String what, String from, String to) {
+    return '$channel · $what $from → $to';
+  }
+
+  @override
+  String get limiterRmsThresholdName => 'RMS-Schwelle';
+
+  @override
+  String get limiterPeakThresholdName => 'Peak-Schwelle';
+
+  @override
+  String limiterRaiseWarnPower(
+    String limit,
+    String limitWatts,
+    String ohms,
+    String value,
+    String watts,
+    String percent,
+  ) {
+    return 'Die Grenze aus den Lautsprecher-Daten liegt bei $limit ($limitWatts W an $ohms Ω). $value sind etwa $watts W, also rund $percent % mehr, als der Lautsprecher dauerhaft verträgt.';
+  }
+
+  @override
+  String limiterRaiseWarn(String limit, String value, String percent) {
+    return 'Die Grenze aus den Lautsprecher-Daten liegt bei $limit. $value sind rund $percent % mehr Leistung, als der Lautsprecher verträgt.';
+  }
+
+  @override
+  String get limiterRaiseHold => 'Anheben';
+
+  @override
+  String get limiterRaiseFooter =>
+      'Bis zur Grenze geht Anheben ohne Abfrage, der Regler bleibt dort kurz stehen. Absenken geht immer sofort.';
+
+  @override
+  String limiterLimitSemantics(String value) {
+    return 'Lautsprecher-Grenze $value';
+  }
+
+  @override
+  String limiterCalcAboveMax(String rms, String peak) {
+    return 'Mehr als der Amp kann: die Schwellen werden auf das Amp-Maximum gesetzt ($rms Vrms · $peak Vp).';
+  }
 }

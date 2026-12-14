@@ -113,6 +113,7 @@ class SpeakerPreset {
     required this.limiter,
     List<FilterBand>? peq,
     this.fir,
+    this.speakerLimit,
     this.note = '',
     this.modified,
   }) : peq = peq == null ? null : List.unmodifiable(peq) {
@@ -141,6 +142,13 @@ class SpeakerPreset {
 
   /// FIR of the speaker, or null when the preset leaves the FIR alone.
   final FirFilter? fir;
+
+  /// Loudspeaker limit saved with the preset (limiter calculator), or null:
+  /// then the preset's limiter thresholds are the limit.
+  final SpeakerLimit? speakerLimit;
+
+  /// The limit this preset stands for.
+  SpeakerLimit get effectiveLimit => speakerLimit ?? SpeakerLimit.fromLimiter(limiter);
   final String note;
   final DateTime? modified;
 
@@ -164,6 +172,7 @@ class SpeakerPreset {
         limiter: limiter,
         peq: peq,
         fir: fir,
+        speakerLimit: speakerLimit,
         note: note ?? this.note,
         modified: modified ?? this.modified,
       );
@@ -203,6 +212,7 @@ class SpeakerPreset {
     if (peq != null) 'peq': [for (final b in peq!) _bandJson(b)],
     'limiter': limiter.toJson(),
     if (fir != null) 'fir': ShowAmp._firToJson(fir!),
+    if (speakerLimit != null) 'speakerLimit': speakerLimit!.toJson(),
   };
 
   factory SpeakerPreset.fromJson(Object? json) {
@@ -222,6 +232,9 @@ class SpeakerPreset {
           : [for (final b in _listOf(peq, '$what peq')) _bandFrom(b, '$what peq')],
       limiter: SpeakerLimiter.fromJson(m['limiter'], '$what limiter'),
       fir: m['fir'] == null ? null : ShowAmp._firFromJson(m['fir'], what),
+      speakerLimit: m['speakerLimit'] == null
+          ? null
+          : SpeakerLimit.fromJson(m['speakerLimit'], '$what speaker limit'),
     );
   }
 
@@ -230,6 +243,7 @@ class SpeakerPreset {
       o.highPass == highPass &&
       o.lowPass == lowPass &&
       o.limiter == limiter &&
+      o.speakerLimit == speakerLimit &&
       _sameBands(o.peq, peq) &&
       sameFir(o.fir, fir);
 

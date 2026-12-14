@@ -806,6 +806,47 @@ void main() {
     );
 
     testApp(
+      'workspace limiter calc $tag',
+      (h) async {
+        // Calculator: 500 W continuous at 8 Ω -> 63.2 Vrms / 89.1 Vp,
+        // applied: thresholds and the white speaker mark.
+        const host = '192.0.2.11';
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.block('limiter')));
+        await h.settle(const Duration(milliseconds: 500));
+        await h.tester.enterText(find.byKey(AppKeys.limiterCalcPower(host, 0)), '500');
+        await h.tap(find.byKey(AppKeys.limiterCalcOhms(8)));
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.tap(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.settle(const Duration(seconds: 1));
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.settle(const Duration(milliseconds: 300));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_limiter_calc_$tag.png'),
+        );
+        // Raising the RMS threshold above the mark asks (level 3).
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterRmsThreshold(host, 0)));
+        await h.tap(find.byKey(AppKeys.limiterRmsThreshold(host, 0)));
+        await h.tester.enterText(
+          find.descendant(
+            of: find.byKey(AppKeys.limiterRmsThreshold(host, 0)),
+            matching: find.byType(EditableText),
+          ),
+          '75',
+        );
+        await h.tester.testTextInput.receiveAction(TextInputAction.done);
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/limiter_raise_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace output $tag',
       (h) async {
         // Newer platform: output mode, load, polarity hint.

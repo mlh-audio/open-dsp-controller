@@ -20,6 +20,7 @@ import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
 import '../widgets/fir_panel.dart';
 import '../widgets/gate_page.dart';
+import '../widgets/limiter_page.dart';
 import '../widgets/matrix_panel.dart';
 import '../widgets/panel.dart';
 import '../widgets/routing_panel.dart';
@@ -478,10 +479,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           unconfirmed: widget.controller.settings.showUnconfirmedFunctions,
         );
       case ChainBlock.limiter:
-        return LimiterPanel(
+        return LimiterPage(
           fleet: fleet,
           device: device,
           output: ref.index,
+          presets: widget.controller.speakerPresets,
+          channelName: channelDisplayName(context, device, ref),
           ratedVrms: widget.controller.ratedVrmsOf(device.host),
           lockedBy: _lockedBy(device, ref),
         );
@@ -505,7 +508,8 @@ bool _ownCards(ChainBlock b) =>
     b == ChainBlock.source ||
     b == ChainBlock.noiseGate ||
     b == ChainBlock.fir ||
-    b == ChainBlock.dynamicEq;
+    b == ChainBlock.dynamicEq ||
+    b == ChainBlock.limiter;
 
 bool _isEq(ChainBlock b) => b == ChainBlock.hpLp || b == ChainBlock.peq;
 

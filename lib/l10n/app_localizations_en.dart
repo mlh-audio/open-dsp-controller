@@ -2237,7 +2237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limiterPeakOvershoot =>
-      'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.';
+      'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.';
 
   @override
   String get peakUnverifiedText =>
@@ -4162,12 +4162,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String limiterClassMax(String rms, String peak) {
-    return 'Maximum of this amp: $rms Vrms · $peak Vp (as the amp reports). Higher thresholds are refused.';
+    return 'The amp reports its maximum of $rms Vrms · $peak Vp itself and refuses higher thresholds. Not yet checked on an amp.';
   }
 
   @override
   String get limiterClassMaxUnknown =>
-      'The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.';
+      'The amp reports no usable maximum for this output; thresholds are only checked against the app\'s ranges.';
 
   @override
   String limiterRealEstimate(String rms, String peak) {
@@ -6154,4 +6154,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deqNoteRaw => 'All raw values: Settings › Show unchecked functions.';
+
+  @override
+  String limiterSummary(String rms, String peak) {
+    return 'RMS $rms Vrms · Peak $peak Vp';
+  }
+
+  @override
+  String limiterSummaryOff(String name) {
+    return '$name off';
+  }
+
+  @override
+  String limiterGrActive(String value) {
+    return '$value dB · limiting';
+  }
+
+  @override
+  String limiterGrIdle(String value) {
+    return '$value dB · not limiting';
+  }
+
+  @override
+  String limiterPowerAt(String watts, String ohms) {
+    return '≈ $watts W into $ohms Ω';
+  }
+
+  @override
+  String limiterPeakFromRms(String rms) {
+    return '= $rms Vrms × 1.41';
+  }
+
+  @override
+  String limiterScaleMax(String value, String unit) {
+    return 'max $value $unit';
+  }
+
+  @override
+  String get limiterLimitMark => 'Speaker';
+
+  @override
+  String get limiterReleaseUnit => '× Attack';
+
+  @override
+  String limiterReleaseMs(String ms) {
+    return '= $ms ms';
+  }
+
+  @override
+  String limiterAutoSets(int attack, int release) {
+    return 'sets Attack $attack ms and Release $release × Attack';
+  }
+
+  @override
+  String get limiterInDsp => 'In the DSP';
+
+  @override
+  String get limiterNotAssigned => 'not confirmed';
+
+  @override
+  String limiterDeviation(String device, String sent) {
+    return 'Amp holds $device, sent $sent';
+  }
+
+  @override
+  String get limiterResend => 'Send again';
+
+  @override
+  String get limiterCalcTitle => 'Calculate from speaker data';
+
+  @override
+  String get limiterCalcFormula =>
+      'U = √(P × R), Peak = U × 1.41 · changes nothing until you apply';
+
+  @override
+  String get limiterCalcPower => 'Power handling';
+
+  @override
+  String get limiterRatingContinuous => 'Continuous (AES)';
+
+  @override
+  String get limiterRatingProgram => 'Program';
+
+  @override
+  String get limiterRatingPeak => 'Peak';
+
+  @override
+  String get limiterCalcImpedance => 'Impedance';
+
+  @override
+  String get limiterCalcApply => 'Apply';
+
+  @override
+  String get limiterCalcNote =>
+      'Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.';
+
+  @override
+  String get limiterCalcRatingNote =>
+      'Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.';
+
+  @override
+  String limiterCalcSemantics(String rms, String peak) {
+    return 'Calculated: $rms Vrms, $peak Vp';
+  }
+
+  @override
+  String limiterOffTitle(String limiter, String channel) {
+    return 'Turn off the $limiter of $channel?';
+  }
+
+  @override
+  String limiterRmsOffWarnPower(String rms, String watts, String ohms) {
+    return 'Then only the peak limiter limits. Continuous power above $rms Vrms (≈ $watts W into $ohms Ω) reaches the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String limiterRmsOffWarn(String rms) {
+    return 'Then only the peak limiter limits. Continuous power above $rms Vrms reaches the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String limiterPeakOffWarn(String peak) {
+    return 'Then only the RMS limiter limits. Short peaks above $peak Vp reach the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String get limiterOffHold => 'Turn off';
+
+  @override
+  String get limiterOffFooter => 'Esc cancels, Enter does nothing. Turning on is instant.';
+
+  @override
+  String get limiterRaiseTitle => 'Raise above the speaker limit?';
+
+  @override
+  String limiterRaiseWhat(String channel, String what, String from, String to) {
+    return '$channel · $what $from → $to';
+  }
+
+  @override
+  String get limiterRmsThresholdName => 'RMS threshold';
+
+  @override
+  String get limiterPeakThresholdName => 'Peak threshold';
+
+  @override
+  String limiterRaiseWarnPower(
+    String limit,
+    String limitWatts,
+    String ohms,
+    String value,
+    String watts,
+    String percent,
+  ) {
+    return 'The limit from the speaker data is $limit ($limitWatts W into $ohms Ω). $value is about $watts W, roughly $percent % more than the speaker handles continuously.';
+  }
+
+  @override
+  String limiterRaiseWarn(String limit, String value, String percent) {
+    return 'The limit from the speaker data is $limit. $value is roughly $percent % more power than the speaker handles.';
+  }
+
+  @override
+  String get limiterRaiseHold => 'Raise';
+
+  @override
+  String get limiterRaiseFooter =>
+      'Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.';
+
+  @override
+  String limiterLimitSemantics(String value) {
+    return 'Speaker limit $value';
+  }
+
+  @override
+  String limiterCalcAboveMax(String rms, String peak) {
+    return 'More than the amp can do: the thresholds are set to the amp maximum ($rms Vrms · $peak Vp).';
+  }
 }

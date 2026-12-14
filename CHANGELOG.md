@@ -8,6 +8,34 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R8b: output Limiter page with speaker limit and calculator
+
+Design v4 step R8, part b (DECISIONS 4f; mockups mac_46, mac_46b, mac_46c,
+ipad_36).
+
+#### Added
+- Limiter page: header "RMS x Vrms · Peak y Vp", reduction meter with a
+  0 … −24 dB scale and "greift ein", RMS and Peak cards with on/off,
+  threshold field + slider (scale up to the amp maximum), "≈ W an Ω",
+  "= Vrms × 1,41", Release "= ms", Auto, Halten/Abfall with violet ?.
+- Loudspeaker limit per output (`ShowAmp.speakerLimits`, show file key
+  `speakerLimits`; speaker presets carry an optional `speakerLimit`):
+  white mark on the sliders, red zone above it, the slider stops at the
+  mark; raising a threshold above it is a red 2 s hold with the
+  consequence in watts and percent.
+- Calculator "Aus Lautsprecher-Daten berechnen": power, rating
+  (continuous / program ÷ 2 / peak ÷ 4), impedance 2/4/8/16 Ω;
+  Vrms = √(P · R), Vp = Vrms × 1.41; "Übernehmen" sets both thresholds
+  (capped at the amp maximum) and the speaker limit.
+- Deviating limiter values show "Amp hält …, gesendet …" + "Erneut senden".
+
+#### Changed
+- Turning a limiter off is a red 2 s hold; turning on stays instant.
+- Amp maximum note without gain class, marked as not yet checked on an amp.
+
+#### Removed
+- Old limiter panel and the "Wertebereiche" placeholder note.
+
 ### R8a: output FIR page and Dyn. EQ only when on
 
 Design v4 step R8, part a (DECISIONS 4d, 4e; mockups mac_44, mac_44b,

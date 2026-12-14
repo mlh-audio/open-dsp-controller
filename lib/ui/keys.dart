@@ -391,8 +391,29 @@ abstract final class AppKeys {
       ValueKey('lim_pk_hold_${host}_$ch');
   static ValueKey<String> limiterPeakDecay(String host, int ch) =>
       ValueKey('lim_pk_decay_${host}_$ch');
-  static const limiterRanges = ValueKey('lim_ranges_placeholder');
   static ValueKey<String> limiterGr(String host, int ch) => ValueKey('lim_gr_${host}_$ch');
+
+  // Limiter page (design v4, R8b).
+  static ValueKey<String> limiterRmsSlider(String host, int ch) =>
+      ValueKey('lim_rms_slider_${host}_$ch');
+  static ValueKey<String> limiterPeakSlider(String host, int ch) =>
+      ValueKey('lim_pk_slider_${host}_$ch');
+  static ValueKey<String> limiterRmsPower(String host, int ch) =>
+      ValueKey('lim_rms_power_${host}_$ch');
+  static ValueKey<String> limiterResend(String host, int ch, String kind) =>
+      ValueKey('btn_lim_resend_${kind}_${host}_$ch');
+  static const limiterOffDialog = ValueKey('dlg_limiter_off');
+  static const limiterRaiseDialog = ValueKey('dlg_limiter_raise');
+  static ValueKey<String> limiterCalcPower(String host, int ch) =>
+      ValueKey('lim_calc_power_${host}_$ch');
+  static ValueKey<String> limiterCalcRating(String rating) => ValueKey('lim_calc_rating_$rating');
+  static ValueKey<String> limiterCalcOhms(int ohms) => ValueKey('lim_calc_ohms_$ohms');
+  static ValueKey<String> limiterCalcResult(String host, int ch) =>
+      ValueKey('lim_calc_result_${host}_$ch');
+  static ValueKey<String> limiterCalcApply(String host, int ch) =>
+      ValueKey('btn_lim_calc_apply_${host}_$ch');
+  static ValueKey<String> limiterCalcAboveMax(String host, int ch) =>
+      ValueKey('lim_calc_above_${host}_$ch');
   static ValueKey<String> peakUnverified(String host, int ch) =>
       ValueKey('pk_unverified_${host}_$ch');
   static ValueKey<String> peakWriteAgain(String host, int ch) =>

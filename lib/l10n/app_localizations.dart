@@ -3894,7 +3894,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterPeakOvershoot.
   ///
   /// In en, this message translates to:
-  /// **'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.'**
+  /// **'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.'**
   String get limiterPeakOvershoot;
 
   /// No description provided for @peakUnverifiedText.
@@ -6738,13 +6738,13 @@ abstract class AppLocalizations {
   /// No description provided for @limiterClassMax.
   ///
   /// In en, this message translates to:
-  /// **'Maximum of this amp: {rms} Vrms · {peak} Vp (as the amp reports). Higher thresholds are refused.'**
+  /// **'The amp reports its maximum of {rms} Vrms · {peak} Vp itself and refuses higher thresholds. Not yet checked on an amp.'**
   String limiterClassMax(String rms, String peak);
 
   /// No description provided for @limiterClassMaxUnknown.
   ///
   /// In en, this message translates to:
-  /// **'The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.'**
+  /// **'The amp reports no usable maximum for this output; thresholds are only checked against the app\'s ranges.'**
   String get limiterClassMaxUnknown;
 
   /// No description provided for @limiterRealEstimate.
@@ -9710,6 +9710,265 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All raw values: Settings › Show unchecked functions.'**
   String get deqNoteRaw;
+
+  /// No description provided for @limiterSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS {rms} Vrms · Peak {peak} Vp'**
+  String limiterSummary(String rms, String peak);
+
+  /// No description provided for @limiterSummaryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} off'**
+  String limiterSummaryOff(String name);
+
+  /// No description provided for @limiterGrActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} dB · limiting'**
+  String limiterGrActive(String value);
+
+  /// No description provided for @limiterGrIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} dB · not limiting'**
+  String limiterGrIdle(String value);
+
+  /// No description provided for @limiterPowerAt.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {watts} W into {ohms} Ω'**
+  String limiterPowerAt(String watts, String ohms);
+
+  /// No description provided for @limiterPeakFromRms.
+  ///
+  /// In en, this message translates to:
+  /// **'= {rms} Vrms × 1.41'**
+  String limiterPeakFromRms(String rms);
+
+  /// No description provided for @limiterScaleMax.
+  ///
+  /// In en, this message translates to:
+  /// **'max {value} {unit}'**
+  String limiterScaleMax(String value, String unit);
+
+  /// No description provided for @limiterLimitMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get limiterLimitMark;
+
+  /// No description provided for @limiterReleaseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'× Attack'**
+  String get limiterReleaseUnit;
+
+  /// No description provided for @limiterReleaseMs.
+  ///
+  /// In en, this message translates to:
+  /// **'= {ms} ms'**
+  String limiterReleaseMs(String ms);
+
+  /// No description provided for @limiterAutoSets.
+  ///
+  /// In en, this message translates to:
+  /// **'sets Attack {attack} ms and Release {release} × Attack'**
+  String limiterAutoSets(int attack, int release);
+
+  /// No description provided for @limiterInDsp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the DSP'**
+  String get limiterInDsp;
+
+  /// No description provided for @limiterNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'not confirmed'**
+  String get limiterNotAssigned;
+
+  /// No description provided for @limiterDeviation.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp holds {device}, sent {sent}'**
+  String limiterDeviation(String device, String sent);
+
+  /// No description provided for @limiterResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get limiterResend;
+
+  /// No description provided for @limiterCalcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate from speaker data'**
+  String get limiterCalcTitle;
+
+  /// No description provided for @limiterCalcFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'U = √(P × R), Peak = U × 1.41 · changes nothing until you apply'**
+  String get limiterCalcFormula;
+
+  /// No description provided for @limiterCalcPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power handling'**
+  String get limiterCalcPower;
+
+  /// No description provided for @limiterRatingContinuous.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous (AES)'**
+  String get limiterRatingContinuous;
+
+  /// No description provided for @limiterRatingProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get limiterRatingProgram;
+
+  /// No description provided for @limiterRatingPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get limiterRatingPeak;
+
+  /// No description provided for @limiterCalcImpedance.
+  ///
+  /// In en, this message translates to:
+  /// **'Impedance'**
+  String get limiterCalcImpedance;
+
+  /// No description provided for @limiterCalcApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get limiterCalcApply;
+
+  /// No description provided for @limiterCalcNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.'**
+  String get limiterCalcNote;
+
+  /// No description provided for @limiterCalcRatingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.'**
+  String get limiterCalcRatingNote;
+
+  /// No description provided for @limiterCalcSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated: {rms} Vrms, {peak} Vp'**
+  String limiterCalcSemantics(String rms, String peak);
+
+  /// No description provided for @limiterOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the {limiter} of {channel}?'**
+  String limiterOffTitle(String limiter, String channel);
+
+  /// No description provided for @limiterRmsOffWarnPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Then only the peak limiter limits. Continuous power above {rms} Vrms (≈ {watts} W into {ohms} Ω) reaches the speaker unchecked and can damage it.'**
+  String limiterRmsOffWarnPower(String rms, String watts, String ohms);
+
+  /// No description provided for @limiterRmsOffWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then only the peak limiter limits. Continuous power above {rms} Vrms reaches the speaker unchecked and can damage it.'**
+  String limiterRmsOffWarn(String rms);
+
+  /// No description provided for @limiterPeakOffWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then only the RMS limiter limits. Short peaks above {peak} Vp reach the speaker unchecked and can damage it.'**
+  String limiterPeakOffWarn(String peak);
+
+  /// No description provided for @limiterOffHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get limiterOffHold;
+
+  /// No description provided for @limiterOffFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels, Enter does nothing. Turning on is instant.'**
+  String get limiterOffFooter;
+
+  /// No description provided for @limiterRaiseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise above the speaker limit?'**
+  String get limiterRaiseTitle;
+
+  /// No description provided for @limiterRaiseWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} · {what} {from} → {to}'**
+  String limiterRaiseWhat(String channel, String what, String from, String to);
+
+  /// No description provided for @limiterRmsThresholdName.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS threshold'**
+  String get limiterRmsThresholdName;
+
+  /// No description provided for @limiterPeakThresholdName.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak threshold'**
+  String get limiterPeakThresholdName;
+
+  /// No description provided for @limiterRaiseWarnPower.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit from the speaker data is {limit} ({limitWatts} W into {ohms} Ω). {value} is about {watts} W, roughly {percent} % more than the speaker handles continuously.'**
+  String limiterRaiseWarnPower(
+    String limit,
+    String limitWatts,
+    String ohms,
+    String value,
+    String watts,
+    String percent,
+  );
+
+  /// No description provided for @limiterRaiseWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit from the speaker data is {limit}. {value} is roughly {percent} % more power than the speaker handles.'**
+  String limiterRaiseWarn(String limit, String value, String percent);
+
+  /// No description provided for @limiterRaiseHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise'**
+  String get limiterRaiseHold;
+
+  /// No description provided for @limiterRaiseFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.'**
+  String get limiterRaiseFooter;
+
+  /// No description provided for @limiterLimitSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker limit {value}'**
+  String limiterLimitSemantics(String value);
+
+  /// No description provided for @limiterCalcAboveMax.
+  ///
+  /// In en, this message translates to:
+  /// **'More than the amp can do: the thresholds are set to the amp maximum ({rms} Vrms · {peak} Vp).'**
+  String limiterCalcAboveMax(String rms, String peak);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
