@@ -1287,12 +1287,6 @@ abstract class AppLocalizations {
   /// **'{source} {field}'**
   String gainMatchSemantics(String source, String field);
 
-  /// No description provided for @readOnlyPriorities.
-  ///
-  /// In en, this message translates to:
-  /// **'The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.'**
-  String get readOnlyPriorities;
-
   /// No description provided for @matrixHint.
   ///
   /// In en, this message translates to:
@@ -4112,18 +4106,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'free'**
   String get rotaryFree;
-
-  /// No description provided for @rotaryLockImportNote.
-  ///
-  /// In en, this message translates to:
-  /// **'On this amp the app sends this as a complete transfer; audio may drop out for about 1 second.'**
-  String get rotaryLockImportNote;
-
-  /// No description provided for @rotaryLockNotTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'This amp does not take the rotary lock from the app (no command known for this firmware). Shown as the amp reports it.'**
-  String get rotaryLockNotTaken;
 
   /// No description provided for @ampField.
   ///
@@ -8294,30 +8276,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Matches level and delay of the sources so nothing jumps when switching.'**
   String get gainMatchIntro;
-
-  /// No description provided for @pendingChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change not sent yet.} other{{count} changes not sent yet.}} Sending can interrupt the sound for about 1 second.'**
-  String pendingChanges(int count);
-
-  /// No description provided for @pendingMarker.
-  ///
-  /// In en, this message translates to:
-  /// **'not sent yet'**
-  String get pendingMarker;
-
-  /// No description provided for @pendingDiscard.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get pendingDiscard;
-
-  /// No description provided for @pendingSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Send to amp'**
-  String get pendingSend;
 
   /// No description provided for @namesAnd.
   ///

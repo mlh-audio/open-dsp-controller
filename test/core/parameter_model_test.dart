@@ -170,8 +170,15 @@ void main() {
 
     test('write paths and evidence', () {
       expect(DeviceParameter.volume(0, ChannelIo.input).writePath, WritePath.singleCommand);
-      expect(DeviceParameter.source(0).writePath, WritePath.stateImport);
-      expect(DeviceParameter.rotaryLock.writePath, WritePath.stateImport);
+      expect(DeviceParameter.source(0).writePath, WritePath.singleCommand);
+      expect(DeviceParameter.rotaryLock.writePath, WritePath.singleCommand);
+      expect(DeviceParameter.bridge(1).writePath, WritePath.singleCommand);
+      expect(DeviceParameter.priorityFirst(0).writePath, WritePath.stateImport);
+      expect(
+        DeviceParameter.priorityFirst(0).writePathOn(PlatformGeneration.v119),
+        WritePath.singleCommand,
+      );
+      expect(DeviceParameter.sceneName.writePath, WritePath.readOnly);
       expect(DeviceParameter.outputMode(0).writePath, WritePath.readOnly);
       expect(DeviceParameter.filterBand(0, ChannelIo.input, 0).writePath, WritePath.singleCommand);
       expect(DeviceParameter.matrixMute(0, 0).evidence, Evidence.derived);

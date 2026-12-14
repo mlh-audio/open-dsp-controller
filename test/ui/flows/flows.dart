@@ -299,7 +299,7 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   await h.tester.testTextInput.receiveAction(TextInputAction.done);
   await h.tap(find.byKey(AppKeys.channelSelect(host, 'in1')));
 
-  // Name: dialog with counter, written by the verified import.
+  // Name: dialog with counter, written by a verified single command.
   await h.tap(find.byKey(AppKeys.channelName(host, 'in1')));
   await h.tester.enterText(find.byKey(AppKeys.nameField), 'Stage Mix');
   await h.tap(find.byKey(AppKeys.nameSave));
@@ -307,43 +307,34 @@ Future<void> channelWorkspaceFlow(AppHarness h, {String host = '192.0.2.11'}) as
   expect(stored(DeviceParameter.sourceName(0)), 'Stage Mix');
   expect(h.device(host).sourceName(0), 'Stage Mix');
 
-  // Source (DECISIONS 3a): "Automatic" switches by the failover chain.
-  // The older platform collects these changes and sends them together
-  // (one verified import); the newer one applies each at once.
+  // Source (DECISIONS 3a): every change goes out at once as a single
+  // command, on both platforms (E2 analysis). Only the newer platform
+  // switches on signal loss: "Automatic" and the failover chain are left
+  // out on the older one, whose firmware never reads its priorities.
   final older = h.device(host).generation == PlatformGeneration.v118;
   final digital = h.device(host).offeredSources.last;
   if (older) expect(h.device(host).offeredSources, [0, 2]);
-  await h.tap(find.byKey(AppKeys.sourceItem(host, 0, 3)));
-  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
-  if (older) {
-    expect(stored(DeviceParameter.source(0)), 0, reason: 'collected, not sent');
-    expect(find.byKey(AppKeys.pendingBar(host, 0)), findsOneWidget);
-  } else {
-    expect(stored(DeviceParameter.source(0)), 3);
-    expect(find.byKey(AppKeys.pendingBar(host, 0)), findsNothing);
-  }
+  final pick = older ? digital : 3;
+  await h.tap(find.byKey(AppKeys.sourceItem(host, 0, pick)));
+  await h.settle(const Duration(seconds: 3));
+  expect(stored(DeviceParameter.source(0)), pick);
 
   // Source matching of the digital source.
   await typeValue(h, AppKeys.gainMatchLevel(host, 0, digital), '-6');
-  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
-
-  // The failover chain is active with "Automatic".
-  expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
-  await h.choose(find.byKey(AppKeys.priority(host, 0, 1)), AppKeys.priorityItem(host, 0, 1, 0));
-  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
-  await typeValue(h, AppKeys.priorityThreshold(host, 0), '-30');
-  await h.settle(older ? const Duration(milliseconds: 300) : const Duration(seconds: 3));
-  if (older) {
-    expect(find.textContaining('4 changes not sent yet.'), findsOneWidget);
-    expect(stored(DeviceParameter.priorityThreshold(0)), -40, reason: 'still collected');
-    await h.tap(find.byKey(AppKeys.pendingSend));
-    await h.settle(const Duration(seconds: 3));
-    expect(find.byKey(AppKeys.pendingBar(host, 0)), findsNothing);
-  }
-  expect(stored(DeviceParameter.source(0)), 3);
+  await h.settle(const Duration(seconds: 3));
   expect(stored(DeviceParameter.gainMatchingLevel(0, digital)), -6.0);
-  expect(stored(DeviceParameter.prioritySecond(0)), 0);
-  expect(stored(DeviceParameter.priorityThreshold(0)), -30);
+
+  if (older) {
+    expect(find.byKey(AppKeys.priority(host, 0, 0)), findsNothing);
+  } else {
+    // The failover chain is active with "Automatic".
+    await h.choose(find.byKey(AppKeys.priority(host, 0, 1)), AppKeys.priorityItem(host, 0, 1, 0));
+    await h.settle(const Duration(seconds: 3));
+    await typeValue(h, AppKeys.priorityThreshold(host, 0), '-30');
+    await h.settle(const Duration(seconds: 3));
+    expect(stored(DeviceParameter.prioritySecond(0)), 0);
+    expect(stored(DeviceParameter.priorityThreshold(0)), -30);
+  }
 
   // Output 2: polarity (outputs only), then back to the overview.
   await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));

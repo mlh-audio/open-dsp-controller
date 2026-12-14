@@ -113,7 +113,6 @@ class _DevicePanelState extends State<DevicePanel> {
     final newer = d.hasDeviceFunctions;
     final can = d.controllable;
     final lock = DeviceParameter.rotaryLock;
-    final lockBlock = d.writeBlock(lock);
 
     final sections = <Widget>[
       if (newer) _identify(context),
@@ -140,9 +139,6 @@ class _DevicePanelState extends State<DevicePanel> {
                 onChanged: (v) => fleet.setParameter(host, lock, v),
               ),
             ),
-            if (lockBlock == null && d.parameters?.writePathOf(lock) == WritePath.stateImport)
-              BlockNote(l10n.rotaryLockImportNote),
-            if (lockBlock == WriteBlock.notTakenByImport) BlockNote(l10n.rotaryLockNotTaken),
             BlockRow(
               label: l10n.standby,
               child: SyncToggle(

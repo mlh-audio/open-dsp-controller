@@ -27,8 +27,9 @@ import 'function_codes.dart';
 /// | 69 noise gate | u8, 0 = on | channel, io = output | +373 |
 /// | 72 load | f32 Ohm | channel | +374 |
 ///
-/// Newer platform only (E1 analysis, newer-platform emulator write +
-/// read-back; the v118 adapter never sends these):
+/// Both platforms (E1 analysis for the newer platform; E2 analysis, Dec
+/// 2026, for v118: single command and a full import of the same value give
+/// the same state image, DSP words and EEPROM bytes in the v118 emulator):
 ///
 /// | Code | Body | Header | Stored at |
 /// |---|---|---|---|
@@ -37,6 +38,13 @@ import 'function_codes.dart';
 /// | 62 gain matching | f32 dB + f32 ms | channel, segment = source 0..2 | +8 x source |
 /// | 77 name | 16 B | channel, io 0 = source / 1 = speaker | +378 / +394 |
 /// | 79 analog input | u8 0..3 | channel | 2196 + ch |
+/// | 50 bridge | u8 0/1 | channel = pair | 34 + pair |
+///
+/// Newer platform only (E1 analysis, newer-platform emulator write +
+/// read-back; the v118 adapter never sends these; v118 ignores code 80):
+///
+/// | Code | Body | Header | Stored at |
+/// |---|---|---|---|
 /// | 80 priorities | first, second, backup, threshold (s8) | channel | 2200 + 4 ch |
 /// | 19/20/21 dyn. EQ attack/hold/release | u16 ms | channel, segment = band | +410/+418/+426 + 2 band |
 /// | 23 dyn. EQ knee | u8 | channel, segment = band | +434 + band |
@@ -138,7 +146,21 @@ class ParameterCommands {
     );
   }
 
-  // -- Newer platform ---------------------------------------------------------
+  // -- Both platforms (E2) / newer platform (E1) ------------------------------
+
+  /// Code 50: bridge mode of output [pair] (0 = outputs 1+2, 1 = outputs
+  /// 3+4). Only 0 and 1 are stored by the firmware; which one means
+  /// "bridged" is [derived] and needs a device check.
+  Command bridge(int pair, int value) {
+    if (pair < 0 || pair > 1) throw ValidationException('bridge pair $pair out of 0..1');
+    if (value < 0 || value > 1) throw ValidationException('bridge value $value must be 0 or 1');
+    return Command(
+      function: FunctionCode.bridge,
+      status: CommandStatus.write,
+      channel: pair,
+      body: _u8(value),
+    );
+  }
 
   /// Code 17: rotary encoder / display lock of the whole amp.
   Command rotaryLock({required bool locked}) => Command(
@@ -453,6 +475,7 @@ class ParameterCommands {
       ParameterKind.load => load(ch!, _double(value)),
       ParameterKind.standby => standby(standby: _bool(value)),
       ParameterKind.rotaryLock => rotaryLock(locked: _bool(value)),
+      ParameterKind.bridge => bridge(ix!, _intValue(value)),
       ParameterKind.source => source(ch!, _intValue(value)),
       ParameterKind.analogInput => analogInput(ch!, _intValue(value)),
       ParameterKind.sourceName => sourceName(ch!, _text(value)),
