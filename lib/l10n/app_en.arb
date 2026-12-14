@@ -1219,7 +1219,6 @@
       }
     }
   },
-  "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the amp stores it.",
   "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.",
   "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
   "peakWriteAgain": "Write again",
@@ -1261,45 +1260,11 @@
     }
   },
   "outputModeImportNote": "On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.",
-  "outputLoadNote": "Nominal speaker impedance as stored in the amp.",
   "outputModeDone": "Output mode set and read back",
   "outputModeFailed": "Output mode not confirmed: {reason}",
   "@outputModeFailed": {
     "placeholders": {
       "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "outputModeEffectLimiter": "Limiter thresholds stay in volts at the output; check them for the new mode.",
-  "outputModeEffectHp": "The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).",
-  "outputModeEffectImport": "Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.",
-  "outputModeConfirmTitle": "Set {channel} of {amp} to {mode}?",
-  "@outputModeConfirmTitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      },
-      "channel": {
-        "type": "String"
-      },
-      "mode": {
-        "type": "String"
-      }
-    }
-  },
-  "outputModeTypeToConfirm": "Type {word} to confirm",
-  "@outputModeTypeToConfirm": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
-  "outputModeApply": "Set {mode}",
-  "@outputModeApply": {
-    "placeholders": {
-      "mode": {
         "type": "String"
       }
     }
@@ -2821,7 +2786,6 @@
       }
     }
   },
-  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).",
   "evSpeakerPresetApplied": "Speaker preset applied",
   "evSpeakerPresetUnlocked": "Speaker preset unlocked",
   "evSpeakerPresetLocked": "Speaker preset locked",
@@ -4638,5 +4602,119 @@
         "type": "String"
       }
     }
-  }
+  },
+  "outputModeExplain": "Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.",
+  "outputLoadHint": "stored in the amp · suggested in the limiter calculator",
+  "outputMeasured": "Load measured",
+  "outputMeasuredValue": "≈ {ohms} Ω",
+  "@outputMeasuredValue": {
+    "placeholders": {
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "outputMeasuredFits": "fits the nominal impedance · from voltage and current, only with signal",
+  "outputMeasuredOff": "far from the nominal impedance: wrong speaker or broken cable?",
+  "outputMeasuredNone": "only with signal · from voltage and current",
+  "outputCondition": "Condition",
+  "outputConditionHint": "reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …",
+  "outputSummary": "{mode} · {ohms} Ω · {state}",
+  "@outputSummary": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "outputUnverifiedNote": "What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.",
+  "outputPolarityNote": "Polarity and level are in the channel bar above.",
+  "outputModeAskTitle": "Set {channel} to {mode}?",
+  "@outputModeAskTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeWarnLine": "{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here {ohms} Ω) level and protection no longer fit.",
+  "@outputModeWarnLine": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "ohms": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeWarnLineNoLoad": "{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.",
+  "@outputModeWarnLineNoLoad": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeWarnLowZ": "Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.",
+  "outputModeAlsoChanges": "What else changes",
+  "outputModeHpChange": "The amp sets the high-pass of this output to 100 Hz.",
+  "outputModeLimiterChange": "The limiter thresholds stay in volts. Check them afterwards.",
+  "outputModeDropChange": "While sending, the sound of all outputs can drop for about 1 second.",
+  "outputModeHold": "Set to {mode}",
+  "@outputModeHold": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "outputModeFooter": "Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.",
+  "bridgeCardTitle": "Bridge Out {a} + {b}",
+  "@bridgeCardTitle": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "bridgeCardOff": "Stereo · {a} and {b} separate",
+  "@bridgeCardOff": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeCardOn": "bridged (value {value}) · {a} and {b} together",
+  "@bridgeCardOn": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeCardWarn": "Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.",
+  "bridgeCardNote": "This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp."
 }

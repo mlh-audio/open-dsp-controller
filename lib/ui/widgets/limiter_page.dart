@@ -31,7 +31,7 @@ import 'sync_parameter_field.dart';
 ///   Vp = Vrms × 1.41 (decided 2026-12-14);
 /// - a deviating value shows "Amp hält …, gesendet …" + "Erneut senden".
 /// The amp maximum comes from the amp's own state (violet ?: not yet
-/// measured on an amp). The bridge hints moved to the Ausgang page.
+/// measured on an amp). The bridge hints are on the Ausgang page.
 class LimiterPage extends StatelessWidget {
   const LimiterPage({
     super.key,
@@ -163,9 +163,6 @@ class _LimiterBody extends StatelessWidget {
     );
 
     final rated = ratedVrms;
-    final pair = output ~/ 2;
-    final bridge = device.bridge(pair);
-    final bridged = bridge != null && bridge != 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -218,14 +215,6 @@ class _LimiterBody extends StatelessWidget {
             level: StatusLevel.error,
           ),
         PageNote(l10n.limiterPeakOvershoot, level: StatusLevel.unverified),
-        // Bridge hints stay here until the Ausgang page (R8c) takes them.
-        if (bridged && rms != null)
-          PageNote(
-            l10n.limiterBridged(pair * 2 + 1, pair * 2 + 2, v1(rms * 2)),
-            key: AppKeys.limiterBridged(host, output),
-            level: StatusLevel.warning,
-          ),
-        PageNote(l10n.limiterBridgeCheck),
       ],
     );
   }

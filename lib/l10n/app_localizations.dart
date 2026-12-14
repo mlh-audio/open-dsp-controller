@@ -3885,12 +3885,6 @@ abstract class AppLocalizations {
   /// **'Auto sets attack {attack} ms and release {release} × attack; both are locked while auto is on.'**
   String limiterAutoNote(int attack, int release);
 
-  /// No description provided for @limiterReleaseNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Release is a multiple of the attack time (× Atk), as the amp stores it.'**
-  String get limiterReleaseNote;
-
   /// No description provided for @limiterPeakOvershoot.
   ///
   /// In en, this message translates to:
@@ -3993,12 +3987,6 @@ abstract class AppLocalizations {
   /// **'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.'**
   String get outputModeImportNote;
 
-  /// No description provided for @outputLoadNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Nominal speaker impedance as stored in the amp.'**
-  String get outputLoadNote;
-
   /// No description provided for @outputModeDone.
   ///
   /// In en, this message translates to:
@@ -4010,42 +3998,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Output mode not confirmed: {reason}'**
   String outputModeFailed(String reason);
-
-  /// No description provided for @outputModeEffectLimiter.
-  ///
-  /// In en, this message translates to:
-  /// **'Limiter thresholds stay in volts at the output; check them for the new mode.'**
-  String get outputModeEffectLimiter;
-
-  /// No description provided for @outputModeEffectHp.
-  ///
-  /// In en, this message translates to:
-  /// **'The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).'**
-  String get outputModeEffectHp;
-
-  /// No description provided for @outputModeEffectImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.'**
-  String get outputModeEffectImport;
-
-  /// No description provided for @outputModeConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set {channel} of {amp} to {mode}?'**
-  String outputModeConfirmTitle(String amp, String channel, String mode);
-
-  /// No description provided for @outputModeTypeToConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Type {word} to confirm'**
-  String outputModeTypeToConfirm(String word);
-
-  /// No description provided for @outputModeApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Set {mode}'**
-  String outputModeApply(String mode);
 
   /// No description provided for @deqBand.
   ///
@@ -6758,12 +6710,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Out {a}+{b} bridged: the speaker sees up to twice the channel voltage, ≈ {rms} Vrms (computed).'**
   String limiterBridged(int a, int b, String rms);
-
-  /// No description provided for @limiterBridgeCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).'**
-  String get limiterBridgeCheck;
 
   /// No description provided for @evSpeakerPresetApplied.
   ///
@@ -9969,6 +9915,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More than the amp can do: the thresholds are set to the amp maximum ({rms} Vrms · {peak} Vp).'**
   String limiterCalcAboveMax(String rms, String peak);
+
+  /// No description provided for @outputModeExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.'**
+  String get outputModeExplain;
+
+  /// No description provided for @outputLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'stored in the amp · suggested in the limiter calculator'**
+  String get outputLoadHint;
+
+  /// No description provided for @outputMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Load measured'**
+  String get outputMeasured;
+
+  /// No description provided for @outputMeasuredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {ohms} Ω'**
+  String outputMeasuredValue(String ohms);
+
+  /// No description provided for @outputMeasuredFits.
+  ///
+  /// In en, this message translates to:
+  /// **'fits the nominal impedance · from voltage and current, only with signal'**
+  String get outputMeasuredFits;
+
+  /// No description provided for @outputMeasuredOff.
+  ///
+  /// In en, this message translates to:
+  /// **'far from the nominal impedance: wrong speaker or broken cable?'**
+  String get outputMeasuredOff;
+
+  /// No description provided for @outputMeasuredNone.
+  ///
+  /// In en, this message translates to:
+  /// **'only with signal · from voltage and current'**
+  String get outputMeasuredNone;
+
+  /// No description provided for @outputCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get outputCondition;
+
+  /// No description provided for @outputConditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …'**
+  String get outputConditionHint;
+
+  /// No description provided for @outputSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} · {ohms} Ω · {state}'**
+  String outputSummary(String mode, String ohms, String state);
+
+  /// No description provided for @outputUnverifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.'**
+  String get outputUnverifiedNote;
+
+  /// No description provided for @outputPolarityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarity and level are in the channel bar above.'**
+  String get outputPolarityNote;
+
+  /// No description provided for @outputModeAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {channel} to {mode}?'**
+  String outputModeAskTitle(String channel, String mode);
+
+  /// No description provided for @outputModeWarnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here {ohms} Ω) level and protection no longer fit.'**
+  String outputModeWarnLine(String mode, String ohms);
+
+  /// No description provided for @outputModeWarnLineNoLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.'**
+  String outputModeWarnLineNoLoad(String mode);
+
+  /// No description provided for @outputModeWarnLowZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.'**
+  String get outputModeWarnLowZ;
+
+  /// No description provided for @outputModeAlsoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What else changes'**
+  String get outputModeAlsoChanges;
+
+  /// No description provided for @outputModeHpChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp sets the high-pass of this output to 100 Hz.'**
+  String get outputModeHpChange;
+
+  /// No description provided for @outputModeLimiterChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The limiter thresholds stay in volts. Check them afterwards.'**
+  String get outputModeLimiterChange;
+
+  /// No description provided for @outputModeDropChange.
+  ///
+  /// In en, this message translates to:
+  /// **'While sending, the sound of all outputs can drop for about 1 second.'**
+  String get outputModeDropChange;
+
+  /// No description provided for @outputModeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to {mode}'**
+  String outputModeHold(String mode);
+
+  /// No description provided for @outputModeFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.'**
+  String get outputModeFooter;
+
+  /// No description provided for @bridgeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge Out {a} + {b}'**
+  String bridgeCardTitle(int a, int b);
+
+  /// No description provided for @bridgeCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Stereo · {a} and {b} separate'**
+  String bridgeCardOff(String a, String b);
+
+  /// No description provided for @bridgeCardOn.
+  ///
+  /// In en, this message translates to:
+  /// **'bridged (value {value}) · {a} and {b} together'**
+  String bridgeCardOn(int value, String a, String b);
+
+  /// No description provided for @bridgeCardWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.'**
+  String get bridgeCardWarn;
+
+  /// No description provided for @bridgeCardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.'**
+  String get bridgeCardNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

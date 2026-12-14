@@ -402,6 +402,10 @@ abstract final class AppKeys {
       ValueKey('lim_rms_power_${host}_$ch');
   static ValueKey<String> limiterResend(String host, int ch, String kind) =>
       ValueKey('btn_lim_resend_${kind}_${host}_$ch');
+  static ValueKey<String> outputMeasured(String host, int ch) =>
+      ValueKey('out_measured_${host}_$ch');
+  static ValueKey<String> outputCondition(String host, int ch) =>
+      ValueKey('out_condition_${host}_$ch');
   static const limiterOffDialog = ValueKey('dlg_limiter_off');
   static const limiterRaiseDialog = ValueKey('dlg_limiter_raise');
   static ValueKey<String> limiterCalcPower(String host, int ch) =>
@@ -439,9 +443,6 @@ abstract final class AppKeys {
   static ValueKey<String> outputPolarityInfo(String host, int ch) =>
       ValueKey('out_polarity_${host}_$ch');
   static const outputModeDialog = ValueKey('out_mode_dialog');
-  static const outputModeConfirmField = ValueKey('out_mode_confirm_field');
-  static const outputModeConfirm = ValueKey('btn_out_mode_confirm');
-  static const outputModeCancel = ValueKey('btn_out_mode_cancel');
   static const deqPanel = ValueKey('deq_panel');
   static ValueKey<String> deqActive(String host, int ch) => ValueKey('deq_on_${host}_$ch');
   static ValueKey<String> deqWarn(String host, int ch) => ValueKey('deq_warn_${host}_$ch');

@@ -863,6 +863,25 @@ void main() {
     );
 
     testApp(
+      'output mode ask $tag',
+      (h) async {
+        // Level 3 question for 70 V on the newer platform (mac_47b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[3], 0)));
+        await h.tap(find.byKey(AppKeys.block('output')));
+        await h.tap(
+          find.byKey(AppKeys.outputModeItem(DemoFleet.hosts[3], 0, OutputMode.line70V.code)),
+        );
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/output_mode_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace device $tag',
       (h) async {
         // Newer platform: identify, serial / run time, rotary lock, standby.

@@ -8,6 +8,28 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R8c: output Ausgang page
+
+Design v4 step R8, part c (DECISIONS 4g; mockups mac_47, mac_47b, ipad_37).
+
+#### Added
+- Ausgang page: header "Low-Z · 8 Ω · Aktiv"; Ausgangsmodus as segments
+  with one explaining sentence (70/100 V codes derived, violet ?);
+  Nennimpedanz with "wird im Limiter-Rechner vorgeschlagen"; "Last
+  gemessen ≈ x Ω" from voltage and current (green when it fits the nominal
+  impedance, orange below half or above four times); "Zustand" from the
+  amp's channel status.
+- Bridge pair card (read-only, meaning derived) with the bridge cable
+  warning and the bridged voltage note, moved here from the limiter.
+
+#### Changed
+- Changing the output mode in either direction is a red 2 s hold that
+  lists what else changes (gain, high-pass to 100 Hz on 1.19 for 70 V,
+  limiter stays in volts, sound drop on 1.18); typing the mode is gone.
+
+#### Removed
+- Old output panel, duplicate polarity display (the channel bar has it).
+
 ### R8b: output Limiter page with speaker limit and calculator
 
 Design v4 step R8, part b (DECISIONS 4f; mockups mac_46, mac_46b, mac_46c,

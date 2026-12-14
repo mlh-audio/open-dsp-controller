@@ -2251,10 +2251,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get limiterReleaseNote =>
-      'Release ist ein Vielfaches der Attack-Zeit (× Atk), so wie der Amp es speichert.';
-
-  @override
   String get limiterPeakOvershoot =>
       'Der Peak-Limiter lässt eventuell bis etwa 2 dB mehr durch als eingestellt. Den RMS-Limiter als Hauptschutz nutzen.';
 
@@ -2317,41 +2313,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bei diesem Amp sendet die App einen Moduswechsel als komplette Übertragung. Der Amp ist dabei etwa 1 Sekunde gesperrt, der Ton kann so lange aussetzen. Peak-Limiter gelten danach als nicht geprüft.';
 
   @override
-  String get outputLoadNote => 'Nennimpedanz des Lautsprechers, wie im Amp gespeichert.';
-
-  @override
   String get outputModeDone => 'Ausgangsmodus gesetzt und zurückgelesen';
 
   @override
   String outputModeFailed(String reason) {
     return 'Ausgangsmodus nicht bestätigt: $reason';
-  }
-
-  @override
-  String get outputModeEffectLimiter =>
-      'Limiter-Schwellen bleiben in Volt am Ausgang; für den neuen Modus prüfen.';
-
-  @override
-  String get outputModeEffectHp =>
-      'Der Amp setzt dabei auch den Hochpass dieses Ausgangs auf 100 Hz (noch nicht am Amp geprüft).';
-
-  @override
-  String get outputModeEffectImport =>
-      'Der Ton kann etwa 1 Sekunde aussetzen (komplette Übertragung). Peak-Limiter gelten danach als nicht geprüft.';
-
-  @override
-  String outputModeConfirmTitle(String amp, String channel, String mode) {
-    return '$channel von $amp auf $mode stellen?';
-  }
-
-  @override
-  String outputModeTypeToConfirm(String word) {
-    return 'Zum Bestätigen $word eingeben';
-  }
-
-  @override
-  String outputModeApply(String mode) {
-    return '$mode setzen';
   }
 
   @override
@@ -4203,10 +4169,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String limiterBridged(int a, int b, String rms) {
     return 'Aus $a+$b gebrückt: am Lautsprecher liegt bis zur doppelten Kanalspannung an, ≈ $rms Vrms (berechnet).';
   }
-
-  @override
-  String get limiterBridgeCheck =>
-      'Brückenkabel gesteckt? Dann muss das Paar auch im Amp gebrückt sein, sonst schützt der Limiter den Lautsprecher nicht (Amp › Leistung und Brücke).';
 
   @override
   String get evSpeakerPresetApplied => 'Lautsprecher-Preset angewendet';
@@ -6359,4 +6321,114 @@ class AppLocalizationsDe extends AppLocalizations {
   String limiterCalcAboveMax(String rms, String peak) {
     return 'Mehr als der Amp kann: die Schwellen werden auf das Amp-Maximum gesetzt ($rms Vrms · $peak Vp).';
   }
+
+  @override
+  String get outputModeExplain =>
+      'Low-Z für normale Lautsprecher (2–16 Ω). 70 V / 100 V nur für ELA-Lautsprecher mit Übertrager.';
+
+  @override
+  String get outputLoadHint => 'im Amp gespeichert · wird im Limiter-Rechner vorgeschlagen';
+
+  @override
+  String get outputMeasured => 'Last gemessen';
+
+  @override
+  String outputMeasuredValue(String ohms) {
+    return '≈ $ohms Ω';
+  }
+
+  @override
+  String get outputMeasuredFits =>
+      'passt zur Nennimpedanz · aus Spannung und Strom, nur mit Signal';
+
+  @override
+  String get outputMeasuredOff =>
+      'weit weg von der Nennimpedanz: falscher Lautsprecher oder Kabel defekt?';
+
+  @override
+  String get outputMeasuredNone => 'nur mit Signal · aus Spannung und Strom';
+
+  @override
+  String get outputCondition => 'Zustand';
+
+  @override
+  String get outputConditionHint =>
+      'meldet der Amp · Bereit, Aktiv, Clip, Limiter, Übertemperatur, DC-Schutz, Fehler …';
+
+  @override
+  String outputSummary(String mode, String ohms, String state) {
+    return '$mode · $ohms Ω · $state';
+  }
+
+  @override
+  String get outputUnverifiedNote =>
+      'Was der Amp mit der Nennimpedanz macht, ist noch nicht am Amp geprüft. Die Codes für 70 V und 100 V sind abgeleitet, nur Low-Z ist belegt.';
+
+  @override
+  String get outputPolarityNote => 'Polarität und Pegel stehen oben in der Kanalleiste.';
+
+  @override
+  String outputModeAskTitle(String channel, String mode) {
+    return '$channel auf $mode stellen?';
+  }
+
+  @override
+  String outputModeWarnLine(String mode, String ohms) {
+    return '$mode ist nur für ELA-Lautsprecher mit Übertrager. Der Amp ändert dabei die Verstärkung dieses Ausgangs. An einem normalen Lautsprecher (hier $ohms Ω) passen Pegel und Schutz dann nicht mehr.';
+  }
+
+  @override
+  String outputModeWarnLineNoLoad(String mode) {
+    return '$mode ist nur für ELA-Lautsprecher mit Übertrager. Der Amp ändert dabei die Verstärkung dieses Ausgangs. An einem normalen Lautsprecher passen Pegel und Schutz dann nicht mehr.';
+  }
+
+  @override
+  String get outputModeWarnLowZ =>
+      'Low-Z ist für normale Lautsprecher. Der Amp ändert dabei die Verstärkung dieses Ausgangs; an ELA-Lautsprechern mit Übertrager passen Pegel und Schutz dann nicht mehr.';
+
+  @override
+  String get outputModeAlsoChanges => 'Was sich dabei noch ändert';
+
+  @override
+  String get outputModeHpChange => 'Der Amp setzt den Hochpass dieses Ausgangs auf 100 Hz.';
+
+  @override
+  String get outputModeLimiterChange =>
+      'Die Limiter-Schwellen bleiben in Volt stehen. Bitte danach prüfen.';
+
+  @override
+  String get outputModeDropChange =>
+      'Beim Senden kann der Ton aller Ausgänge etwa 1 Sekunde aussetzen.';
+
+  @override
+  String outputModeHold(String mode) {
+    return 'Auf $mode stellen';
+  }
+
+  @override
+  String get outputModeFooter =>
+      'Zurück auf Low-Z fragt genauso, weil sich auch dabei Pegel und Hochpass ändern. Esc bricht ab.';
+
+  @override
+  String bridgeCardTitle(int a, int b) {
+    return 'Brücke Aus $a + $b';
+  }
+
+  @override
+  String bridgeCardOff(String a, String b) {
+    return 'Stereo · $a und $b getrennt';
+  }
+
+  @override
+  String bridgeCardOn(int value, String a, String b) {
+    return 'gebrückt (Wert $value) · $a und $b zusammen';
+  }
+
+  @override
+  String get bridgeCardWarn =>
+      'Brückenkabel gesteckt? Dann muss das Paar auch im Amp gebrückt sein. Sonst begrenzt jeder Kanal nur seine Hälfte, und am Lautsprecher liegt deutlich mehr an als eingestellt.';
+
+  @override
+  String get bridgeCardNote =>
+      'So speichert es der Amp; die Bedeutung ist abgeleitet. Umschalten kommt erst, wenn es am Amp geprüft ist.';
 }

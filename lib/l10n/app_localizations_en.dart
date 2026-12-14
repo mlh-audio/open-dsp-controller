@@ -2232,10 +2232,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get limiterReleaseNote =>
-      'Release is a multiple of the attack time (× Atk), as the amp stores it.';
-
-  @override
   String get limiterPeakOvershoot =>
       'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.';
 
@@ -2298,41 +2294,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.';
 
   @override
-  String get outputLoadNote => 'Nominal speaker impedance as stored in the amp.';
-
-  @override
   String get outputModeDone => 'Output mode set and read back';
 
   @override
   String outputModeFailed(String reason) {
     return 'Output mode not confirmed: $reason';
-  }
-
-  @override
-  String get outputModeEffectLimiter =>
-      'Limiter thresholds stay in volts at the output; check them for the new mode.';
-
-  @override
-  String get outputModeEffectHp =>
-      'The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).';
-
-  @override
-  String get outputModeEffectImport =>
-      'Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.';
-
-  @override
-  String outputModeConfirmTitle(String amp, String channel, String mode) {
-    return 'Set $channel of $amp to $mode?';
-  }
-
-  @override
-  String outputModeTypeToConfirm(String word) {
-    return 'Type $word to confirm';
-  }
-
-  @override
-  String outputModeApply(String mode) {
-    return 'Set $mode';
   }
 
   @override
@@ -4178,10 +4144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String limiterBridged(int a, int b, String rms) {
     return 'Out $a+$b bridged: the speaker sees up to twice the channel voltage, ≈ $rms Vrms (computed).';
   }
-
-  @override
-  String get limiterBridgeCheck =>
-      'Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).';
 
   @override
   String get evSpeakerPresetApplied => 'Speaker preset applied';
@@ -6331,4 +6293,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String limiterCalcAboveMax(String rms, String peak) {
     return 'More than the amp can do: the thresholds are set to the amp maximum ($rms Vrms · $peak Vp).';
   }
+
+  @override
+  String get outputModeExplain =>
+      'Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.';
+
+  @override
+  String get outputLoadHint => 'stored in the amp · suggested in the limiter calculator';
+
+  @override
+  String get outputMeasured => 'Load measured';
+
+  @override
+  String outputMeasuredValue(String ohms) {
+    return '≈ $ohms Ω';
+  }
+
+  @override
+  String get outputMeasuredFits =>
+      'fits the nominal impedance · from voltage and current, only with signal';
+
+  @override
+  String get outputMeasuredOff => 'far from the nominal impedance: wrong speaker or broken cable?';
+
+  @override
+  String get outputMeasuredNone => 'only with signal · from voltage and current';
+
+  @override
+  String get outputCondition => 'Condition';
+
+  @override
+  String get outputConditionHint =>
+      'reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …';
+
+  @override
+  String outputSummary(String mode, String ohms, String state) {
+    return '$mode · $ohms Ω · $state';
+  }
+
+  @override
+  String get outputUnverifiedNote =>
+      'What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.';
+
+  @override
+  String get outputPolarityNote => 'Polarity and level are in the channel bar above.';
+
+  @override
+  String outputModeAskTitle(String channel, String mode) {
+    return 'Set $channel to $mode?';
+  }
+
+  @override
+  String outputModeWarnLine(String mode, String ohms) {
+    return '$mode is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here $ohms Ω) level and protection no longer fit.';
+  }
+
+  @override
+  String outputModeWarnLineNoLoad(String mode) {
+    return '$mode is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.';
+  }
+
+  @override
+  String get outputModeWarnLowZ =>
+      'Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.';
+
+  @override
+  String get outputModeAlsoChanges => 'What else changes';
+
+  @override
+  String get outputModeHpChange => 'The amp sets the high-pass of this output to 100 Hz.';
+
+  @override
+  String get outputModeLimiterChange =>
+      'The limiter thresholds stay in volts. Check them afterwards.';
+
+  @override
+  String get outputModeDropChange =>
+      'While sending, the sound of all outputs can drop for about 1 second.';
+
+  @override
+  String outputModeHold(String mode) {
+    return 'Set to $mode';
+  }
+
+  @override
+  String get outputModeFooter =>
+      'Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.';
+
+  @override
+  String bridgeCardTitle(int a, int b) {
+    return 'Bridge Out $a + $b';
+  }
+
+  @override
+  String bridgeCardOff(String a, String b) {
+    return 'Stereo · $a and $b separate';
+  }
+
+  @override
+  String bridgeCardOn(int value, String a, String b) {
+    return 'bridged (value $value) · $a and $b together';
+  }
+
+  @override
+  String get bridgeCardWarn =>
+      'Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.';
+
+  @override
+  String get bridgeCardNote =>
+      'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.';
 }

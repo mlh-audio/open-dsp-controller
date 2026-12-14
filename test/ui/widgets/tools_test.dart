@@ -237,21 +237,26 @@ void main() {
       expect(find.text('Fits the class the amp works with.'), findsOneWidget);
     });
 
-    testApp('a bridged pair shows on the device page and the limiter (twice the voltage)', (
+    testApp('a bridged pair shows on the device page and the output page (twice the voltage)', (
       h,
     ) async {
+      Future<void> openOutput(int ch) async {
+        await h.tap(find.byKey(AppKeys.openChannel(host, ch)));
+        await h.tap(find.byKey(AppKeys.block(ChainBlock.output.id)));
+      }
+
       // Set on the amp; opening the amp page again reads the state again.
-      await openLimiter(h, topL);
+      await openOutput(topL);
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
       DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 1);
       await h.tap(find.byKey(AppKeys.navOverview));
-      await openLimiter(h, topL);
+      await openOutput(topL);
       await h.settle(const Duration(seconds: 2));
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsOneWidget);
       expect(find.textContaining('Out 3+4 bridged'), findsOneWidget);
       expect(find.textContaining('≈ 56.0 Vrms (computed)'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
-      await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
+      await h.tap(find.byKey(AppKeys.block(ChainBlock.output.id)));
       expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.text('on (value 1)'), findsOneWidget);

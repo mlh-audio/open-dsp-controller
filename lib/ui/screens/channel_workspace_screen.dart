@@ -16,12 +16,12 @@ import '../widgets/channel_bar.dart';
 import '../widgets/channel_copy.dart';
 import '../widgets/deq_page.dart';
 import '../widgets/device_panel.dart';
-import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
 import '../widgets/fir_panel.dart';
 import '../widgets/gate_page.dart';
 import '../widgets/limiter_page.dart';
 import '../widgets/matrix_panel.dart';
+import '../widgets/output_page.dart';
 import '../widgets/panel.dart';
 import '../widgets/routing_panel.dart';
 import '../widgets/speaker_preset_bar.dart';
@@ -489,7 +489,14 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           lockedBy: _lockedBy(device, ref),
         );
       case ChainBlock.output:
-        return OutputPanel(fleet: fleet, device: device, output: ref.index);
+        return OutputPage(
+          fleet: fleet,
+          device: device,
+          output: ref.index,
+          channelName: channelDisplayName(context, device, ref),
+          channelNameOf: (o) =>
+              channelDisplayName(context, device, WorkspaceChannel(ChannelIo.output, o)),
+        );
     }
   }
 }
@@ -509,7 +516,8 @@ bool _ownCards(ChainBlock b) =>
     b == ChainBlock.noiseGate ||
     b == ChainBlock.fir ||
     b == ChainBlock.dynamicEq ||
-    b == ChainBlock.limiter;
+    b == ChainBlock.limiter ||
+    b == ChainBlock.output;
 
 bool _isEq(ChainBlock b) => b == ChainBlock.hpLp || b == ChainBlock.peq;
 

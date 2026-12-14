@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton;
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/app.dart';
@@ -328,45 +327,44 @@ void main() {
     });
   });
 
-  group('output panel', () {
-    testApp('70 V needs the mode typed; older platform writes it by import', (h) async {
+  group('output page (design v4, DECISIONS 4g)', () {
+    testApp('70 V asks with a red 2 s hold; the older amp writes it by full transfer', (h) async {
       await open(h, older, 3, ChainBlock.output);
       final amp = h.demo.amp(older);
       final mode = DeviceParameter.outputMode(3);
       expect(mode.decode(amp.image), 0);
       await h.tap(find.byKey(AppKeys.outputModeItem(older, 3, OutputMode.line70V.code)));
       expect(find.byKey(AppKeys.outputModeDialog), findsOneWidget);
-      final confirm = find.byKey(AppKeys.outputModeConfirm);
-      expect(h.tester.widget<FilledButton>(confirm).onPressed, isNull);
-      await h.tester.enterText(find.byKey(AppKeys.outputModeConfirmField), '70 v');
-      await h.settle(const Duration(milliseconds: 100));
-      expect(h.tester.widget<FilledButton>(confirm).onPressed, isNotNull);
-      await h.tap(confirm);
+      expect(find.textContaining('is only for distributed-line speakers'), findsOneWidget);
+      expect(find.textContaining('sound of all outputs can drop'), findsOneWidget);
+      // A short press does nothing.
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 600));
+      expect(mode.decode(amp.image), 0);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 3));
       expect(mode.decode(amp.image), OutputMode.line70V.code);
       expect(h.device(older).stateOf(mode), ParameterSyncState.confirmed);
       expect(find.byKey(AppKeys.outputModeResult(older, 3)), findsOneWidget);
     });
 
-    testApp('cancel sends nothing; Low-Z needs no typing; load is written', (h) async {
+    testApp('cancel sends nothing; back to Low-Z asks too; load is written', (h) async {
       await open(h, newer, 2, ChainBlock.output);
       final amp = h.demo.amp(newer);
       final sent = amp.applied.length;
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
-      await h.tap(find.byKey(AppKeys.outputModeCancel));
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
       expect(amp.applied.length, sent);
       expect(DeviceParameter.outputMode(2).decode(amp.image), 0);
 
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
-      await h.tester.enterText(find.byKey(AppKeys.outputModeConfirmField), '100V');
-      await h.settle(const Duration(milliseconds: 100));
-      await h.tap(find.byKey(AppKeys.outputModeConfirm));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 2));
       expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.line100V.code);
 
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.lowZ.code)));
-      expect(find.byKey(AppKeys.outputModeConfirmField), findsNothing);
-      await h.tap(find.byKey(AppKeys.outputModeConfirm));
+      expect(find.byKey(AppKeys.outputModeDialog), findsOneWidget);
+      expect(find.textContaining('Low-Z is for normal speakers'), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 2));
       expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.lowZ.code);
 
@@ -374,6 +372,8 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(DeviceParameter.load(2).decode(amp.image), 6.0);
       expect(find.byKey(AppKeys.outputPolarityInfo(newer, 2)), findsOneWidget);
+      expect(find.byKey(AppKeys.outputCondition(newer, 2)), findsOneWidget);
+      expect(find.byKey(AppKeys.bridgeState(newer, 1)), findsOneWidget);
     });
   });
 
