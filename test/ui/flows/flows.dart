@@ -72,11 +72,12 @@ Future<void> demoScenariosFlow(AppHarness h, {List<String> hosts = DemoFleet.hos
 /// and can be removed.
 Future<void> manualIpFlow(AppHarness h) async {
   if (h.controller.mode != AppMode.live) {
-    // Leaving the demo show leads to the start screen; "Find amps" starts
-    // a new live show with the discovery list open.
+    // Leaving the demo show leads to the start screen; a new show starts
+    // empty and "Netzwerk durchsuchen" opens the discovery list.
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
     expect(find.byKey(AppKeys.screenStart), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.startFindAmps));
+    await h.newShowFromStart();
+    await h.tap(find.byKey(AppKeys.emptySearch));
   }
   await h.tester.enterText(find.byKey(AppKeys.manualIpField), '127.0.0');
   await h.tap(find.byKey(AppKeys.addHost));

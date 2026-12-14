@@ -146,8 +146,8 @@ void main() {
   testApp('template Top/Sub: empty groups that fill from the channel names', (h) async {
     await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
     expect(find.byKey(AppKeys.screenStart), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.startTemplateTopSub));
-    expect(h.controller.show?.name, 'Top/Sub');
+    await h.newShowFromStart(name: 'Stadtfest', template: AppKeys.newShowGroupsTopSub);
+    expect(h.controller.show?.name, 'Stadtfest');
     expect([for (final g in h.controller.groups.groups) g.name], ['Subs', 'Tops']);
     expect(h.controller.groups.groups.every((g) => g.members.isEmpty), isTrue);
   });

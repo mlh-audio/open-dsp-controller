@@ -24,7 +24,7 @@ Future<void> main() async {
   try {
     final dir = await getApplicationSupportDirectory();
     settings = FileSettingsStore(File('${dir.path}/settings.json'));
-    library = FileShowLibrary(Directory('${dir.path}/shows'));
+    library = await _showLibrary(dir);
     presets = FileSpeakerPresetStore(File('${dir.path}/speaker_presets.json'));
     // The event log on disk: 7 days, at most 5 MB (F1b).
     logs = FileLogStore(Directory('${dir.path}/logs'));
@@ -42,11 +42,28 @@ Future<void> main() async {
     logStore: logs,
     diagnosticsFolder: _diagnosticsFolder,
     firFiles: const SystemFirFileSource(),
+    showFiles: const SystemShowFileSource(documents: getApplicationDocumentsDirectory),
     speakerPresetStore: presets,
   );
   installErrorHandlers(controller);
   runApp(OpenDspApp(controller: controller));
   await controller.start();
+}
+
+/// The show library (design v4 section 1: show files carry the show's
+/// name). On iPad the show files live in the app's documents under
+/// "Shows", which the Files app shows ("On my iPad"), so "Show in Files"
+/// finds them; the index stays in the support folder. Elsewhere both live
+/// in the support folder.
+Future<ShowLibrary> _showLibrary(Directory support) async {
+  final old = Directory('${support.path}/shows');
+  if (!Platform.isIOS) return FileShowLibrary(old);
+  final docs = await getApplicationDocumentsDirectory();
+  return FileShowLibrary(
+    Directory('${docs.path}/Shows'),
+    index: File('${old.path}/library.json'),
+    legacyDirectory: old,
+  );
 }
 
 /// Diagnostic files go to Downloads on macOS and Windows; on iPad to the

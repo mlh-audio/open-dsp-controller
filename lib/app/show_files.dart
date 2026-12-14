@@ -3,9 +3,13 @@ import 'dart:io' show Directory, File, Platform;
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 
 import 'device_tools.dart' show presetFileExtension, presetFileMaxBytes;
 import 'fir_files.dart' show PickedFile;
+import 'show_library.dart';
+
+export 'show_library.dart' show showFileExtension;
 
 /// Where show files are opened from and saved to (U7). The app uses the
 /// system file dialogs; tests inject [MemoryShowFileSource].
@@ -24,10 +28,16 @@ abstract interface class ShowFileSource {
 
   /// Saves a preset (.sd) file, like [save].
   Future<String?> savePreset(String fileName, Uint8List bytes);
+
+  /// Shows the file at [path] in Finder (macOS), Explorer (Windows) or the
+  /// Files app (iPad: its folder). False when that did not work.
+  Future<bool> reveal(String path);
 }
 
-/// Show file extension (`doc/show-file-format.md`).
-const String showFileExtension = 'dspshow';
+/// The native side of [SystemShowFileSource.reveal] and of dropping show
+/// files into the window (`macos/Runner/MainFlutterWindow.swift`,
+/// `windows/runner/flutter_window.cpp`, `ios/Runner/AppDelegate.swift`).
+const MethodChannel nativeFilesChannel = MethodChannel('open_dsp/files');
 
 /// Show files are JSON text of at most a few megabytes (four amps with FIR
 /// are about 50 KB); larger files are refused unread.
@@ -35,11 +45,7 @@ const int showFileMaxBytes = 32 << 20;
 
 /// A file name from a show name: characters file systems do not take are
 /// replaced, the extension added.
-String showFileName(String showName) {
-  var base = showName.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_').trim();
-  if (base.isEmpty) base = 'Show';
-  return '$base.$showFileExtension';
-}
+String showFileName(String showName) => ShowLibrary.fileNameOf(showName);
 
 /// The system dialogs (file_selector). iPadOS has no save dialog there:
 /// the file goes to the app's documents, which the Files app shows
@@ -79,6 +85,10 @@ class SystemShowFileSource implements ShowFileSource {
   @override
   Future<String?> save(String fileName, Uint8List bytes) =>
       _save(fileName, bytes, _types, showFileExtension);
+
+  @override
+  Future<bool> reveal(String path) async =>
+      await nativeFilesChannel.invokeMethod<bool>('reveal', path) ?? false;
 
   @override
   Future<String?> savePreset(String fileName, Uint8List bytes) =>
@@ -124,6 +134,15 @@ class MemoryShowFileSource implements ShowFileSource {
 
   @override
   Future<PickedFile?> open() async => next;
+
+  /// Paths [reveal] was asked to show.
+  final List<String> revealed = [];
+
+  @override
+  Future<bool> reveal(String path) async {
+    revealed.add(path);
+    return true;
+  }
 
   @override
   Future<String?> save(String fileName, Uint8List bytes) async {

@@ -311,11 +311,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
     List<String> groups = const [],
   }) async {
     await closeShow();
-    final names = {for (final e in _recent) e.name};
-    var name = baseName;
-    for (var i = 2; names.contains(name); i++) {
-      name = '$baseName $i';
-    }
+    final name = _freeName(baseName.trim().isEmpty ? 'Show' : baseName.trim());
     final now = eventLog.now();
     final session = ShowSession(
       id: 'show-${now.toUtc().microsecondsSinceEpoch}',
@@ -390,21 +386,14 @@ class AppController extends ChangeNotifier implements ProblemSource {
       return ShowFileOpen.invalid;
     }
     if (picked == null) return ShowFileOpen.cancelled;
-    final ShowFile file;
-    try {
-      if (picked.bytes.length > showFileMaxBytes) {
-        throw ShowFormatException('file larger than ${showFileMaxBytes >> 20} MB');
-      }
-      file = ShowFile.decode(utf8.decode(picked.bytes));
-    } on Object catch (e) {
-      final newer = e is ShowFormatException && e.toString().contains('newer app');
-      _fileProblem(
-        newer ? ProblemCode.fileShowNewer : ProblemCode.fileShowInvalid,
-        'show file: $e',
-        e,
-      );
-      return newer ? ShowFileOpen.newer : ShowFileOpen.invalid;
-    }
+    return openPickedShowFile(picked);
+  }
+
+  /// Opens a show file the user picked or dragged into the window, as
+  /// [openShowFile] does.
+  Future<ShowFileOpen> openPickedShowFile(PickedFile picked) async {
+    final file = _decodePicked(picked);
+    if (file == null) return _lastDecodeResult;
     var n = 0;
     final used = {for (final a in file.amps) ?a.host};
     for (final a in file.amps) {
@@ -427,6 +416,28 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await _openSession(session, AppMode.offline);
     await saveShow();
     return ShowFileOpen.opened;
+  }
+
+  ShowFileOpen _lastDecodeResult = ShowFileOpen.invalid;
+
+  /// The show in [picked], or null (then [_lastDecodeResult] says why and
+  /// the problem list has the message).
+  ShowFile? _decodePicked(PickedFile picked) {
+    try {
+      if (picked.bytes.length > showFileMaxBytes) {
+        throw ShowFormatException('file larger than ${showFileMaxBytes >> 20} MB');
+      }
+      return ShowFile.decode(utf8.decode(picked.bytes));
+    } on Object catch (e) {
+      final newer = e is ShowFormatException && e.toString().contains('newer app');
+      _fileProblem(
+        newer ? ProblemCode.fileShowNewer : ProblemCode.fileShowInvalid,
+        'show file: $e',
+        e,
+      );
+      _lastDecodeResult = newer ? ShowFileOpen.newer : ShowFileOpen.invalid;
+      return null;
+    }
   }
 
   void _fileProblem(ProblemCode code, String technical, Object cause) {
@@ -806,6 +817,125 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await library.delete(id);
     await _reloadLibrary();
     notifyListeners();
+  }
+
+  /// A name not used by another show of the library: [base], else
+  /// `base 2`, `base 3`, …
+  String _freeName(String base, {String? except}) {
+    final names = {
+      for (final e in _recent)
+        if (e.id != except) e.name,
+    };
+    var name = base;
+    for (var i = 2; names.contains(name); i++) {
+      name = '$base $i';
+    }
+    return name;
+  }
+
+  /// Renames a show of the library (start screen row menu, design v4
+  /// section 1). The show file and its file name follow. False when the
+  /// show cannot be read or the name is empty.
+  Future<bool> renameLibraryShow(String id, String name) async {
+    final trimmed = name.trim();
+    final entry = _recent.where((e) => e.id == id).firstOrNull;
+    if (trimmed.isEmpty || entry == null || _show?.id == id) return false;
+    if (trimmed == entry.name) return true;
+    final file = await library.load(id);
+    if (file == null) return false;
+    final now = eventLog.now();
+    file
+      ..name = _freeName(trimmed, except: id)
+      ..modified = now.toUtc();
+    try {
+      await library.save(entry.copyWith(name: file.name, modified: now), file);
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'rename show: $e', e);
+      return false;
+    }
+    await _reloadLibrary();
+    notifyListeners();
+    return true;
+  }
+
+  /// A copy of a show of the library, named `<name> <copyWord>` (numbered
+  /// when taken). Returns the new show's id, or null.
+  Future<String?> duplicateShow(String id, String copyWord) async {
+    final entry = _recent.where((e) => e.id == id).firstOrNull;
+    final file = entry == null ? null : await library.load(id);
+    if (entry == null || file == null) return null;
+    final now = eventLog.now();
+    final copy = ShowFile.decode(file.encode())
+      ..name = _freeName('${entry.name} $copyWord')
+      ..created = now.toUtc()
+      ..modified = now.toUtc();
+    var newId = 'show-${now.toUtc().microsecondsSinceEpoch}';
+    while (_recent.any((e) => e.id == newId)) {
+      newId = '$newId-2';
+    }
+    try {
+      await library.save(entry.copyWith(id: newId, name: copy.name, modified: now), copy);
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'duplicate show: $e', e);
+      return null;
+    }
+    await _reloadLibrary();
+    notifyListeners();
+    return newId;
+  }
+
+  /// A show whose file is gone: the user picks the file ("Suchen …"); its
+  /// content becomes the show's file again. Nothing is sent to any amp.
+  Future<ShowFileOpen> relinkShow(String id) async {
+    final entry = _recent.where((e) => e.id == id).firstOrNull;
+    if (entry == null) return ShowFileOpen.invalid;
+    PickedFile? picked;
+    try {
+      picked = await showFiles.open();
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'find show file: $e', e);
+      return ShowFileOpen.invalid;
+    }
+    if (picked == null) return ShowFileOpen.cancelled;
+    final file = _decodePicked(picked);
+    if (file == null) return _lastDecodeResult;
+    final now = eventLog.now();
+    try {
+      await library.save(
+        ShowEntry(
+          id: id,
+          name: file.name,
+          modified: now,
+          ampCount: file.amps.length,
+          groupCount: file.groups.length,
+          sceneCount: file.scenes.length,
+          hosts: [for (final a in file.amps) ?a.host],
+          dismissedHints: entry.dismissedHints,
+          // Offline first, as every show file the user brings in (U7).
+          offline: file.amps.every((a) => a.host != null),
+        ),
+        file,
+      );
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'find show file: $e', e);
+      return ShowFileOpen.invalid;
+    }
+    eventLog.add(EventKind.showOpened, EventSeverity.info, detail: '${file.name} (${picked.name})');
+    await _reloadLibrary();
+    notifyListeners();
+    return ShowFileOpen.opened;
+  }
+
+  /// Shows the show file of [id] in Finder, Explorer or the Files app.
+  Future<bool> revealShow(String id) async {
+    final path = await library.pathOf(id);
+    if (path == null) return false;
+    try {
+      return await showFiles.reveal(path);
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'reveal show file: $e', e);
+      return false;
+    }
   }
 
   void renameShow(String name) {

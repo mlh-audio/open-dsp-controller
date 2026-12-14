@@ -1,14 +1,18 @@
 // U3a part 2: every session is a show (addendum decision 3), start screen
 // (4.1), inline renaming (4.2) and the next-step hint (section 3).
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/widgets/app_dialog.dart';
 
 import '../support/app_harness.dart';
 
@@ -23,42 +27,184 @@ Future<void> _rename(AppHarness h, Finder name, Key field, String text) async {
   await h.settle(const Duration(milliseconds: 300));
 }
 
+/// Two shows an hour apart (A older, B newer).
+MemoryShowLibrary seeded(MemoryShowLibrary library) {
+  for (final (id, name, hour) in [('show-a', 'A', 10), ('show-b', 'B', 11)]) {
+    library.save(
+      ShowEntry(id: id, name: name, modified: DateTime(2026, 12, 9, hour)),
+      ShowFile(name: name),
+    );
+  }
+  return library;
+}
+
 void main() {
-  group('start screen (addendum 4.1)', () {
+  group('start screen (design v4 section 1)', () {
     late MemoryShowLibrary library;
     setUp(() => library = MemoryShowLibrary());
 
     testApp(
-      'first start: no shows; a new show is saved right away and listed after closing',
+      'first start: no shows; "New show…" asks for name and groups, saves at once',
       (h) async {
         expect(find.byKey(AppKeys.screenStart), findsOneWidget);
         expect(find.byKey(AppKeys.startNoShows), findsOneWidget);
+        // Finding amps and templates are no longer on the start screen.
+        expect(find.text('Find amps'), findsNothing);
         await h.tap(find.byKey(AppKeys.startNewShow));
+        expect(find.text('New show 12/10/2026'), findsOneWidget, reason: 'today in the name');
+        expect(
+          find.text(
+            'The show starts without groups. You can create groups at any time. '
+            'Nothing changes on the amps.',
+          ),
+          findsOneWidget,
+        );
+        await h.tap(find.byKey(AppKeys.newShowGroupsMonitor));
+        expect(find.textContaining('Creates the empty groups'), findsOneWidget);
+        await h.tester.enterText(find.byKey(AppKeys.newShowName), '');
+        await h.settle(const Duration(milliseconds: 100));
+        final create = h.tester.widget<FilledButton>(find.byKey(AppKeys.newShowCreate));
+        expect(create.onPressed, isNull, reason: 'a show needs a name');
+        await h.tester.enterText(find.byKey(AppKeys.newShowName), 'Club Monitor');
+        await h.tap(find.byKey(AppKeys.newShowCreate));
+
         final show = h.controller.show!;
-        expect(show.name, 'Untitled show');
+        expect(show.name, 'Club Monitor');
         expect(h.controller.mode, AppMode.live);
         expect(show.demo, isFalse);
+        expect([for (final g in h.controller.groups.groups) g.name], ['Wedges', 'Sidefills']);
         expect(library.saves, 1, reason: 'saved when created');
-        expect(find.byKey(AppKeys.discoveryPanel), findsNothing, reason: 'new show: no search');
+        // An empty show says what to do next; nothing searches yet.
+        expect(find.byKey(AppKeys.emptyLive), findsOneWidget);
+        expect(find.byKey(AppKeys.discoveryPanel), findsNothing);
 
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
         expect(find.byKey(AppKeys.screenStart), findsOneWidget);
         expect(find.byKey(AppKeys.recentShow(show.id)), findsOneWidget);
-        await h.tap(find.byKey(AppKeys.recentShow(show.id)));
-        expect(h.controller.show!.name, 'Untitled show');
+        await h.openRecent(show.id);
+        expect(h.controller.show!.name, 'Club Monitor');
       },
       mode: null,
       library: () => library,
     );
 
     testApp(
-      'find amps opens a new show with the discovery list; names are numbered',
+      'cancelling "New show" creates nothing; a taken name is numbered',
       (h) async {
         await h.tap(find.byKey(AppKeys.startNewShow));
+        await h.tap(find.text('Cancel'));
+        expect(h.controller.show, isNull);
+        await h.newShowFromStart(name: 'Gig');
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-        await h.tap(find.byKey(AppKeys.startFindAmps));
-        expect(h.controller.show!.name, 'Untitled show 2');
-        expect(find.byKey(AppKeys.discoveryPanel), findsOneWidget);
+        await h.newShowFromStart(name: 'Gig');
+        expect(h.controller.show!.name, 'Gig 2');
+      },
+      mode: null,
+      library: () => library,
+    );
+
+    testApp(
+      'empty overview: "Search network" opens the discovery list, "Add by IP" a dialog',
+      (h) async {
+        await h.newShowFromStart();
+        await h.tap(find.byKey(AppKeys.emptyAddIp));
+        await h.tester.enterText(find.byKey(AppKeys.addIpField), '10.0.0');
+        await h.tap(find.byKey(AppKeys.addIpConfirm));
+        expect(find.text('Not a valid IPv4 address'), findsOneWidget);
+        await h.tester.enterText(find.byKey(AppKeys.addIpField), '10.0.0.21');
+        await h.tap(find.byKey(AppKeys.addIpConfirm));
+        expect(h.controller.show!.hosts, ['10.0.0.21']);
+        expect(find.byKey(AppKeys.emptyLive), findsNothing);
+      },
+      mode: null,
+      library: () => library,
+    );
+
+    testApp(
+      'desktop: a click selects, Return or a double click opens',
+      (h) async {
+        expect(h.controller.recentShows.map((e) => e.name), ['B', 'A'], reason: 'newest first');
+        expect(find.byKey(AppKeys.startHint), findsOneWidget);
+        await h.tap(find.byKey(AppKeys.recentShow('show-a')));
+        expect(h.controller.show, isNull, reason: 'a single click only selects');
+        await h.tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await h.tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await h.tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await h.settle();
+        expect(h.controller.show!.name, 'A');
+        await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+        await h.openRecent('show-b');
+        expect(h.controller.show!.name, 'B');
+      },
+      mode: null,
+      library: () => seeded(library),
+    );
+
+    testApp(
+      'iPad: a tap opens',
+      (h) async {
+        await h.newShowFromStart(name: 'A');
+        final id = h.controller.show!.id;
+        await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+        expect(find.byKey(AppKeys.startHint), findsNothing, reason: 'no keyboard/drag hint');
+        await h.tap(find.byKey(AppKeys.recentShow(id)));
+        expect(h.controller.show!.name, 'A');
+      },
+      mode: null,
+      library: () => library,
+      size: TestSizes.ipad,
+    );
+
+    testApp(
+      'row menu: rename, duplicate, show in Finder',
+      (h) async {
+        await h.newShowFromStart(name: 'Stadtfest');
+        final id = h.controller.show!.id;
+        await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+        expect(find.byKey(AppKeys.startHint), findsOneWidget);
+
+        await h.choose(find.byKey(AppKeys.recentShowMenu(id)), AppKeys.recentShowRename(id));
+        await h.tester.enterText(find.byKey(AppKeys.renameShowField), 'Stadtfest 2027');
+        await h.tap(find.byKey(AppKeys.renameShowConfirm));
+        expect(h.controller.recentShows.single.name, 'Stadtfest 2027');
+        expect((await library.load(id))!.name, 'Stadtfest 2027', reason: 'the file follows');
+
+        await h.choose(find.byKey(AppKeys.recentShowMenu(id)), AppKeys.recentShowDuplicate(id));
+        expect(h.controller.recentShows.map((e) => e.name), contains('Stadtfest 2027 copy'));
+        final copy = h.controller.recentShows.firstWhere((e) => e.id != id);
+        expect((await library.load(copy.id))!.name, 'Stadtfest 2027 copy');
+
+        await h.choose(find.byKey(AppKeys.recentShowMenu(id)), AppKeys.recentShowReveal(id));
+        final files = h.controller.showFiles as MemoryShowFileSource;
+        expect(files.revealed, ['/memory/shows/Stadtfest 2027.dspshow']);
+      },
+      mode: null,
+      library: () => library,
+    );
+
+    testApp(
+      'a show whose file is gone says so; "Find…" takes the picked file',
+      (h) async {
+        await h.newShowFromStart(name: 'Hochzeit');
+        final id = h.controller.show!.id;
+        final file = h.controller.show!.show.encode();
+        await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
+        library.dropFile(id);
+        // Leaving a show reads the list again.
+        await h.tap(find.byKey(AppKeys.startDemo));
+        await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.modeLive);
+        expect(h.controller.recentShows.single.missing, isTrue);
+        expect(find.text('File missing'), findsOneWidget);
+        await h.openRecent(id);
+        expect(h.controller.show, isNull, reason: 'nothing to open');
+
+        final files = h.controller.showFiles as MemoryShowFileSource;
+        files.next = PickedFile('Hochzeit.dspshow', Uint8List.fromList(utf8.encode(file)));
+        await h.tap(find.byKey(AppKeys.recentShowFind(id)));
+        expect(h.controller.recentShows.single.missing, isFalse);
+        expect(find.text('File missing'), findsNothing);
+        await h.openRecent(id);
+        expect(h.controller.show!.name, 'Hochzeit');
       },
       mode: null,
       library: () => library,
@@ -80,15 +226,35 @@ void main() {
     );
 
     testApp(
-      'deleting a show asks first',
+      'deleting a show asks first (red button, no hold)',
       (h) async {
-        await h.tap(find.byKey(AppKeys.startNewShow));
+        await h.newShowFromStart();
         final id = h.controller.show!.id;
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-        await h.tap(find.byKey(AppKeys.recentShowDelete(id)));
+        await h.choose(find.byKey(AppKeys.recentShowMenu(id)), AppKeys.recentShowDelete(id));
+        expect(find.byType(DangerButton), findsOneWidget);
         await h.tap(find.byKey(AppKeys.recentShowDeleteConfirm));
         expect(find.byKey(AppKeys.recentShow(id)), findsNothing);
         expect(await library.entries(), isEmpty);
+      },
+      mode: null,
+      library: () => library,
+    );
+
+    testApp(
+      'a show file dropped into the window opens offline like "Open show file…"',
+      (h) async {
+        final file = ShowFile(name: 'Dropped');
+        await h.dropFiles([
+          {'name': 'notes.txt', 'bytes': Uint8List.fromList(utf8.encode('hello'))},
+        ]);
+        expect(h.controller.show, isNull);
+        expect(find.byKey(AppKeys.showFileMessage), findsOneWidget);
+        await h.dropFiles([
+          {'name': 'Dropped.dspshow', 'bytes': Uint8List.fromList(utf8.encode(file.encode()))},
+        ]);
+        expect(h.controller.show!.name, 'Dropped');
+        expect(h.controller.recentShows.single.name, 'Dropped');
       },
       mode: null,
       library: () => library,
@@ -118,7 +284,7 @@ void main() {
 
         expect(h.controller.renameAmp('10.0.0.21', 'Stage left'), isTrue);
         await h.choose(find.byKey(AppKeys.moreMenu), AppKeys.menuCloseShow);
-        await h.tap(find.byKey(AppKeys.recentShow(entry.id)));
+        await h.openRecent(entry.id);
         await h.settle(const Duration(seconds: 3));
         expect(h.device('10.0.0.21').displayName, 'Stage left');
         expect(h.health('10.0.0.21'), FleetHealth.inSync);

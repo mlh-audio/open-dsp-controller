@@ -58,8 +58,8 @@
   "platformNewer": "Newer platform",
   "platformUnknown": "Platform unknown",
   "emptyLiveTitle": "No amps yet",
-  "emptyLiveBody": "Search the network or add an amp by its IP address.",
-  "emptyLiveTryDemo": "Try the demo",
+  "emptyLiveBody": "Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.",
+  "emptyLiveTryDemo": "No amp at hand? Try the demo",
   "manualIpLabel": "Manual IP",
   "manualIpHint": "e.g. 192.168.1.20 or 127.0.0.2",
   "addHost": "Add",
@@ -667,13 +667,10 @@
   "limiterRms": "RMS limiter",
   "limiterPeak": "Peak limiter",
   "untitledShow": "Untitled show",
-  "startSubtitle": "Start a new show or open one you worked on before.",
+  "startSubtitle": "Start a new show or open an earlier one.",
   "newShow": "New show",
-  "newShowHint": "Empty show; add amps whenever you like.",
   "findAmps": "Find amps",
-  "findAmpsHint": "New show that searches the network for amps right away.",
-  "recentShows": "Shows",
-  "noShowsYet": "No shows yet. Every show is saved automatically.",
+  "recentShows": "Recently opened",
   "groupsInShow": "{count, plural, =0{no groups} =1{1 group} other{{count} groups}}",
   "@groupsInShow": {
     "placeholders": {
@@ -1971,7 +1968,6 @@
   },
   "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”.",
   "groupSuggestionFill": "Add",
-  "startFromTemplate": "From a template:",
   "templateTopSub": "Top/Sub",
   "templateMonitor": "Monitor",
   "templateGroupSubs": "Subs",
@@ -3435,5 +3431,105 @@
   "ampImportAfter": "Afterwards the app reads everything back and checks it.",
   "ampImportHold": "Hold 2 s: import",
   "ampImportHoldLiteral": "Hold 2 s: import 1:1",
-  "ampImportDone": "Imported and confirmed by the amp."
+  "ampImportDone": "Imported and confirmed by the amp.",
+  "newShowButton": "New show…",
+  "startColShow": "Show",
+  "startColSaved": "Saved",
+  "startColAmps": "Amps",
+  "startColGroups": "Groups",
+  "startColScenes": "Scenes",
+  "startHintKeys": "Return opens the selected show.",
+  "startHintDrop": "You can also drag show files into the window.",
+  "startEmptyTitle": "No shows yet",
+  "startEmptyBody": "Create a new show or open a show file.",
+  "startDemoBody": "Four simulated amps to try things out. Nothing is sent and nothing is saved.",
+  "startMissingFile": "File missing",
+  "startFindFile": "Find…",
+  "startFindFileSemantics": "{name}: file missing. Find the show file",
+  "@startFindFileSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startVersion": "Version {version}",
+  "@startVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "startAbout": "About the app",
+  "startDropHere": "Release to open the show file",
+  "startRowSemantics": "{name}, saved {date}, {amps}, {groups}, {scenes}",
+  "@startRowSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amps": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "scenes": {
+        "type": "String"
+      }
+    }
+  },
+  "showMenuSemantics": "Actions for {name}",
+  "@showMenuSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "showMenuOpen": "Open",
+  "showMenuRename": "Rename…",
+  "showMenuDuplicate": "Duplicate",
+  "showMenuRevealFinder": "Show in Finder",
+  "showMenuRevealExplorer": "Show in Explorer",
+  "showMenuRevealFiles": "Show in Files",
+  "showMenuDelete": "Delete…",
+  "showRevealFailed": "The file could not be shown.",
+  "renameShowTitle": "Rename show?",
+  "renameShowConfirm": "Rename",
+  "showNameLabel": "Name",
+  "showCopyWord": "copy",
+  "deleteShowConfirm": "Delete",
+  "deleteShowMissingBody": "The show file is already gone. The entry is removed from the list. The amps keep their settings.",
+  "newShowDefaultName": "New show {date}",
+  "@newShowDefaultName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newShowGroups": "Create groups",
+  "newShowGroupsNone": "None",
+  "newShowGroupsNoneHint": "The show starts without groups. You can create groups at any time. Nothing changes on the amps.",
+  "newShowGroupsHint": "Creates the empty groups {first} and {second}. You assign the channels afterwards. Nothing changes on the amps.",
+  "@newShowGroupsHint": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "newShowCreate": "Create",
+  "emptyLiveAddIp": "Add by IP address…",
+  "addIpTitle": "Add an amp by IP address?",
+  "addIpBody": "The app only reads the amp. Nothing is sent.",
+  "addIpConfirm": "Add"
 }

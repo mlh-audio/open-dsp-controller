@@ -354,13 +354,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyLiveBody.
   ///
   /// In en, this message translates to:
-  /// **'Search the network or add an amp by its IP address.'**
+  /// **'Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.'**
   String get emptyLiveBody;
 
   /// No description provided for @emptyLiveTryDemo.
   ///
   /// In en, this message translates to:
-  /// **'Try the demo'**
+  /// **'No amp at hand? Try the demo'**
   String get emptyLiveTryDemo;
 
   /// No description provided for @manualIpLabel.
@@ -1668,7 +1668,7 @@ abstract class AppLocalizations {
   /// No description provided for @startSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Start a new show or open one you worked on before.'**
+  /// **'Start a new show or open an earlier one.'**
   String get startSubtitle;
 
   /// No description provided for @newShow.
@@ -1677,35 +1677,17 @@ abstract class AppLocalizations {
   /// **'New show'**
   String get newShow;
 
-  /// No description provided for @newShowHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Empty show; add amps whenever you like.'**
-  String get newShowHint;
-
   /// No description provided for @findAmps.
   ///
   /// In en, this message translates to:
   /// **'Find amps'**
   String get findAmps;
 
-  /// No description provided for @findAmpsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'New show that searches the network for amps right away.'**
-  String get findAmpsHint;
-
   /// No description provided for @recentShows.
   ///
   /// In en, this message translates to:
-  /// **'Shows'**
+  /// **'Recently opened'**
   String get recentShows;
-
-  /// No description provided for @noShowsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No shows yet. Every show is saved automatically.'**
-  String get noShowsYet;
 
   /// No description provided for @groupsInShow.
   ///
@@ -5367,12 +5349,6 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get groupSuggestionFill;
 
-  /// No description provided for @startFromTemplate.
-  ///
-  /// In en, this message translates to:
-  /// **'From a template:'**
-  String get startFromTemplate;
-
   /// No description provided for @templateTopSub.
   ///
   /// In en, this message translates to:
@@ -8216,6 +8192,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported and confirmed by the amp.'**
   String get ampImportDone;
+
+  /// No description provided for @newShowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New show…'**
+  String get newShowButton;
+
+  /// No description provided for @startColShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get startColShow;
+
+  /// No description provided for @startColSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get startColSaved;
+
+  /// No description provided for @startColAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Amps'**
+  String get startColAmps;
+
+  /// No description provided for @startColGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get startColGroups;
+
+  /// No description provided for @startColScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get startColScenes;
+
+  /// No description provided for @startHintKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Return opens the selected show.'**
+  String get startHintKeys;
+
+  /// No description provided for @startHintDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also drag show files into the window.'**
+  String get startHintDrop;
+
+  /// No description provided for @startEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shows yet'**
+  String get startEmptyTitle;
+
+  /// No description provided for @startEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new show or open a show file.'**
+  String get startEmptyBody;
+
+  /// No description provided for @startDemoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Four simulated amps to try things out. Nothing is sent and nothing is saved.'**
+  String get startDemoBody;
+
+  /// No description provided for @startMissingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File missing'**
+  String get startMissingFile;
+
+  /// No description provided for @startFindFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Find…'**
+  String get startFindFile;
+
+  /// No description provided for @startFindFileSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: file missing. Find the show file'**
+  String startFindFileSemantics(String name);
+
+  /// No description provided for @startVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String startVersion(String version);
+
+  /// No description provided for @startAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get startAbout;
+
+  /// No description provided for @startDropHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to open the show file'**
+  String get startDropHere;
+
+  /// No description provided for @startRowSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, saved {date}, {amps}, {groups}, {scenes}'**
+  String startRowSemantics(String name, String date, String amps, String groups, String scenes);
+
+  /// No description provided for @showMenuSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String showMenuSemantics(String name);
+
+  /// No description provided for @showMenuOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get showMenuOpen;
+
+  /// No description provided for @showMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get showMenuRename;
+
+  /// No description provided for @showMenuDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get showMenuDuplicate;
+
+  /// No description provided for @showMenuRevealFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get showMenuRevealFinder;
+
+  /// No description provided for @showMenuRevealExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Explorer'**
+  String get showMenuRevealExplorer;
+
+  /// No description provided for @showMenuRevealFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Files'**
+  String get showMenuRevealFiles;
+
+  /// No description provided for @showMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get showMenuDelete;
+
+  /// No description provided for @showRevealFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be shown.'**
+  String get showRevealFailed;
+
+  /// No description provided for @renameShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename show?'**
+  String get renameShowTitle;
+
+  /// No description provided for @renameShowConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameShowConfirm;
+
+  /// No description provided for @showNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get showNameLabel;
+
+  /// No description provided for @showCopyWord.
+  ///
+  /// In en, this message translates to:
+  /// **'copy'**
+  String get showCopyWord;
+
+  /// No description provided for @deleteShowConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteShowConfirm;
+
+  /// No description provided for @deleteShowMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The show file is already gone. The entry is removed from the list. The amps keep their settings.'**
+  String get deleteShowMissingBody;
+
+  /// No description provided for @newShowDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'New show {date}'**
+  String newShowDefaultName(String date);
+
+  /// No description provided for @newShowGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Create groups'**
+  String get newShowGroups;
+
+  /// No description provided for @newShowGroupsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get newShowGroupsNone;
+
+  /// No description provided for @newShowGroupsNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The show starts without groups. You can create groups at any time. Nothing changes on the amps.'**
+  String get newShowGroupsNoneHint;
+
+  /// No description provided for @newShowGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates the empty groups {first} and {second}. You assign the channels afterwards. Nothing changes on the amps.'**
+  String newShowGroupsHint(String first, String second);
+
+  /// No description provided for @newShowCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get newShowCreate;
+
+  /// No description provided for @emptyLiveAddIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by IP address…'**
+  String get emptyLiveAddIp;
+
+  /// No description provided for @addIpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an amp by IP address?'**
+  String get addIpTitle;
+
+  /// No description provided for @addIpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app only reads the amp. Nothing is sent.'**
+  String get addIpBody;
+
+  /// No description provided for @addIpConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addIpConfirm;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
