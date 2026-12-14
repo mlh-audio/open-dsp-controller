@@ -8,6 +8,35 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R10c: scenes page (design v4)
+
+Design v4 step R10, part c (DECISIONS 8; mockups mac_52, mac_52b, mac_52c, ipad_42).
+
+#### Added
+- Scenes as one table: Szene, Platz, In den Amps ("4 von 4" / "3 von 4 ·
+  Demo Amp 4 fehlt"), Unterschied zu jetzt ("2 Gruppenpegel", "6 Werte in
+  3 Amps"; the active scene "n Änderungen seit Abruf" in orange),
+  Gespeichert; header "3 Szenen · 4 Amps"; no inspector on this page.
+- Active scene: "Aktualisieren" with a short confirm ("„X“ mit dem jetzigen
+  Stand überschreiben?"); the other scenes "Abrufen …"; "…" = Umbenennen,
+  Löschen. Footer: free slots and what "Aktualisieren" does.
+- Recall dialog: "Ändert … Alles andere bleibt, wie es ist.", Gruppen and
+  Einzelwerte from → to (new `parameter_texts.dart`, at most 6 then
+  "+ n weitere"), offline amps skipped, complete transfer where the slot
+  does not match, signal note; cancel left, 2 s hold right.
+- Level 3: red hold with the consequence sentence when the scene raises a
+  limiter, switches one off or switches a high-pass off
+  (`SceneController.dangers`, same rule as the .sd import).
+- Result bar: "„X“ abgerufen und geprüft in n Amps · Demo Amp 4 offline,
+  übersprungen" with "Zurück zum vorherigen Stand".
+
+#### Changed
+- Intro states what a scene holds and that scenes do not change the FIR;
+  "speichern" instead of "sichern" (glossary).
+- Card headers (`PageCard`): the right-hand controls wrap onto a second
+  line instead of running off the card (group page at the 1024 × 700
+  minimum window).
+
 ### R10b: live page (design v4)
 
 Design v4 step R10, part b (DECISIONS 7; mockups mac_51, mac_51b, ipad_41).

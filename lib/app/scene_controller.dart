@@ -143,6 +143,49 @@ class SceneAmpResult {
 
 enum SceneOperation { store, update, recall, restore }
 
+/// One value recalling a scene changes ([SceneController.valueChanges]).
+class SceneValueChange {
+  const SceneValueChange({
+    required this.ampId,
+    required this.ampLabel,
+    required this.host,
+    required this.parameter,
+    required this.now,
+    required this.scene,
+  });
+
+  final String ampId;
+  final String ampLabel;
+  final String? host;
+  final DeviceParameter parameter;
+  final Object now;
+  final Object scene;
+}
+
+/// A recall that makes an output less safe ([SceneController.dangers]):
+/// a limiter rises ([from] → [to]) or goes off, or the high-pass goes off.
+class SceneDanger {
+  const SceneDanger({
+    required this.ampLabel,
+    required this.channel,
+    this.peak = false,
+    this.from,
+    this.to,
+    this.limiterOff = false,
+    this.highPassOff = false,
+  });
+
+  final String ampLabel;
+
+  /// Output channel, from 0.
+  final int channel;
+  final bool peak;
+  final double? from;
+  final double? to;
+  final bool limiterOff;
+  final bool highPassOff;
+}
+
 /// How a scene differs from now ([SceneController.differenceOf]).
 class SceneDifference {
   const SceneDifference({
@@ -402,25 +445,16 @@ class SceneController extends ChangeNotifier {
   /// When [active] became active.
   DateTime? get activeSince => active == null ? null : session()?.show.activeScene?.since;
 
-  /// How [scene] differs from now, in the two kinds the live page and the
-  /// scenes page name (DECISIONS 7/8): group values (level, mute, group
-  /// EQ) and other values in the amps. Values a changed group explains
-  /// (its members' level, mute and group bands) count as the group only.
-  SceneDifference differenceOf(ShowScene scene) {
-    final show = session()?.show;
-    if (show == null) return const SceneDifference();
-    final changes = [
-      for (final g in groupChanges(scene))
-        if (!g.unchanged) g,
-    ];
-    final byId = {for (final g in show.groups) g.id: g};
-    final explained = <String, Set<DeviceParameter>>{};
+  /// Member volume, mute and group bands that the groups [scene] changes
+  /// explain, per amp id (these count as the group only).
+  Map<String, Set<DeviceParameter>> _explained(ShowScene scene) {
+    final byId = {for (final g in session()?.show.groups ?? const <ShowGroup>[]) g.id: g};
+    final out = <String, Set<DeviceParameter>>{};
     for (final sg in scene.groups) {
       final cur = byId[sg.id];
-      if (cur == null) continue;
-      if (_groupChange(cur, sg).unchanged) continue;
+      if (cur == null || _groupChange(cur, sg).unchanged) continue;
       for (final m in {...cur.members, ...sg.members}) {
-        final set = explained.putIfAbsent(m.ampId, () => {});
+        final set = out.putIfAbsent(m.ampId, () => {});
         set
           ..add(DeviceParameter.volume(m.channel, m.io))
           ..add(DeviceParameter.mute(m.channel, m.io));
@@ -429,13 +463,102 @@ class SceneController extends ChangeNotifier {
         }
       }
     }
-    var values = 0;
-    var amps = 0;
-    for (final a in show.amps) {
+    return out;
+  }
+
+  /// Per amp of the show with a fitting snapshot: the differences of
+  /// [scene] to now (the amp's read-back or the show's snapshot).
+  Iterable<(ShowAmp, AmpDiff)> _diffs(ShowScene scene) sync* {
+    for (final a in session()?.show.amps ?? const <ShowAmp>[]) {
       final snap = scene.amps[a.id];
       final cur = _current(a);
       if (snap == null || cur == null || snap.platform != a.platform) continue;
-      final d = ShowDiff.compare(snap, cur);
+      yield (a, ShowDiff.compare(snap, cur));
+    }
+  }
+
+  /// Single values recalling [scene] changes, outside what its group
+  /// changes explain (recall dialog "Einzelwerte", DECISIONS 8). Fields
+  /// without a parameter of their own are not listed (they are counted in
+  /// [differenceOf]).
+  List<SceneValueChange> valueChanges(ShowScene scene) {
+    final explained = _explained(scene);
+    return [
+      for (final (a, d) in _diffs(scene))
+        for (final p in d.parameters)
+          if (!p.notTaken &&
+              p.parameter != DeviceParameter.sceneName &&
+              !(explained[a.id]?.contains(p.parameter) ?? false))
+            SceneValueChange(
+              ampId: a.id,
+              ampLabel: a.label,
+              host: a.host,
+              parameter: p.parameter,
+              now: p.deviceValue,
+              scene: p.showValue,
+            ),
+    ];
+  }
+
+  /// What recalling [scene] would make less safe: a limiter that rises or
+  /// goes off, a high-pass that goes off (level 3, DECISIONS 8; same rule
+  /// as the .sd import).
+  List<SceneDanger> dangers(ShowScene scene) {
+    final out = <SceneDanger>[];
+    for (final (a, d) in _diffs(scene)) {
+      final byParam = {for (final p in d.parameters) p.parameter: p};
+      for (var ch = 0; ch < DeviceParameter.channelCount; ch++) {
+        for (final peak in const [false, true]) {
+          final bypass =
+              byParam[DeviceParameter.limiter(
+                peak ? ParameterKind.peakBypass : ParameterKind.rmsBypass,
+                ch,
+              )];
+          final threshold =
+              byParam[DeviceParameter.limiter(
+                peak ? ParameterKind.peakThreshold : ParameterKind.rmsThreshold,
+                ch,
+              )];
+          if (bypass != null && bypass.deviceValue == false && bypass.showValue == true) {
+            out.add(SceneDanger(ampLabel: a.label, channel: ch, peak: peak, limiterOff: true));
+            continue;
+          }
+          final nowOff = bypass?.deviceValue == true;
+          if (threshold != null && !nowOff) {
+            final from = threshold.deviceValue as double;
+            final to = threshold.showValue as double;
+            if (from.isFinite && to.isFinite && to > from + 0.05) {
+              out.add(SceneDanger(ampLabel: a.label, channel: ch, peak: peak, from: from, to: to));
+            }
+          }
+        }
+        final hp = byParam[DeviceParameter.filterBand(ch, ChannelIo.output, highPassSlot)];
+        if (hp != null) {
+          final from = hp.deviceValue as FilterBand;
+          final to = hp.showValue as FilterBand;
+          if (from.enabled && !to.enabled) {
+            out.add(SceneDanger(ampLabel: a.label, channel: ch, highPassOff: true));
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /// How [scene] differs from now, in the two kinds the live page and the
+  /// scenes page name (DECISIONS 7/8): group values (level, mute, group
+  /// EQ) and other values in the amps. Values a changed group explains
+  /// (its members' level, mute and group bands) count as the group only.
+  SceneDifference differenceOf(ShowScene scene) {
+    if (session()?.show == null) return const SceneDifference();
+    final changes = [
+      for (final g in groupChanges(scene))
+        if (!g.unchanged) g,
+    ];
+    final explained = _explained(scene);
+    var values = 0;
+    var amps = 0;
+    for (final (a, d) in _diffs(scene)) {
       final skip = explained[a.id] ?? const <DeviceParameter>{};
       final n =
           d.parameters
@@ -576,6 +699,16 @@ class SceneController extends ChangeNotifier {
       out.removeWhere((i) => i < dir.slotCount && !dir[i].isEmpty);
     }
     return out;
+  }
+
+  /// Slots a new scene could take: free in every amp whose directory was
+  /// read and not used by a scene of the show.
+  int get freeSlotCount {
+    final used = {
+      for (final s in scenes)
+        if (s.slot != null) s.slot!,
+    };
+    return _freeSlots(slotCount).where((i) => !used.contains(i)).length;
   }
 
   /// The slot a new scene would get, for the store dialog (shown from 1).
