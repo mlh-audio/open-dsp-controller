@@ -2917,8 +2917,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupDeleteBody =>
-      'The channels keep their current values on the amps. The group EQ bands keep their values.';
+  String groupDeleteBody(String names) {
+    return '$names keep their current values on the amp, including level and the group EQ bands. Only the shared control goes away.';
+  }
 
   @override
   String get groupLevel => 'Group level';
@@ -2967,8 +2968,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupRetry => 'Retry';
 
   @override
-  String get groupNoMembers =>
-      'No channels yet. Select channels on the overview and choose “Add to group”.';
+  String get groupNoMembers => 'No channels yet. “Add channels …” picks them on the overview.';
 
   @override
   String get groupNoMembersShort => 'No channels yet.';
@@ -2979,7 +2979,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupAddChannels => 'Add channels';
+  String get groupAddChannels => 'Add channels …';
 
   @override
   String get groupEq => 'Group EQ';
@@ -2999,19 +2999,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupEqNone => 'uses no bands';
 
   @override
-  String get groupEqBandCount => 'Bands for this group';
-
-  @override
   String get groupEqReserve => 'Choose bands';
-
-  @override
-  String groupEqSlots(String list) {
-    return 'Bands $list · change';
-  }
-
-  @override
-  String get groupEqInfo =>
-      'The group writes only its own bands. Crossover and the other bands stay per channel.';
 
   @override
   String get groupEqConflicts => 'Not written by the group';
@@ -3053,7 +3041,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupChooseBody(int count) {
-    return 'Choose up to $count. Bands in use stay untouched on those channels until you take them over.';
+    return 'Choose 1 to $count bands. Bands in use stay untouched on those channels until you take them over.';
   }
 
   @override
@@ -5416,4 +5404,150 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gateCopyNote =>
       'To use on other outputs: “Copy channel” at the top, then paste there.';
+
+  @override
+  String groupSubtitle(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+      zero: 'no channels',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+      zero: 'no amp',
+    );
+    return 'Group · $_temp0 in $_temp1';
+  }
+
+  @override
+  String pageConfirmedAt(String time) {
+    return 'confirmed by the amp $time';
+  }
+
+  @override
+  String get pageConfirmed => 'confirmed by the amp';
+
+  @override
+  String get pageSending => 'sending …';
+
+  @override
+  String get pageDeviating => 'values differ from the amp';
+
+  @override
+  String get pageShowOnly => 'only in the show';
+
+  @override
+  String get groupMenu => 'More for this group';
+
+  @override
+  String get groupRename => 'Rename …';
+
+  @override
+  String get groupRenameTitle => 'Rename group?';
+
+  @override
+  String get groupRenameConfirm => 'Rename';
+
+  @override
+  String get groupDeleteMenu => 'Delete group …';
+
+  @override
+  String get groupDeleteBodyEmpty => 'The group has no channels. Nothing changes on the amp.';
+
+  @override
+  String get groupDeleteUndo => 'Can be undone.';
+
+  @override
+  String get groupLevelTrailing => 'relative · spacing stays';
+
+  @override
+  String get groupChannels => 'Channels';
+
+  @override
+  String get groupColChannel => 'Channel';
+
+  @override
+  String get groupColAmpOutput => 'Amp · output';
+
+  @override
+  String get groupColChannelAmp => 'Channel · amp';
+
+  @override
+  String get groupColState => 'State';
+
+  @override
+  String get groupColEq => 'Group EQ';
+
+  @override
+  String groupMemberBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bands $list',
+      one: 'Band $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupMemberExcluded => 'left out';
+
+  @override
+  String groupMemberConflict(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bands $list in use',
+      one: 'band $list in use',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupMemberMenu(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get groupMemberOpen => 'Open channel';
+
+  @override
+  String get groupMemberLeaveOut => 'Leave out of the group EQ';
+
+  @override
+  String get groupMemberRemoveMenu => 'Remove from group';
+
+  @override
+  String groupEqUses(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bands $list',
+      one: 'band $list',
+    );
+    return 'uses $_temp0 of every channel';
+  }
+
+  @override
+  String get groupEqNoBands => 'uses no bands yet';
+
+  @override
+  String get groupEqChange => 'Change bands …';
+
+  @override
+  String get groupEqNote =>
+      'Crossover and the other bands stay per channel. In the channels the group bands are marked square and dotted. Curve computed, not measured.';
+
+  @override
+  String listAnd(String a, String b) {
+    return '$a and $b';
+  }
+
+  @override
+  String get groupColLevel => 'Level';
 }

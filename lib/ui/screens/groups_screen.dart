@@ -5,22 +5,26 @@ import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import '../widgets/app_dialog.dart';
+import '../widgets/dynamics_panels.dart' show LimiterReductionBar;
 import '../widgets/eq/eq_editor.dart' show EqTexts;
 import '../widgets/eq/eq_graph.dart';
 import '../widgets/group_widgets.dart';
-import '../widgets/inline_name.dart';
+import '../widgets/level_meter.dart';
 import '../widgets/operate_gate.dart';
+import '../widgets/page_parts.dart';
 import '../widgets/panel.dart';
 import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
 import 'channel_workspace_screen.dart';
 
-/// Groups (UI spec 6, addendum 6): without a selected group the list of
-/// groups and the groups proposed from channel names; with one its level
-/// (relative), mute, group EQ with reserved bands and conflicts, and the
-/// per-member result with `Retry`.
+/// Groups (design v4 DECISIONS 6, mac_50 / ipad_40): without a selected
+/// group the list of groups and the groups proposed from channel names;
+/// with one its page: Gruppenpegel (relative), Kanäle (signal, state,
+/// level, M, group EQ per channel) and Gruppen-EQ. Name, "…" menu and the
+/// confirmation line sit in the top bar.
 class GroupsScreen extends StatelessWidget {
   const GroupsScreen({
     super.key,
@@ -43,53 +47,23 @@ class GroupsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final groups = controller.groups;
     final g = groupId == null ? null : groups.group(groupId!);
+    final gap = SizedBox(height: TouchLayout.of(context) ? AppSpace.l : AppSpace.m);
     return ListView(
       key: AppKeys.screenGroups,
       padding: const EdgeInsets.all(AppSpace.xl),
       children: g == null
           ? [_GroupList(controller: controller, onOpenGroup: onOpenGroup, onOverview: onOverview)]
           : [
-              _GroupHeader(controller: controller, group: g, onDeleted: () => onOpenGroup(null)),
-              const SizedBox(height: AppSpace.l),
-              LayoutBuilder(
-                builder: (context, c) {
-                  final level = _LevelCard(controller: controller, group: g);
-                  final members = _MembersCard(
-                    controller: controller,
-                    group: g,
-                    onOpenChannel: onOpenChannel,
-                    onOverview: onOverview,
-                  );
-                  final eq = _GroupEqCard(controller: controller, group: g);
-                  if (c.maxWidth < 760) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        level,
-                        const SizedBox(height: AppSpace.m),
-                        members,
-                        const SizedBox(height: AppSpace.m),
-                        eq,
-                      ],
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(width: 300, child: level),
-                          const SizedBox(width: AppSpace.m),
-                          Expanded(child: members),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.m),
-                      eq,
-                    ],
-                  );
-                },
+              _LevelCard(controller: controller, group: g),
+              gap,
+              _ChannelsCard(
+                controller: controller,
+                group: g,
+                onOpenChannel: onOpenChannel,
+                onOverview: onOverview,
               ),
+              gap,
+              _GroupEqCard(controller: controller, group: g),
             ],
     );
   }
@@ -224,205 +198,6 @@ class _GroupList extends StatelessWidget {
   }
 }
 
-// -- Group page --------------------------------------------------------------------
-
-class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.controller, required this.group, required this.onDeleted});
-
-  final AppController controller;
-  final ShowGroup group;
-  final VoidCallback onDeleted;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final groups = controller.groups;
-    return Row(
-      children: [
-        Icon(Icons.layers_outlined, color: t.group),
-        const SizedBox(width: AppSpace.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              InlineName(
-                key: AppKeys.groupName,
-                fieldKey: AppKeys.groupNameInline,
-                value: group.name,
-                maxLength: 40,
-                semanticsLabel: l10n.groupNameSemantics(group.name),
-                style: AppText.screenTitle.copyWith(color: t.textPrimary),
-                onSubmit: (v) => groups.rename(group.id, v),
-              ),
-              Text(
-                '${l10n.groupMembersOnAmps(group.members.length, groups.ampCount(group))} · ${l10n.groupRelativeHint}',
-                style: AppText.label.copyWith(color: t.textTertiary),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          key: AppKeys.groupDelete,
-          tooltip: l10n.groupDelete,
-          icon: const Icon(Icons.delete_outline_rounded),
-          onPressed: () async {
-            final ok = await showDialog<bool>(
-              context: context,
-              builder: (context) => AppDialog(
-                title: Text(l10n.groupDeleteTitle(group.name)),
-                content: Text(l10n.groupDeleteBody),
-                actions: [
-                  TextButton(
-                    key: AppKeys.groupDeleteCancel,
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(l10n.cancel),
-                  ),
-                  FilledButton(
-                    key: AppKeys.groupDeleteConfirm,
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: Text(l10n.groupDelete),
-                  ),
-                ],
-              ),
-            );
-            if (ok != true) return;
-            groups.delete(group.id);
-            onDeleted();
-          },
-        ),
-      ],
-    );
-  }
-}
-
-/// Relative group level: value (exact entry), fader, `−1 / +1 dB`, mute.
-class GroupLevelControls extends StatefulWidget {
-  const GroupLevelControls({super.key, required this.controller, required this.group});
-
-  final AppController controller;
-  final ShowGroup group;
-
-  @override
-  State<GroupLevelControls> createState() => _GroupLevelControlsState();
-}
-
-class _GroupLevelControlsState extends State<GroupLevelControls> {
-  double? _drag;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final groups = widget.controller.groups;
-    final g = widget.group;
-    final busy = groups.isBusy(g.id);
-    final empty = g.members.isEmpty;
-    final value = _drag ?? g.volumeOffsetDb;
-    final muted = groups.mutedNow(g);
-    final clamped = g.members.where((m) => groups.statusOf(g, m).clamped).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: OperateAllowed(
-                child: SyncParameterField(
-                  key: AppKeys.groupOffset(g.id),
-                  label: l10n.groupLevel,
-                  semanticLabel: l10n.groupLevelSemantics(g.name),
-                  showLabel: false,
-                  value: value,
-                  state: busy || _drag != null
-                      ? ParameterSyncState.sending
-                      : ParameterSyncState.confirmed,
-                  unit: 'dB',
-                  min: groupOffsetRange.min,
-                  max: groupOffsetRange.max,
-                  enabled: !empty,
-                  valueStyle: AppText.displayValue,
-                  onSubmitted: (v) => groups.setVolume(g.id, v),
-                ),
-              ),
-            ),
-            OperateAllowed(
-              child: GroupMuteButton(
-                key: AppKeys.groupMute(g.id),
-                label: l10n.groupMuteSemantics(g.name),
-                muted: muted,
-                enabled: !empty,
-                onTap: () => groups.setMute(g.id, muted: muted != true),
-              ),
-            ),
-          ],
-        ),
-        OperateAllowed(
-          child: Semantics(
-            label: l10n.groupFaderSemantics(g.name),
-            child: Slider(
-              key: AppKeys.groupFader(g.id),
-              value: value.clamp(groupOffsetRange.min, groupOffsetRange.max),
-              min: groupOffsetRange.min,
-              max: groupOffsetRange.max,
-              onChangeStart: empty
-                  ? null
-                  : (v) {
-                      groups.beginVolume(g.id);
-                      setState(() => _drag = (v * 2).round() / 2);
-                    },
-              onChanged: empty
-                  ? null
-                  : (v) {
-                      final step = (v * 2).round() / 2;
-                      if (step == _drag) return;
-                      setState(() => _drag = step);
-                      groups.setVolume(g.id, step, done: false);
-                    },
-              onChangeEnd: empty
-                  ? null
-                  : (v) {
-                      final step = (v * 2).round() / 2;
-                      setState(() => _drag = null);
-                      groups.setVolume(g.id, step);
-                    },
-            ),
-          ),
-        ),
-        Row(
-          children: [
-            OperateAllowed(
-              child: OutlinedButton(
-                key: AppKeys.groupMinus(g.id),
-                onPressed: empty ? null : () => groups.nudge(g.id, -1),
-                child: const Text('−1 dB'),
-              ),
-            ),
-            const SizedBox(width: AppSpace.s),
-            OperateAllowed(
-              child: OutlinedButton(
-                key: AppKeys.groupPlus(g.id),
-                onPressed: empty ? null : () => groups.nudge(g.id, 1),
-                child: const Text('+1 dB'),
-              ),
-            ),
-            const Spacer(),
-            Text(l10n.groupRelative, style: AppText.label.copyWith(color: t.textTertiary)),
-          ],
-        ),
-        if (clamped.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s),
-          Text(
-            l10n.groupClamped(clamped.map((m) => memberName(context, groups, m)).join(', ')),
-            key: AppKeys.groupClamped(g.id),
-            style: AppText.label.copyWith(color: t.deviating),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
 /// Group mute: on, off or mixed (members differ).
 class GroupMuteButton extends StatelessWidget {
   const GroupMuteButton({
@@ -477,6 +252,130 @@ class GroupMuteButton extends StatelessWidget {
   }
 }
 
+// -- Group page (design v4 DECISIONS 6, mac_50 / ipad_40) ----------------------
+
+/// The "…" next to the group name in the top bar: Umbenennen, Kanäle
+/// hinzufügen, Gruppe löschen (DECISIONS 6).
+class GroupMenuButton extends StatelessWidget {
+  const GroupMenuButton({
+    super.key,
+    required this.controller,
+    required this.group,
+    required this.onOverview,
+    required this.onDeleted,
+  });
+
+  final AppController controller;
+  final ShowGroup group;
+  final VoidCallback onOverview;
+  final VoidCallback onDeleted;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locked = controller.uiLocked;
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          key: AppKeys.groupMenuRename,
+          onPressed: locked ? null : () => renameGroup(context, controller, group),
+          child: Text(l10n.groupRename),
+        ),
+        MenuItemButton(
+          key: AppKeys.groupMenuAdd,
+          onPressed: locked ? null : onOverview,
+          child: Text(l10n.groupAddChannels),
+        ),
+        const Divider(height: 1),
+        MenuItemButton(
+          key: AppKeys.groupDelete,
+          onPressed: locked ? null : () => deleteGroup(context, controller, group, onDeleted),
+          child: Text(l10n.groupDeleteMenu, style: TextStyle(color: locked ? null : t.error)),
+        ),
+      ],
+      builder: (context, menu, _) => IconButton(
+        key: AppKeys.groupMenu,
+        tooltip: l10n.groupMenu,
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        icon: Icon(Icons.more_horiz_rounded, size: 20, color: t.textSecondary),
+      ),
+    );
+  }
+}
+
+/// "Gruppe umbenennen?" (menu or double click on the name).
+Future<void> renameGroup(BuildContext context, AppController c, ShowGroup g) async {
+  final l10n = context.l10n;
+  final name = await TextEntryDialog.open(
+    context,
+    TextEntryDialog(
+      title: l10n.groupRenameTitle,
+      label: l10n.groupNameLabel,
+      confirm: l10n.groupRenameConfirm,
+      initial: g.name,
+      fieldKey: AppKeys.groupNameField,
+      confirmKey: AppKeys.groupNameConfirm,
+    ),
+  );
+  if (name != null) c.groups.rename(g.id, name);
+}
+
+/// "Gruppe „Subs“ löschen?" (mac_50b): the channels keep their values; a
+/// data-only change that can be undone, so a plain blue button.
+Future<void> deleteGroup(
+  BuildContext context,
+  AppController c,
+  ShowGroup g,
+  VoidCallback onDeleted,
+) async {
+  final t = AppTokens.of(context);
+  final l10n = context.l10n;
+  final groups = c.groups;
+  final names = [for (final m in g.members) memberName(context, groups, m)];
+  final list = names.length < 2
+      ? names.join()
+      : l10n.listAnd(names.sublist(0, names.length - 1).join(', '), names.last);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => TouchButtons(
+      child: AppDialog(
+        title: Text(l10n.groupDeleteTitle(g.name)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(names.isEmpty ? l10n.groupDeleteBodyEmpty : l10n.groupDeleteBody(list)),
+              const SizedBox(height: AppSpace.m),
+              Text(l10n.groupDeleteUndo, style: AppText.label.copyWith(color: t.textTertiary)),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: AppKeys.groupDeleteCancel,
+            autofocus: true,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: AppKeys.groupDeleteConfirm,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.groupDelete),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok != true) return;
+  groups.delete(g.id);
+  onDeleted();
+}
+
+/// Gruppenpegel: value (exact entry), −1 / +1, linear slider −60 … +12 dB
+/// with scale, M (mac_50 top card).
 class _LevelCard extends StatelessWidget {
   const _LevelCard({required this.controller, required this.group});
   final AppController controller;
@@ -484,23 +383,124 @@ class _LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
     final l10n = context.l10n;
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionLabel(l10n.groupLevel),
-          const SizedBox(height: AppSpace.s),
-          GroupLevelControls(controller: controller, group: group),
-        ],
+    final touch = TouchLayout.of(context);
+    final groups = controller.groups;
+    final g = group;
+    final busy = groups.isBusy(g.id);
+    final empty = g.members.isEmpty;
+    final muted = groups.mutedNow(g);
+    final clamped = g.members.where((m) => groups.statusOf(g, m).clamped).toList();
+    final h = touch ? 44.0 : 30.0;
+    Widget step(Key key, String text, double delta) => OperateAllowed(
+      child: SizedBox(
+        height: h,
+        child: OutlinedButton(
+          key: key,
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size(touch ? 56 : 40, h),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+          ),
+          onPressed: empty ? null : () => groups.nudge(g.id, delta),
+          child: Text(text),
+        ),
       ),
+    );
+    return PageCard(
+      title: l10n.groupLevel,
+      trailing: Text(l10n.groupLevelTrailing, style: AppText.label.copyWith(color: t.textTertiary)),
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: touch ? 150 : 128,
+              child: OperateAllowed(
+                child: SyncParameterField(
+                  key: AppKeys.groupOffset(g.id),
+                  label: l10n.groupLevel,
+                  semanticLabel: l10n.groupLevelSemantics(g.name),
+                  showLabel: false,
+                  value: g.volumeOffsetDb,
+                  state: busy ? ParameterSyncState.sending : ParameterSyncState.confirmed,
+                  unit: 'dB',
+                  min: groupOffsetRange.min,
+                  max: groupOffsetRange.max,
+                  enabled: !empty,
+                  valueStyle: AppText.displayValue,
+                  onSubmitted: (v) => groups.setVolume(g.id, v),
+                ),
+              ),
+            ),
+            step(AppKeys.groupMinus(g.id), '−1', -1),
+            const SizedBox(width: AppSpace.xs),
+            step(AppKeys.groupPlus(g.id), '+1', 1),
+            const SizedBox(width: AppSpace.l),
+            Expanded(
+              child: OperateAllowed(
+                child: GroupLevelSlider(
+                  key: AppKeys.groupFader(g.id),
+                  value: g.volumeOffsetDb,
+                  min: groupOffsetRange.min,
+                  max: groupOffsetRange.max,
+                  semanticsLabel: l10n.groupFaderSemantics(g.name),
+                  enabled: !empty,
+                  touch: touch,
+                  onStart: () => groups.beginVolume(g.id),
+                  onChanged: (v) => groups.setVolume(g.id, v, done: false),
+                  onEnd: (v) => groups.setVolume(g.id, v),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.l),
+            OperateAllowed(
+              child: GroupMuteM(
+                key: AppKeys.groupMute(g.id),
+                label: l10n.groupMuteSemantics(g.name),
+                muted: muted,
+                enabled: !empty,
+                width: touch ? 64 : 48,
+                height: h,
+                onTap: () => groups.setMute(g.id, muted: muted != true),
+              ),
+            ),
+          ],
+        ),
+        if (clamped.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s),
+          Text(
+            l10n.groupClamped(clamped.map((m) => memberName(context, groups, m)).join(', ')),
+            key: AppKeys.groupClamped(g.id),
+            style: AppText.label.copyWith(color: t.deviating),
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _MembersCard extends StatelessWidget {
-  const _MembersCard({
+/// Column widths of the Kanäle table (mockup mac_50 / ipad_40).
+class _Cols {
+  const _Cols(this.touch, {this.narrow = false});
+  final bool touch;
+
+  /// iPad portrait, small windows: no signal column, tighter state and EQ.
+  final bool narrow;
+  double get name => 96;
+  double get signal => touch ? 110 : 90;
+  double get state => narrow ? 120 : (touch ? 200 : 176);
+  double get level => touch ? 80 : 70;
+  double get mute => touch ? 44 : 32;
+  double get eq => narrow ? 254 : (touch ? 290 : 280);
+  double get more => touch ? 44 : 30;
+  double get gap => touch ? 14 : 12;
+  double get row => touch ? 56 : 40;
+}
+
+/// Kanäle: one row per member with signal, state, level, M, group EQ and a
+/// "…" (Kanal öffnen, aus Gruppen-EQ herausnehmen, aus Gruppe entfernen).
+class _ChannelsCard extends StatelessWidget {
+  const _ChannelsCard({
     required this.controller,
     required this.group,
     required this.onOpenChannel,
@@ -516,121 +516,454 @@ class _MembersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
+    final touch = TouchLayout.of(context);
     final groups = controller.groups;
     final g = group;
     final failed = groups.failedCount(g);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final head = AppText.label.copyWith(color: t.textTertiary, fontWeight: FontWeight.w600);
+    Widget h(String s, double w, {TextAlign a = TextAlign.left}) => SizedBox(
+      width: w,
+      child: Text(s, style: head, textAlign: a, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+    return PageCard(
+      title: l10n.groupChannels,
+      trailing: Wrap(
+        spacing: AppSpace.s,
         children: [
-          SectionLabel(
-            l10n.groupMembers,
-            trailing: failed == 0
-                ? null
-                : TextButton(
-                    key: AppKeys.groupRetryAll(g.id),
-                    onPressed: () => groups.retryFailed(g.id),
-                    child: Text(l10n.groupRetryAll(failed)),
-                  ),
+          if (failed > 0)
+            TextButton(
+              key: AppKeys.groupRetryAll(g.id),
+              onPressed: () => groups.retryFailed(g.id),
+              child: Text(l10n.groupRetryAll(failed)),
+            ),
+          OutlinedButton.icon(
+            key: AppKeys.groupAddChannels(g.id),
+            onPressed: onOverview,
+            icon: const Icon(Icons.add_rounded, size: 16),
+            label: Text(l10n.groupAddChannels),
           ),
-          const SizedBox(height: AppSpace.s),
-          if (g.members.isEmpty)
-            Text(l10n.groupNoMembers, style: AppText.body.copyWith(color: t.textSecondary)),
-          for (final m in g.members)
-            Builder(
-              builder: (context) {
-                final status = groups.statusOf(g, m);
-                final (word, color) = memberStateText(context, status);
-                final d = groups.deviceOf(m);
-                final vol = d?.volume(m.channel, m.io);
-                final host = groups.hostOf(m);
-                final key = '${host ?? m.ampId}_${m.io.name}${m.channel}';
-                return SizedBox(
-                  key: AppKeys.groupMember(g.id, key),
-                  height: 44,
-                  child: Row(
+        ],
+      ),
+      children: [
+        if (g.members.isEmpty)
+          Text(l10n.groupNoMembers, style: AppText.body.copyWith(color: t.textSecondary))
+        else
+          LayoutBuilder(
+            builder: (context, box) {
+              // Narrow window: the signal meter goes first.
+              final showSignal = box.maxWidth >= 820;
+              final cols = _Cols(touch, narrow: !showSignal);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Expanded(
-                        flex: 3,
-                        child: InkWell(
-                          onTap: host == null || d?.parameters?.store.image == null
-                              ? null
-                              : () => onOpenChannel(host, WorkspaceChannel(m.io, m.channel)),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                memberName(context, groups, m),
-                                style: AppText.body.copyWith(
-                                  color: t.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                memberPlace(context, groups, m),
-                                style: AppText.label.copyWith(color: t.textTertiary),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 72,
-                        child: Text(
-                          vol == null ? '–' : '${formatNumber(vol, locale, decimals: 1)} dB',
-                          textAlign: TextAlign.right,
-                          style: AppText.value.copyWith(color: t.textPrimary),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpace.m),
-                      Expanded(
-                        flex: 3,
-                        child: Semantics(
-                          key: AppKeys.groupMemberState(g.id, key),
-                          label: word,
-                          excludeSemantics: true,
-                          child: Text(
-                            status.clamped ? '$word · ${l10n.memberClamped}' : word,
-                            style: AppText.label.copyWith(color: color),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      if (status.state == MemberState.failed ||
-                          status.state == MemberState.deviating)
-                        TextButton(
-                          key: AppKeys.groupMemberRetry(g.id, key),
-                          onPressed: () => groups.retry(g.id, m),
-                          child: Text(l10n.groupRetry),
-                        ),
-                      IconButton(
-                        key: AppKeys.groupMemberRemove(g.id, key),
-                        tooltip: l10n.groupMemberRemove(memberName(context, groups, m)),
-                        iconSize: 16,
-                        onPressed: () => groups.removeMember(g.id, m),
-                        icon: const Icon(Icons.close_rounded),
-                      ),
+                      if (touch)
+                        Expanded(child: h(l10n.groupColChannelAmp, 10))
+                      else ...[
+                        h(l10n.groupColChannel, cols.name),
+                        Expanded(child: h(l10n.groupColAmpOutput, 10)),
+                      ],
+                      if (showSignal) ...[
+                        h(l10n.colSignal, cols.signal),
+                        SizedBox(width: cols.gap),
+                      ],
+                      h(l10n.groupColState, cols.state),
+                      h(l10n.groupColLevel, cols.level, a: TextAlign.right),
+                      SizedBox(width: cols.gap),
+                      h(l10n.colMute, cols.mute, a: TextAlign.center),
+                      SizedBox(width: cols.gap),
+                      h(l10n.groupColEq, cols.eq),
+                      SizedBox(width: cols.more),
                     ],
                   ),
+                  const SizedBox(height: AppSpace.xs),
+                  for (final (i, m) in g.members.indexed) ...[
+                    if (i > 0) Divider(height: 1, thickness: 1, color: t.borderHairline),
+                    _MemberRow(
+                      controller: controller,
+                      group: g,
+                      member: m,
+                      cols: cols,
+                      showSignal: showSignal,
+                      onOpenChannel: onOpenChannel,
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _MemberRow extends StatelessWidget {
+  const _MemberRow({
+    required this.controller,
+    required this.group,
+    required this.member,
+    required this.cols,
+    required this.showSignal,
+    required this.onOpenChannel,
+  });
+
+  final AppController controller;
+  final ShowGroup group;
+  final GroupMember member;
+  final _Cols cols;
+  final bool showSignal;
+  final void Function(String host, WorkspaceChannel channel) onOpenChannel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final touch = cols.touch;
+    final groups = controller.groups;
+    final g = group;
+    final m = member;
+    final status = groups.statusOf(g, m);
+    final d = groups.deviceOf(m);
+    final host = groups.hostOf(m);
+    final key = '${host ?? m.ampId}_${m.io.name}${m.channel}';
+    final name = memberName(context, groups, m);
+    final vol = d?.volume(m.channel, m.io);
+    final readable = host != null && d?.parameters?.store.image != null;
+    final offline = controller.mode == AppMode.offline || status.state == MemberState.offline;
+    final place = touch
+        ? [?d?.displayName.replaceFirst('Demo ', ''), l10n.channel(m.io, m.channel)].join(' · ')
+        : [
+            ?d?.displayName,
+            m.io == ChannelIo.output
+                ? l10n.channelOutLong(m.channel + 1)
+                : l10n.channel(m.io, m.channel),
+          ].join(' · ');
+
+    ChannelTelemetry? tel() {
+      final x = d?.telemetry;
+      if (offline || m.io != ChannelIo.output || x == null || x.channels.length <= m.channel) {
+        return null;
+      }
+      return x.channels[m.channel];
+    }
+
+    Widget live(Widget Function(ChannelTelemetry? tel) build) => d == null
+        ? build(null)
+        : ListenableBuilder(
+            listenable: d.telemetryListenable,
+            builder: (context, _) => build(tel()),
+          );
+
+    final nameText = Text(
+      name,
+      style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
+    );
+    final placeText = Text(
+      place,
+      style: (touch ? AppText.label : AppText.body).copyWith(color: t.textSecondary),
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
+    );
+
+    // Zustand: a write problem first (with Wiederholen), else what the
+    // channel does (limiter acting, status of the amp).
+    final (word, color) = memberStateText(context, status);
+    final problem = status.state != MemberState.confirmed;
+    final stateCell = Semantics(
+      key: AppKeys.groupMemberState(g.id, key),
+      label: problem ? word : null,
+      child: problem
+          ? Row(
+              children: [
+                StatusIcon(
+                  statusLook(switch (status.state) {
+                    MemberState.failed => StatusLevel.error,
+                    MemberState.offline => StatusLevel.offline,
+                    MemberState.sending => StatusLevel.sending,
+                    _ => StatusLevel.warning,
+                  }, t),
+                  size: 13,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    status.clamped ? '$word · ${l10n.memberClamped}' : word,
+                    style: AppText.label.copyWith(color: color),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+                if (status.state == MemberState.failed || status.state == MemberState.deviating)
+                  TextButton(
+                    key: AppKeys.groupMemberRetry(g.id, key),
+                    onPressed: () => groups.retry(g.id, m),
+                    child: Text(l10n.groupRetry),
+                  ),
+              ],
+            )
+          : live((x) {
+              if (x == null) {
+                return Text(
+                  status.clamped ? '$word · ${l10n.memberClamped}' : word,
+                  style: AppText.label.copyWith(color: t.textSecondary),
                 );
-              },
-            ),
-          const SizedBox(height: AppSpace.s),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              key: AppKeys.groupAddChannels(g.id),
-              onPressed: onOverview,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(l10n.groupAddChannels),
+              }
+              final gr = x.limiterReductionDb ?? 0;
+              if (gr < LimiterReductionBar.activeBelowDb) {
+                return Row(
+                  children: [
+                    StatusIcon(statusLook(StatusLevel.warning, t), size: 13),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        l10n.limiterReducing('${formatNumber(gr, locale, decimals: 1)} dB'),
+                        style: AppText.label.copyWith(color: t.textPrimary),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Align(alignment: Alignment.centerLeft, child: ChannelStatusChip(x.status));
+            }),
+    );
+
+    final signal = live(
+      (x) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DbfsMeter(
+            key: AppKeys.groupMemberMeter(g.id, key),
+            dbfs: x?.signalDbfs,
+            stale: offline,
+            clip: x?.status.condition == ChannelCondition.clip,
+            height: touch ? 7 : 5,
+            semanticsLabel: l10n.meterSemantics(name),
+          ),
+          Text(
+            switch (x?.signalDbfs) {
+              final v? when v.isFinite => '${formatNumber(v, locale, decimals: 0)} dBFS',
+              _ => '– dBFS',
+            },
+            style: AppText.label.copyWith(
+              fontSize: touch ? 10.5 : 9.5,
+              color: t.textTertiary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
+      ),
+    );
+
+    // Gruppen-EQ of this member: its bands, "herausgenommen" with the way
+    // back, or the bands it cannot give (in use).
+    final slots = List.of(g.peqSlots)..sort();
+    final owned = [
+      for (final s in slots)
+        if (g.owns(m, s)) s,
+    ];
+    final busySlots = [
+      for (final s in slots)
+        if (g.isConflict(m, s)) s,
+    ];
+    final excluded = g.peqExcluded.contains(m);
+    final eqText = AppText.body.copyWith(color: t.textSecondary);
+    final Widget eqCell;
+    if (slots.isEmpty) {
+      eqCell = Text('–', style: eqText);
+    } else if (excluded) {
+      eqCell = Row(
+        children: [
+          Flexible(
+            child: Text(
+              l10n.groupMemberExcluded,
+              style: AppText.label.copyWith(color: t.textTertiary),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
+          const SizedBox(width: AppSpace.s),
+          OutlinedButton(
+            key: AppKeys.groupTakeBackIn(g.id, key),
+            onPressed: () => groups.setExcluded(g.id, m, excluded: false),
+            child: Text(l10n.groupTakeBackIn),
+          ),
+        ],
+      );
+    } else {
+      eqCell = Text.rich(
+        TextSpan(
+          children: [
+            if (owned.isNotEmpty)
+              TextSpan(text: l10n.groupMemberBands(owned.length, owned.join(', '))),
+            if (owned.isNotEmpty && busySlots.isNotEmpty) const TextSpan(text: ' · '),
+            if (busySlots.isNotEmpty)
+              TextSpan(
+                text: l10n.groupMemberConflict(busySlots.length, busySlots.join(', ')),
+                style: TextStyle(color: t.deviating),
+              ),
+          ],
+        ),
+        style: eqText,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
+      );
+    }
+
+    final mutedNow = d?.muted(m.channel, m.io);
+    final menu = MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          key: AppKeys.groupMemberOpen(g.id, key),
+          onPressed: readable ? () => onOpenChannel(host, WorkspaceChannel(m.io, m.channel)) : null,
+          child: Text(l10n.groupMemberOpen),
+        ),
+        if (slots.isNotEmpty && !excluded)
+          MenuItemButton(
+            key: AppKeys.groupMemberLeaveOut(g.id, key),
+            onPressed: controller.uiLocked
+                ? null
+                : () => groups.setExcluded(g.id, m, excluded: true),
+            child: Text(l10n.groupMemberLeaveOut),
+          ),
+        const Divider(height: 1),
+        MenuItemButton(
+          key: AppKeys.groupMemberRemove(g.id, key),
+          onPressed: controller.uiLocked ? null : () => groups.removeMember(g.id, m),
+          child: Text(l10n.groupMemberRemoveMenu),
+        ),
+      ],
+      builder: (context, menu, _) => IconButton(
+        key: AppKeys.groupMemberMenu(g.id, key),
+        tooltip: l10n.groupMemberMenu(name),
+        visualDensity: touch ? null : VisualDensity.compact,
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        icon: Icon(Icons.more_horiz_rounded, size: 18, color: t.textSecondary),
+      ),
+    );
+
+    return SizedBox(
+      key: AppKeys.groupMember(g.id, key),
+      height: cols.row,
+      child: Row(
+        children: [
+          if (touch)
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [nameText, placeText],
+              ),
+            )
+          else ...[
+            SizedBox(width: cols.name, child: nameText),
+            Expanded(child: placeText),
+          ],
+          if (showSignal) ...[
+            SizedBox(width: cols.signal - AppSpace.s, child: signal),
+            SizedBox(width: cols.gap + AppSpace.s),
+          ],
+          SizedBox(width: cols.state, child: stateCell),
+          SizedBox(
+            width: cols.level,
+            child: Text(
+              vol == null ? '–' : '${formatOffset(context, vol)} dB',
+              textAlign: TextAlign.right,
+              style: AppText.value.copyWith(color: t.textPrimary),
+            ),
+          ),
+          SizedBox(width: cols.gap),
+          SizedBox(
+            width: cols.mute,
+            child: OperateAllowed(
+              child: _MemberMute(
+                muted: mutedNow,
+                enabled: d != null && d.controllable && mutedNow != null,
+                label: name,
+                touch: touch,
+                state:
+                    d?.stateOf(DeviceParameter.mute(m.channel, m.io)) ?? ParameterSyncState.unknown,
+                onTap: () => controller.fleet?.setParameter(
+                  d!.host,
+                  DeviceParameter.mute(m.channel, m.io),
+                  mutedNow != true,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: cols.gap),
+          SizedBox(width: cols.eq, child: eqCell),
+          SizedBox(width: cols.more, child: menu),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemberMute extends StatelessWidget {
+  const _MemberMute({
+    required this.muted,
+    required this.enabled,
+    required this.label,
+    required this.touch,
+    required this.state,
+    required this.onTap,
+  });
+
+  final bool? muted;
+  final bool enabled;
+  final String label;
+  final bool touch;
+  final ParameterSyncState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final on = muted == true;
+    final text = l10n.muteSemantics(
+      label,
+      on ? l10n.valueOn : l10n.valueOff,
+      l10n.parameterState(state),
+    );
+    return Semantics(
+      label: text,
+      button: true,
+      toggled: muted,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: text,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(AppRadii.control),
+          child: Container(
+            height: touch ? 40 : 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? t.mute : t.bgControl,
+              borderRadius: BorderRadius.circular(AppRadii.control),
+              border: Border.all(
+                color: state == ParameterSyncState.sending || state == ParameterSyncState.deviating
+                    ? parameterLook(state, t).color
+                    : (on ? t.mute : t.borderHairline),
+              ),
+            ),
+            child: Text(
+              l10n.colMute,
+              style: AppText.cardHeader.copyWith(
+                fontSize: touch ? 14 : 12,
+                color: on ? Colors.white : t.textSecondary,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -651,83 +984,233 @@ class _GroupEqCard extends StatelessWidget {
     final g = group;
     final slots = List.of(g.peqSlots)..sort();
     final empty = g.members.isEmpty;
-    final conflicts = g.peqConflicts.toList()..sort((a, b) => a.slot.compareTo(b.slot));
-    return Panel(
+    final conflicts = [
+      for (final c in g.peqConflicts.toList()..sort((a, b) => a.slot.compareTo(b.slot)))
+        if (!g.peqExcluded.contains(c.member)) c,
+    ];
+    final uses = slots.isEmpty
+        ? l10n.groupEqNoBands
+        : l10n.groupEqUses(
+            slots.length,
+            slots.length < 2
+                ? '${slots.single}'
+                : l10n.listAnd(slots.sublist(0, slots.length - 1).join(', '), '${slots.last}'),
+          );
+    return PageCard(
       key: AppKeys.groupEq(g.id),
-      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      title: l10n.groupEq,
+      trailing: Wrap(
+        spacing: AppSpace.m,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          SectionLabel(
-            l10n.groupEq,
-            trailing: Text(
-              l10n.groupEqReserved(g.peqBandCount),
-              style: AppText.label.copyWith(color: t.textTertiary),
+          Text(uses, style: AppText.label.copyWith(color: t.textSecondary)),
+          if (slots.isEmpty)
+            FilledButton.tonal(
+              key: AppKeys.groupEqReserve(g.id),
+              onPressed: empty ? null : () => groups.reserve(g.id),
+              child: Text(l10n.groupEqReserve),
+            )
+          else
+            OutlinedButton(
+              key: AppKeys.groupEqChoose(g.id),
+              onPressed: empty ? null : () => _chooseSlots(context, controller, g),
+              child: Text(l10n.groupEqChange),
             ),
-          ),
-          const SizedBox(height: AppSpace.s),
-          Wrap(
-            spacing: AppSpace.m,
-            runSpacing: AppSpace.s,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(l10n.groupEqBandCount, style: AppText.body.copyWith(color: t.textSecondary)),
-              SegmentedButton<int>(
-                key: AppKeys.groupEqCount(g.id),
-                showSelectedIcon: false,
-                segments: [
-                  for (var i = 1; i <= ShowGroup.maxPeqBandCount; i++)
-                    ButtonSegment(value: i, label: Text('$i')),
-                ],
-                selected: {g.peqBandCount},
-                onSelectionChanged: (v) => groups.setBandCount(g.id, v.first),
-              ),
-              if (slots.isEmpty)
-                FilledButton.tonal(
-                  key: AppKeys.groupEqReserve(g.id),
-                  onPressed: empty ? null : () => groups.reserve(g.id),
-                  child: Text(l10n.groupEqReserve),
-                )
-              else
-                OutlinedButton(
-                  key: AppKeys.groupEqChoose(g.id),
-                  onPressed: empty ? null : () => _chooseSlots(context, controller, g),
-                  child: Text(l10n.groupEqSlots(slots.map((s) => '$s').join(', '))),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.s),
-          Text(
-            l10n.groupEqInfo,
-            key: AppKeys.groupEqInfo,
-            style: AppText.label.copyWith(color: t.textTertiary),
-          ),
-          if (slots.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.m),
-            for (final s in slots) _GroupBandRow(controller: controller, group: g, slot: s),
-            const SizedBox(height: AppSpace.s),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                l10n.eqComputedShort,
-                style: AppText.label.copyWith(color: t.textTertiary),
-              ),
-            ),
-            EqMiniCurve(response: groups.responseOf(g), height: 96),
-          ],
-          if (conflicts.isNotEmpty || g.peqExcluded.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.m),
-            Divider(color: t.borderHairline),
-            SectionLabel(l10n.groupEqConflicts, color: t.deviating),
-            const SizedBox(height: AppSpace.xs),
-            for (final c in conflicts)
-              if (!g.peqExcluded.contains(c.member))
-                _ConflictRow(controller: controller, group: g, conflict: c),
-            for (final m in g.peqExcluded)
-              _ExcludedRow(controller: controller, group: g, member: m),
-          ],
         ],
       ),
+      children: [
+        for (final s in slots) _GroupBandRow(controller: controller, group: g, slot: s),
+        if (slots.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s),
+          EqMiniCurve(response: groups.responseOf(g), height: 160, axes: true),
+        ],
+        if (conflicts.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.m),
+          for (final c in conflicts) _ConflictRow(controller: controller, group: g, conflict: c),
+        ],
+        const SizedBox(height: AppSpace.xs),
+        PageNote(l10n.groupEqNote, key: AppKeys.groupEqNote),
+      ],
+    );
+  }
+}
+
+/// A band of the group EQ in one row: `Band 7  [an]  Glocke  Frequenz [63 Hz]
+/// Gain [+2,0 dB]  Q [1,40]` (mac_50).
+class _GroupBandRow extends StatelessWidget {
+  const _GroupBandRow({required this.controller, required this.group, required this.slot});
+  final AppController controller;
+  final ShowGroup group;
+  final int slot;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final touch = TouchLayout.of(context);
+    final groups = controller.groups;
+    final g = group;
+    final b = groups.bandOf(g, slot);
+    final state = groups.isBusy(g.id) ? ParameterSyncState.sending : ParameterSyncState.confirmed;
+    final name = '${g.name} ${l10n.filterBand(slot)}';
+    void set({bool? on, int? type, double? f, double? gain, double? q}) => groups.setBand(
+      g.id,
+      slot,
+      FilterBand(
+        type: type ?? b.type,
+        enabled: on ?? b.enabled,
+        gainDb: gain ?? b.gainDb,
+        freqHz: f ?? b.freqHz,
+        q: q ?? b.q,
+      ),
+    );
+    final label = AppText.body.copyWith(color: t.textSecondary);
+    Widget well(Widget child, double w) => Container(
+      width: w,
+      height: touch ? 40 : 30,
+      alignment: Alignment.centerRight,
+      decoration: BoxDecoration(
+        color: t.bgWell,
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        border: Border.all(color: t.borderHairline),
+      ),
+      child: child,
+    );
+    final head = <Widget>[
+      SizedBox(
+        width: touch ? 80 : 64,
+        child: Text(
+          l10n.filterBand(slot),
+          style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500),
+        ),
+      ),
+      Semantics(
+        label: '$name, ${b.enabled ? l10n.valueOn : l10n.valueOff}',
+        toggled: b.enabled,
+        excludeSemantics: true,
+        child: Switch(
+          key: AppKeys.groupBandOn(g.id, slot),
+          value: b.enabled,
+          onChanged: (v) => set(on: v),
+        ),
+      ),
+      const SizedBox(width: AppSpace.m),
+      Semantics(
+        label: '$name ${l10n.eqType}, ${l10n.bandType(slot, b.type)}',
+        button: true,
+        excludeSemantics: true,
+        child: Container(
+          height: touch ? 40 : 30,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+          decoration: BoxDecoration(
+            color: t.bgControl,
+            borderRadius: BorderRadius.circular(AppRadii.control),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int>(
+              key: AppKeys.groupBandType(g.id, slot),
+              value: b.type,
+              isDense: true,
+              icon: Icon(Icons.unfold_more_rounded, size: 16, color: t.textSecondary),
+              onChanged: (v) => v == null ? null : set(type: v),
+              items: [
+                for (final p in const [PeqType.peaking, PeqType.lowShelf, PeqType.highShelf])
+                  DropdownMenuItem(
+                    value: p.code,
+                    child: Text(l10n.peqType(p), style: AppText.body),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
+    final fields = <Widget>[
+      Text(l10n.eqFreq, style: label),
+      const SizedBox(width: AppSpace.s),
+      well(
+        SyncParameterField(
+          key: AppKeys.groupBandFreq(g.id, slot),
+          label: l10n.eqFreq,
+          showLabel: false,
+          semanticLabel: '$name ${l10n.eqFreq}',
+          value: b.freqHz,
+          unit: 'Hz',
+          decimals: b.freqHz < 100 ? 1 : 0,
+          min: 10,
+          max: 24000,
+          state: state,
+          enabled: b.enabled,
+          onSubmitted: (v) => set(f: v),
+        ),
+        touch ? 128 : 120,
+      ),
+      const SizedBox(width: AppSpace.l),
+      Text(l10n.eqGain, style: label),
+      const SizedBox(width: AppSpace.s),
+      well(
+        SyncParameterField(
+          key: AppKeys.groupBandGain(g.id, slot),
+          label: l10n.eqGain,
+          showLabel: false,
+          semanticLabel: '$name ${l10n.eqGain}',
+          value: b.gainDb,
+          unit: 'dB',
+          min: -30,
+          max: 15,
+          dragStep: 0.5,
+          state: state,
+          enabled: b.enabled,
+          onSubmitted: (v) => set(gain: v),
+        ),
+        touch ? 116 : 108,
+      ),
+      const SizedBox(width: AppSpace.l),
+      Text(l10n.eqQ, style: label),
+      const SizedBox(width: AppSpace.s),
+      well(
+        SyncParameterField(
+          key: AppKeys.groupBandQ(g.id, slot),
+          label: l10n.eqQ,
+          showLabel: false,
+          semanticLabel: '$name ${l10n.eqQ}',
+          value: b.q,
+          decimals: 2,
+          min: 0.1,
+          max: 20,
+          dragStep: 0.05,
+          state: state,
+          enabled: b.enabled,
+          onSubmitted: (v) => set(q: v),
+        ),
+        touch ? 92 : 84,
+      ),
+    ];
+    final rowH = touch ? 56.0 : 42.0;
+    return LayoutBuilder(
+      key: AppKeys.groupBand(g.id, slot),
+      builder: (context, box) {
+        // Narrow (iPad portrait): the values go on a second line.
+        if (box.maxWidth >= 860) {
+          return SizedBox(
+            height: rowH,
+            child: Row(children: [...head, const Spacer(), ...fields]),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: rowH,
+              child: Row(children: head),
+            ),
+            SizedBox(
+              height: rowH,
+              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: fields),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -745,131 +1228,6 @@ String _bandSummary(BuildContext context, int slot, FilterBand b) {
     '${formatNumber(b.gainDb, locale, decimals: 1)} dB',
     'Q ${formatNumber(b.q, locale, decimals: 2)}',
   ].join(' · ');
-}
-
-class _GroupBandRow extends StatelessWidget {
-  const _GroupBandRow({required this.controller, required this.group, required this.slot});
-  final AppController controller;
-  final ShowGroup group;
-  final int slot;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final groups = controller.groups;
-    final g = group;
-    final b = groups.bandOf(g, slot);
-    final state = groups.isBusy(g.id) ? ParameterSyncState.sending : ParameterSyncState.confirmed;
-    final name = '${g.name} ${l10n.filterBand(slot)}';
-    void set({bool? on, int? type, double? f, double? gain, double? q}) => groups.setBand(
-      g.id,
-      slot,
-      FilterBand(
-        type: type ?? b.type,
-        enabled: on ?? b.enabled,
-        gainDb: gain ?? b.gainDb,
-        freqHz: f ?? b.freqHz,
-        q: q ?? b.q,
-      ),
-    );
-    return Padding(
-      key: AppKeys.groupBand(g.id, slot),
-      padding: const EdgeInsets.only(bottom: AppSpace.s),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 72,
-                child: Text(
-                  l10n.filterBand(slot),
-                  style: AppText.body.copyWith(color: t.group, fontWeight: FontWeight.w600),
-                ),
-              ),
-              Semantics(
-                label: '$name, ${b.enabled ? l10n.valueOn : l10n.valueOff}',
-                toggled: b.enabled,
-                excludeSemantics: true,
-                child: Switch(
-                  key: AppKeys.groupBandOn(g.id, slot),
-                  value: b.enabled,
-                  onChanged: (v) => set(on: v),
-                ),
-              ),
-              const SizedBox(width: AppSpace.m),
-              Semantics(
-                label: '$name ${l10n.eqType}, ${l10n.bandType(slot, b.type)}',
-                button: true,
-                excludeSemantics: true,
-                child: DropdownButton<int>(
-                  key: AppKeys.groupBandType(g.id, slot),
-                  value: b.type,
-                  isDense: true,
-                  underline: const SizedBox.shrink(),
-                  onChanged: (v) => v == null ? null : set(type: v),
-                  items: [
-                    for (final p in const [PeqType.peaking, PeqType.lowShelf, PeqType.highShelf])
-                      DropdownMenuItem(
-                        value: p.code,
-                        child: Text(l10n.peqType(p), style: AppText.body),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 72),
-            child: Wrap(
-              spacing: AppSpace.l,
-              runSpacing: AppSpace.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SyncParameterField(
-                  key: AppKeys.groupBandFreq(g.id, slot),
-                  label: l10n.eqFreq,
-                  semanticLabel: '$name ${l10n.eqFreq}',
-                  value: b.freqHz,
-                  unit: 'Hz',
-                  decimals: b.freqHz < 100 ? 1 : 0,
-                  min: 10,
-                  max: 24000,
-                  state: state,
-                  onSubmitted: (v) => set(f: v),
-                ),
-                SyncParameterField(
-                  key: AppKeys.groupBandGain(g.id, slot),
-                  label: l10n.eqGain,
-                  semanticLabel: '$name ${l10n.eqGain}',
-                  value: b.gainDb,
-                  unit: 'dB',
-                  min: -30,
-                  max: 15,
-                  dragStep: 0.5,
-                  state: state,
-                  onSubmitted: (v) => set(gain: v),
-                ),
-                SyncParameterField(
-                  key: AppKeys.groupBandQ(g.id, slot),
-                  label: l10n.eqQ,
-                  semanticLabel: '$name ${l10n.eqQ}',
-                  value: b.q,
-                  decimals: 2,
-                  min: 0.1,
-                  max: 20,
-                  dragStep: 0.05,
-                  state: state,
-                  onSubmitted: (v) => set(q: v),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ConflictRow extends StatelessWidget {
@@ -954,38 +1312,6 @@ class _ConflictRow extends StatelessWidget {
   }
 }
 
-class _ExcludedRow extends StatelessWidget {
-  const _ExcludedRow({required this.controller, required this.group, required this.member});
-  final AppController controller;
-  final ShowGroup group;
-  final GroupMember member;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final groups = controller.groups;
-    final host = groups.hostOf(member) ?? member.ampId;
-    final key = '${host}_${member.io.name}${member.channel}';
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpace.s,
-      children: [
-        Icon(Icons.remove_circle_outline, size: 16, color: t.textTertiary),
-        Text(
-          l10n.groupExcluded(memberName(context, groups, member)),
-          style: AppText.body.copyWith(color: t.textSecondary),
-        ),
-        TextButton(
-          key: AppKeys.groupTakeBackIn(group.id, key),
-          onPressed: () => groups.setExcluded(group.id, member, excluded: false),
-          child: Text(l10n.groupTakeBackIn),
-        ),
-      ],
-    );
-  }
-}
-
 /// Picks the reserved slots: per slot how many members use it.
 Future<void> _chooseSlots(BuildContext context, AppController controller, ShowGroup g) async {
   final groups = controller.groups;
@@ -993,7 +1319,7 @@ Future<void> _chooseSlots(BuildContext context, AppController controller, ShowGr
     context: context,
     builder: (context) => _SlotDialog(groups: groups, group: g),
   );
-  if (picked != null) await groups.reserve(g.id, picked);
+  if (picked != null) await groups.chooseSlots(g.id, picked);
 }
 
 class _SlotDialog extends StatefulWidget {
@@ -1021,7 +1347,7 @@ class _SlotDialogState extends State<_SlotDialog> {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final max = widget.group.peqBandCount;
+    const max = ShowGroup.maxPeqBandCount;
     return AppDialog(
       title: Text(l10n.groupChooseTitle),
       content: SizedBox(

@@ -2936,8 +2936,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get groupDeleteBody =>
-      'Die Kanäle behalten ihre aktuellen Werte auf den Amps. Die Bänder des Gruppen-EQ behalten ihre Werte.';
+  String groupDeleteBody(String names) {
+    return '$names behalten ihre aktuellen Werte auf dem Amp, auch Pegel und die Bänder des Gruppen-EQ. Nur die gemeinsame Steuerung fällt weg.';
+  }
 
   @override
   String get groupLevel => 'Gruppenpegel';
@@ -2987,7 +2988,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupNoMembers =>
-      'Noch keine Kanäle. Wähle Kanäle in der Übersicht und dann „Zu Gruppe hinzufügen“.';
+      'Noch keine Kanäle. „Kanäle hinzufügen …“ wählt sie in der Übersicht.';
 
   @override
   String get groupNoMembersShort => 'Noch keine Kanäle.';
@@ -2998,7 +2999,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get groupAddChannels => 'Kanäle hinzufügen';
+  String get groupAddChannels => 'Kanäle hinzufügen …';
 
   @override
   String get groupEq => 'Gruppen-EQ';
@@ -3018,19 +3019,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupEqNone => 'nutzt keine Bänder';
 
   @override
-  String get groupEqBandCount => 'Bänder für diese Gruppe';
-
-  @override
   String get groupEqReserve => 'Bänder wählen';
-
-  @override
-  String groupEqSlots(String list) {
-    return 'Bänder $list · ändern';
-  }
-
-  @override
-  String get groupEqInfo =>
-      'Die Gruppe schreibt nur ihre eigenen Bänder. Weiche und die anderen Bänder bleiben pro Kanal.';
 
   @override
   String get groupEqConflicts => 'Von der Gruppe nicht geschrieben';
@@ -3072,7 +3061,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String groupChooseBody(int count) {
-    return 'Wähle bis zu $count. Belegte Bänder bleiben auf diesen Kanälen unberührt, bis du sie übernimmst.';
+    return 'Wähle 1 bis $count Bänder. Belegte Bänder bleiben auf diesen Kanälen unberührt, bis du sie übernimmst.';
   }
 
   @override
@@ -5446,4 +5435,150 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get gateCopyNote =>
       'Auf andere Ausgänge übertragen: oben „Kanal kopieren“, dann dort einfügen.';
+
+  @override
+  String groupSubtitle(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle',
+      one: '1 Kanal',
+      zero: 'keine Kanäle',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+      zero: 'keinem Amp',
+    );
+    return 'Gruppe · $_temp0 in $_temp1';
+  }
+
+  @override
+  String pageConfirmedAt(String time) {
+    return 'am Amp bestätigt $time';
+  }
+
+  @override
+  String get pageConfirmed => 'am Amp bestätigt';
+
+  @override
+  String get pageSending => 'wird gesendet …';
+
+  @override
+  String get pageDeviating => 'Werte weichen vom Amp ab';
+
+  @override
+  String get pageShowOnly => 'nur in der Show';
+
+  @override
+  String get groupMenu => 'Mehr zu dieser Gruppe';
+
+  @override
+  String get groupRename => 'Umbenennen …';
+
+  @override
+  String get groupRenameTitle => 'Gruppe umbenennen?';
+
+  @override
+  String get groupRenameConfirm => 'Umbenennen';
+
+  @override
+  String get groupDeleteMenu => 'Gruppe löschen …';
+
+  @override
+  String get groupDeleteBodyEmpty => 'Die Gruppe hat keine Kanäle. Am Amp ändert sich nichts.';
+
+  @override
+  String get groupDeleteUndo => 'Lässt sich rückgängig machen.';
+
+  @override
+  String get groupLevelTrailing => 'relativ · Abstände bleiben';
+
+  @override
+  String get groupChannels => 'Kanäle';
+
+  @override
+  String get groupColChannel => 'Kanal';
+
+  @override
+  String get groupColAmpOutput => 'Amp · Ausgang';
+
+  @override
+  String get groupColChannelAmp => 'Kanal · Amp';
+
+  @override
+  String get groupColState => 'Zustand';
+
+  @override
+  String get groupColEq => 'Gruppen-EQ';
+
+  @override
+  String groupMemberBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bänder $list',
+      one: 'Band $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupMemberExcluded => 'herausgenommen';
+
+  @override
+  String groupMemberConflict(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bänder $list belegt',
+      one: 'Band $list belegt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupMemberMenu(String name) {
+    return 'Mehr zu $name';
+  }
+
+  @override
+  String get groupMemberOpen => 'Kanal öffnen';
+
+  @override
+  String get groupMemberLeaveOut => 'Aus Gruppen-EQ herausnehmen';
+
+  @override
+  String get groupMemberRemoveMenu => 'Aus Gruppe entfernen';
+
+  @override
+  String groupEqUses(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Band $list',
+      one: 'Band $list',
+    );
+    return 'nutzt $_temp0 jedes Kanals';
+  }
+
+  @override
+  String get groupEqNoBands => 'nutzt noch keine Bänder';
+
+  @override
+  String get groupEqChange => 'Bänder ändern …';
+
+  @override
+  String get groupEqNote =>
+      'Weiche und die anderen Bänder bleiben pro Kanal. In den Kanälen sind die Gruppen-Bänder eckig und gepunktet markiert. Kurve berechnet, nicht gemessen.';
+
+  @override
+  String listAnd(String a, String b) {
+    return '$a und $b';
+  }
+
+  @override
+  String get groupColLevel => 'Pegel';
 }
