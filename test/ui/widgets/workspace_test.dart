@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show DropdownButton, InkWell;
@@ -93,10 +95,13 @@ void main() {
     testApp('German workspace uses German numbers and words', (h) async {
       await h.openAmpPage(older);
       expect(find.bySemanticsLabel(RegExp(r'^Ein 1 Pegel, 0,0 dB, bestätigt$')), findsOneWidget);
-      expect(find.byKey(AppKeys.priorityFlow(older, 0)), findsOneWidget);
-      expect(find.bySemanticsLabel('Analog → AES → Analog'), findsOneWidget);
-      expect(find.text('Umschalten bei Signalausfall'), findsOneWidget);
       expect(find.text('Quellenabgleich'), findsOneWidget);
+    }, settings: const AppSettings(language: AppLanguage.german));
+
+    testApp('German failover card on the newer platform', (h) async {
+      await h.openAmpPage(newer);
+      expect(find.byKey(AppKeys.priorityFlow(newer, 0)), findsOneWidget);
+      expect(find.text('Umschalten bei Signalausfall'), findsOneWidget);
     }, settings: const AppSettings(language: AppLanguage.german));
 
     testApp('older platform offers analog and AES, no switching on signal loss', (h) async {
@@ -155,7 +160,7 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(h.device(older).writeBlock(DeviceParameter.rotaryLock), isNull);
       expect(h.device(newer).writeBlock(DeviceParameter.rotaryLock), isNull);
-      await h.controller.fleet!.setParameter(older, DeviceParameter.rotaryLock, true);
+      unawaited(h.controller.fleet!.setParameter(older, DeviceParameter.rotaryLock, true));
       await h.settle(const Duration(seconds: 2));
       expect(h.device(older).value(DeviceParameter.rotaryLock), isTrue);
     });

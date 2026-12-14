@@ -427,7 +427,7 @@ void main() {
       expect(
         () => ctl.setAll({
           DeviceParameter.volume(0, ChannelIo.output): -1.0,
-          DeviceParameter.source(0): 1,
+          DeviceParameter.priorityFirst(0): 1,
         }),
         throwsArgumentError,
       );
@@ -504,13 +504,8 @@ void main() {
       final sent = [for (final x in amp.applied) x.header.function];
       expect(sent.where((f) => f == FunctionCode.priorities), hasLength(1));
       expect(sent.where((f) => f == FunctionCode.gainMatching), hasLength(1));
-      // Fields the platform's import does not take and that have no single
-      // command are refused, not sent.
-      ParameterWriteResult? scene;
-      c.set(DeviceParameter.sceneName, 'x').then((x) => scene = x);
-      async.elapse(const Duration(seconds: 30));
-      expect(scene!.ok, isFalse);
-      expect(scene!.error, contains('sceneName'));
+      // The scene name is set by the firmware on recall: read only.
+      expect(() => c.set(DeviceParameter.sceneName, 'x'), throwsArgumentError);
       // The analog input, DEQ band and priority values are checked first.
       expect(() => c.set(DeviceParameter.analogInput(0), 4), throwsA(isA<ValidationException>()));
       expect(

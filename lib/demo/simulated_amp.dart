@@ -668,11 +668,14 @@ class SimulatedAmp {
       if (op == 2) {
         recalls++;
         final stored = presetSlots[slot];
+        // The rotary lock is not part of a scene (v118 emulator, E2).
+        final lock = image[33];
         if (stored == null) {
           image.fillRange(32, image.length, 0xFF);
         } else {
           image.setRange(32, image.length, stored, 32);
         }
+        image[33] = lock;
         final scene = Uint8List(32);
         final n = (presetNames[slot] ?? SceneDirectory.emptyName).codeUnits;
         scene.setRange(0, n.length, n);
