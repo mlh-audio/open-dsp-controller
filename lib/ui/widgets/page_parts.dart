@@ -292,10 +292,7 @@ class PreparedMark extends StatelessWidget {
       children: [
         Icon(Icons.edit_note_rounded, size: 15, color: t.accent),
         const SizedBox(width: 4),
-        Text(
-          context.l10n.fieldPrepared,
-          style: AppText.label.copyWith(color: t.accent),
-        ),
+        Text(context.l10n.fieldPrepared, style: AppText.label.copyWith(color: t.accent)),
       ],
     );
   }
