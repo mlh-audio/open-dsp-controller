@@ -9,7 +9,7 @@ import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
-import 'channel_copy.dart';
+import 'state_badges.dart';
 
 /// Speaker preset bar on an output page (addendum 4.4, mockup G3): the
 /// preset of this output, its lock, whether the Amp still matches it, and
@@ -40,116 +40,120 @@ class SpeakerPresetBar extends StatelessWidget {
         final p = lock?.preset;
         final diffs = p == null ? const <PresetDifference>[] : presets.differences(device, _ch, p);
         final can = device.controllable && !controller.uiLocked && controller.show != null;
-        return Container(
-          key: AppKeys.presetBar,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
-          decoration: BoxDecoration(
-            color: t.bgSurface,
-            borderRadius: BorderRadius.circular(AppRadii.control + 1),
-            border: Border.all(color: t.borderHairline),
-          ),
-          child: Wrap(
-            spacing: AppSpace.m,
-            runSpacing: AppSpace.s,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+        final locked = lock != null && lock.locked;
+        final label = AppText.body.copyWith(color: t.textSecondary);
+        // Design v4 (DECISIONS 4b, mockups mac_41 / mac_42d): one slim row
+        // under the chain. Locked: name, lock and whether the amp still
+        // matches, only "Entsperren" on the right.
+        final left = Wrap(
+          spacing: AppSpace.s,
+          runSpacing: AppSpace.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Icon(Icons.speaker_outlined, size: 16, color: t.textSecondary),
+            Text(l10n.presetBarTitle, style: label),
+            Text(
+              p?.name ?? l10n.presetNone,
+              key: AppKeys.presetName,
+              style: p == null
+                  ? label
+                  : AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+            ),
+            if (lock != null)
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Icon(Icons.speaker_outlined, size: 16, color: t.textSecondary),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${l10n.presetBarTitle}:',
-                    style: AppText.label.copyWith(color: t.textTertiary),
+                  Icon(
+                    locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                    size: 14,
+                    color: locked ? t.textSecondary : t.deviating,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   Text(
-                    p?.name ?? l10n.presetNone,
-                    key: AppKeys.presetName,
-                    style: AppText.body.copyWith(
-                      color: p == null ? t.textTertiary : t.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    locked ? l10n.presetStateLocked : l10n.presetStateUnlocked,
+                    key: AppKeys.presetState,
+                    style: AppText.body.copyWith(color: locked ? t.textSecondary : t.deviating),
                   ),
-                  if (lock != null) ...[
-                    const SizedBox(width: AppSpace.s),
-                    Icon(
-                      lock.locked ? Icons.lock_rounded : Icons.lock_open_rounded,
-                      size: 14,
-                      color: lock.locked ? t.textSecondary : t.deviating,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      lock.locked ? l10n.presetStateLocked : l10n.presetStateUnlocked,
-                      key: AppKeys.presetState,
-                      style: AppText.label.copyWith(
-                        color: lock.locked ? t.textSecondary : t.deviating,
-                      ),
-                    ),
+                  Text(' · ', style: label),
+                  if (diffs.isNotEmpty) ...[
+                    StatusIcon(statusLook(StatusLevel.warning, t), size: 14),
+                    const SizedBox(width: 4),
                   ],
+                  Text(
+                    diffs.isEmpty ? l10n.presetMatches : l10n.presetDiffers(diffs.length),
+                    key: AppKeys.presetDiff,
+                    style: AppText.body.copyWith(
+                      color: diffs.isEmpty ? t.textSecondary : t.deviating,
+                    ),
+                  ),
                 ],
               ),
-              if (p != null)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      diffs.isEmpty ? Icons.check_circle_outline : Icons.warning_amber_rounded,
-                      size: 14,
-                      color: diffs.isEmpty ? t.ok : t.deviating,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      diffs.isEmpty ? l10n.presetMatches : l10n.presetDiffers(diffs.length),
-                      key: AppKeys.presetDiff,
-                      style: AppText.label.copyWith(
-                        color: diffs.isEmpty ? t.textSecondary : t.deviating,
-                      ),
-                    ),
-                    if (diffs.isNotEmpty) ...[
-                      const SizedBox(width: AppSpace.s),
-                      TextButton(
-                        key: AppKeys.presetReapply,
-                        onPressed: can ? () => _apply(context, p) : null,
-                        child: Text(l10n.presetReapply),
-                      ),
-                    ],
-                  ],
-                ),
-              Wrap(
-                spacing: AppSpace.s,
-                runSpacing: AppSpace.xs,
-                children: [
-                  ToolChip(
-                    key: AppKeys.presetLoad,
-                    label: l10n.presetLoad,
-                    icon: Icons.library_books_outlined,
-                    onTap: can ? () => _load(context) : null,
-                  ),
-                  ToolChip(
-                    key: AppKeys.presetSave,
-                    label: l10n.presetSave,
-                    icon: Icons.save_outlined,
-                    onTap: can ? () => _save(context) : null,
-                  ),
-                  if (lock != null) ...[
-                    ToolChip(
-                      key: AppKeys.presetLockToggle,
-                      label: lock.locked ? l10n.presetUnlock : l10n.presetLock,
-                      icon: lock.locked ? Icons.lock_open_rounded : Icons.lock_rounded,
-                      onTap: can ? () => presets.setLocked(device.host, _ch, !lock.locked) : null,
-                    ),
-                    ToolChip(
-                      key: AppKeys.presetDetach,
-                      label: l10n.presetDetach,
-                      tooltip: l10n.presetDetachTip,
-                      icon: Icons.link_off_rounded,
-                      onTap: can ? () => presets.detach(device.host, _ch) : null,
-                    ),
-                  ],
-                ],
+          ],
+        );
+        final actions = Wrap(
+          spacing: AppSpace.s,
+          runSpacing: AppSpace.xs,
+          children: [
+            if (p != null && diffs.isNotEmpty)
+              TextButton(
+                key: AppKeys.presetReapply,
+                onPressed: can ? () => _apply(context, p) : null,
+                child: Text(l10n.presetReapply),
+              ),
+            if (!locked) ...[
+              OutlinedButton(
+                key: AppKeys.presetLoad,
+                onPressed: can ? () => _load(context) : null,
+                child: Text(l10n.presetLoad),
+              ),
+              OutlinedButton(
+                key: AppKeys.presetSave,
+                onPressed: can ? () => _save(context) : null,
+                child: Text(l10n.presetSave),
               ),
             ],
+            if (lock != null) ...[
+              OutlinedButton.icon(
+                key: AppKeys.presetLockToggle,
+                onPressed: can ? () => presets.setLocked(device.host, _ch, !lock.locked) : null,
+                icon: Icon(locked ? Icons.lock_open_rounded : Icons.lock_rounded, size: 15),
+                label: Text(locked ? l10n.presetUnlock : l10n.presetLock),
+              ),
+              if (!locked)
+                Tooltip(
+                  message: l10n.presetDetachTip,
+                  child: OutlinedButton(
+                    key: AppKeys.presetDetach,
+                    onPressed: can ? () => presets.detach(device.host, _ch) : null,
+                    child: Text(l10n.presetDetach),
+                  ),
+                ),
+            ],
+          ],
+        );
+        return Container(
+          key: AppKeys.presetBar,
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: t.borderHairline)),
+          ),
+          child: LayoutBuilder(
+            builder: (context, box) => box.maxWidth < 640
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      left,
+                      const SizedBox(height: AppSpace.s),
+                      actions,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: left),
+                      const SizedBox(width: AppSpace.m),
+                      actions,
+                    ],
+                  ),
           ),
         );
       },

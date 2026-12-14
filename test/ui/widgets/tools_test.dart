@@ -372,7 +372,11 @@ void main() {
       expect(presets.lockOf(host, subR)!.locked, isTrue);
       expect(find.text('matches the amp'), findsOneWidget);
 
+      // Locked: the bar offers only "Entsperren" (design v4, mac_42d).
+      expect(find.byKey(AppKeys.presetLoad), findsNothing);
+      expect(find.byKey(AppKeys.presetSave), findsNothing);
       // Delete from the library (asks first); the show keeps its copy.
+      await h.tap(find.byKey(AppKeys.presetLockToggle));
       await h.tap(find.byKey(AppKeys.presetLoad));
       await h.tap(find.byKey(AppKeys.presetDelete(p.id)));
       await h.tap(find.byKey(AppKeys.presetDeleteConfirm));

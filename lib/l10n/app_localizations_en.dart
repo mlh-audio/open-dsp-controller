@@ -5625,4 +5625,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dangerFooter =>
       'Esc cancels. Enter does nothing. Switching back on works instantly at any time.';
+
+  @override
+  String gateSummary(String value) {
+    return 'Threshold $value dB';
+  }
+
+  @override
+  String get gateExplain =>
+      'Mutes the output as soon as the signal falls below the threshold, so no hiss is heard in pauses.';
+
+  @override
+  String get gateFixedValue => 'fixed in the amp, about −84 dBFS';
+
+  @override
+  String get gateFixedNote => 'not adjustable on this amp';
+
+  @override
+  String get gateTimesFixed => 'Attack and release times are fixed in the amp.';
+
+  @override
+  String get gateThresholdUnverified =>
+      'The threshold is not yet checked on an amp. The amp does not report whether the gate is open or closed.';
+
+  @override
+  String get gateFixedUnverified =>
+      'The threshold is derived from the vendor software and not yet measured on an amp. The amp does not report whether the gate is open or closed.';
+
+  @override
+  String gateSubHint(String freq) {
+    return 'This output has a low-pass at $freq, so it is a sub. Better switch the gate off on subs, or quiet bass and decays get cut off.';
+  }
+
+  @override
+  String get gateTurnOff => 'Switch gate off';
+
+  @override
+  String get gateFactoryNote => 'After a factory reset the gate is on at every output.';
+
+  @override
+  String get gateCopyNote =>
+      'To use on other outputs: “Copy channel” at the top, then paste there.';
 }

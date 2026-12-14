@@ -407,6 +407,40 @@ void main() {
     );
 
     testApp(
+      'workspace gate $tag',
+      (h) async {
+        // Design v4 R7a (mockup mac_41b): Sub L on firmware 1.18 with the
+        // gate switched on: fixed threshold, sub hint with "Gate
+        // ausschalten", preset bar under the chain.
+        final host = DemoFleet.hosts[0];
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.noiseGate(host, 0)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_gate_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace gate threshold $tag',
+      (h) async {
+        // Firmware 1.19: threshold field and slider with scale (mac_41).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[3], 1)));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_gate_threshold_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace eq $tag',
       (h) async {
         // Output 3 of the first amp (Top L): crossover, three bands, phase.

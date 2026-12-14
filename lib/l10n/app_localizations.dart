@@ -8948,6 +8948,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Esc cancels. Enter does nothing. Switching back on works instantly at any time.'**
   String get dangerFooter;
+
+  /// No description provided for @gateSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold {value} dB'**
+  String gateSummary(String value);
+
+  /// No description provided for @gateExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutes the output as soon as the signal falls below the threshold, so no hiss is heard in pauses.'**
+  String get gateExplain;
+
+  /// No description provided for @gateFixedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'fixed in the amp, about −84 dBFS'**
+  String get gateFixedValue;
+
+  /// No description provided for @gateFixedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'not adjustable on this amp'**
+  String get gateFixedNote;
+
+  /// No description provided for @gateTimesFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Attack and release times are fixed in the amp.'**
+  String get gateTimesFixed;
+
+  /// No description provided for @gateThresholdUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold is not yet checked on an amp. The amp does not report whether the gate is open or closed.'**
+  String get gateThresholdUnverified;
+
+  /// No description provided for @gateFixedUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold is derived from the vendor software and not yet measured on an amp. The amp does not report whether the gate is open or closed.'**
+  String get gateFixedUnverified;
+
+  /// No description provided for @gateSubHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This output has a low-pass at {freq}, so it is a sub. Better switch the gate off on subs, or quiet bass and decays get cut off.'**
+  String gateSubHint(String freq);
+
+  /// No description provided for @gateTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch gate off'**
+  String get gateTurnOff;
+
+  /// No description provided for @gateFactoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'After a factory reset the gate is on at every output.'**
+  String get gateFactoryNote;
+
+  /// No description provided for @gateCopyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To use on other outputs: “Copy channel” at the top, then paste there.'**
+  String get gateCopyNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

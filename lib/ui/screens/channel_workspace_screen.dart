@@ -17,6 +17,7 @@ import '../widgets/device_panel.dart';
 import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
 import '../widgets/fir_panel.dart';
+import '../widgets/gate_page.dart';
 import '../widgets/matrix_panel.dart';
 import '../widgets/panel.dart';
 import '../widgets/routing_panel.dart';
@@ -320,10 +321,6 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
       ],
     };
     return [
-      if (ref.io == ChannelIo.output) ...[
-        const SizedBox(height: AppSpace.m),
-        SpeakerPresetBar(controller: widget.controller, device: device, channel: ref),
-      ],
       // Mac: channel bar, then the chain; iPad (touch): the chain first,
       // the bar under it (mockups mac_30 / ipad_18).
       ...() {
@@ -338,13 +335,18 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           dynamicEq: widget.dynamicEq,
           locked: locked,
         );
+        // Outputs: the speaker preset bar under the chain, on every output
+        // page (DECISIONS 4b, mockups mac_41 / mac_42).
+        final preset = ref.io == ChannelIo.output
+            ? SpeakerPresetBar(controller: widget.controller, device: device, channel: ref)
+            : null;
         return TouchLayout.of(context)
-            ? [const SizedBox(height: AppSpace.m), chain, bar]
-            : [const SizedBox(height: AppSpace.m), bar, chain];
+            ? [const SizedBox(height: AppSpace.m), chain, bar, ?preset]
+            : [const SizedBox(height: AppSpace.m), bar, chain, ?preset];
       }(),
       const SizedBox(height: AppSpace.l),
-      // The Quelle page brings its own cards (mockup mac_30).
-      if (block == ChainBlock.source)
+      // Pages with their own header and cards (mockups mac_30, mac_41).
+      if (_ownCards(block))
         KeyedSubtree(
           key: AppKeys.blockDetail(block.id),
           child: _blockBody(context, fleet, device, ref, block),
@@ -426,7 +428,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           ),
         );
       case ChainBlock.noiseGate:
-        return NoiseGatePanel(fleet: fleet, device: device, output: ref.index);
+        return GatePage(fleet: fleet, device: device, output: ref.index);
       case ChainBlock.dynamicEq:
         return DynamicEqPanel(fleet: fleet, device: device, output: ref.index);
       case ChainBlock.limiter:
@@ -451,6 +453,9 @@ extension on _ChannelWorkspaceScreenState {
     return lock != null && lock.limiter ? lock.preset.name : null;
   }
 }
+
+/// Blocks whose page draws its own header and cards (no outer panel).
+bool _ownCards(ChainBlock b) => b == ChainBlock.source || b == ChainBlock.noiseGate;
 
 bool _isEq(ChainBlock b) => b == ChainBlock.hpLp || b == ChainBlock.peq;
 
