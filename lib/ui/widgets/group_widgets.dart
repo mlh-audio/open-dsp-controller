@@ -1,6 +1,8 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
+import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
@@ -268,4 +270,258 @@ class GroupSuggestionTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Group mute as `M` (design v4, mac_50/51): red when every member is
+/// muted, half red when only some are (state "teilweise stumm", never
+/// colour alone: the semantics and tooltip say it).
+class GroupMuteM extends StatelessWidget {
+  const GroupMuteM({
+    super.key,
+    required this.label,
+    required this.muted,
+    required this.enabled,
+    required this.onTap,
+    this.width = 44,
+    this.height = 30,
+  });
+
+  final String label;
+
+  /// true all muted, false none, null mixed.
+  final bool? muted;
+  final bool enabled;
+  final VoidCallback onTap;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final on = muted == true;
+    final mixed = muted == null;
+    final state = on ? l10n.valueOn : (mixed ? l10n.groupMuteMixed : l10n.valueOff);
+    final radius = BorderRadius.circular(AppRadii.control);
+    return Semantics(
+      label: '$label, $state',
+      button: true,
+      toggled: muted,
+      enabled: enabled,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: '$label, $state',
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: radius,
+          child: Container(
+            width: width,
+            height: height,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: on ? t.mute : t.bgControl,
+              borderRadius: radius,
+              border: Border.all(color: on || mixed ? t.mute : t.borderHairline),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Mixed: the left half red (mockup mac_51 "Delay").
+                if (mixed)
+                  FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 0.5,
+                    child: ColoredBox(color: t.mute),
+                  ),
+                Center(
+                  child: Text(
+                    l10n.colMute,
+                    style: AppText.cardHeader.copyWith(
+                      fontSize: height >= 40 ? 15 : 13,
+                      color: on || mixed
+                          ? Colors.white
+                          : (enabled ? t.textSecondary : t.textSecondary.withValues(alpha: 0.5)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Linear group level slider −60 … +12 dB (design v4: group offset
+/// linear, scale with unit under it). Writes while dragging (the members
+/// follow live) and once more at the end (one undo step).
+class GroupLevelSlider extends StatefulWidget {
+  const GroupLevelSlider({
+    super.key,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.semanticsLabel,
+    required this.onStart,
+    required this.onChanged,
+    required this.onEnd,
+    this.enabled = true,
+    this.touch = false,
+  });
+
+  final double value;
+  final double min;
+  final double max;
+  final String semanticsLabel;
+  final VoidCallback onStart;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double> onEnd;
+  final bool enabled;
+  final bool touch;
+
+  static const List<double> marks = [-60, -36, -12, 0, 12];
+
+  @override
+  State<GroupLevelSlider> createState() => _GroupLevelSliderState();
+}
+
+class _GroupLevelSliderState extends State<GroupLevelSlider> {
+  static const double _inset = 12;
+  double? _drag;
+
+  double _pos(double v) => ((v - widget.min) / (widget.max - widget.min)).clamp(0.0, 1.0);
+  double _val(double p) => (((widget.min + p * (widget.max - widget.min)) * 2).round() / 2).clamp(
+    widget.min,
+    widget.max,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final w = widget;
+    final shown = _drag ?? w.value;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final trackTop = w.touch ? 6.0 : 2.0;
+    final sliderH = w.touch ? 32.0 : 24.0;
+    return Semantics(
+      label: w.semanticsLabel,
+      value: '${formatNumber(shown, locale, decimals: 1)} dB',
+      slider: true,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: sliderH + trackTop + 16,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth;
+            String mark(double v, int i) {
+              final n = v.round();
+              final s = n > 0 ? '+$n' : (n < 0 ? '−${-n}' : '0');
+              return i == 0 ? '$s dB' : s;
+            }
+
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: trackTop,
+                  height: sliderH,
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 3,
+                      activeTrackColor: t.textTertiary,
+                      inactiveTrackColor: t.bgControl,
+                      thumbColor: t.textPrimary,
+                      overlayShape: RoundSliderOverlayShape(overlayRadius: w.touch ? 22 : 14),
+                      thumbShape: RoundSliderThumbShape(enabledThumbRadius: w.touch ? 13 : 9),
+                      padding: const EdgeInsets.symmetric(horizontal: _inset),
+                    ),
+                    child: Slider(
+                      value: _pos(shown),
+                      onChangeStart: w.enabled
+                          ? (p) {
+                              w.onStart();
+                              setState(() => _drag = _val(p));
+                            }
+                          : null,
+                      onChanged: w.enabled
+                          ? (p) {
+                              final v = _val(p);
+                              if (v == _drag) return;
+                              setState(() => _drag = v);
+                              w.onChanged(v);
+                            }
+                          : null,
+                      onChangeEnd: w.enabled
+                          ? (p) {
+                              final v = _val(p);
+                              setState(() => _drag = null);
+                              w.onEnd(v);
+                            }
+                          : null,
+                    ),
+                  ),
+                ),
+                for (final (i, m) in GroupLevelSlider.marks.indexed)
+                  Positioned(
+                    top: trackTop + sliderH,
+                    left: i == 0
+                        ? _inset - 2
+                        : _inset + _pos(m) * (width - 2 * _inset) - (i == 4 ? 40 : 24),
+                    width: i == 0 ? 60 : 48,
+                    child: Text(
+                      mark(m, i),
+                      textAlign: i == 0
+                          ? TextAlign.left
+                          : (i == 4 ? TextAlign.right : TextAlign.center),
+                      style: AppText.label.copyWith(
+                        fontSize: w.touch ? 11 : 10,
+                        color: t.textTertiary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the values of several amps stand, for a page subtitle (design v4
+/// save model): `am Amp bestätigt 16:40` (latest confirmation), `wird
+/// gesendet …`, `Werte weichen vom Amp ab`; offline mode `nur in der Show`.
+/// Null without a reachable amp.
+String? pageConfirmation(BuildContext context, AppController c, Iterable<FleetDevice> devices) {
+  final l10n = context.l10n;
+  if (c.mode == AppMode.offline) return l10n.pageShowOnly;
+  final list = devices.where((d) => d.controllable).toList();
+  if (list.isEmpty) return null;
+  if (list.any((d) => d.health == FleetHealth.sending)) return l10n.pageSending;
+  if (list.any((d) => d.health == FleetHealth.deviating)) return l10n.pageDeviating;
+  DateTime? at;
+  for (final d in list) {
+    final x = d.confirmedAt;
+    if (x != null && (at == null || x.isAfter(at))) at = x;
+  }
+  if (at == null) return l10n.pageConfirmed;
+  return l10n.pageConfirmedAt(
+    DateFormat.Hm(Localizations.localeOf(context).toLanguageTag()).format(at.toLocal()),
+  );
+}
+
+/// `Gruppe · 2 Kanäle in 1 Amp · am Amp bestätigt 16:40` (mac_50 header).
+String groupSubtitle(BuildContext context, AppController c, ShowGroup g) {
+  final groups = c.groups;
+  final devices = {for (final m in g.members) ?groups.deviceOf(m)};
+  return [
+    context.l10n.groupSubtitle(g.members.length, groups.ampCount(g)),
+    ?pageConfirmation(context, c, devices),
+  ].join(' · ');
 }

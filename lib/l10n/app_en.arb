@@ -1746,7 +1746,7 @@
       }
     }
   },
-  "groupDeleteBody": "The channels keep their current values on the amps. The group EQ bands keep their values.",
+  "groupDeleteBody": "{names} keep their current values on the amp, including level and the group EQ bands. Only the shared control goes away.",
   "groupLevel": "Group level",
   "groupLevelSemantics": "{name} group level, relative",
   "@groupLevelSemantics": {
@@ -1794,7 +1794,7 @@
     }
   },
   "groupRetry": "Retry",
-  "groupNoMembers": "No channels yet. Select channels on the overview and choose “Add to group”.",
+  "groupNoMembers": "No channels yet. “Add channels …” picks them on the overview.",
   "groupNoMembersShort": "No channels yet.",
   "groupMemberRemove": "Remove {name} from the group",
   "@groupMemberRemove": {
@@ -1804,7 +1804,7 @@
       }
     }
   },
-  "groupAddChannels": "Add channels",
+  "groupAddChannels": "Add channels …",
   "groupEq": "Group EQ",
   "groupEqReserved": "{count, plural, =1{uses 1 band} other{uses {count} bands}}",
   "@groupEqReserved": {
@@ -1815,17 +1815,7 @@
     }
   },
   "groupEqNone": "uses no bands",
-  "groupEqBandCount": "Bands for this group",
   "groupEqReserve": "Choose bands",
-  "groupEqSlots": "Bands {list} · change",
-  "@groupEqSlots": {
-    "placeholders": {
-      "list": {
-        "type": "String"
-      }
-    }
-  },
-  "groupEqInfo": "The group writes only its own bands. Crossover and the other bands stay per channel.",
   "groupEqConflicts": "Not written by the group",
   "groupConflictInUse": "{name}: band {slot} is in use ({value}).",
   "@groupConflictInUse": {
@@ -1885,7 +1875,7 @@
   },
   "groupTakeBackIn": "Take back in",
   "groupChooseTitle": "Bands for the group EQ",
-  "groupChooseBody": "Choose up to {count}. Bands in use stay untouched on those channels until you take them over.",
+  "groupChooseBody": "Choose 1 to {count} bands. Bands in use stay untouched on those channels until you take them over.",
   "@groupChooseBody": {
     "placeholders": {
       "count": {
@@ -3747,125 +3737,140 @@
   "gateTurnOff": "Switch gate off",
   "gateFactoryNote": "After a factory reset the gate is on at every output.",
   "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there.",
-  "problemsEmptyBody": "{count, plural, =0{No amps in the show yet.} =1{The amp is connected, all values confirmed.} other{All {count} amps connected, all values confirmed.}}",
-  "@problemsEmptyBody": {
+  "groupSubtitle": "Group · {count, plural, =0{no channels} =1{1 channel} other{{count} channels}} in {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}",
+  "@groupSubtitle": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "problemsHintClick": "Click: go to the spot",
-  "problemsHintTap": "Choose: go to the spot",
-  "problemsSectionNow": "Now",
-  "problemsSectionRecent": "Came and went",
-  "problemsRecentTrail": "since you last looked",
-  "problemsSectionHints": "Hints",
-  "problemsHintsTrail": "not counted",
-  "problemsSectionResolved": "Recently solved",
-  "problemsRecentCount": "{count, plural, =1{1 came and went} other{{count} came and went}}",
-  "@problemsRecentCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "problemSeen": "Seen",
-  "problemFromTo": "{from} to {to}",
-  "@problemFromTo": {
-    "placeholders": {
-      "from": {
-        "type": "String"
       },
-      "to": {
-        "type": "String"
+      "amps": {
+        "type": "int"
       }
     }
   },
-  "problemToday": "today {time}",
-  "@problemToday": {
+  "pageConfirmedAt": "confirmed by the amp {time}",
+  "@pageConfirmedAt": {
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "problemBackOnline": "{amp} back online",
-  "@problemBackOnline": {
+  "pageConfirmed": "confirmed by the amp",
+  "pageSending": "sending …",
+  "pageDeviating": "values differ from the amp",
+  "pageShowOnly": "only in the show",
+  "groupMenu": "More for this group",
+  "groupRename": "Rename …",
+  "groupRenameTitle": "Rename group?",
+  "groupRenameConfirm": "Rename",
+  "groupDeleteMenu": "Delete group …",
+  "@groupDeleteBody": {
     "placeholders": {
-      "amp": {
+      "names": {
         "type": "String"
       }
     }
   },
-  "problemEnded": "{title} over",
-  "@problemEnded": {
+  "groupDeleteBodyEmpty": "The group has no channels. Nothing changes on the amp.",
+  "groupDeleteUndo": "Can be undone.",
+  "groupLevelTrailing": "relative · spacing stays",
+  "groupChannels": "Channels",
+  "groupColChannel": "Channel",
+  "groupColAmpOutput": "Amp · output",
+  "groupColChannelAmp": "Channel · amp",
+  "groupColState": "State",
+  "groupColEq": "Group EQ",
+  "groupMemberBands": "{count, plural, =1{Band {list}} other{Bands {list}}}",
+  "@groupMemberBands": {
     "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "problemSinceAgo": "since {time} ({minutes} min ago)",
-  "@problemSinceAgo": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "minutes": {
+      "count": {
         "type": "int"
+      },
+      "list": {
+        "type": "String"
       }
     }
   },
-  "problemChannelNamed": "{channel} “{name}”",
-  "@problemChannelNamed": {
+  "groupMemberExcluded": "left out",
+  "groupMemberConflict": "{count, plural, =1{band {list} in use} other{bands {list} in use}}",
+  "@groupMemberConflict": {
     "placeholders": {
-      "channel": {
-        "type": "String"
+      "count": {
+        "type": "int"
       },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMemberMenu": "More for {name}",
+  "@groupMemberMenu": {
+    "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "problemSupportSummary": "Code, IP, firmware",
-  "problemToChannel": "Go to channel",
-  "problemLoadLast": "Load last",
-  "problemChannelTemp": "Channel temperature",
-  "problemChLoadLostTitle": "Load lost",
-  "problemChLoadLostCause": "This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.",
-  "problemChLoadLostAction": "Check plug, cable and speaker on this output.",
-  "eventLogAll": "All",
-  "eventLogAllAmps": "All amps",
-  "eventLogColTime": "Time",
-  "eventLogColAmp": "Amp",
-  "eventLogColEvent": "Event",
-  "eventLogToday": "today, {date}",
-  "@eventLogToday": {
+  "groupMemberOpen": "Open channel",
+  "groupMemberLeaveOut": "Leave out of the group EQ",
+  "groupMemberRemoveMenu": "Remove from group",
+  "groupEqUses": "uses {count, plural, =1{band {list}} other{bands {list}}} of every channel",
+  "@groupEqUses": {
     "placeholders": {
-      "date": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
         "type": "String"
       }
     }
   },
+  "groupEqNoBands": "uses no bands yet",
+  "groupEqChange": "Change bands …",
+  "groupEqNote": "Crossover and the other bands stay per channel. In the channels the group bands are marked square and dotted. Curve computed, not measured.",
+  "listAnd": "{a} and {b}",
+  "@listAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "groupColLevel": "Level",
   "eventLogDone": "Done",
-  "evDeviceOffline": "Offline, no longer answering",
-  "@evWriteConfirmed": {
+  "@evWith": {
     "placeholders": {
-      "what": {
+      "text": {
+        "type": "String"
+      },
+      "value": {
         "type": "String"
       }
     }
   },
-  "@evWriteDeviating": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      }
-    }
-  },
+  "problemResendLimiterOff": "Sending again switches the limiter off: the speaker is no longer protected by it.",
+  "evBlockIdentify": "Identify",
+  "problemsSectionResolved": "Recently solved",
+  "problemsSectionNow": "Now",
+  "problemToday": "today {time}",
+  "problemLoadLast": "Load last",
+  "eventLogColEvent": "Event",
   "evWriteDeviatingValues": "{what}: value differs (sent {sent}, amp {amp})",
+  "@evAmpsFailed": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "problemSinceAgo": "since {time} ({minutes} min ago)",
   "@evWriteDeviatingValues": {
     "placeholders": {
       "what": {
@@ -3879,22 +3884,30 @@
       }
     }
   },
-  "@evWriteFailed": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      }
-    }
-  },
-  "evValues": "{count, plural, =1{1 value} other{{count} values}}",
-  "@evValues": {
+  "@problemsRecentCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "evNamed": "{text}: “{name}”",
+  "@problemFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@evChangedOnDevice": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "@evNamed": {
     "placeholders": {
       "text": {
@@ -3905,29 +3918,29 @@
       }
     }
   },
-  "evWith": "{text}: {value}",
-  "@evWith": {
+  "problemsHintTap": "Choose: go to the spot",
+  "problemsHintClick": "Click: go to the spot",
+  "evUnmuted": "unmuted",
+  "@eventLogToday": {
     "placeholders": {
-      "text": {
-        "type": "String"
-      },
-      "value": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "evAmpsFailed": "{text}, {count, plural, =1{1 amp not confirmed} other{{count} amps not confirmed}}",
-  "@evAmpsFailed": {
+  "problemChLoadLostTitle": "Load lost",
+  "@problemsEmptyBody": {
     "placeholders": {
-      "text": {
-        "type": "String"
-      },
       "count": {
         "type": "int"
       }
     }
   },
-  "evValuesDiffer": "{text}, {count, plural, =1{1 value differs} other{{count} values differ}}",
+  "evDeviceDeviating": "Values differ from what was sent",
+  "problemResendBypass": "Sending again bypasses the filters: crossover and PEQ no longer act.",
+  "problemResendHpOff": "Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.",
+  "problemChannelNamed": "{channel} “{name}”",
+  "eventLogAllAmps": "All amps",
   "@evValuesDiffer": {
     "placeholders": {
       "text": {
@@ -3938,23 +3951,104 @@
       }
     }
   },
-  "evChangedOnDevice": "{what} changed on the amp",
-  "@evChangedOnDevice": {
+  "eventLogToday": "today, {date}",
+  "evMuted": "muted",
+  "evDeviceOffline": "Offline, no longer answering",
+  "@evWriteFailed": {
     "placeholders": {
       "what": {
         "type": "String"
       }
     }
   },
-  "evMuted": "muted",
-  "evUnmuted": "unmuted",
-  "evBlockName": "Name",
-  "evBlockIdentify": "Identify",
-  "problemResendHold": "Hold 2 s: send again",
+  "problemChLoadLostCause": "This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.",
+  "@evWriteConfirmed": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "problemResendRaise": "The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.",
-  "problemResendLimiterOff": "Sending again switches the limiter off: the speaker is no longer protected by it.",
-  "problemResendBypass": "Sending again bypasses the filters: crossover and PEQ no longer act.",
-  "problemResendHpOff": "Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.",
+  "@evValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@problemSinceAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "problemsEmptyBody": "{count, plural, =0{No amps in the show yet.} =1{The amp is connected, all values confirmed.} other{All {count} amps connected, all values confirmed.}}",
+  "problemToChannel": "Go to channel",
+  "problemsRecentCount": "{count, plural, =1{1 came and went} other{{count} came and went}}",
+  "problemsSectionRecent": "Came and went",
+  "@problemChannelNamed": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemsRecentTrail": "since you last looked",
+  "evWith": "{text}: {value}",
+  "problemSeen": "Seen",
+  "problemSupportSummary": "Code, IP, firmware",
+  "problemChannelTemp": "Channel temperature",
+  "problemResendHold": "Hold 2 s: send again",
+  "eventLogAll": "All",
+  "evChangedOnDevice": "{what} changed on the amp",
+  "problemBackOnline": "{amp} back online",
+  "problemEnded": "{title} over",
+  "evValuesDiffer": "{text}, {count, plural, =1{1 value differs} other{{count} values differ}}",
+  "eventLogColAmp": "Amp",
+  "evAmpsFailed": "{text}, {count, plural, =1{1 amp not confirmed} other{{count} amps not confirmed}}",
+  "evValues": "{count, plural, =1{1 value} other{{count} values}}",
+  "problemsHintsTrail": "not counted",
+  "problemFromTo": "{from} to {to}",
+  "problemsSectionHints": "Hints",
+  "problemChLoadLostAction": "Check plug, cable and speaker on this output.",
+  "@problemEnded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@problemToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "evBlockName": "Name",
+  "eventLogColTime": "Time",
+  "evNamed": "{text}: “{name}”",
   "evDeviceError": "Amp reports an error",
-  "evDeviceDeviating": "Values differ from what was sent"
+  "@problemBackOnline": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "@evWriteDeviating": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  }
 }

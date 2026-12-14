@@ -5004,8 +5004,8 @@ abstract class AppLocalizations {
   /// No description provided for @groupDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'The channels keep their current values on the amps. The group EQ bands keep their values.'**
-  String get groupDeleteBody;
+  /// **'{names} keep their current values on the amp, including level and the group EQ bands. Only the shared control goes away.'**
+  String groupDeleteBody(String names);
 
   /// No description provided for @groupLevel.
   ///
@@ -5082,7 +5082,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupNoMembers.
   ///
   /// In en, this message translates to:
-  /// **'No channels yet. Select channels on the overview and choose “Add to group”.'**
+  /// **'No channels yet. “Add channels …” picks them on the overview.'**
   String get groupNoMembers;
 
   /// No description provided for @groupNoMembersShort.
@@ -5100,7 +5100,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupAddChannels.
   ///
   /// In en, this message translates to:
-  /// **'Add channels'**
+  /// **'Add channels …'**
   String get groupAddChannels;
 
   /// No description provided for @groupEq.
@@ -5121,29 +5121,11 @@ abstract class AppLocalizations {
   /// **'uses no bands'**
   String get groupEqNone;
 
-  /// No description provided for @groupEqBandCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Bands for this group'**
-  String get groupEqBandCount;
-
   /// No description provided for @groupEqReserve.
   ///
   /// In en, this message translates to:
   /// **'Choose bands'**
   String get groupEqReserve;
-
-  /// No description provided for @groupEqSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'Bands {list} · change'**
-  String groupEqSlots(String list);
-
-  /// No description provided for @groupEqInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'The group writes only its own bands. Crossover and the other bands stay per channel.'**
-  String get groupEqInfo;
 
   /// No description provided for @groupEqConflicts.
   ///
@@ -5208,7 +5190,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupChooseBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose up to {count}. Bands in use stay untouched on those channels until you take them over.'**
+  /// **'Choose 1 to {count} bands. Bands in use stay untouched on those channels until you take them over.'**
   String groupChooseBody(int count);
 
   /// No description provided for @groupSlotFree.
@@ -8643,185 +8625,203 @@ abstract class AppLocalizations {
   /// **'To use on other outputs: “Copy channel” at the top, then paste there.'**
   String get gateCopyNote;
 
-  /// No description provided for @problemsEmptyBody.
+  /// No description provided for @groupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No amps in the show yet.} =1{The amp is connected, all values confirmed.} other{All {count} amps connected, all values confirmed.}}'**
-  String problemsEmptyBody(int count);
+  /// **'Group · {count, plural, =0{no channels} =1{1 channel} other{{count} channels}} in {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}'**
+  String groupSubtitle(int count, int amps);
 
-  /// No description provided for @problemsHintClick.
+  /// No description provided for @pageConfirmedAt.
   ///
   /// In en, this message translates to:
-  /// **'Click: go to the spot'**
-  String get problemsHintClick;
+  /// **'confirmed by the amp {time}'**
+  String pageConfirmedAt(String time);
 
-  /// No description provided for @problemsHintTap.
+  /// No description provided for @pageConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Choose: go to the spot'**
-  String get problemsHintTap;
+  /// **'confirmed by the amp'**
+  String get pageConfirmed;
 
-  /// No description provided for @problemsSectionNow.
+  /// No description provided for @pageSending.
   ///
   /// In en, this message translates to:
-  /// **'Now'**
-  String get problemsSectionNow;
+  /// **'sending …'**
+  String get pageSending;
 
-  /// No description provided for @problemsSectionRecent.
+  /// No description provided for @pageDeviating.
   ///
   /// In en, this message translates to:
-  /// **'Came and went'**
-  String get problemsSectionRecent;
+  /// **'values differ from the amp'**
+  String get pageDeviating;
 
-  /// No description provided for @problemsRecentTrail.
+  /// No description provided for @pageShowOnly.
   ///
   /// In en, this message translates to:
-  /// **'since you last looked'**
-  String get problemsRecentTrail;
+  /// **'only in the show'**
+  String get pageShowOnly;
 
-  /// No description provided for @problemsSectionHints.
+  /// No description provided for @groupMenu.
   ///
   /// In en, this message translates to:
-  /// **'Hints'**
-  String get problemsSectionHints;
+  /// **'More for this group'**
+  String get groupMenu;
 
-  /// No description provided for @problemsHintsTrail.
+  /// No description provided for @groupRename.
   ///
   /// In en, this message translates to:
-  /// **'not counted'**
-  String get problemsHintsTrail;
+  /// **'Rename …'**
+  String get groupRename;
 
-  /// No description provided for @problemsSectionResolved.
+  /// No description provided for @groupRenameTitle.
   ///
   /// In en, this message translates to:
-  /// **'Recently solved'**
-  String get problemsSectionResolved;
+  /// **'Rename group?'**
+  String get groupRenameTitle;
 
-  /// No description provided for @problemsRecentCount.
+  /// No description provided for @groupRenameConfirm.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 came and went} other{{count} came and went}}'**
-  String problemsRecentCount(int count);
+  /// **'Rename'**
+  String get groupRenameConfirm;
 
-  /// No description provided for @problemSeen.
+  /// No description provided for @groupDeleteMenu.
   ///
   /// In en, this message translates to:
-  /// **'Seen'**
-  String get problemSeen;
+  /// **'Delete group …'**
+  String get groupDeleteMenu;
 
-  /// No description provided for @problemFromTo.
+  /// No description provided for @groupDeleteBodyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'{from} to {to}'**
-  String problemFromTo(String from, String to);
+  /// **'The group has no channels. Nothing changes on the amp.'**
+  String get groupDeleteBodyEmpty;
 
-  /// No description provided for @problemToday.
+  /// No description provided for @groupDeleteUndo.
   ///
   /// In en, this message translates to:
-  /// **'today {time}'**
-  String problemToday(String time);
+  /// **'Can be undone.'**
+  String get groupDeleteUndo;
 
-  /// No description provided for @problemBackOnline.
+  /// No description provided for @groupLevelTrailing.
   ///
   /// In en, this message translates to:
-  /// **'{amp} back online'**
-  String problemBackOnline(String amp);
+  /// **'relative · spacing stays'**
+  String get groupLevelTrailing;
 
-  /// No description provided for @problemEnded.
+  /// No description provided for @groupChannels.
   ///
   /// In en, this message translates to:
-  /// **'{title} over'**
-  String problemEnded(String title);
+  /// **'Channels'**
+  String get groupChannels;
 
-  /// No description provided for @problemSinceAgo.
+  /// No description provided for @groupColChannel.
   ///
   /// In en, this message translates to:
-  /// **'since {time} ({minutes} min ago)'**
-  String problemSinceAgo(String time, int minutes);
+  /// **'Channel'**
+  String get groupColChannel;
 
-  /// No description provided for @problemChannelNamed.
+  /// No description provided for @groupColAmpOutput.
   ///
   /// In en, this message translates to:
-  /// **'{channel} “{name}”'**
-  String problemChannelNamed(String channel, String name);
+  /// **'Amp · output'**
+  String get groupColAmpOutput;
 
-  /// No description provided for @problemSupportSummary.
+  /// No description provided for @groupColChannelAmp.
   ///
   /// In en, this message translates to:
-  /// **'Code, IP, firmware'**
-  String get problemSupportSummary;
+  /// **'Channel · amp'**
+  String get groupColChannelAmp;
 
-  /// No description provided for @problemToChannel.
+  /// No description provided for @groupColState.
   ///
   /// In en, this message translates to:
-  /// **'Go to channel'**
-  String get problemToChannel;
+  /// **'State'**
+  String get groupColState;
 
-  /// No description provided for @problemLoadLast.
+  /// No description provided for @groupColEq.
   ///
   /// In en, this message translates to:
-  /// **'Load last'**
-  String get problemLoadLast;
+  /// **'Group EQ'**
+  String get groupColEq;
 
-  /// No description provided for @problemChannelTemp.
+  /// No description provided for @groupMemberBands.
   ///
   /// In en, this message translates to:
-  /// **'Channel temperature'**
-  String get problemChannelTemp;
+  /// **'{count, plural, =1{Band {list}} other{Bands {list}}}'**
+  String groupMemberBands(int count, String list);
 
-  /// No description provided for @problemChLoadLostTitle.
+  /// No description provided for @groupMemberExcluded.
   ///
   /// In en, this message translates to:
-  /// **'Load lost'**
-  String get problemChLoadLostTitle;
+  /// **'left out'**
+  String get groupMemberExcluded;
 
-  /// No description provided for @problemChLoadLostCause.
+  /// No description provided for @groupMemberConflict.
   ///
   /// In en, this message translates to:
-  /// **'This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.'**
-  String get problemChLoadLostCause;
+  /// **'{count, plural, =1{band {list} in use} other{bands {list} in use}}'**
+  String groupMemberConflict(int count, String list);
 
-  /// No description provided for @problemChLoadLostAction.
+  /// No description provided for @groupMemberMenu.
   ///
   /// In en, this message translates to:
-  /// **'Check plug, cable and speaker on this output.'**
-  String get problemChLoadLostAction;
+  /// **'More for {name}'**
+  String groupMemberMenu(String name);
 
-  /// No description provided for @eventLogAll.
+  /// No description provided for @groupMemberOpen.
   ///
   /// In en, this message translates to:
-  /// **'All'**
-  String get eventLogAll;
+  /// **'Open channel'**
+  String get groupMemberOpen;
 
-  /// No description provided for @eventLogAllAmps.
+  /// No description provided for @groupMemberLeaveOut.
   ///
   /// In en, this message translates to:
-  /// **'All amps'**
-  String get eventLogAllAmps;
+  /// **'Leave out of the group EQ'**
+  String get groupMemberLeaveOut;
 
-  /// No description provided for @eventLogColTime.
+  /// No description provided for @groupMemberRemoveMenu.
   ///
   /// In en, this message translates to:
-  /// **'Time'**
-  String get eventLogColTime;
+  /// **'Remove from group'**
+  String get groupMemberRemoveMenu;
 
-  /// No description provided for @eventLogColAmp.
+  /// No description provided for @groupEqUses.
   ///
   /// In en, this message translates to:
-  /// **'Amp'**
-  String get eventLogColAmp;
+  /// **'uses {count, plural, =1{band {list}} other{bands {list}}} of every channel'**
+  String groupEqUses(int count, String list);
 
-  /// No description provided for @eventLogColEvent.
+  /// No description provided for @groupEqNoBands.
   ///
   /// In en, this message translates to:
-  /// **'Event'**
-  String get eventLogColEvent;
+  /// **'uses no bands yet'**
+  String get groupEqNoBands;
 
-  /// No description provided for @eventLogToday.
+  /// No description provided for @groupEqChange.
   ///
   /// In en, this message translates to:
-  /// **'today, {date}'**
-  String eventLogToday(String date);
+  /// **'Change bands …'**
+  String get groupEqChange;
+
+  /// No description provided for @groupEqNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover and the other bands stay per channel. In the channels the group bands are marked square and dotted. Curve computed, not measured.'**
+  String get groupEqNote;
+
+  /// No description provided for @listAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b}'**
+  String listAnd(String a, String b);
+
+  /// No description provided for @groupColLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get groupColLevel;
 
   /// No description provided for @eventLogDone.
   ///
@@ -8829,71 +8829,11 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get eventLogDone;
 
-  /// No description provided for @evDeviceOffline.
+  /// No description provided for @problemResendLimiterOff.
   ///
   /// In en, this message translates to:
-  /// **'Offline, no longer answering'**
-  String get evDeviceOffline;
-
-  /// No description provided for @evWriteDeviatingValues.
-  ///
-  /// In en, this message translates to:
-  /// **'{what}: value differs (sent {sent}, amp {amp})'**
-  String evWriteDeviatingValues(String what, String sent, String amp);
-
-  /// No description provided for @evValues.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 value} other{{count} values}}'**
-  String evValues(int count);
-
-  /// No description provided for @evNamed.
-  ///
-  /// In en, this message translates to:
-  /// **'{text}: “{name}”'**
-  String evNamed(String text, String name);
-
-  /// No description provided for @evWith.
-  ///
-  /// In en, this message translates to:
-  /// **'{text}: {value}'**
-  String evWith(String text, String value);
-
-  /// No description provided for @evAmpsFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'{text}, {count, plural, =1{1 amp not confirmed} other{{count} amps not confirmed}}'**
-  String evAmpsFailed(String text, int count);
-
-  /// No description provided for @evValuesDiffer.
-  ///
-  /// In en, this message translates to:
-  /// **'{text}, {count, plural, =1{1 value differs} other{{count} values differ}}'**
-  String evValuesDiffer(String text, int count);
-
-  /// No description provided for @evChangedOnDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'{what} changed on the amp'**
-  String evChangedOnDevice(String what);
-
-  /// No description provided for @evMuted.
-  ///
-  /// In en, this message translates to:
-  /// **'muted'**
-  String get evMuted;
-
-  /// No description provided for @evUnmuted.
-  ///
-  /// In en, this message translates to:
-  /// **'unmuted'**
-  String get evUnmuted;
-
-  /// No description provided for @evBlockName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get evBlockName;
+  /// **'Sending again switches the limiter off: the speaker is no longer protected by it.'**
+  String get problemResendLimiterOff;
 
   /// No description provided for @evBlockIdentify.
   ///
@@ -8901,23 +8841,77 @@ abstract class AppLocalizations {
   /// **'Identify'**
   String get evBlockIdentify;
 
-  /// No description provided for @problemResendHold.
+  /// No description provided for @problemsSectionResolved.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: send again'**
-  String get problemResendHold;
+  /// **'Recently solved'**
+  String get problemsSectionResolved;
 
-  /// No description provided for @problemResendRaise.
+  /// No description provided for @problemsSectionNow.
   ///
   /// In en, this message translates to:
-  /// **'The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.'**
-  String get problemResendRaise;
+  /// **'Now'**
+  String get problemsSectionNow;
 
-  /// No description provided for @problemResendLimiterOff.
+  /// No description provided for @problemToday.
   ///
   /// In en, this message translates to:
-  /// **'Sending again switches the limiter off: the speaker is no longer protected by it.'**
-  String get problemResendLimiterOff;
+  /// **'today {time}'**
+  String problemToday(String time);
+
+  /// No description provided for @problemLoadLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Load last'**
+  String get problemLoadLast;
+
+  /// No description provided for @eventLogColEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get eventLogColEvent;
+
+  /// No description provided for @evWriteDeviatingValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: value differs (sent {sent}, amp {amp})'**
+  String evWriteDeviatingValues(String what, String sent, String amp);
+
+  /// No description provided for @problemSinceAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'since {time} ({minutes} min ago)'**
+  String problemSinceAgo(String time, int minutes);
+
+  /// No description provided for @problemsHintTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose: go to the spot'**
+  String get problemsHintTap;
+
+  /// No description provided for @problemsHintClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Click: go to the spot'**
+  String get problemsHintClick;
+
+  /// No description provided for @evUnmuted.
+  ///
+  /// In en, this message translates to:
+  /// **'unmuted'**
+  String get evUnmuted;
+
+  /// No description provided for @problemChLoadLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load lost'**
+  String get problemChLoadLostTitle;
+
+  /// No description provided for @evDeviceDeviating.
+  ///
+  /// In en, this message translates to:
+  /// **'Values differ from what was sent'**
+  String get evDeviceDeviating;
 
   /// No description provided for @problemResendBypass.
   ///
@@ -8931,17 +8925,203 @@ abstract class AppLocalizations {
   /// **'Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.'**
   String get problemResendHpOff;
 
+  /// No description provided for @problemChannelNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} “{name}”'**
+  String problemChannelNamed(String channel, String name);
+
+  /// No description provided for @eventLogAllAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'All amps'**
+  String get eventLogAllAmps;
+
+  /// No description provided for @eventLogToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {date}'**
+  String eventLogToday(String date);
+
+  /// No description provided for @evMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'muted'**
+  String get evMuted;
+
+  /// No description provided for @evDeviceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline, no longer answering'**
+  String get evDeviceOffline;
+
+  /// No description provided for @problemChLoadLostCause.
+  ///
+  /// In en, this message translates to:
+  /// **'This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.'**
+  String get problemChLoadLostCause;
+
+  /// No description provided for @problemResendRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.'**
+  String get problemResendRaise;
+
+  /// No description provided for @problemsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No amps in the show yet.} =1{The amp is connected, all values confirmed.} other{All {count} amps connected, all values confirmed.}}'**
+  String problemsEmptyBody(int count);
+
+  /// No description provided for @problemToChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to channel'**
+  String get problemToChannel;
+
+  /// No description provided for @problemsRecentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 came and went} other{{count} came and went}}'**
+  String problemsRecentCount(int count);
+
+  /// No description provided for @problemsSectionRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Came and went'**
+  String get problemsSectionRecent;
+
+  /// No description provided for @problemsRecentTrail.
+  ///
+  /// In en, this message translates to:
+  /// **'since you last looked'**
+  String get problemsRecentTrail;
+
+  /// No description provided for @evWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{text}: {value}'**
+  String evWith(String text, String value);
+
+  /// No description provided for @problemSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get problemSeen;
+
+  /// No description provided for @problemSupportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Code, IP, firmware'**
+  String get problemSupportSummary;
+
+  /// No description provided for @problemChannelTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel temperature'**
+  String get problemChannelTemp;
+
+  /// No description provided for @problemResendHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: send again'**
+  String get problemResendHold;
+
+  /// No description provided for @eventLogAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get eventLogAll;
+
+  /// No description provided for @evChangedOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} changed on the amp'**
+  String evChangedOnDevice(String what);
+
+  /// No description provided for @problemBackOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp} back online'**
+  String problemBackOnline(String amp);
+
+  /// No description provided for @problemEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} over'**
+  String problemEnded(String title);
+
+  /// No description provided for @evValuesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'{text}, {count, plural, =1{1 value differs} other{{count} values differ}}'**
+  String evValuesDiffer(String text, int count);
+
+  /// No description provided for @eventLogColAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp'**
+  String get eventLogColAmp;
+
+  /// No description provided for @evAmpsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{text}, {count, plural, =1{1 amp not confirmed} other{{count} amps not confirmed}}'**
+  String evAmpsFailed(String text, int count);
+
+  /// No description provided for @evValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value} other{{count} values}}'**
+  String evValues(int count);
+
+  /// No description provided for @problemsHintsTrail.
+  ///
+  /// In en, this message translates to:
+  /// **'not counted'**
+  String get problemsHintsTrail;
+
+  /// No description provided for @problemFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String problemFromTo(String from, String to);
+
+  /// No description provided for @problemsSectionHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints'**
+  String get problemsSectionHints;
+
+  /// No description provided for @problemChLoadLostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check plug, cable and speaker on this output.'**
+  String get problemChLoadLostAction;
+
+  /// No description provided for @evBlockName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get evBlockName;
+
+  /// No description provided for @eventLogColTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get eventLogColTime;
+
+  /// No description provided for @evNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{text}: “{name}”'**
+  String evNamed(String text, String name);
+
   /// No description provided for @evDeviceError.
   ///
   /// In en, this message translates to:
   /// **'Amp reports an error'**
   String get evDeviceError;
-
-  /// No description provided for @evDeviceDeviating.
-  ///
-  /// In en, this message translates to:
-  /// **'Values differ from what was sent'**
-  String get evDeviceDeviating;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

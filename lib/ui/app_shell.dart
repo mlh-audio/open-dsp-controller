@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_controller.dart';
+import '../core/core.dart' show ShowGroup;
 import 'keys.dart';
 import 'l10n_ext.dart';
 import 'screens/about_screen.dart';
@@ -21,6 +22,7 @@ import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
 import 'widgets/event_log_panel.dart';
+import 'widgets/group_widgets.dart' show groupSubtitle;
 import 'widgets/hold_button.dart';
 import 'widgets/inspector.dart';
 import 'widgets/mute_all.dart';
@@ -226,6 +228,30 @@ class AppShellState extends State<AppShell> {
     );
   }
 
+  ShowGroup? get _openGroup =>
+      _destination == ShellDestination.groups && _workspace == null && _groupId != null
+      ? _c.groups.group(_groupId!)
+      : null;
+
+  /// The "…" of the open group next to its name (DECISIONS 6).
+  Widget? _groupAction() {
+    final g = _openGroup;
+    if (g == null) return null;
+    return GroupMenuButton(
+      controller: _c,
+      group: g,
+      onOverview: selectOnOverview,
+      onDeleted: () => openGroup(null),
+    );
+  }
+
+  /// Double click on the group name renames it (DECISIONS 6).
+  VoidCallback? _groupTitleRename() {
+    final g = _openGroup;
+    if (g == null || _c.uiLocked) return null;
+    return () => renameGroup(context, _c, g);
+  }
+
   void _togglePick(GroupChannel c) => setState(() {
     if (!_picked.remove(c)) _picked.add(c);
   });
@@ -355,16 +381,6 @@ class AppShellState extends State<AppShell> {
   }
 
   Widget _inspectorContent({VoidCallback? onDone}) {
-    final group = _destination == ShellDestination.groups && _workspace == null && _groupId != null
-        ? _c.groups.group(_groupId!)
-        : null;
-    if (group != null) {
-      return GroupInspector(
-        key: ValueKey('group_inspector_${group.id}'),
-        controller: _c,
-        group: group,
-      );
-    }
     final live = _destination == ShellDestination.livePage && _liveGroup != null
         ? _c.groups.group(_liveGroup!)
         : null;
@@ -609,6 +625,9 @@ class AppShellState extends State<AppShell> {
       ],
     );
 
+    // Design v4: the inspector belongs to the overview (channel) and the
+    // live page (group); the group page shows everything itself.
+    final hasInspector = ws == null && !slideIn && _destination != ShellDestination.groups;
     final topBar = TopBar(
       controller: _c,
       title: _title(context),
@@ -618,7 +637,7 @@ class AppShellState extends State<AppShell> {
       inspectorOpen: docked && _inspectorOpen,
       // Amp pages have the channel bar instead (design v4); the iPad
       // overview opens its inspector by a tap on a channel.
-      onToggleInspector: ws == null && !slideIn ? () => toggleInspector(docked) : null,
+      onToggleInspector: hasInspector ? () => toggleInspector(docked) : null,
       onSettings: () => go(ShellDestination.settings),
       // Without the sidebar the mode label sits next to the title.
       showModeBadge: !wide,
@@ -626,7 +645,8 @@ class AppShellState extends State<AppShell> {
       onJump: jumpTo,
       onOpenLog: openLog,
       // Narrow window: no room next to the title (⌘/Ctrl-click still selects).
-      titleAction: wide ? _selectAction() : null,
+      titleAction: _groupAction() ?? (wide ? _selectAction() : null),
+      onTitleDoubleTap: _groupTitleRename(),
     );
 
     final main = Column(
@@ -638,7 +658,7 @@ class AppShellState extends State<AppShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: centre),
-              if (docked && _inspectorOpen && ws == null && !emptyOverview && !slideIn) ...[
+              if (docked && _inspectorOpen && hasInspector && !emptyOverview) ...[
                 Container(width: 1, color: t.edge),
                 Container(
                   width: AppShell.inspectorWidth,
@@ -786,6 +806,7 @@ class AppShellState extends State<AppShell> {
           : l10n.channelOutLong(ch.index + 1);
       return [long, d.host].join(' · ');
     }
+    if (_openGroup case final g?) return groupSubtitle(context, _c, g);
     if (_destination == ShellDestination.overview && fleet != null) {
       final amps = fleet.devices.length;
       return amps == 0 ? l10n.ampsInShow(0) : l10n.overviewSubtitle(amps, amps * 4);

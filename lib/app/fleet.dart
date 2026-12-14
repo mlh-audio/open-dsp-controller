@@ -1398,7 +1398,7 @@ class Fleet extends ChangeNotifier {
   /// Parameters of the next undo (or redo) step changed outside the app.
   List<DeviceParameter> conflictsOf({required bool undo}) {
     final step = undo ? history.nextUndo : history.nextRedo;
-    if (step == null) return const [];
+    if (step == null || step.showOnly) return const [];
     return [
       for (final part in step.isCompound ? step.parts : [step])
         if (_devices[part.host] case final d?)
@@ -1409,6 +1409,13 @@ class Fleet extends ChangeNotifier {
   Future<UndoOutcome> _travel({required bool undo, required bool force}) async {
     final step = undo ? history.nextUndo : history.nextRedo;
     if (step == null) return UndoOutcome.empty;
+    if (step.showOnly) {
+      // Show alone (a deleted group …): nothing to send.
+      undo ? history.undone() : history.redone();
+      step.onTravel?.call(undo);
+      notifyListeners();
+      return UndoOutcome.done;
+    }
     final parts = step.isCompound ? step.parts : [step];
     for (final part in parts) {
       final d = _devices[part.host];

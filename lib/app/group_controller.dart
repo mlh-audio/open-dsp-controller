@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/core.dart';
 import 'fleet.dart';
 import 'show_session.dart';
+import 'undo_history.dart';
 
 /// One channel of an opened amp, as the overview and the amp page name it.
 typedef GroupChannel = ({String host, ChannelIo io, int channel});
@@ -182,12 +183,16 @@ class GroupController extends ChangeNotifier {
     return out;
   }
 
-  /// Removes a member. Its values stay as they are on the amp.
+  /// Removes a member. Its values stay as they are on the amp. One undo
+  /// step (show only, nothing is sent).
   void removeMember(String groupId, GroupMember m) {
-    if (group(groupId) == null) return;
+    final g = group(groupId);
+    if (g == null) return;
+    final before = _snapshot();
     _editor!.removeGroupMember(groupId, m);
     _pending[groupId]?.remove(m);
     _clamped[groupId]?.remove(m);
+    _recordShowStep(g.name, 'remove channel', before);
     _changed();
   }
 
@@ -200,13 +205,41 @@ class GroupController extends ChangeNotifier {
     return true;
   }
 
-  /// Deletes the group. Member values stay as they are on the amps.
+  /// Deletes the group. Member values stay as they are on the amps. One
+  /// undo step (show only, nothing is sent; DECISIONS 6, mac_50b).
   void delete(String groupId) {
-    if (group(groupId) == null) return;
+    final g = group(groupId);
+    if (g == null) return;
+    final before = _snapshot();
     _editor!.removeGroup(groupId);
     _pending.remove(groupId);
     _clamped.remove(groupId);
+    _recordShowStep(g.name, 'delete group', before);
     _changed();
+  }
+
+  List<ShowGroup> _snapshot() => [for (final g in groups) g.copy()];
+
+  /// Records a show-only undo step from [before] to the groups now.
+  void _recordShowStep(String name, String what, List<ShowGroup> before) {
+    final f = fleet();
+    if (f == null) return;
+    final after = _snapshot();
+    f.history.record(
+      UndoStep.showOnly(
+        name: name,
+        what: what,
+        onTravel: (undo) {
+          final list = _show?.groups;
+          if (list == null) return;
+          list
+            ..clear()
+            ..addAll([for (final g in undo ? before : after) g.copy()]);
+          session()?.dirty = true;
+          notifyListeners();
+        },
+      ),
+    );
   }
 
   /// Moves a group in the list (sidebar order = live page order).
@@ -381,6 +414,27 @@ class GroupController extends ChangeNotifier {
     }
     _changed();
     await _writeBands(g);
+  }
+
+  /// "Bänder ändern …" (DECISIONS 6): the group uses exactly [slots]
+  /// (1 … [ShowGroup.maxPeqBandCount]); the band count follows. One step.
+  Future<Set<BandConflict>> chooseSlots(String groupId, List<int> slots) async {
+    final g = group(groupId);
+    if (g == null || slots.isEmpty || slots.length > ShowGroup.maxPeqBandCount || !_capture()) {
+      return const {};
+    }
+    final editor = _editor!;
+    final Set<BandConflict> conflicts;
+    if (slots.length >= g.peqBandCount) {
+      editor.setPeqBandCount(groupId, slots.length);
+      conflicts = editor.reservePeq(groupId, slots);
+    } else {
+      conflicts = editor.reservePeq(groupId, slots);
+      editor.setPeqBandCount(groupId, slots.length);
+    }
+    _changed();
+    await _writeBands(g);
+    return conflicts;
   }
 
   /// Reserves [slots] (or the proposal) for the group's PEQ. Bands in use

@@ -13,6 +13,7 @@ class UndoStep {
        after = Map.unmodifiable(after),
        parts = const [],
        onTravel = null,
+       showOnly = false,
        _what = null;
 
   /// One step over several amps (a group change, U6): undo and redo write
@@ -27,7 +28,22 @@ class UndoStep {
        deviceName = name,
        before = const {},
        after = const {},
+       showOnly = false,
        parts = List.unmodifiable(parts);
+
+  /// A change of the show alone (delete a group, remove a channel from a
+  /// group; design v4 DECISIONS 6 and 14): nothing is written to an amp,
+  /// [onTravel] puts the show back (true) or forward (false).
+  UndoStep.showOnly({
+    required String name,
+    required String this._what,
+    required void Function(bool undo) this.onTravel,
+  }) : host = '',
+       deviceName = name,
+       before = const {},
+       after = const {},
+       showOnly = true,
+       parts = const [];
 
   final String host;
 
@@ -43,6 +59,9 @@ class UndoStep {
   /// Called after undo (true) or redo (false) of a compound step was
   /// confirmed, so app-side values (the group's offset) follow.
   final void Function(bool undo)? onTravel;
+
+  /// True for [UndoStep.showOnly]: no amp is involved.
+  final bool showOnly;
   final String? _what;
 
   bool get isCompound => parts.isNotEmpty;

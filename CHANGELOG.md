@@ -50,6 +50,34 @@ ipad_43, ipad_43b, ipad_43c).
   (`LogSubject`); the technical text stays for the diagnostic file only.
 - Texts: "Wert weicht ab" cause and next step and "Kanalschutz aktiv"
   cause and next step as in the mockups; "Diagnosedatei speichern …".
+### R10a: group page (design v4)
+
+Design v4 step R10, part a (DECISIONS 6; mockups mac_50, mac_50b, ipad_40).
+
+#### Added
+- Group header in the top bar: name, "Gruppe · n Kanäle in n Amps · am Amp
+  bestätigt hh:mm" and a "…" menu (Umbenennen, Kanäle hinzufügen, Gruppe
+  löschen); a double click on the name renames.
+- Kanäle table: Kanal, Amp · Ausgang (iPad: second line), signal meter with
+  dBFS, Zustand (write problem with Wiederholen, else "Limiter greift ein"
+  or the channel state), Pegel, M per channel, Gruppen-EQ ("Bänder 7, 8",
+  "herausgenommen · Wieder aufnehmen", bands in use) and a row "…" (Kanal
+  öffnen, aus Gruppen-EQ herausnehmen, aus Gruppe entfernen).
+- Deleting a group and removing a channel from a group can be undone (show
+  only, nothing is sent to an amp; new show-only undo step).
+- Goldens for iPad landscape, the delete question and a band in use.
+
+#### Changed
+- Gruppenpegel: one row with value, −1 / +1, a linear slider −60 … +12 dB
+  with scale, and M with a partial state (half red when some members are
+  muted).
+- Gruppen-EQ: "nutzt Band 7 und 8 jedes Kanals" + "Bänder ändern …" (1 to
+  4 bands, the band count follows) instead of the band count segments;
+  one row per band with boxed fields, the curve with dB/Hz axes, one note.
+- Delete question names the channels and says it can be undone (blue
+  button, no hold: data only, DECISIONS 14).
+- No inspector on the group page (DECISIONS: inspector only on the
+  overview and the live page).
 
 ### R7a: output Gate page and slim speaker preset bar
 

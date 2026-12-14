@@ -728,25 +728,54 @@ void main() {
       size: size,
     );
 
-    // Groups (U6): a group page with relative level, reserved bands and a
-    // conflict; the overview with group tags and the selection bar.
-    testApp(
-      'groups $tag',
-      (h) async {
-        await _demoGroups(h);
-        final tops = h.controller.groups.groups.last;
-        await h.tap(find.byKey(AppKeys.sidebarGroup(tops.id)));
-        // Down to the group EQ with its conflict.
-        await h.tester.drag(find.byKey(AppKeys.screenGroups), const Offset(0, -330));
-        await h.settle(const Duration(seconds: 1));
-        await expectLater(
-          find.byType(Directionality).first,
-          matchesGoldenFile('goldens/groups_$tag.png'),
-        );
-      },
-      settings: settings,
-      size: size,
-    );
+    // Groups (design v4 R10a, mac_50 / ipad_40): the Subs page with its
+    // level, the channels (Sub R left out of the group EQ) and the group
+    // EQ; then the delete question (mac_50b). The Tops page shows a band
+    // in use (conflict).
+    for (final (sub, sz) in [
+      (sizeName, size),
+      if (size == TestSizes.ipad) ('ipad_landscape', TestSizes.ipadLandscape),
+    ]) {
+      final t = '${theme.name}_${lang == AppLanguage.german ? 'de' : 'en'}_$sub';
+      testApp(
+        'groups $t',
+        (h) async {
+          await _demoGroups(h);
+          final groups = h.controller.groups;
+          final subs = groups.groups.first;
+          final pending = groups.setBand(
+            subs.id,
+            7,
+            const FilterBand(type: 0, enabled: true, gainDb: 2, freqHz: 63, q: 1.4),
+          );
+          await h.settle(const Duration(seconds: 1));
+          await pending;
+          await groups.setExcluded(subs.id, subs.members.last, excluded: true);
+          await h.tap(find.byKey(AppKeys.sidebarGroup(subs.id)));
+          await h.settle(const Duration(seconds: 1));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/groups_$t.png'),
+          );
+          await h.tap(find.byKey(AppKeys.groupMenu));
+          await h.tap(find.byKey(AppKeys.groupDelete));
+          await h.settle(const Duration(milliseconds: 400));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/group_delete_$t.png'),
+          );
+          await h.tap(find.byKey(AppKeys.groupDeleteCancel));
+          await h.tap(find.byKey(AppKeys.sidebarGroup(groups.groups.last.id)));
+          await h.settle(const Duration(seconds: 1));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/group_conflict_$t.png'),
+          );
+        },
+        settings: settings,
+        size: sz,
+      );
+    }
 
     testApp(
       'overview groups $tag',

@@ -2923,8 +2923,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupDeleteBody =>
-      'The channels keep their current values on the amps. The group EQ bands keep their values.';
+  String groupDeleteBody(String names) {
+    return '$names keep their current values on the amp, including level and the group EQ bands. Only the shared control goes away.';
+  }
 
   @override
   String get groupLevel => 'Group level';
@@ -2973,8 +2974,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupRetry => 'Retry';
 
   @override
-  String get groupNoMembers =>
-      'No channels yet. Select channels on the overview and choose “Add to group”.';
+  String get groupNoMembers => 'No channels yet. “Add channels …” picks them on the overview.';
 
   @override
   String get groupNoMembersShort => 'No channels yet.';
@@ -2985,7 +2985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupAddChannels => 'Add channels';
+  String get groupAddChannels => 'Add channels …';
 
   @override
   String get groupEq => 'Group EQ';
@@ -3005,19 +3005,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupEqNone => 'uses no bands';
 
   @override
-  String get groupEqBandCount => 'Bands for this group';
-
-  @override
   String get groupEqReserve => 'Choose bands';
-
-  @override
-  String groupEqSlots(String list) {
-    return 'Bands $list · change';
-  }
-
-  @override
-  String get groupEqInfo =>
-      'The group writes only its own bands. Crossover and the other bands stay per channel.';
 
   @override
   String get groupEqConflicts => 'Not written by the group';
@@ -3059,7 +3047,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupChooseBody(int count) {
-    return 'Choose up to $count. Bands in use stay untouched on those channels until you take them over.';
+    return 'Choose 1 to $count bands. Bands in use stay untouched on those channels until you take them over.';
   }
 
   @override
@@ -5424,6 +5412,239 @@ class AppLocalizationsEn extends AppLocalizations {
       'To use on other outputs: “Copy channel” at the top, then paste there.';
 
   @override
+  String groupSubtitle(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+      zero: 'no channels',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+      zero: 'no amp',
+    );
+    return 'Group · $_temp0 in $_temp1';
+  }
+
+  @override
+  String pageConfirmedAt(String time) {
+    return 'confirmed by the amp $time';
+  }
+
+  @override
+  String get pageConfirmed => 'confirmed by the amp';
+
+  @override
+  String get pageSending => 'sending …';
+
+  @override
+  String get pageDeviating => 'values differ from the amp';
+
+  @override
+  String get pageShowOnly => 'only in the show';
+
+  @override
+  String get groupMenu => 'More for this group';
+
+  @override
+  String get groupRename => 'Rename …';
+
+  @override
+  String get groupRenameTitle => 'Rename group?';
+
+  @override
+  String get groupRenameConfirm => 'Rename';
+
+  @override
+  String get groupDeleteMenu => 'Delete group …';
+
+  @override
+  String get groupDeleteBodyEmpty => 'The group has no channels. Nothing changes on the amp.';
+
+  @override
+  String get groupDeleteUndo => 'Can be undone.';
+
+  @override
+  String get groupLevelTrailing => 'relative · spacing stays';
+
+  @override
+  String get groupChannels => 'Channels';
+
+  @override
+  String get groupColChannel => 'Channel';
+
+  @override
+  String get groupColAmpOutput => 'Amp · output';
+
+  @override
+  String get groupColChannelAmp => 'Channel · amp';
+
+  @override
+  String get groupColState => 'State';
+
+  @override
+  String get groupColEq => 'Group EQ';
+
+  @override
+  String groupMemberBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bands $list',
+      one: 'Band $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupMemberExcluded => 'left out';
+
+  @override
+  String groupMemberConflict(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bands $list in use',
+      one: 'band $list in use',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupMemberMenu(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get groupMemberOpen => 'Open channel';
+
+  @override
+  String get groupMemberLeaveOut => 'Leave out of the group EQ';
+
+  @override
+  String get groupMemberRemoveMenu => 'Remove from group';
+
+  @override
+  String groupEqUses(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bands $list',
+      one: 'band $list',
+    );
+    return 'uses $_temp0 of every channel';
+  }
+
+  @override
+  String get groupEqNoBands => 'uses no bands yet';
+
+  @override
+  String get groupEqChange => 'Change bands …';
+
+  @override
+  String get groupEqNote =>
+      'Crossover and the other bands stay per channel. In the channels the group bands are marked square and dotted. Curve computed, not measured.';
+
+  @override
+  String listAnd(String a, String b) {
+    return '$a and $b';
+  }
+
+  @override
+  String get groupColLevel => 'Level';
+
+  @override
+  String get eventLogDone => 'Done';
+
+  @override
+  String get problemResendLimiterOff =>
+      'Sending again switches the limiter off: the speaker is no longer protected by it.';
+
+  @override
+  String get evBlockIdentify => 'Identify';
+
+  @override
+  String get problemsSectionResolved => 'Recently solved';
+
+  @override
+  String get problemsSectionNow => 'Now';
+
+  @override
+  String problemToday(String time) {
+    return 'today $time';
+  }
+
+  @override
+  String get problemLoadLast => 'Load last';
+
+  @override
+  String get eventLogColEvent => 'Event';
+
+  @override
+  String evWriteDeviatingValues(String what, String sent, String amp) {
+    return '$what: value differs (sent $sent, amp $amp)';
+  }
+
+  @override
+  String problemSinceAgo(String time, int minutes) {
+    return 'since $time ($minutes min ago)';
+  }
+
+  @override
+  String get problemsHintTap => 'Choose: go to the spot';
+
+  @override
+  String get problemsHintClick => 'Click: go to the spot';
+
+  @override
+  String get evUnmuted => 'unmuted';
+
+  @override
+  String get problemChLoadLostTitle => 'Load lost';
+
+  @override
+  String get evDeviceDeviating => 'Values differ from what was sent';
+
+  @override
+  String get problemResendBypass =>
+      'Sending again bypasses the filters: crossover and PEQ no longer act.';
+
+  @override
+  String get problemResendHpOff =>
+      'Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.';
+
+  @override
+  String problemChannelNamed(String channel, String name) {
+    return '$channel “$name”';
+  }
+
+  @override
+  String get eventLogAllAmps => 'All amps';
+
+  @override
+  String eventLogToday(String date) {
+    return 'today, $date';
+  }
+
+  @override
+  String get evMuted => 'muted';
+
+  @override
+  String get evDeviceOffline => 'Offline, no longer answering';
+
+  @override
+  String get problemChLoadLostCause =>
+      'This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.';
+
+  @override
+  String get problemResendRaise =>
+      'The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.';
+
+  @override
   String problemsEmptyBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5436,28 +5657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get problemsHintClick => 'Click: go to the spot';
-
-  @override
-  String get problemsHintTap => 'Choose: go to the spot';
-
-  @override
-  String get problemsSectionNow => 'Now';
-
-  @override
-  String get problemsSectionRecent => 'Came and went';
-
-  @override
-  String get problemsRecentTrail => 'since you last looked';
-
-  @override
-  String get problemsSectionHints => 'Hints';
-
-  @override
-  String get problemsHintsTrail => 'not counted';
-
-  @override
-  String get problemsSectionResolved => 'Recently solved';
+  String get problemToChannel => 'Go to channel';
 
   @override
   String problemsRecentCount(int count) {
@@ -5471,16 +5671,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get problemSeen => 'Seen';
+  String get problemsSectionRecent => 'Came and went';
 
   @override
-  String problemFromTo(String from, String to) {
-    return '$from to $to';
+  String get problemsRecentTrail => 'since you last looked';
+
+  @override
+  String evWith(String text, String value) {
+    return '$text: $value';
   }
 
   @override
-  String problemToday(String time) {
-    return 'today $time';
+  String get problemSeen => 'Seen';
+
+  @override
+  String get problemSupportSummary => 'Code, IP, firmware';
+
+  @override
+  String get problemChannelTemp => 'Channel temperature';
+
+  @override
+  String get problemResendHold => 'Hold 2 s: send again';
+
+  @override
+  String get eventLogAll => 'All';
+
+  @override
+  String evChangedOnDevice(String what) {
+    return '$what changed on the amp';
   }
 
   @override
@@ -5491,101 +5709,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String problemEnded(String title) {
     return '$title over';
-  }
-
-  @override
-  String problemSinceAgo(String time, int minutes) {
-    return 'since $time ($minutes min ago)';
-  }
-
-  @override
-  String problemChannelNamed(String channel, String name) {
-    return '$channel “$name”';
-  }
-
-  @override
-  String get problemSupportSummary => 'Code, IP, firmware';
-
-  @override
-  String get problemToChannel => 'Go to channel';
-
-  @override
-  String get problemLoadLast => 'Load last';
-
-  @override
-  String get problemChannelTemp => 'Channel temperature';
-
-  @override
-  String get problemChLoadLostTitle => 'Load lost';
-
-  @override
-  String get problemChLoadLostCause =>
-      'This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.';
-
-  @override
-  String get problemChLoadLostAction => 'Check plug, cable and speaker on this output.';
-
-  @override
-  String get eventLogAll => 'All';
-
-  @override
-  String get eventLogAllAmps => 'All amps';
-
-  @override
-  String get eventLogColTime => 'Time';
-
-  @override
-  String get eventLogColAmp => 'Amp';
-
-  @override
-  String get eventLogColEvent => 'Event';
-
-  @override
-  String eventLogToday(String date) {
-    return 'today, $date';
-  }
-
-  @override
-  String get eventLogDone => 'Done';
-
-  @override
-  String get evDeviceOffline => 'Offline, no longer answering';
-
-  @override
-  String evWriteDeviatingValues(String what, String sent, String amp) {
-    return '$what: value differs (sent $sent, amp $amp)';
-  }
-
-  @override
-  String evValues(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count values',
-      one: '1 value',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String evNamed(String text, String name) {
-    return '$text: “$name”';
-  }
-
-  @override
-  String evWith(String text, String value) {
-    return '$text: $value';
-  }
-
-  @override
-  String evAmpsFailed(String text, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count amps not confirmed',
-      one: '1 amp not confirmed',
-    );
-    return '$text, $_temp0';
   }
 
   @override
@@ -5600,44 +5723,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String evChangedOnDevice(String what) {
-    return '$what changed on the amp';
+  String get eventLogColAmp => 'Amp';
+
+  @override
+  String evAmpsFailed(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amps not confirmed',
+      one: '1 amp not confirmed',
+    );
+    return '$text, $_temp0';
   }
 
   @override
-  String get evMuted => 'muted';
+  String evValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get evUnmuted => 'unmuted';
+  String get problemsHintsTrail => 'not counted';
+
+  @override
+  String problemFromTo(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get problemsSectionHints => 'Hints';
+
+  @override
+  String get problemChLoadLostAction => 'Check plug, cable and speaker on this output.';
 
   @override
   String get evBlockName => 'Name';
 
   @override
-  String get evBlockIdentify => 'Identify';
+  String get eventLogColTime => 'Time';
 
   @override
-  String get problemResendHold => 'Hold 2 s: send again';
-
-  @override
-  String get problemResendRaise =>
-      'The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.';
-
-  @override
-  String get problemResendLimiterOff =>
-      'Sending again switches the limiter off: the speaker is no longer protected by it.';
-
-  @override
-  String get problemResendBypass =>
-      'Sending again bypasses the filters: crossover and PEQ no longer act.';
-
-  @override
-  String get problemResendHpOff =>
-      'Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.';
+  String evNamed(String text, String name) {
+    return '$text: “$name”';
+  }
 
   @override
   String get evDeviceError => 'Amp reports an error';
-
-  @override
-  String get evDeviceDeviating => 'Values differ from what was sent';
 }
