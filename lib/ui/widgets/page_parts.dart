@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/core.dart';
+import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/layout.dart';
 import '../theme/tokens.dart';
@@ -12,10 +14,19 @@ import 'state_badges.dart';
 /// `Gate  an · Schwelle −70 dB` above the cards of a block page, with
 /// optional actions on the right.
 class BlockPageHeader extends StatelessWidget {
-  const BlockPageHeader({super.key, required this.title, this.summary, this.actions = const []});
+  const BlockPageHeader({
+    super.key,
+    required this.title,
+    this.summary,
+    this.summaryColor,
+    this.actions = const [],
+  });
 
   final String title;
   final String? summary;
+
+  /// Summary in another colour (warning: `an · Wirkung nicht geprüft`).
+  final Color? summaryColor;
   final List<Widget> actions;
 
   @override
@@ -44,7 +55,10 @@ class BlockPageHeader extends StatelessWidget {
               if (summary != null) ...[
                 const SizedBox(width: AppSpace.m),
                 Flexible(
-                  child: Text(summary!, style: AppText.body.copyWith(color: t.textSecondary)),
+                  child: Text(
+                    summary!,
+                    style: AppText.body.copyWith(color: summaryColor ?? t.textSecondary),
+                  ),
                 ),
               ],
             ],
@@ -101,8 +115,17 @@ class PageCard extends StatelessWidget {
                   child: Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
                 ),
                 if (titleExtra != null) ...[const SizedBox(width: AppSpace.s), titleExtra!],
-                const Spacer(),
-                ?trailing,
+                // The rest of the row, right-aligned: a trailing Wrap breaks
+                // onto a second line in a narrow window instead of running
+                // off the card.
+                if (trailing == null)
+                  const Spacer()
+                else ...[
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: Align(alignment: Alignment.centerRight, child: trailing),
+                  ),
+                ],
               ],
             ),
           ),
@@ -227,6 +250,59 @@ class PageColumns extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The on/off switch of a block page (mockups mac_41, mac_44, mac_45): the
+/// read-back value, announced as `name, on, confirmed`.
+class PageSwitch extends StatelessWidget {
+  const PageSwitch({
+    super.key,
+    required this.name,
+    required this.value,
+    required this.state,
+    required this.onChanged,
+    this.enabled = true,
+  });
+
+  final String name;
+  final bool? value;
+  final ParameterSyncState state;
+  final ValueChanged<bool> onChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      label: l10n.toggleSemantics(
+        name,
+        value == true ? l10n.valueOn : l10n.valueOff,
+        l10n.parameterState(state),
+      ),
+      toggled: value,
+      excludeSemantics: true,
+      child: Switch(value: value ?? false, onChanged: enabled && value != null ? onChanged : null),
+    );
+  }
+}
+
+/// "vorbereitet, noch nicht gesendet" next to a value changed offline
+/// (design v4 11).
+class PreparedMark extends StatelessWidget {
+  const PreparedMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.edit_note_rounded, size: 15, color: t.accent),
+        const SizedBox(width: 4),
+        Text(context.l10n.fieldPrepared, style: AppText.label.copyWith(color: t.accent)),
+      ],
     );
   }
 }

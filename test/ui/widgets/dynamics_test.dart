@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton;
+import 'package:material_ui/material_ui.dart' show OutlinedButton;
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/app.dart';
@@ -65,6 +67,37 @@ void main() {
       await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
       expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'older platform');
     }, settings: const AppSettings(language: AppLanguage.english, showUnconfirmedFunctions: true));
+
+    testApp('dynamic EQ switched on in the amp: warn block, problem, switch off (DECISIONS 4e)', (
+      h,
+    ) async {
+      final bypass = DeviceParameter.deq(ParameterKind.deqBypass, 0);
+      await h.tap(find.byKey(AppKeys.openChannel(newer, 0)));
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'factory: off');
+      // Something else (a file, other software) switched it on.
+      unawaited(h.controller.fleet!.setParameter(newer, bypass, false));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsOneWidget);
+      expect(find.text('on · unchecked'), findsOneWidget);
+      expect(
+        h.controller.problems.current.where((p) => p.problem.code == ProblemCode.chDeqActive),
+        hasLength(1),
+      );
+      await h.tap(find.byKey(AppKeys.block('dynamiceq')));
+      expect(find.byKey(AppKeys.deqWarn(newer, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.deqPanel), findsNothing, reason: 'raw values only via settings');
+      expect(find.text('on · effect not checked'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.deqTurnOff(newer, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(h.demo.amp(newer).image), isTrue);
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'leaves the chain');
+      expect(find.byKey(AppKeys.block('noisegate')), findsOneWidget);
+      h.controller.problems.refresh();
+      expect(
+        h.controller.problems.current.where((p) => p.problem.code == ProblemCode.chDeqActive),
+        isEmpty,
+      );
+    });
   });
 
   group('limiter panel', () {
@@ -79,7 +112,7 @@ void main() {
         ParameterSyncState.confirmed,
       );
       expect(
-        find.bySemanticsLabel(RegExp(r'^Out 3 Threshold, 22\.5 Vrms, confirmed$')),
+        find.bySemanticsLabel(RegExp(r'RMS threshold, 22\.5 Vrms, confirmed$')),
         findsOneWidget,
       );
       // Peak hold and bypass.
@@ -87,11 +120,101 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(lim(ParameterKind.peakHold, 2).decode(amp.image), 50);
       await h.tap(find.byKey(AppKeys.limiterPeakActive(older, 2)));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(lim(ParameterKind.peakBypass, 2).decode(amp.image), isTrue);
       // The older platform has no RMS auto.
       expect(find.byKey(AppKeys.limiterRmsAuto(older, 2)), findsNothing);
-      expect(find.byKey(AppKeys.limiterRanges), findsOneWidget);
+    });
+
+    testApp('turning a limiter off asks with a red 2 s hold; on is instant', (h) async {
+      await open(h, older, 2, ChainBlock.limiter);
+      final amp = h.demo.amp(older);
+      final bypass = lim(ParameterKind.rmsBypass, 2);
+      expect(bypass.decode(amp.image), isFalse);
+      await h.tap(find.byKey(AppKeys.limiterRmsActive(older, 2)));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsOneWidget);
+      expect(find.textContaining('Then only the peak limiter limits'), findsOneWidget);
+      // A short press does nothing; cancel keeps the limiter on.
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 600));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(amp.image), isFalse);
+      // Held: off.
+      await h.tap(find.byKey(AppKeys.limiterRmsActive(older, 2)));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(amp.image), isTrue);
+      // On again: no question.
+      await h.tap(find.byKey(AppKeys.limiterRmsActive(older, 2)));
+      expect(find.byKey(AppKeys.limiterOffDialog), findsNothing);
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(amp.image), isFalse);
+    });
+
+    testApp('calculator sets both thresholds and the speaker limit; above it asks', (h) async {
+      await open(h, older, 2, ChainBlock.limiter);
+      final amp = h.demo.amp(older);
+      final rms = lim(ParameterKind.rmsThreshold, 2);
+      final peak = lim(ParameterKind.peakThreshold, 2);
+      // Program power is turned into continuous power: 400 W program at
+      // 8 Ω = 200 W continuous -> 40 Vrms, 56.4 Vp.
+      await h.tester.enterText(find.byKey(AppKeys.limiterCalcPower(older, 2)), '400');
+      await h.tap(find.byKey(AppKeys.limiterCalcRating('program')));
+      await h.tap(find.byKey(AppKeys.limiterCalcOhms(8)));
+      expect(find.bySemanticsLabel('Calculated: 40.0 Vrms, 56.4 Vp'), findsOneWidget);
+      // Nothing is sent before Apply.
+      expect(rms.decode(amp.image), isNot(40.0));
+      await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(older, 2)));
+      await h.tap(find.byKey(AppKeys.limiterCalcApply(older, 2)));
+      await h.settle(const Duration(seconds: 1));
+      expect(rms.decode(amp.image), 40.0);
+      expect(peak.decode(amp.image), closeTo(56.4, 0.01));
+      expect(
+        h.controller.speakerPresets.speakerLimitOf(older, 2),
+        const SpeakerLimit(
+          rmsVrms: 40,
+          peakVp: 56.4,
+          watts: 400,
+          ohms: 8,
+          rating: PowerRating.program,
+        ),
+      );
+      expect(h.controller.show!.dirty, isTrue);
+      expect(h.controller.show!.ampOf(older)!.speakerLimits[2]?.rmsVrms, 40);
+
+      // Lowering and raising up to the limit: no question.
+      await h.tester.ensureVisible(find.byKey(AppKeys.limiterRmsThreshold(older, 2)));
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '35');
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsNothing);
+      expect(rms.decode(amp.image), 35.0);
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '40');
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsNothing);
+      expect(rms.decode(amp.image), 40.0);
+      // Above it: level 3 with the consequence in watts and percent.
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '50');
+      await h.settle(const Duration(milliseconds: 300));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsOneWidget);
+      expect(find.textContaining('50.0 Vrms is about 310 W, roughly 55 %'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(rms.decode(amp.image), 40.0);
+      await typeValue(h, AppKeys.limiterRmsThreshold(older, 2), '50');
+      await h.settle(const Duration(milliseconds: 300));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      expect(rms.decode(amp.image), 50.0);
+      // The peak threshold has its own limit.
+      await h.tester.ensureVisible(find.byKey(AppKeys.limiterPeakThreshold(older, 2)));
+      await typeValue(h, AppKeys.limiterPeakThreshold(older, 2), '70');
+      await h.settle(const Duration(milliseconds: 300));
+      expect(find.byKey(AppKeys.limiterRaiseDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect(peak.decode(amp.image), closeTo(56.4, 0.01));
     });
 
     testApp('newer platform: RMS auto sets 16 ms / 16 and locks both fields', (h) async {
@@ -205,45 +328,44 @@ void main() {
     });
   });
 
-  group('output panel', () {
-    testApp('70 V needs the mode typed; older platform writes it by import', (h) async {
+  group('output page (design v4, DECISIONS 4g)', () {
+    testApp('70 V asks with a red 2 s hold; the older amp writes it by full transfer', (h) async {
       await open(h, older, 3, ChainBlock.output);
       final amp = h.demo.amp(older);
       final mode = DeviceParameter.outputMode(3);
       expect(mode.decode(amp.image), 0);
       await h.tap(find.byKey(AppKeys.outputModeItem(older, 3, OutputMode.line70V.code)));
       expect(find.byKey(AppKeys.outputModeDialog), findsOneWidget);
-      final confirm = find.byKey(AppKeys.outputModeConfirm);
-      expect(h.tester.widget<FilledButton>(confirm).onPressed, isNull);
-      await h.tester.enterText(find.byKey(AppKeys.outputModeConfirmField), '70 v');
-      await h.settle(const Duration(milliseconds: 100));
-      expect(h.tester.widget<FilledButton>(confirm).onPressed, isNotNull);
-      await h.tap(confirm);
+      expect(find.textContaining('is only for distributed-line speakers'), findsOneWidget);
+      expect(find.textContaining('sound of all outputs can drop'), findsOneWidget);
+      // A short press does nothing.
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 600));
+      expect(mode.decode(amp.image), 0);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 3));
       expect(mode.decode(amp.image), OutputMode.line70V.code);
       expect(h.device(older).stateOf(mode), ParameterSyncState.confirmed);
       expect(find.byKey(AppKeys.outputModeResult(older, 3)), findsOneWidget);
     });
 
-    testApp('cancel sends nothing; Low-Z needs no typing; load is written', (h) async {
+    testApp('cancel sends nothing; back to Low-Z asks too; load is written', (h) async {
       await open(h, newer, 2, ChainBlock.output);
       final amp = h.demo.amp(newer);
       final sent = amp.applied.length;
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
-      await h.tap(find.byKey(AppKeys.outputModeCancel));
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
       expect(amp.applied.length, sent);
       expect(DeviceParameter.outputMode(2).decode(amp.image), 0);
 
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
-      await h.tester.enterText(find.byKey(AppKeys.outputModeConfirmField), '100V');
-      await h.settle(const Duration(milliseconds: 100));
-      await h.tap(find.byKey(AppKeys.outputModeConfirm));
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 2));
       expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.line100V.code);
 
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.lowZ.code)));
-      expect(find.byKey(AppKeys.outputModeConfirmField), findsNothing);
-      await h.tap(find.byKey(AppKeys.outputModeConfirm));
+      expect(find.byKey(AppKeys.outputModeDialog), findsOneWidget);
+      expect(find.textContaining('Low-Z is for normal speakers'), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 2));
       expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.lowZ.code);
 
@@ -251,6 +373,8 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(DeviceParameter.load(2).decode(amp.image), 6.0);
       expect(find.byKey(AppKeys.outputPolarityInfo(newer, 2)), findsOneWidget);
+      expect(find.byKey(AppKeys.outputCondition(newer, 2)), findsOneWidget);
+      expect(find.byKey(AppKeys.bridgeState(newer, 1)), findsOneWidget);
     });
   });
 

@@ -183,6 +183,7 @@ class SpeakerPresetController extends ChangeNotifier {
       lowPass: lp,
       peq: withPeq ? [for (final b in peq) b!] : null,
       fir: withFir ? fir : null,
+      speakerLimit: speakerLimitOf(d.host, ch),
       modified: _clock(),
       limiter: SpeakerLimiter(
         rmsThresholdVrms: (l(ParameterKind.rmsThreshold) as num).toDouble(),
@@ -219,6 +220,36 @@ class SpeakerPresetController extends ChangeNotifier {
   }
 
   // -- Show bindings ----------------------------------------------------------
+
+  /// Loudspeaker limit of output [ch] of [host] (DECISIONS 4f), or null
+  /// when none was set (no show, no calculator, no preset).
+  SpeakerLimit? speakerLimitOf(String host, int ch) {
+    final amp = session()?.ampOf(host);
+    if (amp == null) return null;
+    final own = amp.speakerLimits[ch];
+    if (own != null) return own;
+    final b = amp.outputPresets[ch];
+    return b == null ? null : session()?.show.speakerPreset(b.presetId)?.effectiveLimit;
+  }
+
+  /// Sets (or with null clears) the loudspeaker limit of output [ch]; one
+  /// show undo step. False without a show or while the app is locked.
+  bool setSpeakerLimit(String host, int ch, SpeakerLimit? limit) {
+    final s = session();
+    final f = fleet();
+    final amp = s?.ampOf(host);
+    if (s == null || f == null || amp == null || uiLocked()) return false;
+    if (amp.speakerLimits[ch] == limit) return true;
+    s.capture(f);
+    if (limit == null) {
+      amp.speakerLimits.remove(ch);
+    } else {
+      amp.speakerLimits[ch] = limit;
+    }
+    s.dirty = true;
+    notifyListeners();
+    return true;
+  }
 
   PresetBinding? bindingOf(String host, int ch) => session()?.ampOf(host)?.outputPresets[ch];
 
@@ -343,6 +374,8 @@ class SpeakerPresetController extends ChangeNotifier {
       show.speakerPresets[i] = p;
     }
     amp.outputPresets[ch] = PresetBinding(presetId: p.id, locked: true);
+    // The preset stands for the speaker: its limit becomes the output's.
+    amp.speakerLimits[ch] = p.effectiveLimit;
     _dropUnused(show);
     s.dirty = true;
   }

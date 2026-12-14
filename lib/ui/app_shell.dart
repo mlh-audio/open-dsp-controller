@@ -299,7 +299,7 @@ class AppShellState extends State<AppShell> {
       return;
     }
     final keep = _workspace?.block;
-    final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host));
+    final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host, channel));
     final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
     setState(() {
       _devicePage = false;
@@ -356,9 +356,10 @@ class AppShellState extends State<AppShell> {
 
   bool get matrixPage => _matrixPage && _workspace != null;
 
-  /// The dynamic EQ block shows for [host] (newer platform + setting).
-  bool _dynamicEq(String host) => ChainBlock.showsDynamicEq(
+  /// The dynamic EQ block shows for [host]/[channel] (DECISIONS 4e).
+  bool _dynamicEq(String host, WorkspaceChannel channel) => ChainBlock.showsDynamicEq(
     _c.fleet?.device(host),
+    channel,
     unconfirmed: _c.settings.showUnconfirmedFunctions,
   );
 
@@ -397,7 +398,7 @@ class AppShellState extends State<AppShell> {
         ? _c.groups.group(_liveGroup!)
         : null;
     if (live != null) {
-      return GroupInspector(
+      return LiveInspector(
         key: ValueKey('group_inspector_${live.id}'),
         controller: _c,
         group: live,
@@ -422,7 +423,7 @@ class AppShellState extends State<AppShell> {
       openBlock: ws != null && !_devicePage && ws.host == sel.host && ws.channel == sel.channel
           ? ws.block
           : null,
-      dynamicEq: _dynamicEq(sel.host),
+      dynamicEq: _dynamicEq(sel.host, sel.channel),
       groups: _c.groups,
       onOpenGroup: openGroup,
       onDone: onDone,
@@ -437,7 +438,10 @@ class AppShellState extends State<AppShell> {
   /// chain (dynamic EQ switched off in the settings).
   ChainBlock _validBlock(ShellWorkspace ws) =>
       ws.block.hasPage &&
-          ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
+          ChainBlock.chainOf(
+            ws.channel,
+            dynamicEq: _dynamicEq(ws.host, ws.channel),
+          ).contains(ws.block)
       ? ws.block
       : ChainBlock.defaultOf(ws.channel);
 
@@ -497,7 +501,7 @@ class AppShellState extends State<AppShell> {
         matrixPage: _matrixPage,
         matrixHighlight: _matrixHighlight,
         onMatrix: (ch) => openMatrix(ws.host, highlight: ch),
-        dynamicEq: _dynamicEq(ws.host),
+        dynamicEq: _dynamicEq(ws.host, ws.channel),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
         onOpenGroup: openGroup,
@@ -651,7 +655,12 @@ class AppShellState extends State<AppShell> {
 
     // Design v4: the inspector belongs to the overview (channel) and the
     // live page (group); the group page shows everything itself.
-    final hasInspector = ws == null && !slideIn && _destination != ShellDestination.groups;
+    // No inspector on the group and scenes pages (DECISIONS 6, mac_52).
+    final hasInspector =
+        ws == null &&
+        !slideIn &&
+        _destination != ShellDestination.groups &&
+        _destination != ShellDestination.scenes;
     final topBar = TopBar(
       controller: _c,
       title: _title(context),
@@ -838,6 +847,12 @@ class AppShellState extends State<AppShell> {
       return [long, d.host].join(' · ');
     }
     if (_openGroup case final g?) return groupSubtitle(context, _c, g);
+    if (_destination == ShellDestination.scenes && _c.show != null) {
+      return l10n.scenesSubtitle(_c.scenes.scenes.length, _c.show!.show.amps.length);
+    }
+    if (_destination == ShellDestination.livePage && _c.groups.groups.isNotEmpty) {
+      return liveSubtitle(context, _c);
+    }
     if (_destination == ShellDestination.overview && fleet != null) {
       final amps = fleet.devices.length;
       return amps == 0 ? l10n.ampsInShow(0) : l10n.overviewSubtitle(amps, amps * 4);

@@ -2223,12 +2223,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get limiterReleaseNote =>
-      'Release is a multiple of the attack time (× Atk), as the amp stores it.';
-
-  @override
   String get limiterPeakOvershoot =>
-      'The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.';
+      'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.';
 
   @override
   String get peakUnverifiedText =>
@@ -2289,41 +2285,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.';
 
   @override
-  String get outputLoadNote => 'Nominal speaker impedance as stored in the amp.';
-
-  @override
   String get outputModeDone => 'Output mode set and read back';
 
   @override
   String outputModeFailed(String reason) {
     return 'Output mode not confirmed: $reason';
-  }
-
-  @override
-  String get outputModeEffectLimiter =>
-      'Limiter thresholds stay in volts at the output; check them for the new mode.';
-
-  @override
-  String get outputModeEffectHp =>
-      'The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).';
-
-  @override
-  String get outputModeEffectImport =>
-      'Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.';
-
-  @override
-  String outputModeConfirmTitle(String amp, String channel, String mode) {
-    return 'Set $channel of $amp to $mode?';
-  }
-
-  @override
-  String outputModeTypeToConfirm(String word) {
-    return 'Type $word to confirm';
-  }
-
-  @override
-  String outputModeApply(String mode) {
-    return 'Set $mode';
   }
 
   @override
@@ -3119,15 +3085,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'All $count amps, no problems',
-      one: '1 amp, no problems',
+      other: 'all $count amps ok',
+      one: 'amp ok',
     );
     return '$_temp0';
-  }
-
-  @override
-  String liveMoreProblems(int count) {
-    return '+$count more';
   }
 
   @override
@@ -3135,14 +3096,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count channels without a group are not on the live page',
-      one: '1 channel without a group is not on the live page',
+      other: '$count channels are in no group and do not appear here.',
+      one: '1 channel is in no group and does not appear here.',
     );
     return '$_temp0';
   }
 
   @override
-  String get liveCreateGroup => 'Create group';
+  String get liveCreateGroup => 'Show';
 
   @override
   String get liveEmptyTitle => 'The live page is built from your groups';
@@ -3184,12 +3145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String liveLimiting(String names) {
     return 'Limiter active · $names';
   }
-
-  @override
-  String get liveSending => 'relative · sending';
-
-  @override
-  String get liveConfirmed => 'relative · confirmed';
 
   @override
   String eqGroupBanner(int count, String list, String group) {
@@ -3247,7 +3202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scenesIntro =>
-      'Each scene is kept in the show and in a fixed memory slot of every amp. Recall uses the amps\' own fast scene recall.';
+      'A scene saves levels, filters, limiters and groups of every amp in the show. It is kept in the show and in a memory slot of every amp. Scenes do not change the FIR.';
 
   @override
   String get scenesStore => 'Save current state as new scene';
@@ -3300,12 +3255,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sceneUpdateTitle(String name) {
-    return 'Update “$name”?';
+    return 'Overwrite “$name” with the current state?';
   }
 
   @override
   String get sceneUpdateBody =>
-      'The scene takes the current state and is saved in its slot on every connected amp again.';
+      'The scene takes the current state, in the show and in its slot on every connected amp.';
 
   @override
   String get sceneUpdate => 'Update';
@@ -3332,75 +3287,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sceneMore => 'More for this scene';
 
   @override
-  String get sceneRecall => 'Recall';
+  String get sceneRecall => 'Recall …';
 
   @override
   String get sceneActive => 'active';
 
   @override
-  String sceneMeta(int count, String time) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count amps',
-      one: '1 amp',
-      zero: 'no amps',
-    );
-    return '$_temp0 · saved $time';
-  }
-
-  @override
-  String sceneStoredIn(int count, int slot) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count amps',
-      one: '1 amp',
-    );
-    return 'in $_temp0 · slot $slot';
-  }
-
-  @override
-  String sceneStoredPartly(int count, int total, int slot) {
-    return 'in $count of $total amps · slot $slot';
-  }
-
-  @override
-  String get sceneNotStored => 'not saved in any amp yet';
-
-  @override
-  String sceneDifferences(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count differences to now',
-      one: '1 difference to now',
-      zero: 'same as now',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String sceneRecallTitle(String name) {
     return 'Recall scene “$name”?';
-  }
-
-  @override
-  String sceneRecallSummary(int amps, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      amps,
-      locale: localeName,
-      other: '$amps amps',
-      one: '1 amp',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count differences',
-      one: '1 difference',
-      zero: 'no differences',
-    );
-    return '$_temp0 · $_temp1 to the current state';
   }
 
   @override
@@ -3410,33 +3304,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sceneGroupUnmuted => 'not muted';
 
   @override
-  String sceneGroupLevel(String to, String from) {
-    return '$to dB instead of $from dB';
-  }
-
-  @override
-  String get sceneGroupEq => 'group EQ changes';
-
-  @override
-  String get sceneGroupUnchanged => 'unchanged';
-
-  @override
-  String sceneAmpViaSlot(int slot) {
-    return 'recall in the amp from slot $slot';
-  }
-
-  @override
-  String get sceneAmpViaImport => 'slot did not match: sent in full, then saved in the slot';
-
-  @override
-  String get sceneAmpSkipped => 'offline or busy: skipped';
+  String get sceneGroupEq => 'group EQ differs';
 
   @override
   String get sceneSignalNote =>
       'Signal is present. Whether recall briefly interrupts audio is not yet checked on an amp.';
-
-  @override
-  String get sceneHoldToRecall => 'Hold to recall';
 
   @override
   String get sceneRecallNoAmp => 'No connected amp: nothing can be recalled now.';
@@ -3473,11 +3345,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sceneResultRecalled(String name) {
-    return '“$name” recalled';
-  }
-
-  @override
   String sceneResultRestored(String name) {
     return 'State before “$name” restored';
   }
@@ -3492,21 +3359,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 not done';
   }
-
-  @override
-  String get sceneAmpOk => 'done';
-
-  @override
-  String get sceneAmpCorrected => 'slot held something else: sent in full and corrected';
-
-  @override
-  String get sceneAmpImported => 'sent in full';
-
-  @override
-  String get sceneAmpSlotStored => 'slot saved';
-
-  @override
-  String get sceneAmpOffline => 'offline or busy, skipped';
 
   @override
   String sceneAmpRemaining(int count) {
@@ -3538,12 +3390,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sceneRestorePrevious => 'Back to previous state';
-
-  @override
-  String get liveScenes => 'Scenes';
-
-  @override
-  String get liveNoScenes => 'No scenes yet: save them on the Scenes page.';
 
   @override
   String get evModeOffline => 'Offline mode: nothing is sent';
@@ -3621,9 +3467,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncAllDone => 'Every amp holds the show\'s state.';
-
-  @override
-  String get sceneAmpOfflineShow => 'offline: the show changes, nothing is sent';
 
   @override
   String get sceneStoreOffline =>
@@ -3942,12 +3785,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String limiterClassMax(String rms, String peak) {
-    return 'Maximum of this amp: $rms Vrms · $peak Vp (as the amp reports). Higher thresholds are refused.';
+    return 'The amp reports its maximum of $rms Vrms · $peak Vp itself and refuses higher thresholds. Not yet checked on an amp.';
   }
 
   @override
   String get limiterClassMaxUnknown =>
-      'The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.';
+      'The amp reports no usable maximum for this output; thresholds are only checked against the app\'s ranges.';
 
   @override
   String limiterRealEstimate(String rms, String peak) {
@@ -3958,10 +3801,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String limiterBridged(int a, int b, String rms) {
     return 'Out $a+$b bridged: the speaker sees up to twice the channel voltage, ≈ $rms Vrms (computed).';
   }
-
-  @override
-  String get limiterBridgeCheck =>
-      'Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).';
 
   @override
   String get evSpeakerPresetApplied => 'Speaker preset applied';
@@ -6158,4 +5997,957 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineAddHint => 'Adding amps only works when the amps are connected.';
+
+  @override
+  String get outCompareLabel => 'Compare with';
+
+  @override
+  String get outShowSum => 'Show sum';
+
+  @override
+  String get outSumExplain =>
+      'Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.';
+
+  @override
+  String get outSumExplainShort => 'added electrically, without speakers and room';
+
+  @override
+  String get outSumOnlyResponse => 'The sum is shown in the frequency response only.';
+
+  @override
+  String outPathFrom(String input) {
+    return 'Path from input $input';
+  }
+
+  @override
+  String outPathFromLoudest(String input, int count) {
+    return 'Path from input $input (loudest of $count)';
+  }
+
+  @override
+  String get outPathNoInput => 'No input routed: output alone';
+
+  @override
+  String legendWholePath(String channel) {
+    return '$channel whole path';
+  }
+
+  @override
+  String get legendSum => 'Sum';
+
+  @override
+  String legendGroupBands(String group) {
+    return 'Bands of group $group';
+  }
+
+  @override
+  String outMarkerPhase(String freq, String deg) {
+    return 'Crossover $freq · difference $deg°';
+  }
+
+  @override
+  String outMarkerDelay(String freq, String channel, String ms) {
+    return 'Crossover $freq · $channel $ms ms later';
+  }
+
+  @override
+  String outMarkerSame(String freq) {
+    return 'Crossover $freq · same delay';
+  }
+
+  @override
+  String outPhaseFootnote(String path) {
+    return 'Phase incl. delay and polarity from the bar above. $path. Computed, not measured · 48 kHz';
+  }
+
+  @override
+  String outDelayFootnote(String path) {
+    return 'Delay incl. delay from the bar above, FIR latency compensated. $path. Computed, not measured · 48 kHz';
+  }
+
+  @override
+  String get outPhaseRange => '±180°';
+
+  @override
+  String outDelayRange(String ms) {
+    return '0 … $ms ms';
+  }
+
+  @override
+  String get peqColGroup => 'Belongs to';
+
+  @override
+  String groupChip(String group) {
+    return 'Group $group';
+  }
+
+  @override
+  String eqGroupAskDetachNote(String channel) {
+    return '“Only this channel” takes all group bands of $channel out of the group. They keep their values and then belong to this channel.';
+  }
+
+  @override
+  String xoPresetLocked(String name) {
+    return 'The crossover belongs to speaker preset “$name”. To change it, unlock above.';
+  }
+
+  @override
+  String outViewSemantics(String view, String channel, String path) {
+    return '$view of $channel, $path, computed';
+  }
+
+  @override
+  String get outViewLabel => 'View';
+
+  @override
+  String firInfoLine(int taps, String ms) {
+    return '$taps taps · $ms ms long · stored in the amp';
+  }
+
+  @override
+  String get firTapsUnverified => 'How exactly the amp uses the taps is not yet checked on an amp.';
+
+  @override
+  String get legendFir => 'FIR';
+
+  @override
+  String get legendWholeChannelFir => 'whole channel (crossover, PEQ, FIR)';
+
+  @override
+  String firGraphSemantics(String channel, String name) {
+    return 'FIR curve of $channel, $name, computed';
+  }
+
+  @override
+  String firViewSemantics(String view, String channel) {
+    return '$view of the FIR of $channel, computed';
+  }
+
+  @override
+  String get firStatusMatches => 'Read back: matches the file';
+
+  @override
+  String get firStatusRead => 'Read from the amp';
+
+  @override
+  String firOffTitle(String channel) {
+    return 'Switch off the FIR of $channel?';
+  }
+
+  @override
+  String firOffWarn(String name) {
+    return '“$name” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.';
+  }
+
+  @override
+  String get firOffHold => 'Hold 2 s: Switch off';
+
+  @override
+  String get firRemoveHold => 'Hold 2 s: Remove';
+
+  @override
+  String get firOffFooter =>
+      'The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.';
+
+  @override
+  String get firSceneNote => 'The FIR is stored in the amp. The amp\'s scenes do not change it.';
+
+  @override
+  String get firSceneNoteManaged =>
+      'The FIR is stored in the amp. The amp\'s scenes do not change it; the show file takes it along.';
+
+  @override
+  String get firSceneNoteUnmanaged =>
+      'The FIR is stored in the amp. The amp\'s scenes do not change it, and this show file does not take this amp\'s FIR along.';
+
+  @override
+  String get firMaxBoostLabel => 'Largest boost';
+
+  @override
+  String firMaxBoost(String db, String freq) {
+    return '$db dB at $freq';
+  }
+
+  @override
+  String get firNameLabel => 'Name in the amp';
+
+  @override
+  String get firNameHint => 'at most 32 characters';
+
+  @override
+  String get firBoostWarn =>
+      'This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.';
+
+  @override
+  String get firBoostHold => 'Hold 2 s: Load';
+
+  @override
+  String get problemChDeqActiveTitle => 'Dyn. EQ on';
+
+  @override
+  String get problemChDeqActiveCause =>
+      'The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.';
+
+  @override
+  String get problemChDeqActiveAction =>
+      'If you do not need it, switch it off on the “Dyn. EQ” page of the output.';
+
+  @override
+  String get chainDeqOn => 'on · unchecked';
+
+  @override
+  String get deqSummaryOn => 'on · effect not checked';
+
+  @override
+  String get deqOnInAmp => 'switched on in the amp';
+
+  @override
+  String get deqOffInAmp => 'off (factory state)';
+
+  @override
+  String get deqWarn =>
+      'What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.';
+
+  @override
+  String get deqTurnOff => 'Switch off';
+
+  @override
+  String get deqReadTitle => 'Read from the amp';
+
+  @override
+  String get deqBandsLabel => 'Bands';
+
+  @override
+  String get deqCrossoversLabel => 'Crossover frequencies';
+
+  @override
+  String get deqCurveLabel => 'Curve per band';
+
+  @override
+  String get deqCurveUnknown => 'Meaning unknown';
+
+  @override
+  String get deqUnverifiedNote =>
+      'The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer\'s amp software does not show it for this model.';
+
+  @override
+  String get deqNoteFactory =>
+      'The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.';
+
+  @override
+  String get deqNoteOff =>
+      'Switching off is instant and can be undone. Afterwards the block disappears from the chain.';
+
+  @override
+  String get deqNoteProblems => 'Also listed under Problems, so it stands out at the soundcheck.';
+
+  @override
+  String get deqNoteRaw => 'All raw values: Settings › Show unchecked functions.';
+
+  @override
+  String limiterSummary(String rms, String peak) {
+    return 'RMS $rms Vrms · Peak $peak Vp';
+  }
+
+  @override
+  String limiterSummaryOff(String name) {
+    return '$name off';
+  }
+
+  @override
+  String limiterGrActive(String value) {
+    return '$value dB · limiting';
+  }
+
+  @override
+  String limiterGrIdle(String value) {
+    return '$value dB · not limiting';
+  }
+
+  @override
+  String limiterPowerAt(String watts, String ohms) {
+    return '≈ $watts W into $ohms Ω';
+  }
+
+  @override
+  String limiterPeakFromRms(String rms) {
+    return '= $rms Vrms × 1.41';
+  }
+
+  @override
+  String limiterScaleMax(String value, String unit) {
+    return 'max $value $unit';
+  }
+
+  @override
+  String get limiterLimitMark => 'Speaker';
+
+  @override
+  String get limiterReleaseUnit => '× Attack';
+
+  @override
+  String limiterReleaseMs(String ms) {
+    return '= $ms ms';
+  }
+
+  @override
+  String limiterAutoSets(int attack, int release) {
+    return 'sets Attack $attack ms and Release $release × Attack';
+  }
+
+  @override
+  String get limiterInDsp => 'In the DSP';
+
+  @override
+  String get limiterNotAssigned => 'not confirmed';
+
+  @override
+  String limiterDeviation(String device, String sent) {
+    return 'Amp holds $device, sent $sent';
+  }
+
+  @override
+  String get limiterResend => 'Send again';
+
+  @override
+  String get limiterCalcTitle => 'Calculate from speaker data';
+
+  @override
+  String get limiterCalcFormula =>
+      'U = √(P × R), Peak = U × 1.41 · changes nothing until you apply';
+
+  @override
+  String get limiterCalcPower => 'Power handling';
+
+  @override
+  String get limiterRatingContinuous => 'Continuous (AES)';
+
+  @override
+  String get limiterRatingProgram => 'Program';
+
+  @override
+  String get limiterRatingPeak => 'Peak';
+
+  @override
+  String get limiterCalcImpedance => 'Impedance';
+
+  @override
+  String get limiterCalcApply => 'Apply';
+
+  @override
+  String get limiterCalcNote =>
+      'Apply sets both thresholds and the speaker limit (mark on the sliders). A speaker preset saves it too.';
+
+  @override
+  String get limiterCalcRatingNote =>
+      'Program and peak power are converted to continuous power (÷ 2, ÷ 4), the usual data sheet convention.';
+
+  @override
+  String limiterCalcSemantics(String rms, String peak) {
+    return 'Calculated: $rms Vrms, $peak Vp';
+  }
+
+  @override
+  String limiterOffTitle(String limiter, String channel) {
+    return 'Turn off the $limiter of $channel?';
+  }
+
+  @override
+  String limiterRmsOffWarnPower(String rms, String watts, String ohms) {
+    return 'Then only the peak limiter limits. Continuous power above $rms Vrms (≈ $watts W into $ohms Ω) reaches the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String limiterRmsOffWarn(String rms) {
+    return 'Then only the peak limiter limits. Continuous power above $rms Vrms reaches the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String limiterPeakOffWarn(String peak) {
+    return 'Then only the RMS limiter limits. Short peaks above $peak Vp reach the speaker unchecked and can damage it.';
+  }
+
+  @override
+  String get limiterOffHold => 'Turn off';
+
+  @override
+  String get limiterOffFooter => 'Esc cancels, Enter does nothing. Turning on is instant.';
+
+  @override
+  String get limiterRaiseTitle => 'Raise above the speaker limit?';
+
+  @override
+  String limiterRaiseWhat(String channel, String what, String from, String to) {
+    return '$channel · $what $from → $to';
+  }
+
+  @override
+  String get limiterRmsThresholdName => 'RMS threshold';
+
+  @override
+  String get limiterPeakThresholdName => 'Peak threshold';
+
+  @override
+  String limiterRaiseWarnPower(
+    String limit,
+    String limitWatts,
+    String ohms,
+    String value,
+    String watts,
+    String percent,
+  ) {
+    return 'The limit from the speaker data is $limit ($limitWatts W into $ohms Ω). $value is about $watts W, roughly $percent % more than the speaker handles continuously.';
+  }
+
+  @override
+  String limiterRaiseWarn(String limit, String value, String percent) {
+    return 'The limit from the speaker data is $limit. $value is roughly $percent % more power than the speaker handles.';
+  }
+
+  @override
+  String get limiterRaiseHold => 'Raise';
+
+  @override
+  String get limiterRaiseFooter =>
+      'Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.';
+
+  @override
+  String limiterLimitSemantics(String value) {
+    return 'Speaker limit $value';
+  }
+
+  @override
+  String limiterCalcAboveMax(String rms, String peak) {
+    return 'More than the amp can do: the thresholds are set to the amp maximum ($rms Vrms · $peak Vp).';
+  }
+
+  @override
+  String get outputModeExplain =>
+      'Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.';
+
+  @override
+  String get outputLoadHint => 'stored in the amp · suggested in the limiter calculator';
+
+  @override
+  String get outputMeasured => 'Load measured';
+
+  @override
+  String outputMeasuredValue(String ohms) {
+    return '≈ $ohms Ω';
+  }
+
+  @override
+  String get outputMeasuredFits =>
+      'fits the nominal impedance · from voltage and current, only with signal';
+
+  @override
+  String get outputMeasuredOff => 'far from the nominal impedance: wrong speaker or broken cable?';
+
+  @override
+  String get outputMeasuredNone => 'only with signal · from voltage and current';
+
+  @override
+  String get outputCondition => 'Condition';
+
+  @override
+  String get outputConditionHint =>
+      'reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …';
+
+  @override
+  String outputSummary(String mode, String ohms, String state) {
+    return '$mode · $ohms Ω · $state';
+  }
+
+  @override
+  String get outputUnverifiedNote =>
+      'What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.';
+
+  @override
+  String get outputPolarityNote => 'Polarity and level are in the channel bar above.';
+
+  @override
+  String outputModeAskTitle(String channel, String mode) {
+    return 'Set $channel to $mode?';
+  }
+
+  @override
+  String outputModeWarnLine(String mode, String ohms) {
+    return '$mode is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker (here $ohms Ω) level and protection no longer fit.';
+  }
+
+  @override
+  String outputModeWarnLineNoLoad(String mode) {
+    return '$mode is only for distributed-line speakers with a transformer. The amp changes the gain of this output. On a normal speaker level and protection no longer fit.';
+  }
+
+  @override
+  String get outputModeWarnLowZ =>
+      'Low-Z is for normal speakers. The amp changes the gain of this output; on distributed-line speakers with a transformer level and protection no longer fit.';
+
+  @override
+  String get outputModeAlsoChanges => 'What else changes';
+
+  @override
+  String get outputModeHpChange => 'The amp sets the high-pass of this output to 100 Hz.';
+
+  @override
+  String get outputModeLimiterChange =>
+      'The limiter thresholds stay in volts. Check them afterwards.';
+
+  @override
+  String get outputModeDropChange =>
+      'While sending, the sound of all outputs can drop for about 1 second.';
+
+  @override
+  String outputModeHold(String mode) {
+    return 'Set to $mode';
+  }
+
+  @override
+  String get outputModeFooter =>
+      'Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.';
+
+  @override
+  String bridgeCardTitle(int a, int b) {
+    return 'Bridge Out $a + $b';
+  }
+
+  @override
+  String bridgeCardOff(String a, String b) {
+    return 'Stereo · $a and $b separate';
+  }
+
+  @override
+  String bridgeCardOn(int value, String a, String b) {
+    return 'bridged (value $value) · $a and $b together';
+  }
+
+  @override
+  String get bridgeCardWarn =>
+      'Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.';
+
+  @override
+  String get bridgeCardNote =>
+      'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.';
+
+  @override
+  String get fieldPrepared => 'prepared, not yet sent';
+
+  @override
+  String get limiterOfflineHint =>
+      'Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.';
+
+  @override
+  String get outputOfflineHint =>
+      'Offline the app does not ask here. The question about the output mode comes when sending in the comparison.';
+
+  @override
+  String syncDangerOutputMode(String channel) {
+    return '$channel: the output mode changes. The amp changes the gain of this output; level and protection must fit the connected speakers.';
+  }
+
+  @override
+  String get problemResendOutputMode =>
+      'Send again changes the output mode: the amp changes the gain of this output.';
+
+  @override
+  String get liveSwitchOffline => 'Offline: the show changes, nothing is sent.';
+
+  @override
+  String liveInspectorBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bands $list',
+      one: 'Band $list',
+      zero: 'no bands',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveChannelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSceneNoChange => 'no change since';
+
+  @override
+  String liveInspectorBand(int slot) {
+    return 'Band $slot';
+  }
+
+  @override
+  String liveSceneChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes since',
+      one: '1 change since',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveLimitingMember(String value) {
+    return 'Limiter active · $value';
+  }
+
+  @override
+  String liveMutedOf(int muted, int total) {
+    return '$muted of $total muted';
+  }
+
+  @override
+  String get liveNoActiveScene => 'no scene active';
+
+  @override
+  String liveAmpsOk(int ok, int total) {
+    return '$ok of $total amps ok';
+  }
+
+  @override
+  String get liveSceneLabel => 'Scene';
+
+  @override
+  String sceneDiffValues(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return '$_temp0 in $_temp1 differ';
+  }
+
+  @override
+  String get liveInspectorRelative => 'relative · the channels keep their spacing';
+
+  @override
+  String liveSwitchHold(String name) {
+    return 'Hold 2 s: recall “$name”';
+  }
+
+  @override
+  String liveSceneSince(String time) {
+    return 'active since $time';
+  }
+
+  @override
+  String get sceneDiffNone => 'same as now';
+
+  @override
+  String get liveSwitchNoScenes => 'No scenes yet. Save them on the Scenes page.';
+
+  @override
+  String liveSwitchSkipped(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are offline and are skipped.',
+      one: '$names is offline and is skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSwitchTitle => 'Change scene';
+
+  @override
+  String liveGroupsSubtitle(int groups, int channels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups groups',
+      one: '1 group',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      channels,
+      locale: localeName,
+      other: '$channels channels',
+      one: '1 channel',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String sceneDiffGroupLevels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count group levels differ',
+      one: '1 group level differs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveGrLabel => 'GR';
+
+  @override
+  String sceneDiffGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups differ',
+      one: '1 group differs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSwitchImport(String names) {
+    return '$names: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.';
+  }
+
+  @override
+  String get liveSwitchFooter => 'See the differences first under Scenes. Esc cancels.';
+
+  @override
+  String get liveFaderScale => 'Level dB';
+
+  @override
+  String get liveSwitchViaSlots => 'Recalled from the memory slots in the amps.';
+
+  @override
+  String get liveSceneSwitch => 'Change scene …';
+
+  @override
+  String sceneDangerLimiter(String place, String kind, String from, String to) {
+    return '$place: the $kind rises from $from to $to. The speaker is then less protected.';
+  }
+
+  @override
+  String get pvLevel => 'Level';
+
+  @override
+  String sceneDangerHighPass(String place) {
+    return '$place: the high-pass goes. The speaker then also gets the lowest frequencies.';
+  }
+
+  @override
+  String scenesSubtitle(int scenes, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      scenes,
+      locale: localeName,
+      other: '$scenes scenes',
+      one: '1 scene',
+      zero: 'no scenes',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get sceneRecallNothing => 'Nothing changes: the amps already have this state.';
+
+  @override
+  String get pvMute => 'Mute';
+
+  @override
+  String sceneResultRecalledChecked(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amps',
+      one: '1 amp',
+      zero: 'no amp',
+    );
+    return '“$name” recalled and checked in $_temp0';
+  }
+
+  @override
+  String get sceneUpdateHint =>
+      '“Update” overwrites the active scene with the current state, in the show and in the amps. “…”: rename, delete.';
+
+  @override
+  String get sceneColScene => 'Scene';
+
+  @override
+  String sceneAmpsMissing(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names missing',
+      one: '$names missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sceneColSaved => 'Saved';
+
+  @override
+  String sceneRecallMore(int count) {
+    return '+ $count more';
+  }
+
+  @override
+  String get pvLowPass => 'Low-pass';
+
+  @override
+  String pvMatrix(int input) {
+    return 'Matrix In $input';
+  }
+
+  @override
+  String sceneDangerLimiterOff(String place, String kind) {
+    return '$place: the $kind is switched off. The speaker is then no longer protected.';
+  }
+
+  @override
+  String get pvInverted => 'inverted';
+
+  @override
+  String get sceneRecallGroups => 'Groups';
+
+  @override
+  String get sceneColSlot => 'Slot';
+
+  @override
+  String sceneDiffValuesShort(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String get pvDelay => 'Delay';
+
+  @override
+  String sceneFreeSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memory slots free.',
+      one: '1 memory slot free.',
+      zero: 'No memory slot free.',
+    );
+    return '$_temp0 New scenes take a slot that is free in every amp; scenes from other software stay untouched.';
+  }
+
+  @override
+  String get pvNormal => 'normal';
+
+  @override
+  String get sceneHoldRecall => 'Hold 2 s: recall';
+
+  @override
+  String get pvPeakLimiter => 'Peak limiter';
+
+  @override
+  String get sceneRecallValues => 'Single values';
+
+  @override
+  String sceneDiffGroupsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneDiffGroupLevelsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count group levels',
+      one: '1 group level',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneChangesSinceRecall(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes since recall',
+      one: '1 change since recall',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneRecallChanges(String what) {
+    return 'Changes $what. Everything else stays as it is.';
+  }
+
+  @override
+  String sceneRecallSkipped(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are offline and are skipped. They keep their state.',
+      one: '$names is offline and is skipped. It keeps its state.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pvRmsLimiter => 'RMS limiter';
+
+  @override
+  String sceneInAmps(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String pvPeq(int slot) {
+    return 'PEQ $slot';
+  }
+
+  @override
+  String sceneResultSkippedAmp(String name) {
+    return '$name offline, skipped';
+  }
+
+  @override
+  String get sceneColDiff => 'Difference to now';
+
+  @override
+  String get pvPolarity => 'Polarity';
+
+  @override
+  String get pvGate => 'Gate';
+
+  @override
+  String get sceneColAmps => 'In the amps';
+
+  @override
+  String get sceneDiffNoneShort => 'none';
+
+  @override
+  String get pvHighPass => 'High-pass';
 }

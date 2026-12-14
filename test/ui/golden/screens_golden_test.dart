@@ -6,6 +6,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -518,10 +519,9 @@ void main() {
     testApp(
       'workspace eq $tag',
       (h) async {
-        // Output 3 of the first amp (Top L): crossover, three bands, phase.
-        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        // Output PEQ of Sub L: curve, table, compare row (mac_43).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
         await h.tap(find.byKey(AppKeys.block('peq')));
-        await h.tap(find.byKey(AppKeys.eqViewPhase));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
@@ -535,17 +535,59 @@ void main() {
     testApp(
       'workspace eq compare $tag',
       (h) async {
-        // Tools package: Top L with Sub L under it and the computed sum.
-        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        // Output Weiche of Sub L with Top L, sum and whole path (mac_42).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
         await h.tap(find.byKey(AppKeys.block('hplp')));
         await h.choose(
           find.byKey(AppKeys.eqCompare),
-          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out1'),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out3'),
         );
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_eq_compare_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace eq phase $tag',
+      (h) async {
+        // Phase of the whole path, Top L dashed, marker at the crossover (mac_42b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.choose(
+          find.byKey(AppKeys.eqCompare),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out3'),
+        );
+        await h.tap(find.byKey(AppKeys.eqViewPhase));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_phase_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace eq delay $tag',
+      (h) async {
+        // Group delay of the whole path vs Top L (mac_42e).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.choose(
+          find.byKey(AppKeys.eqCompare),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out3'),
+        );
+        await h.tap(find.byKey(AppKeys.eqViewGroupDelay));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_delay_$tag.png'),
         );
       },
       settings: settings,
@@ -682,6 +724,70 @@ void main() {
     );
 
     testApp(
+      'fir load boost $tag',
+      (h) async {
+        // Load dialog with a file that boosts > 6 dB: orange, 2 s hold (mac_44b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        final taps = List<double>.generate(48, (i) => i == 0 ? 1.0 : (i < 24 ? 0.09 : 0.0));
+        (h.controller.firFiles as MemoryFirFileSource).next = PickedFile(
+          'sub18_v3.txt',
+          Uint8List.fromList(utf8.encode(taps.join('\n'))),
+        );
+        await h.tap(find.byKey(AppKeys.firLoad));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/fir_load_boost_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'fir off ask $tag',
+      (h) async {
+        // Switching an active FIR off: level 3 (mac_44c).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        await h.tap(find.byKey(AppKeys.firBypass));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/fir_off_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace deq $tag',
+      (h) async {
+        // Dyn. EQ reported on by the amp: warn block and page (mac_45).
+        final host = DemoFleet.hosts[3];
+        unawaited(
+          h.controller.fleet!.setParameter(
+            host,
+            DeviceParameter.deq(ParameterKind.deqBypass, 0),
+            false,
+          ),
+        );
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.block('dynamiceq')));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_deq_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace limiter $tag',
       (h) async {
         // Sub L of the first amp limits a little; its peak limiter is
@@ -700,6 +806,47 @@ void main() {
     );
 
     testApp(
+      'workspace limiter calc $tag',
+      (h) async {
+        // Calculator: 500 W continuous at 8 Ω -> 63.2 Vrms / 89.1 Vp,
+        // applied: thresholds and the white speaker mark.
+        const host = '192.0.2.11';
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.block('limiter')));
+        await h.settle(const Duration(milliseconds: 500));
+        await h.tester.enterText(find.byKey(AppKeys.limiterCalcPower(host, 0)), '500');
+        await h.tap(find.byKey(AppKeys.limiterCalcOhms(8)));
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.tap(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.settle(const Duration(seconds: 1));
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterCalcApply(host, 0)));
+        await h.settle(const Duration(milliseconds: 300));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_limiter_calc_$tag.png'),
+        );
+        // Raising the RMS threshold above the mark asks (level 3).
+        await h.tester.ensureVisible(find.byKey(AppKeys.limiterRmsThreshold(host, 0)));
+        await h.tap(find.byKey(AppKeys.limiterRmsThreshold(host, 0)));
+        await h.tester.enterText(
+          find.descendant(
+            of: find.byKey(AppKeys.limiterRmsThreshold(host, 0)),
+            matching: find.byType(EditableText),
+          ),
+          '75',
+        );
+        await h.tester.testTextInput.receiveAction(TextInputAction.done);
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/limiter_raise_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace output $tag',
       (h) async {
         // Newer platform: output mode, load, polarity hint.
@@ -709,6 +856,25 @@ void main() {
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_output_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'output mode ask $tag',
+      (h) async {
+        // Level 3 question for 70 V on the newer platform (mac_47b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[3], 0)));
+        await h.tap(find.byKey(AppKeys.block('output')));
+        await h.tap(
+          find.byKey(AppKeys.outputModeItem(DemoFleet.hosts[3], 0, OutputMode.line70V.code)),
+        );
+        await h.settle(const Duration(milliseconds: 500));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/output_mode_ask_$tag.png'),
         );
       },
       settings: settings,
@@ -798,50 +964,96 @@ void main() {
       size: size,
     );
 
-    testApp(
-      'live $tag',
-      (h) async {
-        // U6 part 2: the fixed live page from the groups, Subs selected.
-        await _demoGroups(h);
-        final groups = h.controller.groups;
-        GroupChannel out(String host, int ch) => (host: host, io: ChannelIo.output, channel: ch);
-        final a2 = DemoFleet.hosts[1];
-        final a3 = DemoFleet.hosts[2];
-        groups.create('Delays', [out(a2, 1), out(a2, 2)]);
-        groups.create('Monitors', [out(a3, 0), out(a3, 1), out(a3, 2), out(a3, 3)]);
-        await h.settle(const Duration(seconds: 1));
-        // U7: scene buttons at the bottom; "Konzert" is the current state.
-        await _demoScenes(h, ['Konzert', 'Pause']);
-        await h.tap(find.byKey(AppKeys.navLivePage));
-        await h.tap(find.byKey(AppKeys.liveColumnHeader(groups.groups.first.id)));
-        await h.settle(const Duration(seconds: 1));
-        await expectLater(
-          find.byType(Directionality).first,
-          matchesGoldenFile('goldens/live_$tag.png'),
-        );
-      },
-      settings: settings,
-      size: size,
-    );
+    // R10b: the live page (mac_51 / ipad_41): scene line with the active
+    // scene, strips with one meter per channel, GR bar, partial mute;
+    // Subs selected (inspector on the Mac); then `Szene wechseln` (mac_51b).
+    for (final (sub, sz) in [
+      (sizeName, size),
+      if (size == TestSizes.ipad) ('ipad_landscape', TestSizes.ipadLandscape),
+    ]) {
+      final t = '${theme.name}_${lang == AppLanguage.german ? 'de' : 'en'}_$sub';
+      testApp(
+        'live $t',
+        (h) async {
+          await _demoGroups(h);
+          final groups = h.controller.groups;
+          GroupChannel out(String host, int ch) => (host: host, io: ChannelIo.output, channel: ch);
+          final a2 = DemoFleet.hosts[1];
+          final a3 = DemoFleet.hosts[2];
+          groups.create('Delays', [out(a2, 1), out(a2, 2)]);
+          groups.create('Monitors', [out(a3, 0), out(a3, 1), out(a3, 2), out(a3, 3)]);
+          await h.settle(const Duration(seconds: 1));
+          await _demoScenes(h, ['Konzert', 'Rede', 'Pause / DJ']);
+          // Konzert takes the state now: it is the active scene.
+          final scenes = h.controller.scenes;
+          final update = scenes.update(scenes.scenes.first.id);
+          await h.settle(const Duration(seconds: 2));
+          await update;
+          scenes.dismissOutcome();
+          // Delay R muted: the Delays strip shows the partial M.
+          final mute = h.controller.fleet!.setParameter(
+            a2,
+            DeviceParameter.mute(2, ChannelIo.output),
+            true,
+          );
+          await h.settle(const Duration(seconds: 1));
+          await mute;
+          await h.tap(find.byKey(AppKeys.navLivePage));
+          await h.tap(find.byKey(AppKeys.liveColumnHeader(groups.groups.first.id)));
+          await h.settle(const Duration(seconds: 2));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/live_$t.png'),
+          );
+          if (sub == 'ipad_landscape') return;
+          await h.tap(find.byKey(AppKeys.liveSceneSwitch));
+          await h.settle(const Duration(milliseconds: 600));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/live_switch_$t.png'),
+          );
+        },
+        settings: settings,
+        size: sz,
+      );
+    }
 
     // U7: scenes of the show with stored slots, differences and the
     // result of the last store; then the recall sheet.
     testApp(
       'scenes $tag',
       (h) async {
+        // R10c (mac_52/52b/52c): Konzert active with a change since,
+        // Rede and Pause / DJ with their difference; then the recall
+        // dialog of Pause / DJ and the result after a recall.
         await _demoGroups(h);
         await _demoScenes(h, ['Konzert', 'Rede', 'Pause / DJ']);
+        final scenes = h.controller.scenes;
+        final update = scenes.update(scenes.scenes.first.id);
+        await h.settle(const Duration(seconds: 2));
+        await update;
+        scenes.dismissOutcome();
+        final change = h.controller.fleet!.setOutputVolume(DemoFleet.hosts[2], 1, -12);
+        await h.settle(const Duration(seconds: 1));
+        await change;
         await h.tap(find.byKey(AppKeys.navScenes));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/scenes_$tag.png'),
         );
-        await h.tap(find.byKey(AppKeys.sceneRecall(h.controller.scenes.scenes.first.id)));
+        await h.tap(find.byKey(AppKeys.sceneRecall(scenes.scenes.last.id)));
         await h.settle(const Duration(milliseconds: 600));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/scene_recall_$tag.png'),
+        );
+        if (size != TestSizes.desktop) return;
+        await h.hold(find.byKey(AppKeys.sceneRecallHold), const Duration(milliseconds: 2200));
+        await h.settle(const Duration(seconds: 6));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/scene_recalled_$tag.png'),
         );
       },
       settings: settings,

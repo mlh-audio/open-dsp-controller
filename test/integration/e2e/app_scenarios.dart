@@ -50,9 +50,13 @@ class Backend {
 
 /// Problems in the list that the scenario did not expect: everything but
 /// the channel faults of [b.channelFaultHosts].
+/// "Dyn. EQ is on" is expected: the simulated and emulated amps start with
+/// the dynamic EQ on, and the app rightly warns about it (R8a).
 List<String> unexpectedProblems(AppRig rig, Backend b) => [
   for (final p in rig.app.problems.current)
-    if (p.counts && !(p.code == ProblemCode.chFault && b.channelFaultHosts.isNotEmpty))
+    if (p.counts &&
+        p.code != ProblemCode.chDeqActive &&
+        !(p.code == ProblemCode.chFault && b.channelFaultHosts.isNotEmpty))
       '${p.problem}',
 ];
 

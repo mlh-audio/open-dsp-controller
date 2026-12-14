@@ -150,6 +150,44 @@ void main() {
       expect(back.amp('a2').outputPresets, isEmpty);
     });
 
+    test('speaker limits: per output and in speaker presets (DECISIONS 4f)', () {
+      final show = sampleShow();
+      expect(jsonDecode(show.encode()).toString(), isNot(contains('speakerLimit')));
+      final calc = SpeakerLimit.fromPower(800, 8, PowerRating.continuous);
+      expect(calc.rmsVrms, 80);
+      expect(calc.peakVp, 112.8, reason: 'Vp = Vrms × 1.41 (decided 2026-12-14)');
+      // Program and peak power count as 2× and 4× continuous power.
+      expect(SpeakerLimit.fromPower(1600, 8, PowerRating.program).rmsVrms, 80);
+      expect(SpeakerLimit.fromPower(3200, 8, PowerRating.peak).rmsVrms, 80);
+      expect(SpeakerLimit.powerAt(80, 8), 800);
+      show.amp('a1').speakerLimits[1] = calc;
+      show.amp('a2').speakerLimits[0] = const SpeakerLimit(rmsVrms: 40, peakVp: 60);
+      final back = ShowFile.decode(show.encode());
+      expect(back.encode(), show.encode());
+      expect(back.amp('a1').speakerLimits[1], calc);
+      expect(back.amp('a2').speakerLimits[0], const SpeakerLimit(rmsVrms: 40, peakVp: 60));
+      expect(back.amp('a1').copy().speakerLimits[1], calc);
+
+      // A preset without its own limit stands for its thresholds.
+      final p = samplePreset();
+      expect(p.speakerLimit, isNull);
+      expect(p.effectiveLimit.rmsVrms, p.limiter.rmsThresholdVrms);
+      final withLimit = SpeakerPreset.fromJson({...p.toJson(), 'speakerLimit': calc.toJson()});
+      expect(withLimit.speakerLimit, calc);
+      expect(withLimit.sameSettings(p), isFalse);
+      expect(SpeakerPreset.fromJson(withLimit.toJson()).speakerLimit, calc);
+
+      final bad = jsonDecode(show.encode()) as Map<String, dynamic>;
+      (bad['amps'] as List).first['speakerLimits'] = {
+        '0': {'rmsVrms': -1, 'peakVp': 10},
+      };
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+      (bad['amps'] as List).first['speakerLimits'] = {
+        '7': {'rmsVrms': 10, 'peakVp': 14},
+      };
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+    });
+
     test('mute all: the earlier mutes are kept with the show (DECISIONS 17)', () {
       final show = sampleShow();
       expect(show.muteAll, isNull);
@@ -171,6 +209,35 @@ void main() {
       (bad['muteAll']! as Map<String, Object?>)['before'] = {
         'a1': [true, false],
       };
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+    });
+
+    test('active scene: set by store, update and recall, cleared by delete', () {
+      final show = sampleShow();
+      final s = show.scenes.single;
+      // sampleShow stored "Soundcheck": it is the active scene.
+      expect(show.activeSceneOrNull, same(s));
+      final at = DateTime.utc(2026, 12, 13, 20, 14);
+      show.activeScene = ActiveSceneRecord(sceneId: s.id, since: at);
+      final back = ShowFile.decode(show.encode());
+      expect(back.activeScene!.sceneId, s.id);
+      expect(back.activeScene!.since, at);
+      expect(back.encode(), show.encode());
+
+      final e = ShowEditor(show, clock: () => DateTime.utc(2026, 12, 13, 21));
+      final pause = e.storeScene('Pause');
+      expect(show.activeScene!.sceneId, pause.id);
+      e.recallScene(s.id);
+      expect(show.activeScene!.sceneId, s.id);
+      expect(show.activeScene!.since, DateTime.utc(2026, 12, 13, 21));
+      e.updateScene(pause.id);
+      expect(show.activeScene!.sceneId, pause.id);
+      e.removeScene(pause.id);
+      expect(show.activeScene, isNull);
+      expect(jsonDecode(show.encode()), isNot(contains('activeScene')));
+
+      final bad = jsonDecode(back.encode()) as Map<String, Object?>;
+      (bad['activeScene']! as Map<String, Object?>)['sceneId'] = 'nope';
       expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
     });
 

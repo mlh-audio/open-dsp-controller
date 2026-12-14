@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
 import 'panel.dart';
+import 'state_badges.dart';
 
 /// Small tag with a group's name in the group colour (overview rows,
 /// inspector, member lists).
@@ -524,4 +525,70 @@ String groupSubtitle(BuildContext context, AppController c, ShowGroup g) {
     context.l10n.groupSubtitle(g.members.length, groups.ampCount(g)),
     ?pageConfirmation(context, c, devices),
   ].join(' · ');
+}
+
+/// One channel's mute (`M`) in member rows (group page, live inspector):
+/// red when muted, the border shows sending or a deviating value.
+class MemberMuteButton extends StatelessWidget {
+  const MemberMuteButton({
+    super.key,
+    required this.muted,
+    required this.enabled,
+    required this.label,
+    required this.touch,
+    required this.state,
+    required this.onTap,
+  });
+
+  final bool? muted;
+  final bool enabled;
+  final String label;
+  final bool touch;
+  final ParameterSyncState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final on = muted == true;
+    final text = l10n.muteSemantics(
+      label,
+      on ? l10n.valueOn : l10n.valueOff,
+      l10n.parameterState(state),
+    );
+    return Semantics(
+      label: text,
+      button: true,
+      toggled: muted,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: text,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(AppRadii.control),
+          child: Container(
+            height: touch ? 40 : 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? t.mute : t.bgControl,
+              borderRadius: BorderRadius.circular(AppRadii.control),
+              border: Border.all(
+                color: state == ParameterSyncState.sending || state == ParameterSyncState.deviating
+                    ? parameterLook(state, t).color
+                    : (on ? t.mute : t.borderHairline),
+              ),
+            ),
+            child: Text(
+              l10n.colMute,
+              style: AppText.cardHeader.copyWith(
+                fontSize: touch ? 14 : 12,
+                color: on ? Colors.white : t.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

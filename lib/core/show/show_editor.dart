@@ -459,6 +459,7 @@ class ShowEditor {
       groups: [for (final g in show.groups) g.copy()],
     );
     show.scenes.add(s);
+    show.activeScene = ActiveSceneRecord(sceneId: s.id, since: _clock());
     _touch();
     return s;
   }
@@ -474,6 +475,7 @@ class ShowEditor {
     s.groups
       ..clear()
       ..addAll([for (final g in show.groups) g.copy()]);
+    show.activeScene = ActiveSceneRecord(sceneId: sceneId, since: _clock());
     _touch();
   }
 
@@ -540,6 +542,7 @@ class ShowEditor {
   void removeScene(String sceneId) {
     show.scene(sceneId);
     show.scenes.removeWhere((s) => s.id == sceneId);
+    if (show.activeScene?.sceneId == sceneId) show.activeScene = null;
     _touch();
   }
 
@@ -570,6 +573,7 @@ class ShowEditor {
             ..peqExcluded.removeWhere((m) => !ampIds.contains(m.ampId))
             ..peqConflicts.removeWhere((c) => !ampIds.contains(c.member.ampId)),
       ]);
+    show.activeScene = ActiveSceneRecord(sceneId: s.id, since: _clock());
     _touch();
     return SceneRecallResult(
       recalled: recalled,

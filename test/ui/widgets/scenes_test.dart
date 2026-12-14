@@ -13,6 +13,7 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/simulated_amp.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/widgets/hold_button.dart';
 
 import '../support/app_harness.dart';
 
@@ -67,13 +68,17 @@ void main() {
     }
     expect(find.byKey(AppKeys.sceneOutcome), findsOneWidget);
     expect(find.text('“Konzert” saved in slot 1 of 4 amps'), findsOneWidget);
-    expect(find.text('in 4 amps · slot 1'), findsOneWidget);
-    // Same as now: marked active.
+    expect(find.text('4 of 4'), findsOneWidget);
+    // Stored last: the active scene, nothing changed since.
     expect(find.text('active'), findsOneWidget);
+    expect(h.controller.scenes.active?.id, s.id);
+    expect(h.tester.widget<Text>(find.byKey(AppKeys.sceneDiff(s.id))).data, 'none');
+    expect(find.byKey(AppKeys.sceneUpdate(s.id)), findsOneWidget);
+    expect(find.byKey(AppKeys.scenesFreeSlots), findsOneWidget);
     expect(h.controller.show!.dirty, isTrue);
   });
 
-  testApp('recall uses the device slot, then the result offers the way back', (h) async {
+  testApp('recall: values from → to, slot recall, then the way back', (h) async {
     await openScenes(h);
     final s = await storeScene(h, 'Konzert');
     final f = h.controller.fleet!;
@@ -81,13 +86,19 @@ void main() {
     final recallsBefore = sim(h, hosts[0]).recalls;
     unawaited(f.setOutputVolume(hosts[0], 0, before - 6));
     await h.settle(const Duration(seconds: 1));
-    expect(find.text('1 difference to now'), findsOneWidget);
-    expect(find.text('active'), findsNothing);
+    expect(
+      h.tester.widget<Text>(find.byKey(AppKeys.sceneDiff(s.id))).data,
+      '1 change since recall',
+    );
+    final pause = await storeScene(h, 'Pause');
+    expect(h.controller.scenes.active?.id, pause.id);
+    expect(h.tester.widget<Text>(find.byKey(AppKeys.sceneDiff(s.id))).data, '1 value in 1 amp');
 
     await h.tap(find.byKey(AppKeys.sceneRecall(s.id)));
     await h.settle();
-    expect(find.text('4 amps · 1 difference to the current state'), findsOneWidget);
-    expect(find.text('recall in the amp from slot 1'), findsNWidgets(4));
+    expect(find.text('Changes 1 value in 1 amp. Everything else stays as it is.'), findsOneWidget);
+    expect(find.text('Sub L · Level'), findsOneWidget);
+    expect(find.byKey(AppKeys.sceneRecallDanger), findsNothing);
     // A short press does nothing.
     await h.hold(find.byKey(AppKeys.sceneRecallHold), const Duration(milliseconds: 600));
     expect(find.byKey(AppKeys.sceneRecallSheet), findsOneWidget);
@@ -105,15 +116,36 @@ void main() {
       reason: '${[for (final a in o.amps) '${a.label} ${a.remaining} ${a.problem}']}',
     );
     expect(o.amps.every((a) => a.method == SceneRecallMethod.slot && !a.corrected), isTrue);
-    expect(find.text('“Konzert” recalled'), findsOneWidget);
-    expect(find.text('active'), findsOneWidget);
+    expect(find.text('“Konzert” recalled and checked in 4 amps'), findsOneWidget);
+    expect(h.controller.scenes.active?.id, s.id);
 
-    // Back to the state before the recall (same verified import).
+    // Back to the state before the recall (same verified import); the
+    // scene active before is active again.
     await h.tap(find.byKey(AppKeys.sceneRestorePrevious));
     await h.settle(const Duration(seconds: 6));
     expect(h.device(hosts[0]).outputVolume(0), before - 6);
     expect(h.controller.scenes.lastOutcome!.operation, SceneOperation.restore);
-    expect(find.text('1 difference to now'), findsOneWidget);
+    expect(h.controller.scenes.active?.id, pause.id);
+  });
+
+  testApp('a scene that raises a limiter asks with the red hold and says why', (h) async {
+    final f = h.controller.fleet!;
+    final rms = DeviceParameter.limiter(ParameterKind.rmsThreshold, 0);
+    final t0 = h.device(hosts[0]).value(rms)! as double;
+    await openScenes(h);
+    final laut = await storeScene(h, 'Laut');
+    unawaited(f.setLimiter(hosts[0], 0, LimiterTarget(rmsThresholdVrms: t0 / 2)));
+    await h.settle(const Duration(seconds: 2));
+    expect(h.device(hosts[0]).value(rms), closeTo(t0 / 2, 0.2), reason: 't0 $t0');
+    await storeScene(h, 'Leise');
+    await h.tap(find.byKey(AppKeys.sceneRecall(laut.id)));
+    await h.settle();
+    expect(find.byKey(AppKeys.sceneRecallDanger), findsOneWidget);
+    expect(find.textContaining('Demo Amp 1 · Out 1: the RMS limiter rises from'), findsOneWidget);
+    final hold = h.tester.widget<HoldButton>(find.byKey(AppKeys.sceneRecallHold));
+    expect(hold.level, HoldLevel.danger);
+    await h.tap(find.byKey(AppKeys.sceneRecallCancel));
+    expect(find.byKey(AppKeys.sceneRecallSheet), findsNothing);
   });
 
   testApp('an amp whose slot was cleared gets the scene by import, then its slot', (h) async {
@@ -123,14 +155,16 @@ void main() {
     sim(h, hosts[1]).presetNames.clear();
     unawaited(h.controller.scenes.readDirectories());
     await h.settle(const Duration(seconds: 1));
-    expect(find.text('in 3 of 4 amps · slot 1'), findsOneWidget);
+    expect(find.text('3 of 4'), findsOneWidget);
+    expect(find.text('Demo Amp 2 missing'), findsOneWidget);
 
     final importsBefore = sim(h, hosts[1]).importsApplied;
     unawaited(h.controller.fleet!.setOutputMute(hosts[1], 0, true));
     await h.settle(const Duration(seconds: 1));
+    await storeScene(h, 'Andere');
     await h.tap(find.byKey(AppKeys.sceneRecall(s.id)));
     await h.settle();
-    expect(find.text('slot did not match: sent in full, then saved in the slot'), findsOneWidget);
+    expect(find.textContaining('Demo Amp 2: complete transfer'), findsOneWidget);
     await h.hold(find.byKey(AppKeys.sceneRecallHold), const Duration(milliseconds: 2200));
     await h.settle(const Duration(seconds: 8));
 
@@ -141,8 +175,10 @@ void main() {
     expect(sim(h, hosts[1]).importsApplied, greaterThan(importsBefore));
     expect(sim(h, hosts[1]).presetNames[0], 'Rede');
     expect(h.device(hosts[1]).outputMuted(0), isFalse);
-    expect(find.text('Demo Amp 2: sent in full · slot saved'), findsOneWidget);
-    expect(find.text('in 4 amps · slot 1'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(AppKeys.sceneStatus(s.id)), matching: find.text('4 of 4')),
+      findsOneWidget,
+    );
   });
 
   testApp('a slot used by other software is not overwritten when a free one exists', (h) async {
@@ -157,18 +193,18 @@ void main() {
     expect(a.presetNames[1], 'Pause');
   });
 
-  testApp('update, rename and delete from the scene menu', (h) async {
+  testApp('update the active scene; rename and delete from the scene menu', (h) async {
     await openScenes(h);
     final s = await storeScene(h, 'Konzert');
     unawaited(h.controller.fleet!.setOutputVolume(hosts[2], 1, -12));
     await h.settle(const Duration(seconds: 1));
-    expect(find.text('1 difference to now'), findsOneWidget);
+    expect(find.text('1 change since recall'), findsOneWidget);
 
-    await h.choose(find.byKey(AppKeys.sceneMenu(s.id)), AppKeys.sceneUpdate(s.id));
-    expect(find.text('Update “Konzert”?'), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.sceneUpdate(s.id)));
+    expect(find.text('Overwrite “Konzert” with the current state?'), findsOneWidget);
     await h.tap(find.byKey(AppKeys.sceneUpdateConfirm));
     await h.settle(const Duration(seconds: 3));
-    expect(find.text('active'), findsOneWidget);
+    expect(h.tester.widget<Text>(find.byKey(AppKeys.sceneDiff(s.id))).data, 'none');
     expect(s.storedIn, hasLength(4));
 
     await h.choose(find.byKey(AppKeys.sceneMenu(s.id)), AppKeys.sceneRename(s.id));
@@ -178,39 +214,41 @@ void main() {
     // The slots keep the old name until stored again: recall imports.
     unawaited(h.controller.scenes.readDirectories());
     await h.settle(const Duration(seconds: 1));
-    expect(find.text('not saved in any amp yet'), findsOneWidget);
+    expect(find.text('0 of 4'), findsOneWidget);
 
     await h.choose(find.byKey(AppKeys.sceneMenu(s.id)), AppKeys.sceneDelete(s.id));
     await h.tap(find.byKey(AppKeys.sceneDeleteConfirm));
     expect(h.controller.scenes.scenes, isEmpty);
+    expect(h.controller.scenes.active, isNull);
     expect(find.byKey(AppKeys.scenesEmpty), findsOneWidget);
     // The device keeps its slot (no single-slot delete).
     expect(sim(h, hosts[0]).presetNames[0], 'Konzert');
   });
 
-  testApp('live page: scene buttons open the recall sheet', (h) async {
+  testApp('live page: `Szene wechseln` needs a scene', (h) async {
     await h.tap(find.byKey(AppKeys.navLivePage));
-    expect(find.byKey(AppKeys.liveScenes), findsOneWidget);
-    expect(find.text('No scenes yet: save them on the Scenes page.'), findsOneWidget);
+    final button = find.byKey(AppKeys.liveSceneSwitch);
+    expect(h.tester.widget<ButtonStyleButton>(button).onPressed, isNull);
     await openScenes(h);
-    final s = await storeScene(h, 'Konzert');
+    await storeScene(h, 'Konzert');
     await h.tap(find.byKey(AppKeys.navLivePage));
-    expect(find.byKey(AppKeys.liveScene(s.id)), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.liveScene(s.id)));
+    expect(h.tester.widget<ButtonStyleButton>(button).onPressed, isNotNull);
+    await h.tap(find.byKey(AppKeys.liveSceneSwitch));
     await h.settle();
-    expect(find.byKey(AppKeys.sceneRecallSheet), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.sceneRecallCancel));
-    expect(find.byKey(AppKeys.sceneRecallSheet), findsNothing);
+    expect(find.byKey(AppKeys.liveSwitchDialog), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.liveSwitchCancel));
+    expect(find.byKey(AppKeys.liveSwitchDialog), findsNothing);
   });
 
   testApp('UI lock: no store, no recall', (h) async {
     await openScenes(h);
     final s = await storeScene(h, 'Konzert');
+    await storeScene(h, 'Pause');
     h.controller.lockUi();
     await h.settle();
-    final store = h.tester.widget<FilledButton>(find.byKey(AppKeys.scenesStore));
+    final store = h.tester.widget<ButtonStyleButton>(find.byKey(AppKeys.scenesStore));
     expect(store.onPressed, isNull);
-    final recall = h.tester.widget<FilledButton>(find.byKey(AppKeys.sceneRecall(s.id)));
+    final recall = h.tester.widget<ButtonStyleButton>(find.byKey(AppKeys.sceneRecall(s.id)));
     expect(recall.onPressed, isNull);
     // Refused before anything is sent: returns at once.
     final r = h.controller.scenes.recall(s.id);
@@ -220,9 +258,10 @@ void main() {
 
   testApp('German texts', (h) async {
     await openScenes(h);
-    expect(find.text('Szenen der Show'), findsOneWidget);
+    expect(find.textContaining('Den FIR ändern Szenen nicht.'), findsOneWidget);
     await storeScene(h, 'Übergang');
-    expect(find.text('in 4 Amps · Speicherplatz 1'), findsOneWidget);
+    expect(find.text('4 von 4'), findsOneWidget);
+    expect(find.text('Gespeichert'), findsOneWidget);
     expect(sim(h, hosts[0]).presetNames[0], 'Uebergang');
   }, settings: const AppSettings(language: AppLanguage.german));
 }

@@ -47,6 +47,197 @@ agreed in the page review.
   (on by default). Only show scenes that match the amp's current state
   are saved again; the others are named and sent completely on recall.
 
+### R10c: scenes page (design v4)
+
+Design v4 step R10, part c (DECISIONS 8; mockups mac_52, mac_52b, mac_52c, ipad_42).
+
+#### Added
+- Scenes as one table: Szene, Platz, In den Amps ("4 von 4" / "3 von 4 ·
+  Demo Amp 4 fehlt"), Unterschied zu jetzt ("2 Gruppenpegel", "6 Werte in
+  3 Amps"; the active scene "n Änderungen seit Abruf" in orange),
+  Gespeichert; header "3 Szenen · 4 Amps"; no inspector on this page.
+- Active scene: "Aktualisieren" with a short confirm ("„X“ mit dem jetzigen
+  Stand überschreiben?"); the other scenes "Abrufen …"; "…" = Umbenennen,
+  Löschen. Footer: free slots and what "Aktualisieren" does.
+- Recall dialog: "Ändert … Alles andere bleibt, wie es ist.", Gruppen and
+  Einzelwerte from → to (new `parameter_texts.dart`, at most 6 then
+  "+ n weitere"), offline amps skipped, complete transfer where the slot
+  does not match, signal note; cancel left, 2 s hold right.
+- Level 3: red hold with the consequence sentence when the scene raises a
+  limiter, switches one off or switches a high-pass off
+  (`SceneController.dangers`, same rule as the .sd import).
+- Result bar: "„X“ abgerufen und geprüft in n Amps · Demo Amp 4 offline,
+  übersprungen" with "Zurück zum vorherigen Stand".
+
+#### Changed
+- Intro states what a scene holds and that scenes do not change the FIR;
+  "speichern" instead of "sichern" (glossary).
+- Card headers (`PageCard`): the right-hand controls wrap onto a second
+  line instead of running off the card (group page at the 1024 × 700
+  minimum window).
+
+### R10b: live page (design v4)
+
+Design v4 step R10, part b (DECISIONS 7; mockups mac_51, mac_51b, ipad_41).
+
+#### Added
+- Scene line on top of the live page: active scene with "aktiv seit hh:mm ·
+  keine Änderung seitdem / n Änderungen seitdem", the amps in one phrase
+  ("Demo Amp 4 offline · 3 von 4 Amps ok") and "Szene wechseln …".
+- "Szene wechseln" dialog: every scene with "aktiv" or how it differs from
+  now ("2 Gruppenpegel anders", "6 Werte in 3 Amps anders"), how the amps
+  get it (memory slots, complete transfer, offline amps skipped), cancel
+  left and a 2 s hold naming the scene; Esc cancels.
+- The show remembers the active scene and since when (optional
+  `activeScene` in the show file); set by store, update and recall,
+  cleared when the scene is deleted, restored by "Zurück zum vorherigen
+  Stand".
+- `SceneController.differenceOf`: scene vs now split into group values and
+  other values in the amps (values a changed group explains count once).
+- Strips: one thin dBFS meter per channel (max 4, muted channel at zero)
+  with a 0 … −48 dBFS scale, "GR −1,7 dB" bar while a limiter acts, state
+  line ("4 Kanäle", "1 von 2 stumm", "Limiter greift · Sub L"), M with the
+  partial state, header "6 Gruppen · 13 Kanäle · am Amp bestätigt hh:mm".
+- Live inspector: Gruppenpegel ("relativ · Abstände der Kanäle bleiben"),
+  Kanäle with level, limiter and their own M, Gruppen-EQ bands ("Band 7 und
+  8", no "reserviert"), "Gruppe öffnen".
+
+#### Changed
+- Group fader linear −60 … +12 dB with a "Pegel dB" scale; dragging moves
+  from where it starts (no jump on touch); ±0.5 dB by keyboard/VoiceOver.
+- Channels without a group: one line at the bottom with "Anzeigen".
+- The scene buttons at the bottom and the old status strip are gone (scene
+  line instead).
+
+### Window size (macOS, Windows)
+
+#### Changed
+- The app window opens at 1280 × 800 (macOS was 800 × 600, Windows
+  1280 × 720) and can't be made smaller than 1024 × 700, the smallest size
+  the desktop pages are laid out for. At 800 × 600 the matrix, group and
+  discovery pages ran off the window, which also failed the macOS UI tests
+  whenever the runner did not keep a larger window.
+- UI flows: `AppHarness.reveal` scrolls a row into the build area; the
+  discovery flow uses it for the amp row below the discovery panel.
+
+### R8c: output Ausgang page
+
+Design v4 step R8, part c (DECISIONS 4g; mockups mac_47, mac_47b, ipad_37).
+
+#### Added
+- Ausgang page: header "Low-Z · 8 Ω · Aktiv"; Ausgangsmodus as segments
+  with one explaining sentence (70/100 V codes derived, violet ?);
+  Nennimpedanz with "wird im Limiter-Rechner vorgeschlagen"; "Last
+  gemessen ≈ x Ω" from voltage and current (green when it fits the nominal
+  impedance, orange below half or above four times); "Zustand" from the
+  amp's channel status.
+- Bridge pair card (read-only, meaning derived) with the bridge cable
+  warning and the bridged voltage note, moved here from the limiter.
+- Offline work on the output pages (design v4 11): the limiter shows "the
+  questions come when sending in the comparison" instead of the live gain
+  reduction and asks nothing; the Ausgang page changes the mode without the
+  question and shows "nicht verbunden" for load and status; changed values
+  on limiter, Ausgang and gate pages are marked "vorbereitet, noch nicht
+  gesendet". The comparison now also asks before sending a changed output
+  mode (danger level 3).
+
+#### Changed
+- Changing the output mode in either direction is a red 2 s hold that
+  lists what else changes (gain, high-pass to 100 Hz on 1.19 for 70 V,
+  limiter stays in volts, sound drop on 1.18); typing the mode is gone.
+
+#### Removed
+- Old output panel, duplicate polarity display (the channel bar has it).
+
+### R8b: output Limiter page with speaker limit and calculator
+
+Design v4 step R8, part b (DECISIONS 4f; mockups mac_46, mac_46b, mac_46c,
+ipad_36).
+
+#### Added
+- Limiter page: header "RMS x Vrms · Peak y Vp", reduction meter with a
+  0 … −24 dB scale and "greift ein", RMS and Peak cards with on/off,
+  threshold field + slider (scale up to the amp maximum), "≈ W an Ω",
+  "= Vrms × 1,41", Release "= ms", Auto, Halten/Abfall with violet ?.
+- Loudspeaker limit per output (`ShowAmp.speakerLimits`, show file key
+  `speakerLimits`; speaker presets carry an optional `speakerLimit`):
+  white mark on the sliders, red zone above it, the slider stops at the
+  mark; raising a threshold above it is a red 2 s hold with the
+  consequence in watts and percent.
+- Calculator "Aus Lautsprecher-Daten berechnen": power, rating
+  (continuous / program ÷ 2 / peak ÷ 4), impedance 2/4/8/16 Ω;
+  Vrms = √(P · R), Vp = Vrms × 1.41; "Übernehmen" sets both thresholds
+  (capped at the amp maximum) and the speaker limit.
+- Deviating limiter values show "Amp hält …, gesendet …" + "Erneut senden".
+
+#### Changed
+- Turning a limiter off is a red 2 s hold; turning on stays instant.
+- Amp maximum note without gain class, marked as not yet checked on an amp.
+
+#### Removed
+- Old limiter panel and the "Wertebereiche" placeholder note.
+
+### R8a: output FIR page and Dyn. EQ only when on
+
+Design v4 step R8, part a (DECISIONS 4d, 4e; mockups mac_44, mac_44b,
+mac_44c, mac_45, ipad_34, ipad_35).
+
+#### Added
+- FIR page: page header "FIR  name · an" with Frequenzgang / Phase /
+  Laufzeit; a card with the on/off switch, name, "512 Taps · 10,7 ms lang ·
+  im Amp gespeichert", the read-back status and "Datei laden …",
+  "Entfernen", "…" (Zurücklesen, Vorherigen laden). Curve computed from the
+  taps with the whole channel faint behind it.
+- Notes on where the FIR lives: scenes in the amp do not change it; whether
+  this show file takes the amp's FIR along is said per amp.
+- Switching an active FIR off or removing it is a level 3 question (2 s
+  hold in red, one sentence on the consequence); switching on is instant.
+- Load dialog: file curve with axes, "Größte Anhebung" with frequency;
+  more than +6 dB is shown orange with a sentence and loads only with a
+  2 s hold (Marvin, 2026-12-14). "Name im Amp" with "höchstens 32 Zeichen".
+- Dyn. EQ: the block shows only when the amp reports it on (or with
+  "Ungeprüfte Funktionen anzeigen"), in the warning colour "an ·
+  ungeprüft". Its page: switch, warning with "Ausschalten" (instant, one
+  undo step), what was read from the amp (bands, crossover frequencies,
+  curve meaning unknown). New problem `CH_DEQ_ACTIVE` lists it under
+  Probleme. Raw editor only with the setting.
+- Shared `DangerDialog` (level 3) and `PageSwitch`.
+
+#### Changed
+- Demo amps start with the Dyn. EQ in the factory state (off).
+
+### R7b: output Weiche and PEQ pages
+
+Design v4 step R7, part b (DECISIONS 4b, 4c; mockups mac_42, mac_42b,
+mac_42d, mac_42e, mac_43, ipad_32, ipad_33).
+
+#### Added
+- Output Weiche and PEQ are pages of their own (like the inputs) with the
+  views Frequenzgang / Phase / Laufzeit.
+- Whole path: phase, group delay, compare and sum are computed from the
+  feeding input (its Weiche, PEQ and bypass) through the matrix level to the
+  output (Weiche, PEQ, FIR, delay, polarity). With several inputs mixed in,
+  the loudest route is used and named under the graph. The Frequenzgang
+  view keeps the draggable curve output-only and draws the whole path
+  faintly behind it.
+- "Vergleichen mit" row on both pages: any output of any amp, "Summe
+  zeigen" (response view only) with a one-line explanation. Phase and
+  Laufzeit mark the crossover between the two outputs with the phase or
+  time difference there.
+- PEQ table column "Gehört zu" with the group chip; group banner in the
+  compare row; the group question names the channel that leaves the group
+  EQ.
+- Weiche of a locked speaker preset: lock glyph on both filters, a note
+  pointing to "Entsperren", "Filter überbrücken" disabled.
+- iPad: output Weiche as one row per filter with menus for characteristic
+  and slope.
+
+#### Changed
+- The compare chip shows the compared output ("Kein Vergleich" when none).
+
+#### Removed
+- The shared output EQ editor (`EqEditorMode.combined`).
+
 ### R11c: offline state
 
 Design v4 step R11, part c (DECISIONS 11; mockups mac_55, mac_55b,
@@ -140,6 +331,7 @@ ipad_43, ipad_43b, ipad_43c).
   (`LogSubject`); the technical text stays for the diagnostic file only.
 - Texts: "Wert weicht ab" cause and next step and "Kanalschutz aktiv"
   cause and next step as in the mockups; "Diagnosedatei speichern …".
+
 ### R10a: group page (design v4)
 
 Design v4 step R10, part a (DECISIONS 6; mockups mac_50, mac_50b, ipad_40).

@@ -235,6 +235,8 @@ Future<void> discoveryFlow(AppHarness h, SimNetwork net) async {
   expect(find.byKey(AppKeys.discoveryIpProblem('10.0.0.21')), findsNothing);
 
   await h.tap(find.byKey(AppKeys.discoveryOpen('10.0.0.21')));
+  // In a small window the amp row sits below the discovery panel.
+  await h.reveal(find.byKey(AppKeys.device('10.0.0.21')));
   expect(find.byKey(AppKeys.device('10.0.0.21')), findsOneWidget);
   await h.settle(const Duration(seconds: 3));
   expect(h.health('10.0.0.21'), FleetHealth.inSync);
@@ -424,12 +426,19 @@ Future<void> eqFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   await h.tap(find.byKey(AppKeys.block('peq')));
   expect(find.byKey(AppKeys.eqGraph), findsOneWidget);
 
+  await h.tester.ensureVisible(find.byKey(AppKeys.eqBandSwitch(4)));
   await h.tap(find.byKey(AppKeys.eqBandSwitch(4)));
   await h.settle(const Duration(seconds: 1));
   expect(stored(4).enabled, isTrue);
 
-  await h.tap(find.byKey(AppKeys.eqBand(4)));
-  await typeValue(h, AppKeys.eqGain, '3');
+  // Mac: the table row; iPad: the band strip and its detail.
+  if (find.byKey(AppKeys.eqRowGain(4)).evaluate().isNotEmpty) {
+    await h.tester.ensureVisible(find.byKey(AppKeys.eqRowGain(4)));
+    await typeValue(h, AppKeys.eqRowGain(4), '3');
+  } else {
+    await h.tap(find.byKey(AppKeys.eqBand(4)));
+    await typeValue(h, AppKeys.eqGain, '3');
+  }
   await h.settle(const Duration(seconds: 1));
   expect(stored(4).gainDb, 3);
 
@@ -453,8 +462,17 @@ Future<void> eqFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   expect(stored(4).gainDb, greaterThan(3));
   expect(h.controller.fleet!.history.undoCount, undoBefore + 1);
 
+  // Weiche page: Linkwitz-Riley 24 -> Butterworth keeps 24 dB/oct.
   await h.tap(find.byKey(AppKeys.block('hplp')));
-  await h.choose(find.byKey(AppKeys.eqType), AppKeys.eqTypeItem(PassType.bw24.code));
+  final family = AppKeys.eqPassFamilyItem(highPassSlot, 'butterworth');
+  if (find.byKey(family).evaluate().isNotEmpty) {
+    await h.tester.ensureVisible(find.byKey(family));
+    await h.tap(find.byKey(family));
+  } else {
+    // iPad: one row per filter with menus (ipad_32).
+    await h.tester.ensureVisible(find.byKey(AppKeys.eqPassFamily(highPassSlot)));
+    await h.choose(find.byKey(AppKeys.eqPassFamily(highPassSlot)), family);
+  }
   await h.settle(const Duration(seconds: 1));
   expect(stored(highPassSlot).type, PassType.bw24.code);
 
@@ -495,8 +513,9 @@ Future<void> firFlow(AppHarness h, {String host = '192.0.2.11'}) async {
   expect(DeviceParameter.firBypass(0).decode(amp.image), isFalse);
   expect(find.byKey(AppKeys.firBypassHint), findsNothing);
 
+  // Removing an active FIR is a level 3 question (DECISIONS 4d).
   await h.tap(find.byKey(AppKeys.firRemove));
-  await h.tap(find.byKey(AppKeys.firConfirm));
+  await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
   await h.settle(const Duration(seconds: 3));
   expect(amp.firs[0].isUnitImpulse, isTrue);
 }

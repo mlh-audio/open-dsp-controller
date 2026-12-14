@@ -203,31 +203,37 @@ class AppHarness {
     }
   }
 
+  /// Builds [f] by scrolling the screen's lazy list when it is not built
+  /// yet (long screens such as settings, rows below a tall panel in a small
+  /// window).
+  Future<void> reveal(Finder f) async {
+    if (f.evaluate().isNotEmpty) return;
+    // The screen's own list, not the sidebar's or the inspector's.
+    final screenList = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    final outside = find.byWidgetPredicate((w) => w is Sidebar || w is ChannelInspector);
+    final candidates = screenList.evaluate().where(
+      (e) => outside.evaluate().every((o) {
+        var inside = false;
+        e.visitAncestorElements((a) {
+          if (a == o) inside = true;
+          return !inside;
+        });
+        return !inside;
+      }),
+    );
+    await tester.scrollUntilVisible(
+      f,
+      200,
+      scrollable: find.byElementPredicate((e) => e == candidates.first),
+    );
+  }
+
   /// Taps [f]; scrolls the lazy list it lives in first when it is not
   /// built yet (long screens such as settings).
   Future<void> tap(Finder f) async {
-    if (f.evaluate().isEmpty) {
-      // The screen's own list, not the sidebar's or the inspector's.
-      final screenList = find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      );
-      final outside = find.byWidgetPredicate((w) => w is Sidebar || w is ChannelInspector);
-      final candidates = screenList.evaluate().where(
-        (e) => outside.evaluate().every((o) {
-          var inside = false;
-          e.visitAncestorElements((a) {
-            if (a == o) inside = true;
-            return !inside;
-          });
-          return !inside;
-        }),
-      );
-      await tester.scrollUntilVisible(
-        f,
-        200,
-        scrollable: find.byElementPredicate((e) => e == candidates.first),
-      );
-    }
+    await reveal(f);
     // In the overview a row scrolled to the top edge would sit under the
     // pinned header row: centre it there.
     if (find.ancestor(of: f, matching: find.byType(OverviewScreen)).evaluate().isNotEmpty) {
