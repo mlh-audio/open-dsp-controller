@@ -98,7 +98,7 @@ class ShowSession {
       } else if (!preparedOffline && pendingSend.contains(amp.id)) {
         // Prepared offline: the show keeps its state; the same state on the
         // device ends the comparison.
-        if (amp.platform == platform && _same(amp.stateView, image)) {
+        if (amp.platform == platform && _same(amp.stateView, image) && _firsMatch(amp, d)) {
           pendingSend.remove(amp.id);
           changed = true;
         }
@@ -116,6 +116,18 @@ class ShowSession {
     }
     if (changed) dirty = true;
     return changed;
+  }
+
+  /// The show's FIR filters match the ones read from [d] (outputs not
+  /// read yet count as matching; the dialog compares them once read).
+  static bool _firsMatch(ShowAmp amp, FleetDevice d) {
+    final firs = amp.firs;
+    if (firs == null) return true;
+    for (var ch = 0; ch < firs.length; ch++) {
+      final f = d.firs[ch]?.filter;
+      if (f != null && !firs[ch].compareTo(f).matches) return false;
+    }
+    return true;
   }
 
   static bool _same(Uint8List a, Uint8List b) {
