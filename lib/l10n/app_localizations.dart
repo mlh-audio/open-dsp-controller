@@ -1317,16 +1317,10 @@ abstract class AppLocalizations {
   /// **'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.'**
   String get readOnlyPriorities;
 
-  /// No description provided for @matrixTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Matrix 4×4'**
-  String get matrixTitle;
-
   /// No description provided for @matrixHint.
   ///
   /// In en, this message translates to:
-  /// **'Inputs across, outputs down. Tap a cell to change its level and mute.'**
+  /// **'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.'**
   String get matrixHint;
 
   /// No description provided for @matrixCellSemantics.
@@ -1334,18 +1328,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{input} to {output}, {value}, {muted}, {state}'**
   String matrixCellSemantics(String input, String output, String value, String muted, String state);
-
-  /// No description provided for @matrixMutedWord.
-  ///
-  /// In en, this message translates to:
-  /// **'muted'**
-  String get matrixMutedWord;
-
-  /// No description provided for @matrixOpenWord.
-  ///
-  /// In en, this message translates to:
-  /// **'open'**
-  String get matrixOpenWord;
 
   /// No description provided for @matrixCellTitle.
   ///
@@ -1538,12 +1520,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source'**
   String get blockSource;
-
-  /// No description provided for @blockInput.
-  ///
-  /// In en, this message translates to:
-  /// **'Input'**
-  String get blockInput;
 
   /// No description provided for @blockMatrix.
   ///
@@ -1800,7 +1776,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintAddLocations.
   ///
   /// In en, this message translates to:
-  /// **'note where each amp is. Double-click “Add location”.'**
+  /// **'note where each amp stands: “…” › “Change location…”.'**
   String get hintAddLocations;
 
   /// No description provided for @hintNameOutputs.
@@ -8450,6 +8426,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get addIpConfirm;
+
+  /// No description provided for @ovColChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get ovColChannel;
+
+  /// No description provided for @ovColSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'dBFS'**
+  String get ovColSignal;
+
+  /// No description provided for @ovColGr.
+  ///
+  /// In en, this message translates to:
+  /// **'GR dB'**
+  String get ovColGr;
+
+  /// No description provided for @ovColVp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vp'**
+  String get ovColVp;
+
+  /// No description provided for @ovColLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Ω'**
+  String get ovColLoad;
+
+  /// No description provided for @ovColTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get ovColTemp;
+
+  /// No description provided for @ovColStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ovColStatus;
+
+  /// No description provided for @ovColLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level dB'**
+  String get ovColLevel;
+
+  /// No description provided for @ovColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get ovColGroup;
+
+  /// No description provided for @ovColGrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction of the limiter in dB (0 = no reduction).'**
+  String get ovColGrHint;
+
+  /// No description provided for @ovColVpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Output voltage, peak, in volts.'**
+  String get ovColVpHint;
+
+  /// No description provided for @ovColLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Load estimated from voltage and current (V / A). Only shown while current flows.'**
+  String get ovColLoadHint;
+
+  /// No description provided for @ovMeterUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal level from the amp\'s status message, shown in dBFS. The scale is derived and not yet checked on an amp.'**
+  String get ovMeterUnverified;
+
+  /// No description provided for @ovTempUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.'**
+  String get ovTempUnverified;
+
+  /// No description provided for @ovLoadOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get ovLoadOpen;
+
+  /// No description provided for @ovClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip'**
+  String get ovClip;
+
+  /// No description provided for @ovPsu.
+  ///
+  /// In en, this message translates to:
+  /// **'PSU {value} °C'**
+  String ovPsu(String value);
+
+  /// No description provided for @ovOfflineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'offline since {time} · {ip} · {count} channels in the show'**
+  String ovOfflineLine(String time, String ip, int count);
+
+  /// No description provided for @ovConnectingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'connecting · reading the state, nothing is sent'**
+  String get ovConnectingLine;
+
+  /// No description provided for @ovReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get ovReconnect;
+
+  /// No description provided for @ovFindAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the network for amps…'**
+  String get ovFindAmps;
+
+  /// No description provided for @ovSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click selects.'**
+  String get ovSelectHint;
+
+  /// No description provided for @ovStandbyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'In standby'**
+  String get ovStandbyOn;
+
+  /// No description provided for @ampMenuSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {amp}'**
+  String ampMenuSemantics(String amp);
+
+  /// No description provided for @ampMenuOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open amp page'**
+  String get ampMenuOpenPage;
+
+  /// No description provided for @ampMenuRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get ampMenuRename;
+
+  /// No description provided for @ampMenuLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location…'**
+  String get ampMenuLocation;
+
+  /// No description provided for @ampMenuIdentify.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get ampMenuIdentify;
+
+  /// No description provided for @ampMenuIdentifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'to find it in the rack'**
+  String get ampMenuIdentifyHint;
+
+  /// No description provided for @ampMenuIdentifyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop flashing'**
+  String get ampMenuIdentifyStop;
+
+  /// No description provided for @ampMenuIdentifyOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'firmware 1.19 only'**
+  String get ampMenuIdentifyOlder;
+
+  /// No description provided for @ampMenuStandby.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby…'**
+  String get ampMenuStandby;
+
+  /// No description provided for @ampMenuWake.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby…'**
+  String get ampMenuWake;
+
+  /// No description provided for @ampMenuRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from show…'**
+  String get ampMenuRemove;
+
+  /// No description provided for @ampMenuScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo scenario'**
+  String get ampMenuScenario;
+
+  /// No description provided for @renameAmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename amp?'**
+  String get renameAmpTitle;
+
+  /// No description provided for @ampNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ampNameLabel;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location?'**
+  String get locationTitle;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. stage left. Leave empty to remove it.'**
+  String get locationHint;
+
+  /// No description provided for @removeAmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {amp} from the show?'**
+  String removeAmpTitle(String amp);
+
+  /// No description provided for @removeAmpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.'**
+  String get removeAmpBody;
+
+  /// No description provided for @removeAmpConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAmpConfirm;
+
+  /// No description provided for @standbyBodyQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby silences all four outputs of this amp.'**
+  String get standbyBodyQuiet;
+
+  /// No description provided for @standbyAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected: {channels} (signal)'**
+  String standbyAffected(String channels);
+
+  /// No description provided for @standbyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Standby'**
+  String get standbyHold;
+
+  /// No description provided for @wakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End standby of {amp}?'**
+  String wakeTitle(String amp);
+
+  /// No description provided for @wakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All four outputs play again at their current level.'**
+  String get wakeBody;
+
+  /// No description provided for @wakeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: End standby'**
+  String get wakeHold;
+
+  /// No description provided for @holdFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc cancels. Return does not trigger it.'**
+  String get holdFooter;
+
+  /// No description provided for @inspectorNoChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'No channel selected'**
+  String get inspectorNoChannel;
+
+  /// No description provided for @inspectorNoChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.'**
+  String get inspectorNoChannelHint;
+
+  /// No description provided for @inspectorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get inspectorDone;
+
+  /// No description provided for @inspectorClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the inspector'**
+  String get inspectorClose;
+
+  /// No description provided for @liveVoltage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voltage'**
+  String get liveVoltage;
+
+  /// No description provided for @liveCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get liveCurrent;
+
+  /// No description provided for @liveLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load (estimated)'**
+  String get liveLoad;
+
+  /// No description provided for @liveTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get liveTemp;
+
+  /// No description provided for @liveGr.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain reduction'**
+  String get liveGr;
+
+  /// No description provided for @delayInMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay in metres'**
+  String get delayInMetres;
+
+  /// No description provided for @responseFootnoteOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover, EQ and FIR combined'**
+  String get responseFootnoteOutput;
+
+  /// No description provided for @responseFootnoteInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover and EQ combined'**
+  String get responseFootnoteInput;
+
+  /// No description provided for @inputLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level'**
+  String get inputLevel;
+
+  /// No description provided for @outputLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Output level'**
+  String get outputLevel;
+
+  /// No description provided for @channelDelayMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} delay in metres'**
+  String channelDelayMetres(String channel);
+
+  /// No description provided for @inputMeterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get inputMeterLabel;
+
+  /// No description provided for @inputMeterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.'**
+  String get inputMeterHint;
+
+  /// No description provided for @inputMeterSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level {value}{clip}, not yet checked on an amp'**
+  String inputMeterSemantics(String value, String clip);
+
+  /// No description provided for @inputClipOn.
+  ///
+  /// In en, this message translates to:
+  /// **', clipping'**
+  String get inputClipOn;
+
+  /// No description provided for @selectorInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get selectorInputs;
+
+  /// No description provided for @selectorOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Outputs'**
+  String get selectorOutputs;
+
+  /// No description provided for @selectorWholeAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole amp'**
+  String get selectorWholeAmp;
+
+  /// No description provided for @channelInLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Input {number}'**
+  String channelInLong(int number);
+
+  /// No description provided for @channelOutLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Output {number}'**
+  String channelOutLong(int number);
+
+  /// No description provided for @matrixSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amp} · 4 inputs to 4 outputs'**
+  String matrixSubtitle(String amp);
+
+  /// No description provided for @matrixMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked: {channel} (opened from there)'**
+  String matrixMarked(String channel);
+
+  /// No description provided for @matrixAxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs →\nOutputs ↓'**
+  String get matrixAxes;
+
+  /// No description provided for @matrixOffUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'That \"off\" really means \"does not reach this output\" is not yet checked on an amp.'**
+  String get matrixOffUnverified;
+
+  /// No description provided for @matrixOnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get matrixOnWord;
+
+  /// No description provided for @matrixOffWord.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get matrixOffWord;
+
+  /// No description provided for @matrixToggleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'switch the route on or off'**
+  String get matrixToggleHint;
+
+  /// No description provided for @matrixRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get matrixRoute;
+
+  /// No description provided for @matrixOpenInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Open input {name}'**
+  String matrixOpenInput(String name);
+
+  /// No description provided for @matrixOpenOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Open output {name}'**
+  String matrixOpenOutput(String name);
+
+  /// No description provided for @matrixTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to output'**
+  String get matrixTotal;
+
+  /// No description provided for @matrixTotalParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Input {input} · Matrix {matrix} · Output {output}'**
+  String matrixTotalParts(String input, String matrix, String output);
+
+  /// No description provided for @matrixOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open matrix page'**
+  String get matrixOpenPage;
+
+  /// No description provided for @matrixGoToOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'On to output'**
+  String get matrixGoToOutput;
+
+  /// No description provided for @matrixBackToInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to input'**
+  String get matrixBackToInput;
+
+  /// No description provided for @channelRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename …'**
+  String get channelRename;
+
+  /// No description provided for @channelRenameSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {channel}, current name {name}'**
+  String channelRenameSemantics(String channel, String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -71,16 +71,19 @@ void main() {
     expect(find.byKey(AppKeys.problemCount), findsNothing);
   });
 
-  testApp('an offline amp shows the problem at its card with help and retry', (h) async {
+  testApp('an offline amp: reconnect in its row, help in the problem list', (h) async {
     final host = DemoFleet.hosts[2];
     h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.offline));
     await h.settle(const Duration(seconds: 5));
     final key = 'dev:$host:${ProblemCode.devOffline.id}';
     expect(h.controller.problems.current.map((p) => p.key), contains(key));
-    expect(find.byKey(AppKeys.problemNotice(host)), findsOneWidget);
-    expect(find.byKey(AppKeys.problemNoticeRetry(host)), findsOneWidget);
+    // Mockup mac_01: the amp row says offline and offers "Erneut
+    // verbinden"; no second notice under it.
+    expect(find.byKey(AppKeys.problemNotice(host)), findsNothing);
+    expect(find.byKey(AppKeys.retryHost(host)), findsOneWidget);
 
-    await h.tap(find.byKey(AppKeys.problemNoticeHelp(key)));
+    await h.tap(find.byKey(AppKeys.problemCounter));
+    await h.tap(find.byKey(AppKeys.problemHelp(key)));
     expect(find.byKey(AppKeys.problemHelpSheet), findsOneWidget);
     expect(find.textContaining(ProblemCode.devOffline.id), findsOneWidget);
     expect(find.byKey(AppKeys.problemRetry), findsOneWidget);

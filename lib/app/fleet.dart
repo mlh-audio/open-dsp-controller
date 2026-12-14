@@ -30,7 +30,24 @@ class FleetDevice {
   /// [telemetryListenable], not the fleet, so a heartbeat (5 Hz per amp)
   /// repaints the live values of this amp and nothing else.
   TelemetrySnapshot? get telemetry => _telemetry.value;
-  set telemetry(TelemetrySnapshot? t) => _telemetry.value = t;
+  set telemetry(TelemetrySnapshot? t) {
+    for (final c in t?.channels ?? const <ChannelTelemetry>[]) {
+      if (c.loadEstimateOhm != null &&
+          c.status.condition != ChannelCondition.openLoad &&
+          c.channel >= 0 &&
+          c.channel < _hadLoad.length) {
+        _hadLoad[c.channel] = true;
+      }
+    }
+    _telemetry.value = t;
+  }
+
+  /// Per output: a load was measured (current above 0.1 A) since the app
+  /// connected. Open load on such a channel is a lost load (a warning);
+  /// on a channel that never had one it is only a hint (DECISIONS 9,
+  /// derived; confirm open-load detection on a device).
+  bool hadLoad(int channel) => channel >= 0 && channel < _hadLoad.length && _hadLoad[channel];
+  final List<bool> _hadLoad = List.filled(4, false);
   final ValueNotifier<TelemetrySnapshot?> _telemetry = ValueNotifier(null);
 
   /// Notifies on every new heartbeat snapshot of this amp.

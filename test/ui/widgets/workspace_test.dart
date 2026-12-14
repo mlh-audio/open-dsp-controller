@@ -17,7 +17,7 @@ const newer = '192.0.2.14';
 void main() {
   group('channel workspace (demo)', () {
     testApp('opens from the card on In 1 with routing, back returns', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
       expect(OpenDspApp.shellKey.currentState!.workspace?.channel, const WorkspaceChannel.input(0));
       expect(find.byKey(AppKeys.block('source')), findsOneWidget);
@@ -32,34 +32,66 @@ void main() {
       expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
     });
 
-    testApp('a channel name in the overview opens that output on the matrix', (h) async {
+    testApp('a channel name in the overview opens that output on its first block', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(older, 2)));
       expect(
         OpenDspApp.shellKey.currentState!.workspace?.channel,
         const WorkspaceChannel.output(2),
       );
-      expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+      expect(find.byKey(AppKeys.blockDetail('noisegate')), findsOneWidget);
+      expect(find.byKey(AppKeys.matrixPanel), findsNothing);
       expect(find.byKey(AppKeys.polarity(older, 2)), findsOneWidget);
       expect(find.byKey(AppKeys.block('source')), findsNothing, reason: 'inputs only');
-      expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
+      // No inspector on amp pages: the channel bar has level, mute, delay.
+      expect(find.byKey(AppKeys.inspector), findsNothing);
+      expect(find.byKey(AppKeys.inspectorToggle), findsNothing);
+      expect(find.byKey(AppKeys.channelBar(older, 'out3')), findsOneWidget);
       // Navigating to the overview closes the workspace.
       await h.tap(find.byKey(AppKeys.navOverview));
       expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
     });
 
-    testApp('quick strip semantics: name + value + unit + state, delay in metres', (h) async {
+    testApp('channel bar semantics: name + value + unit + state, delay in metres', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Level, −3\.0 dB, confirmed$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Mute, off, confirmed$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Delay, 0\.00 ms, confirmed$')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Out 1 delay in metres, 0\.00 m, confirmed$')),
+        findsOneWidget,
+      );
       expect(find.bySemanticsLabel(RegExp(r'^Out 1 Polarity, Normal, confirmed$')), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^Out 1 Name, Sub L, confirmed$')), findsOneWidget);
-      expect(find.text('0.00 m'), findsOneWidget);
-      expect(find.byTooltip('≈ 0.00 m at 343 m/s'), findsOneWidget);
+      expect(find.byKey(AppKeys.channelBarLive(older, 0)), findsOneWidget);
+    });
+
+    testApp('typing a delay in metres writes milliseconds', (h) async {
+      await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
+      await h.tap(find.byKey(AppKeys.channelDelayMetres(older, 'out1')));
+      await h.tester.enterText(
+        find.descendant(
+          of: find.byKey(AppKeys.channelDelayMetres(older, 'out1')),
+          matching: find.byType(EditableText),
+        ),
+        '3.43',
+      );
+      await h.tester.testTextInput.receiveAction(TextInputAction.done);
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(older).delay(0, ChannelIo.output), closeTo(10, 0.01));
+    });
+
+    testApp('inputs show the input meter with its unconfirmed mark', (h) async {
+      await h.openAmpPage(older);
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.inputMeter(older, 0)), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Input level .* dB, not yet checked on an amp$')),
+        findsOneWidget,
+      );
+      expect(find.byKey(AppKeys.polarity(older, 0)), findsNothing);
     });
 
     testApp('German workspace uses German numbers and words', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       expect(find.bySemanticsLabel(RegExp(r'^Ein 1 Pegel, 0,0 dB, bestätigt$')), findsOneWidget);
       expect(find.byKey(AppKeys.priorityFlow(older, 0)), findsOneWidget);
       final flow = h.tester.widget<Text>(find.byKey(AppKeys.priorityFlow(older, 0))).data!;
@@ -67,7 +99,7 @@ void main() {
     }, settings: const AppSettings(language: AppLanguage.german));
 
     testApp('older platform offers analog and AES, priorities writable', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       final picker = h.tester.widget<DropdownButton<int>>(find.byKey(AppKeys.source(older, 0)));
       expect([for (final DropdownMenuItem<int> i in picker.items!) i.value], [0, 2]);
       expect(picker.onChanged, isNotNull);
@@ -78,7 +110,7 @@ void main() {
     });
 
     testApp('newer platform: priority chain and names writable by single command', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(newer)));
+      await h.openAmpPage(newer);
       final d = h.device(newer);
       expect(d.writeBlock(DeviceParameter.priorityFirst(0)), isNull);
       expect(d.writeBlock(DeviceParameter.priorityThreshold(0)), isNull);
@@ -97,28 +129,60 @@ void main() {
       expect(h.device(newer).writeBlock(DeviceParameter.rotaryLock), isNull);
     });
 
-    testApp('matrix shows all 16 cells; muted ones say so by text', (h) async {
+    testApp('matrix page shows all 16 cells; off ones say so by text', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
+      await h.tap(find.byKey(AppKeys.matrixSelect(older)));
+      expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+      expect(find.byKey(AppKeys.matrixMarked), findsNothing, reason: 'opened from the button');
+      expect(find.byKey(AppKeys.chainStrip), findsNothing);
       expect(
-        find.bySemanticsLabel(RegExp(r'^In 1 to Out 1, 0\.0 dB, open, confirmed$')),
+        find.bySemanticsLabel(RegExp(r'^Mix L to Sub L, 0\.0 dB, on, confirmed$')),
         findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel(RegExp(r'^In 2 to Out 1, −6\.0 dB, open, confirmed$')),
+        find.bySemanticsLabel(RegExp(r'^Mix R to Sub L, −6\.0 dB, on, confirmed$')),
         findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel(RegExp(r'^In 3 to Out 1, −80\.0 dB, muted, confirmed$')),
-        findsOneWidget,
+        find.bySemanticsLabel(RegExp(r'^.* to Sub L, −80\.0 dB, off, confirmed$')),
+        findsNWidgets(2),
       );
       expect(
-        find.descendant(of: find.byKey(AppKeys.matrixCell(older, 2, 0)), matching: find.text('M')),
+        find.descendant(
+          of: find.byKey(AppKeys.matrixCell(older, 2, 0)),
+          matching: find.text('off'),
+        ),
         findsOneWidget,
       );
     });
 
+    testApp('matrix junction menu: matrix page with the channel marked, or on to an output', (
+      h,
+    ) async {
+      await h.openAmpPage(older);
+      await h.tap(find.byKey(AppKeys.block('matrix')));
+      expect(find.byKey(AppKeys.matrixMenuOpen), findsOneWidget);
+      // In 1 feeds Out 1 and Out 2 in the demo.
+      await h.tap(find.byKey(AppKeys.matrixMenuChannel('out1')));
+      expect(
+        OpenDspApp.shellKey.currentState!.workspace?.channel,
+        const WorkspaceChannel.output(0),
+      );
+      await h.tap(find.byKey(AppKeys.block('matrix')));
+      expect(find.byKey(AppKeys.matrixMenuChannel('in1')), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.matrixMenuOpen));
+      expect(find.byKey(AppKeys.matrixPanel), findsOneWidget);
+      expect(find.byKey(AppKeys.matrixMarked), findsOneWidget);
+      expect(find.text('Mix L → Sub L'), findsOneWidget, reason: 'first open route of Out 1');
+      // Total to the output: input 0 + matrix 0 + output −3.
+      expect(find.text('Input 0 · Matrix 0 · Output −3'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.matrixOpenInput));
+      expect(OpenDspApp.shellKey.currentState!.workspace?.channel, const WorkspaceChannel.input(0));
+      expect(find.byKey(AppKeys.matrixPanel), findsNothing);
+    });
+
     testApp('offline amp: workspace stays, controls are disabled', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       h.demo.setScenario(older, const DemoScenario(DemoScenarioKind.offline));
       await h.settle(const Duration(milliseconds: 4500));
       expect(h.health(older), FleetHealth.offline);
@@ -131,9 +195,13 @@ void main() {
         ),
         findsNothing,
       );
-      await h.tap(find.byKey(AppKeys.channelSelect(older, 'out1')));
+      await h.tap(find.byKey(AppKeys.matrixSelect(older)));
       await h.tap(find.byKey(AppKeys.matrixCell(older, 0, 0)));
-      expect(find.byKey(AppKeys.matrixGain), findsNothing);
+      await h.tap(find.byKey(AppKeys.matrixGain));
+      expect(
+        find.descendant(of: find.byKey(AppKeys.matrixGain), matching: find.byType(EditableText)),
+        findsNothing,
+      );
     });
 
     testApp('opening reads the amp again and writes nothing', (h) async {
@@ -141,7 +209,7 @@ void main() {
       // Changed on the device (front panel) while the app watches.
       final p = DeviceParameter.volume(1, ChannelIo.input);
       amp.image.setRange(p.offset, p.offset + p.length, p.encode(-9.0));
-      await h.tap(find.byKey(AppKeys.openWorkspace(older)));
+      await h.openAmpPage(older);
       await h.settle(const Duration(seconds: 1));
       expect(h.device(older).volume(1, ChannelIo.input), -9.0);
       expect(h.device(older).stateOf(p), ParameterSyncState.changedOnDevice);

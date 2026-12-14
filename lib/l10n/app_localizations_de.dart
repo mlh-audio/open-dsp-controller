@@ -700,11 +700,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Plattform übernimmt die Prioritätskette nicht aus einem Import, und ein Einzelbefehl ist nicht bekannt. Sie wird deshalb nur angezeigt.';
 
   @override
-  String get matrixTitle => 'Matrix 4×4';
-
-  @override
   String get matrixHint =>
-      'Eingänge waagerecht, Ausgänge senkrecht. Zelle antippen, um Pegel und Stumm zu ändern.';
+      'Jedes Feld ist ein Weg von einem Eingang zu einem Ausgang. Feld wählen zum Einstellen, Doppelklick oder langes Drücken schaltet den Weg an oder aus. Die Werte liegen im Amp beim jeweiligen Ausgang.';
 
   @override
   String matrixCellSemantics(
@@ -716,12 +713,6 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return '$input auf $output, $value, $muted, $state';
   }
-
-  @override
-  String get matrixMutedWord => 'stumm';
-
-  @override
-  String get matrixOpenWord => 'offen';
 
   @override
   String matrixCellTitle(String input, String output) {
@@ -841,9 +832,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get blockSource => 'Quelle';
-
-  @override
-  String get blockInput => 'Eingang';
 
   @override
   String get blockMatrix => 'Matrix';
@@ -1013,7 +1001,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hintNameAmps => 'gib deinen Amps Namen. Doppelklick auf einen Namen benennt ihn um.';
 
   @override
-  String get hintAddLocations => 'notiere, wo jeder Amp steht. Doppelklick auf „Ort hinzufügen“.';
+  String get hintAddLocations => 'notiere, wo jeder Amp steht: „…“ › „Standort ändern …“.';
 
   @override
   String get hintNameOutputs =>
@@ -5375,4 +5363,316 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addIpConfirm => 'Hinzufügen';
+
+  @override
+  String get ovColChannel => 'Kanal';
+
+  @override
+  String get ovColSignal => 'dBFS';
+
+  @override
+  String get ovColGr => 'GR dB';
+
+  @override
+  String get ovColVp => 'Vp';
+
+  @override
+  String get ovColLoad => 'Last Ω';
+
+  @override
+  String get ovColTemp => '°C';
+
+  @override
+  String get ovColStatus => 'Status';
+
+  @override
+  String get ovColLevel => 'Pegel dB';
+
+  @override
+  String get ovColGroup => 'Gruppe';
+
+  @override
+  String get ovColGrHint => 'Pegelreduktion des Limiters in dB (0 = keine Reduktion).';
+
+  @override
+  String get ovColVpHint => 'Ausgangsspannung als Spitzenwert in Volt.';
+
+  @override
+  String get ovColLoadHint =>
+      'Last geschätzt aus Spannung und Strom (V / A). Nur wenn Strom fließt.';
+
+  @override
+  String get ovMeterUnverified =>
+      'Signalpegel aus der Statusmeldung des Amps, in dBFS. Die Skala ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovTempUnverified =>
+      'Kanaltemperatur, wie der Amp sie meldet. Die Einheit °C ist angenommen und noch nicht am Amp geprüft.';
+
+  @override
+  String get ovLoadOpen => 'offen';
+
+  @override
+  String get ovClip => 'Clip';
+
+  @override
+  String ovPsu(String value) {
+    return 'Netzteil $value °C';
+  }
+
+  @override
+  String ovOfflineLine(String time, String ip, int count) {
+    return 'offline seit $time · $ip · $count Kanäle in der Show';
+  }
+
+  @override
+  String get ovConnectingLine => 'wird verbunden · Zustand wird gelesen, es wird nichts gesendet';
+
+  @override
+  String get ovReconnect => 'Erneut verbinden';
+
+  @override
+  String get ovFindAmps => 'Amps im Netzwerk suchen …';
+
+  @override
+  String get ovSelectHint => 'Klicken wählt aus.';
+
+  @override
+  String get ovStandbyOn => 'Im Standby';
+
+  @override
+  String ampMenuSemantics(String amp) {
+    return 'Aktionen für $amp';
+  }
+
+  @override
+  String get ampMenuOpenPage => 'Amp-Seite öffnen';
+
+  @override
+  String get ampMenuRename => 'Umbenennen …';
+
+  @override
+  String get ampMenuLocation => 'Standort ändern …';
+
+  @override
+  String get ampMenuIdentify => 'Blinken lassen';
+
+  @override
+  String get ampMenuIdentifyHint => 'zum Finden im Rack';
+
+  @override
+  String get ampMenuIdentifyStop => 'Blinken beenden';
+
+  @override
+  String get ampMenuIdentifyOlder => 'nur Firmware 1.19';
+
+  @override
+  String get ampMenuStandby => 'Standby …';
+
+  @override
+  String get ampMenuWake => 'Standby beenden …';
+
+  @override
+  String get ampMenuRemove => 'Aus der Show entfernen …';
+
+  @override
+  String get ampMenuScenario => 'Demo-Szenario';
+
+  @override
+  String get renameAmpTitle => 'Amp umbenennen?';
+
+  @override
+  String get ampNameLabel => 'Name';
+
+  @override
+  String get locationTitle => 'Standort ändern?';
+
+  @override
+  String get locationLabel => 'Standort';
+
+  @override
+  String get locationHint => 'z. B. Bühne links. Leer lassen, um ihn zu entfernen.';
+
+  @override
+  String removeAmpTitle(String amp) {
+    return '$amp aus der Show entfernen?';
+  }
+
+  @override
+  String get removeAmpBody =>
+      'Am Amp ändert sich nichts. Die App verbindet sich nicht mehr mit ihm, und seine Kanäle verlassen Gruppen und Szenen.';
+
+  @override
+  String get removeAmpConfirm => 'Entfernen';
+
+  @override
+  String get standbyBodyQuiet => 'Standby schaltet alle vier Ausgänge dieses Amps still.';
+
+  @override
+  String standbyAffected(String channels) {
+    return 'Betroffen: $channels (Signal)';
+  }
+
+  @override
+  String get standbyHold => '2 s halten: Standby';
+
+  @override
+  String wakeTitle(String amp) {
+    return 'Standby von $amp beenden?';
+  }
+
+  @override
+  String get wakeBody => 'Alle vier Ausgänge spielen wieder mit ihrem aktuellen Pegel.';
+
+  @override
+  String get wakeHold => '2 s halten: Standby beenden';
+
+  @override
+  String get holdFooter => 'Esc bricht ab. Die Eingabetaste löst es nicht aus.';
+
+  @override
+  String get inspectorNoChannel => 'Kein Kanal gewählt';
+
+  @override
+  String get inspectorNoChannelHint =>
+      'Klicke in der Tabelle auf einen Kanal. Hier stehen dann Pegel, Delay, Live-Werte, Frequenzgang und Signalfluss.';
+
+  @override
+  String get inspectorDone => 'Fertig';
+
+  @override
+  String get inspectorClose => 'Inspector schließen';
+
+  @override
+  String get liveVoltage => 'Spannung';
+
+  @override
+  String get liveCurrent => 'Strom';
+
+  @override
+  String get liveLoad => 'Last (geschätzt)';
+
+  @override
+  String get liveTemp => 'Temperatur';
+
+  @override
+  String get liveGr => 'Pegelreduktion';
+
+  @override
+  String get delayInMetres => 'Delay in Metern';
+
+  @override
+  String get responseFootnoteOutput => 'Weiche, EQ und FIR zusammen';
+
+  @override
+  String get responseFootnoteInput => 'Weiche und EQ zusammen';
+
+  @override
+  String get inputLevel => 'Eingangspegel';
+
+  @override
+  String get outputLevel => 'Ausgangspegel';
+
+  @override
+  String channelDelayMetres(String channel) {
+    return '$channel Delay in Metern';
+  }
+
+  @override
+  String get inputMeterLabel => 'Eingang';
+
+  @override
+  String get inputMeterHint =>
+      'Pegel, den der Amp für diesen Eingang meldet (so angezeigt wie in der Software des Herstellers). Noch nicht am Amp geprüft.';
+
+  @override
+  String inputMeterSemantics(String value, String clip) {
+    return 'Eingangspegel $value$clip, noch nicht am Amp geprüft';
+  }
+
+  @override
+  String get inputClipOn => ', übersteuert';
+
+  @override
+  String get selectorInputs => 'Eingänge';
+
+  @override
+  String get selectorOutputs => 'Ausgänge';
+
+  @override
+  String get selectorWholeAmp => 'Ganzer Amp';
+
+  @override
+  String channelInLong(int number) {
+    return 'Eingang $number';
+  }
+
+  @override
+  String channelOutLong(int number) {
+    return 'Ausgang $number';
+  }
+
+  @override
+  String matrixSubtitle(String amp) {
+    return '$amp · 4 Eingänge auf 4 Ausgänge';
+  }
+
+  @override
+  String matrixMarked(String channel) {
+    return 'Markiert: $channel (von dort geöffnet)';
+  }
+
+  @override
+  String get matrixAxes => 'Eingänge →\nAusgänge ↓';
+
+  @override
+  String get matrixOffUnverified =>
+      'Dass „aus“ am Amp wirklich „geht nicht auf diesen Ausgang“ bedeutet, ist noch nicht am Amp geprüft.';
+
+  @override
+  String get matrixOnWord => 'an';
+
+  @override
+  String get matrixOffWord => 'aus';
+
+  @override
+  String get matrixToggleHint => 'Weg an- oder ausschalten';
+
+  @override
+  String get matrixRoute => 'Weg';
+
+  @override
+  String matrixOpenInput(String name) {
+    return 'Eingang $name öffnen';
+  }
+
+  @override
+  String matrixOpenOutput(String name) {
+    return 'Ausgang $name öffnen';
+  }
+
+  @override
+  String get matrixTotal => 'Gesamt bis Ausgang';
+
+  @override
+  String matrixTotalParts(String input, String matrix, String output) {
+    return 'Eingang $input · Matrix $matrix · Ausgang $output';
+  }
+
+  @override
+  String get matrixOpenPage => 'Matrix-Seite öffnen';
+
+  @override
+  String get matrixGoToOutput => 'Weiter zum Ausgang';
+
+  @override
+  String get matrixBackToInput => 'Zurück zum Eingang';
+
+  @override
+  String get channelRename => 'Umbenennen …';
+
+  @override
+  String channelRenameSemantics(String channel, String name) {
+    return '$channel umbenennen, jetziger Name $name';
+  }
 }

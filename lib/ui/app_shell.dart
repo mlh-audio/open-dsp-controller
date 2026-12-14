@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'screens/overview_screen.dart';
 import 'screens/scenes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
+import 'theme/layout.dart';
 import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
@@ -56,6 +58,9 @@ class AppShell extends StatefulWidget {
 
   static const double inspectorWidth = 320;
 
+  /// The iPad overview's inspector that slides in from the right.
+  static const double slideInWidth = 380;
+
   @override
   State<AppShell> createState() => AppShellState();
 }
@@ -77,6 +82,11 @@ class AppShellState extends State<AppShell> {
 
   /// The amp page shows its `Device` page instead of a channel (U5).
   bool _devicePage = false;
+
+  /// The amp page shows the central matrix page (DECISIONS 3d), with the
+  /// channel it was opened from marked.
+  bool _matrixPage = false;
+  WorkspaceChannel? _matrixHighlight;
   bool _inspectorOpen = true;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -169,6 +179,7 @@ class AppShellState extends State<AppShell> {
       _destination = ShellDestination.groups;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
       _groupId = id;
     });
     _closeDrawer();
@@ -188,6 +199,7 @@ class AppShellState extends State<AppShell> {
       _destination = ShellDestination.overview;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
       _picking = true;
     });
     _closeDrawer();
@@ -197,6 +209,22 @@ class AppShellState extends State<AppShell> {
     _picking = on;
     if (!on) _picked.clear();
   });
+
+  /// "Auswählen" next to the title on the overview, once an amp's state
+  /// is read (only those channels can join groups).
+  Widget? _selectAction() {
+    if (_destination != ShellDestination.overview || _workspace != null) return null;
+    final devices = _c.fleet?.devices ?? const [];
+    if (!devices.any((d) => d.parameters?.store.image != null)) return null;
+    return OverviewSelectButton(
+      selection: OverviewSelection(
+        active: _picking,
+        picked: _picked,
+        onToggle: _togglePick,
+        onActive: _setPicking,
+      ),
+    );
+  }
 
   void _togglePick(GroupChannel c) => setState(() {
     if (!_picked.remove(c)) _picked.add(c);
@@ -219,6 +247,7 @@ class AppShellState extends State<AppShell> {
       _destination = d;
       _workspace = null;
       _devicePage = false;
+      _matrixPage = false;
     });
     _closeDrawer();
   }
@@ -226,13 +255,23 @@ class AppShellState extends State<AppShell> {
   /// Opens the amp page of [host] on [channel] (spec 5, addendum 4.3) with
   /// [block] open, or the channel's default block. Selects the channel.
   void openWorkspace(String host, WorkspaceChannel channel, {ChainBlock? block}) {
+    // The matrix junction has no page of its own: the matrix page opens.
+    if (block == ChainBlock.matrix) {
+      openMatrix(host, highlight: channel);
+      return;
+    }
     final keep = _workspace?.block;
     final chain = ChainBlock.chainOf(channel, dynamicEq: _dynamicEq(host));
     final open = block ?? (keep != null && chain.contains(keep) ? keep : null);
     setState(() {
       _devicePage = false;
+      _matrixPage = false;
       _destination = ShellDestination.overview;
-      _workspace = (host: host, channel: channel, block: open ?? ChainBlock.defaultOf(channel));
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: open != null && open.hasPage ? open : ChainBlock.defaultOf(channel),
+      );
       _selection = (host: host, channel: channel);
     });
     _closeDrawer();
@@ -251,9 +290,33 @@ class AppShellState extends State<AppShell> {
         block: ws != null && ws.host == host ? ws.block : ChainBlock.defaultOf(channel),
       );
       _devicePage = true;
+      _matrixPage = false;
     });
     _closeDrawer();
   }
+
+  /// Opens the central matrix page of [host] (DECISIONS 3d) with
+  /// [highlight] marked: the channel it was opened from, or none (the
+  /// `Matrix` button). Keeps the channel and block to come back to.
+  void openMatrix(String host, {WorkspaceChannel? highlight}) {
+    final ws = _workspace;
+    final same = ws != null && ws.host == host;
+    final channel = highlight ?? (same ? ws.channel : const WorkspaceChannel.input(0));
+    setState(() {
+      _destination = ShellDestination.overview;
+      _workspace = (
+        host: host,
+        channel: channel,
+        block: same && ws.channel == channel ? ws.block : ChainBlock.defaultOf(channel),
+      );
+      _devicePage = false;
+      _matrixPage = true;
+      _matrixHighlight = highlight;
+    });
+    _closeDrawer();
+  }
+
+  bool get matrixPage => _matrixPage && _workspace != null;
 
   /// The dynamic EQ block shows for [host] (newer platform + setting).
   bool _dynamicEq(String host) => ChainBlock.showsDynamicEq(
@@ -291,7 +354,7 @@ class AppShellState extends State<AppShell> {
     );
   }
 
-  Widget _inspectorContent() {
+  Widget _inspectorContent({VoidCallback? onDone}) {
     final group = _destination == ShellDestination.groups && _workspace == null && _groupId != null
         ? _c.groups.group(_groupId!)
         : null;
@@ -317,7 +380,9 @@ class AppShellState extends State<AppShell> {
     final fleet = _c.fleet;
     final device = sel == null ? null : fleet?.device(sel.host);
     if (sel == null || fleet == null || device == null || device.parameters?.store.image == null) {
-      return const InspectorEmpty();
+      return InspectorEmpty(
+        overview: _destination == ShellDestination.overview && _workspace == null,
+      );
     }
     final ws = _workspace;
     return ChannelInspector(
@@ -332,6 +397,7 @@ class AppShellState extends State<AppShell> {
       dynamicEq: _dynamicEq(sel.host),
       groups: _c.groups,
       onOpenGroup: openGroup,
+      onDone: onDone,
       onOpenBlock: (b) {
         if (Navigator.of(context).canPop()) Navigator.of(context).maybePop();
         openWorkspace(sel.host, sel.channel, block: b);
@@ -342,7 +408,8 @@ class AppShellState extends State<AppShell> {
   /// The open block, or the channel's default when the block left the
   /// chain (dynamic EQ switched off in the settings).
   ChainBlock _validBlock(ShellWorkspace ws) =>
-      ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
+      ws.block.hasPage &&
+          ChainBlock.chainOf(ws.channel, dynamicEq: _dynamicEq(ws.host)).contains(ws.block)
       ? ws.block
       : ChainBlock.defaultOf(ws.channel);
 
@@ -385,9 +452,11 @@ class AppShellState extends State<AppShell> {
         host: ws.host,
         channel: ws.channel,
         block: _validBlock(ws),
-        inlineControls: !(docked && _inspectorOpen),
         devicePage: _devicePage,
         onDevice: () => openDevice(ws.host),
+        matrixPage: _matrixPage,
+        matrixHighlight: _matrixHighlight,
+        onMatrix: (ch) => openMatrix(ws.host, highlight: ch),
         dynamicEq: _dynamicEq(ws.host),
         onSelect: (ch) => openWorkspace(ws.host, ch),
         onBlock: (b) => openWorkspace(ws.host, ws.channel, block: b),
@@ -511,11 +580,31 @@ class AppShellState extends State<AppShell> {
     ];
     final emptyOverview =
         _destination == ShellDestination.overview && OverviewScreen.showsEmptyState(_c);
+    // iPad overview (DECISIONS 2): the table keeps the full width; a tap on
+    // a channel slides the inspector in from the right, "Fertig" closes it.
+    final slideIn =
+        TouchLayout.of(context) && _destination == ShellDestination.overview && ws == null;
+    final slideOpen =
+        slideIn && sel != null && fleet?.device(sel.host)?.parameters?.store.image != null;
     final centre = Column(
       children: [
         // View only: every control except navigation, meters and unlock is
         // disabled (section 3.1).
-        Expanded(child: _gate(locked, screen)),
+        Expanded(
+          child: slideIn
+              ? _SlideInInspector(
+                  open: slideOpen,
+                  width: math.min(AppShell.slideInWidth, width * 0.48),
+                  screen: _gate(locked, screen),
+                  inspector: slideOpen
+                      ? _gate(
+                          locked,
+                          _inspectorContent(onDone: () => setState(() => _selection = null)),
+                        )
+                      : null,
+                )
+              : _gate(locked, screen),
+        ),
         if (!emptyOverview) NextStepBar(controller: _c),
       ],
     );
@@ -527,13 +616,17 @@ class AppShellState extends State<AppShell> {
       onBack: ws == null ? null : () => go(ShellDestination.overview),
       onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
       inspectorOpen: docked && _inspectorOpen,
-      onToggleInspector: () => toggleInspector(docked),
+      // Amp pages have the channel bar instead (design v4); the iPad
+      // overview opens its inspector by a tap on a channel.
+      onToggleInspector: ws == null && !slideIn ? () => toggleInspector(docked) : null,
       onSettings: () => go(ShellDestination.settings),
       // Without the sidebar the mode label sits next to the title.
       showModeBadge: !wide,
       onAbout: () => AboutScreen.open(context),
       onJump: jumpTo,
       onOpenLog: openLog,
+      // Narrow window: no room next to the title (⌘/Ctrl-click still selects).
+      titleAction: wide ? _selectAction() : null,
     );
 
     final main = Column(
@@ -545,7 +638,7 @@ class AppShellState extends State<AppShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: centre),
-              if (docked && _inspectorOpen && !emptyOverview) ...[
+              if (docked && _inspectorOpen && ws == null && !emptyOverview && !slideIn) ...[
                 Container(width: 1, color: t.edge),
                 Container(
                   width: AppShell.inspectorWidth,
@@ -660,6 +753,7 @@ class AppShellState extends State<AppShell> {
       if (d == null) return l10n.navOverview;
       // Amp page: the amp's name alone (design v4, mac_48).
       if (devicePage) return d.displayName;
+      if (_matrixPage && !_devicePage) return '${d.displayName} · ${l10n.blockMatrix}';
       return '${d.displayName} · ${channelDisplayName(context, d, ws.channel)}';
     }
     return switch (_destination) {
@@ -687,7 +781,12 @@ class AppShellState extends State<AppShell> {
         final location = _c.locationOf(ws.host);
         return [l10n.deviceSegment, d.host, if (location.isNotEmpty) location].join(' · ');
       }
-      return [l10n.channel(ws.channel.io, ws.channel.index), d.host].join(' · ');
+      if (_matrixPage && !_devicePage) return d.host;
+      final ch = ws.channel;
+      final long = ch.isInput
+          ? l10n.channelInLong(ch.index + 1)
+          : l10n.channelOutLong(ch.index + 1);
+      return [long, d.host].join(' · ');
     }
     if (_destination == ShellDestination.overview && fleet != null) {
       final amps = fleet.devices.length;
@@ -738,5 +837,71 @@ Future<void> runUndo(BuildContext context, bool undo) async {
     messenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.undoFailed, key: AppKeys.undoResult)));
+  }
+}
+
+/// The iPad overview's inspector: slides in from the right over the table
+/// (mockup ipad_01b) and out again with "Fertig".
+class _SlideInInspector extends StatefulWidget {
+  const _SlideInInspector({
+    required this.open,
+    required this.width,
+    required this.screen,
+    required this.inspector,
+  });
+
+  final bool open;
+  final double width;
+  final Widget screen;
+  final Widget? inspector;
+
+  @override
+  State<_SlideInInspector> createState() => _SlideInInspectorState();
+}
+
+class _SlideInInspectorState extends State<_SlideInInspector> {
+  /// The last content, kept while the panel slides out.
+  Widget? _last;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    if (widget.inspector != null) _last = widget.inspector;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return ClipRect(
+      child: Stack(
+        children: [
+          Positioned.fill(child: widget.screen),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: widget.width,
+            child: AnimatedSlide(
+              offset: widget.open ? Offset.zero : const Offset(1, 0),
+              duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              onEnd: () {
+                if (!widget.open && _last != null) setState(() => _last = null);
+              },
+              child: Offstage(
+                offstage: !widget.open && _last == null,
+                child: Container(
+                  key: AppKeys.inspectorSlideIn,
+                  decoration: BoxDecoration(
+                    color: t.bgBase,
+                    border: Border(left: BorderSide(color: t.edge)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x40000000), blurRadius: 16, offset: Offset(-4, 0)),
+                    ],
+                  ),
+                  child: _last ?? const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

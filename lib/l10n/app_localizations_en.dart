@@ -699,10 +699,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.';
 
   @override
-  String get matrixTitle => 'Matrix 4×4';
-
-  @override
-  String get matrixHint => 'Inputs across, outputs down. Tap a cell to change its level and mute.';
+  String get matrixHint =>
+      'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.';
 
   @override
   String matrixCellSemantics(
@@ -714,12 +712,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$input to $output, $value, $muted, $state';
   }
-
-  @override
-  String get matrixMutedWord => 'muted';
-
-  @override
-  String get matrixOpenWord => 'open';
 
   @override
   String matrixCellTitle(String input, String output) {
@@ -839,9 +831,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockSource => 'Source';
-
-  @override
-  String get blockInput => 'Input';
 
   @override
   String get blockMatrix => 'Matrix';
@@ -1011,7 +1000,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintNameAmps => 'give your amps names. Double-click a name to rename it.';
 
   @override
-  String get hintAddLocations => 'note where each amp is. Double-click “Add location”.';
+  String get hintAddLocations => 'note where each amp stands: “…” › “Change location…”.';
 
   @override
   String get hintNameOutputs =>
@@ -5339,4 +5328,316 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addIpConfirm => 'Add';
+
+  @override
+  String get ovColChannel => 'Channel';
+
+  @override
+  String get ovColSignal => 'dBFS';
+
+  @override
+  String get ovColGr => 'GR dB';
+
+  @override
+  String get ovColVp => 'Vp';
+
+  @override
+  String get ovColLoad => 'Load Ω';
+
+  @override
+  String get ovColTemp => '°C';
+
+  @override
+  String get ovColStatus => 'Status';
+
+  @override
+  String get ovColLevel => 'Level dB';
+
+  @override
+  String get ovColGroup => 'Group';
+
+  @override
+  String get ovColGrHint => 'Gain reduction of the limiter in dB (0 = no reduction).';
+
+  @override
+  String get ovColVpHint => 'Output voltage, peak, in volts.';
+
+  @override
+  String get ovColLoadHint =>
+      'Load estimated from voltage and current (V / A). Only shown while current flows.';
+
+  @override
+  String get ovMeterUnverified =>
+      'Signal level from the amp\'s status message, shown in dBFS. The scale is derived and not yet checked on an amp.';
+
+  @override
+  String get ovTempUnverified =>
+      'Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.';
+
+  @override
+  String get ovLoadOpen => 'open';
+
+  @override
+  String get ovClip => 'Clip';
+
+  @override
+  String ovPsu(String value) {
+    return 'PSU $value °C';
+  }
+
+  @override
+  String ovOfflineLine(String time, String ip, int count) {
+    return 'offline since $time · $ip · $count channels in the show';
+  }
+
+  @override
+  String get ovConnectingLine => 'connecting · reading the state, nothing is sent';
+
+  @override
+  String get ovReconnect => 'Reconnect';
+
+  @override
+  String get ovFindAmps => 'Search the network for amps…';
+
+  @override
+  String get ovSelectHint => 'Click selects.';
+
+  @override
+  String get ovStandbyOn => 'In standby';
+
+  @override
+  String ampMenuSemantics(String amp) {
+    return 'Actions for $amp';
+  }
+
+  @override
+  String get ampMenuOpenPage => 'Open amp page';
+
+  @override
+  String get ampMenuRename => 'Rename…';
+
+  @override
+  String get ampMenuLocation => 'Change location…';
+
+  @override
+  String get ampMenuIdentify => 'Flash';
+
+  @override
+  String get ampMenuIdentifyHint => 'to find it in the rack';
+
+  @override
+  String get ampMenuIdentifyStop => 'Stop flashing';
+
+  @override
+  String get ampMenuIdentifyOlder => 'firmware 1.19 only';
+
+  @override
+  String get ampMenuStandby => 'Standby…';
+
+  @override
+  String get ampMenuWake => 'End standby…';
+
+  @override
+  String get ampMenuRemove => 'Remove from show…';
+
+  @override
+  String get ampMenuScenario => 'Demo scenario';
+
+  @override
+  String get renameAmpTitle => 'Rename amp?';
+
+  @override
+  String get ampNameLabel => 'Name';
+
+  @override
+  String get locationTitle => 'Change location?';
+
+  @override
+  String get locationLabel => 'Location';
+
+  @override
+  String get locationHint => 'e.g. stage left. Leave empty to remove it.';
+
+  @override
+  String removeAmpTitle(String amp) {
+    return 'Remove $amp from the show?';
+  }
+
+  @override
+  String get removeAmpBody =>
+      'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.';
+
+  @override
+  String get removeAmpConfirm => 'Remove';
+
+  @override
+  String get standbyBodyQuiet => 'Standby silences all four outputs of this amp.';
+
+  @override
+  String standbyAffected(String channels) {
+    return 'Affected: $channels (signal)';
+  }
+
+  @override
+  String get standbyHold => 'Hold 2 s: Standby';
+
+  @override
+  String wakeTitle(String amp) {
+    return 'End standby of $amp?';
+  }
+
+  @override
+  String get wakeBody => 'All four outputs play again at their current level.';
+
+  @override
+  String get wakeHold => 'Hold 2 s: End standby';
+
+  @override
+  String get holdFooter => 'Esc cancels. Return does not trigger it.';
+
+  @override
+  String get inspectorNoChannel => 'No channel selected';
+
+  @override
+  String get inspectorNoChannelHint =>
+      'Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.';
+
+  @override
+  String get inspectorDone => 'Done';
+
+  @override
+  String get inspectorClose => 'Close the inspector';
+
+  @override
+  String get liveVoltage => 'Voltage';
+
+  @override
+  String get liveCurrent => 'Current';
+
+  @override
+  String get liveLoad => 'Load (estimated)';
+
+  @override
+  String get liveTemp => 'Temperature';
+
+  @override
+  String get liveGr => 'Gain reduction';
+
+  @override
+  String get delayInMetres => 'Delay in metres';
+
+  @override
+  String get responseFootnoteOutput => 'Crossover, EQ and FIR combined';
+
+  @override
+  String get responseFootnoteInput => 'Crossover and EQ combined';
+
+  @override
+  String get inputLevel => 'Input level';
+
+  @override
+  String get outputLevel => 'Output level';
+
+  @override
+  String channelDelayMetres(String channel) {
+    return '$channel delay in metres';
+  }
+
+  @override
+  String get inputMeterLabel => 'Input';
+
+  @override
+  String get inputMeterHint =>
+      'Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.';
+
+  @override
+  String inputMeterSemantics(String value, String clip) {
+    return 'Input level $value$clip, not yet checked on an amp';
+  }
+
+  @override
+  String get inputClipOn => ', clipping';
+
+  @override
+  String get selectorInputs => 'Inputs';
+
+  @override
+  String get selectorOutputs => 'Outputs';
+
+  @override
+  String get selectorWholeAmp => 'Whole amp';
+
+  @override
+  String channelInLong(int number) {
+    return 'Input $number';
+  }
+
+  @override
+  String channelOutLong(int number) {
+    return 'Output $number';
+  }
+
+  @override
+  String matrixSubtitle(String amp) {
+    return '$amp · 4 inputs to 4 outputs';
+  }
+
+  @override
+  String matrixMarked(String channel) {
+    return 'Marked: $channel (opened from there)';
+  }
+
+  @override
+  String get matrixAxes => 'Inputs →\nOutputs ↓';
+
+  @override
+  String get matrixOffUnverified =>
+      'That \"off\" really means \"does not reach this output\" is not yet checked on an amp.';
+
+  @override
+  String get matrixOnWord => 'on';
+
+  @override
+  String get matrixOffWord => 'off';
+
+  @override
+  String get matrixToggleHint => 'switch the route on or off';
+
+  @override
+  String get matrixRoute => 'Route';
+
+  @override
+  String matrixOpenInput(String name) {
+    return 'Open input $name';
+  }
+
+  @override
+  String matrixOpenOutput(String name) {
+    return 'Open output $name';
+  }
+
+  @override
+  String get matrixTotal => 'Total to output';
+
+  @override
+  String matrixTotalParts(String input, String matrix, String output) {
+    return 'Input $input · Matrix $matrix · Output $output';
+  }
+
+  @override
+  String get matrixOpenPage => 'Open matrix page';
+
+  @override
+  String get matrixGoToOutput => 'On to output';
+
+  @override
+  String get matrixBackToInput => 'Back to input';
+
+  @override
+  String get channelRename => 'Rename …';
+
+  @override
+  String channelRenameSemantics(String channel, String name) {
+    return 'Rename $channel, current name $name';
+  }
 }

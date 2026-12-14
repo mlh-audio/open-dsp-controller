@@ -135,13 +135,41 @@ void main() {
       expect(find.byKey(AppKeys.inspectorEmpty), findsOneWidget);
     });
 
-    testApp('iPad portrait: inspector as a bottom sheet', (h) async {
-      expect(find.byKey(AppKeys.inspectorEmpty), findsNothing);
+    testApp('inspector: empty state names the table; fader has a dB scale', (h) async {
+      expect(find.text('No channel selected'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 1)));
+      final fader = find.byKey(AppKeys.channelFader(host, 'out2'));
+      for (final mark in ['−80 dB', '−20', '−10', '0', '+12']) {
+        expect(
+          find.descendant(of: fader, matching: find.text(mark)),
+          findsOneWidget,
+          reason: mark,
+        );
+      }
+      expect(find.byKey(AppKeys.channelDelayMetres(host, 'out2')), findsOneWidget);
+      expect(find.text('Crossover, EQ and FIR combined'), findsOneWidget);
+    });
+
+    testApp('delay in metres writes the delay in ms', (h) async {
       await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
-      await h.tap(find.byKey(AppKeys.inspectorToggle));
+      await typeValue(h, AppKeys.channelDelayMetres(host, 'out1'), '3.43');
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(host).delay(0, ChannelIo.output), closeTo(10, 0.05));
+    });
+
+    testApp('iPad: a tap on a channel slides the inspector in, "Done" closes it', (h) async {
+      expect(find.byKey(AppKeys.inspectorEmpty), findsNothing);
+      expect(find.byKey(AppKeys.inspectorToggle), findsNothing);
+      await h.tap(find.byKey(AppKeys.channelRow(host, 0)));
       await h.settle(const Duration(milliseconds: 400));
-      expect(find.byKey(AppKeys.inspector), findsOneWidget);
+      expect(find.byKey(AppKeys.inspectorSlideIn), findsOneWidget);
       expect(find.byKey(AppKeys.channelVolume(host, 'out1')), findsOneWidget);
+      final done = h.tester.getSize(find.byKey(AppKeys.inspectorDone));
+      expect(done.height, greaterThanOrEqualTo(44));
+      await h.tap(find.byKey(AppKeys.inspectorDone));
+      await h.settle(const Duration(milliseconds: 400));
+      expect(find.byKey(AppKeys.inspector), findsNothing);
+      expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
     }, size: TestSizes.ipad);
 
     testApp('wide window: DEMO label in the sidebar, amps summary in the status bar', (h) async {
@@ -157,7 +185,7 @@ void main() {
     }, size: TestSizes.wide);
 
     testApp('amp page: confirmation line with the time of the read-back', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.settle();
       expect(
         find.descendant(
@@ -208,12 +236,12 @@ void main() {
       await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
       expect(find.bySemanticsLabel(RegExp(r'^PEQ, \d of 8 on, confirmed$')), findsWidgets);
       expect(find.bySemanticsLabel(RegExp(r'^Output, Low-Z · \d+ Ω, confirmed$')), findsWidgets);
-      expect(find.bySemanticsLabel(RegExp(r'^Matrix, In 1 \+ In 2, confirmed$')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'^Matrix, ← Mix L, Mix R, confirmed$')), findsWidgets);
     });
 
     testApp('a block opens below the chain; later editors show read values', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
-      expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
+      expect(find.byKey(AppKeys.blockDetail('noisegate')), findsOneWidget);
       await h.tap(find.byKey(AppKeys.block('hplp')));
       expect(find.byKey(AppKeys.blockDetail('hplp')), findsOneWidget);
       expect(find.byKey(AppKeys.eqEditor), findsOneWidget);

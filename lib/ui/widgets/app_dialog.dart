@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n_ext.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 
 /// The dialog of design v4 (DECISIONS 14, dialog patterns). A drop-in for
@@ -81,6 +83,90 @@ class DangerButton extends StatelessWidget {
       ),
       onPressed: onPressed,
       child: child,
+    );
+  }
+}
+
+/// One text field with Cancel and a confirm button (rename an amp, change
+/// its location). Returns the trimmed text, or null when cancelled. With
+/// [allowEmpty] an empty answer is allowed (removes the value).
+class TextEntryDialog extends StatefulWidget {
+  const TextEntryDialog({
+    super.key,
+    required this.title,
+    required this.label,
+    required this.confirm,
+    required this.initial,
+    this.hint,
+    this.allowEmpty = false,
+    this.maxLength = 40,
+    this.fieldKey,
+    this.confirmKey,
+  });
+
+  final String title;
+  final String label;
+  final String confirm;
+  final String initial;
+  final String? hint;
+  final bool allowEmpty;
+  final int maxLength;
+  final Key? fieldKey;
+  final Key? confirmKey;
+
+  static Future<String?> open(BuildContext context, TextEntryDialog dialog) => showDialog<String>(
+    context: context,
+    builder: (_) => TouchButtons(child: dialog),
+  );
+
+  @override
+  State<TextEntryDialog> createState() => _TextEntryDialogState();
+}
+
+class _TextEntryDialogState extends State<TextEntryDialog> {
+  late final TextEditingController _text = TextEditingController(text: widget.initial)
+    ..selection = TextSelection(baseOffset: 0, extentOffset: widget.initial.length);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  bool _ok(String v) => widget.allowEmpty || v.trim().isNotEmpty;
+
+  void _done() {
+    final v = _text.text.trim();
+    if (_ok(v)) Navigator.of(context).pop(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppDialog(
+      title: Text(widget.title),
+      content: SizedBox(
+        width: 400,
+        child: TextField(
+          key: widget.fieldKey,
+          controller: _text,
+          autofocus: true,
+          maxLength: widget.maxLength,
+          buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+          decoration: InputDecoration(labelText: widget.label, helperText: widget.hint),
+          onSubmitted: (_) => _done(),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+        ValueListenableBuilder(
+          valueListenable: _text,
+          builder: (context, v, _) => FilledButton(
+            key: widget.confirmKey,
+            onPressed: _ok(v.text) ? _done : null,
+            child: Text(widget.confirm),
+          ),
+        ),
+      ],
     );
   }
 }

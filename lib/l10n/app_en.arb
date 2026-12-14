@@ -481,8 +481,7 @@
   },
   "importHint": "Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.",
   "readOnlyPriorities": "This platform does not take the priority chain from an import and no single command is known, so it is shown read only.",
-  "matrixTitle": "Matrix 4×4",
-  "matrixHint": "Inputs across, outputs down. Tap a cell to change its level and mute.",
+  "matrixHint": "Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
     "placeholders": {
@@ -503,8 +502,6 @@
       }
     }
   },
-  "matrixMutedWord": "muted",
-  "matrixOpenWord": "open",
   "matrixCellTitle": "{input} → {output}",
   "@matrixCellTitle": {
     "placeholders": {
@@ -596,7 +593,6 @@
   "undoConflictOverwrite": "Write anyway",
   "undoFailed": "Undo was not confirmed by the amp",
   "blockSource": "Source",
-  "blockInput": "Input",
   "blockMatrix": "Matrix",
   "blockHpLp": "HP / LP",
   "blockPeq": "PEQ",
@@ -745,7 +741,7 @@
   "nextStepDismiss": "Hide this hint",
   "hintFindAmps": "add the amps of this show.",
   "hintNameAmps": "give your amps names. Double-click a name to rename it.",
-  "hintAddLocations": "note where each amp is. Double-click “Add location”.",
+  "hintAddLocations": "note where each amp stands: “…” › “Change location…”.",
   "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
   "settingsNextStepHints": "Show next-step hints",
   "settingsNextStepHintsHint": "One line at the bottom of the work area",
@@ -3531,5 +3527,226 @@
   "emptyLiveAddIp": "Add by IP address…",
   "addIpTitle": "Add an amp by IP address?",
   "addIpBody": "The app only reads the amp. Nothing is sent.",
-  "addIpConfirm": "Add"
+  "addIpConfirm": "Add",
+  "ovColChannel": "Channel",
+  "ovColSignal": "dBFS",
+  "ovColGr": "GR dB",
+  "ovColVp": "Vp",
+  "ovColLoad": "Load Ω",
+  "ovColTemp": "°C",
+  "ovColStatus": "Status",
+  "ovColLevel": "Level dB",
+  "ovColGroup": "Group",
+  "ovColGrHint": "Gain reduction of the limiter in dB (0 = no reduction).",
+  "ovColVpHint": "Output voltage, peak, in volts.",
+  "ovColLoadHint": "Load estimated from voltage and current (V / A). Only shown while current flows.",
+  "ovMeterUnverified": "Signal level from the amp's status message, shown in dBFS. The scale is derived and not yet checked on an amp.",
+  "ovTempUnverified": "Channel temperature as the amp reports it. The unit °C is assumed and not yet checked on an amp.",
+  "ovLoadOpen": "open",
+  "ovClip": "Clip",
+  "ovPsu": "PSU {value} °C",
+  "@ovPsu": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ovOfflineLine": "offline since {time} · {ip} · {count} channels in the show",
+  "@ovOfflineLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ovConnectingLine": "connecting · reading the state, nothing is sent",
+  "ovReconnect": "Reconnect",
+  "ovFindAmps": "Search the network for amps…",
+  "ovSelectHint": "Click selects.",
+  "ovStandbyOn": "In standby",
+  "ampMenuSemantics": "Actions for {amp}",
+  "@ampMenuSemantics": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "ampMenuOpenPage": "Open amp page",
+  "ampMenuRename": "Rename…",
+  "ampMenuLocation": "Change location…",
+  "ampMenuIdentify": "Flash",
+  "ampMenuIdentifyHint": "to find it in the rack",
+  "ampMenuIdentifyStop": "Stop flashing",
+  "ampMenuIdentifyOlder": "firmware 1.19 only",
+  "ampMenuStandby": "Standby…",
+  "ampMenuWake": "End standby…",
+  "ampMenuRemove": "Remove from show…",
+  "ampMenuScenario": "Demo scenario",
+  "renameAmpTitle": "Rename amp?",
+  "ampNameLabel": "Name",
+  "locationTitle": "Change location?",
+  "locationLabel": "Location",
+  "locationHint": "e.g. stage left. Leave empty to remove it.",
+  "removeAmpTitle": "Remove {amp} from the show?",
+  "@removeAmpTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAmpBody": "Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.",
+  "removeAmpConfirm": "Remove",
+  "standbyBodyQuiet": "Standby silences all four outputs of this amp.",
+  "standbyAffected": "Affected: {channels} (signal)",
+  "@standbyAffected": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "standbyHold": "Hold 2 s: Standby",
+  "wakeTitle": "End standby of {amp}?",
+  "@wakeTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "wakeBody": "All four outputs play again at their current level.",
+  "wakeHold": "Hold 2 s: End standby",
+  "holdFooter": "Esc cancels. Return does not trigger it.",
+  "inspectorNoChannel": "No channel selected",
+  "inspectorNoChannelHint": "Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.",
+  "inspectorDone": "Done",
+  "inspectorClose": "Close the inspector",
+  "liveVoltage": "Voltage",
+  "liveCurrent": "Current",
+  "liveLoad": "Load (estimated)",
+  "liveTemp": "Temperature",
+  "liveGr": "Gain reduction",
+  "delayInMetres": "Delay in metres",
+  "responseFootnoteOutput": "Crossover, EQ and FIR combined",
+  "responseFootnoteInput": "Crossover and EQ combined",
+  "inputLevel": "Input level",
+  "outputLevel": "Output level",
+  "channelDelayMetres": "{channel} delay in metres",
+  "@channelDelayMetres": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "inputMeterLabel": "Input",
+  "inputMeterHint": "Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.",
+  "inputMeterSemantics": "Input level {value}{clip}, not yet checked on an amp",
+  "@inputMeterSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "clip": {
+        "type": "String"
+      }
+    }
+  },
+  "inputClipOn": ", clipping",
+  "selectorInputs": "Inputs",
+  "selectorOutputs": "Outputs",
+  "selectorWholeAmp": "Whole amp",
+  "channelInLong": "Input {number}",
+  "@channelInLong": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "channelOutLong": "Output {number}",
+  "@channelOutLong": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixSubtitle": "{amp} · 4 inputs to 4 outputs",
+  "@matrixSubtitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixMarked": "Marked: {channel} (opened from there)",
+  "@matrixMarked": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixAxes": "Inputs →\nOutputs ↓",
+  "matrixOffUnverified": "That \"off\" really means \"does not reach this output\" is not yet checked on an amp.",
+  "matrixOnWord": "on",
+  "matrixOffWord": "off",
+  "matrixToggleHint": "switch the route on or off",
+  "matrixRoute": "Route",
+  "matrixOpenInput": "Open input {name}",
+  "@matrixOpenInput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixOpenOutput": "Open output {name}",
+  "@matrixOpenOutput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixTotal": "Total to output",
+  "matrixTotalParts": "Input {input} · Matrix {matrix} · Output {output}",
+  "@matrixTotalParts": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "matrix": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixOpenPage": "Open matrix page",
+  "matrixGoToOutput": "On to output",
+  "matrixBackToInput": "Back to input",
+  "channelRename": "Rename …",
+  "channelRenameSemantics": "Rename {channel}, current name {name}",
+  "@channelRenameSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

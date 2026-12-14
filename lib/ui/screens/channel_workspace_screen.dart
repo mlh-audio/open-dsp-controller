@@ -7,15 +7,16 @@ import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/block_chain.dart';
+import '../widgets/channel_bar.dart';
 import '../widgets/channel_copy.dart';
 import '../widgets/device_panel.dart';
 import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
 import '../widgets/fir_panel.dart';
-import '../widgets/inspector.dart';
 import '../widgets/matrix_panel.dart';
 import '../widgets/panel.dart';
 import '../widgets/routing_panel.dart';
@@ -66,11 +67,11 @@ String channelDisplayName(BuildContext context, FleetDevice d, WorkspaceChannel 
   return stored == null || stored.trim().isEmpty ? context.l10n.channel(ref.io, ref.index) : stored;
 }
 
-/// Amp page (design addendum 4.3, replaces the U3 workspace header and
-/// tabs): channel selector `In 1–4 | Out 1–4`, the block chain as
-/// navigation and the open block below it. Level, mute, delay and polarity
-/// are in the inspector; on narrow windows ([inlineControls]) they sit
-/// above the chain.
+/// Amp page (design v4, DECISIONS 3a/3d, mockups mac_30 / mac_34):
+/// channel selector `Eingänge | Ausgänge | Ganzer Amp (Matrix, Amp)`, the
+/// channel bar (level, mute, delay, polarity, live values or input meter),
+/// the block chain as navigation and the open block below it. The matrix
+/// and the amp's own page replace channel bar and chain.
 ///
 /// Opening it re-reads the device state (spec 7.4); differences show as
 /// `changed on device`. Every value shown is the read-back (principle 1).
@@ -83,9 +84,11 @@ class ChannelWorkspaceScreen extends StatefulWidget {
     required this.onSelect,
     required this.block,
     required this.onBlock,
-    this.inlineControls = false,
     this.devicePage = false,
     this.onDevice,
+    this.matrixPage = false,
+    this.matrixHighlight,
+    this.onMatrix,
     this.dynamicEq = false,
     this.onOpenGroup,
   });
@@ -98,11 +101,18 @@ class ChannelWorkspaceScreen extends StatefulWidget {
   /// The open block; must be part of [channel]'s chain.
   final ChainBlock block;
   final ValueChanged<ChainBlock> onBlock;
-  final bool inlineControls;
 
   /// The `Device` page of the amp is open instead of a channel (U5).
   final bool devicePage;
   final VoidCallback? onDevice;
+
+  /// The central matrix page of the amp is open (DECISIONS 3d), with
+  /// [matrixHighlight] marked (the channel it was opened from).
+  final bool matrixPage;
+  final WorkspaceChannel? matrixHighlight;
+
+  /// Opens the matrix page with a channel marked (null: none).
+  final ValueChanged<WorkspaceChannel?>? onMatrix;
 
   /// Show the dynamic EQ block (see [ChainBlock.showsDynamicEq]).
   final bool dynamicEq;
@@ -163,39 +173,108 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                 offline: widget.controller.mode == AppMode.offline,
               );
               final selector = Wrap(
-                spacing: AppSpace.s,
+                spacing: AppSpace.m,
                 runSpacing: AppSpace.s,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   _ChannelSelector(
                     device: device,
-                    selected: widget.devicePage ? null : ref,
+                    selected: widget.devicePage || widget.matrixPage ? null : ref,
                     onSelect: widget.onSelect,
                   ),
-                  if (widget.onDevice != null)
-                    DeviceSegment(
-                      host: device.host,
-                      selected: widget.devicePage,
-                      onTap: widget.onDevice!,
+                  _SelectorGroup(
+                    label: l10n.selectorWholeAmp,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.onMatrix != null)
+                          _WholeAmpButton(
+                            key: AppKeys.matrixSelect(device.host),
+                            icon: Icons.grid_on_rounded,
+                            label: l10n.blockMatrix,
+                            selected: widget.matrixPage,
+                            onTap: () => widget.onMatrix!(null),
+                          ),
+                        if (widget.onDevice != null)
+                          _WholeAmpButton(
+                            key: AppKeys.deviceSelect(device.host),
+                            icon: Icons.memory_rounded,
+                            label: l10n.deviceSegment,
+                            selected: widget.devicePage,
+                            onTap: widget.onDevice!,
+                          ),
+                      ],
                     ),
-                  if (!widget.devicePage)
-                    ChannelCopyButtons(controller: widget.controller, device: device, channel: ref),
+                  ),
+                ],
+              );
+              // Copy / paste of the channel sits under the confirmation
+              // line, so it does not take a row of its own.
+              final nameP = ref.isInput
+                  ? DeviceParameter.sourceName(ref.index)
+                  : DeviceParameter.speakerName(ref.index);
+              final number = l10n.channel(ref.io, ref.index);
+              final copy = widget.devicePage || widget.matrixPage
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The channel's name (the inspector is not on amp
+                        // pages): same dialog as before.
+                        Semantics(
+                          label: l10n.channelRenameSemantics(
+                            number,
+                            channelDisplayName(context, device, ref),
+                          ),
+                          button: true,
+                          excludeSemantics: true,
+                          child: ToolChip(
+                            key: AppKeys.channelName(device.host, ref.id),
+                            label: l10n.channelRename,
+                            icon: Icons.edit_outlined,
+                            onTap: device.canWrite(nameP)
+                                ? () => ChannelNameField.editName(
+                                    context,
+                                    fleet,
+                                    device,
+                                    nameP,
+                                    number,
+                                  )
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.s),
+                        ChannelCopyButtons(
+                          controller: widget.controller,
+                          device: device,
+                          channel: ref,
+                        ),
+                      ],
+                    );
+              final status = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  line,
+                  if (copy != null) ...[const SizedBox(height: AppSpace.xs), copy],
                 ],
               );
               if (box.maxWidth < 900) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Align(alignment: Alignment.centerRight, child: line),
+                    Align(alignment: Alignment.centerRight, child: status),
                     const SizedBox(height: AppSpace.s),
                     selector,
                   ],
                 );
               }
               return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(child: selector),
                   const SizedBox(width: AppSpace.m),
-                  line,
+                  status,
                 ],
               );
             },
@@ -205,6 +284,14 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             KeyedSubtree(
               key: AppKeys.blockDetail('device'),
               child: DevicePanel(fleet: fleet, device: device, controller: widget.controller),
+            ),
+          ] else if (widget.matrixPage) ...[
+            const SizedBox(height: AppSpace.l),
+            MatrixPage(
+              fleet: fleet,
+              device: device,
+              highlight: widget.matrixHighlight,
+              onOpenChannel: widget.onSelect,
             ),
           ] else
             ..._channelPage(context, fleet, device, ref, block),
@@ -237,19 +324,24 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
         const SizedBox(height: AppSpace.m),
         SpeakerPresetBar(controller: widget.controller, device: device, channel: ref),
       ],
-      if (widget.inlineControls) ...[
-        const SizedBox(height: AppSpace.m),
-        ChannelControls(fleet: fleet, device: device, channel: ref, inline: true),
-      ],
-      const SizedBox(height: AppSpace.l),
-      BlockChainRow(
-        device: device,
-        channel: ref,
-        open: block,
-        onOpen: widget.onBlock,
-        dynamicEq: widget.dynamicEq,
-        locked: locked,
-      ),
+      // Mac: channel bar, then the chain; iPad (touch): the chain first,
+      // the bar under it (mockups mac_30 / ipad_18).
+      ...() {
+        final bar = ChannelBar(fleet: fleet, device: device, channel: ref);
+        final chain = BlockChainRow(
+          device: device,
+          channel: ref,
+          open: block,
+          onOpen: widget.onBlock,
+          onOpenMatrix: () => widget.onMatrix?.call(ref),
+          onOpenChannel: widget.onSelect,
+          dynamicEq: widget.dynamicEq,
+          locked: locked,
+        );
+        return TouchLayout.of(context)
+            ? [const SizedBox(height: AppSpace.m), chain, bar]
+            : [const SizedBox(height: AppSpace.m), bar, chain];
+      }(),
       const SizedBox(height: AppSpace.l),
       Panel(
         key: AppKeys.blockDetail(block.id),
@@ -279,26 +371,16 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
     WorkspaceChannel ref,
     ChainBlock block,
   ) {
-    final t = AppTokens.of(context);
     switch (block) {
       case ChainBlock.source:
         return RoutingPanel(fleet: fleet, device: device, input: ref.index);
-      case ChainBlock.input:
-        // An output's input block shows the routing of the input feeding it.
-        final ins = ChainSummary(context, device, ref).feedingInputs();
-        if (ins.isEmpty) {
-          return Text(
-            context.l10n.chainNoRoute,
-            style: AppText.body.copyWith(color: t.textSecondary),
-          );
-        }
-        return RoutingPanel(fleet: fleet, device: device, input: ins.first);
       case ChainBlock.matrix:
-        return MatrixPanel(
+        // A junction, not a page: the shell opens the matrix page instead.
+        return MatrixPage(
           fleet: fleet,
-          controller: widget.controller,
           device: device,
           highlight: ref,
+          onOpenChannel: widget.onSelect,
         );
       case ChainBlock.hpLp:
       case ChainBlock.peq:
@@ -364,13 +446,15 @@ int _firstPeq(FleetDevice d, WorkspaceChannel ref) {
   return peqSlots.first;
 }
 
-/// `In 1 2 3 4 | Out 1 2 3 4`: segmented, names in the tooltip.
+/// `Eingänge [Mix L | Mix R | Ein 3 | Ein 4]  Ausgänge [Sub L | …]`: two
+/// labelled segment groups with the channel names (mockup mac_30); the
+/// number is in the tooltip and the semantics.
 class _ChannelSelector extends StatelessWidget {
   const _ChannelSelector({required this.device, required this.selected, required this.onSelect});
 
   final FleetDevice device;
 
-  /// Null while the device page is open.
+  /// Null while the matrix or the amp's page is open.
   final WorkspaceChannel? selected;
   final ValueChanged<WorkspaceChannel> onSelect;
 
@@ -378,6 +462,7 @@ class _ChannelSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
+    final touch = TouchLayout.of(context);
     Widget segment(WorkspaceChannel ref) {
       final name = channelDisplayName(context, device, ref);
       final number = l10n.channel(ref.io, ref.index);
@@ -396,19 +481,22 @@ class _ChannelSelector extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.control - 2),
             child: AnimatedContainer(
               duration: AppMotion.of(context, AppMotion.short),
-              constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
+              constraints: BoxConstraints(minWidth: 56, minHeight: touch ? 44 : 30),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: on ? t.bgElevated : null,
+                color: on ? t.bgSelected : null,
                 borderRadius: BorderRadius.circular(AppRadii.control - 2),
-                border: on ? Border.all(color: t.borderHairline) : null,
               ),
-              child: Text(
-                number,
-                style: AppText.label.copyWith(
-                  color: on ? t.textPrimary : t.textSecondary,
-                  fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Text(
+                  name,
+                  style: AppText.body.copyWith(
+                    color: on ? t.textPrimary : t.textSecondary,
+                    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -417,13 +505,8 @@ class _ChannelSelector extends StatelessWidget {
       );
     }
 
-    Widget group(bool inputs) => Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: t.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadii.control + 1),
-        border: Border.all(color: t.borderHairline),
-      ),
+    Widget group(bool inputs) => _SelectorGroup(
+      label: inputs ? l10n.selectorInputs : l10n.selectorOutputs,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -432,7 +515,95 @@ class _ChannelSelector extends StatelessWidget {
       ),
     );
 
-    return Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [group(true), group(false)]);
+    return Wrap(spacing: AppSpace.m, runSpacing: AppSpace.s, children: [group(true), group(false)]);
+  }
+}
+
+/// A labelled group of the selector: small label above, segments in one
+/// control-coloured track.
+class _SelectorGroup extends StatelessWidget {
+  const _SelectorGroup({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 4),
+          child: ExcludeSemantics(
+            child: Text(label, style: AppText.label.copyWith(color: t.textSecondary)),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: t.bgControl,
+            borderRadius: BorderRadius.circular(AppRadii.control + 1),
+          ),
+          child: child,
+        ),
+      ],
+    );
+  }
+}
+
+/// `Matrix` and `Amp` in the `Ganzer Amp` group: symbol + word.
+class _WholeAmpButton extends StatelessWidget {
+  const _WholeAmpButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final touch = TouchLayout.of(context);
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.control - 2),
+        child: Container(
+          constraints: BoxConstraints(minHeight: touch ? 44 : 30, minWidth: touch ? 44 : 0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+          decoration: BoxDecoration(
+            color: selected ? t.bgSelected : null,
+            borderRadius: BorderRadius.circular(AppRadii.control - 2),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: selected ? t.textPrimary : t.textSecondary),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: AppText.body.copyWith(
+                  color: selected ? t.textPrimary : t.textSecondary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -457,7 +628,18 @@ class ChannelNameField extends StatelessWidget {
   /// Title style without the `Name` label (inspector header).
   final bool large;
 
-  Future<void> _edit(BuildContext context, String current) async {
+  Future<void> _edit(BuildContext context, String current) =>
+      editName(context, fleet, device, parameter, channelLabel);
+
+  /// The name dialog with its character counter; writes a changed name.
+  static Future<void> editName(
+    BuildContext context,
+    Fleet fleet,
+    FleetDevice device,
+    DeviceParameter parameter,
+    String channelLabel,
+  ) async {
+    final current = (device.value(parameter) as String?) ?? '';
     final next = await showDialog<String>(
       context: context,
       builder: (context) => _NameDialog(

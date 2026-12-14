@@ -47,6 +47,112 @@ agreed in the page review.
   (on by default). Only show scenes that match the amp's current state
   are saved again; the others are named and sent completely on recall.
 
+### R6a: amp page frame, matrix junction and central matrix page
+
+First part of R6 (DECISIONS 3a, 3d; mockups mac_30, mac_34, mac_35,
+ipad_18, ipad_22).
+
+#### Added
+- Channel bar on every amp page instead of the inspector: Eingangspegel /
+  Ausgangspegel as field + fader (−80..+12 dB with fader taper and a
+  labelled dB scale) + M, delay in ms and in m (typing metres writes ms).
+  Outputs add polarity and the live values Vp, A, °C (violet ?) and GR.
+  Inputs add the input meter: the level the amp reports for the input
+  (20·log10, dBFS scale −48..0) with a clip box from the 1.19 input clip
+  flag; both marked "noch nicht am Amp geprüft".
+- Central matrix page per amp (one editable 4×4 grid, inputs as columns,
+  outputs as rows): opened with the new "Matrix" button in the "Ganzer
+  Amp" group or from the chain. Off cells say "aus" and keep their level.
+  A click selects a cell; double click (or long press) switches the
+  route. The detail panel shows Weg an/aus (violet ?), Pegel as field +
+  fader with scale, "Gesamt bis Ausgang" (input level + matrix level +
+  output level, computed by the app) and links to both channels. The
+  channel it was opened from is marked.
+- Matrix junction block: last block of an input chain ("→ Sub L, Sub R"),
+  first block of an output chain ("← Mix L, Mix R"). Its menu opens the
+  matrix page or goes straight on to the outputs / back to the inputs,
+  each with its matrix level.
+
+#### Changed
+- Channel selector: labelled groups "Eingänge", "Ausgänge", "Ganzer Amp"
+  (Matrix, Amp) with the channel names in the segments.
+- The chain is one flat strip joined by chevrons (arrows into and out of
+  the matrix); blocks have one summary line.
+- Outputs open on their first processing block (Gate) instead of the
+  matrix; the output "Eingang" block (routing of the feeding input) is
+  gone, the matrix junction replaces it.
+- No inspector and no inspector button on amp pages (the overview keeps
+  it). Header subtitle "Eingang 2 · 192.0.2.11".
+
+#### Removed
+- Matrix cell dialog with ±1 dB steps (the detail panel replaces it).
+
+### R5c: overview inspector
+
+Last part of R5 (DECISIONS 2, mockups mac_01, mac_01b, ipad_01b).
+
+#### Changed
+- The inspector is built from flat sections divided by hairlines instead of
+  cards: level, live values, frequency response, signal flow.
+- The level fader runs from −80 to +12 dB. It has a mixer-style taper (fine
+  near 0 dB) and a labelled scale under it (−80 dB, −20, −10, 0, +12).
+  Before it was linear, with no scale.
+- The delay can also be typed in metres (343 m/s). Before, the metres value
+  was text only.
+- Live values are one row each with full names and units: Spannung Vpk,
+  Strom A, Last (geschätzt) Ω, Temperatur °C, Pegelreduktion dB.
+- The small frequency response has a grid with labelled dB and Hz axes. A
+  note under it says what it includes: crossover, EQ and FIR on outputs,
+  crossover and EQ on inputs.
+- The signal flow list lost its round markers, which looked like radio
+  buttons. The open block is still highlighted.
+- With no channel selected, the overview's inspector says "Kein Kanal
+  gewählt" and explains what clicking a channel in the table shows.
+- iPad: the overview table keeps the full width and has no inspector
+  button. Tapping a channel slides the inspector in from the right.
+  "Fertig" (44 pt) closes it and clears the selection.
+
+### R5b: overview table
+
+Second part of R5 (DECISIONS 2, mockups mac_01, 01d, 01f, 01g, 01h).
+
+#### Changed
+- The overview is one table instead of a card per amp. The header row
+  stays put while scrolling and names every unit: Kanal, signal meter
+  in dBFS with a scale (−24 / −12 / 0) and a clip box, GR dB, Vp,
+  Last Ω, °C, Status, Pegel dB, Gruppe, M. Narrower windows and the iPad
+  leave out columns (°C, Last Ω, GR, Vp, Gruppe, Status, in that order)
+  but always keep the header. Before, the header scrolled away, had no
+  units, and was missing completely below 660 px.
+- The amp row shows only name, location (when set), IP and
+  "Netzteil 41 °C". Gain class, inputs/outputs and scene are gone.
+  Between two amps there is a 10 px darker gap.
+- Offline amp: one row with "offline seit 14:00 · IP · 4 Kanäle in der
+  Show" and "Erneut verbinden". Connecting: "wird verbunden · Zustand
+  wird gelesen, es wird nichts gesendet".
+- The amp's "…" menu holds Amp-Seite öffnen, Umbenennen …, Standort
+  ändern …, Blinken lassen (firmware 1.19), Standby …, and Aus der Show
+  entfernen … (asks first, red button). The open-channel and remove
+  icons are gone from the row.
+- Standby asks with a 2 s hold in both directions and names the outputs
+  that carry signal. Return never triggers it.
+- "Auswählen" sits next to the page title. The selection bar runs across
+  the table above its header.
+- The demo scenario moved from under every amp into the amp's "…" menu
+  as "Demo-Szenario" (Marvin's decision).
+- "Amps im Netzwerk suchen …" and "Per IP-Adresse hinzufügen …" sit at
+  the end of the table (live mode).
+
+#### Added
+- Signal level in dBFS (`ChannelTelemetry.signalDbfs`). Older firmware:
+  20·log10(level / 1.8), with the scaling proven in the emulator. Newer
+  firmware: 20·log10(level), as another controller program shows it.
+  The tap point is not confirmed for either, so the header shows the
+  violet "?".
+- Last Ω column: an estimate from V/A. "offen" shows red only when the
+  channel had a load before and lost it; a spare channel stays grey
+  (DECISIONS 9).
+
 ### R5a: start screen and empty overview
 
 First part of R5 (DECISIONS 1 and 2, mockups mac_09*, ipad_07*, mac_01e).

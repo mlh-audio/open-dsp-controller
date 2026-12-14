@@ -23,7 +23,7 @@ class TopBar extends StatelessWidget {
     super.key,
     required this.controller,
     required this.title,
-    required this.onToggleInspector,
+    this.onToggleInspector,
     required this.inspectorOpen,
     required this.onSettings,
     required this.onAbout,
@@ -33,7 +33,11 @@ class TopBar extends StatelessWidget {
     this.onJump,
     this.onOpenLog,
     this.showModeBadge = false,
+    this.titleAction,
   });
+
+  /// A button right of the title (overview: "Auswählen", mockup mac_01).
+  final Widget? titleAction;
 
   /// Shows `DEMO` / `OFFLINE` next to the title (sidebar hidden).
   final bool showModeBadge;
@@ -48,7 +52,9 @@ class TopBar extends StatelessWidget {
   /// Set on narrow windows: opens the sidebar drawer.
   final VoidCallback? onMenu;
   final bool inspectorOpen;
-  final VoidCallback onToggleInspector;
+
+  /// Null: no inspector on this page (amp pages, design v4), no button.
+  final VoidCallback? onToggleInspector;
   final VoidCallback onSettings;
   final VoidCallback onAbout;
 
@@ -135,6 +141,7 @@ class TopBar extends StatelessWidget {
                         key: c.mode == AppMode.demo ? AppKeys.demoBanner : AppKeys.offlineBadge,
                       ),
                     ],
+                    if (titleAction != null) ...[const SizedBox(width: AppSpace.m), titleAction!],
                   ],
                 ),
               ),
@@ -165,14 +172,15 @@ class TopBar extends StatelessWidget {
               MuteAllButton(controller: c, compact: narrow),
               const SizedBox(width: AppSpace.xs),
               LockMenu(controller: c),
-              IconButton(
-                key: AppKeys.inspectorToggle,
-                tooltip: l10n.inspectorToggle,
-                isSelected: inspectorOpen,
-                selectedIcon: Icon(Icons.view_sidebar_rounded, size: 20, color: t.accent),
-                icon: const Icon(Icons.view_sidebar_outlined, size: 20),
-                onPressed: onToggleInspector,
-              ),
+              if (onToggleInspector != null)
+                IconButton(
+                  key: AppKeys.inspectorToggle,
+                  tooltip: l10n.inspectorToggle,
+                  isSelected: inspectorOpen,
+                  selectedIcon: Icon(Icons.view_sidebar_rounded, size: 20, color: t.accent),
+                  icon: const Icon(Icons.view_sidebar_outlined, size: 20),
+                  onPressed: onToggleInspector,
+                ),
               PopupMenuButton<String>(
                 key: AppKeys.moreMenu,
                 tooltip: l10n.moreMenu,

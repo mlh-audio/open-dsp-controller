@@ -48,8 +48,14 @@ void main() {
       expect(find.textContaining('Demo Amp 1 · Sub R'), findsWidgets);
       expect(find.textContaining('Limiters: 3 values'), findsWidgets);
       expect(find.textContaining('Noise gate'), findsWidgets);
-      // Section header and chip, but no preview row for the level.
-      expect(find.textContaining('Level'), findsNWidgets(2));
+      // The level chip, but no preview row for the level.
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.channelPasteDialog),
+          matching: find.textContaining('Level'),
+        ),
+        findsOneWidget,
+      );
       h.demo.amp(host).applied.clear();
       await h.tap(find.byKey(AppKeys.channelPasteConfirm));
       await h.settle(const Duration(seconds: 4));
@@ -115,7 +121,7 @@ void main() {
     });
 
     testApp('inputs paste only into inputs; Paste hides on outputs', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.tap(find.byKey(AppKeys.block('peq')));
       await h.tap(find.byKey(AppKeys.channelCopy));
       expect(h.controller.clipboard.copy?.io, ChannelIo.input);
@@ -196,7 +202,7 @@ void main() {
     });
 
     testApp('amp page: maximum, rated voltage mismatch, estimate on the limiter', (h) async {
-      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      await h.openAmpPage(host);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.byKey(AppKeys.classSection(host)), findsOneWidget);
       expect(find.text('90.0 Vrms · 130.0 Vp'), findsOneWidget);

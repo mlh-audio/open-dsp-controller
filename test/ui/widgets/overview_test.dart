@@ -1,12 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MenuItemButton;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
+import 'package:open_dsp_controller/ui/app.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
 
 import '../support/app_harness.dart';
@@ -15,12 +17,10 @@ const host = '192.0.2.11';
 
 void main() {
   group('fleet overview (demo)', () {
-    testApp('cards show identity, scene, speaker names and read-back values', (h) async {
+    testApp('amp rows show IP and PSU only, speaker names and read-back values', (h) async {
       final info = h.tester.widget<Text>(find.byKey(AppKeys.deviceInfo(host))).data!;
-      expect(info, contains('Class G39'));
-      expect(info, contains('4 in / 4 out'));
-      expect(info, contains(host));
-      expect(info, contains('Scene “Main”'));
+      // DECISIONS 2: no gain class, I/O count or scene in the amp row.
+      expect(info, '$host · PSU 41 °C');
       expect(find.text('Sub L'), findsOneWidget);
       final d = h.device(host);
       expect(d.outputVolume(0), -3.0);
@@ -41,8 +41,7 @@ void main() {
 
     testApp('German cards use German numbers and words', (h) async {
       final info = h.tester.widget<Text>(find.byKey(AppKeys.deviceInfo(host))).data!;
-      expect(info, contains('Klasse G39'));
-      expect(info, contains('Szene „Main“'));
+      expect(info, '$host · Netzteil 41 °C');
       expect(
         find.descendant(
           of: find.byKey(AppKeys.device(host)),
@@ -51,6 +50,31 @@ void main() {
         findsOneWidget,
       );
     }, settings: const AppSettings(language: AppLanguage.german));
+
+    for (final size in [TestSizes.desktop, TestSizes.narrow, TestSizes.ipad]) {
+      testApp('the header row with units stays while scrolling ($size)', (h) async {
+        // Design v4: never a table without labels (Marvin 2026-12-13).
+        final header = find.byKey(AppKeys.overviewHeader);
+        expect(header, findsOneWidget);
+        expect(find.descendant(of: header, matching: find.text('dBFS')), findsOneWidget);
+        expect(find.descendant(of: header, matching: find.text('Level dB')), findsOneWidget);
+        final top = h.tester.getTopLeft(header).dy;
+        await h.tester.drag(find.byKey(AppKeys.screenOverview), const Offset(0, -600));
+        await h.settle();
+        expect(header, findsOneWidget);
+        expect(h.tester.getTopLeft(header).dy, top, reason: 'pinned');
+      }, size: size);
+    }
+
+    testApp('amp menu: open the amp page, flash only on firmware 1.19', (h) async {
+      await h.tap(find.byKey(AppKeys.ampMenu(host)));
+      await h.settle(const Duration(milliseconds: 200));
+      final older = h.device(host).hasDeviceFunctions;
+      final identify = h.tester.widget<MenuItemButton>(find.byKey(AppKeys.ampMenuIdentify(host)));
+      expect(identify.onPressed == null, !older);
+      await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+      expect(OpenDspApp.shellKey.currentState!.workspace?.host, host);
+    });
 
     testApp('connecting and watching only reads: no amp got a write', (h) async {
       await h.settle(const Duration(seconds: 12)); // past one idle re-read
@@ -98,7 +122,7 @@ void main() {
       expect(DeviceParameter.volume(2, ChannelIo.output).decode(amp.image), v);
     });
 
-    testApp('standby on a silent amp needs no confirmation', (h) async {
+    testApp('standby asks with a 2 s hold both ways (DECISIONS 2)', (h) async {
       const quiet = '192.0.2.12';
       // Mute every output so nothing carries signal.
       for (var ch = 0; ch < 4; ch++) {
@@ -110,13 +134,32 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(h.device(quiet).carriesSignal, isFalse);
       await h.tap(find.byKey(AppKeys.standby(quiet)));
-      expect(find.byKey(AppKeys.standbyConfirm), findsNothing);
+      expect(find.byKey(AppKeys.standbyConfirm), findsOneWidget);
+      expect(find.text('Standby silences all four outputs of this amp.'), findsOneWidget);
+      // A short press does nothing.
+      await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 500));
+      expect(h.device(quiet).standby, isFalse);
+      await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(h.device(quiet).standby, isTrue);
       // The demo heartbeat then reports standby on every channel.
       await h.settle(const Duration(seconds: 1));
       final codes = h.device(quiet).telemetry!.channels.map((c) => c.status.code).toSet();
       expect(codes, {1});
+      // Ending standby (the amp gets loud) asks the same way.
+      await h.ampMenu(quiet, AppKeys.ampMenuStandby(quiet));
+      expect(find.text('All four outputs play again at their current level.'), findsOneWidget);
+      await h.hold(find.byKey(AppKeys.standbyConfirm), const Duration(milliseconds: 2200));
+      await h.settle(const Duration(seconds: 1));
+      expect(h.device(quiet).standby, isFalse);
+    });
+
+    testApp('standby with signal names the outputs that go silent', (h) async {
+      await h.settle(const Duration(seconds: 1));
+      await h.tap(find.byKey(AppKeys.standby(host)));
+      expect(find.textContaining('Affected: Sub L, Sub R, Top L'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.standbyCancel));
+      expect(h.device(host).standby, isFalse);
     });
 
     testApp('offline: dimmed, offline since, controls disabled, re-read when back', (h) async {
@@ -128,7 +171,8 @@ void main() {
       expect(find.byKey(AppKeys.retryHost(host)), findsOneWidget);
       expect(find.byKey(AppKeys.channelStatus(host, 0)), findsNothing, reason: 'not live');
       expect(h.device(host).controllable, isFalse);
-      await h.tap(find.byKey(AppKeys.mute(host, 0)));
+      // Mockup mac_01: an offline amp is one row, its outputs are not shown.
+      expect(find.byKey(AppKeys.mute(host, 0)), findsNothing);
       expect(amp.applied, isEmpty);
 
       // Someone turns the front-panel encoder while the app cannot see it.

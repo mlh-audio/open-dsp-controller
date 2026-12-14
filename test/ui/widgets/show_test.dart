@@ -300,7 +300,8 @@ void main() {
         await h.tap(find.byKey(AppKeys.discoveryOpen('10.0.0.21')));
         await h.settle(const Duration(seconds: 3));
         await h.tap(find.byKey(AppKeys.discoveryClose));
-        await h.tap(find.byKey(AppKeys.removeHost('10.0.0.21')));
+        await h.ampMenu('10.0.0.21', AppKeys.removeHost('10.0.0.21'));
+        await h.tap(find.byKey(AppKeys.removeHostConfirm));
         expect(h.controller.show!.hosts, isEmpty);
         expect(h.controller.show!.show.amps, isEmpty);
       },
@@ -332,17 +333,27 @@ void main() {
       expect(find.byKey(AppKeys.sidebarAmp(host)), findsOneWidget);
       expect(find.text('FOH left'), findsWidgets);
 
-      await _rename(
-        h,
-        find.byKey(AppKeys.ampLocation(host)),
-        AppKeys.ampLocationField(host),
-        'Stage left',
-      );
+      // The location goes through the amp menu (mockup mac_01g) and shows
+      // only when set.
+      expect(find.byKey(AppKeys.ampLocation(host)), findsNothing);
+      await h.ampMenu(host, AppKeys.ampMenuLocation(host));
+      await h.tester.enterText(find.byKey(AppKeys.locationField), 'Stage left');
+      await h.tap(find.byKey(AppKeys.locationConfirm));
       expect(h.controller.locationOf(host), 'Stage left');
+      expect(find.text('Stage left'), findsOneWidget);
       // An empty name is not taken; an empty location is.
       await _rename(h, find.byKey(AppKeys.ampName(host)), AppKeys.ampNameField(host), '  ');
       expect(h.device(host).displayName, 'FOH left');
-      await _rename(h, find.byKey(AppKeys.ampLocation(host)), AppKeys.ampLocationField(host), '');
+      await h.ampMenu(host, AppKeys.ampMenuRename(host));
+      await h.tester.enterText(find.byKey(AppKeys.renameAmpField), '   ');
+      await h.tester.pump();
+      expect(h.tester.widget<FilledButton>(find.byKey(AppKeys.renameAmpConfirm)).onPressed, isNull);
+      await h.tester.enterText(find.byKey(AppKeys.renameAmpField), 'FOH right');
+      await h.tap(find.byKey(AppKeys.renameAmpConfirm));
+      expect(h.device(host).displayName, 'FOH right');
+      await h.ampMenu(host, AppKeys.ampMenuLocation(host));
+      await h.tester.enterText(find.byKey(AppKeys.locationField), '');
+      await h.tap(find.byKey(AppKeys.locationConfirm));
       expect(h.controller.locationOf(host), '');
     });
 
@@ -399,7 +410,10 @@ void main() {
 
     testApp('demo: locations first; hide moves on; done means no line', (h) async {
       expect(h.controller.nextStep, NextStep.addLocations);
-      expect(find.bySemanticsLabel(RegExp(r'^Next step: note where each amp is')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Next step: note where each amp stands')),
+        findsOneWidget,
+      );
       await h.tap(find.byKey(AppKeys.nextStepDismiss));
       // Demo outputs all have names: groups are next (U6).
       expect(h.controller.nextStep, NextStep.buildGroups);

@@ -818,10 +818,12 @@ class StatusText extends StatelessWidget {
       children: [
         Icon(look.icon, size: look.sizeFor(14), color: look.color),
         const SizedBox(width: 5),
-        Text(
-          text,
-          style: AppText.label.copyWith(
-            color: level == StatusLevel.ok ? t.textTertiary : look.color,
+        Flexible(
+          child: Text(
+            text,
+            style: AppText.label.copyWith(
+              color: level == StatusLevel.ok ? t.textTertiary : look.color,
+            ),
           ),
         ),
       ],
@@ -1037,67 +1039,6 @@ class _RatedDialogState extends State<_RatedDialog> {
           child: Text(l10n.save),
         ),
       ],
-    );
-  }
-}
-
-/// `Amp` segment next to the channel selector of the amp page.
-class DeviceSegment extends StatelessWidget {
-  const DeviceSegment({super.key, required this.selected, required this.onTap, required this.host});
-
-  final bool selected;
-  final VoidCallback onTap;
-  final String host;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    return Semantics(
-      label: l10n.deviceSegment,
-      button: true,
-      selected: selected,
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: t.bgSurface,
-          borderRadius: BorderRadius.circular(AppRadii.control + 1),
-          border: Border.all(color: t.borderHairline),
-        ),
-        child: InkWell(
-          key: AppKeys.deviceSelect(host),
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadii.control - 2),
-          child: Container(
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
-            decoration: BoxDecoration(
-              color: selected ? t.bgElevated : null,
-              borderRadius: BorderRadius.circular(AppRadii.control - 2),
-              border: selected ? Border.all(color: t.borderHairline) : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.memory_rounded,
-                  size: 15,
-                  color: selected ? t.textPrimary : t.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.deviceSegment,
-                  style: AppText.label.copyWith(
-                    color: selected ? t.textPrimary : t.textSecondary,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

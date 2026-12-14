@@ -70,6 +70,8 @@ abstract final class AppKeys {
   // Inspector.
   static const inspector = ValueKey('inspector');
   static const inspectorEmpty = ValueKey('inspector_empty');
+  static const inspectorDone = ValueKey('inspector_done');
+  static const inspectorSlideIn = ValueKey('inspector_slide_in');
   static ValueKey<String> inspectorBlock(String block) => ValueKey('insp_block_$block');
   static ValueKey<String> inspectorTelemetry(String host, int ch) =>
       ValueKey('insp_tel_${host}_$ch');
@@ -122,6 +124,21 @@ abstract final class AppKeys {
   static ValueKey<String> offlineSince(String host) => ValueKey('offline_since_$host');
   static ValueKey<String> deviceInfo(String host) => ValueKey('device_info_$host');
   static const standbyConfirm = ValueKey('btn_standby_confirm');
+  static ValueKey<String> ampMenu(String host) => ValueKey('btn_amp_menu_$host');
+  static ValueKey<String> ampMenuRename(String host) => ValueKey('amp_menu_rename_$host');
+  static ValueKey<String> ampMenuLocation(String host) => ValueKey('amp_menu_location_$host');
+  static ValueKey<String> ampMenuIdentify(String host) => ValueKey('amp_menu_identify_$host');
+  static ValueKey<String> ampMenuStandby(String host) => ValueKey('amp_menu_standby_$host');
+  static const renameAmpField = ValueKey('field_rename_amp');
+  static const renameAmpConfirm = ValueKey('btn_rename_amp_confirm');
+  static const locationField = ValueKey('field_location');
+  static const locationConfirm = ValueKey('btn_location_confirm');
+  static const removeHostConfirm = ValueKey('btn_remove_host_confirm');
+  static const overviewHeader = ValueKey('overview_header');
+  static const overviewFindAmps = ValueKey('btn_overview_find_amps');
+  static const overviewAddIp = ValueKey('btn_overview_add_ip');
+  static ValueKey<String> clipBox(String host, int ch) => ValueKey('clip_${host}_$ch');
+  static ValueKey<String> loadEstimate(String host, int ch) => ValueKey('load_${host}_$ch');
   static const standbyCancel = ValueKey('btn_standby_cancel');
   static const emptySearch = ValueKey('btn_empty_search');
 
@@ -133,7 +150,7 @@ abstract final class AppKeys {
   static const workspaceBack = ValueKey('btn_ws_back');
   static const workspaceUnavailable = ValueKey('ws_unavailable');
 
-  /// Block chain (addendum 4.3); ids: source, input, matrix, hplp, peq,
+  /// Block chain (addendum 4.3); ids: source, matrix, hplp, peq,
   /// fir, limiter, output.
   static ValueKey<String> block(String id) => ValueKey('block_$id');
   static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
@@ -144,6 +161,8 @@ abstract final class AppKeys {
   static ValueKey<String> channelVolume(String host, String ch) => ValueKey('ws_vol_${host}_$ch');
   static ValueKey<String> channelMute(String host, String ch) => ValueKey('ws_mute_${host}_$ch');
   static ValueKey<String> channelDelay(String host, String ch) => ValueKey('ws_delay_${host}_$ch');
+  static ValueKey<String> channelDelayMetres(String host, String ch) =>
+      ValueKey('ws_delay_m_${host}_$ch');
   static ValueKey<String> channelFader(String host, String ch) => ValueKey('ws_fader_${host}_$ch');
   static ValueKey<String> polarity(String host, int ch) => ValueKey('ws_polarity_${host}_$ch');
   static ValueKey<String> source(String host, int ch) => ValueKey('ws_source_${host}_$ch');
@@ -287,10 +306,28 @@ abstract final class AppKeys {
   static ValueKey<String> matrixCell(String host, int input, int output) =>
       ValueKey('matrix_${host}_${input + 1}_${output + 1}');
   static const matrixGain = ValueKey('matrix_gain');
-  static const matrixMute = ValueKey('matrix_mute');
-  static const matrixStepDown = ValueKey('matrix_step_down');
-  static const matrixStepUp = ValueKey('matrix_step_up');
-  static const matrixClose = ValueKey('matrix_close');
+  static const matrixFader = ValueKey('matrix_fader');
+  static const matrixRouteSwitch = ValueKey('matrix_route');
+  static const matrixDetail = ValueKey('matrix_detail');
+  static const matrixDetailTitle = ValueKey('matrix_detail_title');
+  static const matrixTotal = ValueKey('matrix_total');
+  static const matrixMarked = ValueKey('matrix_marked');
+  static const matrixOpenInput = ValueKey('matrix_open_input');
+  static const matrixOpenOutput = ValueKey('matrix_open_output');
+  static ValueKey<String> matrixSelect(String host) => ValueKey('ws_matrix_$host');
+
+  // Matrix junction block in the chain and its menu (DECISIONS 3d).
+  static const matrixMenuOpen = ValueKey('matrix_menu_open');
+  static ValueKey<String> matrixMenuChannel(String ch) => ValueKey('matrix_menu_$ch');
+
+  // Channel bar of the amp page (design v4).
+  static const chainStrip = ValueKey('chain_strip');
+  static ValueKey<String> channelBar(String host, String ch) => ValueKey('ws_bar_${host}_$ch');
+  static ValueKey<String> channelBarLive(String host, int ch) =>
+      ValueKey('ws_bar_live_${host}_$ch');
+  static ValueKey<String> channelBarLimiting(String host, int ch) =>
+      ValueKey('ws_bar_limiting_${host}_$ch');
+  static ValueKey<String> inputMeter(String host, int ch) => ValueKey('ws_in_meter_${host}_$ch');
 
   // Dynamics, output and device (U5).
   static ValueKey<String> limiterRmsActive(String host, int ch) =>

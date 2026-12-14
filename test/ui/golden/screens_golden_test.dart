@@ -55,6 +55,55 @@ void main() {
       size: size,
     );
 
+    // Design v4 R5c: the inspector with a channel (mockup mac_01; iPad
+    // slides it in from the right, ipad_01b).
+    testApp(
+      'overview inspector $tag',
+      (h) async {
+        await h.settle(const Duration(seconds: 2));
+        await h.tap(find.byKey(AppKeys.channelRow(DemoFleet.hosts[0], 2)));
+        await h.settle(const Duration(milliseconds: 600));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/overview_inspector_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // Design v4 R5b: the amp's "…" menu (mockup mac_01g) and the standby
+    // question with its 2 s hold (mac_01h).
+    testApp(
+      'overview amp menu $tag',
+      (h) async {
+        await h.settle(const Duration(seconds: 2));
+        await h.tap(find.byKey(AppKeys.ampMenu(DemoFleet.hosts[0])));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/overview_amp_menu_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'standby dialog $tag',
+      (h) async {
+        await h.settle(const Duration(seconds: 2));
+        await h.tap(find.byKey(AppKeys.standby(DemoFleet.hosts[0])));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/standby_dialog_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
     // Design v4 R4b: all muted (red bar with restore; one amp offline) and
     // the "Betrieb" level (bar with the 2 s hold back to editing).
     testApp(
@@ -239,7 +288,7 @@ void main() {
     testApp(
       'workspace routing $tag',
       (h) async {
-        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[0])));
+        await h.openAmpPage(DemoFleet.hosts[0]);
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
@@ -253,12 +302,33 @@ void main() {
     testApp(
       'workspace matrix $tag',
       (h) async {
-        // Output 2 of the first amp: its row is marked, the subs sum.
+        // Design v4 R6a: the central matrix page, opened from the matrix
+        // junction of output 2 (its row is marked; the subs sum), with
+        // the cell Mix R → Sub R selected.
         await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 1)));
+        await h.tap(find.byKey(AppKeys.block('matrix')));
+        await h.tap(find.byKey(AppKeys.matrixMenuOpen));
+        await h.tap(find.byKey(AppKeys.matrixCell(DemoFleet.hosts[0], 1, 1)));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_matrix_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace matrix menu $tag',
+      (h) async {
+        // The matrix junction's menu at the end of an input chain.
+        await h.openAmpPage(DemoFleet.hosts[0]);
+        await h.tap(find.byKey(AppKeys.block('matrix')));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_matrix_menu_$tag.png'),
         );
       },
       settings: settings,
@@ -379,7 +449,7 @@ void main() {
         // Tools package: power class and bridge on the first amp, with a
         // rated voltage that does not fit the class (warning + estimate).
         final host = DemoFleet.hosts[0];
-        await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+        await h.openAmpPage(host);
         await h.tap(find.byKey(AppKeys.deviceSelect(host)));
         h.controller.setRatedVrms(host, 126.5);
         await h.settle(const Duration(seconds: 1));
@@ -469,7 +539,7 @@ void main() {
       'workspace device $tag',
       (h) async {
         // Newer platform: identify, serial / run time, rotary lock, standby.
-        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[3])));
+        await h.openAmpPage(DemoFleet.hosts[3]);
         await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[3])));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
@@ -628,7 +698,7 @@ void main() {
       'network confirm $tag',
       (h) async {
         // U8: the confirm step of a static change, before / after.
-        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[3])));
+        await h.openAmpPage(DemoFleet.hosts[3]);
         await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[3])));
         await h.settle(const Duration(seconds: 1));
         await h.tap(find.byKey(AppKeys.networkEdit(DemoFleet.hosts[3])));
@@ -656,7 +726,7 @@ void main() {
         final stored = h.controller.scenes.store('Show A');
         await h.settle(const Duration(seconds: 3));
         await stored;
-        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[0])));
+        await h.openAmpPage(DemoFleet.hosts[0]);
         await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[0])));
         await h.settle(const Duration(seconds: 1));
         await h.tap(find.byKey(AppKeys.toolsSlots(DemoFleet.hosts[0])));
@@ -677,7 +747,7 @@ void main() {
         final f = h.controller.fleet!.exportPresetFile(DemoFleet.hosts[0], includeFir: false);
         await h.settle(const Duration(seconds: 2));
         final bytes = (await f)!.encode();
-        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[3])));
+        await h.openAmpPage(DemoFleet.hosts[3]);
         await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[3])));
         await h.settle(const Duration(seconds: 1));
         (h.controller.showFiles as MemoryShowFileSource).nextPreset = PickedFile(
@@ -704,7 +774,7 @@ void main() {
         await h.settle(const Duration(seconds: 3));
         await stored;
         h.demo.amp(DemoFleet.hosts[0]).presetNames[4] = 'DJ';
-        await h.tap(find.byKey(AppKeys.openWorkspace(DemoFleet.hosts[0])));
+        await h.openAmpPage(DemoFleet.hosts[0]);
         await h.tap(find.byKey(AppKeys.deviceSelect(DemoFleet.hosts[0])));
         await h.settle(const Duration(seconds: 1));
         await h.tap(find.byKey(AppKeys.toolsSlots(DemoFleet.hosts[0])));
@@ -731,7 +801,7 @@ void main() {
         final state = Uint8List.fromList(file.state);
         final rms = DeviceParameter.limiter(ParameterKind.rmsThreshold, 0);
         rms.writeInto(state, (rms.decode(state) as double) + 15);
-        await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+        await h.openAmpPage(host);
         await h.tap(find.byKey(AppKeys.deviceSelect(host)));
         await h.settle(const Duration(seconds: 1));
         (h.controller.showFiles as MemoryShowFileSource).nextPreset = PickedFile(
@@ -754,7 +824,7 @@ void main() {
       'standby $tag',
       (h) async {
         final host = DemoFleet.hosts[0];
-        await h.tap(find.byKey(AppKeys.openWorkspace(host)));
+        await h.openAmpPage(host);
         await h.tap(find.byKey(AppKeys.deviceSelect(host)));
         await h.settle(const Duration(seconds: 1));
         await h.tap(find.byKey(AppKeys.deviceStandby(host)));

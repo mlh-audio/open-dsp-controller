@@ -28,6 +28,7 @@ import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/app.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
+import 'package:open_dsp_controller/ui/screens/overview_screen.dart';
 import 'package:open_dsp_controller/ui/widgets/inspector.dart';
 import 'package:open_dsp_controller/ui/widgets/sidebar.dart';
 
@@ -227,7 +228,13 @@ class AppHarness {
         scrollable: find.byElementPredicate((e) => e == candidates.first),
       );
     }
-    await tester.ensureVisible(f);
+    // In the overview a row scrolled to the top edge would sit under the
+    // pinned header row: centre it there.
+    if (find.ancestor(of: f, matching: find.byType(OverviewScreen)).evaluate().isNotEmpty) {
+      await centre(f);
+    } else {
+      await tester.ensureVisible(f);
+    }
     await tester.pump();
     await tester.tap(f);
     // A single tap on a control that also takes a double tap (inline
@@ -238,6 +245,34 @@ class AppHarness {
     // runner: "workspace null").
     await settle(_realTime ? const Duration(milliseconds: 700) : const Duration(milliseconds: 300));
   }
+
+  /// Scrolls [f] to the middle of its list: in the overview a row at the
+  /// top edge would sit under the pinned header row.
+  Future<void> centre(Finder f) async {
+    await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+    await tester.pump();
+  }
+
+  /// Opens [item] of the amp's "…" menu in the overview (mockup mac_01g).
+  Future<void> ampMenu(String host, Key item) async {
+    await centre(find.byKey(AppKeys.ampMenu(host)));
+    await tap(find.byKey(AppKeys.ampMenu(host)));
+    await settle(const Duration(milliseconds: 200));
+    await tap(find.byKey(item));
+  }
+
+  /// Demo: picks scenario [id] in the amp's menu ("Demo-Szenario").
+  Future<void> demoScenario(String host, String id) async {
+    await centre(find.byKey(AppKeys.ampMenu(host)));
+    await tap(find.byKey(AppKeys.ampMenu(host)));
+    await settle(const Duration(milliseconds: 200));
+    await tap(find.byKey(AppKeys.scenario(host)));
+    await settle(const Duration(milliseconds: 200));
+    await tap(find.byKey(AppKeys.scenarioItem(host, id)));
+  }
+
+  /// "Amp-Seite öffnen" from the amp's menu.
+  Future<void> openAmpPage(String host) => ampMenu(host, AppKeys.openWorkspace(host));
 
   /// Double-taps [f] (start screen: a double click opens a show on the
   /// desktop; a single click selects it).
