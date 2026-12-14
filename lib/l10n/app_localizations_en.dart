@@ -4736,4 +4736,474 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelEditInfo => 'Everything can be changed.';
+
+  @override
+  String get ampNameInShow => 'Name in the show';
+
+  @override
+  String get ampLocation => 'Location';
+
+  @override
+  String get ampNameInAmp => 'Name in the amp';
+
+  @override
+  String get ampNameInAmpOnlyNewer => 'firmware 1.19 only';
+
+  @override
+  String get ampNameInAmpHelp =>
+      'Stored in the amp itself; other control software shows it. Not yet checked on a real amp.';
+
+  @override
+  String get ampNameInAmpFailed => 'The amp did not confirm the name.';
+
+  @override
+  String get ampNameInAmpInvalid =>
+      'At most 32 characters: letters without accents, digits and simple punctuation.';
+
+  @override
+  String ampIdentifyOff(int seconds) {
+    return 'off · $seconds s';
+  }
+
+  @override
+  String ampIdentifyHelp(int seconds) {
+    return 'The app turns blinking off again after $seconds s. What the amp shows meanwhile is not yet checked on a real amp.';
+  }
+
+  @override
+  String get ampModel => 'Model';
+
+  @override
+  String ampModelValue(int inputs, int outputs) {
+    return '$inputs inputs · $outputs outputs';
+  }
+
+  @override
+  String get ampFirmware => 'Firmware';
+
+  @override
+  String ampRunTimeHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get ampRunTimeHelp =>
+      'As the amp reports them. Whether they keep counting in standby is not yet checked on a real amp.';
+
+  @override
+  String get ampDataNote => 'Read from the amp; the app never changes these values.';
+
+  @override
+  String get ampDataOlder => 'Only firmware 1.19 reports serial number, operating hours and MAC.';
+
+  @override
+  String get ampPowerTitle => 'Power and bridge';
+
+  @override
+  String get ampMaxVoltage => 'Max. output voltage';
+
+  @override
+  String get ampMaxVoltageHelp =>
+      'The maximum the amp reports itself; it takes no higher limiter thresholds. Not yet measured on a real amp.';
+
+  @override
+  String get ampReportedByAmp => 'reported by the amp';
+
+  @override
+  String get ampRated => 'Per data sheet';
+
+  @override
+  String get ampRatedFits => 'fits';
+
+  @override
+  String get ampRatedDiffers => 'differs';
+
+  @override
+  String get ampRatedNone => 'not entered';
+
+  @override
+  String get ampRatedChange => 'Change …';
+
+  @override
+  String get ampRatedEnter => 'Enter …';
+
+  @override
+  String ampRatedMismatch(String max, String rated, String set, String real) {
+    return 'The amp reports $max Vrms, the data sheet says $rated Vrms. Every limiter then acts at another voltage than set: $set V set ≈ $real V real (estimate). Have the amp checked by the manufacturer and measure the limiters with a meter.';
+  }
+
+  @override
+  String ampRatedDialogTitle(String amp) {
+    return 'Output voltage of $amp per data sheet';
+  }
+
+  @override
+  String get ampRatedDialogBody =>
+      'The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the maximum the amp reports. Saved in the show, never sent to the amp. Leave empty to remove it.';
+
+  @override
+  String ampBridge(int a, int b) {
+    return 'Bridge out $a + $b';
+  }
+
+  @override
+  String get ampBridgeOn => 'on (bridged)';
+
+  @override
+  String get ampBridgeHelp =>
+      'How the amp stores the bridge; the meaning is derived and not yet checked on a real amp. It can only be switched on the amp.';
+
+  @override
+  String get ampBridgeWiring =>
+      'Bridge cable plugged in? Then the pair must be bridged in the amp too, otherwise the limiter does not protect.';
+
+  @override
+  String get ampOperationTitle => 'Controls on the amp';
+
+  @override
+  String get ampRotaryFree => 'free · the amp\'s knob works';
+
+  @override
+  String get ampRotaryLocked => 'locked · the amp\'s knob does nothing';
+
+  @override
+  String get ampStandbyOn => 'Switch to standby …';
+
+  @override
+  String get ampStandbyOff => 'End standby …';
+
+  @override
+  String get ampStandbyActive => 'in standby · all outputs silent';
+
+  @override
+  String get ampStandbyNote =>
+      'Standby silences all four outputs; the settings stay. The fans keep running.';
+
+  @override
+  String get ampStandbyBodyQuiet => 'Standby silences all four outputs. The settings stay.';
+
+  @override
+  String ampStandbyAffected(String channels) {
+    return 'Affected: $channels (signal)';
+  }
+
+  @override
+  String get ampStandbyHold => 'Hold 2 s: standby';
+
+  @override
+  String ampStandbyOffTitle(String amp) {
+    return 'End standby of $amp?';
+  }
+
+  @override
+  String get ampStandbyOffBody => 'All four outputs play again with their settings afterwards.';
+
+  @override
+  String get ampStandbyOffHold => 'Hold 2 s: end standby';
+
+  @override
+  String get ampHoldKeysNote => 'Esc cancels. The Enter key triggers nothing.';
+
+  @override
+  String get ampNetworkHold => 'Hold 2 s: change network';
+
+  @override
+  String get ampFilesTitle => 'Memory slots and files in the amp';
+
+  @override
+  String get ampSlots => 'Memory slots';
+
+  @override
+  String get ampSlotsOpen => 'Open …';
+
+  @override
+  String ampSlotsSummary(int count, int used) {
+    return '$count slots · $used used';
+  }
+
+  @override
+  String get ampSlotsHelp => 'The amp reports the number of slots. Not yet checked on a real amp.';
+
+  @override
+  String get ampPresetFile => 'Preset file (.sd)';
+
+  @override
+  String get ampImport => 'Import …';
+
+  @override
+  String get ampExport => 'Export …';
+
+  @override
+  String get ampFilesNote => 'Show scenes across several amps are under Scenes.';
+
+  @override
+  String ampSlotsDialogTitle(String amp) {
+    return 'Memory slots in the amp · $amp';
+  }
+
+  @override
+  String get ampSlotsDialogIntro =>
+      'The amp\'s own memory slots, as in the vendor software. Show scenes across several amps are in the sidebar under Scenes.';
+
+  @override
+  String get ampSlotShowScene => 'Show scene';
+
+  @override
+  String ampSlotShowSceneOf(String name) {
+    return 'Show scene \"$name\"';
+  }
+
+  @override
+  String get ampSlotRecall => 'Recall …';
+
+  @override
+  String get ampSlotSave => 'Save here …';
+
+  @override
+  String ampSlotsCount(int count) {
+    return '$count memory slots, as the amp reports them. Not yet checked on a real amp.';
+  }
+
+  @override
+  String get ampSlotsClearAll => 'Delete all names …';
+
+  @override
+  String get ampSlotRecallBody =>
+      'The amp takes the whole stored scene, all four inputs and outputs.';
+
+  @override
+  String get ampSlotRecallOnlyName =>
+      'The app cannot read what is inside beforehand; it only knows the name.';
+
+  @override
+  String get ampSlotRecallCheck =>
+      'Afterwards it reads everything back. If a limiter rises or a high-pass goes, it offers \"Back to the previous state\".';
+
+  @override
+  String get ampSignalDropout =>
+      'Signal is playing. Whether the sound drops out briefly is not yet checked on a real amp.';
+
+  @override
+  String get ampSlotRecallHold => 'Hold 2 s: recall';
+
+  @override
+  String get ampRestoreBefore => 'Back to the previous state';
+
+  @override
+  String get ampRestoreBusy => 'Sending the previous state … amp locked';
+
+  @override
+  String get ampRestoreDone => 'Previous state back in the amp and verified.';
+
+  @override
+  String ampSlotSaveTitle(int slot) {
+    return 'Save the current state in memory slot $slot?';
+  }
+
+  @override
+  String get ampSlotSaveBody => 'The sound does not change.';
+
+  @override
+  String get ampSlotNameLabel => 'Slot name';
+
+  @override
+  String ampSlotSaveOverwrite(int slot, String name) {
+    return 'Memory slot $slot holds \"$name\" and is overwritten.';
+  }
+
+  @override
+  String ampSlotOverwriteTitle(int slot, String name) {
+    return 'Overwrite memory slot $slot \"$name\"?';
+  }
+
+  @override
+  String ampSlotOverwriteBody(String amp, int slot) {
+    return 'The current state of $amp is saved in slot $slot. The sound does not change.';
+  }
+
+  @override
+  String ampSlotOverwriteScene(int slot, String scene) {
+    return 'Slot $slot belongs to the show scene \"$scene\". Whoever recalls it gets the new state in this amp afterwards.';
+  }
+
+  @override
+  String get ampSlotOverwriteUpdate => 'To renew the show scene itself, use \"Update\" there.';
+
+  @override
+  String get ampSlotOverwrite => 'Overwrite';
+
+  @override
+  String ampClearTitle(String amp) {
+    return 'Delete all memory slot names in $amp?';
+  }
+
+  @override
+  String get ampClearBody =>
+      'The amp cannot delete a single memory slot, only all names at once. Slots without a name can no longer be recalled. The sound does not change.';
+
+  @override
+  String ampClearLost(String names) {
+    return 'Gone: $names';
+  }
+
+  @override
+  String ampClearScenes(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The show scenes $names are then missing in this amp.',
+      one: 'The show scene $names is then missing in this amp.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ampClearResave => 'Save the show scenes in this amp again right after (recommended)';
+
+  @override
+  String get ampClearConfirm => 'Delete all names';
+
+  @override
+  String ampResultSaved(int slot) {
+    return 'Saved in memory slot $slot.';
+  }
+
+  @override
+  String get ampResultCleared => 'All names deleted.';
+
+  @override
+  String ampResultResaved(String names) {
+    return 'Saved again: $names.';
+  }
+
+  @override
+  String ampResultNotResaved(String names) {
+    return 'Not saved again because the amp holds another state now: $names. On recall the app transfers these show scenes completely.';
+  }
+
+  @override
+  String ampExportTitle(String amp) {
+    return 'Export $amp as an .sd file';
+  }
+
+  @override
+  String get ampExportBody =>
+      'The app reads the whole state of the amp and saves it as an .sd file. The vendor software can open it too. Nothing is sent.';
+
+  @override
+  String ampExportFir(int count) {
+    return 'The FIR filters of the $count outputs go into the file too.';
+  }
+
+  @override
+  String ampImportTitle(String file, String amp) {
+    return 'Import \"$file\" into $amp?';
+  }
+
+  @override
+  String get ampImportReplaces =>
+      'All settings of all four inputs and outputs are replaced: crossovers, EQ, limiters, matrix, levels. The sound may drop out for about 1 second.';
+
+  @override
+  String get ampImportOlder => 'The file comes from an amp with firmware 1.18.';
+
+  @override
+  String get ampImportHow => 'How should the values arrive?';
+
+  @override
+  String get ampImportAdapt => 'Adapt to this amp (recommended)';
+
+  @override
+  String get ampImportAdaptHint =>
+      'The amp converts levels and gain for itself. The vendor software does the same.';
+
+  @override
+  String get ampImportLiteral => 'Take the values 1:1 from the file';
+
+  @override
+  String get ampImportLiteralHint =>
+      'Can be much louder, e.g. input 0 dB instead of −18 dB (seen in the emulator, not yet checked on an amp).';
+
+  @override
+  String get ampImportPerFile => 'Applies to this file only.';
+
+  @override
+  String get ampImportChanges => 'What changes';
+
+  @override
+  String ampImportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values differ from the amp',
+      one: '1 value differs from the amp',
+      zero: 'No value differs from the amp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ampImportUnknown =>
+      'The amp\'s state is not read yet, so the changes cannot be shown beforehand.';
+
+  @override
+  String ampLimiterRises(String list) {
+    return 'Limiters are raised: $list. This can damage the speakers.';
+  }
+
+  @override
+  String ampLimiterRise(String channel, String from, String to, String unit) {
+    return '$channel $from → $to $unit';
+  }
+
+  @override
+  String ampLimiterOff(String channel, String kind) {
+    return '$channel $kind off';
+  }
+
+  @override
+  String ampHighPassGone(String channels) {
+    return 'High-pass goes: $channels. Low frequencies then reach the speakers unfiltered and can damage them.';
+  }
+
+  @override
+  String get ampImportFirNone => 'FIR filters in the file: none · the FIR in the amp stays';
+
+  @override
+  String ampImportFirSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outputs',
+      one: '1 output',
+    );
+    return 'FIR filters in the file: $_temp0 · loaded too';
+  }
+
+  @override
+  String get ampImportClassFits => 'The file fits this amp (same power)';
+
+  @override
+  String get ampImportClassDiffers =>
+      'The file comes from an amp with another power rating. The limiters act at other voltages here than in the file and can damage the speakers.';
+
+  @override
+  String get ampImportNotTaken =>
+      'This amp does not take the rotary lock, scene name, priorities, gain fields and limiter maximum from a file.';
+
+  @override
+  String get ampImportNewerOnOlder =>
+      'This file is for firmware 1.19. This amp with firmware 1.18 cannot take it.';
+
+  @override
+  String get ampImportAfter => 'Afterwards the app reads everything back and checks it.';
+
+  @override
+  String get ampImportHold => 'Hold 2 s: import';
+
+  @override
+  String get ampImportHoldLiteral => 'Hold 2 s: import 1:1';
+
+  @override
+  String get ampImportDone => 'Imported and confirmed by the amp.';
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton;
+import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton;
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/app.dart';
@@ -229,12 +229,13 @@ void main() {
   });
 
   group('device page', () {
-    testApp('older platform: rotary lock and standby, no identify', (h) async {
+    testApp('older platform: rotary lock and standby (2 s hold), no identify', (h) async {
       await h.tap(find.byKey(AppKeys.openWorkspace(older)));
       await h.tap(find.byKey(AppKeys.deviceSelect(older)));
       expect(OpenDspApp.shellKey.currentState!.devicePage, isTrue);
       expect(find.byKey(AppKeys.devicePanel(older)), findsOneWidget);
-      expect(find.byKey(AppKeys.identify(older)), findsNothing);
+      // Firmware 1.19 functions stay visible, greyed.
+      expect(h.tester.widget<OutlinedButton>(find.byKey(AppKeys.identify(older))).enabled, isFalse);
       expect(find.byKey(AppKeys.deviceSerial(older)), findsNothing);
       final amp = h.demo.amp(older);
       // Rotary lock: shown as read, not offered on this platform (E2E-3).
@@ -243,16 +244,45 @@ void main() {
       await h.settle(const Duration(seconds: 3));
       expect(DeviceParameter.rotaryLock.decode(amp.image), lockBefore);
       expect(find.textContaining('does not take the rotary lock'), findsOneWidget);
-      // Standby: outputs carry signal, so it asks first.
+      // Standby: always a 2 s hold (DECISIONS 5), the outputs with signal
+      // named.
       await h.tap(find.byKey(AppKeys.deviceStandby(older)));
-      expect(find.byKey(AppKeys.standbyConfirm), findsOneWidget);
-      await h.tap(find.byKey(AppKeys.standbyConfirm));
+      expect(find.byKey(AppKeys.standbyDialog), findsOneWidget);
+      expect(find.textContaining('Affected: Sub L'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.standbyHold));
+      expect(DeviceParameter.standby.decode(amp.image), isFalse, reason: 'a tap is not a hold');
+      await h.hold(find.byKey(AppKeys.standbyHold), const Duration(milliseconds: 2100));
       await h.settle(const Duration(seconds: 1));
+      expect(DeviceParameter.standby.decode(amp.image), isTrue);
+      // Ending standby asks the same way.
+      await h.tap(find.byKey(AppKeys.deviceStandby(older)));
+      expect(find.text('Hold 2 s: end standby'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.standbyCancel));
       expect(DeviceParameter.standby.decode(amp.image), isTrue);
       // A channel goes back to the channel page.
       await h.tap(find.byKey(AppKeys.channelSelect(older, 'out1')));
       expect(OpenDspApp.shellKey.currentState!.devicePage, isFalse);
       expect(find.byKey(AppKeys.devicePanel(older)), findsNothing);
+    });
+
+    testApp('newer platform: name in the amp, verified; invalid names not sent', (h) async {
+      final amp = h.demo.amp(newer);
+      await h.tap(find.byKey(AppKeys.openWorkspace(newer)));
+      await h.tap(find.byKey(AppKeys.deviceSelect(newer)));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.text('Amp · $newer'), findsOneWidget, reason: 'header without class');
+      final field = find.byKey(AppKeys.ampCustomerName(newer));
+      await h.tester.enterText(field, 'Bühne');
+      await h.tester.testTextInput.receiveAction(TextInputAction.done);
+      await h.settle(const Duration(seconds: 1));
+      expect(find.textContaining('At most 32 characters'), findsOneWidget);
+      expect(String.fromCharCodes(amp.customerName.takeWhile((b) => b != 0 && b != 0xFF)), '');
+      await h.tester.enterText(field, 'FOH-RACK-1');
+      await h.tester.testTextInput.receiveAction(TextInputAction.done);
+      await h.settle(const Duration(seconds: 2));
+      expect(String.fromCharCodes(amp.customerName.takeWhile((b) => b != 0)), 'FOH-RACK-1');
+      expect(h.device(newer).customerName, 'FOH-RACK-1', reason: 'read back');
+      expect(find.byKey(AppKeys.devicePanel(newer)), findsOneWidget);
     });
 
     testApp('newer platform: identify with auto-off, serial and run time', (h) async {
@@ -262,7 +292,7 @@ void main() {
       await h.tap(find.byKey(AppKeys.deviceSelect(newer)));
       await h.settle(const Duration(seconds: 1));
       expect(find.text('SN-TEST-0001'), findsOneWidget);
-      expect(find.text('2 h 5 min'), findsOneWidget);
+      expect(find.text('2 h'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.identify(newer)));
       await h.settle(const Duration(seconds: 1));
       expect(amp.identify, isTrue);

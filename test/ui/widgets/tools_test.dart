@@ -195,13 +195,10 @@ void main() {
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
     });
 
-    testApp('device page: class, maximum, rated voltage mismatch, estimate on the limiter', (
-      h,
-    ) async {
+    testApp('amp page: maximum, rated voltage mismatch, estimate on the limiter', (h) async {
       await h.tap(find.byKey(AppKeys.openWorkspace(host)));
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.byKey(AppKeys.classSection(host)), findsOneWidget);
-      expect(find.text('39 · max. gain 39 dB'), findsOneWidget);
       expect(find.text('90.0 Vrms · 130.0 Vp'), findsOneWidget);
       expect(find.byKey(AppKeys.bridgeState(host, 0)), findsOneWidget);
       expect(find.text('off (stereo)'), findsNWidgets(2));
@@ -226,7 +223,7 @@ void main() {
       await h.tester.enterText(find.byKey(AppKeys.classRatedField), '89');
       await h.tap(find.byKey(AppKeys.classRatedSave));
       expect(find.byKey(AppKeys.classMismatch(host)), findsNothing);
-      expect(find.text('Fits the class the Amp works with.'), findsOneWidget);
+      expect(find.text('fits'), findsOneWidget);
     });
 
     testApp('a bridged pair shows on the device page and the limiter (twice the voltage)', (
@@ -246,7 +243,7 @@ void main() {
       await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
       expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
-      expect(find.text('on (value 1)'), findsOneWidget);
+      expect(find.text('on (bridged)'), findsOneWidget);
     });
   });
 

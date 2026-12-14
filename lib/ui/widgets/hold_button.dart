@@ -143,7 +143,9 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
       final onFill = c.computeLuminance() > 0.4 ? t.bgCanvas : Colors.white;
       body = SizedBox(
         height: 44,
+        // Only as wide as the pill: a dialog's action bar stays one row.
         child: Center(
+          widthFactor: 1,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadii.control),
             child: Container(
@@ -182,6 +184,9 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                           ? t.textTertiary
                           : (widget.filled || _progress.value > 0.5)
                           ? onFill
+                          // Red at rest: the risk shows before the hold.
+                          : widget.level == HoldLevel.danger
+                          ? t.error
                           : t.textPrimary;
                       return Row(
                         mainAxisSize: MainAxisSize.min,

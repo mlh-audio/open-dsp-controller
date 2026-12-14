@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton, SelectableText, TextField;
+import 'package:material_ui/material_ui.dart'
+    show FilledButton, OutlinedButton, SelectableText, TextField;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
@@ -48,7 +49,7 @@ void main() {
       h.tester.widget<TextField>(find.byKey(key)).decoration?.errorText;
 
   group('device page: network (U8)', () {
-    testApp('newer platform shows the read setup; older platform has none', (h) async {
+    testApp('newer platform shows the read setup; older platform the address only', (h) async {
       await openDevicePage(h, newer);
       expect(find.byKey(AppKeys.networkSection(newer)), findsOneWidget);
       expect(text(h, AppKeys.networkMode(newer)), 'Static');
@@ -61,7 +62,13 @@ void main() {
       await h.tap(find.byKey(AppKeys.navOverview));
       await openDevicePage(h, older);
       expect(find.byKey(AppKeys.devicePanel(older)), findsOneWidget);
-      expect(find.byKey(AppKeys.networkSection(older)), findsNothing);
+      // Firmware 1.18 reports no network setup: the address only, no change.
+      expect(text(h, AppKeys.networkIp(older)), older);
+      expect(find.byKey(AppKeys.networkMode(older)), findsNothing);
+      expect(
+        h.tester.widget<OutlinedButton>(find.byKey(AppKeys.networkEdit(older))).enabled,
+        isFalse,
+      );
     });
 
     testApp('static change: confirm, amp found at the new IP, page follows it', (h) async {
@@ -81,7 +88,7 @@ void main() {
       expect(find.byKey(AppKeys.networkNoWayBack), findsNothing);
       expect(h.demo.amp(newer).networkWrites, 0, reason: 'nothing sent before confirming');
 
-      await h.tap(find.byKey(AppKeys.networkApply));
+      await h.hold(find.byKey(AppKeys.networkApply), const Duration(milliseconds: 2100));
       expect(find.byKey(AppKeys.networkProgress), findsOneWidget);
       await h.settle(const Duration(seconds: 6));
       expect(find.byKey(AppKeys.networkResult), findsOneWidget);
@@ -156,7 +163,7 @@ void main() {
         await type(h, AppKeys.networkMaskField, '255.255.255.0');
         await h.tap(find.byKey(AppKeys.networkNext));
         expect(find.byKey(AppKeys.networkNoWayBack), findsOneWidget);
-        await h.tap(find.byKey(AppKeys.networkApply));
+        await h.hold(find.byKey(AppKeys.networkApply), const Duration(milliseconds: 2100));
         await h.settle(const Duration(seconds: 6));
         expect(find.text('Amp found at its new address'), findsOneWidget);
         await h.tap(find.byKey(AppKeys.networkOpenAmp));

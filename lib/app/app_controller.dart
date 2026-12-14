@@ -482,12 +482,13 @@ class AppController extends ChangeNotifier implements ProblemSource {
   }
 
   /// Imports [info] on [host] with the verified import (device locked
-  /// meanwhile). Older-platform files on the newer platform follow the
-  /// setting `legacyFileConversion`.
+  /// meanwhile). [conversion] is how an older-platform file comes to a
+  /// newer amp; the import dialog asks per file (DECISIONS 10).
   Future<DeviceApplyReport?> importPresetFile(
     String host,
     PresetFileInfo info, {
     bool applyFir = false,
+    V118Conversion conversion = V118Conversion.deviceConverts,
   }) async {
     final f = _fleet;
     if (f == null || !info.importable || _mode == AppMode.offline) return null;
@@ -496,16 +497,18 @@ class AppController extends ChangeNotifier implements ProblemSource {
       info.bytes,
       applyFir: applyFir && info.hasFir,
       muteDuringFirTransfer: _settings.muteDuringFirLoad,
-      v118Conversion: _settings.legacyFileConversion == LegacyFileConversion.takeLiterally
-          ? V118Conversion.literal
-          : V118Conversion.deviceConverts,
+      v118Conversion: conversion,
     );
     if (r != null) {
       eventLog.add(
         EventKind.presetImported,
         r.ok ? EventSeverity.info : EventSeverity.warning,
         device: _label(host),
-        detail: [info.fileName, if (!r.ok) r.error ?? 'differs'].join(', '),
+        detail: [
+          info.fileName,
+          if (info.converts) conversion == V118Conversion.literal ? 'values 1:1' : 'adapted',
+          if (!r.ok) r.error ?? 'differs',
+        ].join(', '),
       );
     }
     return r;
@@ -577,20 +580,77 @@ class AppController extends ChangeNotifier implements ProblemSource {
     return r;
   }
 
-  /// Clears the names of all device slots of [host] (Tools).
-  Future<PresetSlotResult?> clearDeviceSlotNames(String host) async {
+  /// Sends [state] (the amp's own read-back from before a slot recall)
+  /// back with the verified import: "Zurück zum vorherigen Stand" after a
+  /// recall raised a limiter or removed a high-pass (DECISIONS 16).
+  Future<DeviceApplyReport?> restoreDeviceState(String host, Uint8List state) async {
     final f = _fleet;
     if (f == null || _mode == AppMode.offline) return null;
-    final r = await f.clearSceneNames(host);
+    final r = await f.importPresetFile(
+      host,
+      PresetFile(state: state).encode(includeFir: false),
+      muteDuringFirTransfer: _settings.muteDuringFirLoad,
+    );
     if (r != null) {
       eventLog.add(
-        EventKind.sceneNamesCleared,
+        EventKind.presetImported,
         r.ok ? EventSeverity.info : EventSeverity.warning,
         device: _label(host),
-        detail: r.ok ? null : r.error ?? 'not verified',
+        detail: ['state before slot recall', if (!r.ok) r.error ?? 'differs'].join(', '),
       );
     }
     return r;
+  }
+
+  /// Show scenes stored in a device slot of [host] (slot list tag
+  /// "Show-Szene", overwrite and clear-names dialogs; DECISIONS 16).
+  List<ShowScene> showScenesIn(String host) {
+    final amp = _show?.ampOf(host);
+    if (amp == null) return const [];
+    return [
+      for (final s in scenes.scenes)
+        if (s.slot != null && s.storedIn.contains(amp.id)) s,
+    ]..sort((a, b) => a.slot!.compareTo(b.slot!));
+  }
+
+  /// Clears the names of all device slots of [host]. With
+  /// [resaveShowScenes] the show scenes that lived in this amp are saved
+  /// again right after (DECISIONS 16) where the amp holds exactly the
+  /// scene now: saving stores what the amp plays, so a scene that differs
+  /// from the amp is not saved over (its recall then sends it completely).
+  Future<SlotClearOutcome?> clearDeviceSlotNames(
+    String host, {
+    bool resaveShowScenes = false,
+  }) async {
+    final f = _fleet;
+    if (f == null || _mode == AppMode.offline) return null;
+    final affected = showScenesIn(host);
+    final r = await f.clearSceneNames(host);
+    if (r == null) return null;
+    eventLog.add(
+      EventKind.sceneNamesCleared,
+      r.ok ? EventSeverity.info : EventSeverity.warning,
+      device: _label(host),
+      detail: r.ok ? null : r.error ?? 'not verified',
+    );
+    final saved = <String>[];
+    final notSaved = <String>[];
+    final amp = _show?.ampOf(host);
+    if (r.ok && resaveShowScenes && amp != null) {
+      for (final s in affected) {
+        if (scenes.differencesOn(s, amp) != 0) {
+          notSaved.add(s.name);
+          continue;
+        }
+        final saveResult = await saveDeviceSlot(
+          host,
+          s.slot!,
+          ShowEditor.deviceSlotName(s.name, s.slot!),
+        );
+        (saveResult?.ok ?? false) ? saved.add(s.name) : notSaved.add(s.name);
+      }
+    }
+    return SlotClearOutcome(result: r, resaved: saved, notResaved: notSaved);
   }
 
   String _label(String host) =>
@@ -1352,4 +1412,18 @@ class AppController extends ChangeNotifier implements ProblemSource {
     unawaited(shutdown());
     super.dispose();
   }
+}
+
+/// Result of clearing the slot names of one amp, with the show scenes saved
+/// again afterwards and those that were not (the amp holds another state).
+class SlotClearOutcome {
+  const SlotClearOutcome({
+    required this.result,
+    this.resaved = const [],
+    this.notResaved = const [],
+  });
+
+  final PresetSlotResult result;
+  final List<String> resaved;
+  final List<String> notResaved;
 }
