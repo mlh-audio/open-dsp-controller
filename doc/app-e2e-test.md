@@ -24,7 +24,7 @@ scenario checks the app's workaround instead (`Backend` in
 | Function | Scenario | sim | v118 emu | v119 emu |
 |---|---|---|---|---|
 | Discovery list, open by IP, read, state | `connect` | yes | yes | yes (health "error": the emulator reports every channel as fault, no power stage) |
-| Every parameter the app offers as writable (single commands one by one, import-only fields per channel), confirmed by read-back and a fresh read | `parameterSweep` | yes | yes (rotary lock: finding E2E-3) | yes, after loading a preset |
+| Every parameter the app offers as writable (single commands one by one, import-only fields per channel), confirmed by read-back and a fresh read | `parameterSweep` | yes | yes (all as single commands since E2; priorities not offered) | yes, after loading a preset |
 | Erased memory (0xFF / NaN): one EQ field can be changed | `erasedBandEdit` | - | - | yes |
 | Volume, mute, standby, mute all, restore mutes | `quickControls` | yes | yes | yes |
 | Undo / redo of own writes | `undoRedo`, `eqBands`, `groups` | yes | yes | yes |
