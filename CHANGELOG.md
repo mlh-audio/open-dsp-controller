@@ -39,6 +39,54 @@ mac_41b, mac_42d, ipad_31).
 - `NoiseGatePanel` (replaced by the Gate page) and the placeholder note
   "Wertebereiche sind Platzhalter" on the gate (replaced by the violet ?).
 
+### R3: design v4 texts and glossary
+
+Third step of the design v4 implementation: every user text (German and
+English) follows the agreed glossary and page decisions (DECISIONS.md,
+global rules, sections 2-17, polish list). Layouts stay; new page
+structure follows from R4 on.
+
+#### Changed
+- Glossary: "Speichern / Gespeichert" (never "Sichern"), "Speicherplätze im
+  Amp" (never "Szenen im Amp" or "Szenenplatz"), "Bereit" for status code 8
+  (was "Leerlauf"), "Keine Last", "Vp" (was "Vpk"), "Weiche" as block name
+  (was "HP / LP"), "Gate" (was "Noise Gate"), "Filter überbrücken" (was
+  "Bypass" / "EQ überbrückt"), FIR and limiter "an / aus" (was "aktiv /
+  umgangen"), "Laufzeit" (was "Gruppenlaufzeit"), "Nennimpedanz" (was
+  "Last"), "Quellenabgleich" and "Umschalten bei Signalausfall", "Standort"
+  (was "Ort"), "Leistung und Brücke", "Speicherplätze und Dateien im Amp"
+  (was "Werkzeuge"), "Protokoll" (was "Ereignisprotokoll").
+- Problem texts: "Wert weicht ab", "Erneut senden", "Amp-Wert übernehmen",
+  "Gesendet" vs "Amp meldet", "Keine Last erkannt", "Protokoll öffnen";
+  help texts say "wähle „Erneut versuchen“" instead of "tippe"; the port
+  number moved out of the cause text (it stays in the support facts).
+- Offline or silent amps offer "Erneut verbinden" everywhere (was
+  "Erneut versuchen"); network problems keep "Erneut versuchen".
+- Show sync: "Show und Amps unterscheiden sich" / "Wähle pro Amp, welcher
+  Stand gilt"; .sd conversion choice "An diesen Amp anpassen (empfohlen)" /
+  "Werte 1:1 aus der Datei übernehmen" (was "wörtlich").
+- No developer words in user texts: "Plattform" became "Firmware 1.18 /
+  1.19" (also in the .sd import dialog, without byte sizes), "Telemetrie"
+  became "Live-Werte", "vollständiger geprüfter Import (Workaround)"
+  became "komplette Übertragung" plus the audible effect ("der Ton kann
+  etwa 1 Sekunde aussetzen"), "Emulator", "Platzhalter", "unbestätigt",
+  "auf Hardware nicht bestätigt" became "noch nicht am Amp geprüft".
+- "bestätigt" now only means a value the amp confirmed; unchecked
+  functions say "noch nicht am Amp geprüft" (setting "Ungeprüfte
+  Funktionen anzeigen").
+- The amp header in the overview shows IP and PSU temperature only (gain
+  class "G39", channel layout and scene removed); the channel page subtitle
+  and the limiter maximum note no longer show the gain class.
+- The FIR switch reads "an / aus" (on = FIR active), no longer "on =
+  bypassed".
+- Standby note: "Die Lüfter laufen weiter."
+- English texts mirror the German ones and write "amp" in lowercase in
+  running text.
+
+#### Added
+- Glossary test (`test/ui/widgets/glossary_test.dart`): fails when an old or
+  internal word comes back into the German or English texts.
+
 ### R6b: input Quelle, Weiche and PEQ pages, "Filter überbrücken"
 
 Design v4 step R6, part b (DECISIONS 3a–3c, mockups mac_30–32c, ipad_18–20).

@@ -52,7 +52,7 @@ void main() {
     await h.tap(find.byKey(AppKeys.scenesStore));
     await h.settle();
     // Name suggested, slot and power warning named before anything is sent.
-    expect(find.text('Stored in the show and in slot 1 of 4 amps.'), findsOneWidget);
+    expect(find.text('Saved in the show and in slot 1 of 4 amps.'), findsOneWidget);
     expect(find.text('Do not switch the amps off while saving.'), findsOneWidget);
     await h.tap(find.byKey(AppKeys.sceneStoreCancel));
     expect(h.controller.scenes.scenes, isEmpty);
@@ -66,7 +66,7 @@ void main() {
       expect(sim(h, host).presetSlots[0], isNotNull);
     }
     expect(find.byKey(AppKeys.sceneOutcome), findsOneWidget);
-    expect(find.text('“Konzert” stored in slot 1 of 4 amps'), findsOneWidget);
+    expect(find.text('“Konzert” saved in slot 1 of 4 amps'), findsOneWidget);
     expect(find.text('in 4 amps · slot 1'), findsOneWidget);
     // Same as now: marked active.
     expect(find.text('active'), findsOneWidget);
@@ -130,7 +130,7 @@ void main() {
     await h.settle(const Duration(seconds: 1));
     await h.tap(find.byKey(AppKeys.sceneRecall(s.id)));
     await h.settle();
-    expect(find.text('not in its slot: sent by import, then stored in the slot'), findsOneWidget);
+    expect(find.text('slot did not match: sent in full, then saved in the slot'), findsOneWidget);
     await h.hold(find.byKey(AppKeys.sceneRecallHold), const Duration(milliseconds: 2200));
     await h.settle(const Duration(seconds: 8));
 
@@ -141,7 +141,7 @@ void main() {
     expect(sim(h, hosts[1]).importsApplied, greaterThan(importsBefore));
     expect(sim(h, hosts[1]).presetNames[0], 'Rede');
     expect(h.device(hosts[1]).outputMuted(0), isFalse);
-    expect(find.text('Demo Amp 2: sent by import · slot stored'), findsOneWidget);
+    expect(find.text('Demo Amp 2: sent in full · slot saved'), findsOneWidget);
     expect(find.text('in 4 amps · slot 1'), findsOneWidget);
   });
 
@@ -178,7 +178,7 @@ void main() {
     // The slots keep the old name until stored again: recall imports.
     unawaited(h.controller.scenes.readDirectories());
     await h.settle(const Duration(seconds: 1));
-    expect(find.text('not stored in any amp yet'), findsOneWidget);
+    expect(find.text('not saved in any amp yet'), findsOneWidget);
 
     await h.choose(find.byKey(AppKeys.sceneMenu(s.id)), AppKeys.sceneDelete(s.id));
     await h.tap(find.byKey(AppKeys.sceneDeleteConfirm));

@@ -106,7 +106,7 @@ void main() {
       for (final d in h.controller.fleet!.devices) {
         expect(find.byKey(AppKeys.sidebarAmp(d.host)), findsOneWidget);
       }
-      expect(find.bySemanticsLabel(RegExp(r'^Demo Amp 1, in sync$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Demo Amp 1, confirmed$')), findsOneWidget);
       await h.tap(find.byKey(AppKeys.sidebarAmp(host)));
       expect(find.byKey(AppKeys.screenWorkspace), findsOneWidget);
       final ws = OpenDspApp.shellKey.currentState!.workspace!;
