@@ -754,11 +754,43 @@ class AppController extends ChangeNotifier implements ProblemSource {
     return r;
   }
 
-  /// The show takes the state of [ampId] (the user confirmed).
-  bool takeShowAmp(String ampId) {
+  /// Applies the choices of the dialog "Show und Amps unterscheiden sich"
+  /// (design v4 12): sends or takes per amp; logged per amp.
+  Future<List<ShowSendResult>> applyShowSync() async {
+    final r = await showSync.apply();
+    for (final x in r) {
+      if (x.result == SyncOutcome.taken) {
+        eventLog.add(EventKind.showTaken, EventSeverity.info, device: x.label);
+        continue;
+      }
+      eventLog.add(
+        EventKind.showSent,
+        x.ok ? EventSeverity.info : EventSeverity.warning,
+        device: x.label,
+        detail: x.ok ? null : '${x.remaining} values differ',
+        code: x.ok ? null : x.problem?.code,
+        subject: x.ok ? null : LogSubject(count: x.remaining),
+      );
+    }
+    if (r.isNotEmpty) await saveShow();
+    return r;
+  }
+
+  /// The show amp [ampId] is the device at [host] from now on (design v4
+  /// 12, "Anderen Amp zuordnen"); nothing is sent.
+  bool assignShowAmp(String ampId, String host) {
     final label = _show?.show.ampOrNull(ampId)?.label;
-    final ok = showSync.take(ampId);
-    if (ok) eventLog.add(EventKind.showTaken, EventSeverity.info, device: label);
+    final ok = showSync.assign(ampId, host);
+    if (ok) {
+      eventLog.add(
+        EventKind.hostMoved,
+        EventSeverity.info,
+        device: label,
+        host: host,
+        subject: LogSubject(name: host),
+      );
+      unawaited(saveShow());
+    }
     return ok;
   }
 

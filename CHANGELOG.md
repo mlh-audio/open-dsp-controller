@@ -47,6 +47,38 @@ agreed in the page review.
   (on by default). Only show scenes that match the amp's current state
   are saved again; the others are named and sent completely on recall.
 
+### R11d: "Show und Amps unterscheiden sich"
+
+Design v4 step R11, part d (DECISIONS 12; mockups mac_56, mac_56b,
+mac_56c, ipad_46).
+
+#### Added
+- One dialog when connecting after offline work: a card per amp of the
+  show with the choice "An Amp senden" / "Vom Amp übernehmen" and the
+  differing values in user words (In der Show → Im Amp, first 3 + "Alle n
+  Unterschiede zeigen"). It opens by itself once; "Später" sends nothing
+  and leaves the bar "n Amps haben andere Werte als die Show. Es wurde
+  nichts gesendet." with "Ansehen …".
+- One button applies every choice: a 2 s hold naming the result ("2 s
+  halten: Übernehmen (1 senden · 1 vom Amp)"), red with a consequence
+  sentence when sending raises a limiter, switches a limiter or the
+  high-pass off or bypasses the filters; a normal button when the show
+  only takes the amps' state (no sound change).
+- Sending is the verified import including FIR filters (gap A2); FIRs that
+  differ from the ones read from the amp are listed per output, and an
+  amp only counts as matching when its FIRs match too.
+- "Anderen Amp zuordnen …" (gap A1) when another device answers at the
+  amp's IP: pick the replacement at the same IP or another connected amp
+  of the same platform; it is compared, nothing is sent.
+- Result view per amp: "gesendet und am Amp geprüft · n Werte" (with
+  "Peak-Limiter nicht geprüft" where firmware 1.18 cannot read it back),
+  "Show hat den Stand des Amps übernommen", "passte schon", "nicht
+  zugeordnet · Show behält ihren Stand" with "Zuordnen …".
+
+#### Changed
+- The old per-amp send/take buttons with separate confirmations and "An
+  alle senden" are gone.
+
 ### R11a: problem list, problem details and log
 
 Design v4 step R11, part a (DECISIONS 9; mockups mac_53, mac_53b-e,

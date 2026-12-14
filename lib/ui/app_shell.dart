@@ -134,6 +134,18 @@ class AppShellState extends State<AppShell> {
   /// Opens the full event log (problem list footer).
   void openLog() => logOpen.value = true;
 
+  bool _syncOpen = false;
+
+  /// "Show und Amps unterscheiden sich" (design v4 12).
+  Future<void> openShowSync() async {
+    _syncOpen = true;
+    try {
+      await ShowSyncDialog.open(context, _c);
+    } finally {
+      _syncOpen = false;
+    }
+  }
+
   /// Goes to the spot of a problem (problem list, help page): the channel
   /// on the amp page, the amp's card on the overview, or the overview for
   /// network and app problems.
@@ -456,6 +468,18 @@ class AppShellState extends State<AppShell> {
     if (_liveGroup != null && _c.groups.group(_liveGroup!) == null) _liveGroup = null;
     final locked = _c.uiLocked;
     final fleet = _c.fleet;
+    // Connected and the show differs from amps nobody asked about yet:
+    // the dialog asks once (design v4 12); "Später" leaves the bar.
+    if (_c.mode == AppMode.live && !locked && !_syncOpen && _c.showSync.shouldAsk) {
+      _syncOpen = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_c.showSync.shouldAsk) {
+          _syncOpen = false;
+          return;
+        }
+        unawaited(openShowSync());
+      });
+    }
 
     // A selected amp that left the show drops the selection.
     final sel = _selection;
@@ -568,7 +592,7 @@ class AppShellState extends State<AppShell> {
           title: l10n.syncBanner(pending),
           action: FilledButton.tonal(
             key: AppKeys.syncReview,
-            onPressed: () => ShowSyncDialog.open(context, _c),
+            onPressed: () => unawaited(openShowSync()),
             child: Text(l10n.syncReview),
           ),
         ),

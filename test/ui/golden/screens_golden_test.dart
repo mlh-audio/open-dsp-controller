@@ -866,34 +866,78 @@ void main() {
       size: size,
     );
 
-    // U7 part 2: connected after offline work, the compare dialog.
+    // Design v4 R11 (mac_56, mac_56b/c, ipad_46): connected after offline
+    // work, the dialog asks per amp; Stage left gets the show (with a
+    // limiter the amp had lowered: red hold), Stage right gives its state.
+    Future<void> syncScene(AppHarness h) async {
+      h.controller.addManualHost('10.0.0.21');
+      h.controller.addManualHost('10.0.0.23');
+      await h.settle(const Duration(seconds: 2));
+      h.controller.renameAmp('10.0.0.21', 'Stage left');
+      h.controller.renameAmp('10.0.0.23', 'Stage right');
+      final off = h.controller.workOffline();
+      await h.settle(const Duration(seconds: 2));
+      await off;
+      final f = h.controller.fleet!;
+      final w = [
+        f.setOutputVolume('10.0.0.21', 0, -12),
+        f.setOutputMute('10.0.0.21', 1, true),
+        f.setOutputVolume('10.0.0.23', 2, -6),
+      ];
+      await h.settle(const Duration(seconds: 2));
+      await Future.wait(w);
+      final thr = DeviceParameter.limiter(ParameterKind.rmsThreshold, 3);
+      final amp = h.factory.liveNetwork!.amps['10.0.0.21']!;
+      thr.writeInto(amp.image, (thr.decode(amp.image) as double) - 10);
+      final on = h.controller.connectShow();
+      await h.settle(const Duration(seconds: 3));
+      await on;
+      final right = h.controller.show!.ampOf('10.0.0.23')!.id;
+      await h.tap(find.byKey(AppKeys.syncTake(right)));
+      await h.settle(const Duration(milliseconds: 400));
+    }
+
     testApp(
       'show sync $tag',
       (h) async {
-        h.controller.addManualHost('10.0.0.21');
-        h.controller.addManualHost('10.0.0.23');
-        await h.settle(const Duration(seconds: 2));
-        h.controller.renameAmp('10.0.0.21', 'Stage left');
-        h.controller.renameAmp('10.0.0.23', 'Stage right');
-        final off = h.controller.workOffline();
-        await h.settle(const Duration(seconds: 2));
-        await off;
-        final f = h.controller.fleet!;
-        final w = [
-          f.setOutputVolume('10.0.0.21', 0, -12),
-          f.setOutputMute('10.0.0.21', 1, true),
-          f.setOutputVolume('10.0.0.23', 2, -6),
-        ];
-        await h.settle(const Duration(seconds: 2));
-        await Future.wait(w);
-        final on = h.controller.connectShow();
-        await h.settle(const Duration(seconds: 3));
-        await on;
-        await h.tap(find.byKey(AppKeys.syncReview));
-        await h.settle(const Duration(milliseconds: 400));
+        await syncScene(h);
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/show_sync_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: AppMode.live,
+      liveNetwork: discoveryNetwork,
+    );
+
+    testApp(
+      'show sync result $tag',
+      (h) async {
+        await syncScene(h);
+        await h.hold(find.byKey(AppKeys.syncApply), const Duration(milliseconds: 2200));
+        await h.settle(const Duration(seconds: 5));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/show_sync_result_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: AppMode.live,
+      liveNetwork: discoveryNetwork,
+    );
+
+    testApp(
+      'show sync later $tag',
+      (h) async {
+        await syncScene(h);
+        await h.tap(find.byKey(AppKeys.syncLater));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/show_sync_later_$tag.png'),
         );
       },
       settings: settings,

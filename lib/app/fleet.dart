@@ -900,16 +900,38 @@ class Fleet extends ChangeNotifier {
     bool applyFir = false,
     bool muteDuringFirTransfer = true,
     V118Conversion? v118Conversion,
-  }) => _sceneApply(
-    host,
-    SceneJob.importing,
-    (p) => p.importPreset(
-      file,
-      applyFir: applyFir,
-      muteDuringFirTransfer: muteDuringFirTransfer,
-      v118Conversion: v118Conversion,
-    ),
-  );
+  }) async {
+    final r = await _sceneApply(
+      host,
+      SceneJob.importing,
+      (p) => p.importPreset(
+        file,
+        applyFir: applyFir,
+        muteDuringFirTransfer: muteDuringFirTransfer,
+        v118Conversion: v118Conversion,
+      ),
+    );
+    final results = r?.firResults;
+    final d = _devices[host];
+    if (results != null && d != null && !_disposed) {
+      // A FIR that read back as sent is the device's FIR now.
+      final firs = PresetFile.parse(file).firs;
+      for (final w in results) {
+        final filter = firs != null && w.channel < firs.length ? firs[w.channel] : null;
+        if (w.verified && filter != null) {
+          d.firs[w.channel] = FirReadResult(
+            channel: w.channel,
+            filter: filter,
+            bypassed: d.firs[w.channel]?.bypassed,
+          );
+        } else {
+          d.firs.remove(w.channel);
+        }
+      }
+      notifyListeners();
+    }
+    return r;
+  }
 
   /// Reads the state of [host] (and, with [includeFir], the FIR of every
   /// output) as a preset file. Read only. Throws [ProblemException] when a

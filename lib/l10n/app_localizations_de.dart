@@ -3635,84 +3635,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle pro Amp, welcher Stand gilt. Verbunden, es wurde noch nichts gesendet.';
 
   @override
-  String syncDifferences(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Unterschiede',
-      one: '1 Unterschied',
-      zero: 'wie im Amp',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncNotFound(String host) {
-    return 'unter $host antwortet noch kein Amp';
-  }
-
-  @override
-  String get syncOtherDevice => 'unter dieser IP antwortet ein anderes Gerät: wird nicht gesendet';
-
-  @override
-  String get syncMismatch => 'Firmware oder Leistung passt nicht: wird nicht gesendet';
-
-  @override
   String get syncSend => 'An Amp senden';
 
   @override
   String get syncTake => 'Vom Amp übernehmen';
 
   @override
-  String syncSendAll(int count) {
-    return 'An alle senden ($count)';
-  }
-
-  @override
-  String get syncSendTitle => 'Stand der Show senden?';
-
-  @override
-  String get syncSendBody =>
-      'Jeder Amp bekommt den ganzen Stand aus der Show und ist dabei kurz gesperrt; danach liest die App zurück. Beim Senden kann der Ton etwa 1 Sekunde aussetzen. FIR-Filter werden noch nicht mitgesendet.';
-
-  @override
-  String syncSendItem(String amp, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Unterschiede',
-      one: '1 Unterschied',
-    );
-    return '$amp: $_temp0';
-  }
-
-  @override
-  String syncTakeTitle(String amp) {
-    return 'Stand von $amp übernehmen?';
-  }
-
-  @override
-  String get syncTakeBody =>
-      'Die Show verwirft ihren vorbereiteten Stand für diesen Amp und behält, was der Amp hat.';
-
-  @override
   String get syncSending => 'Wird gesendet …';
-
-  @override
-  String syncResultOk(String amp) {
-    return '$amp: gesendet';
-  }
-
-  @override
-  String syncResultFailed(String amp, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Werte weichen ab',
-      one: '1 Wert weicht ab',
-    );
-    return '$amp: $_temp0';
-  }
 
   @override
   String get syncAllDone => 'Alle Amps haben den Stand der Show.';
@@ -6052,4 +5981,182 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get evDeviceError => 'Amp meldet einen Fehler';
+
+  @override
+  String get syncColShow => 'In der Show';
+
+  @override
+  String get syncColAmp => 'Im Amp';
+
+  @override
+  String syncShowAll(int count) {
+    return 'Alle $count Unterschiede zeigen';
+  }
+
+  @override
+  String get syncShowLess => 'Weniger zeigen';
+
+  @override
+  String get syncMatches => 'passt zur Show';
+
+  @override
+  String get syncNothingToDo => 'nichts zu tun';
+
+  @override
+  String get syncAssign => 'Anderen Amp zuordnen …';
+
+  @override
+  String get syncAssignShort => 'Zuordnen …';
+
+  @override
+  String syncOtherDeviceNote(String amp) {
+    return 'Unter dieser IP antwortet ein anderer Amp. Die App sendet ihm nichts. Die Show behält ihren Stand für $amp.';
+  }
+
+  @override
+  String syncNotFoundNote(String amp) {
+    return 'Unter dieser IP antwortet kein Amp. Die App sendet nichts. Die Show behält ihren Stand für $amp.';
+  }
+
+  @override
+  String syncMismatchNote(String amp) {
+    return 'Firmware oder Leistung dieses Amps passen nicht zur Show. Die App sendet nichts. Die Show behält ihren Stand für $amp.';
+  }
+
+  @override
+  String get syncTakeNote => 'Die Show übernimmt den Stand des Amps. Am Ton ändert sich nichts.';
+
+  @override
+  String syncDangerRaise(String channel) {
+    return '$channel: Der Limiter steigt. Das kann den Lautsprecher beschädigen.';
+  }
+
+  @override
+  String syncDangerLimiterOff(String channel) {
+    return '$channel: Der Limiter wird ausgeschaltet und schützt den Lautsprecher nicht mehr.';
+  }
+
+  @override
+  String syncDangerHpOff(String channel) {
+    return '$channel: Der Hochpass wird ausgeschaltet. Der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String syncDangerBypass(String channel) {
+    return '$channel: Die Filter werden überbrückt. Weiche und PEQ wirken dann nicht mehr.';
+  }
+
+  @override
+  String get syncSendInfo =>
+      'Senden ersetzt alle Einstellungen des Amps, FIR-Filter eingeschlossen. Beim Senden kann der Ton etwa 1 Sekunde aussetzen. Danach liest die App alles zurück und prüft es.';
+
+  @override
+  String get syncLater => 'Später';
+
+  @override
+  String syncSummarySend(int count) {
+    return '$count senden';
+  }
+
+  @override
+  String syncSummaryTake(int count) {
+    return '$count vom Amp';
+  }
+
+  @override
+  String syncApply(String summary) {
+    return 'Übernehmen ($summary)';
+  }
+
+  @override
+  String syncApplyHold(String summary) {
+    return '2 s halten: Übernehmen ($summary)';
+  }
+
+  @override
+  String get syncHoldNote =>
+      '„Später“ lässt alles, wie es ist. Die Leiste oben erinnert dich daran.';
+
+  @override
+  String get syncHoldNoteDanger =>
+      'Rot, weil ein Schutz steigt oder wegfällt. „Später“ lässt alles, wie es ist. Die Leiste oben erinnert dich daran.';
+
+  @override
+  String get syncDoneTitle => 'Fertig: Show und Amps passen zusammen';
+
+  @override
+  String get syncDoneTitlePartial => 'Nicht alles ist angekommen';
+
+  @override
+  String syncResultSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte',
+      one: '1 Wert',
+    );
+    return 'gesendet und am Amp geprüft · $_temp0';
+  }
+
+  @override
+  String syncResultNotAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte weichen noch ab',
+      one: '1 Wert weicht noch ab',
+    );
+    return 'nicht alles angekommen · $_temp0';
+  }
+
+  @override
+  String get syncResultTaken => 'Show hat den Stand des Amps übernommen';
+
+  @override
+  String get syncResultMatched => 'passte schon';
+
+  @override
+  String get syncResultUnassigned => 'nicht zugeordnet · Show behält ihren Stand';
+
+  @override
+  String get syncDone => 'Fertig';
+
+  @override
+  String syncAssignTitle(String amp) {
+    return '$amp zuordnen';
+  }
+
+  @override
+  String syncAssignIntro(String amp) {
+    return 'Welcher Amp ist $amp? Danach vergleicht die App und fragt, welcher Stand gilt. Gesendet wird nichts.';
+  }
+
+  @override
+  String get syncAssignHere => 'Ersatz unter derselben IP';
+
+  @override
+  String get syncAssignNone => 'Kein passender Amp ist verbunden.';
+
+  @override
+  String get syncFirNone => 'kein FIR';
+
+  @override
+  String get syncFirOther => 'anderer Filter';
+
+  @override
+  String syncOtherValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Werte',
+      one: '1 weiterer Wert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncChanged => 'anders';
+
+  @override
+  String get syncOff => 'aus';
 }
