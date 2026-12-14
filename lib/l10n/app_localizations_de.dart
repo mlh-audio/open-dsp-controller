@@ -3661,84 +3661,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle pro Amp, welcher Stand gilt. Verbunden, es wurde noch nichts gesendet.';
 
   @override
-  String syncDifferences(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Unterschiede',
-      one: '1 Unterschied',
-      zero: 'wie im Amp',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncNotFound(String host) {
-    return 'unter $host antwortet noch kein Amp';
-  }
-
-  @override
-  String get syncOtherDevice => 'unter dieser IP antwortet ein anderes Gerät: wird nicht gesendet';
-
-  @override
-  String get syncMismatch => 'Firmware oder Leistung passt nicht: wird nicht gesendet';
-
-  @override
   String get syncSend => 'An Amp senden';
 
   @override
   String get syncTake => 'Vom Amp übernehmen';
 
   @override
-  String syncSendAll(int count) {
-    return 'An alle senden ($count)';
-  }
-
-  @override
-  String get syncSendTitle => 'Stand der Show senden?';
-
-  @override
-  String get syncSendBody =>
-      'Jeder Amp bekommt den ganzen Stand aus der Show und ist dabei kurz gesperrt; danach liest die App zurück. Beim Senden kann der Ton etwa 1 Sekunde aussetzen. FIR-Filter werden noch nicht mitgesendet.';
-
-  @override
-  String syncSendItem(String amp, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Unterschiede',
-      one: '1 Unterschied',
-    );
-    return '$amp: $_temp0';
-  }
-
-  @override
-  String syncTakeTitle(String amp) {
-    return 'Stand von $amp übernehmen?';
-  }
-
-  @override
-  String get syncTakeBody =>
-      'Die Show verwirft ihren vorbereiteten Stand für diesen Amp und behält, was der Amp hat.';
-
-  @override
   String get syncSending => 'Wird gesendet …';
-
-  @override
-  String syncResultOk(String amp) {
-    return '$amp: gesendet';
-  }
-
-  @override
-  String syncResultFailed(String amp, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Werte weichen ab',
-      one: '1 Wert weicht ab',
-    );
-    return '$amp: $_temp0';
-  }
 
   @override
   String get syncAllDone => 'Alle Amps haben den Stand der Show.';
@@ -5784,132 +5713,182 @@ class AppLocalizationsDe extends AppLocalizations {
   String get evDeviceError => 'Amp meldet einen Fehler';
 
   @override
-  String get liveGrLabel => 'GR';
+  String get syncColShow => 'In der Show';
 
   @override
-  String get liveSceneSwitch => 'Szene wechseln …';
+  String get syncColAmp => 'Im Amp';
 
   @override
-  String get sceneDiffNone => 'wie jetzt';
+  String syncShowAll(int count) {
+    return 'Alle $count Unterschiede zeigen';
+  }
 
   @override
-  String sceneDiffValues(int count, int amps) {
+  String get syncShowLess => 'Weniger zeigen';
+
+  @override
+  String get syncMatches => 'passt zur Show';
+
+  @override
+  String get syncNothingToDo => 'nichts zu tun';
+
+  @override
+  String get syncAssign => 'Anderen Amp zuordnen …';
+
+  @override
+  String get syncAssignShort => 'Zuordnen …';
+
+  @override
+  String syncOtherDeviceNote(String amp) {
+    return 'Unter dieser IP antwortet ein anderer Amp. Die App sendet ihm nichts. Die Show behält ihren Stand für $amp.';
+  }
+
+  @override
+  String syncNotFoundNote(String amp) {
+    return 'Unter dieser IP antwortet kein Amp. Die App sendet nichts. Die Show behält ihren Stand für $amp.';
+  }
+
+  @override
+  String syncMismatchNote(String amp) {
+    return 'Firmware oder Leistung dieses Amps passen nicht zur Show. Die App sendet nichts. Die Show behält ihren Stand für $amp.';
+  }
+
+  @override
+  String get syncTakeNote => 'Die Show übernimmt den Stand des Amps. Am Ton ändert sich nichts.';
+
+  @override
+  String syncDangerRaise(String channel) {
+    return '$channel: Der Limiter steigt. Das kann den Lautsprecher beschädigen.';
+  }
+
+  @override
+  String syncDangerLimiterOff(String channel) {
+    return '$channel: Der Limiter wird ausgeschaltet und schützt den Lautsprecher nicht mehr.';
+  }
+
+  @override
+  String syncDangerHpOff(String channel) {
+    return '$channel: Der Hochpass wird ausgeschaltet. Der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String syncDangerBypass(String channel) {
+    return '$channel: Die Filter werden überbrückt. Weiche und PEQ wirken dann nicht mehr.';
+  }
+
+  @override
+  String get syncSendInfo =>
+      'Senden ersetzt alle Einstellungen des Amps, FIR-Filter eingeschlossen. Beim Senden kann der Ton etwa 1 Sekunde aussetzen. Danach liest die App alles zurück und prüft es.';
+
+  @override
+  String get syncLater => 'Später';
+
+  @override
+  String syncSummarySend(int count) {
+    return '$count senden';
+  }
+
+  @override
+  String syncSummaryTake(int count) {
+    return '$count vom Amp';
+  }
+
+  @override
+  String syncApply(String summary) {
+    return 'Übernehmen ($summary)';
+  }
+
+  @override
+  String syncApplyHold(String summary) {
+    return '2 s halten: Übernehmen ($summary)';
+  }
+
+  @override
+  String get syncHoldNote =>
+      '„Später“ lässt alles, wie es ist. Die Leiste oben erinnert dich daran.';
+
+  @override
+  String get syncHoldNoteDanger =>
+      'Rot, weil ein Schutz steigt oder wegfällt. „Später“ lässt alles, wie es ist. Die Leiste oben erinnert dich daran.';
+
+  @override
+  String get syncDoneTitle => 'Fertig: Show und Amps passen zusammen';
+
+  @override
+  String get syncDoneTitlePartial => 'Nicht alles ist angekommen';
+
+  @override
+  String syncResultSent(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count Werte',
       one: '1 Wert',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      amps,
-      locale: localeName,
-      other: '$amps Amps',
-      one: '1 Amp',
-    );
-    return '$_temp0 in $_temp1 anders';
+    return 'gesendet und am Amp geprüft · $_temp0';
   }
 
   @override
-  String get liveInspectorRelative => 'relativ · Abstände der Kanäle bleiben';
-
-  @override
-  String get liveSwitchNoScenes => 'Noch keine Szenen. Speichere sie auf der Seite Szenen.';
-
-  @override
-  String liveSceneSince(String time) {
-    return 'aktiv seit $time';
-  }
-
-  @override
-  String get liveSwitchTitle => 'Szene wechseln';
-
-  @override
-  String liveSceneChanges(int count) {
+  String syncResultNotAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Änderungen seitdem',
-      one: '1 Änderung seitdem',
+      other: '$count Werte weichen noch ab',
+      one: '1 Wert weicht noch ab',
+    );
+    return 'nicht alles angekommen · $_temp0';
+  }
+
+  @override
+  String get syncResultTaken => 'Show hat den Stand des Amps übernommen';
+
+  @override
+  String get syncResultMatched => 'passte schon';
+
+  @override
+  String get syncResultUnassigned => 'nicht zugeordnet · Show behält ihren Stand';
+
+  @override
+  String get syncDone => 'Fertig';
+
+  @override
+  String syncAssignTitle(String amp) {
+    return '$amp zuordnen';
+  }
+
+  @override
+  String syncAssignIntro(String amp) {
+    return 'Welcher Amp ist $amp? Danach vergleicht die App und fragt, welcher Stand gilt. Gesendet wird nichts.';
+  }
+
+  @override
+  String get syncAssignHere => 'Ersatz unter derselben IP';
+
+  @override
+  String get syncAssignNone => 'Kein passender Amp ist verbunden.';
+
+  @override
+  String get syncFirNone => 'kein FIR';
+
+  @override
+  String get syncFirOther => 'anderer Filter';
+
+  @override
+  String syncOtherValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Werte',
+      one: '1 weiterer Wert',
     );
     return '$_temp0';
   }
 
   @override
-  String liveSwitchImport(String names) {
-    return '$names: komplette Übertragung, weil der Speicherplatz nicht passt. Der Ton kann etwa 1 Sekunde aussetzen.';
-  }
+  String get syncChanged => 'anders';
 
   @override
-  String sceneDiffGroups(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Gruppen anders',
-      one: '1 Gruppe anders',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String liveInspectorBand(int slot) {
-    return 'Band $slot';
-  }
-
-  @override
-  String get liveSwitchFooter => 'Unterschiede siehst du vorher unter Szenen. Esc bricht ab.';
-
-  @override
-  String get liveSceneNoChange => 'keine Änderung seitdem';
-
-  @override
-  String liveAmpsOk(int ok, int total) {
-    return '$ok von $total Amps ok';
-  }
-
-  @override
-  String get liveNoActiveScene => 'keine Szene aktiv';
-
-  @override
-  String get liveSwitchViaSlots => 'Abruf über die Speicherplätze im Amp.';
-
-  @override
-  String sceneDiffGroupLevels(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Gruppenpegel anders',
-      one: '1 Gruppenpegel anders',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String liveSwitchHold(String name) {
-    return '2 s halten: „$name“ abrufen';
-  }
-
-  @override
-  String liveChannelCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Kanäle',
-      one: '1 Kanal',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String liveInspectorBands(int count, String list) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Band $list',
-      one: 'Band $list',
-      zero: 'keine Bänder',
-    );
-    return '$_temp0';
-  }
+  String get syncOff => 'aus';
 
   @override
   String liveGroupsSubtitle(int groups, int channels) {
@@ -5929,22 +5908,29 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get liveSceneLabel => 'Szene';
-
-  @override
-  String get liveSwitchOffline => 'Offline: Die Show ändert sich, nichts wird gesendet.';
-
-  @override
-  String liveLimitingMember(String value) {
-    return 'Limiter greift · $value';
+  String liveMutedOf(int muted, int total) {
+    return '$muted von $total stumm';
   }
 
   @override
-  String get liveFaderScale => 'Pegel dB';
+  String liveSwitchHold(String name) {
+    return '2 s halten: „$name“ abrufen';
+  }
 
   @override
-  String liveMutedOf(int muted, int total) {
-    return '$muted von $total stumm';
+  String liveSceneSince(String time) {
+    return 'aktiv seit $time';
+  }
+
+  @override
+  String liveChannelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle',
+      one: '1 Kanal',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5956,5 +5942,126 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '$names ist offline und wird übersprungen.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get liveFaderScale => 'Pegel dB';
+
+  @override
+  String get liveInspectorRelative => 'relativ · Abstände der Kanäle bleiben';
+
+  @override
+  String sceneDiffValues(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte',
+      one: '1 Wert',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 in $_temp1 anders';
+  }
+
+  @override
+  String get liveSwitchTitle => 'Szene wechseln';
+
+  @override
+  String liveLimitingMember(String value) {
+    return 'Limiter greift · $value';
+  }
+
+  @override
+  String get liveSwitchOffline => 'Offline: Die Show ändert sich, nichts wird gesendet.';
+
+  @override
+  String sceneDiffGroupLevels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppenpegel anders',
+      one: '1 Gruppenpegel anders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSwitchViaSlots => 'Abruf über die Speicherplätze im Amp.';
+
+  @override
+  String get liveNoActiveScene => 'keine Szene aktiv';
+
+  @override
+  String get liveGrLabel => 'GR';
+
+  @override
+  String liveInspectorBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Band $list',
+      one: 'Band $list',
+      zero: 'keine Bänder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSwitchFooter => 'Unterschiede siehst du vorher unter Szenen. Esc bricht ab.';
+
+  @override
+  String sceneDiffGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppen anders',
+      one: '1 Gruppe anders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSwitchImport(String names) {
+    return '$names: komplette Übertragung, weil der Speicherplatz nicht passt. Der Ton kann etwa 1 Sekunde aussetzen.';
+  }
+
+  @override
+  String get liveSceneSwitch => 'Szene wechseln …';
+
+  @override
+  String liveInspectorBand(int slot) {
+    return 'Band $slot';
+  }
+
+  @override
+  String get liveSceneLabel => 'Szene';
+
+  @override
+  String get liveSceneNoChange => 'keine Änderung seitdem';
+
+  @override
+  String liveSceneChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen seitdem',
+      one: '1 Änderung seitdem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSwitchNoScenes => 'Noch keine Szenen. Speichere sie auf der Seite Szenen.';
+
+  @override
+  String get sceneDiffNone => 'wie jetzt';
+
+  @override
+  String liveAmpsOk(int ok, int total) {
+    return '$ok von $total Amps ok';
   }
 }

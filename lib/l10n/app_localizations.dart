@@ -5943,30 +5943,6 @@ abstract class AppLocalizations {
   /// **'Choose for each amp which state counts. Connected, nothing has been sent yet.'**
   String get syncIntro;
 
-  /// No description provided for @syncDifferences.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}'**
-  String syncDifferences(int count);
-
-  /// No description provided for @syncNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'no amp answers at {host} yet'**
-  String syncNotFound(String host);
-
-  /// No description provided for @syncOtherDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'another device answers at this IP: not sent'**
-  String get syncOtherDevice;
-
-  /// No description provided for @syncMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'firmware or power differs: not sent'**
-  String get syncMismatch;
-
   /// No description provided for @syncSend.
   ///
   /// In en, this message translates to:
@@ -5979,59 +5955,11 @@ abstract class AppLocalizations {
   /// **'Take from amp'**
   String get syncTake;
 
-  /// No description provided for @syncSendAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Send to all ({count})'**
-  String syncSendAll(int count);
-
-  /// No description provided for @syncSendTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send the show\'s state?'**
-  String get syncSendTitle;
-
-  /// No description provided for @syncSendBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Each amp gets the whole state from the show and is locked for a moment; afterwards the app reads back. Audio may drop out for about 1 second while sending. FIR filters are not sent yet.'**
-  String get syncSendBody;
-
-  /// No description provided for @syncSendItem.
-  ///
-  /// In en, this message translates to:
-  /// **'{amp}: {count, plural, =1{1 difference} other{{count} differences}}'**
-  String syncSendItem(String amp, int count);
-
-  /// No description provided for @syncTakeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Take the state of {amp}?'**
-  String syncTakeTitle(String amp);
-
-  /// No description provided for @syncTakeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The show drops its prepared state for this amp and keeps what the amp holds.'**
-  String get syncTakeBody;
-
   /// No description provided for @syncSending.
   ///
   /// In en, this message translates to:
   /// **'Sending …'**
   String get syncSending;
-
-  /// No description provided for @syncResultOk.
-  ///
-  /// In en, this message translates to:
-  /// **'{amp}: sent'**
-  String syncResultOk(String amp);
-
-  /// No description provided for @syncResultFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'{amp}: {count, plural, =1{1 value differs} other{{count} values differ}}'**
-  String syncResultFailed(String amp, int count);
 
   /// No description provided for @syncAllDone.
   ///
@@ -9093,131 +9021,251 @@ abstract class AppLocalizations {
   /// **'Amp reports an error'**
   String get evDeviceError;
 
-  /// No description provided for @liveGrLabel.
+  /// No description provided for @syncColShow.
   ///
   /// In en, this message translates to:
-  /// **'GR'**
-  String get liveGrLabel;
+  /// **'In the show'**
+  String get syncColShow;
 
-  /// No description provided for @liveSceneSwitch.
+  /// No description provided for @syncColAmp.
   ///
   /// In en, this message translates to:
-  /// **'Change scene …'**
-  String get liveSceneSwitch;
+  /// **'In the amp'**
+  String get syncColAmp;
 
-  /// No description provided for @sceneDiffNone.
+  /// No description provided for @syncShowAll.
   ///
   /// In en, this message translates to:
-  /// **'same as now'**
-  String get sceneDiffNone;
+  /// **'Show all {count} differences'**
+  String syncShowAll(int count);
 
-  /// No description provided for @sceneDiffValues.
+  /// No description provided for @syncShowLess.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ'**
-  String sceneDiffValues(int count, int amps);
+  /// **'Show fewer'**
+  String get syncShowLess;
 
-  /// No description provided for @liveInspectorRelative.
+  /// No description provided for @syncMatches.
   ///
   /// In en, this message translates to:
-  /// **'relative · the channels keep their spacing'**
-  String get liveInspectorRelative;
+  /// **'matches the show'**
+  String get syncMatches;
 
-  /// No description provided for @liveSwitchNoScenes.
+  /// No description provided for @syncNothingToDo.
   ///
   /// In en, this message translates to:
-  /// **'No scenes yet. Save them on the Scenes page.'**
-  String get liveSwitchNoScenes;
+  /// **'nothing to do'**
+  String get syncNothingToDo;
 
-  /// No description provided for @liveSceneSince.
+  /// No description provided for @syncAssign.
   ///
   /// In en, this message translates to:
-  /// **'active since {time}'**
-  String liveSceneSince(String time);
+  /// **'Assign another amp …'**
+  String get syncAssign;
 
-  /// No description provided for @liveSwitchTitle.
+  /// No description provided for @syncAssignShort.
   ///
   /// In en, this message translates to:
-  /// **'Change scene'**
-  String get liveSwitchTitle;
+  /// **'Assign …'**
+  String get syncAssignShort;
 
-  /// No description provided for @liveSceneChanges.
+  /// No description provided for @syncOtherDeviceNote.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change since} other{{count} changes since}}'**
-  String liveSceneChanges(int count);
+  /// **'Another amp answers at this IP. The app sends it nothing. The show keeps its state for {amp}.'**
+  String syncOtherDeviceNote(String amp);
 
-  /// No description provided for @liveSwitchImport.
+  /// No description provided for @syncNotFoundNote.
   ///
   /// In en, this message translates to:
-  /// **'{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.'**
-  String liveSwitchImport(String names);
+  /// **'No amp answers at this IP. The app sends nothing. The show keeps its state for {amp}.'**
+  String syncNotFoundNote(String amp);
 
-  /// No description provided for @sceneDiffGroups.
+  /// No description provided for @syncMismatchNote.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 group differs} other{{count} groups differ}}'**
-  String sceneDiffGroups(int count);
+  /// **'Firmware or power of this amp do not fit the show. The app sends nothing. The show keeps its state for {amp}.'**
+  String syncMismatchNote(String amp);
 
-  /// No description provided for @liveInspectorBand.
+  /// No description provided for @syncTakeNote.
   ///
   /// In en, this message translates to:
-  /// **'Band {slot}'**
-  String liveInspectorBand(int slot);
+  /// **'The show takes the amp\'s state. The sound does not change.'**
+  String get syncTakeNote;
 
-  /// No description provided for @liveSwitchFooter.
+  /// No description provided for @syncDangerRaise.
   ///
   /// In en, this message translates to:
-  /// **'See the differences first under Scenes. Esc cancels.'**
-  String get liveSwitchFooter;
+  /// **'{channel}: the limiter rises. That can damage the speaker.'**
+  String syncDangerRaise(String channel);
 
-  /// No description provided for @liveSceneNoChange.
+  /// No description provided for @syncDangerLimiterOff.
   ///
   /// In en, this message translates to:
-  /// **'no change since'**
-  String get liveSceneNoChange;
+  /// **'{channel}: the limiter is switched off and no longer protects the speaker.'**
+  String syncDangerLimiterOff(String channel);
 
-  /// No description provided for @liveAmpsOk.
+  /// No description provided for @syncDangerHpOff.
   ///
   /// In en, this message translates to:
-  /// **'{ok} of {total} amps ok'**
-  String liveAmpsOk(int ok, int total);
+  /// **'{channel}: the high-pass is switched off. The speaker then gets even the lowest frequencies.'**
+  String syncDangerHpOff(String channel);
 
-  /// No description provided for @liveNoActiveScene.
+  /// No description provided for @syncDangerBypass.
   ///
   /// In en, this message translates to:
-  /// **'no scene active'**
-  String get liveNoActiveScene;
+  /// **'{channel}: the filters are bypassed. Crossover and PEQ no longer work.'**
+  String syncDangerBypass(String channel);
 
-  /// No description provided for @liveSwitchViaSlots.
+  /// No description provided for @syncSendInfo.
   ///
   /// In en, this message translates to:
-  /// **'Recalled from the memory slots in the amps.'**
-  String get liveSwitchViaSlots;
+  /// **'Sending replaces all settings of the amp, FIR filters included. The sound can drop out for about 1 second while sending. Then the app reads everything back and checks it.'**
+  String get syncSendInfo;
 
-  /// No description provided for @sceneDiffGroupLevels.
+  /// No description provided for @syncLater.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 group level differs} other{{count} group levels differ}}'**
-  String sceneDiffGroupLevels(int count);
+  /// **'Later'**
+  String get syncLater;
 
-  /// No description provided for @liveSwitchHold.
+  /// No description provided for @syncSummarySend.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: recall “{name}”'**
-  String liveSwitchHold(String name);
+  /// **'{count} send'**
+  String syncSummarySend(int count);
 
-  /// No description provided for @liveChannelCount.
+  /// No description provided for @syncSummaryTake.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 channel} other{{count} channels}}'**
-  String liveChannelCount(int count);
+  /// **'{count} from amp'**
+  String syncSummaryTake(int count);
 
-  /// No description provided for @liveInspectorBands.
+  /// No description provided for @syncApply.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}'**
-  String liveInspectorBands(int count, String list);
+  /// **'Apply ({summary})'**
+  String syncApply(String summary);
+
+  /// No description provided for @syncApplyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Apply ({summary})'**
+  String syncApplyHold(String summary);
+
+  /// No description provided for @syncHoldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“Later” leaves everything as it is. The bar at the top reminds you.'**
+  String get syncHoldNote;
+
+  /// No description provided for @syncHoldNoteDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'Red because a protection is lowered or removed. “Later” leaves everything as it is. The bar at the top reminds you.'**
+  String get syncHoldNoteDanger;
+
+  /// No description provided for @syncDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: show and amps match'**
+  String get syncDoneTitle;
+
+  /// No description provided for @syncDoneTitlePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything arrived'**
+  String get syncDoneTitlePartial;
+
+  /// No description provided for @syncResultSent.
+  ///
+  /// In en, this message translates to:
+  /// **'sent and checked on the amp · {count, plural, =1{1 value} other{{count} values}}'**
+  String syncResultSent(int count);
+
+  /// No description provided for @syncResultNotAll.
+  ///
+  /// In en, this message translates to:
+  /// **'not everything arrived · {count, plural, =1{1 value still differs} other{{count} values still differ}}'**
+  String syncResultNotAll(int count);
+
+  /// No description provided for @syncResultTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'show took the amp\'s state'**
+  String get syncResultTaken;
+
+  /// No description provided for @syncResultMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'already matched'**
+  String get syncResultMatched;
+
+  /// No description provided for @syncResultUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'not assigned · show keeps its state'**
+  String get syncResultUnassigned;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get syncDone;
+
+  /// No description provided for @syncAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign {amp}'**
+  String syncAssignTitle(String amp);
+
+  /// No description provided for @syncAssignIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Which amp is {amp}? The app then compares and asks which state counts. Nothing is sent.'**
+  String syncAssignIntro(String amp);
+
+  /// No description provided for @syncAssignHere.
+  ///
+  /// In en, this message translates to:
+  /// **'replacement at the same IP'**
+  String get syncAssignHere;
+
+  /// No description provided for @syncAssignNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No fitting amp is connected.'**
+  String get syncAssignNone;
+
+  /// No description provided for @syncFirNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no FIR'**
+  String get syncFirNone;
+
+  /// No description provided for @syncFirOther.
+  ///
+  /// In en, this message translates to:
+  /// **'other filter'**
+  String get syncFirOther;
+
+  /// No description provided for @syncOtherValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other value} other{{count} other values}}'**
+  String syncOtherValues(int count);
+
+  /// No description provided for @syncChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'different'**
+  String get syncChanged;
+
+  /// No description provided for @syncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get syncOff;
 
   /// No description provided for @liveGroupsSubtitle.
   ///
@@ -9225,23 +9273,35 @@ abstract class AppLocalizations {
   /// **'{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}'**
   String liveGroupsSubtitle(int groups, int channels);
 
-  /// No description provided for @liveSceneLabel.
+  /// No description provided for @liveMutedOf.
   ///
   /// In en, this message translates to:
-  /// **'Scene'**
-  String get liveSceneLabel;
+  /// **'{muted} of {total} muted'**
+  String liveMutedOf(int muted, int total);
 
-  /// No description provided for @liveSwitchOffline.
+  /// No description provided for @liveSwitchHold.
   ///
   /// In en, this message translates to:
-  /// **'Offline: the show changes, nothing is sent.'**
-  String get liveSwitchOffline;
+  /// **'Hold 2 s: recall “{name}”'**
+  String liveSwitchHold(String name);
 
-  /// No description provided for @liveLimitingMember.
+  /// No description provided for @liveSceneSince.
   ///
   /// In en, this message translates to:
-  /// **'Limiter active · {value}'**
-  String liveLimitingMember(String value);
+  /// **'active since {time}'**
+  String liveSceneSince(String time);
+
+  /// No description provided for @liveChannelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 channel} other{{count} channels}}'**
+  String liveChannelCount(int count);
+
+  /// No description provided for @liveSwitchSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}'**
+  String liveSwitchSkipped(int count, String names);
 
   /// No description provided for @liveFaderScale.
   ///
@@ -9249,17 +9309,131 @@ abstract class AppLocalizations {
   /// **'Level dB'**
   String get liveFaderScale;
 
-  /// No description provided for @liveMutedOf.
+  /// No description provided for @liveInspectorRelative.
   ///
   /// In en, this message translates to:
-  /// **'{muted} of {total} muted'**
-  String liveMutedOf(int muted, int total);
+  /// **'relative · the channels keep their spacing'**
+  String get liveInspectorRelative;
 
-  /// No description provided for @liveSwitchSkipped.
+  /// No description provided for @sceneDiffValues.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}'**
-  String liveSwitchSkipped(int count, String names);
+  /// **'{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ'**
+  String sceneDiffValues(int count, int amps);
+
+  /// No description provided for @liveSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change scene'**
+  String get liveSwitchTitle;
+
+  /// No description provided for @liveLimitingMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter active · {value}'**
+  String liveLimitingMember(String value);
+
+  /// No description provided for @liveSwitchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: the show changes, nothing is sent.'**
+  String get liveSwitchOffline;
+
+  /// No description provided for @sceneDiffGroupLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group level differs} other{{count} group levels differ}}'**
+  String sceneDiffGroupLevels(int count);
+
+  /// No description provided for @liveSwitchViaSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalled from the memory slots in the amps.'**
+  String get liveSwitchViaSlots;
+
+  /// No description provided for @liveNoActiveScene.
+  ///
+  /// In en, this message translates to:
+  /// **'no scene active'**
+  String get liveNoActiveScene;
+
+  /// No description provided for @liveGrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GR'**
+  String get liveGrLabel;
+
+  /// No description provided for @liveInspectorBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}'**
+  String liveInspectorBands(int count, String list);
+
+  /// No description provided for @liveSwitchFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'See the differences first under Scenes. Esc cancels.'**
+  String get liveSwitchFooter;
+
+  /// No description provided for @sceneDiffGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group differs} other{{count} groups differ}}'**
+  String sceneDiffGroups(int count);
+
+  /// No description provided for @liveSwitchImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.'**
+  String liveSwitchImport(String names);
+
+  /// No description provided for @liveSceneSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Change scene …'**
+  String get liveSceneSwitch;
+
+  /// No description provided for @liveInspectorBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {slot}'**
+  String liveInspectorBand(int slot);
+
+  /// No description provided for @liveSceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get liveSceneLabel;
+
+  /// No description provided for @liveSceneNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'no change since'**
+  String get liveSceneNoChange;
+
+  /// No description provided for @liveSceneChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change since} other{{count} changes since}}'**
+  String liveSceneChanges(int count);
+
+  /// No description provided for @liveSwitchNoScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenes yet. Save them on the Scenes page.'**
+  String get liveSwitchNoScenes;
+
+  /// No description provided for @sceneDiffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'same as now'**
+  String get sceneDiffNone;
+
+  /// No description provided for @liveAmpsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{ok} of {total} amps ok'**
+  String liveAmpsOk(int ok, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

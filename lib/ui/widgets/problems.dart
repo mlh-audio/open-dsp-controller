@@ -720,18 +720,32 @@ String? resendDanger(AppLocalizations l10n, ActiveProblem p) {
   final param = p.parameter;
   final f = p.problem.facts;
   final sent = f[ProblemFact.requested];
-  final amp = f[ProblemFact.deviceValue];
   if (param == null || sent == null) return null;
+  return switch (sendDanger(param, sent, f[ProblemFact.deviceValue])) {
+    SendDanger.limiterRaise => l10n.problemResendRaise,
+    SendDanger.limiterOff => l10n.problemResendLimiterOff,
+    SendDanger.bypass => l10n.problemResendBypass,
+    SendDanger.highPassOff => l10n.problemResendHpOff,
+    null => null,
+  };
+}
+
+/// Why sending [sent] over the amp's [amp] value of [param] can harm a
+/// speaker (design v4 level 3): a limiter rises or goes off, the filters
+/// are bypassed or the high-pass goes off. Null when it is safe.
+enum SendDanger { limiterRaise, limiterOff, bypass, highPassOff }
+
+SendDanger? sendDanger(DeviceParameter param, Object? sent, Object? amp) {
   switch (param.kind) {
     case ParameterKind.rmsThreshold || ParameterKind.peakThreshold:
-      if (sent is num && amp is num && sent > amp) return l10n.problemResendRaise;
+      if (sent is num && amp is num && sent > amp) return SendDanger.limiterRaise;
     case ParameterKind.rmsBypass || ParameterKind.peakBypass:
-      if (sent == true) return l10n.problemResendLimiterOff;
+      if (sent == true && amp != true) return SendDanger.limiterOff;
     case ParameterKind.channelBypass:
-      if (sent == true) return l10n.problemResendBypass;
+      if (sent == true && amp != true) return SendDanger.bypass;
     case ParameterKind.filterBand when param.index == highPassSlot:
       final on = amp is FilterBand && amp.enabled;
-      if (sent is FilterBand && !sent.enabled && on) return l10n.problemResendHpOff;
+      if (sent is FilterBand && !sent.enabled && on) return SendDanger.highPassOff;
     default:
       break;
   }
