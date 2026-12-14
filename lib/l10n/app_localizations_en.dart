@@ -3156,15 +3156,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'All $count amps, no problems',
-      one: '1 amp, no problems',
+      other: 'all $count amps ok',
+      one: 'amp ok',
     );
     return '$_temp0';
-  }
-
-  @override
-  String liveMoreProblems(int count) {
-    return '+$count more';
   }
 
   @override
@@ -3172,14 +3167,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count channels without a group are not on the live page',
-      one: '1 channel without a group is not on the live page',
+      other: '$count channels are in no group and do not appear here.',
+      one: '1 channel is in no group and does not appear here.',
     );
     return '$_temp0';
   }
 
   @override
-  String get liveCreateGroup => 'Create group';
+  String get liveCreateGroup => 'Show';
 
   @override
   String get liveEmptyTitle => 'The live page is built from your groups';
@@ -3221,12 +3216,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String liveLimiting(String names) {
     return 'Limiter active · $names';
   }
-
-  @override
-  String get liveSending => 'relative · sending';
-
-  @override
-  String get liveConfirmed => 'relative · confirmed';
 
   @override
   String eqGroupBanner(int count, String list, String group) {
@@ -3575,12 +3564,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sceneRestorePrevious => 'Back to previous state';
-
-  @override
-  String get liveScenes => 'Scenes';
-
-  @override
-  String get liveNoScenes => 'No scenes yet: save them on the Scenes page.';
 
   @override
   String get evModeOffline => 'Offline mode: nothing is sent';
@@ -5550,4 +5533,179 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupColLevel => 'Level';
+
+  @override
+  String liveAmpsOk(int ok, int total) {
+    return '$ok of $total amps ok';
+  }
+
+  @override
+  String liveChannelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveMutedOf(int muted, int total) {
+    return '$muted of $total muted';
+  }
+
+  @override
+  String get liveFaderScale => 'Level dB';
+
+  @override
+  String get liveGrLabel => 'GR';
+
+  @override
+  String liveGroupsSubtitle(int groups, int channels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups groups',
+      one: '1 group',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      channels,
+      locale: localeName,
+      other: '$channels channels',
+      one: '1 channel',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get liveSceneLabel => 'Scene';
+
+  @override
+  String liveSceneSince(String time) {
+    return 'active since $time';
+  }
+
+  @override
+  String get liveSceneNoChange => 'no change since';
+
+  @override
+  String liveSceneChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes since',
+      one: '1 change since',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveNoActiveScene => 'no scene active';
+
+  @override
+  String get liveSceneSwitch => 'Change scene …';
+
+  @override
+  String get liveSwitchTitle => 'Change scene';
+
+  @override
+  String get liveSwitchViaSlots => 'Recalled from the memory slots in the amps.';
+
+  @override
+  String liveSwitchImport(String names) {
+    return '$names: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.';
+  }
+
+  @override
+  String liveSwitchSkipped(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are offline and are skipped.',
+      one: '$names is offline and is skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSwitchOffline => 'Offline: the show changes, nothing is sent.';
+
+  @override
+  String liveSwitchHold(String name) {
+    return 'Hold 2 s: recall “$name”';
+  }
+
+  @override
+  String get liveSwitchFooter => 'See the differences first under Scenes. Esc cancels.';
+
+  @override
+  String get liveSwitchNoScenes => 'No scenes yet. Save them on the Scenes page.';
+
+  @override
+  String sceneDiffGroupLevels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count group levels differ',
+      one: '1 group level differs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneDiffGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups differ',
+      one: '1 group differs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneDiffValues(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return '$_temp0 in $_temp1 differ';
+  }
+
+  @override
+  String get sceneDiffNone => 'same as now';
+
+  @override
+  String get liveInspectorRelative => 'relative · the channels keep their spacing';
+
+  @override
+  String liveInspectorBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bands $list',
+      one: 'Band $list',
+      zero: 'no bands',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveInspectorBand(int slot) {
+    return 'Band $slot';
+  }
+
+  @override
+  String liveLimitingMember(String value) {
+    return 'Limiter active · $value';
+  }
 }

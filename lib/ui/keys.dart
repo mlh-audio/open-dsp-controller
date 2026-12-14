@@ -601,6 +601,15 @@ abstract final class AppKeys {
 
   // Live page (U6 part 2).
   static const liveStatus = ValueKey('live_status');
+  static const liveSceneActive = ValueKey('live_scene_active');
+  static const liveSceneSwitch = ValueKey('btn_live_scene_switch');
+  static const liveSwitchDialog = ValueKey('live_switch_dialog');
+  static const liveSwitchCancel = ValueKey('btn_live_switch_cancel');
+  static const liveSwitchHold = ValueKey('btn_live_switch_hold');
+  static ValueKey<String> liveSwitchScene(String id) => ValueKey('live_switch_scene_$id');
+  static ValueKey<String> liveGr(String id) => ValueKey('live_gr_$id');
+  static ValueKey<String> liveMemberMute(String amp, int ch) =>
+      ValueKey('btn_live_member_mute_${amp}_$ch');
   static const liveUngrouped = ValueKey('live_ungrouped');
   static const liveCreateGroup = ValueKey('btn_live_create_group');
   static const liveEmpty = ValueKey('live_empty');
@@ -658,8 +667,6 @@ abstract final class AppKeys {
   static ValueKey<String> sceneStatus(String id) => ValueKey('scene_status_$id');
   static ValueKey<String> sceneRecallAmp(String ampId) => ValueKey('scene_recall_amp_$ampId');
   static ValueKey<String> sceneOutcomeAmp(String ampId) => ValueKey('scene_outcome_amp_$ampId');
-  static const liveScenes = ValueKey('live_scenes');
-  static ValueKey<String> liveScene(String id) => ValueKey('btn_live_scene_$id');
 
   // Show files and offline mode (U7 part 2).
   static const menuWorkOffline = ValueKey('menu_work_offline');

@@ -721,31 +721,59 @@ void main() {
       size: size,
     );
 
-    testApp(
-      'live $tag',
-      (h) async {
-        // U6 part 2: the fixed live page from the groups, Subs selected.
-        await _demoGroups(h);
-        final groups = h.controller.groups;
-        GroupChannel out(String host, int ch) => (host: host, io: ChannelIo.output, channel: ch);
-        final a2 = DemoFleet.hosts[1];
-        final a3 = DemoFleet.hosts[2];
-        groups.create('Delays', [out(a2, 1), out(a2, 2)]);
-        groups.create('Monitors', [out(a3, 0), out(a3, 1), out(a3, 2), out(a3, 3)]);
-        await h.settle(const Duration(seconds: 1));
-        // U7: scene buttons at the bottom; "Konzert" is the current state.
-        await _demoScenes(h, ['Konzert', 'Pause']);
-        await h.tap(find.byKey(AppKeys.navLivePage));
-        await h.tap(find.byKey(AppKeys.liveColumnHeader(groups.groups.first.id)));
-        await h.settle(const Duration(seconds: 1));
-        await expectLater(
-          find.byType(Directionality).first,
-          matchesGoldenFile('goldens/live_$tag.png'),
-        );
-      },
-      settings: settings,
-      size: size,
-    );
+    // R10b: the live page (mac_51 / ipad_41): scene line with the active
+    // scene, strips with one meter per channel, GR bar, partial mute;
+    // Subs selected (inspector on the Mac); then `Szene wechseln` (mac_51b).
+    for (final (sub, sz) in [
+      (sizeName, size),
+      if (size == TestSizes.ipad) ('ipad_landscape', TestSizes.ipadLandscape),
+    ]) {
+      final t = '${theme.name}_${lang == AppLanguage.german ? 'de' : 'en'}_$sub';
+      testApp(
+        'live $t',
+        (h) async {
+          await _demoGroups(h);
+          final groups = h.controller.groups;
+          GroupChannel out(String host, int ch) => (host: host, io: ChannelIo.output, channel: ch);
+          final a2 = DemoFleet.hosts[1];
+          final a3 = DemoFleet.hosts[2];
+          groups.create('Delays', [out(a2, 1), out(a2, 2)]);
+          groups.create('Monitors', [out(a3, 0), out(a3, 1), out(a3, 2), out(a3, 3)]);
+          await h.settle(const Duration(seconds: 1));
+          await _demoScenes(h, ['Konzert', 'Rede', 'Pause / DJ']);
+          // Konzert takes the state now: it is the active scene.
+          final scenes = h.controller.scenes;
+          final update = scenes.update(scenes.scenes.first.id);
+          await h.settle(const Duration(seconds: 2));
+          await update;
+          scenes.dismissOutcome();
+          // Delay R muted: the Delays strip shows the partial M.
+          final mute = h.controller.fleet!.setParameter(
+            a2,
+            DeviceParameter.mute(2, ChannelIo.output),
+            true,
+          );
+          await h.settle(const Duration(seconds: 1));
+          await mute;
+          await h.tap(find.byKey(AppKeys.navLivePage));
+          await h.tap(find.byKey(AppKeys.liveColumnHeader(groups.groups.first.id)));
+          await h.settle(const Duration(seconds: 2));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/live_$t.png'),
+          );
+          if (sub == 'ipad_landscape') return;
+          await h.tap(find.byKey(AppKeys.liveSceneSwitch));
+          await h.settle(const Duration(milliseconds: 600));
+          await expectLater(
+            find.byType(Directionality).first,
+            matchesGoldenFile('goldens/live_switch_$t.png'),
+          );
+        },
+        settings: settings,
+        size: sz,
+      );
+    }
 
     // U7: scenes of the show with stored slots, differences and the
     // result of the last store; then the recall sheet.

@@ -385,7 +385,7 @@ class AppShellState extends State<AppShell> {
         ? _c.groups.group(_liveGroup!)
         : null;
     if (live != null) {
-      return GroupInspector(
+      return LiveInspector(
         key: ValueKey('group_inspector_${live.id}'),
         controller: _c,
         group: live,
@@ -802,6 +802,9 @@ class AppShellState extends State<AppShell> {
       return [long, d.host].join(' · ');
     }
     if (_openGroup case final g?) return groupSubtitle(context, _c, g);
+    if (_destination == ShellDestination.livePage && _c.groups.groups.isNotEmpty) {
+      return liveSubtitle(context, _c);
+    }
     if (_destination == ShellDestination.overview && fleet != null) {
       final amps = fleet.devices.length;
       return amps == 0 ? l10n.ampsInShow(0) : l10n.overviewSubtitle(amps, amps * 4);

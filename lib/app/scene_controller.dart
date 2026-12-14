@@ -143,6 +143,31 @@ class SceneAmpResult {
 
 enum SceneOperation { store, update, recall, restore }
 
+/// How a scene differs from now ([SceneController.differenceOf]).
+class SceneDifference {
+  const SceneDifference({
+    this.groups = 0,
+    this.groupLevelsOnly = true,
+    this.values = 0,
+    this.amps = 0,
+  });
+
+  /// Groups whose level, mute or group EQ the scene changes.
+  final int groups;
+
+  /// Those groups only change their level.
+  final bool groupLevelsOnly;
+
+  /// Other values in the amps, and in how many amps.
+  final int values;
+  final int amps;
+
+  bool get none => groups == 0 && values == 0;
+
+  /// Changes in total (scene line "n Änderungen seitdem").
+  int get count => groups + values;
+}
+
 /// Result of storing, updating or recalling a scene.
 class SceneOutcome {
   SceneOutcome({
@@ -153,6 +178,7 @@ class SceneOutcome {
     this.slot,
     this.noSlot = false,
     this.previous = const {},
+    this.previousActive,
   });
 
   final SceneOperation operation;
@@ -170,6 +196,9 @@ class SceneOutcome {
   /// Recall: the amps' states before the recall (preset file form), so the
   /// result can offer to go back.
   final Map<String, Uint8List> previous;
+
+  /// Recall: the scene that was active before (going back restores it).
+  final ActiveSceneRecord? previousActive;
 
   bool get ok => !noSlot && amps.every((a) => a.ok);
   int get failed => amps.where((a) => !a.ok).length;
@@ -367,6 +396,70 @@ class SceneController extends ChangeNotifier {
     return show.amps.where((a) => scene.amps[a.id]?.platform == a.platform).length;
   }
 
+  /// The active scene (last recalled, stored or updated), or null.
+  ShowScene? get active => session()?.show.activeSceneOrNull;
+
+  /// When [active] became active.
+  DateTime? get activeSince => active == null ? null : session()?.show.activeScene?.since;
+
+  /// How [scene] differs from now, in the two kinds the live page and the
+  /// scenes page name (DECISIONS 7/8): group values (level, mute, group
+  /// EQ) and other values in the amps. Values a changed group explains
+  /// (its members' level, mute and group bands) count as the group only.
+  SceneDifference differenceOf(ShowScene scene) {
+    final show = session()?.show;
+    if (show == null) return const SceneDifference();
+    final changes = [
+      for (final g in groupChanges(scene))
+        if (!g.unchanged) g,
+    ];
+    final byId = {for (final g in show.groups) g.id: g};
+    final explained = <String, Set<DeviceParameter>>{};
+    for (final sg in scene.groups) {
+      final cur = byId[sg.id];
+      if (cur == null) continue;
+      if (_groupChange(cur, sg).unchanged) continue;
+      for (final m in {...cur.members, ...sg.members}) {
+        final set = explained.putIfAbsent(m.ampId, () => {});
+        set
+          ..add(DeviceParameter.volume(m.channel, m.io))
+          ..add(DeviceParameter.mute(m.channel, m.io));
+        for (final slot in {...cur.peqBands.keys, ...sg.peqBands.keys}) {
+          set.add(DeviceParameter.filterBand(m.channel, m.io, slot));
+        }
+      }
+    }
+    var values = 0;
+    var amps = 0;
+    for (final a in show.amps) {
+      final snap = scene.amps[a.id];
+      final cur = _current(a);
+      if (snap == null || cur == null || snap.platform != a.platform) continue;
+      final d = ShowDiff.compare(snap, cur);
+      final skip = explained[a.id] ?? const <DeviceParameter>{};
+      final n =
+          d.parameters
+              .where(
+                (p) =>
+                    !p.notTaken &&
+                    p.parameter != DeviceParameter.sceneName &&
+                    !skip.contains(p.parameter),
+              )
+              .length +
+          d.otherFields.where((f) => !f.notTaken).length;
+      if (n > 0) {
+        values += n;
+        amps++;
+      }
+    }
+    return SceneDifference(
+      groups: changes.length,
+      groupLevelsOnly: changes.every((g) => g.toMuted == null && !g.peqChanged),
+      values: values,
+      amps: amps,
+    );
+  }
+
   /// What recalling [sceneId] would do.
   SceneRecallPreview? preview(String sceneId) {
     final s = scene(sceneId);
@@ -417,18 +510,20 @@ class SceneController extends ChangeNotifier {
     final now = {for (final g in session()?.show.groups ?? const <ShowGroup>[]) g.id: g};
     return [
       for (final g in scene.groups)
-        if (now[g.id] case final cur?)
-          SceneGroupChange(
-            name: cur.name,
-            fromDb: (cur.volumeOffsetDb - g.volumeOffsetDb).abs() >= 0.05
-                ? cur.volumeOffsetDb
-                : null,
-            toDb: (cur.volumeOffsetDb - g.volumeOffsetDb).abs() >= 0.05 ? g.volumeOffsetDb : null,
-            fromMuted: cur.muted != g.muted ? cur.muted : null,
-            toMuted: cur.muted != g.muted ? g.muted : null,
-            peqChanged: !_sameBands(cur, g),
-          ),
+        if (now[g.id] case final cur?) _groupChange(cur, g),
     ];
+  }
+
+  static SceneGroupChange _groupChange(ShowGroup cur, ShowGroup g) {
+    final level = (cur.volumeOffsetDb - g.volumeOffsetDb).abs() >= 0.05;
+    return SceneGroupChange(
+      name: cur.name,
+      fromDb: level ? cur.volumeOffsetDb : null,
+      toDb: level ? g.volumeOffsetDb : null,
+      fromMuted: cur.muted != g.muted ? cur.muted : null,
+      toMuted: cur.muted != g.muted ? g.muted : null,
+      peqChanged: !_sameBands(cur, g),
+    );
   }
 
   static bool _sameBands(ShowGroup a, ShowGroup b) {
@@ -617,6 +712,7 @@ class SceneController extends ChangeNotifier {
     _busyScene = s.id;
     _changed();
     final previous = <String, Uint8List>{};
+    final previousActive = show.activeScene;
     try {
       for (final p in plan.reached) {
         final a = show.ampOrNull(p.ampId);
@@ -628,6 +724,9 @@ class SceneController extends ChangeNotifier {
       ]);
       _applyGroups(s);
       _capture();
+      if (results.isEmpty || results.any((r) => r.ok)) {
+        show.activeScene = ActiveSceneRecord(sceneId: s.id, since: _clock());
+      }
       return _finish(
         SceneOutcome(
           operation: SceneOperation.recall,
@@ -636,6 +735,7 @@ class SceneController extends ChangeNotifier {
           slot: s.slot,
           amps: results,
           previous: previous,
+          previousActive: previousActive,
         ),
       );
     } finally {
@@ -755,6 +855,8 @@ class SceneController extends ChangeNotifier {
           if (show.ampOrNull(e.key) case final a?) _restoreOne(f, a, e.value),
       ]);
       _capture();
+      final back = last.previousActive;
+      show.activeScene = back != null && scene(back.sceneId) != null ? back : null;
       return _finish(
         SceneOutcome(
           operation: SceneOperation.restore,
