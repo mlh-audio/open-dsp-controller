@@ -4301,5 +4301,100 @@
       }
     }
   },
-  "outViewLabel": "View"
+  "outViewLabel": "View",
+  "firInfoLine": "{taps} taps · {ms} ms long · stored in the amp",
+  "@firInfoLine": {
+    "placeholders": {
+      "taps": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "firTapsUnverified": "How exactly the amp uses the taps is not yet checked on an amp.",
+  "legendFir": "FIR",
+  "legendWholeChannelFir": "whole channel (crossover, PEQ, FIR)",
+  "firGraphSemantics": "FIR curve of {channel}, {name}, computed",
+  "@firGraphSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firViewSemantics": "{view} of the FIR of {channel}, computed",
+  "@firViewSemantics": {
+    "placeholders": {
+      "view": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firStatusMatches": "Read back: matches the file",
+  "firStatusRead": "Read from the amp",
+  "firOffTitle": "Switch off the FIR of {channel}?",
+  "@firOffTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "firOffWarn": "“{name}” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.",
+  "@firOffWarn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firOffHold": "Hold 2 s: Switch off",
+  "firRemoveHold": "Hold 2 s: Remove",
+  "firOffFooter": "The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.",
+  "firSceneNote": "The FIR is stored in the amp. The amp's scenes do not change it.",
+  "firSceneNoteManaged": "The FIR is stored in the amp. The amp's scenes do not change it; the show file takes it along.",
+  "firSceneNoteUnmanaged": "The FIR is stored in the amp. The amp's scenes do not change it, and this show file does not take this amp's FIR along.",
+  "firMaxBoostLabel": "Largest boost",
+  "firMaxBoost": "{db} dB at {freq}",
+  "@firMaxBoost": {
+    "placeholders": {
+      "db": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "firNameLabel": "Name in the amp",
+  "firNameHint": "at most 32 characters",
+  "firBoostWarn": "This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.",
+  "firBoostHold": "Hold 2 s: Load",
+  "problemChDeqActiveTitle": "Dyn. EQ on",
+  "problemChDeqActiveCause": "The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.",
+  "problemChDeqActiveAction": "If you do not need it, switch it off on the “Dyn. EQ” page of the output.",
+  "chainDeqOn": "on · unchecked",
+  "deqSummaryOn": "on · effect not checked",
+  "deqOnInAmp": "switched on in the amp",
+  "deqOffInAmp": "off (factory state)",
+  "deqWarn": "What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.",
+  "deqTurnOff": "Switch off",
+  "deqReadTitle": "Read from the amp",
+  "deqBandsLabel": "Bands",
+  "deqCrossoversLabel": "Crossover frequencies",
+  "deqCurveLabel": "Curve per band",
+  "deqCurveUnknown": "Meaning unknown",
+  "deqUnverifiedNote": "The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer's amp software does not show it for this model.",
+  "deqNoteFactory": "The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.",
+  "deqNoteOff": "Switching off is instant and can be undone. Afterwards the block disappears from the chain.",
+  "deqNoteProblems": "Also listed under Problems, so it stands out at the soundcheck.",
+  "deqNoteRaw": "All raw values: Settings › Show unchecked functions."
 }

@@ -9464,6 +9464,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View'**
   String get outViewLabel;
+
+  /// No description provided for @firInfoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{taps} taps · {ms} ms long · stored in the amp'**
+  String firInfoLine(int taps, String ms);
+
+  /// No description provided for @firTapsUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'How exactly the amp uses the taps is not yet checked on an amp.'**
+  String get firTapsUnverified;
+
+  /// No description provided for @legendFir.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR'**
+  String get legendFir;
+
+  /// No description provided for @legendWholeChannelFir.
+  ///
+  /// In en, this message translates to:
+  /// **'whole channel (crossover, PEQ, FIR)'**
+  String get legendWholeChannelFir;
+
+  /// No description provided for @firGraphSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR curve of {channel}, {name}, computed'**
+  String firGraphSemantics(String channel, String name);
+
+  /// No description provided for @firViewSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{view} of the FIR of {channel}, computed'**
+  String firViewSemantics(String view, String channel);
+
+  /// No description provided for @firStatusMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Read back: matches the file'**
+  String get firStatusMatches;
+
+  /// No description provided for @firStatusRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the amp'**
+  String get firStatusRead;
+
+  /// No description provided for @firOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off the FIR of {channel}?'**
+  String firOffTitle(String channel);
+
+  /// No description provided for @firOffWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.'**
+  String firOffWarn(String name);
+
+  /// No description provided for @firOffHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Switch off'**
+  String get firOffHold;
+
+  /// No description provided for @firRemoveHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Remove'**
+  String get firRemoveHold;
+
+  /// No description provided for @firOffFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.'**
+  String get firOffFooter;
+
+  /// No description provided for @firSceneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is stored in the amp. The amp\'s scenes do not change it.'**
+  String get firSceneNote;
+
+  /// No description provided for @firSceneNoteManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is stored in the amp. The amp\'s scenes do not change it; the show file takes it along.'**
+  String get firSceneNoteManaged;
+
+  /// No description provided for @firSceneNoteUnmanaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is stored in the amp. The amp\'s scenes do not change it, and this show file does not take this amp\'s FIR along.'**
+  String get firSceneNoteUnmanaged;
+
+  /// No description provided for @firMaxBoostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest boost'**
+  String get firMaxBoostLabel;
+
+  /// No description provided for @firMaxBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'{db} dB at {freq}'**
+  String firMaxBoost(String db, String freq);
+
+  /// No description provided for @firNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the amp'**
+  String get firNameLabel;
+
+  /// No description provided for @firNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'at most 32 characters'**
+  String get firNameHint;
+
+  /// No description provided for @firBoostWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.'**
+  String get firBoostWarn;
+
+  /// No description provided for @firBoostHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: Load'**
+  String get firBoostHold;
+
+  /// No description provided for @problemChDeqActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dyn. EQ on'**
+  String get problemChDeqActiveTitle;
+
+  /// No description provided for @problemChDeqActiveCause.
+  ///
+  /// In en, this message translates to:
+  /// **'The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.'**
+  String get problemChDeqActiveCause;
+
+  /// No description provided for @problemChDeqActiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not need it, switch it off on the “Dyn. EQ” page of the output.'**
+  String get problemChDeqActiveAction;
+
+  /// No description provided for @chainDeqOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on · unchecked'**
+  String get chainDeqOn;
+
+  /// No description provided for @deqSummaryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on · effect not checked'**
+  String get deqSummaryOn;
+
+  /// No description provided for @deqOnInAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'switched on in the amp'**
+  String get deqOnInAmp;
+
+  /// No description provided for @deqOffInAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'off (factory state)'**
+  String get deqOffInAmp;
+
+  /// No description provided for @deqWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.'**
+  String get deqWarn;
+
+  /// No description provided for @deqTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off'**
+  String get deqTurnOff;
+
+  /// No description provided for @deqReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the amp'**
+  String get deqReadTitle;
+
+  /// No description provided for @deqBandsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands'**
+  String get deqBandsLabel;
+
+  /// No description provided for @deqCrossoversLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover frequencies'**
+  String get deqCrossoversLabel;
+
+  /// No description provided for @deqCurveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Curve per band'**
+  String get deqCurveLabel;
+
+  /// No description provided for @deqCurveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning unknown'**
+  String get deqCurveUnknown;
+
+  /// No description provided for @deqUnverifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer\'s amp software does not show it for this model.'**
+  String get deqUnverifiedNote;
+
+  /// No description provided for @deqNoteFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.'**
+  String get deqNoteFactory;
+
+  /// No description provided for @deqNoteOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching off is instant and can be undone. Afterwards the block disappears from the chain.'**
+  String get deqNoteOff;
+
+  /// No description provided for @deqNoteProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Also listed under Problems, so it stands out at the soundcheck.'**
+  String get deqNoteProblems;
+
+  /// No description provided for @deqNoteRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'All raw values: Settings › Show unchecked functions.'**
+  String get deqNoteRaw;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

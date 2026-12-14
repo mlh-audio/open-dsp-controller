@@ -6035,4 +6035,150 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get outViewLabel => 'Ansicht';
+
+  @override
+  String firInfoLine(int taps, String ms) {
+    return '$taps Taps · $ms ms lang · im Amp gespeichert';
+  }
+
+  @override
+  String get firTapsUnverified =>
+      'Wie der Amp die Taps genau verwendet, ist noch nicht am Amp geprüft.';
+
+  @override
+  String get legendFir => 'FIR';
+
+  @override
+  String get legendWholeChannelFir => 'ganzer Kanal (Weiche, PEQ, FIR)';
+
+  @override
+  String firGraphSemantics(String channel, String name) {
+    return 'FIR-Kurve von $channel, $name, berechnet';
+  }
+
+  @override
+  String firViewSemantics(String view, String channel) {
+    return '$view des FIR von $channel, berechnet';
+  }
+
+  @override
+  String get firStatusMatches => 'Zurückgelesen: stimmt mit der Datei überein';
+
+  @override
+  String get firStatusRead => 'Vom Amp gelesen';
+
+  @override
+  String firOffTitle(String channel) {
+    return 'FIR von $channel ausschalten?';
+  }
+
+  @override
+  String firOffWarn(String name) {
+    return '„$name“ ist gerade aktiv. Enthält der FIR eine Schutzfilterung für den Lautsprecher, fällt sie weg und der Klang ändert sich hörbar.';
+  }
+
+  @override
+  String get firOffHold => '2 s halten: Ausschalten';
+
+  @override
+  String get firRemoveHold => '2 s halten: Entfernen';
+
+  @override
+  String get firOffFooter =>
+      'Gilt genauso für „Entfernen“. Esc bricht ab, die Eingabetaste löst nichts aus. Einschalten geht sofort.';
+
+  @override
+  String get firSceneNote => 'Der FIR liegt im Amp. Szenen im Amp ändern ihn nicht.';
+
+  @override
+  String get firSceneNoteManaged =>
+      'Der FIR liegt im Amp. Szenen im Amp ändern ihn nicht; die Show-Datei nimmt ihn mit.';
+
+  @override
+  String get firSceneNoteUnmanaged =>
+      'Der FIR liegt im Amp. Szenen im Amp ändern ihn nicht, und diese Show-Datei nimmt die FIR dieses Amps nicht mit.';
+
+  @override
+  String get firMaxBoostLabel => 'Größte Anhebung';
+
+  @override
+  String firMaxBoost(String db, String freq) {
+    return '$db dB bei $freq';
+  }
+
+  @override
+  String get firNameLabel => 'Name im Amp';
+
+  @override
+  String get firNameHint => 'höchstens 32 Zeichen';
+
+  @override
+  String get firBoostWarn =>
+      'Dieser FIR hebt um mehr als 6 dB an. Ist die Datei nicht für diesen Lautsprecher gedacht, kann das ihn überlasten.';
+
+  @override
+  String get firBoostHold => '2 s halten: Laden';
+
+  @override
+  String get problemChDeqActiveTitle => 'Dyn. EQ an';
+
+  @override
+  String get problemChDeqActiveCause =>
+      'Der Dyn. EQ dieses Ausgangs ist eingeschaltet. Was er mit dem Signal macht, ist an keinem Amp geprüft.';
+
+  @override
+  String get problemChDeqActiveAction =>
+      'Brauchst du ihn nicht, schalte ihn auf der Seite „Dyn. EQ“ des Ausgangs aus.';
+
+  @override
+  String get chainDeqOn => 'an · ungeprüft';
+
+  @override
+  String get deqSummaryOn => 'an · Wirkung nicht geprüft';
+
+  @override
+  String get deqOnInAmp => 'im Amp eingeschaltet';
+
+  @override
+  String get deqOffInAmp => 'aus (Werkszustand)';
+
+  @override
+  String get deqWarn =>
+      'Was dieser Block mit dem Signal macht, ist an keinem Amp geprüft. Er kann den Ausgang leiser machen, ohne dass man es hier sieht.';
+
+  @override
+  String get deqTurnOff => 'Ausschalten';
+
+  @override
+  String get deqReadTitle => 'Aus dem Amp gelesen';
+
+  @override
+  String get deqBandsLabel => 'Bänder';
+
+  @override
+  String get deqCrossoversLabel => 'Trennfrequenzen';
+
+  @override
+  String get deqCurveLabel => 'Kennlinie je Band';
+
+  @override
+  String get deqCurveUnknown => 'Bedeutung unbekannt';
+
+  @override
+  String get deqUnverifiedNote =>
+      'Die Werte speichert der Amp. Was sie bewirken und wo der Block im Signalweg sitzt, ist noch nicht am Amp geprüft. Die Amp-Software des Herstellers zeigt ihn bei diesem Modell nicht an.';
+
+  @override
+  String get deqNoteFactory =>
+      'Ab Werk ist der Dyn. EQ aus. Eingeschaltet wird er zum Beispiel durch eine geladene Datei oder eine andere Software.';
+
+  @override
+  String get deqNoteOff =>
+      'Ausschalten geht sofort und lässt sich rückgängig machen. Danach verschwindet der Block aus der Kette.';
+
+  @override
+  String get deqNoteProblems => 'Steht auch unter Probleme, damit er beim Soundcheck auffällt.';
+
+  @override
+  String get deqNoteRaw => 'Alle Rohwerte: Einstellungen › Ungeprüfte Funktionen anzeigen.';
 }

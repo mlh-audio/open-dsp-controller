@@ -14,6 +14,7 @@ import '../widgets/app_dialog.dart';
 import '../widgets/block_chain.dart';
 import '../widgets/channel_bar.dart';
 import '../widgets/channel_copy.dart';
+import '../widgets/deq_page.dart';
 import '../widgets/device_panel.dart';
 import '../widgets/dynamics_panels.dart';
 import '../widgets/eq/eq_editor.dart';
@@ -156,7 +157,11 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
       );
     }
     final ref = widget.channel;
-    final block = widget.block;
+    // The dynamic EQ follows the amp (DECISIONS 4e): switched off here, the
+    // block leaves the chain at once and the channel's first page opens.
+    final block = widget.block == ChainBlock.dynamicEq && !_dynamicEqFor(device, ref)
+        ? ChainBlock.defaultOf(ref)
+        : widget.block;
     // Not lazy: the page is short, and every control stays built (keys
     // reachable for tests and keyboard focus order).
     return SingleChildScrollView(
@@ -327,6 +332,14 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
     );
   }
 
+  /// The dynamic EQ block shows (DECISIONS 4e). Computed here from the
+  /// live read-back, so switching it off removes the block at once.
+  bool _dynamicEqFor(FleetDevice device, WorkspaceChannel ref) => ChainBlock.showsDynamicEq(
+    device,
+    ref,
+    unconfirmed: widget.controller.settings.showUnconfirmedFunctions,
+  );
+
   List<Widget> _channelPage(
     BuildContext context,
     Fleet fleet,
@@ -363,7 +376,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           onOpen: widget.onBlock,
           onOpenMatrix: () => widget.onMatrix?.call(ref),
           onOpenChannel: widget.onSelect,
-          dynamicEq: widget.dynamicEq,
+          dynamicEq: _dynamicEqFor(device, ref),
           locked: locked,
         );
         // Outputs: the speaker preset bar under the chain, on every output
@@ -458,7 +471,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
       case ChainBlock.noiseGate:
         return GatePage(fleet: fleet, device: device, output: ref.index);
       case ChainBlock.dynamicEq:
-        return DynamicEqPanel(fleet: fleet, device: device, output: ref.index);
+        return DeqPage(
+          fleet: fleet,
+          device: device,
+          output: ref.index,
+          unconfirmed: widget.controller.settings.showUnconfirmedFunctions,
+        );
       case ChainBlock.limiter:
         return LimiterPanel(
           fleet: fleet,
@@ -483,7 +501,11 @@ extension on _ChannelWorkspaceScreenState {
 }
 
 /// Blocks whose page draws its own header and cards (no outer panel).
-bool _ownCards(ChainBlock b) => b == ChainBlock.source || b == ChainBlock.noiseGate;
+bool _ownCards(ChainBlock b) =>
+    b == ChainBlock.source ||
+    b == ChainBlock.noiseGate ||
+    b == ChainBlock.fir ||
+    b == ChainBlock.dynamicEq;
 
 bool _isEq(ChainBlock b) => b == ChainBlock.hpLp || b == ChainBlock.peq;
 

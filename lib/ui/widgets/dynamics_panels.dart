@@ -885,11 +885,15 @@ class DynamicEqPanel extends StatelessWidget {
     required this.fleet,
     required this.device,
     required this.output,
+    this.withToggle = true,
   });
 
   final Fleet fleet;
   final FleetDevice device;
   final int output;
+
+  /// The on/off switch (off when the Dyn. EQ page shows its own).
+  final bool withToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -942,23 +946,25 @@ class DynamicEqPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BlockNote(l10n.deqUnconfirmed, icon: Icons.science_outlined, color: t.unverified),
-        const SizedBox(height: AppSpace.s),
-        Row(
-          children: [
-            SyncToggle(
-              valueOnly: true,
-              key: AppKeys.deqActive(host, output),
-              label: l10n.blockDynamicEq,
-              semanticLabel: l10n.channelField(number, l10n.blockDynamicEq),
-              value: byp == null ? null : !byp,
-              state: device.stateOf(bypass),
-              onText: l10n.limiterActive,
-              offText: l10n.limiterBypassed,
-              enabled: device.canWrite(bypass),
-              onChanged: (on) => fleet.setParameter(host, bypass, !on),
-            ),
-          ],
-        ),
+        if (withToggle) ...[
+          const SizedBox(height: AppSpace.s),
+          Row(
+            children: [
+              SyncToggle(
+                valueOnly: true,
+                key: AppKeys.deqActive(host, output),
+                label: l10n.blockDynamicEq,
+                semanticLabel: l10n.channelField(number, l10n.blockDynamicEq),
+                value: byp == null ? null : !byp,
+                state: device.stateOf(bypass),
+                onText: l10n.limiterActive,
+                offText: l10n.limiterBypassed,
+                enabled: device.canWrite(bypass),
+                onChanged: (on) => fleet.setParameter(host, bypass, !on),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: AppSpace.s),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

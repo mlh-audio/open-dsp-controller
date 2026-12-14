@@ -6,6 +6,8 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -715,6 +717,70 @@ void main() {
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_fir_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'fir load boost $tag',
+      (h) async {
+        // Load dialog with a file that boosts > 6 dB: orange, 2 s hold (mac_44b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        final taps = List<double>.generate(48, (i) => i == 0 ? 1.0 : (i < 24 ? 0.09 : 0.0));
+        (h.controller.firFiles as MemoryFirFileSource).next = PickedFile(
+          'sub18_v3.txt',
+          Uint8List.fromList(utf8.encode(taps.join('\n'))),
+        );
+        await h.tap(find.byKey(AppKeys.firLoad));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/fir_load_boost_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'fir off ask $tag',
+      (h) async {
+        // Switching an active FIR off: level 3 (mac_44c).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        await h.tap(find.byKey(AppKeys.firBypass));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/fir_off_ask_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace deq $tag',
+      (h) async {
+        // Dyn. EQ reported on by the amp: warn block and page (mac_45).
+        final host = DemoFleet.hosts[3];
+        unawaited(
+          h.controller.fleet!.setParameter(
+            host,
+            DeviceParameter.deq(ParameterKind.deqBypass, 0),
+            false,
+          ),
+        );
+        await h.settle(const Duration(seconds: 1));
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.block('dynamiceq')));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_deq_$tag.png'),
         );
       },
       settings: settings,

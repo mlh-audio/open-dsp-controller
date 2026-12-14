@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show FilledButton;
@@ -65,6 +67,37 @@ void main() {
       await h.tap(find.byKey(AppKeys.openChannel(older, 0)));
       expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'older platform');
     }, settings: const AppSettings(language: AppLanguage.english, showUnconfirmedFunctions: true));
+
+    testApp('dynamic EQ switched on in the amp: warn block, problem, switch off (DECISIONS 4e)', (
+      h,
+    ) async {
+      final bypass = DeviceParameter.deq(ParameterKind.deqBypass, 0);
+      await h.tap(find.byKey(AppKeys.openChannel(newer, 0)));
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'factory: off');
+      // Something else (a file, other software) switched it on.
+      unawaited(h.controller.fleet!.setParameter(newer, bypass, false));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsOneWidget);
+      expect(find.text('on · unchecked'), findsOneWidget);
+      expect(
+        h.controller.problems.current.where((p) => p.problem.code == ProblemCode.chDeqActive),
+        hasLength(1),
+      );
+      await h.tap(find.byKey(AppKeys.block('dynamiceq')));
+      expect(find.byKey(AppKeys.deqWarn(newer, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.deqPanel), findsNothing, reason: 'raw values only via settings');
+      expect(find.text('on · effect not checked'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.deqTurnOff(newer, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(bypass.decode(h.demo.amp(newer).image), isTrue);
+      expect(find.byKey(AppKeys.block('dynamiceq')), findsNothing, reason: 'leaves the chain');
+      expect(find.byKey(AppKeys.block('noisegate')), findsOneWidget);
+      h.controller.problems.refresh();
+      expect(
+        h.controller.problems.current.where((p) => p.problem.code == ProblemCode.chDeqActive),
+        isEmpty,
+      );
+    });
   });
 
   group('limiter panel', () {

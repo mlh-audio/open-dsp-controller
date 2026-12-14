@@ -313,6 +313,14 @@ abstract final class AppKeys {
 
   /// FIR panel (outputs, U4 part 2, spec 5.4).
   static const firPanel = ValueKey('fir_panel');
+  static const firMore = ValueKey('btn_fir_more');
+  static const firView = ValueKey('fir_view');
+  static const firViewResponse = ValueKey('fir_view_response');
+  static const firViewPhase = ValueKey('fir_view_phase');
+  static const firViewDelay = ValueKey('fir_view_delay');
+  static const firOffDialog = ValueKey('fir_off_dialog');
+  static const firDialogBoost = ValueKey('fir_dialog_boost');
+  static const firBoostHold = ValueKey('btn_fir_boost_hold');
   static const firName = ValueKey('fir_name');
   static const firInfo = ValueKey('fir_info');
   static const firCurve = ValueKey('fir_curve');
@@ -415,6 +423,8 @@ abstract final class AppKeys {
   static const outputModeCancel = ValueKey('btn_out_mode_cancel');
   static const deqPanel = ValueKey('deq_panel');
   static ValueKey<String> deqActive(String host, int ch) => ValueKey('deq_on_${host}_$ch');
+  static ValueKey<String> deqWarn(String host, int ch) => ValueKey('deq_warn_${host}_$ch');
+  static ValueKey<String> deqTurnOff(String host, int ch) => ValueKey('btn_deq_off_${host}_$ch');
   static ValueKey<String> deqField(String host, int ch, String kind, int band) =>
       ValueKey('deq_${kind}_${host}_${ch}_$band');
   static ValueKey<String> deviceSelect(String host) => ValueKey('ws_sel_${host}_device');

@@ -81,10 +81,21 @@ enum ChainBlock {
       ? const [source, hpLp, peq, matrix]
       : [matrix, noiseGate, hpLp, peq, fir, if (dynamicEq) ChainBlock.dynamicEq, limiter, output];
 
-  /// The dynamic EQ block shows on [device] (newer platform) when the user
-  /// enabled unconfirmed functions.
-  static bool showsDynamicEq(FleetDevice? device, {required bool unconfirmed}) =>
-      unconfirmed && device?.generation == PlatformGeneration.v119;
+  /// The dynamic EQ block shows on [device] (newer platform) for output
+  /// [channel] when the amp reports it on, or when the user enabled
+  /// unconfirmed functions (DECISIONS 4e: off = no block, no page).
+  static bool showsDynamicEq(
+    FleetDevice? device,
+    WorkspaceChannel channel, {
+    required bool unconfirmed,
+  }) {
+    if (device?.generation != PlatformGeneration.v119 || channel.isInput) return false;
+    return unconfirmed || dynamicEqOn(device!, channel.index);
+  }
+
+  /// The amp reports the dynamic EQ of output [ch] on (factory: off).
+  static bool dynamicEqOn(FleetDevice device, int ch) =>
+      device.value(DeviceParameter.deq(ParameterKind.deqBypass, ch)) == false;
 
   /// The block that opens first: the first processing block of the chain
   /// (the matrix junction is a menu, not a page).
@@ -221,6 +232,10 @@ class ChainSummary {
       (b == ChainBlock.hpLp || b == ChainBlock.peq) &&
       device.value(DeviceParameter.channelBypass(channel.index, channel.io)) == true;
 
+  /// Summary in the warning colour: Weiche/PEQ bypassed, dynamic EQ on.
+  bool warn(ChainBlock b) =>
+      bypassed(b) || (b == ChainBlock.dynamicEq && ChainBlock.dynamicEqOn(device, channel.index));
+
   String summary(ChainBlock b) {
     final l = _l10n;
     final ch = channel.index;
@@ -262,7 +277,7 @@ class ChainSummary {
         return thr == null ? l.valueOn : '${l.valueOn} · ${_num(thr.toDouble())} dB';
       case ChainBlock.dynamicEq:
         final bypassed = device.value(DeviceParameter.deq(ParameterKind.deqBypass, ch)) as bool?;
-        return bypassed == null ? '–' : (bypassed ? l.chainFirBypassed : l.chainFirActive);
+        return bypassed == null ? '–' : (bypassed ? l.valueOff : l.chainDeqOn);
       case ChainBlock.limiter:
         String one(ParameterKind thr, ParameterKind byp) {
           final v = device.value(DeviceParameter.limiter(thr, ch)) as double?;
@@ -352,7 +367,7 @@ class BlockChainRow extends StatelessWidget {
         icon: b.icon,
         title: sum.title(b),
         summary: sum.summary(b),
-        warn: sum.bypassed(b),
+        warn: sum.warn(b),
         state: sum.state(b),
         selected: b == open,
         locked: locked.contains(b),
@@ -527,7 +542,7 @@ class BlockTile extends StatelessWidget {
     this.warn = false,
   });
 
-  /// Summary in the warning colour (Weiche/PEQ bypassed).
+  /// Summary in the warning colour (Weiche/PEQ bypassed, dynamic EQ on).
   final bool warn;
 
   final IconData? icon;

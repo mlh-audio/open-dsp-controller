@@ -6009,4 +6009,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outViewLabel => 'View';
+
+  @override
+  String firInfoLine(int taps, String ms) {
+    return '$taps taps · $ms ms long · stored in the amp';
+  }
+
+  @override
+  String get firTapsUnverified => 'How exactly the amp uses the taps is not yet checked on an amp.';
+
+  @override
+  String get legendFir => 'FIR';
+
+  @override
+  String get legendWholeChannelFir => 'whole channel (crossover, PEQ, FIR)';
+
+  @override
+  String firGraphSemantics(String channel, String name) {
+    return 'FIR curve of $channel, $name, computed';
+  }
+
+  @override
+  String firViewSemantics(String view, String channel) {
+    return '$view of the FIR of $channel, computed';
+  }
+
+  @override
+  String get firStatusMatches => 'Read back: matches the file';
+
+  @override
+  String get firStatusRead => 'Read from the amp';
+
+  @override
+  String firOffTitle(String channel) {
+    return 'Switch off the FIR of $channel?';
+  }
+
+  @override
+  String firOffWarn(String name) {
+    return '“$name” is active right now. If the FIR contains protective filtering for the speaker, it is gone and the sound changes audibly.';
+  }
+
+  @override
+  String get firOffHold => 'Hold 2 s: Switch off';
+
+  @override
+  String get firRemoveHold => 'Hold 2 s: Remove';
+
+  @override
+  String get firOffFooter =>
+      'The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.';
+
+  @override
+  String get firSceneNote => 'The FIR is stored in the amp. The amp\'s scenes do not change it.';
+
+  @override
+  String get firSceneNoteManaged =>
+      'The FIR is stored in the amp. The amp\'s scenes do not change it; the show file takes it along.';
+
+  @override
+  String get firSceneNoteUnmanaged =>
+      'The FIR is stored in the amp. The amp\'s scenes do not change it, and this show file does not take this amp\'s FIR along.';
+
+  @override
+  String get firMaxBoostLabel => 'Largest boost';
+
+  @override
+  String firMaxBoost(String db, String freq) {
+    return '$db dB at $freq';
+  }
+
+  @override
+  String get firNameLabel => 'Name in the amp';
+
+  @override
+  String get firNameHint => 'at most 32 characters';
+
+  @override
+  String get firBoostWarn =>
+      'This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.';
+
+  @override
+  String get firBoostHold => 'Hold 2 s: Load';
+
+  @override
+  String get problemChDeqActiveTitle => 'Dyn. EQ on';
+
+  @override
+  String get problemChDeqActiveCause =>
+      'The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.';
+
+  @override
+  String get problemChDeqActiveAction =>
+      'If you do not need it, switch it off on the “Dyn. EQ” page of the output.';
+
+  @override
+  String get chainDeqOn => 'on · unchecked';
+
+  @override
+  String get deqSummaryOn => 'on · effect not checked';
+
+  @override
+  String get deqOnInAmp => 'switched on in the amp';
+
+  @override
+  String get deqOffInAmp => 'off (factory state)';
+
+  @override
+  String get deqWarn =>
+      'What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.';
+
+  @override
+  String get deqTurnOff => 'Switch off';
+
+  @override
+  String get deqReadTitle => 'Read from the amp';
+
+  @override
+  String get deqBandsLabel => 'Bands';
+
+  @override
+  String get deqCrossoversLabel => 'Crossover frequencies';
+
+  @override
+  String get deqCurveLabel => 'Curve per band';
+
+  @override
+  String get deqCurveUnknown => 'Meaning unknown';
+
+  @override
+  String get deqUnverifiedNote =>
+      'The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer\'s amp software does not show it for this model.';
+
+  @override
+  String get deqNoteFactory =>
+      'The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.';
+
+  @override
+  String get deqNoteOff =>
+      'Switching off is instant and can be undone. Afterwards the block disappears from the chain.';
+
+  @override
+  String get deqNoteProblems => 'Also listed under Problems, so it stands out at the soundcheck.';
+
+  @override
+  String get deqNoteRaw => 'All raw values: Settings › Show unchecked functions.';
 }

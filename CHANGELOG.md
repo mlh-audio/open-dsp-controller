@@ -8,6 +8,35 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R8a: output FIR page and Dyn. EQ only when on
+
+Design v4 step R8, part a (DECISIONS 4d, 4e; mockups mac_44, mac_44b,
+mac_44c, mac_45, ipad_34, ipad_35).
+
+#### Added
+- FIR page: page header "FIR  name · an" with Frequenzgang / Phase /
+  Laufzeit; a card with the on/off switch, name, "512 Taps · 10,7 ms lang ·
+  im Amp gespeichert", the read-back status and "Datei laden …",
+  "Entfernen", "…" (Zurücklesen, Vorherigen laden). Curve computed from the
+  taps with the whole channel faint behind it.
+- Notes on where the FIR lives: scenes in the amp do not change it; whether
+  this show file takes the amp's FIR along is said per amp.
+- Switching an active FIR off or removing it is a level 3 question (2 s
+  hold in red, one sentence on the consequence); switching on is instant.
+- Load dialog: file curve with axes, "Größte Anhebung" with frequency;
+  more than +6 dB is shown orange with a sentence and loads only with a
+  2 s hold (Marvin, 2026-12-14). "Name im Amp" with "höchstens 32 Zeichen".
+- Dyn. EQ: the block shows only when the amp reports it on (or with
+  "Ungeprüfte Funktionen anzeigen"), in the warning colour "an ·
+  ungeprüft". Its page: switch, warning with "Ausschalten" (instant, one
+  undo step), what was read from the amp (bands, crossover frequencies,
+  curve meaning unknown). New problem `CH_DEQ_ACTIVE` lists it under
+  Probleme. Raw editor only with the setting.
+- Shared `DangerDialog` (level 3) and `PageSwitch`.
+
+#### Changed
+- Demo amps start with the Dyn. EQ in the factory state (off).
+
 ### R7b: output Weiche and PEQ pages
 
 Design v4 step R7, part b (DECISIONS 4b, 4c; mockups mac_42, mac_42b,

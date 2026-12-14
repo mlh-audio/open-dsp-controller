@@ -134,6 +134,9 @@ enum ProblemCode {
   /// Open load on a channel that drove a load earlier in this session
   /// (design v4 9): a speaker or cable was lost, not a spare output.
   chLoadLost('CH_LOAD_LOST', ProblemScope.channel, ProblemSeverity.warning),
+  /// The dynamic EQ of an output is on (factory: off); what it does is not
+  /// checked on an amp (DECISIONS 4e).
+  chDeqActive('CH_DEQ_ACTIVE', ProblemScope.channel, ProblemSeverity.warning),
   chClip('CH_CLIP', ProblemScope.channel, ProblemSeverity.warning),
   chLimiting('CH_LIMITING', ProblemScope.channel, ProblemSeverity.info),
   chUnknown('CH_UNKNOWN', ProblemScope.channel, ProblemSeverity.info, report: true),
