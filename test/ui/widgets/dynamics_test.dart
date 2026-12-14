@@ -153,13 +153,17 @@ void main() {
     });
   });
 
-  group('noise gate panel', () {
+  group('gate page (design v4, DECISIONS 4a)', () {
     testApp('older platform: on/off only, threshold fixed', (h) async {
       await open(h, older, 2, ChainBlock.noiseGate);
       final amp = h.demo.amp(older);
       final gate = DeviceParameter.noiseGate(2);
       expect(gate.decode(amp.image), isTrue);
       expect(find.byKey(AppKeys.noiseGateThreshold(older, 2)), findsNothing);
+      expect(find.byKey(AppKeys.noiseGateSlider(older, 2)), findsNothing);
+      expect(find.byKey(AppKeys.noiseGateFixed(older, 2)), findsOneWidget);
+      // A top (no low-pass): no sub hint.
+      expect(find.byKey(AppKeys.gateSubHint(older, 2)), findsNothing);
       await h.tap(find.byKey(AppKeys.noiseGate(older, 2)));
       await h.settle(const Duration(seconds: 1));
       expect(gate.decode(amp.image), isFalse);
@@ -175,6 +179,29 @@ void main() {
       final p = DeviceParameter.noiseGateThreshold(0);
       expect(p.decode(h.demo.amp(newer).image), -60);
       expect(h.device(newer).stateOf(p), ParameterSyncState.confirmed);
+      expect(find.byKey(AppKeys.noiseGateSlider(newer, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.noiseGateFixed(newer, 0)), findsNothing);
+    });
+
+    testApp('sub with the gate on: hint, "Gate ausschalten" switches it off (undo)', (h) async {
+      // Sub L of the first amp: low-pass 100 Hz, gate off in the demo.
+      await open(h, older, 0, ChainBlock.noiseGate);
+      expect(find.byKey(AppKeys.gateSubHint(older, 0)), findsNothing);
+      await h.tap(find.byKey(AppKeys.noiseGate(older, 0)));
+      await h.settle(const Duration(seconds: 1));
+      final gate = DeviceParameter.noiseGate(0);
+      final amp = h.demo.amp(older);
+      expect(gate.decode(amp.image), isTrue);
+      expect(find.byKey(AppKeys.gateSubHint(older, 0)), findsOneWidget);
+      expect(find.textContaining('low-pass at 100 Hz'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.gateTurnOff(older, 0)));
+      await h.settle(const Duration(seconds: 1));
+      expect(gate.decode(amp.image), isFalse);
+      expect(find.byKey(AppKeys.gateSubHint(older, 0)), findsNothing);
+      // One undo step back to on.
+      await h.tap(find.byKey(AppKeys.undo));
+      await h.settle(const Duration(seconds: 1));
+      expect(gate.decode(amp.image), isTrue);
     });
   });
 

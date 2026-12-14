@@ -5405,4 +5405,45 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dangerFooter =>
       'Esc bricht ab. Die Eingabetaste löst nichts aus. Wieder einschalten geht jederzeit sofort.';
+
+  @override
+  String gateSummary(String value) {
+    return 'Schwelle $value dB';
+  }
+
+  @override
+  String get gateExplain =>
+      'Schaltet den Ausgang stumm, sobald das Signal unter die Schwelle fällt. So hört man in Pausen kein Rauschen.';
+
+  @override
+  String get gateFixedValue => 'fest im Amp, etwa −84 dBFS';
+
+  @override
+  String get gateFixedNote => 'bei diesem Amp nicht einstellbar';
+
+  @override
+  String get gateTimesFixed => 'Ansprech- und Abklingzeit sind im Amp fest eingestellt.';
+
+  @override
+  String get gateThresholdUnverified =>
+      'Die Schwelle ist noch nicht am Amp geprüft. Ob das Gate gerade offen oder zu ist, meldet der Amp nicht.';
+
+  @override
+  String get gateFixedUnverified =>
+      'Der Schwellwert ist aus der Amp-Software abgeleitet und noch nicht am Amp gemessen. Ob das Gate gerade offen oder zu ist, meldet der Amp nicht.';
+
+  @override
+  String gateSubHint(String freq) {
+    return 'Dieser Ausgang hat einen Tiefpass bei $freq, ist also ein Sub. Bei Subs das Gate besser ausschalten, sonst werden leise Bässe und Ausklänge abgeschnitten.';
+  }
+
+  @override
+  String get gateTurnOff => 'Gate ausschalten';
+
+  @override
+  String get gateFactoryNote => 'Nach einem Werksreset ist das Gate an allen Ausgängen an.';
+
+  @override
+  String get gateCopyNote =>
+      'Auf andere Ausgänge übertragen: oben „Kanal kopieren“, dann dort einfügen.';
 }
