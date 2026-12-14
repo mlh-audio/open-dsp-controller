@@ -4144,6 +4144,24 @@
   },
   "syncChanged": "different",
   "syncOff": "off",
+  "confirmShowOnlyPrepared": "Only in the show · {count, plural, =1{1 change} other{{count} changes}} on this page, not sent yet",
+  "@confirmShowOnlyPrepared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ovPrepared": "{count, plural, =1{1 change prepared} other{{count} changes prepared}}",
+  "@ovPrepared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelBarNotConnected": "not connected",
+  "offlineAddHint": "Adding amps only works when the amps are connected.",
   "outCompareLabel": "Compare with",
   "outShowSum": "Show sum",
   "outSumExplain": "Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.",

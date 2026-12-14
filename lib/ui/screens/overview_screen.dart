@@ -211,6 +211,25 @@ class OverviewScreen extends StatelessWidget {
                   ),
                 ),
               )
+            else if (controller.mode == AppMode.offline)
+              SliverToBoxAdapter(
+                child: Padding(
+                  key: AppKeys.offlineAddHint,
+                  padding: const EdgeInsets.fromLTRB(_Cols.pad, AppSpace.l, _Cols.pad, AppSpace.xl),
+                  child: Row(
+                    children: [
+                      StatusIcon(statusLook(StatusLevel.info, AppTokens.of(context)), size: 13),
+                      const SizedBox(width: AppSpace.s),
+                      Expanded(
+                        child: Text(
+                          l10n.offlineAddHint,
+                          style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
             else
               const SliverToBoxAdapter(child: SizedBox(height: AppSpace.xl)),
           ],
@@ -760,7 +779,8 @@ class _AmpSection extends StatelessWidget {
     };
     final dark = Theme.of(context).brightness == Brightness.dark;
     final stale = device.state?.telemetry != TelemetryFreshness.fresh;
-    final offline = health == FleetHealth.offline;
+    // Offline mode: the stand-ins have no live values (design v4 11).
+    final offline = health == FleetHealth.offline || controller.mode == AppMode.offline;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -872,11 +892,13 @@ class _AmpHeader extends StatelessWidget {
         listenable: device.telemetryListenable,
         builder: (context, _) {
           final psu = device.telemetry?.supplyTemperature;
+          final prepared = offlineMode ? controller.preparedChanges(device.host) : 0;
           return Text(
             [
               device.host,
-              if (psu != null && freshTelemetry && !offline)
+              if (psu != null && freshTelemetry && !offline && !offlineMode)
                 l10n.ovPsu(_fmt(context, psu, decimals: 0)),
+              if (prepared > 0) l10n.ovPrepared(prepared),
             ].join(' · '),
             key: AppKeys.deviceInfo(device.host),
             style: info,

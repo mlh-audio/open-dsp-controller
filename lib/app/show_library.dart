@@ -22,6 +22,7 @@ class ShowEntry {
     this.dismissedHints = const {},
     this.offline = false,
     this.pendingSend = const [],
+    this.offlineBase = const {},
     this.file,
     this.missing = false,
   });
@@ -43,6 +44,10 @@ class ShowEntry {
 
   /// Amps whose prepared state still waits for `Send` or `Take` (U7).
   final List<String> pendingSend;
+
+  /// Per amp id the state when offline work began (design v4 11): the
+  /// prepared changes are counted against it.
+  final Map<String, Uint8List> offlineBase;
 
   /// File name of the show file in the library folder (named after the
   /// show, design v4 section 1: "Im Finder zeigen" finds a readable name).
@@ -66,6 +71,7 @@ class ShowEntry {
         dismissedHints: dismissedHints,
         offline: offline,
         pendingSend: pendingSend,
+        offlineBase: offlineBase,
         file: file ?? this.file,
         missing: missing ?? this.missing,
       );
@@ -81,6 +87,8 @@ class ShowEntry {
     'dismissedHints': dismissedHints.toList()..sort(),
     if (offline) 'offline': true,
     if (pendingSend.isNotEmpty) 'pendingSend': pendingSend,
+    if (offlineBase.isNotEmpty)
+      'offlineBase': {for (final e in offlineBase.entries) e.key: base64Encode(e.value)},
     'file': ?file,
   };
 
@@ -108,11 +116,26 @@ class ShowEntry {
       dismissedHints: strings('dismissedHints').toSet(),
       offline: json['offline'] == true,
       pendingSend: strings('pendingSend'),
+      offlineBase: _bases(json['offlineBase']),
       file: json['file'] is String && ShowLibrary.isValidFileName(json['file'] as String)
           ? json['file'] as String
           : null,
     );
   }
+}
+
+Map<String, Uint8List> _bases(Object? json) {
+  if (json is! Map) return const {};
+  final out = <String, Uint8List>{};
+  for (final e in json.entries) {
+    if (e.key is! String || e.value is! String) continue;
+    try {
+      out[e.key as String] = base64Decode(e.value as String);
+    } on FormatException {
+      // A damaged base only loses the change count.
+    }
+  }
+  return out;
 }
 
 /// Where the shows live (addendum decision 3, Marvin 2026-12-11: an app

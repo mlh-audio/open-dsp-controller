@@ -40,6 +40,25 @@ mac_42d, mac_42e, mac_43, ipad_32, ipad_33).
 #### Removed
 - The shared output EQ editor (`EqEditorMode.combined`).
 
+### R11c: offline state
+
+Design v4 step R11, part c (DECISIONS 11; mockups mac_55, mac_55b,
+ipad_45).
+
+#### Added
+- "n Änderungen vorbereitet" in the amp header of the overview: values
+  changed since offline work began, counted against the state at that
+  moment (kept with the show in the library until it is connected).
+- Amp pages offline: "Nur in der Show · n Änderungen auf dieser Seite,
+  noch nicht gesendet" (only the values of that page) instead of a plain
+  "Nur in der Show"; the channel bar's live area says "nicht verbunden".
+
+#### Changed
+- Offline the overview shows no live values (meters, GR, Vp, load, °C,
+  status) and no PSU temperature: the stand-ins have none.
+- A long confirmation line in the page header ellipsizes instead of
+  squeezing the channel selector.
+
 ### R11d: "Show und Amps unterscheiden sich"
 
 Design v4 step R11, part d (DECISIONS 12; mockups mac_56, mac_56b,

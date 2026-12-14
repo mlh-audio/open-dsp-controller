@@ -5,6 +5,8 @@
 @Tags(['golden'])
 library;
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
@@ -896,9 +898,45 @@ void main() {
         final opened = h.controller.openShowFile();
         await h.settle(const Duration(seconds: 3));
         await opened;
+        // Design v4 R11c (mac_55): no live values offline, prepared changes
+        // per amp.
+        final host = h.controller.fleet!.devices.first.host;
+        unawaited(h.controller.fleet!.setOutputVolume(host, 0, -9));
+        await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/offline_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // Design v4 R11c (mac_55b): an amp page offline says "Nur in der Show"
+    // with the changes on this page.
+    testApp(
+      'offline page $tag',
+      (h) async {
+        await h.controller.saveShowFile();
+        final files = h.controller.showFiles as MemoryShowFileSource;
+        files.next = PickedFile('Demo.dspshow', files.saved.values.first);
+        final opened = h.controller.openShowFile();
+        await h.settle(const Duration(seconds: 3));
+        await opened;
+        final host = h.controller.fleet!.devices.first.host;
+        await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
+        await h.tap(find.byKey(AppKeys.noiseGate(host, 0)));
+        unawaited(
+          h.controller.fleet!.setParameter(
+            host,
+            DeviceParameter.noiseGate(0),
+            !(h.controller.fleet!.device(host)!.value(DeviceParameter.noiseGate(0))! as bool),
+          ),
+        );
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/offline_page_$tag.png'),
         );
       },
       settings: settings,

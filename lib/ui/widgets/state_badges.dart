@@ -271,12 +271,20 @@ class ChannelStatusChip extends StatelessWidget {
 /// Amp ab" (orange; the value itself offers "Erneut senden"), or, in
 /// offline mode, "Nur in der Show". Other amp states use their own word.
 class ConfirmationLine extends StatelessWidget {
-  const ConfirmationLine({super.key, required this.device, this.offline = false});
+  const ConfirmationLine({
+    super.key,
+    required this.device,
+    this.offline = false,
+    this.prepared = 0,
+  });
 
   final FleetDevice device;
 
   /// Offline mode: nothing is sent, values live only in the show.
   final bool offline;
+
+  /// Offline: values of this page changed since offline work began.
+  final int prepared;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +295,7 @@ class ConfirmationLine extends StatelessWidget {
     final String text;
     if (offline) {
       look = StateLook(Icons.description_outlined, t.textSecondary);
-      text = l10n.confirmShowOnly;
+      text = prepared > 0 ? l10n.confirmShowOnlyPrepared(prepared) : l10n.confirmShowOnly;
     } else {
       look = healthLook(health, t);
       final at = device.confirmedAt;
