@@ -7,12 +7,12 @@
   "moreMenu": "More",
   "about": "About",
   "summaryNoDevices": "No amps",
-  "healthInSync": "in sync",
+  "healthInSync": "confirmed",
   "healthSending": "sending",
-  "healthDeviating": "deviating",
+  "healthDeviating": "differs",
   "healthError": "error",
   "healthLocked": "locked",
-  "healthTelemetryStale": "telemetry stale",
+  "healthTelemetryStale": "live values not current",
   "healthOffline": "offline",
   "healthConnecting": "connecting…",
   "healthNoAnswer": "no answer",
@@ -20,21 +20,21 @@
   "paramUnknown": "not read yet",
   "paramConfirmed": "confirmed",
   "paramSending": "sending",
-  "paramDeviating": "deviating",
-  "paramUnverified": "unverified",
-  "paramChangedOnDevice": "changed on device",
-  "unconfirmedFunction": "Unconfirmed function: not yet checked on a real amp",
+  "paramDeviating": "differs",
+  "paramUnverified": "not checked",
+  "paramChangedOnDevice": "changed on the amp",
+  "unconfirmedFunction": "Not yet checked on an amp",
   "condActive": "Active",
   "condStandby": "Standby",
   "condFault": "Protect / fault",
-  "condOpenLoad": "Open load (hint)",
+  "condOpenLoad": "No load",
   "condWarning": "Warning",
   "condShortCircuit": "Short / overload",
   "condOverload": "Overload",
   "condClip": "Clip",
   "condDcProtect": "DC protect",
   "condPowerError": "Power error",
-  "condIdle": "Idle",
+  "condIdle": "Ready",
   "condOverTemperature": "Over temperature",
   "condLimiting": "Limiting",
   "condSleep": "Sleep",
@@ -54,9 +54,9 @@
       }
     }
   },
-  "platformOlder": "Older platform",
-  "platformNewer": "Newer platform",
-  "platformUnknown": "Platform unknown",
+  "platformOlder": "Firmware 1.18",
+  "platformNewer": "Firmware 1.19",
+  "platformUnknown": "Firmware unknown",
   "emptyLiveTitle": "No amps yet",
   "emptyLiveBody": "Search the network or add an amp by its IP address. When adding, the app only reads; it sends nothing.",
   "emptyLiveTryDemo": "No amp at hand? Try the demo",
@@ -83,9 +83,9 @@
   "demoScenario": "Scenario",
   "scenarioNormal": "Normal",
   "scenarioDeviating": "Deviating values",
-  "scenarioUnverifiedPeak": "Peak limiter unverified",
-  "scenarioForeignLock": "Import by another controller",
-  "scenarioTelemetryStale": "Telemetry stale",
+  "scenarioUnverifiedPeak": "Peak limiter not checked",
+  "scenarioForeignLock": "Other software is transferring",
+  "scenarioTelemetryStale": "Live values not current",
   "scenarioOffline": "Offline",
   "scenarioChannelStatus": "Out 2: {status}",
   "@scenarioChannelStatus": {
@@ -113,18 +113,18 @@
   "themeSystem": "Follow system",
   "settingsNetwork": "Network",
   "settingsFunctions": "Functions",
-  "settingsShowUnconfirmed": "Show unconfirmed functions",
-  "settingsShowUnconfirmedHint": "For example the dynamic EQ editor. Off by default.",
+  "settingsShowUnconfirmed": "Show unchecked functions",
+  "settingsShowUnconfirmedHint": "Functions not yet checked on an amp, for example the dynamic EQ editor. Off by default.",
   "settingsFirMute": "Mute channel during FIR load",
-  "settingsLegacyConversion": "Older-platform files on the newer platform",
-  "conversionFirmware": "Firmware converts",
-  "conversionLiteral": "Take values literally",
+  "settingsLegacyConversion": "Firmware 1.18 preset files on 1.19 amps",
+  "conversionFirmware": "Adapt to this amp (recommended)",
+  "conversionLiteral": "Take values 1:1 from the file",
   "settingsDiagnostics": "Diagnostics",
-  "settingsCopyLog": "Copy event log",
-  "logCopied": "Event log copied",
+  "settingsCopyLog": "Copy log",
+  "logCopied": "Log copied",
   "settingsAboutLicences": "About and licences",
   "settingsStoredLocally": "Settings are saved on this computer or iPad and kept after quitting.",
-  "aboutDescription": "Controller for 4-channel DSP power amplifiers.",
+  "aboutDescription": "Controller for 4-channel DSP amps.",
   "aboutVersion": "Version {version} (build {build})",
   "@aboutVersion": {
     "placeholders": {
@@ -152,16 +152,16 @@
   "eventLogTitle": "Log",
   "eventLogEmpty": "No events",
   "eventLogOnlyProblems": "Only problems",
-  "eventLogClear": "Clear",
-  "eventLogShow": "Show event log",
-  "eventLogHide": "Hide event log",
+  "eventLogClear": "Clear view",
+  "eventLogShow": "Open log",
+  "eventLogHide": "Close log",
   "evModeLive": "Live mode started",
   "evModeDemo": "Demo mode started",
   "evHostAdded": "Manual IP added",
   "evHostRemoved": "Manual IP removed",
   "evTransportFailed": "Network could not be opened",
   "evDeviceOnline": "Online",
-  "evDeviceUnsupported": "Platform not supported, nothing is sent",
+  "evDeviceUnsupported": "Firmware not supported, nothing is sent",
   "evUiLocked": "Operating lock: Locked (view only)",
   "evUiUnlocked": "Operating lock: Edit",
   "severityInfo": "Info",
@@ -182,7 +182,7 @@
   "discoveryNetOnline": "network online",
   "discoveryNetOffline": "network offline",
   "discoveryIpProblem": "Check IP configuration",
-  "discoveryIpProblemHint": "The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; a newer-platform amp can get a new setup with “Set up network”.",
+  "discoveryIpProblemHint": "The amp reports a problem with its IP address (for example a link-local address or another subnet). The app still tries to open it; an amp with firmware 1.19 can get a new setup with “Set up network”.",
   "discoveryLastSeen": "seen {seconds} s ago",
   "@discoveryLastSeen": {
     "placeholders": {
@@ -238,15 +238,15 @@
   "colName": "Name",
   "colSignal": "Signal",
   "colGr": "GR",
-  "colVpk": "Vpk",
+  "colVpk": "Vp",
   "colAmps": "A",
-  "colLoad": "Ω est.",
-  "colTemp": "Temp",
+  "colLoad": "Load Ω",
+  "colTemp": "°C",
   "colStatus": "Status",
   "colVolume": "Vol",
   "colMute": "M",
-  "loadEstimateHint": "Load estimate V/A, only above 0.1 A; unconfirmed",
-  "tempUnitHint": "Unit not confirmed on hardware",
+  "loadEstimateHint": "Load estimated from voltage and current, only above 0.1 A. Not yet checked on an amp.",
+  "tempUnitHint": "Unit not yet checked on an amp",
   "grHint": "Limiter gain reduction in dB (0 = none)",
   "volumeLabel": "{channel} volume",
   "@volumeLabel": {
@@ -272,15 +272,7 @@
   },
   "valueOn": "on",
   "valueOff": "off",
-  "gainClass": "Class G{value}",
-  "@gainClass": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
-  "ioLayout": "{inputs} in / {outputs} out",
+  "ioLayout": "{inputs} inputs · {outputs} outputs",
   "@ioLayout": {
     "placeholders": {
       "inputs": {
@@ -291,15 +283,7 @@
       }
     }
   },
-  "sceneLabel": "Scene “{name}”",
-  "@sceneLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "psuTemp": "PSU {value}°",
+  "psuTemp": "PSU {value} °C",
   "@psuTemp": {
     "placeholders": {
       "value": {
@@ -343,7 +327,7 @@
   },
   "retry": "Retry",
   "evWriteConfirmed": "Confirmed",
-  "evWriteDeviating": "Amp kept another value",
+  "evWriteDeviating": "Value differs",
   "evWriteFailed": "Not confirmed",
   "evMuteAll": "All outputs muted",
   "evUnmuteAll": "All outputs unmuted",
@@ -363,7 +347,7 @@
       }
     }
   },
-  "openWorkspace": "Open channel workspace",
+  "openWorkspace": "Open amp page",
   "workspaceBack": "Overview",
   "workspaceUnavailable": "This amp is no longer open.",
   "fieldName": "Name",
@@ -447,7 +431,7 @@
   "priorityFirst": "1st source",
   "prioritySecond": "2nd source",
   "priorityBackup": "Backup",
-  "priorityThreshold": "Switch below",
+  "priorityThreshold": "Threshold",
   "priorityFlow": "{first} → {second} → {backup}",
   "@priorityFlow": {
     "placeholders": {
@@ -475,7 +459,7 @@
       }
     }
   },
-  "readOnlyPriorities": "This platform does not take the priority chain from an import and no single command is known, so it is shown read only.",
+  "readOnlyPriorities": "The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.",
   "matrixHint": "Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
@@ -576,7 +560,7 @@
       }
     }
   },
-  "undoConflictTitle": "Changed on the device",
+  "undoConflictTitle": "Changed on the amp",
   "undoConflictBody": "{fields} changed outside this app since. Write the earlier value anyway?",
   "@undoConflictBody": {
     "placeholders": {
@@ -589,7 +573,7 @@
   "undoFailed": "Undo was not confirmed by the amp",
   "blockSource": "Source",
   "blockMatrix": "Matrix",
-  "blockHpLp": "HP / LP",
+  "blockHpLp": "Crossover",
   "blockPeq": "PEQ",
   "blockFir": "FIR",
   "blockLimiter": "Limiter",
@@ -631,8 +615,8 @@
       }
     }
   },
-  "chainFirActive": "active",
-  "chainFirBypassed": "bypassed",
+  "chainFirActive": "on",
+  "chainFirBypassed": "off",
   "chainLimiter": "RMS {rms} · Peak {peak}",
   "@chainLimiter": {
     "placeholders": {
@@ -746,11 +730,11 @@
   "evShowSaveFailed": "Show could not be saved",
   "evProblem": "Problem",
   "problemNetPortInUseTitle": "Network port in use",
-  "problemNetPortInUseCause": "Another program on this computer already uses the control port (UDP 45454), often the manufacturer's software or a second copy of this app.",
-  "problemNetPortInUseAction": "Quit the other program, then tap Try again.",
+  "problemNetPortInUseCause": "Another program on this computer already uses the control port, often the manufacturer's software or a second copy of this app.",
+  "problemNetPortInUseAction": "Quit the other program, then choose “Try again”.",
   "problemNetBindFailedTitle": "Network could not be opened",
   "problemNetBindFailedCause": "The operating system refused to open the network connection for the amps.",
-  "problemNetBindFailedAction": "Check that a network is connected, then tap Try again. If it keeps happening, save a diagnostic file and send it to support.",
+  "problemNetBindFailedAction": "Check that a network is connected, then choose “Try again”. If it keeps happening, save a diagnostic file and send it to support.",
   "problemNetNoInterfaceTitle": "No network connected",
   "problemNetNoInterfaceCause": "This computer has no active network connection (cable or Wi-Fi) the amps could be reached on.",
   "problemNetNoInterfaceAction": "Connect the computer to the amps' network, then search again.",
@@ -762,7 +746,7 @@
   "problemNetSendFailedAction": "Check the network connection. The app tries again with the next change.",
   "problemNetSocketLostTitle": "Network connection lost",
   "problemNetSocketLostCause": "The app's network connection to the amps was closed by the operating system, for example after sleep or a network change.",
-  "problemNetSocketLostAction": "Tap Try again to reopen the network. Your show stays open.",
+  "problemNetSocketLostAction": "Choose “Try again” to reopen the network. Your show stays open.",
   "problemDiscNothingFoundTitle": "No amps found",
   "problemDiscNothingFoundCause": "The search got no answer. Amps answer only in the same network segment, and only when they are switched on.",
   "problemDiscNothingFoundAction": "Check power, cable and that the computer is in the same network. Or add an amp by its IP address.",
@@ -771,7 +755,7 @@
   "problemDiscMultiNicAction": "If an amp is missing, add it by its IP address or disconnect the network you do not need.",
   "problemDiscIpProblemTitle": "Amp reports an IP problem",
   "problemDiscIpProblemCause": "The amp itself reports that its network address does not fit the network.",
-  "problemDiscIpProblemAction": "Give the amp an address that fits the network: on its device page (Network) or, if it cannot be opened, with “Set up network” in the discovery list (newer platform).",
+  "problemDiscIpProblemAction": "Give the amp an address that fits the network: on its amp page (Network) or, if it cannot be opened, with “Set up network” in the search (firmware 1.19).",
   "problemDiscDuplicateIpTitle": "Two amps with the same IP address",
   "problemDiscDuplicateIpCause": "Two devices answer with the same IP address. Messages may reach the wrong amp.",
   "problemDiscDuplicateIpAction": "Give each amp its own IP address before you change any settings.",
@@ -780,7 +764,7 @@
   "problemDiscInvalidIpAction": "Enter four numbers from 0 to 255, separated by dots.",
   "problemDevNoAnswerTitle": "Amp does not answer",
   "problemDevNoAnswerCause": "The amp at this address did not answer. It may be off, on another network, or have another IP address.",
-  "problemDevNoAnswerAction": "Check power, cable and IP address, then tap Try again.",
+  "problemDevNoAnswerAction": "Check power, cable and IP address, then choose “Reconnect”.",
   "problemDevConnectSlowTitle": "Connecting takes long",
   "problemDevConnectSlowCause": "The amp answers, but reading its state takes longer than usual. The network may be busy or lose messages.",
   "problemDevConnectSlowAction": "Wait a moment. If it stays like this, check the cable and switches between computer and amp.",
@@ -788,7 +772,7 @@
   "problemDevOfflineCause": "The amp stopped answering. It was switched off, unplugged, or the network between you was interrupted.",
   "problemDevOfflineAction": "Check power and cable. The app reconnects by itself and reads the state again, without sending anything.",
   "problemDevBackOnlineTitle": "Amp back online",
-  "problemDevBackOnlineCause": "The amp answers again. Its state was read again; values changed meanwhile are marked as changed on device.",
+  "problemDevBackOnlineCause": "The amp answers again. Its state was read again; values changed meanwhile are marked as changed on the amp.",
   "problemDevBackOnlineAction": "Nothing to do.",
   "problemDevTelemetryStaleTitle": "Live values not current",
   "problemDevTelemetryStaleCause": "The amp answers, but its live values (meters, temperature) have not been updated for more than a second.",
@@ -805,8 +789,8 @@
   "problemDevUnsupportedLayoutTitle": "Amp model not supported",
   "problemDevUnsupportedLayoutCause": "The amp reports a channel layout or model this app does not support. To protect the amp, the app sends nothing to it.",
   "problemDevUnsupportedLayoutAction": "Use the manufacturer's software for this amp, or send a diagnostic file to support.",
-  "problemDevClassMismatchTitle": "Power class does not match",
-  "problemDevClassMismatchCause": "The amp's power class differs from the one stored in the show or preset. Limiter and gain values may not fit.",
+  "problemDevClassMismatchTitle": "Amp power does not match",
+  "problemDevClassMismatchCause": "The amp's power (maximum output voltage) differs from the one stored in the show or preset. Limiter and level values may not fit.",
   "problemDevClassMismatchAction": "Check that the right amp is at this address, then check the limiter settings.",
   "problemDevLockedForeignTitle": "In use by another controller",
   "problemDevLockedForeignCause": "Another computer is transferring a preset or FIR filter to this amp. Changes from here are held back meanwhile.",
@@ -814,7 +798,7 @@
   "problemDevLockedOwnTitle": "Transfer running",
   "problemDevLockedOwnCause": "This app is transferring a preset or FIR filter to the amp. Other changes wait until it is done.",
   "problemDevLockedOwnAction": "Wait until the transfer is finished.",
-  "problemDevChangedOnDeviceTitle": "Changed on the device",
+  "problemDevChangedOnDeviceTitle": "Changed on the amp",
   "problemDevChangedOnDeviceCause": "This value was changed outside this app, on the amp itself or by another controller. The app shows the amp's value.",
   "problemDevChangedOnDeviceAction": "Nothing to do. Set the value again here if you want your old value back.",
   "problemDevCommErrorTitle": "Communication problem",
@@ -822,7 +806,7 @@
   "problemDevCommErrorAction": "Check cable and switches, and that no other program talks to the amp. The message clears with the next confirmed change.",
   "problemDevStateUndecodableTitle": "Amp state unreadable",
   "problemDevStateUndecodableCause": "The state the amp sent could not be read completely. The app does not change anything it could not read.",
-  "problemDevStateUndecodableAction": "Tap Try again. If it stays, save a diagnostic file and send it to support.",
+  "problemDevStateUndecodableAction": "Wait a moment. If it stays, save a diagnostic file and send it to support.",
   "problemDevResumedTitle": "App resumed",
   "problemDevResumedCause": "The app was in the background. The amps' states were read again to catch changes made meanwhile.",
   "problemDevResumedAction": "Nothing to do.",
@@ -832,7 +816,7 @@
   "problemWriteNoReadbackTitle": "Value could not be read back",
   "problemWriteNoReadbackCause": "The change was sent, but reading it back from the amp failed. It is not known whether the amp took it.",
   "problemWriteNoReadbackAction": "Set the value again or wait for the next automatic read.",
-  "problemWriteDeviatingTitle": "Amp has another value",
+  "problemWriteDeviatingTitle": "Value differs",
   "problemWriteDeviatingCause": "After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.",
   "problemWriteDeviatingAction": "Compare the values below. Set the value again, or accept the amp's value.",
   "problemWriteOutOfRangeTitle": "Value out of range",
@@ -845,10 +829,10 @@
   "problemWriteNameInvalidCause": "The name is too long or has characters the amp cannot store. Nothing was sent.",
   "problemWriteNameInvalidAction": "Use a shorter name with letters, digits and simple punctuation only.",
   "problemWriteBlockedPlatformTitle": "Not available on this amp",
-  "problemWriteBlockedPlatformCause": "This setting exists only on the other amp platform.",
+  "problemWriteBlockedPlatformCause": "This setting exists only on the other firmware (1.18 or 1.19).",
   "problemWriteBlockedPlatformAction": "Nothing to do.",
   "problemWriteNotTakenByImportTitle": "Read only on this amp",
-  "problemWriteNotTakenByImportCause": "This platform does not take this setting from a preset transfer, and no direct command for it is known yet. The app shows the value but cannot change it.",
+  "problemWriteNotTakenByImportCause": "On this firmware the app cannot send this setting; no command for it is known yet. The app shows the value but cannot change it.",
   "problemWriteNotTakenByImportAction": "Change it on the amp itself or with the manufacturer's software.",
   "problemWriteNotNowTitle": "Not possible right now",
   "problemWriteNotNowCause": "The amp is offline, still connecting, or busy with a transfer, so changes are held back.",
@@ -859,11 +843,11 @@
   "problemMuteAllPartialTitle": "Not all amps were muted",
   "problemMuteAllPartialCause": "Mute all did not reach every amp. The amps listed below may still play.",
   "problemMuteAllPartialAction": "Mute those amps by hand or check their connection right away.",
-  "problemLimPeakUnverifiedTitle": "Peak limiter not verified",
-  "problemLimPeakUnverifiedCause": "Known limitation of the older platform: a peak limiter change cannot be read back, so the app cannot confirm it took effect.",
-  "problemLimPeakUnverifiedAction": "Use Rewrite on the channel to send the limiter again. Check the output on the amp if it matters.",
+  "problemLimPeakUnverifiedTitle": "Peak limiter not checked",
+  "problemLimPeakUnverifiedCause": "Known limitation of firmware 1.18: a peak limiter change cannot be read back, so the app cannot confirm it took effect.",
+  "problemLimPeakUnverifiedAction": "Choose “Write again” on the channel to send the limiter again. Check the output on the amp if it matters.",
   "problemLimAboveClassMaxTitle": "Limiter above amp maximum",
-  "problemLimAboveClassMaxCause": "The limiter value is above what this amp's power class allows. Nothing was sent.",
+  "problemLimAboveClassMaxCause": "The limiter value is above what this amp's power allows. Nothing was sent.",
   "problemLimAboveClassMaxAction": "Enter a value up to the maximum shown below.",
   "problemOutModeKeptTitle": "Output mode not changed",
   "problemOutModeKeptCause": "The amp kept its previous output mode after the change.",
@@ -883,7 +867,7 @@
   "problemChOverTempTitle": "Over temperature",
   "problemChOverTempCause": "This channel is too hot and the amp has reduced or stopped its output.",
   "problemChOverTempAction": "Check ventilation and air flow, and lower the level. The channel returns when it has cooled down.",
-  "problemChOpenLoadTitle": "No speaker detected",
+  "problemChOpenLoadTitle": "No load detected",
   "problemChOpenLoadCause": "The amp sees no load on this output: no speaker connected, or a broken cable.",
   "problemChOpenLoadAction": "If a speaker should be connected here, check plug and cable.",
   "problemChClipTitle": "Clipping",
@@ -895,12 +879,12 @@
   "problemChUnknownTitle": "Unknown channel status",
   "problemChUnknownCause": "The amp reports a channel status this app does not know.",
   "problemChUnknownAction": "Check the amp's display. Send a diagnostic file so support can add this status.",
-  "problemImportPlatformMismatchTitle": "Preset is for the other platform",
-  "problemImportPlatformMismatchCause": "This preset file was made for the other amp platform. Nothing was sent.",
-  "problemImportPlatformMismatchAction": "Open a preset made for this amp's platform.",
+  "problemImportPlatformMismatchTitle": "Preset is for the other firmware",
+  "problemImportPlatformMismatchCause": "This preset file was made for the other firmware (1.18 or 1.19). Nothing was sent.",
+  "problemImportPlatformMismatchAction": "Open a preset made for this amp's firmware.",
   "problemImportV119AsV118Title": "Preset too new for this amp",
-  "problemImportV119AsV118Cause": "This preset comes from the newer platform and cannot be converted down for the older one. Nothing was sent.",
-  "problemImportV119AsV118Action": "Use a preset made for the older platform.",
+  "problemImportV119AsV118Cause": "This preset is for firmware 1.19 and cannot be converted for 1.18. Nothing was sent.",
+  "problemImportV119AsV118Action": "Use a preset for firmware 1.18.",
   "problemImportPresetInvalidTitle": "Preset contains invalid values",
   "problemImportPresetInvalidCause": "Some values in the preset are outside what the amp accepts. Nothing was sent.",
   "problemImportPresetInvalidAction": "Check the fields listed below in the preset, or use another preset.",
@@ -911,26 +895,26 @@
   "problemImportReadbackDiffersCause": "After the transfer the amp reports other values than sent for the fields listed below.",
   "problemImportReadbackDiffersAction": "Try the transfer again. If the same fields differ, save a diagnostic file and send it to support.",
   "problemImportFieldsIgnoredTitle": "Some fields are not transferred",
-  "problemImportFieldsIgnoredCause": "This platform ignores some fields of a preset transfer (known limitation). They keep their current value on the amp.",
+  "problemImportFieldsIgnoredCause": "This firmware does not take some fields of a preset transfer (known limitation). They keep their current value on the amp.",
   "problemImportFieldsIgnoredAction": "Nothing to do. Set those fields on the amp if needed.",
   "problemImportConvertedTitle": "Preset was converted",
-  "problemImportConvertedCause": "The preset came from the older platform and was converted for this amp. The amp may adjust some levels while it takes the preset.",
+  "problemImportConvertedCause": "The preset is for firmware 1.18 and was adapted for this amp. The amp may adjust some levels while it takes the preset.",
   "problemImportConvertedAction": "Check levels and limiters after the transfer.",
-  "problemSceneDirUnreadableTitle": "Scene list unreadable",
-  "problemSceneDirUnreadableCause": "The list of scenes stored on the amp could not be read.",
+  "problemSceneDirUnreadableTitle": "Memory slots unreadable",
+  "problemSceneDirUnreadableCause": "The list of memory slots in the amp could not be read.",
   "problemSceneDirUnreadableAction": "Check the connection and try again.",
-  "problemSceneSlotEmptyTitle": "Scene slot is empty",
-  "problemSceneSlotEmptyCause": "There is no scene stored in this slot on the amp. Nothing was recalled.",
-  "problemSceneSlotEmptyAction": "Choose a slot with a stored scene.",
-  "problemSceneSlotErasedRestoredTitle": "Empty scene recalled, state restored",
-  "problemSceneSlotErasedRestoredCause": "The slot held an erased scene, which would have cleared the amp's limiters. The app restored the previous state.",
-  "problemSceneSlotErasedRestoredAction": "Check the amp's limiters, then save a valid scene to this slot.",
-  "problemSceneSlotErasedNotRestoredTitle": "Empty scene recalled, limiters may be off",
-  "problemSceneSlotErasedNotRestoredCause": "The slot held an erased scene and restoring the previous state failed. The amp's limiters may be cleared.",
+  "problemSceneSlotEmptyTitle": "Memory slot is empty",
+  "problemSceneSlotEmptyCause": "Nothing is stored in this memory slot on the amp. Nothing was recalled.",
+  "problemSceneSlotEmptyAction": "Choose a memory slot that holds something.",
+  "problemSceneSlotErasedRestoredTitle": "Empty memory slot, state restored",
+  "problemSceneSlotErasedRestoredCause": "The memory slot was erased and would have cleared the amp's limiters. The app restored the previous state.",
+  "problemSceneSlotErasedRestoredAction": "Check the amp's limiters, then save a valid state to this memory slot.",
+  "problemSceneSlotErasedNotRestoredTitle": "Empty memory slot, limiters may be off",
+  "problemSceneSlotErasedNotRestoredCause": "The memory slot was erased and restoring the previous state failed. The amp's limiters may be cleared.",
   "problemSceneSlotErasedNotRestoredAction": "Mute the amp now and check its limiters before playing again.",
   "problemSceneSaveUnconfirmedTitle": "Scene not confirmed as saved",
-  "problemSceneSaveUnconfirmedCause": "The amp did not confirm that the scene was stored.",
-  "problemSceneSaveUnconfirmedAction": "Save the scene again and check the scene list.",
+  "problemSceneSaveUnconfirmedCause": "The amp did not confirm that the scene was saved.",
+  "problemSceneSaveUnconfirmedAction": "Save the scene again and check the memory slots in the amp.",
   "problemFirFileInvalidTitle": "FIR file not usable",
   "problemFirFileInvalidCause": "The file is not a valid FIR filter for this amp (wrong format or number of taps).",
   "problemFirFileInvalidAction": "Export the filter again with the expected number of taps and try again.",
@@ -1002,7 +986,7 @@
   },
   "problemsTitle": "Current problems",
   "problemsEmpty": "Everything is fine. Solved problems stay in the log.",
-  "problemsFullLog": "Full log",
+  "problemsFullLog": "Open log",
   "problemSince": "since {time}",
   "@problemSince": {
     "placeholders": {
@@ -1020,8 +1004,8 @@
   "problemCopy": "Copy",
   "problemRetry": "Try again",
   "problemShowMe": "Show me",
-  "problemAcceptDevice": "Accept amp's value",
-  "problemSetAgain": "Set again",
+  "problemAcceptDevice": "Use amp value",
+  "problemSetAgain": "Send again",
   "diagSave": "Save diagnostic file",
   "diagSaved": "Diagnostic file saved: {path}",
   "@diagSaved": {
@@ -1034,13 +1018,13 @@
   "diagCopied": "No folder to save to. The diagnostics were copied to the clipboard.",
   "factIp": "IP address",
   "factParameter": "Setting",
-  "factRequested": "Set",
+  "factRequested": "Sent",
   "factDeviceValue": "Amp reports",
   "factRange": "Allowed",
   "factAttempts": "Attempts",
   "factFirmware": "Firmware",
   "factFields": "Fields",
-  "factSlot": "Slot",
+  "factSlot": "Memory slot",
   "factCount": "Count",
   "factAmps": "Amps",
   "factStatusCode": "Status code",
@@ -1055,12 +1039,12 @@
       }
     }
   },
-  "eqComputed": "computed · 48 kHz assumed",
+  "eqComputed": "computed, not measured · 48 kHz",
   "eqComputedShort": "computed",
   "eqViewPhase": "Phase",
   "eqViewGroupDelay": "Group delay",
-  "eqBypass": "Bypass",
-  "eqBypassed": "EQ bypassed: the curve shows the bands, the channel passes them by",
+  "eqBypass": "Bypass filters",
+  "eqBypassed": "Filters bypassed: the curve shows the bands, the channel skips crossover and PEQ.",
   "eqRange": "Range ±{db} dB",
   "@eqRange": {
     "placeholders": {
@@ -1076,7 +1060,7 @@
   "eqFreq": "Frequency",
   "eqGain": "Gain",
   "eqQ": "Q",
-  "eqNotInModel": "No effect in the computed curve for this type (device use not confirmed yet)",
+  "eqNotInModel": "No effect in the computed curve for this type (effect in the amp not yet checked)",
   "eqFamilyButterworth": "Butterworth",
   "eqFamilyBessel": "Bessel",
   "eqFamilyLr": "Linkwitz-Riley",
@@ -1113,7 +1097,7 @@
   "eqPeqBwHigh": "Butterworth high-pass",
   "eqPeqBesselLow": "Bessel low-pass",
   "eqPeqBesselHigh": "Bessel high-pass",
-  "eqDeviating": "Set {set} · amp keeps {amp}",
+  "eqDeviating": "Sent {set} · amp keeps {amp}",
   "@eqDeviating": {
     "placeholders": {
       "set": {
@@ -1180,7 +1164,7 @@
       }
     }
   },
-  "eqPasteHpLp": "Include high-pass and low-pass (crossover)",
+  "eqPasteHpLp": "Include crossover (high-pass and low-pass)",
   "eqPasteNothing": "The bands are already the same.",
   "eqPasteConfirm": "Paste",
   "eqEditValues": "Enter values",
@@ -1212,11 +1196,11 @@
   "eqGestures": "Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values",
   "eqResponse": "Frequency response",
   "eqIncludesDelay": "incl. delay and polarity",
-  "blockNoiseGate": "Noise gate",
+  "blockNoiseGate": "Gate",
   "blockDynamicEq": "Dyn. EQ",
-  "rangesPlaceholder": "Value ranges are placeholders (emulator or app limits), not confirmed on a device.",
-  "limiterActive": "active",
-  "limiterBypassed": "bypassed",
+  "rangesPlaceholder": "Value ranges not yet checked on an amp.",
+  "limiterActive": "on",
+  "limiterBypassed": "off",
   "limiterThresholdVrms": "Threshold",
   "limiterThresholdVp": "Threshold",
   "limiterAuto": "Auto",
@@ -1235,7 +1219,7 @@
       }
     }
   },
-  "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the device stores it.",
+  "limiterReleaseNote": "Release is a multiple of the attack time (× Atk), as the amp stores it.",
   "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set (derived). Use the RMS limiter as the main protection and check peak settings with a meter.",
   "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
   "peakWriteAgain": "Write again",
@@ -1264,10 +1248,10 @@
   },
   "noiseGateSwitch": "Gate",
   "noiseGateThreshold": "Threshold",
-  "noiseGateFixed": "Threshold and times are fixed in the amp (about −84 dBFS, derived) and cannot be set.",
+  "noiseGateFixed": "Threshold and times are fixed in the amp, threshold about −84 dBFS (not yet checked on an amp). Cannot be set on this amp.",
   "noiseGateFactory": "Factory state: on. Switch it off on subs and on channels with quiet decays.",
   "outputMode": "Output mode",
-  "outputLoad": "Load",
+  "outputLoad": "Nominal impedance",
   "outputPolarityInfo": "{value} · set in the level card",
   "@outputPolarityInfo": {
     "placeholders": {
@@ -1276,7 +1260,7 @@
       }
     }
   },
-  "outputModeImportNote": "A mode change on this amp is written through a full verified import (workaround): the amp is locked for about a second, peak limiters are unverified afterwards.",
+  "outputModeImportNote": "On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.",
   "outputLoadNote": "Nominal speaker impedance as stored in the amp.",
   "outputModeDone": "Output mode set and read back",
   "outputModeFailed": "Output mode not confirmed: {reason}",
@@ -1288,8 +1272,8 @@
     }
   },
   "outputModeEffectLimiter": "Limiter thresholds stay in volts at the output; check them for the new mode.",
-  "outputModeEffectHp": "The amp also sets this output’s high-pass to 100 Hz (seen in the emulator).",
-  "outputModeEffectImport": "Written through a full verified import (workaround); peak limiters are unverified afterwards.",
+  "outputModeEffectHp": "The amp also sets this output’s high-pass to 100 Hz (not yet checked on an amp).",
+  "outputModeEffectImport": "Audio may drop out for about 1 second (complete transfer). Peak limiters count as not checked afterwards.",
   "outputModeConfirmTitle": "Set {channel} of {amp} to {mode}?",
   "@outputModeConfirmTitle": {
     "placeholders": {
@@ -1328,7 +1312,7 @@
       }
     }
   },
-  "deqUnconfirmed": "Unconfirmed function: the amp stores these values, but what they do is not checked on a device. Points and crossovers are shown raw.",
+  "deqUnconfirmed": "Not yet checked on an amp: the amp stores these values, but what they do is unknown. Points and crossovers are shown raw.",
   "deqPoints": "Points",
   "deqCrossovers": "Crossovers (read only)",
   "deqRelease": "Release",
@@ -1338,8 +1322,8 @@
   "rotaryLock": "Rotary lock",
   "rotaryLocked": "locked",
   "rotaryFree": "free",
-  "rotaryLockImportNote": "Written through a full verified import on this amp (workaround).",
-  "rotaryLockNotTaken": "This amp does not take the rotary lock from the app (no command known for this platform). Shown as the amp reports it.",
+  "rotaryLockImportNote": "On this amp the app sends this as a complete transfer; audio may drop out for about 1 second.",
+  "rotaryLockNotTaken": "This amp does not take the rotary lock from the app (no command known for this firmware). Shown as the amp reports it.",
   "ampField": "{amp} {field}",
   "@ampField": {
     "placeholders": {
@@ -1351,7 +1335,7 @@
       }
     }
   },
-  "standbyNote": "Standby silences all four outputs; settings stay as they are.",
+  "standbyNote": "Standby silences all four outputs; settings stay as they are. The fans keep running.",
   "deviceNotControllable": "The amp cannot be changed right now (offline, locked or still connecting).",
   "identifyTitle": "Identify",
   "identifyStart": "Let the amp blink",
@@ -1377,7 +1361,7 @@
       }
     }
   },
-  "identifyNote": "The app turns it off after {seconds} s. What the amp shows is not checked on a device.",
+  "identifyNote": "The app turns it off after {seconds} s. How the amp blinks is not yet checked on an amp.",
   "@identifyNote": {
     "placeholders": {
       "seconds": {
@@ -1421,7 +1405,7 @@
       }
     }
   },
-  "firBypassedHint": "Bypassed: the loaded FIR has no effect until you switch it active.",
+  "firBypassedHint": "Off: the loaded FIR has no effect until you switch it on.",
   "firLoadFile": "Load file…",
   "firRemove": "Remove",
   "firReadBack": "Read back",
@@ -1531,9 +1515,9 @@
       }
     }
   },
-  "firComputed": "curve computed from the taps · 48 kHz assumed",
+  "firComputed": "curve computed from the taps, not measured · 48 kHz",
   "firStoredInAmp": "Stored in the amp, independent of scenes.",
-  "firStillBypassed": "The FIR is still bypassed. Switch it active to hear it.",
+  "firStillBypassed": "The FIR is still off. Switch it on to hear it.",
   "eqFirCurve": "··· FIR {state}",
   "@eqFirCurve": {
     "placeholders": {
@@ -1542,7 +1526,7 @@
       }
     }
   },
-  "eqTitleCrossover": "Crossover (HP/LP) and EQ",
+  "eqTitleCrossover": "Crossover and PEQ",
   "eqFirLatency": "FIR latency {ms} ms left out of phase",
   "@eqFirLatency": {
     "placeholders": {
@@ -1567,7 +1551,7 @@
   "networkMask": "Subnet mask",
   "networkGateway": "Gateway",
   "networkEdit": "Change network …",
-  "networkNote": "Sent like the vendor software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not confirmed on a device yet.",
+  "networkNote": "Sent like the manufacturer's software does: as a broadcast that only the amp with this MAC takes. When the amp applies it and whether it keeps it after a restart is not yet checked on an amp.",
   "networkReadFailed": "The network setup could not be read. Changing it needs the current setup as the way back.",
   "networkIpProblemNote": "The amp reports an IP problem: its address does not fit the network.",
   "networkDialogTitle": "Network setup · {amp}",
@@ -1578,7 +1562,7 @@
       }
     }
   },
-  "networkDhcpNote": "The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not confirmed).",
+  "networkDhcpNote": "The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not yet checked on an amp).",
   "networkGatewayHint": "0.0.0.0 = no gateway",
   "networkErrInvalid": "Not an IPv4 address (four numbers 0–255)",
   "networkErrMask": "Not a usable subnet mask",
@@ -1619,7 +1603,7 @@
       }
     }
   },
-  "networkConfirmUnconfirmed": "Not confirmed on a real amp yet: when it takes the setup (at once or only after a restart) and whether it keeps it.",
+  "networkConfirmUnconfirmed": "Not yet checked on an amp: when it takes the setup (at once or only after a restart) and whether it keeps it.",
   "networkNoWayBack": "The current setup is not known, so the app cannot go back to it automatically.",
   "networkDhcpLater": "With DHCP the amp may get another address later; the discovery list then shows it under the new address.",
   "networkApply": "Change network",
@@ -1645,7 +1629,7 @@
     }
   },
   "networkUnverifiedTitle": "Network changed, not read back",
-  "networkUnverifiedBody": "The amp answers at {host}, but its setup could not be read back or differs. Check it on the device page.",
+  "networkUnverifiedBody": "The amp answers at {host}, but its setup could not be read back or differs. Check it on the amp page.",
   "@networkUnverifiedBody": {
     "placeholders": {
       "host": {
@@ -1672,8 +1656,8 @@
     }
   },
   "networkNotFoundTitle": "Amp not found",
-  "networkNotFoundBody": "The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.",
-  "networkNotFoundNoWayBack": "The amp does not answer at the new address. It may take a setup only after a restart (not confirmed). Restart the amp, then search again.",
+  "networkNotFoundBody": "The amp answers neither at the new nor at the old address. It may take a setup only after a restart (not yet checked on an amp). Restart the amp, then search again.",
+  "networkNotFoundNoWayBack": "The amp does not answer at the new address. It may take a setup only after a restart (not yet checked on an amp). Restart the amp, then search again.",
   "networkFailedTitle": "Nothing sent",
   "networkSearchAgain": "Search again",
   "networkOpenAmp": "Open amp",
@@ -1692,7 +1676,7 @@
   },
   "memberConfirmed": "confirmed",
   "memberSending": "sending",
-  "memberDeviatingValues": "deviating · set {set} / amp {device} dB",
+  "memberDeviatingValues": "differs · sent {set} / amp {device} dB",
   "@memberDeviatingValues": {
     "placeholders": {
       "set": {
@@ -1762,7 +1746,7 @@
       }
     }
   },
-  "groupDeleteBody": "The channels keep their current values on the amps. Bands the group reserved stay as they are.",
+  "groupDeleteBody": "The channels keep their current values on the amps. The group EQ bands keep their values.",
   "groupLevel": "Group level",
   "groupLevelSemantics": "{name} group level, relative",
   "@groupLevelSemantics": {
@@ -1822,7 +1806,7 @@
   },
   "groupAddChannels": "Add channels",
   "groupEq": "Group EQ",
-  "groupEqReserved": "{count, plural, =1{1 band reserved} other{{count} bands reserved}}",
+  "groupEqReserved": "{count, plural, =1{uses 1 band} other{uses {count} bands}}",
   "@groupEqReserved": {
     "placeholders": {
       "count": {
@@ -1830,9 +1814,9 @@
       }
     }
   },
-  "groupEqNone": "no bands reserved",
+  "groupEqNone": "uses no bands",
   "groupEqBandCount": "Bands for this group",
-  "groupEqReserve": "Reserve bands",
+  "groupEqReserve": "Choose bands",
   "groupEqSlots": "Bands {list} · change",
   "@groupEqSlots": {
     "placeholders": {
@@ -1841,7 +1825,7 @@
       }
     }
   },
-  "groupEqInfo": "The group writes only its reserved bands. HP/LP and the other bands stay per channel.",
+  "groupEqInfo": "The group writes only its own bands. Crossover and the other bands stay per channel.",
   "groupEqConflicts": "Not written by the group",
   "groupConflictInUse": "{name}: band {slot} is in use ({value}).",
   "@groupConflictInUse": {
@@ -2035,7 +2019,7 @@
       }
     }
   },
-  "liveDeviating": "{count} deviating",
+  "liveDeviating": "{count, plural, =1{1 differs} other{{count} differ}}",
   "@liveDeviating": {
     "placeholders": {
       "count": {
@@ -2116,7 +2100,7 @@
   },
   "scenesTitle": "Scenes of the show",
   "scenesIntro": "Each scene is kept in the show and in a fixed memory slot of every amp. Recall uses the amps' own fast scene recall.",
-  "scenesStore": "Save current state as scene",
+  "scenesStore": "Save current state as new scene",
   "scenesEmptyTitle": "No scenes yet",
   "scenesEmptyBody": "Set the amps the way you want them, then save that state as a scene. You recall it later in one step, also from the live page.",
   "sceneDefaultName": "Scene {number}",
@@ -2129,7 +2113,7 @@
   },
   "sceneStoreTitle": "Save scene",
   "sceneNameLabel": "Name",
-  "sceneStoreWhere": "Stored in the show and in slot {slot} of {count, plural, =1{1 amp} other{{count} amps}}.",
+  "sceneStoreWhere": "Saved in the show and in slot {slot} of {count, plural, =1{1 amp} other{{count} amps}}.",
   "@sceneStoreWhere": {
     "placeholders": {
       "slot": {
@@ -2140,8 +2124,8 @@
       }
     }
   },
-  "sceneStoreShowOnly": "No amp is connected: the scene is stored in the show only.",
-  "sceneOverwrites": "This overwrites scenes that were stored with other software:",
+  "sceneStoreShowOnly": "No amp is connected: the scene is saved in the show only.",
+  "sceneOverwrites": "This overwrites scenes that were saved with other software:",
   "sceneOverwriteItem": "{amp}: “{name}”",
   "@sceneOverwriteItem": {
     "placeholders": {
@@ -2163,7 +2147,7 @@
       }
     }
   },
-  "sceneUpdateBody": "The scene takes the current state and is stored in its slot on every connected amp again.",
+  "sceneUpdateBody": "The scene takes the current state and is saved in its slot on every connected amp again.",
   "sceneUpdate": "Update",
   "sceneRename": "Rename",
   "sceneRenameTitle": "Rename scene",
@@ -2216,7 +2200,7 @@
       }
     }
   },
-  "sceneNotStored": "not stored in any amp yet",
+  "sceneNotStored": "not saved in any amp yet",
   "sceneDifferences": "{count, plural, =0{same as now} =1{1 difference to now} other{{count} differences to now}}",
   "@sceneDifferences": {
     "placeholders": {
@@ -2267,15 +2251,15 @@
       }
     }
   },
-  "sceneAmpViaImport": "not in its slot: sent by import, then stored in the slot",
+  "sceneAmpViaImport": "slot did not match: sent in full, then saved in the slot",
   "sceneAmpSkipped": "offline or busy: skipped",
-  "sceneSignalNote": "Signal is present. Whether recall briefly interrupts audio is not yet confirmed on real amps.",
+  "sceneSignalNote": "Signal is present. Whether recall briefly interrupts audio is not yet checked on an amp.",
   "sceneHoldToRecall": "Hold to recall",
   "sceneRecallNoAmp": "No connected amp: nothing can be recalled now.",
   "sceneBusySaving": "Saving scene … do not switch the amps off.",
   "sceneBusyRecalling": "Recalling scene … the amps are locked meanwhile.",
   "sceneBusyRestoring": "Restoring the previous state …",
-  "sceneResultStored": "“{name}” stored in slot {slot} of {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}",
+  "sceneResultStored": "“{name}” saved in slot {slot} of {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}",
   "@sceneResultStored": {
     "placeholders": {
       "name": {
@@ -2289,7 +2273,7 @@
       }
     }
   },
-  "sceneResultShowOnly": "“{name}” stored in the show (no amp connected)",
+  "sceneResultShowOnly": "“{name}” saved in the show (no amp connected)",
   "@sceneResultShowOnly": {
     "placeholders": {
       "name": {
@@ -2297,7 +2281,7 @@
       }
     }
   },
-  "sceneResultNoSlot": "Every memory slot is used by scenes of this show: “{name}” is stored in the show only.",
+  "sceneResultNoSlot": "Every memory slot is used by scenes of this show: “{name}” is saved in the show only.",
   "@sceneResultNoSlot": {
     "placeholders": {
       "name": {
@@ -2330,9 +2314,9 @@
     }
   },
   "sceneAmpOk": "done",
-  "sceneAmpCorrected": "slot held something else: corrected by import",
-  "sceneAmpImported": "sent by import",
-  "sceneAmpSlotStored": "slot stored",
+  "sceneAmpCorrected": "slot held something else: sent in full and corrected",
+  "sceneAmpImported": "sent in full",
+  "sceneAmpSlotStored": "slot saved",
   "sceneAmpOffline": "offline or busy, skipped",
   "sceneAmpRemaining": "{count, plural, =1{1 value differs} other{{count} values differ}}",
   "@sceneAmpRemaining": {
@@ -2359,7 +2343,7 @@
   "evShowSaved": "Show file saved",
   "evShowSent": "Prepared show sent",
   "evShowTaken": "Show took the amp's state",
-  "evSceneStored": "Scene stored",
+  "evSceneStored": "Scene saved",
   "evSceneRecalled": "Scene recalled",
   "offlineConnect": "Connect to amps …",
   "connectionOffline": "Offline",
@@ -2385,8 +2369,8 @@
     }
   },
   "syncReview": "View …",
-  "syncTitle": "Prepared show and amps",
-  "syncIntro": "Nothing was sent. For each amp, send the prepared state, or take the amp's state into the show.",
+  "syncTitle": "Show and amps differ",
+  "syncIntro": "Choose for each amp which state counts. Connected, nothing has been sent yet.",
   "syncDifferences": "{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}",
   "@syncDifferences": {
     "placeholders": {
@@ -2404,7 +2388,7 @@
     }
   },
   "syncOtherDevice": "another device answers at this IP: not sent",
-  "syncMismatch": "platform or gain class differs: not sent",
+  "syncMismatch": "firmware or power differs: not sent",
   "syncSend": "Send to amp",
   "syncTake": "Take from amp",
   "syncSendAll": "Send to all ({count})",
@@ -2415,8 +2399,8 @@
       }
     }
   },
-  "syncSendTitle": "Send the prepared show?",
-  "syncSendBody": "Each amp gets its whole prepared state by verified import; it is locked for a moment. FIR filters are not sent.",
+  "syncSendTitle": "Send the show's state?",
+  "syncSendBody": "Each amp gets the whole state from the show and is locked for a moment; afterwards the app reads back. Audio may drop out for about 1 second while sending. FIR filters are not sent yet.",
   "syncSendItem": "{amp}: {count, plural, =1{1 difference} other{{count} differences}}",
   "@syncSendItem": {
     "placeholders": {
@@ -2457,19 +2441,19 @@
       }
     }
   },
-  "syncAllDone": "Every amp holds the prepared show.",
+  "syncAllDone": "Every amp holds the show's state.",
   "sceneAmpOfflineShow": "offline: the show changes, nothing is sent",
-  "sceneStoreOffline": "Offline: the scene is stored in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
-  "evSceneNamesCleared": "All scene names cleared",
+  "sceneStoreOffline": "Offline: the scene is saved in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
+  "evSceneNamesCleared": "All memory slot names cleared",
   "evPresetImported": "Preset file imported",
   "evPresetExported": "Preset file exported",
-  "toolsTitle": "Tools",
-  "toolsIntro": "Scene slots in the amp and preset files (.sd) as the vendor software uses them. Show scenes are under Scenes.",
+  "toolsTitle": "Memory slots and files in the amp",
+  "toolsIntro": "Memory slots in the amp and preset files (.sd) as the manufacturer's software uses them. Show scenes are under Scenes.",
   "toolsSlots": "Amp slots …",
   "toolsExport": "Export .sd …",
   "toolsImport": "Import .sd …",
   "toolsOffline": "Not available offline: nothing is sent to amps.",
-  "slotsTitle": "Scene slots in {amp}",
+  "slotsTitle": "Memory slots in {amp}",
   "@slotsTitle": {
     "placeholders": {
       "amp": {
@@ -2479,7 +2463,7 @@
   },
   "slotsReading": "Reading slots …",
   "slotsReadFailed": "The slot list could not be read.",
-  "slotsCountNote": "{count} slots as the amp reports them; not yet confirmed on real hardware.",
+  "slotsCountNote": "{count} memory slots as the amp reports them; not yet checked on an amp.",
   "@slotsCountNote": {
     "placeholders": {
       "count": {
@@ -2488,7 +2472,7 @@
     }
   },
   "slotEmpty": "empty",
-  "slotShowTag": "Show: {name}",
+  "slotShowTag": "Show scene: {name}",
   "@slotShowTag": {
     "placeholders": {
       "name": {
@@ -2497,8 +2481,8 @@
     }
   },
   "slotRecall": "Recall",
-  "slotSave": "Save here",
-  "slotClearAll": "Clear all scene names …",
+  "slotSave": "Save here …",
+  "slotClearAll": "Clear all names …",
   "slotRecallTitle": "Recall slot {slot} \"{name}\"?",
   "@slotRecallTitle": {
     "placeholders": {
@@ -2510,7 +2494,7 @@
       }
     }
   },
-  "slotRecallBody": "The amp takes the whole stored scene and is locked for a moment. Afterwards the app reads back and checks the limiters.",
+  "slotRecallBody": "The amp takes the whole stored state and is locked for a moment. Afterwards the app reads back and checks the limiters.",
   "slotSaveTitle": "Save the current state in slot {slot}?",
   "@slotSaveTitle": {
     "placeholders": {
@@ -2530,7 +2514,7 @@
       }
     }
   },
-  "slotSaveShowScene": "Show scene \"{name}\" uses this slot and has to be stored again afterwards.",
+  "slotSaveShowScene": "Show scene \"{name}\" uses this slot and has to be saved again afterwards.",
   "@slotSaveShowScene": {
     "placeholders": {
       "name": {
@@ -2539,9 +2523,9 @@
     }
   },
   "slotNameLabel": "Name in the amp",
-  "slotClearTitle": "Clear all scene names?",
+  "slotClearTitle": "Clear all memory slot names?",
   "slotClearBody": "The amp cannot delete a single slot: this clears the names of ALL slots (the stored data stays). Slots without a name count as empty and cannot be recalled. These names go:",
-  "slotClearShowScenes": "Show scenes stored in this amp have to be stored again afterwards.",
+  "slotClearShowScenes": "Show scenes stored in this amp have to be saved again afterwards.",
   "slotClearConfirm": "Clear all names",
   "slotBusyRecall": "Recalling … amp locked",
   "slotBusyClear": "Clearing names …",
@@ -2569,7 +2553,7 @@
       }
     }
   },
-  "slotResultCleared": "All scene names cleared.",
+  "slotResultCleared": "All names cleared.",
   "slotResultFailed": "Not done: {reason}",
   "@slotResultFailed": {
     "placeholders": {
@@ -2616,13 +2600,13 @@
   },
   "importFileDevice": "Amp in file",
   "importFileScene": "Scene",
-  "importFilePlatform": "Platform",
-  "importPlatformOlder": "older (2232 bytes)",
-  "importPlatformNewer": "newer (2687 bytes)",
+  "importFilePlatform": "For firmware",
+  "importPlatformOlder": "1.18",
+  "importPlatformNewer": "1.19",
   "importFileFir": "FIR filters",
   "importFirIncluded": "included",
   "importFirNone": "none",
-  "importNewerOnOlder": "This file is for the newer platform; this amp cannot take it (no conversion).",
+  "importNewerOnOlder": "This file is for firmware 1.19; this amp with 1.18 cannot take it.",
   "importClassDiffers": "Class {file} in the file, this amp is class {amp}: limiter voltages would not fit.",
   "@importClassDiffers": {
     "placeholders": {
@@ -2635,9 +2619,9 @@
     }
   },
   "importClassConfirm": "Import anyway",
-  "importConvertsDevice": "Older file: converted like the vendor software does (noise gates −70 dB). The amp converts it itself and may change the input volumes (emulator: 0 → −18 dB); check them afterwards.",
-  "importConvertsLiteral": "Older file: values are taken literally (setting).",
-  "importNotTaken": "The newer platform does not take scene name, priorities, gain fields, rotary lock and limiter maximum from a file; set them on the amp.",
+  "importConvertsDevice": "File for firmware 1.18: adapted like the manufacturer's software does (gates −70 dB). The amp adapts it itself and may change the input levels (0 → −18 dB, not yet checked on an amp); check them afterwards.",
+  "importConvertsLiteral": "File for firmware 1.18: values are taken 1:1 (setting).",
+  "importNotTaken": "Amps with firmware 1.19 do not take scene name, switching on signal loss, level fields, rotary lock and limiter maximum from a file; set them on the amp.",
   "importApplyFir": "Load the FIR filters too",
   "importLocked": "The amp is locked during the import; afterwards everything is read back and the limiters are checked.",
   "importConfirm": "Import",
@@ -2661,7 +2645,7 @@
     }
   },
   "channelCopy": "Copy channel",
-  "channelCopyTip": "Copy EQ, crossover, delay, polarity, gate and limiters of this channel",
+  "channelCopyTip": "Copy crossover, PEQ, level, delay, polarity, gate and limiters of this channel",
   "channelCopied": "Settings of {source} copied",
   "@channelCopied": {
     "placeholders": {
@@ -2680,7 +2664,7 @@
       }
     }
   },
-  "channelPasteTitle": "Paste settings of {source}",
+  "channelPasteTitle": "Paste settings of {source}?",
   "@channelPasteTitle": {
     "placeholders": {
       "source": {
@@ -2690,12 +2674,12 @@
   },
   "channelPasteWhat": "What",
   "channelPasteWhere": "Into",
-  "channelPasteSectionEq": "EQ and crossover (all 10 filters)",
+  "channelPasteSectionEq": "Crossover and PEQ (all 10 filters)",
   "channelPasteSectionLevel": "Level",
   "channelPasteSectionDelay": "Delay",
   "channelPasteSectionPolarity": "Polarity",
-  "channelPasteSectionNoiseGate": "Noise gate",
-  "channelPasteSectionLimiters": "Limiters (RMS and peak)",
+  "channelPasteSectionNoiseGate": "Gate",
+  "channelPasteSectionLimiters": "Limiters RMS and peak",
   "channelPastePreview": "Changes",
   "channelPasteNothing": "Nothing to change: the selected parts are already the same.",
   "channelPasteNoTarget": "Choose at least one channel.",
@@ -2723,7 +2707,7 @@
       }
     }
   },
-  "channelPasteNotOnPlatform": "{channel}: this Amp has no gate threshold or RMS auto; those values are left out.",
+  "channelPasteNotOnPlatform": "{channel}: this amp has no gate threshold or RMS auto; those values are left out.",
   "@channelPasteNotOnPlatform": {
     "placeholders": {
       "channel": {
@@ -2731,7 +2715,7 @@
       }
     }
   },
-  "channelPasteHint": "Each Amp gets one verified write (one undo step); limiters are written and read back by their own engine and are not undo steps. Mute, names and routing are never pasted.",
+  "channelPasteHint": "Undo works in one step afterwards, except for the limiters. Mute, names and matrix are never pasted.",
   "channelPasteConfirm": "{count, plural, =1{Paste into 1 channel} other{Paste into {count} channels}}",
   "@channelPasteConfirm": {
     "placeholders": {
@@ -2797,8 +2781,8 @@
       }
     }
   },
-  "classTitle": "Power class and bridge",
-  "classFromName": "Class (from the Amp name)",
+  "classTitle": "Power and bridge",
+  "classFromName": "Class (from the amp name)",
   "classValue": "{cls} · max. gain {gain} dB",
   "@classValue": {
     "placeholders": {
@@ -2812,7 +2796,7 @@
   },
   "classHighVoltage": "70 V / 100 V variant",
   "classUnknown": "not readable from the name",
-  "classMaxLabel": "Limiter maximum (as the Amp reports)",
+  "classMaxLabel": "Max. output voltage (as the amp reports)",
   "classMaxValue": "{rms} Vrms · {peak} Vp",
   "@classMaxValue": {
     "placeholders": {
@@ -2824,7 +2808,7 @@
       }
     }
   },
-  "classRated": "Rated voltage (data sheet)",
+  "classRated": "Per data sheet",
   "classRatedEnter": "Enter …",
   "classRatedDialogTitle": "Rated output voltage of {amp}",
   "@classRatedDialogTitle": {
@@ -2834,10 +2818,10 @@
       }
     }
   },
-  "classRatedDialogBody": "The output voltage (Vrms) from the data sheet of this Amp model. The app compares it with the class the Amp works with. Stored in the show, never sent to the Amp. Leave empty to remove.",
+  "classRatedDialogBody": "The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the class the amp works with. Stored in the show, never sent to the amp. Leave empty to remove.",
   "classRatedInvalid": "Enter a voltage between 10 and 400 V.",
-  "classMatches": "Fits the class the Amp works with.",
-  "classMismatch": "The class in the Amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the Amp name corrected and measure the limiters with a meter.",
+  "classMatches": "Fits the class the amp works with.",
+  "classMismatch": "The class in the amp name does not fit the rated voltage ({max} V instead of {rated} V). Every limiter then acts at a different voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp name corrected and measure the limiters with a meter.",
   "@classMismatch": {
     "placeholders": {
       "max": {
@@ -2854,7 +2838,7 @@
       }
     }
   },
-  "classNoMax": "The Amp reports no usable limiter maximum; thresholds are only checked against the app ranges.",
+  "classNoMax": "The amp reports no usable limiter maximum; thresholds are only checked against the app ranges.",
   "bridgePair": "Bridge Out {a}+{b}",
   "@bridgePair": {
     "placeholders": {
@@ -2875,9 +2859,9 @@
       }
     }
   },
-  "bridgeDerived": "Bridge values as the Amp stores them; their meaning is derived and not yet checked on a device. Switching the bridge is not in the app yet.",
-  "bridgeWiring": "Bridge cable and bridge setting must match. With a bridge cable plugged in but the Amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).",
-  "limiterClassMax": "Maximum of this Amp: {rms} Vrms · {peak} Vp (as the Amp reports, class {cls}). Higher thresholds are refused.",
+  "bridgeDerived": "Bridge values as the amp stores them; their meaning is derived and not yet checked on an amp. Switching the bridge is not in the app yet.",
+  "bridgeWiring": "Bridge cable and bridge setting must match. With a bridge cable plugged in but the amp set to stereo, each channel limits only its own half: the speaker gets clearly more than set (seen in practice: 93 V set, 114 V measured).",
+  "limiterClassMax": "Maximum of this amp: {rms} Vrms · {peak} Vp (as the amp reports). Higher thresholds are refused.",
   "@limiterClassMax": {
     "placeholders": {
       "rms": {
@@ -2885,13 +2869,10 @@
       },
       "peak": {
         "type": "String"
-      },
-      "cls": {
-        "type": "String"
       }
     }
   },
-  "limiterClassMaxUnknown": "The Amp reports no usable maximum for this output; thresholds are only checked against the app ranges.",
+  "limiterClassMaxUnknown": "The amp reports no usable maximum for this output; thresholds are only checked against the app ranges.",
   "limiterRealEstimate": "Class does not fit the rated voltage: real ≈ {rms} Vrms · {peak} Vp (estimate, measure it).",
   "@limiterRealEstimate": {
     "placeholders": {
@@ -2917,7 +2898,7 @@
       }
     }
   },
-  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the Amp, or the limiter does not protect the speaker (Amp › Power class and bridge).",
+  "limiterBridgeCheck": "Bridge cable plugged in? Then this pair must also be bridged in the amp, or the limiter does not protect the speaker (Amp › Power and bridge).",
   "evSpeakerPresetApplied": "Speaker preset applied",
   "evSpeakerPresetUnlocked": "Speaker preset unlocked",
   "evSpeakerPresetLocked": "Speaker preset locked",
@@ -2958,7 +2939,7 @@
   "presetNone": "none",
   "presetStateLocked": "locked",
   "presetStateUnlocked": "unlocked",
-  "presetMatches": "matches the Amp",
+  "presetMatches": "matches the amp",
   "presetDiffers": "{count, plural, =1{1 value differs from the preset} other{{count} values differ from the preset}}",
   "@presetDiffers": {
     "placeholders": {
@@ -2968,12 +2949,12 @@
     }
   },
   "presetReapply": "Apply again",
-  "presetLoad": "Load preset…",
-  "presetSave": "Save as preset…",
+  "presetLoad": "Load preset …",
+  "presetSave": "Save as preset …",
   "presetUnlock": "Unlock",
   "presetLock": "Lock",
   "presetDetach": "Detach",
-  "presetDetachTip": "Removes the preset from this output. The values stay on the Amp.",
+  "presetDetachTip": "Removes the preset from this output. The values stay on the amp.",
   "presetLibraryTitle": "Load speaker preset into {channel}",
   "@presetLibraryTitle": {
     "placeholders": {
@@ -2982,7 +2963,7 @@
       }
     }
   },
-  "presetLibraryEmpty": "No presets yet. Set up an output and save it with \"Save as preset…\".",
+  "presetLibraryEmpty": "No presets yet. Set up an output and save it with \"Save as preset …\".",
   "presetSumCrossover": "HP {hp} · LP {lp}",
   "@presetSumCrossover": {
     "placeholders": {
@@ -3024,7 +3005,7 @@
     }
   },
   "presetApply": "Apply and lock",
-  "presetApplyNote": "Sends the values with read-back check and locks them on this output. Limiter thresholds are volts at the Amp output: check the Amp's class.",
+  "presetApplyNote": "Sends the values, checks them afterwards and locks them on this output. Limiter thresholds are volts at the amp output.",
   "presetDelete": "Delete",
   "presetDeleteConfirm": "Delete \"{name}\" from the library? Shows that use it keep their own copy.",
   "@presetDeleteConfirm": {
@@ -3046,7 +3027,7 @@
   "presetWithPeq": "Include PEQ bands",
   "presetWithPeqHint": "Off: the preset holds crossover and limiters, the PEQ stays free for room tuning.",
   "presetWithFir": "Include FIR",
-  "presetSaveUnknown": "Not all values of this output are known yet. Read the Amp first.",
+  "presetSaveUnknown": "Not all values of this output are known yet. Read the amp first.",
   "presetSaved": "Saved \"{name}\" in the library",
   "@presetSaved": {
     "placeholders": {
@@ -3071,7 +3052,7 @@
       }
     }
   },
-  "presetNeedsShow": "Speaker presets need an open show and a connected Amp.",
+  "presetNeedsShow": "Speaker presets need an open show and a connected amp.",
   "presetPasteLocked": "{where}: parts locked by a speaker preset are skipped",
   "@presetPasteLocked": {
     "placeholders": {

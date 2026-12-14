@@ -46,7 +46,7 @@ void main() {
       expect(find.text('Top LinPhase v2'), findsOneWidget);
       expect(find.byKey(AppKeys.firCurve), findsOneWidget);
       expect(find.textContaining('512 taps'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^Top L FIR, active, confirmed$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Top L FIR, on, confirmed$')), findsOneWidget);
       expect(find.byKey(AppKeys.firBypassHint), findsNothing);
       expect(h.device(host).firs[top]!.filter!.name, 'Top LinPhase v2');
       expect(h.demo.amp(host).applied, isEmpty, reason: 'opening only reads');
@@ -66,7 +66,7 @@ void main() {
       final amp = h.demo.amp(host);
       expect(DeviceParameter.firBypass(top).decode(amp.image), isTrue);
       expect(find.byKey(AppKeys.firBypassHint), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^Top L FIR, bypassed, confirmed$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Top L FIR, off, confirmed$')), findsOneWidget);
       expect(h.controller.fleet!.history.canUndo, isTrue);
     });
 
@@ -214,7 +214,7 @@ void main() {
       await h.tap(find.byKey(AppKeys.block('peq')));
       await h.settle(const Duration(seconds: 1));
       expect(find.byKey(AppKeys.eqFirLegend), findsOneWidget);
-      expect(find.text('··· FIR active · FIR latency 5.3 ms left out of phase'), findsOneWidget);
+      expect(find.text('··· FIR on · FIR latency 5.3 ms left out of phase'), findsOneWidget);
       final r = h.controller.eq.response(h.device(host), ChannelIo.output, top);
       expect(r.fir, isNotNull);
       expect(r.firActive, isTrue);

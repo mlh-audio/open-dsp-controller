@@ -59,7 +59,7 @@ void main() {
     await openSlots(h, older);
     expect(h.controller.fleet!.devices.first.sceneDirectory!.slotCount, 24);
     expect(
-      find.text('24 slots as the amp reports them; not yet confirmed on real hardware.'),
+      find.text('24 memory slots as the amp reports them; not yet checked on an amp.'),
       findsOneWidget,
     );
     expect(find.text('Main'), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
     await h.tap(find.byKey(AppKeys.slotClearConfirm));
     await h.settle(const Duration(seconds: 3));
     expect(amp.presetNames, isEmpty);
-    expect(find.text('All scene names cleared.'), findsOneWidget);
+    expect(find.text('All names cleared.'), findsOneWidget);
     expect(find.byKey(AppKeys.slotRecall(0)), findsNothing);
   });
 
@@ -138,7 +138,7 @@ void main() {
     await h.settle();
     expect(find.byKey(AppKeys.importDialog), findsOneWidget);
     expect(find.text('Import Amp 1.sd?'), findsOneWidget);
-    expect(find.text('older (2232 bytes)'), findsOneWidget);
+    expect(find.text('1.18'), findsOneWidget);
     expect(find.byKey(AppKeys.importApplyFir), findsNothing, reason: 'no FIR in the file');
     expect(amp.importsApplied, before, reason: 'nothing sent before confirming');
     await h.tap(find.byKey(AppKeys.importConfirm));
@@ -169,8 +169,8 @@ void main() {
     files(h).nextPreset = PickedFile('old.sd', bytes);
     await h.tap(find.byKey(AppKeys.toolsImport(newer)));
     await h.settle();
-    expect(find.textContaining('Older file: converted'), findsOneWidget);
-    expect(find.textContaining('does not take scene name'), findsOneWidget);
+    expect(find.textContaining('File for firmware 1.18: adapted'), findsOneWidget);
+    expect(find.textContaining('do not take scene name'), findsOneWidget);
     if (cls != fileCls) {
       final confirm = find.byKey(AppKeys.importConfirm);
       expect(h.tester.widget<FilledButton>(confirm).onPressed, isNull);

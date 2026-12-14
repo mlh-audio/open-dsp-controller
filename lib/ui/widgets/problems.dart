@@ -570,7 +570,7 @@ class _ProblemHelpDialog extends StatelessWidget {
               fleet?.retry(host);
               Navigator.of(context).pop();
             },
-            child: Text(l10n.problemRetry),
+            child: Text(l10n.ovReconnect),
           ),
         if (canRetryNetwork)
           FilledButton(

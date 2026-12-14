@@ -203,7 +203,7 @@ void main() {
       await h.settle(const Duration(seconds: 2));
       expect(h.device(host).stateOf(band(1)), ParameterSyncState.deviating);
       expect(find.byKey(AppKeys.eqDeviation), findsOneWidget);
-      expect(find.textContaining('Set Peaking · 250 Hz · 12.0 dB'), findsOneWidget);
+      expect(find.textContaining('Sent Peaking · 250 Hz · 12.0 dB'), findsOneWidget);
       expect(find.textContaining('amp keeps Peaking · 250 Hz · 6.0 dB'), findsOneWidget);
       expect(h.controller.problems.count, greaterThan(0));
 
