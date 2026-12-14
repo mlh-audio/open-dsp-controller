@@ -2361,76 +2361,9 @@
   "syncReview": "View …",
   "syncTitle": "Show and amps differ",
   "syncIntro": "Choose for each amp which state counts. Connected, nothing has been sent yet.",
-  "syncDifferences": "{count, plural, =0{same as the amp} =1{1 difference} other{{count} differences}}",
-  "@syncDifferences": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncNotFound": "no amp answers at {host} yet",
-  "@syncNotFound": {
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
-  "syncOtherDevice": "another device answers at this IP: not sent",
-  "syncMismatch": "firmware or power differs: not sent",
   "syncSend": "Send to amp",
   "syncTake": "Take from amp",
-  "syncSendAll": "Send to all ({count})",
-  "@syncSendAll": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncSendTitle": "Send the show's state?",
-  "syncSendBody": "Each amp gets the whole state from the show and is locked for a moment; afterwards the app reads back. Audio may drop out for about 1 second while sending. FIR filters are not sent yet.",
-  "syncSendItem": "{amp}: {count, plural, =1{1 difference} other{{count} differences}}",
-  "@syncSendItem": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncTakeTitle": "Take the state of {amp}?",
-  "@syncTakeTitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      }
-    }
-  },
-  "syncTakeBody": "The show drops its prepared state for this amp and keeps what the amp holds.",
   "syncSending": "Sending …",
-  "syncResultOk": "{amp}: sent",
-  "@syncResultOk": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      }
-    }
-  },
-  "syncResultFailed": "{amp}: {count, plural, =1{1 value differs} other{{count} values differ}}",
-  "@syncResultFailed": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "syncAllDone": "Every amp holds the show's state.",
   "sceneAmpOfflineShow": "offline: the show changes, nothing is sent",
   "sceneStoreOffline": "Offline: the scene is saved in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
@@ -4050,5 +3983,165 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syncColShow": "In the show",
+  "syncColAmp": "In the amp",
+  "syncShowAll": "Show all {count} differences",
+  "@syncShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncShowLess": "Show fewer",
+  "syncMatches": "matches the show",
+  "syncNothingToDo": "nothing to do",
+  "syncAssign": "Assign another amp …",
+  "syncAssignShort": "Assign …",
+  "syncOtherDeviceNote": "Another amp answers at this IP. The app sends it nothing. The show keeps its state for {amp}.",
+  "@syncOtherDeviceNote": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNotFoundNote": "No amp answers at this IP. The app sends nothing. The show keeps its state for {amp}.",
+  "@syncNotFoundNote": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMismatchNote": "Firmware or power of this amp do not fit the show. The app sends nothing. The show keeps its state for {amp}.",
+  "@syncMismatchNote": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncTakeNote": "The show takes the amp's state. The sound does not change.",
+  "syncDangerRaise": "{channel}: the limiter rises. That can damage the speaker.",
+  "@syncDangerRaise": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDangerLimiterOff": "{channel}: the limiter is switched off and no longer protects the speaker.",
+  "@syncDangerLimiterOff": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDangerHpOff": "{channel}: the high-pass is switched off. The speaker then gets even the lowest frequencies.",
+  "@syncDangerHpOff": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDangerBypass": "{channel}: the filters are bypassed. Crossover and PEQ no longer work.",
+  "@syncDangerBypass": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSendInfo": "Sending replaces all settings of the amp, FIR filters included. The sound can drop out for about 1 second while sending. Then the app reads everything back and checks it.",
+  "syncLater": "Later",
+  "syncSummarySend": "{count} send",
+  "@syncSummarySend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSummaryTake": "{count} from amp",
+  "@syncSummaryTake": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncApply": "Apply ({summary})",
+  "@syncApply": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "syncApplyHold": "Hold 2 s: Apply ({summary})",
+  "@syncApplyHold": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "syncHoldNote": "“Later” leaves everything as it is. The bar at the top reminds you.",
+  "syncHoldNoteDanger": "Red because a protection is lowered or removed. “Later” leaves everything as it is. The bar at the top reminds you.",
+  "syncDoneTitle": "Done: show and amps match",
+  "syncDoneTitlePartial": "Not everything arrived",
+  "syncResultSent": "sent and checked on the amp · {count, plural, =1{1 value} other{{count} values}}",
+  "@syncResultSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncResultNotAll": "not everything arrived · {count, plural, =1{1 value still differs} other{{count} values still differ}}",
+  "@syncResultNotAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncResultTaken": "show took the amp's state",
+  "syncResultMatched": "already matched",
+  "syncResultUnassigned": "not assigned · show keeps its state",
+  "syncDone": "Done",
+  "syncAssignTitle": "Assign {amp}",
+  "@syncAssignTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAssignIntro": "Which amp is {amp}? The app then compares and asks which state counts. Nothing is sent.",
+  "@syncAssignIntro": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAssignHere": "replacement at the same IP",
+  "syncAssignNone": "No fitting amp is connected.",
+  "syncFirNone": "no FIR",
+  "syncFirOther": "other filter",
+  "syncOtherValues": "{count, plural, =1{1 other value} other{{count} other values}}",
+  "@syncOtherValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncChanged": "different",
+  "syncOff": "off"
 }

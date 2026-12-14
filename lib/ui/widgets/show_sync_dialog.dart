@@ -3,11 +3,19 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
+import '../../app/event_log.dart' show LogBlock, LogSubject;
+import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
+import '../log_texts.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
+import 'choice_segments.dart';
+import 'hold_button.dart';
+import 'problems.dart' show SendDanger, sendDanger;
+import 'state_badges.dart';
 
 /// `Open show file …`: the file dialog, then a message when the file could
 /// not be read.
@@ -44,202 +52,621 @@ Future<void> saveShowFileWithMessage(BuildContext context, AppController c) asyn
   }
 }
 
-/// The prepared show against the amps after offline work (spec 8.3): per
-/// amp the number of differences or why it cannot be sent, `Send to amp`
-/// and `Take from amp`, `Send to all`; results per amp. Nothing is sent
-/// without a confirmation.
-class ShowSyncDialog extends StatelessWidget {
+/// "Show und Amps unterscheiden sich" (design v4 12, mockups mac_56,
+/// mac_56b/c, ipad_46): one card per amp of the show with the choice "An
+/// Amp senden" / "Vom Amp übernehmen" and the differing values, matching
+/// amps "passt zur Show", another device at the IP "Anderen Amp zuordnen
+/// …". One button applies every choice: a red 2 s hold when sending
+/// lowers a protection, a 2 s hold when anything is sent, a normal button
+/// when the show only takes. "Später" sends nothing (the bar reminds).
+/// Afterwards the result per amp.
+class ShowSyncDialog extends StatefulWidget {
   const ShowSyncDialog({super.key, required this.controller});
 
   final AppController controller;
 
-  static Future<void> open(BuildContext context, AppController c) => showDialog<void>(
-    context: context,
-    builder: (context) => ShowSyncDialog(controller: c),
-  );
+  static Future<void> open(BuildContext context, AppController c) async {
+    c.showSync.markAsked();
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => ShowSyncDialog(controller: c),
+    );
+    c.showSync.clearResults();
+  }
+
+  @override
+  State<ShowSyncDialog> createState() => _ShowSyncDialogState();
+}
+
+/// One differing value, ready to show.
+typedef _Row = ({String what, String show, String amp, SendDanger? danger, String? channel});
+
+class _ShowSyncDialogState extends State<ShowSyncDialog> {
+  final Set<String> _expanded = {};
+
+  AppController get _c => widget.controller;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([_c, _c.showSync]),
       builder: (context, _) {
-        final t = AppTokens.of(context);
-        final l10n = context.l10n;
-        final sync = controller.showSync;
-        final pending = sync.pending;
-        final sendable = [
-          for (final p in pending)
-            if (p.canSend && (p.differences ?? 0) > 0 && !sync.isSending(p.amp.id)) p,
-        ];
-        final locked = controller.uiLocked;
-        return AppDialog(
-          key: AppKeys.syncDialog,
-          title: Text(l10n.syncTitle),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l10n.syncIntro, style: AppText.body.copyWith(color: t.textSecondary)),
-                  const SizedBox(height: AppSpace.m),
-                  if (pending.isEmpty)
-                    Row(
-                      key: AppKeys.syncAllDone,
-                      children: [
-                        Icon(Icons.check_circle_outline_rounded, size: 18, color: t.ok),
-                        const SizedBox(width: AppSpace.s),
-                        Expanded(
-                          child: Text(
-                            l10n.syncAllDone,
-                            style: AppText.body.copyWith(color: t.textPrimary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  for (final p in pending) _row(context, p, locked),
-                  for (final r in sync.results)
-                    Padding(
-                      key: AppKeys.syncResult(r.ampId),
-                      padding: const EdgeInsets.only(top: AppSpace.xs),
-                      child: Text(
-                        r.ok
-                            ? l10n.syncResultOk(r.label)
-                            : l10n.syncResultFailed(r.label, r.remaining),
-                        style: AppText.body.copyWith(color: r.ok ? t.ok : t.deviating),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              key: AppKeys.syncClose,
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.close),
-            ),
-            if (sendable.length > 1)
-              FilledButton(
-                key: AppKeys.syncSendAll,
-                onPressed: locked ? null : () => _confirmSend(context, sendable),
-                child: Text(l10n.syncSendAll(sendable.length)),
-              ),
-          ],
-        );
+        final sync = _c.showSync;
+        return sync.results.isNotEmpty && !sync.sending ? _result(context) : _choices(context);
       },
     );
   }
 
-  Widget _row(BuildContext context, ShowAmpSync p, bool locked) {
+  // ------------------------------------------------------------ choices
+
+  Widget _choices(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final sync = controller.showSync;
-    final busy = sync.isSending(p.amp.id);
-    final status = busy
-        ? l10n.syncSending
-        : switch (p.link) {
-            ShowAmpLink.bound => l10n.syncDifferences(p.differences ?? 0),
-            ShowAmpLink.notFound => l10n.syncNotFound(p.host ?? '–'),
-            ShowAmpLink.otherDevice => l10n.syncOtherDevice,
-            ShowAmpLink.mismatch => l10n.syncMismatch,
-          };
-    return Padding(
-      key: AppKeys.syncRow(p.amp.id),
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+    final touch = TouchLayout.of(context);
+    final sync = _c.showSync;
+    final texts = LogTexts.of(context, fleet: _c.fleet);
+    final all = sync.all;
+    final open = [
+      for (final p in all)
+        if (p.needsChoice) p,
+    ];
+    final send = [
+      for (final p in open)
+        if (sync.choiceOf(p.amp.id) == SyncChoice.send) p,
+    ];
+    final take = open.length - send.length;
+    final dangers = <String>[
+      for (final p in send)
+        for (final r in _rows(context, texts, p))
+          if (r.danger != null) _dangerText(context, r),
+    ];
+    final locked = _c.uiLocked;
+    final busy = sync.sending;
+    final summary = [
+      if (send.isNotEmpty) l10n.syncSummarySend(send.length),
+      if (take > 0) l10n.syncSummaryTake(take),
+    ].join(' · ');
+
+    final Widget main;
+    if (open.isEmpty) {
+      main = FilledButton(
+        key: AppKeys.syncClose,
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(l10n.syncDone),
+      );
+    } else if (send.isEmpty) {
+      // Only taking: no sound change, a normal button.
+      main = FilledButton(
+        key: AppKeys.syncApply,
+        onPressed: locked || busy ? null : _apply,
+        child: Text(l10n.syncApply(summary)),
+      );
+    } else {
+      main = HoldButton(
+        key: AppKeys.syncApply,
+        icon: Icons.touch_app_outlined,
+        label: l10n.syncApplyHold(summary),
+        text: l10n.syncApplyHold(summary),
+        level: dangers.isEmpty ? HoldLevel.confirm : HoldLevel.danger,
+        hold: const Duration(seconds: 2),
+        enabled: !locked && !busy,
+        onConfirmed: _apply,
+      );
+    }
+    final later = TextButton(
+      key: AppKeys.syncLater,
+      onPressed: busy ? null : () => Navigator.of(context).pop(),
+      child: Text(open.isEmpty ? l10n.close : l10n.syncLater),
+    );
+    final windows = Theme.of(context).platform == TargetPlatform.windows;
+    final small = AppText.label.copyWith(color: t.textSecondary);
+
+    return AppDialog(
+      key: AppKeys.syncDialog,
+      title: Text(l10n.syncTitle),
+      content: SizedBox(
+        width: _width(context, touch ? 760 : 680),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.syncIntro, style: AppText.body.copyWith(color: t.textSecondary)),
+              const SizedBox(height: AppSpace.m),
+              for (final p in all) _card(context, texts, p),
+              if (send.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.xs),
+                _note(context, StatusLevel.info, l10n.syncSendInfo),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        SizedBox(
+          width: _width(context, touch ? 760 : 680),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: windows ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+            children: [
+              Row(
+                children: windows
+                    ? [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: IntrinsicWidth(child: main),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.m),
+                        later,
+                      ]
+                    : [
+                        later,
+                        const SizedBox(width: AppSpace.m),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: IntrinsicWidth(child: main),
+                          ),
+                        ),
+                      ],
+              ),
+              if (send.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.xs),
                 Text(
-                  p.amp.label,
-                  style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
-                  overflow: TextOverflow.ellipsis,
+                  dangers.isEmpty ? l10n.syncHoldNote : l10n.syncHoldNoteDanger,
+                  key: AppKeys.syncHoldNote,
+                  style: small,
                 ),
-                Text(
-                  status,
-                  style: AppText.label.copyWith(
-                    color: p.canSend || busy ? t.textSecondary : t.deviating,
-                  ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// [preferred], or less in a narrow window.
+  static double _width(BuildContext context, double preferred) {
+    final w = MediaQuery.sizeOf(context).width - 2 * 64;
+    return w < preferred ? w : preferred;
+  }
+
+  void _apply() => unawaited(_c.applyShowSync());
+
+  Widget _card(BuildContext context, LogTexts texts, ShowAmpSync p) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final touch = TouchLayout.of(context);
+    final sync = _c.showSync;
+    final id = p.amp.id;
+    final busy = sync.isSending(id);
+    final choice = sync.choiceOf(id);
+    final name = AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600);
+    final meta = AppText.label.copyWith(color: t.textTertiary);
+    final host = p.host ?? '–';
+
+    Widget? trailing;
+    String metaText = host;
+    final notes = <Widget>[];
+    var rows = const <_Row>[];
+    if (busy) {
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+          ),
+          const SizedBox(width: AppSpace.s),
+          Text(l10n.syncSending, style: AppText.label.copyWith(color: t.textSecondary)),
+        ],
+      );
+    } else if (p.needsChoice) {
+      trailing = ChoiceSegments<SyncChoice>(
+        key: AppKeys.syncChoice(id),
+        label: p.amp.label,
+        segments: [
+          ChoiceSegment(SyncChoice.send, l10n.syncSend, key: AppKeys.syncSend(id)),
+          ChoiceSegment(SyncChoice.take, l10n.syncTake, key: AppKeys.syncTake(id)),
+        ],
+        value: choice,
+        onChanged: _c.uiLocked ? null : (c) => sync.choose(id, c),
+      );
+    } else if (p.matches) {
+      metaText = '$host · ${l10n.syncMatches}';
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusIcon(statusLook(StatusLevel.ok, t), size: 12),
+          const SizedBox(width: AppSpace.xs + 2),
+          Text(l10n.syncNothingToDo, style: AppText.label.copyWith(color: t.textSecondary)),
+        ],
+      );
+    } else if (p.link == ShowAmpLink.otherDevice) {
+      trailing = OutlinedButton(
+        key: AppKeys.syncAssign(id),
+        onPressed: _c.uiLocked ? null : () => _assign(context, p),
+        child: Text(l10n.syncAssign),
+      );
+      notes.add(_note(context, StatusLevel.warning, l10n.syncOtherDeviceNote(p.amp.label)));
+    } else if (p.link == ShowAmpLink.notFound) {
+      notes.add(_note(context, StatusLevel.info, l10n.syncNotFoundNote(p.amp.label)));
+    } else if (p.link == ShowAmpLink.mismatch) {
+      notes.add(_note(context, StatusLevel.warning, l10n.syncMismatchNote(p.amp.label)));
+    }
+
+    if (p.needsChoice) {
+      rows = _rows(context, texts, p);
+      if (choice == SyncChoice.send) {
+        for (final r in rows) {
+          if (r.danger != null) {
+            notes.add(_note(context, StatusLevel.error, _dangerText(context, r)));
+          }
+        }
+      } else {
+        notes.add(_note(context, StatusLevel.info, l10n.syncTakeNote));
+      }
+    }
+    final expanded = _expanded.contains(id);
+    final shown = expanded ? rows : rows.take(3).toList();
+    final others = (p.differences ?? 0) - rows.length;
+    final head = AppText.sectionLabel.copyWith(color: t.textTertiary);
+    final col = touch ? 120.0 : 100.0;
+    final arrow = touch ? 30.0 : 24.0;
+
+    return Container(
+      key: AppKeys.syncRow(id),
+      margin: const EdgeInsets.only(bottom: AppSpace.s),
+      padding: EdgeInsets.fromLTRB(14, touch ? 12 : 10, 14, touch ? 12 : 10),
+      decoration: BoxDecoration(
+        color: t.bgWell,
+        borderRadius: BorderRadius.circular(AppRadii.control + 2),
+        border: Border.all(color: t.borderHairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(p.amp.label, style: name, overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: AppSpace.s),
+              Expanded(
+                child: Text(metaText, style: meta, overflow: TextOverflow.ellipsis),
+              ),
+              ?trailing,
+            ],
+          ),
+          if (shown.isNotEmpty) ...[
+            SizedBox(height: touch ? 10 : 8),
+            Row(
+              children: [
+                const Expanded(child: SizedBox()),
+                SizedBox(
+                  width: col,
+                  child: Text(l10n.syncColShow.toUpperCase(), style: head),
+                ),
+                SizedBox(width: arrow),
+                SizedBox(
+                  width: col,
+                  child: Text(l10n.syncColAmp.toUpperCase(), style: head),
                 ),
               ],
             ),
-          ),
-          if (busy)
-            SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
-            )
-          else if (p.canSend) ...[
-            TextButton(
-              key: AppKeys.syncTake(p.amp.id),
-              onPressed: locked ? null : () => _confirmTake(context, p),
-              child: Text(l10n.syncTake),
-            ),
-            const SizedBox(width: AppSpace.xs),
-            FilledButton.tonal(
-              key: AppKeys.syncSend(p.amp.id),
-              onPressed: locked ? null : () => _confirmSend(context, [p]),
-              child: Text(l10n.syncSend),
-            ),
+            for (final r in shown) _diffRow(context, r, choice, col, arrow),
+            if (expanded && others > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  l10n.syncOtherValues(others),
+                  style: AppText.label.copyWith(color: t.textSecondary),
+                ),
+              ),
+            if (rows.length > 3 || (others > 0 && !expanded))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: AppKeys.syncShowAll(id),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 24),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () =>
+                      setState(() => expanded ? _expanded.remove(id) : _expanded.add(id)),
+                  child: Text(
+                    expanded ? l10n.syncShowLess : l10n.syncShowAll(p.differences ?? rows.length),
+                  ),
+                ),
+              ),
           ],
+          for (final n in notes) ...[SizedBox(height: touch ? 8 : 6), n],
         ],
       ),
     );
   }
 
-  Future<void> _confirmSend(BuildContext context, List<ShowAmpSync> amps) async {
+  Widget _diffRow(BuildContext context, _Row r, SyncChoice choice, double col, double arrow) {
+    final t = AppTokens.of(context);
+    final touch = TouchLayout.of(context);
+    final send = choice == SyncChoice.send;
+    TextStyle style(bool active, {bool danger = false}) => AppText.body.copyWith(
+      color: active ? (danger ? t.error : t.textPrimary) : t.textSecondary,
+      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return SizedBox(
+      height: touch ? 30 : 22,
+      child: Row(
+        children: [
+          if (r.danger != null && send) ...[
+            StatusIcon(statusLook(StatusLevel.error, t), size: 13),
+            const SizedBox(width: 6),
+          ],
+          Expanded(
+            child: Text(
+              r.what,
+              style: AppText.body.copyWith(color: t.textPrimary),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SizedBox(
+            width: col,
+            child: Text(
+              r.show,
+              style: style(send, danger: r.danger != null),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SizedBox(
+            width: arrow,
+            child: Icon(
+              send ? Icons.arrow_forward : Icons.arrow_back,
+              size: 14,
+              color: t.textTertiary,
+            ),
+          ),
+          SizedBox(
+            width: col,
+            child: Text(r.amp, style: style(!send), overflow: TextOverflow.ellipsis),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _note(BuildContext context, StatusLevel level, String text) {
+    final t = AppTokens.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: StatusIcon(statusLook(level, t), size: 13),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.label.copyWith(
+              color: level == StatusLevel.error ? t.textPrimary : t.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _dangerText(BuildContext context, _Row r) {
     final l10n = context.l10n;
-    final ok = await showDialog<bool>(
+    final ch = r.channel ?? r.what;
+    return switch (r.danger!) {
+      SendDanger.limiterRaise => l10n.syncDangerRaise(ch),
+      SendDanger.limiterOff => l10n.syncDangerLimiterOff(ch),
+      SendDanger.bypass => l10n.syncDangerBypass(ch),
+      SendDanger.highPassOff => l10n.syncDangerHpOff(ch),
+    };
+  }
+
+  /// The differing values of [p] in user words: protections first, then
+  /// in parameter order; FIR per output.
+  List<_Row> _rows(BuildContext context, LogTexts texts, ShowAmpSync p) {
+    final l10n = context.l10n;
+    final host = p.host;
+    String? channel(int? ch, ChannelIo? io) =>
+        ch == null || io == null ? null : texts.subject(LogSubject(channel: ch, io: io), host);
+    final rows = <_Row>[];
+    for (final d in p.values) {
+      final param = d.parameter;
+      final block = LogBlock.of(param);
+      var what =
+          texts.subject(LogSubject(channel: param.channel, io: param.io, block: block), host) ??
+          texts.blockLabel(block);
+      if (param.kind == ParameterKind.filterBand) {
+        final slot = param.index ?? 0;
+        what =
+            '$what ${slot == highPassSlot
+                ? 'HP'
+                : slot == lowPassSlot
+                ? 'LP'
+                : '$slot'}';
+      }
+      rows.add((
+        what: what,
+        show: _value(context, texts, param, d.showValue),
+        amp: _value(context, texts, param, d.deviceValue),
+        danger: sendDanger(param, d.showValue, d.deviceValue),
+        channel: channel(param.channel, param.io),
+      ));
+    }
+    rows.sort((a, b) => (a.danger == null ? 1 : 0) - (b.danger == null ? 1 : 0));
+    final device = host == null ? null : _c.fleet?.device(host);
+    final firs = p.amp.firs;
+    for (final ch in p.firChannels) {
+      final name = channel(ch, ChannelIo.output) ?? l10n.channel(ChannelIo.output, ch);
+      rows.add((
+        what: '$name · ${texts.blockLabel(LogBlock.fir)}',
+        show: _fir(context, firs?[ch]),
+        amp: _fir(context, device?.firs[ch]?.filter, other: firs?[ch]),
+        danger: null,
+        channel: name,
+      ));
+    }
+    return rows;
+  }
+
+  String _fir(BuildContext context, FirFilter? f, {FirFilter? other}) {
+    final l10n = context.l10n;
+    if (f == null) return '–';
+    if (f.isUnitImpulse) return l10n.syncFirNone;
+    final name = f.name.trim();
+    if (name.isEmpty || name == other?.name.trim()) return l10n.syncFirOther;
+    return name;
+  }
+
+  String _value(BuildContext context, LogTexts texts, DeviceParameter param, Object? v) {
+    final l10n = context.l10n;
+    if (v is FilterBand) {
+      if (!v.enabled) return l10n.syncOff;
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      final hz = v.freqHz >= 1000
+          ? '${formatNumber(v.freqHz / 1000, locale, decimals: 2)} kHz'
+          : '${formatNumber(v.freqHz, locale, decimals: 0)} Hz';
+      final peq = param.index != highPassSlot && param.index != lowPassSlot;
+      return peq ? '$hz ${formatNumber(v.gainDb, locale)} dB' : hz;
+    }
+    return texts.value(param.kind, v) ?? l10n.syncChanged;
+  }
+
+  // ------------------------------------------------------------- assign
+
+  Future<void> _assign(BuildContext context, ShowAmpSync p) async {
+    final l10n = context.l10n;
+    final t = AppTokens.of(context);
+    final candidates = _c.showSync.candidates(p.amp.id);
+    final host = await showDialog<String>(
       context: context,
       builder: (context) => AppDialog(
-        title: Text(l10n.syncSendTitle),
+        key: AppKeys.syncAssignDialog,
+        title: Text(l10n.syncAssignTitle(p.amp.label)),
         content: SizedBox(
-          width: 420,
+          width: 440,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.syncSendBody),
+              Text(
+                l10n.syncAssignIntro(p.amp.label),
+                style: AppText.body.copyWith(color: t.textSecondary),
+              ),
               const SizedBox(height: AppSpace.m),
-              for (final a in amps) Text('· ${l10n.syncSendItem(a.amp.label, a.differences ?? 0)}'),
+              if (candidates.isEmpty)
+                Text(l10n.syncAssignNone, style: AppText.body.copyWith(color: t.textSecondary)),
+              for (final d in candidates)
+                ListTile(
+                  key: AppKeys.syncAssignTo(d.host),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(d.label ?? d.info?.name ?? d.host),
+                  subtitle: Text(d.host == p.host ? '${d.host} · ${l10n.syncAssignHere}' : d.host),
+                  onTap: () => Navigator.of(context).pop(d.host),
+                ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
-            key: AppKeys.syncSendConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(amps.length == 1 ? l10n.syncSend : l10n.syncSendAll(amps.length)),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
         ],
       ),
     );
-    if (ok ?? false) unawaited(controller.sendShow([for (final a in amps) a.amp.id]));
+    if (host != null) _c.assignShowAmp(p.amp.id, host);
   }
 
-  Future<void> _confirmTake(BuildContext context, ShowAmpSync p) async {
+  // ------------------------------------------------------------- result
+
+  Widget _result(BuildContext context) {
+    final t = AppTokens.of(context);
     final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AppDialog(
-        title: Text(l10n.syncTakeTitle(p.amp.label)),
-        content: SizedBox(width: 400, child: Text(l10n.syncTakeBody)),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
-            key: AppKeys.syncTakeConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.syncTake),
-          ),
-        ],
+    final results = _c.showSync.results;
+    final allOk = results.every((r) => r.result != SyncOutcome.failed);
+    Widget line(ShowSendResult r) {
+      final (level, text) = switch (r.result) {
+        // Firmware 1.18 cannot read back a peak limiter after an import:
+        // say so instead of claiming it was checked.
+        SyncOutcome.sent when r.peakUnverified.isNotEmpty => (
+          StatusLevel.unverified,
+          '${l10n.syncResultSent(r.values)} · ${l10n.problemLimPeakUnverifiedTitle}',
+        ),
+        SyncOutcome.sent => (StatusLevel.ok, l10n.syncResultSent(r.values)),
+        SyncOutcome.failed => (StatusLevel.warning, l10n.syncResultNotAll(r.remaining)),
+        SyncOutcome.taken => (StatusLevel.ok, l10n.syncResultTaken),
+        SyncOutcome.matched => (StatusLevel.ok, l10n.syncResultMatched),
+        SyncOutcome.unassigned => (StatusLevel.warning, l10n.syncResultUnassigned),
+      };
+      final p = _c.show?.show.ampOrNull(r.ampId);
+      final canAssign =
+          r.result == SyncOutcome.unassigned &&
+          p != null &&
+          _c.showSync.of(p).link == ShowAmpLink.otherDevice;
+      return SizedBox(
+        key: AppKeys.syncResult(r.ampId),
+        height: 32,
+        child: Row(
+          children: [
+            StatusIcon(statusLook(level, t), size: 14),
+            const SizedBox(width: AppSpace.s),
+            SizedBox(
+              width: 120,
+              child: Text(
+                r.label,
+                style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                text,
+                style: AppText.body.copyWith(color: t.textSecondary),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (canAssign)
+              OutlinedButton(
+                key: AppKeys.syncAssign(r.ampId),
+                onPressed: () {
+                  _c.showSync.clearResults();
+                  unawaited(_assign(context, _c.showSync.of(p)));
+                },
+                child: Text(l10n.syncAssignShort),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return AppDialog(
+      key: AppKeys.syncDialog,
+      title: Text(allOk ? l10n.syncDoneTitle : l10n.syncDoneTitlePartial, key: AppKeys.syncAllDone),
+      content: SizedBox(
+        width: _width(context, 600),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final r in results) line(r)],
+        ),
       ),
+      actions: [
+        FilledButton(
+          key: AppKeys.syncClose,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.syncDone),
+        ),
+      ],
     );
-    if (ok ?? false) controller.takeShowAmp(p.amp.id);
   }
 }
