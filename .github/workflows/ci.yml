@@ -110,7 +110,7 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
@@ -125,6 +125,9 @@ jobs:
       # UI flows in the real macOS app window against the built-in
       # simulated amps (UI spec 15); nothing goes to the network.
       - name: UI integration tests (macOS)
+        # Step timeout below the job timeout, so a hang still uploads the
+        # log (a job killed by its own timeout loses it).
+        timeout-minutes: 35
         run: |
           # The test app may start in the background; without this macOS
           # App Nap throttles its timers and the flows crawl.
