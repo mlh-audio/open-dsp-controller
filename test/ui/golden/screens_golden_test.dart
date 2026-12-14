@@ -134,21 +134,29 @@ void main() {
       size: size,
     );
 
-    // Error catalogue (F1b): the top bar's problem list, and the help page
-    // of an amp that went offline.
+    // Design v4 R11a (section 9): the problem list with JETZT (fault,
+    // deviating limiter, offline amp), KURZ AUFGETRETEN (a DC protect
+    // that came and went) and HINWEISE (open load on a spare output),
+    // mockup mac_53 / ipad_43.
+    Future<void> problemScene(AppHarness h) async {
+      h.demo.setScenario(DemoFleet.hosts[0], const DemoScenario(DemoScenarioKind.channelStatus, 6));
+      h.demo.setScenario(DemoFleet.hosts[1], const DemoScenario(DemoScenarioKind.channelStatus, 2));
+      h.demo.setScenario(DemoFleet.hosts[2], const DemoScenario(DemoScenarioKind.channelStatus, 3));
+      h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
+      await h.settle(const Duration(milliseconds: 1500));
+      h.demo.setScenario(DemoFleet.hosts[0], DemoScenario.normal);
+      final d = h.controller.fleet!.device(DemoFleet.hosts[0])!;
+      final store = d.parameters!.store;
+      final p = DeviceParameter.limiter(ParameterKind.peakThreshold, 0);
+      store.beginWrite(p, (d.value(p)! as double) + 4);
+      store.finishWrite(p, image: store.image);
+      await h.settle(const Duration(milliseconds: 3000));
+    }
+
     testApp(
       'problems $tag',
       (h) async {
-        h.demo.setScenario(
-          DemoFleet.hosts[1],
-          const DemoScenario(DemoScenarioKind.channelStatus, 2),
-        );
-        h.demo.setScenario(
-          DemoFleet.hosts[2],
-          const DemoScenario(DemoScenarioKind.channelStatus, 3),
-        );
-        h.demo.setScenario(DemoFleet.hosts[3], const DemoScenario(DemoScenarioKind.offline));
-        await h.settle(const Duration(milliseconds: 4500));
+        await problemScene(h);
         await h.tap(find.byKey(AppKeys.problemCounter));
         await h.settle(const Duration(milliseconds: 400));
         await expectLater(
@@ -160,18 +168,84 @@ void main() {
       size: size,
     );
 
+    // mac_53b: nothing counts, the last solved problem below.
     testApp(
-      'problem help $tag',
+      'problems empty $tag',
       (h) async {
         final host = DemoFleet.hosts[3];
         h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.offline));
         await h.settle(const Duration(milliseconds: 4500));
         await h.tap(find.byKey(AppKeys.problemCounter));
-        await h.tap(find.byKey(AppKeys.problemHelp('dev:$host:${ProblemCode.devOffline.id}')));
+        await h.settle(const Duration(milliseconds: 200));
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        h.demo.setScenario(host, DemoScenario.normal);
+        await h.settle(const Duration(milliseconds: 6000));
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/problems_empty_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // mac_53c: details of a channel in protection.
+    testApp(
+      'problem help $tag',
+      (h) async {
+        final host = DemoFleet.hosts[1];
+        h.demo.setScenario(host, const DemoScenario(DemoScenarioKind.channelStatus, 2));
+        await h.settle(const Duration(milliseconds: 4500));
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        await h.tap(find.byKey(AppKeys.problemHelp('ch:$host:1:${ProblemCode.chFault.id}')));
         await h.settle(const Duration(milliseconds: 400));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/problem_help_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // mac_53d: a value the amp did not take (sent above the amp's value:
+    // "Erneut senden" is the red hold).
+    testApp(
+      'problem deviating $tag',
+      (h) async {
+        await problemScene(h);
+        final p = DeviceParameter.limiter(ParameterKind.peakThreshold, 0);
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        await h.tap(
+          find.byKey(
+            AppKeys.problemHelp(
+              'par:${DemoFleet.hosts[0]}:${p.name}:${ProblemCode.writeDeviating.id}',
+            ),
+          ),
+        );
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/problem_deviating_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    // mac_53e / ipad_43c: the log as a table (iPad: a sheet).
+    testApp(
+      'log $tag',
+      (h) async {
+        await problemScene(h);
+        await h.tap(find.byKey(AppKeys.problemCounter));
+        await h.tap(find.byKey(AppKeys.problemFullLog));
+        await h.settle(const Duration(milliseconds: 600));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/log_$tag.png'),
         );
       },
       settings: settings,

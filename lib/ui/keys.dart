@@ -475,6 +475,13 @@ abstract final class AppKeys {
   static const eventLogPanel = ValueKey('event_log_panel');
   static const eventLogOnlyProblems = ValueKey('event_log_only_problems');
   static const eventLogClear = ValueKey('event_log_clear');
+  static const eventLogShowAll = ValueKey('event_log_show_all');
+  static const eventLogShowProblems = ValueKey('event_log_show_problems');
+  static const eventLogAmpFilter = ValueKey('event_log_amp_filter');
+  static const eventLogSheet = ValueKey('event_log_sheet');
+  static const eventLogDone = ValueKey('btn_event_log_done');
+  static const eventLogLatest = ValueKey('event_log_latest');
+  static ValueKey<String> eventLogRow(int i) => ValueKey('event_log_row_$i');
 
   static const settingsLanguage = ValueKey('settings_language');
   static ValueKey<String> settingsLanguageItem(String name) => ValueKey('settings_language_$name');
@@ -512,6 +519,12 @@ abstract final class AppKeys {
   static const problemAccept = ValueKey('btn_problem_accept');
   static const problemSetAgain = ValueKey('btn_problem_set_again');
   static const problemShowMe = ValueKey('btn_problem_show_me');
+  static const problemSupport = ValueKey('btn_problem_support');
+  static const problemValues = ValueKey('problem_values');
+  static const problemResendWarning = ValueKey('problem_resend_warning');
+  static ValueKey<String> problemRecent(String key) => ValueKey('problem_recent_$key');
+  static ValueKey<String> problemResolved(String key) => ValueKey('problem_resolved_$key');
+  static ValueKey<String> problemSeen(String key) => ValueKey('btn_problem_seen_$key');
   static ValueKey<String> problemNoticeRetry(String host) => ValueKey('btn_problem_retry_$host');
   static const networkRetry = ValueKey('btn_network_retry');
   static const diagSave = ValueKey('btn_diag_save');

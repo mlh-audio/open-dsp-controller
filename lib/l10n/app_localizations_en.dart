@@ -323,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evTransportFailed => 'Network could not be opened';
 
   @override
-  String get evDeviceOnline => 'Online';
+  String get evDeviceOnline => 'Back online, state read again';
 
   @override
   String get evDeviceUnsupported => 'Firmware not supported, nothing is sent';
@@ -544,13 +544,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get evWriteConfirmed => 'Confirmed';
+  String evWriteConfirmed(String what) {
+    return '$what confirmed by the amp';
+  }
 
   @override
-  String get evWriteDeviating => 'Value differs';
+  String evWriteDeviating(String what) {
+    return '$what: value differs';
+  }
 
   @override
-  String get evWriteFailed => 'Not confirmed';
+  String evWriteFailed(String what) {
+    return '$what: not confirmed';
+  }
 
   @override
   String get evMuteAll => 'All outputs muted';
@@ -1330,11 +1336,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemWriteDeviatingCause =>
-      'After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.';
+      'The app sent the value and read it back afterwards. The amp reports a different value. The amp works with its own value.';
 
   @override
   String get problemWriteDeviatingAction =>
-      'Compare the values below. Set the value again, or accept the amp\'s value.';
+      'Use the amp\'s value if it fits: then the app shows it as confirmed. Or send the value again. Raising above the speaker limit asks first, as on the limiter page.';
 
   @override
   String get problemWriteOutOfRangeTitle => 'Value out of range';
@@ -1457,11 +1463,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemChFaultCause =>
-      'The amp switched this channel into protection. It does not play.';
+      'The amp reports that it switched this output off for protection. Usually the load is too low, a cable is shorted or the output was overdriven for too long.';
 
   @override
   String get problemChFaultAction =>
-      'Check speaker, cable and load on this output. The amp usually recovers by itself once the cause is gone.';
+      'Check speakers and cable on this output. The amp switches the output back on by itself once the cause is gone. The app sends nothing for that.';
 
   @override
   String get problemChShortOverloadTitle => 'Short circuit or overload';
@@ -1894,10 +1900,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get problemsTitle => 'Current problems';
+  String get problemsTitle => 'Problems';
 
   @override
-  String get problemsEmpty => 'Everything is fine. Solved problems stay in the log.';
+  String get problemsEmpty => 'No problems';
 
   @override
   String get problemsFullLog => 'Open log';
@@ -1941,7 +1947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemSetAgain => 'Send again';
 
   @override
-  String get diagSave => 'Save diagnostic file';
+  String get diagSave => 'Save diagnostic file …';
 
   @override
   String diagSaved(String path) {
@@ -5535,8 +5541,326 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupColLevel => 'Level';
 
   @override
+  String get eventLogDone => 'Done';
+
+  @override
+  String get problemResendLimiterOff =>
+      'Sending again switches the limiter off: the speaker is no longer protected by it.';
+
+  @override
+  String get evBlockIdentify => 'Identify';
+
+  @override
+  String get problemsSectionResolved => 'Recently solved';
+
+  @override
+  String get problemsSectionNow => 'Now';
+
+  @override
+  String problemToday(String time) {
+    return 'today $time';
+  }
+
+  @override
+  String get problemLoadLast => 'Load last';
+
+  @override
+  String get eventLogColEvent => 'Event';
+
+  @override
+  String evWriteDeviatingValues(String what, String sent, String amp) {
+    return '$what: value differs (sent $sent, amp $amp)';
+  }
+
+  @override
+  String problemSinceAgo(String time, int minutes) {
+    return 'since $time ($minutes min ago)';
+  }
+
+  @override
+  String get problemsHintTap => 'Choose: go to the spot';
+
+  @override
+  String get problemsHintClick => 'Click: go to the spot';
+
+  @override
+  String get evUnmuted => 'unmuted';
+
+  @override
+  String get problemChLoadLostTitle => 'Load lost';
+
+  @override
+  String get evDeviceDeviating => 'Values differ from what was sent';
+
+  @override
+  String get problemResendBypass =>
+      'Sending again bypasses the filters: crossover and PEQ no longer act.';
+
+  @override
+  String get problemResendHpOff =>
+      'Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.';
+
+  @override
+  String problemChannelNamed(String channel, String name) {
+    return '$channel “$name”';
+  }
+
+  @override
+  String get eventLogAllAmps => 'All amps';
+
+  @override
+  String eventLogToday(String date) {
+    return 'today, $date';
+  }
+
+  @override
+  String get evMuted => 'muted';
+
+  @override
+  String get evDeviceOffline => 'Offline, no longer answering';
+
+  @override
+  String get problemChLoadLostCause =>
+      'This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.';
+
+  @override
+  String get problemResendRaise =>
+      'The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.';
+
+  @override
+  String problemsEmptyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count amps connected, all values confirmed.',
+      one: 'The amp is connected, all values confirmed.',
+      zero: 'No amps in the show yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemToChannel => 'Go to channel';
+
+  @override
+  String problemsRecentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count came and went',
+      one: '1 came and went',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemsSectionRecent => 'Came and went';
+
+  @override
+  String get problemsRecentTrail => 'since you last looked';
+
+  @override
+  String evWith(String text, String value) {
+    return '$text: $value';
+  }
+
+  @override
+  String get problemSeen => 'Seen';
+
+  @override
+  String get problemSupportSummary => 'Code, IP, firmware';
+
+  @override
+  String get problemChannelTemp => 'Channel temperature';
+
+  @override
+  String get problemResendHold => 'Hold 2 s: send again';
+
+  @override
+  String get eventLogAll => 'All';
+
+  @override
+  String evChangedOnDevice(String what) {
+    return '$what changed on the amp';
+  }
+
+  @override
+  String problemBackOnline(String amp) {
+    return '$amp back online';
+  }
+
+  @override
+  String problemEnded(String title) {
+    return '$title over';
+  }
+
+  @override
+  String evValuesDiffer(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values differ',
+      one: '1 value differs',
+    );
+    return '$text, $_temp0';
+  }
+
+  @override
+  String get eventLogColAmp => 'Amp';
+
+  @override
+  String evAmpsFailed(String text, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amps not confirmed',
+      one: '1 amp not confirmed',
+    );
+    return '$text, $_temp0';
+  }
+
+  @override
+  String evValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemsHintsTrail => 'not counted';
+
+  @override
+  String problemFromTo(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get problemsSectionHints => 'Hints';
+
+  @override
+  String get problemChLoadLostAction => 'Check plug, cable and speaker on this output.';
+
+  @override
+  String get evBlockName => 'Name';
+
+  @override
+  String get eventLogColTime => 'Time';
+
+  @override
+  String evNamed(String text, String name) {
+    return '$text: “$name”';
+  }
+
+  @override
+  String get evDeviceError => 'Amp reports an error';
+
+  @override
+  String get liveGrLabel => 'GR';
+
+  @override
+  String get liveSceneSwitch => 'Change scene …';
+
+  @override
+  String get sceneDiffNone => 'same as now';
+
+  @override
+  String sceneDiffValues(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps amps',
+      one: '1 amp',
+    );
+    return '$_temp0 in $_temp1 differ';
+  }
+
+  @override
+  String get liveInspectorRelative => 'relative · the channels keep their spacing';
+
+  @override
+  String get liveSwitchNoScenes => 'No scenes yet. Save them on the Scenes page.';
+
+  @override
+  String liveSceneSince(String time) {
+    return 'active since $time';
+  }
+
+  @override
+  String get liveSwitchTitle => 'Change scene';
+
+  @override
+  String liveSceneChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes since',
+      one: '1 change since',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSwitchImport(String names) {
+    return '$names: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.';
+  }
+
+  @override
+  String sceneDiffGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups differ',
+      one: '1 group differs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveInspectorBand(int slot) {
+    return 'Band $slot';
+  }
+
+  @override
+  String get liveSwitchFooter => 'See the differences first under Scenes. Esc cancels.';
+
+  @override
+  String get liveSceneNoChange => 'no change since';
+
+  @override
   String liveAmpsOk(int ok, int total) {
     return '$ok of $total amps ok';
+  }
+
+  @override
+  String get liveNoActiveScene => 'no scene active';
+
+  @override
+  String get liveSwitchViaSlots => 'Recalled from the memory slots in the amps.';
+
+  @override
+  String sceneDiffGroupLevels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count group levels differ',
+      one: '1 group level differs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSwitchHold(String name) {
+    return 'Hold 2 s: recall “$name”';
   }
 
   @override
@@ -5551,15 +5875,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String liveMutedOf(int muted, int total) {
-    return '$muted of $total muted';
+  String liveInspectorBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bands $list',
+      one: 'Band $list',
+      zero: 'no bands',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get liveFaderScale => 'Level dB';
-
-  @override
-  String get liveGrLabel => 'GR';
 
   @override
   String liveGroupsSubtitle(int groups, int channels) {
@@ -5582,39 +5907,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveSceneLabel => 'Scene';
 
   @override
-  String liveSceneSince(String time) {
-    return 'active since $time';
+  String get liveSwitchOffline => 'Offline: the show changes, nothing is sent.';
+
+  @override
+  String liveLimitingMember(String value) {
+    return 'Limiter active · $value';
   }
 
   @override
-  String get liveSceneNoChange => 'no change since';
+  String get liveFaderScale => 'Level dB';
 
   @override
-  String liveSceneChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changes since',
-      one: '1 change since',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get liveNoActiveScene => 'no scene active';
-
-  @override
-  String get liveSceneSwitch => 'Change scene …';
-
-  @override
-  String get liveSwitchTitle => 'Change scene';
-
-  @override
-  String get liveSwitchViaSlots => 'Recalled from the memory slots in the amps.';
-
-  @override
-  String liveSwitchImport(String names) {
-    return '$names: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.';
+  String liveMutedOf(int muted, int total) {
+    return '$muted of $total muted';
   }
 
   @override
@@ -5626,86 +5931,5 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$names is offline and is skipped.',
     );
     return '$_temp0';
-  }
-
-  @override
-  String get liveSwitchOffline => 'Offline: the show changes, nothing is sent.';
-
-  @override
-  String liveSwitchHold(String name) {
-    return 'Hold 2 s: recall “$name”';
-  }
-
-  @override
-  String get liveSwitchFooter => 'See the differences first under Scenes. Esc cancels.';
-
-  @override
-  String get liveSwitchNoScenes => 'No scenes yet. Save them on the Scenes page.';
-
-  @override
-  String sceneDiffGroupLevels(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count group levels differ',
-      one: '1 group level differs',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sceneDiffGroups(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count groups differ',
-      one: '1 group differs',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sceneDiffValues(int count, int amps) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count values',
-      one: '1 value',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      amps,
-      locale: localeName,
-      other: '$amps amps',
-      one: '1 amp',
-    );
-    return '$_temp0 in $_temp1 differ';
-  }
-
-  @override
-  String get sceneDiffNone => 'same as now';
-
-  @override
-  String get liveInspectorRelative => 'relative · the channels keep their spacing';
-
-  @override
-  String liveInspectorBands(int count, String list) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Bands $list',
-      one: 'Band $list',
-      zero: 'no bands',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String liveInspectorBand(int slot) {
-    return 'Band $slot';
-  }
-
-  @override
-  String liveLimitingMember(String value) {
-    return 'Limiter active · $value';
   }
 }

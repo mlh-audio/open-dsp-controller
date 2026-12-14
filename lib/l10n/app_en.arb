@@ -160,7 +160,7 @@
   "evHostAdded": "Manual IP added",
   "evHostRemoved": "Manual IP removed",
   "evTransportFailed": "Network could not be opened",
-  "evDeviceOnline": "Online",
+  "evDeviceOnline": "Back online, state read again",
   "evDeviceUnsupported": "Firmware not supported, nothing is sent",
   "evUiLocked": "Operating lock: Locked (view only)",
   "evUiUnlocked": "Operating lock: Edit",
@@ -326,9 +326,9 @@
     }
   },
   "retry": "Retry",
-  "evWriteConfirmed": "Confirmed",
-  "evWriteDeviating": "Value differs",
-  "evWriteFailed": "Not confirmed",
+  "evWriteConfirmed": "{what} confirmed by the amp",
+  "evWriteDeviating": "{what}: value differs",
+  "evWriteFailed": "{what}: not confirmed",
   "evMuteAll": "All outputs muted",
   "evUnmuteAll": "All outputs unmuted",
   "channelIn": "In {number}",
@@ -817,8 +817,8 @@
   "problemWriteNoReadbackCause": "The change was sent, but reading it back from the amp failed. It is not known whether the amp took it.",
   "problemWriteNoReadbackAction": "Set the value again or wait for the next automatic read.",
   "problemWriteDeviatingTitle": "Value differs",
-  "problemWriteDeviatingCause": "After the change the amp reports a different value than the one you set. The amp may round the value or refuse it.",
-  "problemWriteDeviatingAction": "Compare the values below. Set the value again, or accept the amp's value.",
+  "problemWriteDeviatingCause": "The app sent the value and read it back afterwards. The amp reports a different value. The amp works with its own value.",
+  "problemWriteDeviatingAction": "Use the amp's value if it fits: then the app shows it as confirmed. Or send the value again. Raising above the speaker limit asks first, as on the limiter page.",
   "problemWriteOutOfRangeTitle": "Value out of range",
   "problemWriteOutOfRangeCause": "The value is outside the range this amp accepts. Nothing was sent.",
   "problemWriteOutOfRangeAction": "Enter a value within the range shown below.",
@@ -853,8 +853,8 @@
   "problemOutModeKeptCause": "The amp kept its previous output mode after the change.",
   "problemOutModeKeptAction": "Check the mode on the amp and try again. If it stays, save a diagnostic file and send it to support.",
   "problemChFaultTitle": "Channel protection",
-  "problemChFaultCause": "The amp switched this channel into protection. It does not play.",
-  "problemChFaultAction": "Check speaker, cable and load on this output. The amp usually recovers by itself once the cause is gone.",
+  "problemChFaultCause": "The amp reports that it switched this output off for protection. Usually the load is too low, a cable is shorted or the output was overdriven for too long.",
+  "problemChFaultAction": "Check speakers and cable on this output. The amp switches the output back on by itself once the cause is gone. The app sends nothing for that.",
   "problemChShortOverloadTitle": "Short circuit or overload",
   "problemChShortOverloadCause": "The amp detects a short circuit or too low an impedance on this output.",
   "problemChShortOverloadAction": "Check the speaker cable for a short and the total impedance of the connected speakers.",
@@ -984,8 +984,8 @@
       }
     }
   },
-  "problemsTitle": "Current problems",
-  "problemsEmpty": "Everything is fine. Solved problems stay in the log.",
+  "problemsTitle": "Problems",
+  "problemsEmpty": "No problems",
   "problemsFullLog": "Open log",
   "problemSince": "since {time}",
   "@problemSince": {
@@ -1006,7 +1006,7 @@
   "problemShowMe": "Show me",
   "problemAcceptDevice": "Use amp value",
   "problemSetAgain": "Send again",
-  "diagSave": "Save diagnostic file",
+  "diagSave": "Save diagnostic file …",
   "diagSaved": "Diagnostic file saved: {path}",
   "@diagSaved": {
     "placeholders": {
@@ -3829,51 +3829,216 @@
     }
   },
   "groupColLevel": "Level",
-  "liveAmpsOk": "{ok} of {total} amps ok",
-  "@liveAmpsOk": {
+  "eventLogDone": "Done",
+  "@evWith": {
     "placeholders": {
-      "ok": {
-        "type": "int"
+      "text": {
+        "type": "String"
       },
-      "total": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "problemResendLimiterOff": "Sending again switches the limiter off: the speaker is no longer protected by it.",
+  "evBlockIdentify": "Identify",
+  "problemsSectionResolved": "Recently solved",
+  "problemsSectionNow": "Now",
+  "problemToday": "today {time}",
+  "problemLoadLast": "Load last",
+  "eventLogColEvent": "Event",
+  "evWriteDeviatingValues": "{what}: value differs (sent {sent}, amp {amp})",
+  "@evAmpsFailed": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "count": {
         "type": "int"
       }
     }
   },
-  "liveChannelCount": "{count, plural, =1{1 channel} other{{count} channels}}",
-  "@liveChannelCount": {
+  "problemSinceAgo": "since {time} ({minutes} min ago)",
+  "@evWriteDeviatingValues": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "@problemsRecentCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "liveMutedOf": "{muted} of {total} muted",
-  "@liveMutedOf": {
+  "@problemFromTo": {
     "placeholders": {
-      "muted": {
-        "type": "int"
+      "from": {
+        "type": "String"
       },
-      "total": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@evChangedOnDevice": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@evNamed": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemsHintTap": "Choose: go to the spot",
+  "problemsHintClick": "Click: go to the spot",
+  "evUnmuted": "unmuted",
+  "@eventLogToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "problemChLoadLostTitle": "Load lost",
+  "@problemsEmptyBody": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "liveFaderScale": "Level dB",
-  "liveGrLabel": "GR",
-  "liveGroupsSubtitle": "{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
-  "@liveGroupsSubtitle": {
+  "evDeviceDeviating": "Values differ from what was sent",
+  "problemResendBypass": "Sending again bypasses the filters: crossover and PEQ no longer act.",
+  "problemResendHpOff": "Sending again switches the high-pass off: the speaker then also gets the lowest frequencies.",
+  "problemChannelNamed": "{channel} “{name}”",
+  "eventLogAllAmps": "All amps",
+  "@evValuesDiffer": {
     "placeholders": {
-      "groups": {
-        "type": "int"
+      "text": {
+        "type": "String"
       },
-      "channels": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "liveSceneLabel": "Scene",
-  "liveSceneSince": "active since {time}",
+  "eventLogToday": "today, {date}",
+  "evMuted": "muted",
+  "evDeviceOffline": "Offline, no longer answering",
+  "@evWriteFailed": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "problemChLoadLostCause": "This output drove a speaker earlier in this session. Now the amp sees no load: a plug came loose, a cable broke or the speaker failed.",
+  "@evWriteConfirmed": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "problemResendRaise": "The amp has a lower value. Sending again raises the limiter: the speaker gets more voltage.",
+  "@evValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@problemSinceAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "problemsEmptyBody": "{count, plural, =0{No amps in the show yet.} =1{The amp is connected, all values confirmed.} other{All {count} amps connected, all values confirmed.}}",
+  "problemToChannel": "Go to channel",
+  "problemsRecentCount": "{count, plural, =1{1 came and went} other{{count} came and went}}",
+  "problemsSectionRecent": "Came and went",
+  "@problemChannelNamed": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemsRecentTrail": "since you last looked",
+  "evWith": "{text}: {value}",
+  "problemSeen": "Seen",
+  "problemSupportSummary": "Code, IP, firmware",
+  "problemChannelTemp": "Channel temperature",
+  "problemResendHold": "Hold 2 s: send again",
+  "eventLogAll": "All",
+  "evChangedOnDevice": "{what} changed on the amp",
+  "problemBackOnline": "{amp} back online",
+  "problemEnded": "{title} over",
+  "evValuesDiffer": "{text}, {count, plural, =1{1 value differs} other{{count} values differ}}",
+  "eventLogColAmp": "Amp",
+  "evAmpsFailed": "{text}, {count, plural, =1{1 amp not confirmed} other{{count} amps not confirmed}}",
+  "evValues": "{count, plural, =1{1 value} other{{count} values}}",
+  "problemsHintsTrail": "not counted",
+  "problemFromTo": "{from} to {to}",
+  "problemsSectionHints": "Hints",
+  "problemChLoadLostAction": "Check plug, cable and speaker on this output.",
+  "@problemEnded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@problemToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "evBlockName": "Name",
+  "eventLogColTime": "Time",
+  "evNamed": "{text}: “{name}”",
+  "evDeviceError": "Amp reports an error",
+  "@problemBackOnline": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "@evWriteDeviating": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "@liveSceneSince": {
     "placeholders": {
       "time": {
@@ -3881,28 +4046,6 @@
       }
     }
   },
-  "liveSceneNoChange": "no change since",
-  "liveSceneChanges": "{count, plural, =1{1 change since} other{{count} changes since}}",
-  "@liveSceneChanges": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "liveNoActiveScene": "no scene active",
-  "liveSceneSwitch": "Change scene …",
-  "liveSwitchTitle": "Change scene",
-  "liveSwitchViaSlots": "Recalled from the memory slots in the amps.",
-  "liveSwitchImport": "{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.",
-  "@liveSwitchImport": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "liveSwitchSkipped": "{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}",
   "@liveSwitchSkipped": {
     "placeholders": {
       "count": {
@@ -3913,26 +4056,22 @@
       }
     }
   },
-  "liveSwitchOffline": "Offline: the show changes, nothing is sent.",
-  "liveSwitchHold": "Hold 2 s: recall “{name}”",
-  "@liveSwitchHold": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "liveSwitchFooter": "See the differences first under Scenes. Esc cancels.",
-  "liveSwitchNoScenes": "No scenes yet. Save them on the Scenes page.",
-  "sceneDiffGroupLevels": "{count, plural, =1{1 group level differs} other{{count} group levels differ}}",
-  "@sceneDiffGroupLevels": {
+  "@liveSceneChanges": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "sceneDiffGroups": "{count, plural, =1{1 group differs} other{{count} groups differ}}",
+  "@liveInspectorBand": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "liveGrLabel": "GR",
+  "liveSceneSwitch": "Change scene …",
   "@sceneDiffGroups": {
     "placeholders": {
       "count": {
@@ -3940,20 +4079,36 @@
       }
     }
   },
-  "sceneDiffValues": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ",
-  "@sceneDiffValues": {
+  "@sceneDiffGroupLevels": {
     "placeholders": {
       "count": {
-        "type": "int"
-      },
-      "amps": {
         "type": "int"
       }
     }
   },
   "sceneDiffNone": "same as now",
+  "sceneDiffValues": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ",
+  "@liveLimitingMember": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "liveInspectorRelative": "relative · the channels keep their spacing",
-  "liveInspectorBands": "{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}",
+  "liveSwitchNoScenes": "No scenes yet. Save them on the Scenes page.",
+  "@liveGroupsSubtitle": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSceneSince": "active since {time}",
+  "liveSwitchTitle": "Change scene",
   "@liveInspectorBands": {
     "placeholders": {
       "count": {
@@ -3964,19 +4119,74 @@
       }
     }
   },
-  "liveInspectorBand": "Band {slot}",
-  "@liveInspectorBand": {
+  "liveSceneChanges": "{count, plural, =1{1 change since} other{{count} changes since}}",
+  "liveSwitchImport": "{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.",
+  "@sceneDiffValues": {
     "placeholders": {
-      "slot": {
+      "count": {
+        "type": "int"
+      },
+      "amps": {
         "type": "int"
       }
     }
   },
-  "liveLimitingMember": "Limiter active · {value}",
-  "@liveLimitingMember": {
+  "sceneDiffGroups": "{count, plural, =1{1 group differs} other{{count} groups differ}}",
+  "liveInspectorBand": "Band {slot}",
+  "liveSwitchFooter": "See the differences first under Scenes. Esc cancels.",
+  "liveSceneNoChange": "no change since",
+  "liveAmpsOk": "{ok} of {total} amps ok",
+  "liveNoActiveScene": "no scene active",
+  "@liveSwitchHold": {
     "placeholders": {
-      "value": {
+      "name": {
         "type": "String"
+      }
+    }
+  },
+  "liveSwitchViaSlots": "Recalled from the memory slots in the amps.",
+  "sceneDiffGroupLevels": "{count, plural, =1{1 group level differs} other{{count} group levels differ}}",
+  "@liveMutedOf": {
+    "placeholders": {
+      "muted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@liveSwitchImport": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSwitchHold": "Hold 2 s: recall “{name}”",
+  "liveChannelCount": "{count, plural, =1{1 channel} other{{count} channels}}",
+  "liveInspectorBands": "{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}",
+  "liveGroupsSubtitle": "{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
+  "liveSceneLabel": "Scene",
+  "liveSwitchOffline": "Offline: the show changes, nothing is sent.",
+  "liveLimitingMember": "Limiter active · {value}",
+  "liveFaderScale": "Level dB",
+  "@liveAmpsOk": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "liveMutedOf": "{muted} of {total} muted",
+  "liveSwitchSkipped": "{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}",
+  "@liveChannelCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }
