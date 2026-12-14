@@ -8,6 +8,17 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Window size (macOS, Windows)
+
+#### Changed
+- The app window opens at 1280 × 800 (macOS was 800 × 600, Windows
+  1280 × 720) and can't be made smaller than 1024 × 700, the smallest size
+  the desktop pages are laid out for. At 800 × 600 the matrix, group and
+  discovery pages ran off the window, which also failed the macOS UI tests
+  whenever the runner did not keep a larger window.
+- UI flows: `AppHarness.reveal` scrolls a row into the build area; the
+  discovery flow uses it for the amp row below the discovery panel.
+
 ### R8c: output Ausgang page
 
 Design v4 step R8, part c (DECISIONS 4g; mockups mac_47, mac_47b, ipad_37).
