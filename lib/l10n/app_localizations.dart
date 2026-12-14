@@ -5298,25 +5298,19 @@ abstract class AppLocalizations {
   /// No description provided for @liveAllAmpsOk.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 amp, no problems} other{All {count} amps, no problems}}'**
+  /// **'{count, plural, =1{amp ok} other{all {count} amps ok}}'**
   String liveAllAmpsOk(int count);
-
-  /// No description provided for @liveMoreProblems.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} more'**
-  String liveMoreProblems(int count);
 
   /// No description provided for @liveUngrouped.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 channel without a group is not on the live page} other{{count} channels without a group are not on the live page}}'**
+  /// **'{count, plural, =1{1 channel is in no group and does not appear here.} other{{count} channels are in no group and do not appear here.}}'**
   String liveUngrouped(int count);
 
   /// No description provided for @liveCreateGroup.
   ///
   /// In en, this message translates to:
-  /// **'Create group'**
+  /// **'Show'**
   String get liveCreateGroup;
 
   /// No description provided for @liveEmptyTitle.
@@ -5366,18 +5360,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Limiter active · {names}'**
   String liveLimiting(String names);
-
-  /// No description provided for @liveSending.
-  ///
-  /// In en, this message translates to:
-  /// **'relative · sending'**
-  String get liveSending;
-
-  /// No description provided for @liveConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'relative · confirmed'**
-  String get liveConfirmed;
 
   /// No description provided for @eqGroupBanner.
   ///
@@ -5804,18 +5786,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to previous state'**
   String get sceneRestorePrevious;
-
-  /// No description provided for @liveScenes.
-  ///
-  /// In en, this message translates to:
-  /// **'Scenes'**
-  String get liveScenes;
-
-  /// No description provided for @liveNoScenes.
-  ///
-  /// In en, this message translates to:
-  /// **'No scenes yet: save them on the Scenes page.'**
-  String get liveNoScenes;
 
   /// No description provided for @evModeOffline.
   ///
@@ -10107,6 +10077,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send again changes the output mode: the amp changes the gain of this output.'**
   String get problemResendOutputMode;
+
+  /// No description provided for @liveSwitchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: the show changes, nothing is sent.'**
+  String get liveSwitchOffline;
+
+  /// No description provided for @liveInspectorBands.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}'**
+  String liveInspectorBands(int count, String list);
+
+  /// No description provided for @liveChannelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 channel} other{{count} channels}}'**
+  String liveChannelCount(int count);
+
+  /// No description provided for @liveSceneNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'no change since'**
+  String get liveSceneNoChange;
+
+  /// No description provided for @liveInspectorBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band {slot}'**
+  String liveInspectorBand(int slot);
+
+  /// No description provided for @liveSceneChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change since} other{{count} changes since}}'**
+  String liveSceneChanges(int count);
+
+  /// No description provided for @liveLimitingMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter active · {value}'**
+  String liveLimitingMember(String value);
+
+  /// No description provided for @liveMutedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{muted} of {total} muted'**
+  String liveMutedOf(int muted, int total);
+
+  /// No description provided for @liveNoActiveScene.
+  ///
+  /// In en, this message translates to:
+  /// **'no scene active'**
+  String get liveNoActiveScene;
+
+  /// No description provided for @liveAmpsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{ok} of {total} amps ok'**
+  String liveAmpsOk(int ok, int total);
+
+  /// No description provided for @liveSceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get liveSceneLabel;
+
+  /// No description provided for @sceneDiffValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ'**
+  String sceneDiffValues(int count, int amps);
+
+  /// No description provided for @liveInspectorRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'relative · the channels keep their spacing'**
+  String get liveInspectorRelative;
+
+  /// No description provided for @liveSwitchHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: recall “{name}”'**
+  String liveSwitchHold(String name);
+
+  /// No description provided for @liveSceneSince.
+  ///
+  /// In en, this message translates to:
+  /// **'active since {time}'**
+  String liveSceneSince(String time);
+
+  /// No description provided for @sceneDiffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'same as now'**
+  String get sceneDiffNone;
+
+  /// No description provided for @liveSwitchNoScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'No scenes yet. Save them on the Scenes page.'**
+  String get liveSwitchNoScenes;
+
+  /// No description provided for @liveSwitchSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}'**
+  String liveSwitchSkipped(int count, String names);
+
+  /// No description provided for @liveSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change scene'**
+  String get liveSwitchTitle;
+
+  /// No description provided for @liveGroupsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}'**
+  String liveGroupsSubtitle(int groups, int channels);
+
+  /// No description provided for @sceneDiffGroupLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group level differs} other{{count} group levels differ}}'**
+  String sceneDiffGroupLevels(int count);
+
+  /// No description provided for @liveGrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GR'**
+  String get liveGrLabel;
+
+  /// No description provided for @sceneDiffGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group differs} other{{count} groups differ}}'**
+  String sceneDiffGroups(int count);
+
+  /// No description provided for @liveSwitchImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.'**
+  String liveSwitchImport(String names);
+
+  /// No description provided for @liveSwitchFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'See the differences first under Scenes. Esc cancels.'**
+  String get liveSwitchFooter;
+
+  /// No description provided for @liveFaderScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Level dB'**
+  String get liveFaderScale;
+
+  /// No description provided for @liveSwitchViaSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalled from the memory slots in the amps.'**
+  String get liveSwitchViaSlots;
+
+  /// No description provided for @liveSceneSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Change scene …'**
+  String get liveSceneSwitch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

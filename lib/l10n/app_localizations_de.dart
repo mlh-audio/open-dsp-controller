@@ -3148,15 +3148,10 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Alle $count Amps ohne Probleme',
-      one: '1 Amp, keine Probleme',
+      other: 'Alle $count Amps ok',
+      one: 'Amp ok',
     );
     return '$_temp0';
-  }
-
-  @override
-  String liveMoreProblems(int count) {
-    return '+$count weitere';
   }
 
   @override
@@ -3164,14 +3159,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Kanäle ohne Gruppe erscheinen nicht auf der Live-Seite',
-      one: '1 Kanal ohne Gruppe erscheint nicht auf der Live-Seite',
+      other: '$count Kanäle gehören zu keiner Gruppe und erscheinen hier nicht.',
+      one: '1 Kanal gehört zu keiner Gruppe und erscheint hier nicht.',
     );
     return '$_temp0';
   }
 
   @override
-  String get liveCreateGroup => 'Gruppe bilden';
+  String get liveCreateGroup => 'Anzeigen';
 
   @override
   String get liveEmptyTitle => 'Die Live-Seite entsteht aus deinen Gruppen';
@@ -3211,14 +3206,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String liveLimiting(String names) {
-    return 'Limiter aktiv · $names';
+    return 'Limiter greift · $names';
   }
-
-  @override
-  String get liveSending => 'relativ · sendet';
-
-  @override
-  String get liveConfirmed => 'relativ · bestätigt';
 
   @override
   String eqGroupBanner(int count, String list, String group) {
@@ -3571,12 +3560,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sceneRestorePrevious => 'Zurück zum vorherigen Stand';
-
-  @override
-  String get liveScenes => 'Szenen';
-
-  @override
-  String get liveNoScenes => 'Noch keine Szenen: auf der Seite Szenen speichern.';
 
   @override
   String get evModeOffline => 'Offline-Modus: nichts wird gesendet';
@@ -6451,4 +6434,179 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get problemResendOutputMode =>
       'Erneut senden ändert den Ausgangsmodus: der Amp ändert dabei die Verstärkung dieses Ausgangs.';
+
+  @override
+  String get liveSwitchOffline => 'Offline: Die Show ändert sich, nichts wird gesendet.';
+
+  @override
+  String liveInspectorBands(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Band $list',
+      one: 'Band $list',
+      zero: 'keine Bänder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveChannelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanäle',
+      one: '1 Kanal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSceneNoChange => 'keine Änderung seitdem';
+
+  @override
+  String liveInspectorBand(int slot) {
+    return 'Band $slot';
+  }
+
+  @override
+  String liveSceneChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen seitdem',
+      one: '1 Änderung seitdem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveLimitingMember(String value) {
+    return 'Limiter greift · $value';
+  }
+
+  @override
+  String liveMutedOf(int muted, int total) {
+    return '$muted von $total stumm';
+  }
+
+  @override
+  String get liveNoActiveScene => 'keine Szene aktiv';
+
+  @override
+  String liveAmpsOk(int ok, int total) {
+    return '$ok von $total Amps ok';
+  }
+
+  @override
+  String get liveSceneLabel => 'Szene';
+
+  @override
+  String sceneDiffValues(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte',
+      one: '1 Wert',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 in $_temp1 anders';
+  }
+
+  @override
+  String get liveInspectorRelative => 'relativ · Abstände der Kanäle bleiben';
+
+  @override
+  String liveSwitchHold(String name) {
+    return '2 s halten: „$name“ abrufen';
+  }
+
+  @override
+  String liveSceneSince(String time) {
+    return 'aktiv seit $time';
+  }
+
+  @override
+  String get sceneDiffNone => 'wie jetzt';
+
+  @override
+  String get liveSwitchNoScenes => 'Noch keine Szenen. Speichere sie auf der Seite Szenen.';
+
+  @override
+  String liveSwitchSkipped(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names sind offline und werden übersprungen.',
+      one: '$names ist offline und wird übersprungen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveSwitchTitle => 'Szene wechseln';
+
+  @override
+  String liveGroupsSubtitle(int groups, int channels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups Gruppen',
+      one: '1 Gruppe',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      channels,
+      locale: localeName,
+      other: '$channels Kanäle',
+      one: '1 Kanal',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String sceneDiffGroupLevels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppenpegel anders',
+      one: '1 Gruppenpegel anders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveGrLabel => 'GR';
+
+  @override
+  String sceneDiffGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppen anders',
+      one: '1 Gruppe anders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSwitchImport(String names) {
+    return '$names: komplette Übertragung, weil der Speicherplatz nicht passt. Der Ton kann etwa 1 Sekunde aussetzen.';
+  }
+
+  @override
+  String get liveSwitchFooter => 'Unterschiede siehst du vorher unter Szenen. Esc bricht ab.';
+
+  @override
+  String get liveFaderScale => 'Pegel dB';
+
+  @override
+  String get liveSwitchViaSlots => 'Abruf über die Speicherplätze im Amp.';
+
+  @override
+  String get liveSceneSwitch => 'Szene wechseln …';
 }

@@ -45,6 +45,7 @@ class ShowFile {
     this.created,
     this.modified,
     this.muteAll,
+    this.activeScene,
   }) : amps = amps ?? [],
        groups = groups ?? [],
        scenes = scenes ?? [],
@@ -73,6 +74,17 @@ class ShowFile {
   /// state and "Wiederherstellen" still knows what to bring back. Null
   /// when not active.
   MuteAllRecord? muteAll;
+
+  /// The scene that was last recalled, stored or updated, and when (live
+  /// page scene line, DECISIONS 7/8). Null when none is, or after the
+  /// scene was deleted or the state before a recall was brought back.
+  ActiveSceneRecord? activeScene;
+
+  /// [activeScene]'s scene, or null.
+  ShowScene? get activeSceneOrNull {
+    final id = activeScene?.sceneId;
+    return id == null ? null : scenes.where((s) => s.id == id).firstOrNull;
+  }
 
   ShowAmp amp(String id) =>
       amps.firstWhere((a) => a.id == id, orElse: () => throw ArgumentError.value(id, 'amp id'));
@@ -127,6 +139,10 @@ class ShowFile {
       }
       _unique('group in scene "${s.name}"', s.groups.map((g) => g.id));
     }
+    final active = activeScene;
+    if (active != null && !scenes.any((s) => s.id == active.sceneId)) {
+      throw ShowFormatException('active scene refers to unknown scene "${active.sceneId}"');
+    }
     _unique('scene slot', [
       for (final s in scenes)
         if (s.slot != null) '${s.slot}',
@@ -153,6 +169,7 @@ class ShowFile {
     'scenes': [for (final s in scenes) s.toJson()],
     if (speakerPresets.isNotEmpty) 'speakerPresets': [for (final p in speakerPresets) p.toJson()],
     if (muteAll != null) 'muteAll': muteAll!.toJson(),
+    if (activeScene != null) 'activeScene': activeScene!.toJson(),
   };
 
   /// Pretty-printed JSON text (UTF-8 when written to disk).
@@ -196,6 +213,7 @@ class ShowFile {
           ? null
           : [for (final p in _list(m, 'speakerPresets')) SpeakerPreset.fromJson(p)],
       muteAll: m['muteAll'] == null ? null : MuteAllRecord.fromJson(m['muteAll']),
+      activeScene: m['activeScene'] == null ? null : ActiveSceneRecord.fromJson(m['activeScene']),
     );
     show.checkConsistency();
     return show;
@@ -232,6 +250,25 @@ class MuteAllRecord {
       before[e.key] = [for (final b in v) b as bool];
     }
     return MuteAllRecord(since: since, before: before);
+  }
+}
+
+/// Which scene is active (last recalled, stored or updated) and since when.
+class ActiveSceneRecord {
+  const ActiveSceneRecord({required this.sceneId, required this.since});
+
+  final String sceneId;
+
+  /// When it became active (wall clock, UTC in the file).
+  final DateTime since;
+
+  Map<String, Object?> toJson() => {'sceneId': sceneId, 'since': since.toUtc().toIso8601String()};
+
+  factory ActiveSceneRecord.fromJson(Object? json) {
+    final m = _map(json, 'activeScene');
+    final since = _date(m, 'since');
+    if (since == null) throw ShowFormatException('activeScene: "since" missing');
+    return ActiveSceneRecord(sceneId: _string(m, 'sceneId'), since: since);
   }
 }
 

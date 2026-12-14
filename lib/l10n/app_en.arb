@@ -1930,7 +1930,7 @@
     }
   },
   "liveNoAmps": "No amps in this show yet",
-  "liveAllAmpsOk": "{count, plural, =1{1 amp, no problems} other{All {count} amps, no problems}}",
+  "liveAllAmpsOk": "{count, plural, =1{amp ok} other{all {count} amps ok}}",
   "@liveAllAmpsOk": {
     "placeholders": {
       "count": {
@@ -1938,15 +1938,7 @@
       }
     }
   },
-  "liveMoreProblems": "+{count} more",
-  "@liveMoreProblems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "liveUngrouped": "{count, plural, =1{1 channel without a group is not on the live page} other{{count} channels without a group are not on the live page}}",
+  "liveUngrouped": "{count, plural, =1{1 channel is in no group and does not appear here.} other{{count} channels are in no group and do not appear here.}}",
   "@liveUngrouped": {
     "placeholders": {
       "count": {
@@ -1954,7 +1946,7 @@
       }
     }
   },
-  "liveCreateGroup": "Create group",
+  "liveCreateGroup": "Show",
   "liveEmptyTitle": "The live page is built from your groups",
   "liveEmptyBody": "Group the channels you move together during the show, for example all subs. Every group gets a fader here.",
   "liveNoChannels": "No channels yet",
@@ -1998,8 +1990,6 @@
       }
     }
   },
-  "liveSending": "relative · sending",
-  "liveConfirmed": "relative · confirmed",
   "eqGroupBanner": "{count, plural, =1{Band {list} of this channel belongs to group {group}.} other{Bands {list} of this channel belong to group {group}.}} A change there applies to the whole group.",
   "@eqGroupBanner": {
     "placeholders": {
@@ -2292,8 +2282,6 @@
   },
   "sceneRewritePeaks": "Write peak limiters again",
   "sceneRestorePrevious": "Back to previous state",
-  "liveScenes": "Scenes",
-  "liveNoScenes": "No scenes yet: save them on the Scenes page.",
   "evModeOffline": "Offline mode: nothing is sent",
   "evShowSaved": "Show file saved",
   "evShowSent": "Prepared show sent",
@@ -4728,5 +4716,156 @@
       }
     }
   },
-  "problemResendOutputMode": "Send again changes the output mode: the amp changes the gain of this output."
+  "problemResendOutputMode": "Send again changes the output mode: the amp changes the gain of this output.",
+  "liveSwitchOffline": "Offline: the show changes, nothing is sent.",
+  "liveInspectorBands": "{count, plural, =0{no bands} =1{Band {list}} other{Bands {list}}}",
+  "@liveSwitchSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveGroupsSubtitle": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
+      }
+    }
+  },
+  "liveChannelCount": "{count, plural, =1{1 channel} other{{count} channels}}",
+  "@liveSceneChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSceneNoChange": "no change since",
+  "liveInspectorBand": "Band {slot}",
+  "liveSceneChanges": "{count, plural, =1{1 change since} other{{count} changes since}}",
+  "liveLimitingMember": "Limiter active · {value}",
+  "liveMutedOf": "{muted} of {total} muted",
+  "@liveChannelCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNoActiveScene": "no scene active",
+  "liveAmpsOk": "{ok} of {total} amps ok",
+  "@sceneDiffGroupLevels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSceneLabel": "Scene",
+  "sceneDiffValues": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ",
+  "liveInspectorRelative": "relative · the channels keep their spacing",
+  "@liveInspectorBands": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSwitchHold": "Hold 2 s: recall “{name}”",
+  "liveSceneSince": "active since {time}",
+  "@liveLimitingMember": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneDiffGroups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneDiffNone": "same as now",
+  "liveSwitchNoScenes": "No scenes yet. Save them on the Scenes page.",
+  "liveSwitchSkipped": "{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}",
+  "liveSwitchTitle": "Change scene",
+  "liveGroupsSubtitle": "{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
+  "@liveInspectorBand": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "@liveSwitchImport": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveSceneSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneDiffGroupLevels": "{count, plural, =1{1 group level differs} other{{count} group levels differ}}",
+  "@sceneDiffValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "liveGrLabel": "GR",
+  "sceneDiffGroups": "{count, plural, =1{1 group differs} other{{count} groups differ}}",
+  "liveSwitchImport": "{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.",
+  "liveSwitchFooter": "See the differences first under Scenes. Esc cancels.",
+  "liveFaderScale": "Level dB",
+  "@liveSwitchHold": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveMutedOf": {
+    "placeholders": {
+      "muted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@liveAmpsOk": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSwitchViaSlots": "Recalled from the memory slots in the amps.",
+  "liveSceneSwitch": "Change scene …"
 }

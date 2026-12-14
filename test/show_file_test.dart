@@ -212,6 +212,35 @@ void main() {
       expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
     });
 
+    test('active scene: set by store, update and recall, cleared by delete', () {
+      final show = sampleShow();
+      final s = show.scenes.single;
+      // sampleShow stored "Soundcheck": it is the active scene.
+      expect(show.activeSceneOrNull, same(s));
+      final at = DateTime.utc(2026, 12, 13, 20, 14);
+      show.activeScene = ActiveSceneRecord(sceneId: s.id, since: at);
+      final back = ShowFile.decode(show.encode());
+      expect(back.activeScene!.sceneId, s.id);
+      expect(back.activeScene!.since, at);
+      expect(back.encode(), show.encode());
+
+      final e = ShowEditor(show, clock: () => DateTime.utc(2026, 12, 13, 21));
+      final pause = e.storeScene('Pause');
+      expect(show.activeScene!.sceneId, pause.id);
+      e.recallScene(s.id);
+      expect(show.activeScene!.sceneId, s.id);
+      expect(show.activeScene!.since, DateTime.utc(2026, 12, 13, 21));
+      e.updateScene(pause.id);
+      expect(show.activeScene!.sceneId, pause.id);
+      e.removeScene(pause.id);
+      expect(show.activeScene, isNull);
+      expect(jsonDecode(show.encode()), isNot(contains('activeScene')));
+
+      final bad = jsonDecode(back.encode()) as Map<String, Object?>;
+      (bad['activeScene']! as Map<String, Object?>)['sceneId'] = 'nope';
+      expect(() => ShowFile.decode(jsonEncode(bad)), throwsA(isA<ShowFormatException>()));
+    });
+
     test('speaker presets: PEQ and FIR are optional, unknown preset refused', () {
       final p = SpeakerPreset.fromJson(
         jsonDecode(jsonEncode(samplePreset(withPeq: false, withFir: false).toJson())),

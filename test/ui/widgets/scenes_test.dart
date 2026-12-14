@@ -188,19 +188,19 @@ void main() {
     expect(sim(h, hosts[0]).presetNames[0], 'Konzert');
   });
 
-  testApp('live page: scene buttons open the recall sheet', (h) async {
+  testApp('live page: `Szene wechseln` needs a scene', (h) async {
     await h.tap(find.byKey(AppKeys.navLivePage));
-    expect(find.byKey(AppKeys.liveScenes), findsOneWidget);
-    expect(find.text('No scenes yet: save them on the Scenes page.'), findsOneWidget);
+    final button = find.byKey(AppKeys.liveSceneSwitch);
+    expect(h.tester.widget<ButtonStyleButton>(button).onPressed, isNull);
     await openScenes(h);
-    final s = await storeScene(h, 'Konzert');
+    await storeScene(h, 'Konzert');
     await h.tap(find.byKey(AppKeys.navLivePage));
-    expect(find.byKey(AppKeys.liveScene(s.id)), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.liveScene(s.id)));
+    expect(h.tester.widget<ButtonStyleButton>(button).onPressed, isNotNull);
+    await h.tap(find.byKey(AppKeys.liveSceneSwitch));
     await h.settle();
-    expect(find.byKey(AppKeys.sceneRecallSheet), findsOneWidget);
-    await h.tap(find.byKey(AppKeys.sceneRecallCancel));
-    expect(find.byKey(AppKeys.sceneRecallSheet), findsNothing);
+    expect(find.byKey(AppKeys.liveSwitchDialog), findsOneWidget);
+    await h.tap(find.byKey(AppKeys.liveSwitchCancel));
+    expect(find.byKey(AppKeys.liveSwitchDialog), findsNothing);
   });
 
   testApp('UI lock: no store, no recall', (h) async {

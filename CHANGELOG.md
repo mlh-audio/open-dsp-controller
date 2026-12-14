@@ -8,6 +8,39 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R10b: live page (design v4)
+
+Design v4 step R10, part b (DECISIONS 7; mockups mac_51, mac_51b, ipad_41).
+
+#### Added
+- Scene line on top of the live page: active scene with "aktiv seit hh:mm ·
+  keine Änderung seitdem / n Änderungen seitdem", the amps in one phrase
+  ("Demo Amp 4 offline · 3 von 4 Amps ok") and "Szene wechseln …".
+- "Szene wechseln" dialog: every scene with "aktiv" or how it differs from
+  now ("2 Gruppenpegel anders", "6 Werte in 3 Amps anders"), how the amps
+  get it (memory slots, complete transfer, offline amps skipped), cancel
+  left and a 2 s hold naming the scene; Esc cancels.
+- The show remembers the active scene and since when (optional
+  `activeScene` in the show file); set by store, update and recall,
+  cleared when the scene is deleted, restored by "Zurück zum vorherigen
+  Stand".
+- `SceneController.differenceOf`: scene vs now split into group values and
+  other values in the amps (values a changed group explains count once).
+- Strips: one thin dBFS meter per channel (max 4, muted channel at zero)
+  with a 0 … −48 dBFS scale, "GR −1,7 dB" bar while a limiter acts, state
+  line ("4 Kanäle", "1 von 2 stumm", "Limiter greift · Sub L"), M with the
+  partial state, header "6 Gruppen · 13 Kanäle · am Amp bestätigt hh:mm".
+- Live inspector: Gruppenpegel ("relativ · Abstände der Kanäle bleiben"),
+  Kanäle with level, limiter and their own M, Gruppen-EQ bands ("Band 7 und
+  8", no "reserviert"), "Gruppe öffnen".
+
+#### Changed
+- Group fader linear −60 … +12 dB with a "Pegel dB" scale; dragging moves
+  from where it starts (no jump on touch); ±0.5 dB by keyboard/VoiceOver.
+- Channels without a group: one line at the bottom with "Anzeigen".
+- The scene buttons at the bottom and the old status strip are gone (scene
+  line instead).
+
 ### Window size (macOS, Windows)
 
 #### Changed
@@ -230,6 +263,7 @@ ipad_43, ipad_43b, ipad_43c).
   (`LogSubject`); the technical text stays for the diagnostic file only.
 - Texts: "Wert weicht ab" cause and next step and "Kanalschutz aktiv"
   cause and next step as in the mockups; "Diagnosedatei speichern …".
+
 ### R10a: group page (design v4)
 
 Design v4 step R10, part a (DECISIONS 6; mockups mac_50, mac_50b, ipad_40).
