@@ -3265,7 +3265,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scenesIntro =>
-      'Jede Szene liegt in der Show und in jedem Amp auf einem festen Speicherplatz. Der Abruf nutzt den schnellen Szenen-Abruf der Amps.';
+      'Eine Szene speichert Pegel, Filter, Limiter und Gruppen aller Amps der Show. Sie liegt in der Show und in jedem Amp auf einem Speicherplatz. Den FIR ändern Szenen nicht.';
 
   @override
   String get scenesStore => 'Aktuellen Stand als neue Szene speichern';
@@ -3320,12 +3320,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String sceneUpdateTitle(String name) {
-    return '„$name“ aktualisieren?';
+    return '„$name“ mit dem jetzigen Stand überschreiben?';
   }
 
   @override
   String get sceneUpdateBody =>
-      'Die Szene übernimmt den aktuellen Stand und wird in jedem verbundenen Amp wieder auf ihrem Speicherplatz gespeichert.';
+      'Die Szene übernimmt den jetzigen Stand, in der Show und auf ihrem Speicherplatz in jedem verbundenen Amp.';
 
   @override
   String get sceneUpdate => 'Aktualisieren';
@@ -3352,75 +3352,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sceneMore => 'Mehr zu dieser Szene';
 
   @override
-  String get sceneRecall => 'Abrufen';
+  String get sceneRecall => 'Abrufen …';
 
   @override
   String get sceneActive => 'aktiv';
 
   @override
-  String sceneMeta(int count, String time) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Amps',
-      one: '1 Amp',
-      zero: 'keine Amps',
-    );
-    return '$_temp0 · gespeichert $time';
-  }
-
-  @override
-  String sceneStoredIn(int count, int slot) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Amps',
-      one: '1 Amp',
-    );
-    return 'in $_temp0 · Speicherplatz $slot';
-  }
-
-  @override
-  String sceneStoredPartly(int count, int total, int slot) {
-    return 'in $count von $total Amps · Speicherplatz $slot';
-  }
-
-  @override
-  String get sceneNotStored => 'noch in keinem Amp gespeichert';
-
-  @override
-  String sceneDifferences(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Unterschiede zu jetzt',
-      one: '1 Unterschied zu jetzt',
-      zero: 'wie jetzt',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String sceneRecallTitle(String name) {
     return 'Szene „$name“ abrufen?';
-  }
-
-  @override
-  String sceneRecallSummary(int amps, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      amps,
-      locale: localeName,
-      other: '$amps Amps',
-      one: '1 Amp',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Unterschiede',
-      one: '1 Unterschied',
-      zero: 'keine Unterschiede',
-    );
-    return '$_temp0 · $_temp1 zum aktuellen Stand';
   }
 
   @override
@@ -3430,34 +3369,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sceneGroupUnmuted => 'nicht stumm';
 
   @override
-  String sceneGroupLevel(String to, String from) {
-    return '$to dB statt $from dB';
-  }
-
-  @override
-  String get sceneGroupEq => 'Gruppen-EQ ändert sich';
-
-  @override
-  String get sceneGroupUnchanged => 'unverändert';
-
-  @override
-  String sceneAmpViaSlot(int slot) {
-    return 'Abruf im Amp von Speicherplatz $slot';
-  }
-
-  @override
-  String get sceneAmpViaImport =>
-      'Speicherplatz passt nicht: komplett gesendet, danach im Speicherplatz gespeichert';
-
-  @override
-  String get sceneAmpSkipped => 'offline oder beschäftigt: wird übersprungen';
+  String get sceneGroupEq => 'Gruppen-EQ anders';
 
   @override
   String get sceneSignalNote =>
       'Signal läuft gerade. Ob der Abruf kurz unterbricht, ist noch nicht am Amp geprüft.';
-
-  @override
-  String get sceneHoldToRecall => 'Halten zum Abrufen';
 
   @override
   String get sceneRecallNoAmp => 'Kein verbundener Amp: Jetzt kann nichts abgerufen werden.';
@@ -3494,11 +3410,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String sceneResultRecalled(String name) {
-    return '„$name“ abgerufen';
-  }
-
-  @override
   String sceneResultRestored(String name) {
     return 'Stand vor „$name“ wiederhergestellt';
   }
@@ -3513,22 +3424,6 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0 nicht erledigt';
   }
-
-  @override
-  String get sceneAmpOk => 'erledigt';
-
-  @override
-  String get sceneAmpCorrected =>
-      'Speicherplatz enthielt anderes: komplett gesendet und korrigiert';
-
-  @override
-  String get sceneAmpImported => 'komplett gesendet';
-
-  @override
-  String get sceneAmpSlotStored => 'Speicherplatz gespeichert';
-
-  @override
-  String get sceneAmpOffline => 'offline oder beschäftigt, übersprungen';
 
   @override
   String sceneAmpRemaining(int count) {
@@ -3637,9 +3532,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncAllDone => 'Alle Amps haben den Stand der Show.';
-
-  @override
-  String get sceneAmpOfflineShow => 'offline: Die Show ändert sich, nichts wird gesendet';
 
   @override
   String get sceneStoreOffline =>
@@ -6609,4 +6501,230 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveSceneSwitch => 'Szene wechseln …';
+
+  @override
+  String sceneDangerLimiter(String place, String kind, String from, String to) {
+    return '$place: Der $kind steigt von $from auf $to. Der Lautsprecher ist dann weniger geschützt.';
+  }
+
+  @override
+  String get pvLevel => 'Pegel';
+
+  @override
+  String sceneDangerHighPass(String place) {
+    return '$place: Der Hochpass fällt weg. Der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String scenesSubtitle(int scenes, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      scenes,
+      locale: localeName,
+      other: '$scenes Szenen',
+      one: '1 Szene',
+      zero: 'keine Szenen',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get sceneRecallNothing => 'Nichts ändert sich: Die Amps haben schon diesen Stand.';
+
+  @override
+  String get pvMute => 'Stumm';
+
+  @override
+  String sceneResultRecalledChecked(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Amps',
+      one: '1 Amp',
+      zero: 'keinem Amp',
+    );
+    return '„$name“ abgerufen und geprüft in $_temp0';
+  }
+
+  @override
+  String get sceneUpdateHint =>
+      '„Aktualisieren“ überschreibt die aktive Szene mit dem jetzigen Stand, in der Show und in den Amps. „…“: Umbenennen, Löschen.';
+
+  @override
+  String get sceneColScene => 'Szene';
+
+  @override
+  String sceneAmpsMissing(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names fehlen',
+      one: '$names fehlt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sceneColSaved => 'Gespeichert';
+
+  @override
+  String sceneRecallMore(int count) {
+    return '+ $count weitere';
+  }
+
+  @override
+  String get pvLowPass => 'Tiefpass';
+
+  @override
+  String pvMatrix(int input) {
+    return 'Matrix In $input';
+  }
+
+  @override
+  String sceneDangerLimiterOff(String place, String kind) {
+    return '$place: Der $kind wird ausgeschaltet. Der Lautsprecher ist dann nicht mehr geschützt.';
+  }
+
+  @override
+  String get pvInverted => 'invertiert';
+
+  @override
+  String get sceneRecallGroups => 'Gruppen';
+
+  @override
+  String get sceneColSlot => 'Platz';
+
+  @override
+  String sceneDiffValuesShort(int count, int amps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Werte',
+      one: '1 Wert',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      amps,
+      locale: localeName,
+      other: '$amps Amps',
+      one: '1 Amp',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String get pvDelay => 'Laufzeit';
+
+  @override
+  String sceneFreeSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Speicherplätze frei.',
+      one: '1 Speicherplatz frei.',
+      zero: 'Kein Speicherplatz frei.',
+    );
+    return '$_temp0 Neue Szenen nehmen einen Platz, der in allen Amps frei ist; Szenen aus anderer Software bleiben unangetastet.';
+  }
+
+  @override
+  String get pvNormal => 'normal';
+
+  @override
+  String get sceneHoldRecall => '2 s halten: Abrufen';
+
+  @override
+  String get pvPeakLimiter => 'Peak-Limiter';
+
+  @override
+  String get sceneRecallValues => 'Einzelwerte';
+
+  @override
+  String sceneDiffGroupsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppen',
+      one: '1 Gruppe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneDiffGroupLevelsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppenpegel',
+      one: '1 Gruppenpegel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneChangesSinceRecall(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen seit Abruf',
+      one: '1 Änderung seit Abruf',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sceneRecallChanges(String what) {
+    return 'Ändert $what. Alles andere bleibt, wie es ist.';
+  }
+
+  @override
+  String sceneRecallSkipped(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names sind offline und werden übersprungen. Sie behalten ihren Stand.',
+      one: '$names ist offline und wird übersprungen. Er behält seinen Stand.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pvRmsLimiter => 'RMS-Limiter';
+
+  @override
+  String sceneInAmps(int count, int total) {
+    return '$count von $total';
+  }
+
+  @override
+  String pvPeq(int slot) {
+    return 'PEQ $slot';
+  }
+
+  @override
+  String sceneResultSkippedAmp(String name) {
+    return '$name offline, übersprungen';
+  }
+
+  @override
+  String get sceneColDiff => 'Unterschied zu jetzt';
+
+  @override
+  String get pvPolarity => 'Polarität';
+
+  @override
+  String get pvGate => 'Gate';
+
+  @override
+  String get sceneColAmps => 'In den Amps';
+
+  @override
+  String get sceneDiffNoneShort => 'keine';
+
+  @override
+  String get pvHighPass => 'Hochpass';
 }

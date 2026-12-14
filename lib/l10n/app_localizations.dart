@@ -5424,7 +5424,7 @@ abstract class AppLocalizations {
   /// No description provided for @scenesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Each scene is kept in the show and in a fixed memory slot of every amp. Recall uses the amps\' own fast scene recall.'**
+  /// **'A scene saves levels, filters, limiters and groups of every amp in the show. It is kept in the show and in a memory slot of every amp. Scenes do not change the FIR.'**
   String get scenesIntro;
 
   /// No description provided for @scenesStore.
@@ -5502,13 +5502,13 @@ abstract class AppLocalizations {
   /// No description provided for @sceneUpdateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update “{name}”?'**
+  /// **'Overwrite “{name}” with the current state?'**
   String sceneUpdateTitle(String name);
 
   /// No description provided for @sceneUpdateBody.
   ///
   /// In en, this message translates to:
-  /// **'The scene takes the current state and is saved in its slot on every connected amp again.'**
+  /// **'The scene takes the current state, in the show and in its slot on every connected amp.'**
   String get sceneUpdateBody;
 
   /// No description provided for @sceneUpdate.
@@ -5556,7 +5556,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneRecall.
   ///
   /// In en, this message translates to:
-  /// **'Recall'**
+  /// **'Recall …'**
   String get sceneRecall;
 
   /// No description provided for @sceneActive.
@@ -5565,47 +5565,11 @@ abstract class AppLocalizations {
   /// **'active'**
   String get sceneActive;
 
-  /// No description provided for @sceneMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{no amps} =1{1 amp} other{{count} amps}} · saved {time}'**
-  String sceneMeta(int count, String time);
-
-  /// No description provided for @sceneStoredIn.
-  ///
-  /// In en, this message translates to:
-  /// **'in {count, plural, =1{1 amp} other{{count} amps}} · slot {slot}'**
-  String sceneStoredIn(int count, int slot);
-
-  /// No description provided for @sceneStoredPartly.
-  ///
-  /// In en, this message translates to:
-  /// **'in {count} of {total} amps · slot {slot}'**
-  String sceneStoredPartly(int count, int total, int slot);
-
-  /// No description provided for @sceneNotStored.
-  ///
-  /// In en, this message translates to:
-  /// **'not saved in any amp yet'**
-  String get sceneNotStored;
-
-  /// No description provided for @sceneDifferences.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{same as now} =1{1 difference to now} other{{count} differences to now}}'**
-  String sceneDifferences(int count);
-
   /// No description provided for @sceneRecallTitle.
   ///
   /// In en, this message translates to:
   /// **'Recall scene “{name}”?'**
   String sceneRecallTitle(String name);
-
-  /// No description provided for @sceneRecallSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{amps, plural, =1{1 amp} other{{amps} amps}} · {count, plural, =0{no differences} =1{1 difference} other{{count} differences}} to the current state'**
-  String sceneRecallSummary(int amps, int count);
 
   /// No description provided for @sceneGroupMuted.
   ///
@@ -5619,53 +5583,17 @@ abstract class AppLocalizations {
   /// **'not muted'**
   String get sceneGroupUnmuted;
 
-  /// No description provided for @sceneGroupLevel.
-  ///
-  /// In en, this message translates to:
-  /// **'{to} dB instead of {from} dB'**
-  String sceneGroupLevel(String to, String from);
-
   /// No description provided for @sceneGroupEq.
   ///
   /// In en, this message translates to:
-  /// **'group EQ changes'**
+  /// **'group EQ differs'**
   String get sceneGroupEq;
-
-  /// No description provided for @sceneGroupUnchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'unchanged'**
-  String get sceneGroupUnchanged;
-
-  /// No description provided for @sceneAmpViaSlot.
-  ///
-  /// In en, this message translates to:
-  /// **'recall in the amp from slot {slot}'**
-  String sceneAmpViaSlot(int slot);
-
-  /// No description provided for @sceneAmpViaImport.
-  ///
-  /// In en, this message translates to:
-  /// **'slot did not match: sent in full, then saved in the slot'**
-  String get sceneAmpViaImport;
-
-  /// No description provided for @sceneAmpSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'offline or busy: skipped'**
-  String get sceneAmpSkipped;
 
   /// No description provided for @sceneSignalNote.
   ///
   /// In en, this message translates to:
   /// **'Signal is present. Whether recall briefly interrupts audio is not yet checked on an amp.'**
   String get sceneSignalNote;
-
-  /// No description provided for @sceneHoldToRecall.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to recall'**
-  String get sceneHoldToRecall;
 
   /// No description provided for @sceneRecallNoAmp.
   ///
@@ -5709,12 +5637,6 @@ abstract class AppLocalizations {
   /// **'Every memory slot is used by scenes of this show: “{name}” is saved in the show only.'**
   String sceneResultNoSlot(String name);
 
-  /// No description provided for @sceneResultRecalled.
-  ///
-  /// In en, this message translates to:
-  /// **'“{name}” recalled'**
-  String sceneResultRecalled(String name);
-
   /// No description provided for @sceneResultRestored.
   ///
   /// In en, this message translates to:
@@ -5726,36 +5648,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 amp} other{{count} amps}} not done'**
   String sceneResultFailed(int count);
-
-  /// No description provided for @sceneAmpOk.
-  ///
-  /// In en, this message translates to:
-  /// **'done'**
-  String get sceneAmpOk;
-
-  /// No description provided for @sceneAmpCorrected.
-  ///
-  /// In en, this message translates to:
-  /// **'slot held something else: sent in full and corrected'**
-  String get sceneAmpCorrected;
-
-  /// No description provided for @sceneAmpImported.
-  ///
-  /// In en, this message translates to:
-  /// **'sent in full'**
-  String get sceneAmpImported;
-
-  /// No description provided for @sceneAmpSlotStored.
-  ///
-  /// In en, this message translates to:
-  /// **'slot saved'**
-  String get sceneAmpSlotStored;
-
-  /// No description provided for @sceneAmpOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'offline or busy, skipped'**
-  String get sceneAmpOffline;
 
   /// No description provided for @sceneAmpRemaining.
   ///
@@ -5918,12 +5810,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every amp holds the show\'s state.'**
   String get syncAllDone;
-
-  /// No description provided for @sceneAmpOfflineShow.
-  ///
-  /// In en, this message translates to:
-  /// **'offline: the show changes, nothing is sent'**
-  String get sceneAmpOfflineShow;
 
   /// No description provided for @sceneStoreOffline.
   ///
@@ -10245,6 +10131,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change scene …'**
   String get liveSceneSwitch;
+
+  /// No description provided for @sceneDangerLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}: the {kind} rises from {from} to {to}. The speaker is then less protected.'**
+  String sceneDangerLimiter(String place, String kind, String from, String to);
+
+  /// No description provided for @pvLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get pvLevel;
+
+  /// No description provided for @sceneDangerHighPass.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}: the high-pass goes. The speaker then also gets the lowest frequencies.'**
+  String sceneDangerHighPass(String place);
+
+  /// No description provided for @scenesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{scenes, plural, =0{no scenes} =1{1 scene} other{{scenes} scenes}} · {amps, plural, =1{1 amp} other{{amps} amps}}'**
+  String scenesSubtitle(int scenes, int amps);
+
+  /// No description provided for @sceneRecallNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes: the amps already have this state.'**
+  String get sceneRecallNothing;
+
+  /// No description provided for @pvMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get pvMute;
+
+  /// No description provided for @sceneResultRecalledChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” recalled and checked in {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}'**
+  String sceneResultRecalledChecked(String name, int count);
+
+  /// No description provided for @sceneUpdateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'“Update” overwrites the active scene with the current state, in the show and in the amps. “…”: rename, delete.'**
+  String get sceneUpdateHint;
+
+  /// No description provided for @sceneColScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get sceneColScene;
+
+  /// No description provided for @sceneAmpsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} missing} other{{names} missing}}'**
+  String sceneAmpsMissing(int count, String names);
+
+  /// No description provided for @sceneColSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get sceneColSaved;
+
+  /// No description provided for @sceneRecallMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more'**
+  String sceneRecallMore(int count);
+
+  /// No description provided for @pvLowPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-pass'**
+  String get pvLowPass;
+
+  /// No description provided for @pvMatrix.
+  ///
+  /// In en, this message translates to:
+  /// **'Matrix In {input}'**
+  String pvMatrix(int input);
+
+  /// No description provided for @sceneDangerLimiterOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}: the {kind} is switched off. The speaker is then no longer protected.'**
+  String sceneDangerLimiterOff(String place, String kind);
+
+  /// No description provided for @pvInverted.
+  ///
+  /// In en, this message translates to:
+  /// **'inverted'**
+  String get pvInverted;
+
+  /// No description provided for @sceneRecallGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get sceneRecallGroups;
+
+  /// No description provided for @sceneColSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot'**
+  String get sceneColSlot;
+
+  /// No description provided for @sceneDiffValuesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}}'**
+  String sceneDiffValuesShort(int count, int amps);
+
+  /// No description provided for @pvDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get pvDelay;
+
+  /// No description provided for @sceneFreeSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No memory slot free.} =1{1 memory slot free.} other{{count} memory slots free.}} New scenes take a slot that is free in every amp; scenes from other software stay untouched.'**
+  String sceneFreeSlots(int count);
+
+  /// No description provided for @pvNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'normal'**
+  String get pvNormal;
+
+  /// No description provided for @sceneHoldRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: recall'**
+  String get sceneHoldRecall;
+
+  /// No description provided for @pvPeakLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak limiter'**
+  String get pvPeakLimiter;
+
+  /// No description provided for @sceneRecallValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Single values'**
+  String get sceneRecallValues;
+
+  /// No description provided for @sceneDiffGroupsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group} other{{count} groups}}'**
+  String sceneDiffGroupsShort(int count);
+
+  /// No description provided for @sceneDiffGroupLevelsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group level} other{{count} group levels}}'**
+  String sceneDiffGroupLevelsShort(int count);
+
+  /// No description provided for @sceneChangesSinceRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change since recall} other{{count} changes since recall}}'**
+  String sceneChangesSinceRecall(int count);
+
+  /// No description provided for @sceneRecallChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes {what}. Everything else stays as it is.'**
+  String sceneRecallChanges(String what);
+
+  /// No description provided for @sceneRecallSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is offline and is skipped. It keeps its state.} other{{names} are offline and are skipped. They keep their state.}}'**
+  String sceneRecallSkipped(int count, String names);
+
+  /// No description provided for @pvRmsLimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'RMS limiter'**
+  String get pvRmsLimiter;
+
+  /// No description provided for @sceneInAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String sceneInAmps(int count, int total);
+
+  /// No description provided for @pvPeq.
+  ///
+  /// In en, this message translates to:
+  /// **'PEQ {slot}'**
+  String pvPeq(int slot);
+
+  /// No description provided for @sceneResultSkippedAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} offline, skipped'**
+  String sceneResultSkippedAmp(String name);
+
+  /// No description provided for @sceneColDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference to now'**
+  String get sceneColDiff;
+
+  /// No description provided for @pvPolarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarity'**
+  String get pvPolarity;
+
+  /// No description provided for @pvGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Gate'**
+  String get pvGate;
+
+  /// No description provided for @sceneColAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'In the amps'**
+  String get sceneColAmps;
+
+  /// No description provided for @sceneDiffNoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get sceneDiffNoneShort;
+
+  /// No description provided for @pvHighPass.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass'**
+  String get pvHighPass;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

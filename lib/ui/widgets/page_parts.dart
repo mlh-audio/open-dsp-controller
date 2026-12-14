@@ -115,8 +115,17 @@ class PageCard extends StatelessWidget {
                   child: Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
                 ),
                 if (titleExtra != null) ...[const SizedBox(width: AppSpace.s), titleExtra!],
-                const Spacer(),
-                ?trailing,
+                // The rest of the row, right-aligned: a trailing Wrap breaks
+                // onto a second line in a narrow window instead of running
+                // off the card.
+                if (trailing == null)
+                  const Spacer()
+                else ...[
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: Align(alignment: Alignment.centerRight, child: trailing),
+                  ),
+                ],
               ],
             ),
           ),

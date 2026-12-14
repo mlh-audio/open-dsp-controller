@@ -655,7 +655,12 @@ class AppShellState extends State<AppShell> {
 
     // Design v4: the inspector belongs to the overview (channel) and the
     // live page (group); the group page shows everything itself.
-    final hasInspector = ws == null && !slideIn && _destination != ShellDestination.groups;
+    // No inspector on the group and scenes pages (DECISIONS 6, mac_52).
+    final hasInspector =
+        ws == null &&
+        !slideIn &&
+        _destination != ShellDestination.groups &&
+        _destination != ShellDestination.scenes;
     final topBar = TopBar(
       controller: _c,
       title: _title(context),
@@ -835,6 +840,9 @@ class AppShellState extends State<AppShell> {
       return [long, d.host].join(' · ');
     }
     if (_openGroup case final g?) return groupSubtitle(context, _c, g);
+    if (_destination == ShellDestination.scenes && _c.show != null) {
+      return l10n.scenesSubtitle(_c.scenes.scenes.length, _c.show!.show.amps.length);
+    }
     if (_destination == ShellDestination.livePage && _c.groups.groups.isNotEmpty) {
       return liveSubtitle(context, _c);
     }

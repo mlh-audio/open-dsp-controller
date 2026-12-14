@@ -2044,7 +2044,7 @@
     }
   },
   "scenesTitle": "Scenes of the show",
-  "scenesIntro": "Each scene is kept in the show and in a fixed memory slot of every amp. Recall uses the amps' own fast scene recall.",
+  "scenesIntro": "A scene saves levels, filters, limiters and groups of every amp in the show. It is kept in the show and in a memory slot of every amp. Scenes do not change the FIR.",
   "scenesStore": "Save current state as new scene",
   "scenesEmptyTitle": "No scenes yet",
   "scenesEmptyBody": "Set the amps the way you want them, then save that state as a scene. You recall it later in one step, also from the live page.",
@@ -2084,7 +2084,7 @@
   },
   "scenePowerWarning": "Do not switch the amps off while saving.",
   "sceneSave": "Save",
-  "sceneUpdateTitle": "Update “{name}”?",
+  "sceneUpdateTitle": "Overwrite “{name}” with the current state?",
   "@sceneUpdateTitle": {
     "placeholders": {
       "name": {
@@ -2092,7 +2092,7 @@
       }
     }
   },
-  "sceneUpdateBody": "The scene takes the current state and is saved in its slot on every connected amp again.",
+  "sceneUpdateBody": "The scene takes the current state, in the show and in its slot on every connected amp.",
   "sceneUpdate": "Update",
   "sceneRename": "Rename",
   "sceneRenameTitle": "Rename scene",
@@ -2107,53 +2107,8 @@
   },
   "sceneDeleteBody": "The scene leaves the show. The amps keep their memory slot as it is (they cannot delete a single slot); the next new scene uses the slot.",
   "sceneMore": "More for this scene",
-  "sceneRecall": "Recall",
+  "sceneRecall": "Recall …",
   "sceneActive": "active",
-  "sceneMeta": "{count, plural, =0{no amps} =1{1 amp} other{{count} amps}} · saved {time}",
-  "@sceneMeta": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "sceneStoredIn": "in {count, plural, =1{1 amp} other{{count} amps}} · slot {slot}",
-  "@sceneStoredIn": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "slot": {
-        "type": "int"
-      }
-    }
-  },
-  "sceneStoredPartly": "in {count} of {total} amps · slot {slot}",
-  "@sceneStoredPartly": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "slot": {
-        "type": "int"
-      }
-    }
-  },
-  "sceneNotStored": "not saved in any amp yet",
-  "sceneDifferences": "{count, plural, =0{same as now} =1{1 difference to now} other{{count} differences to now}}",
-  "@sceneDifferences": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sceneRecallTitle": "Recall scene “{name}”?",
   "@sceneRecallTitle": {
     "placeholders": {
@@ -2162,44 +2117,10 @@
       }
     }
   },
-  "sceneRecallSummary": "{amps, plural, =1{1 amp} other{{amps} amps}} · {count, plural, =0{no differences} =1{1 difference} other{{count} differences}} to the current state",
-  "@sceneRecallSummary": {
-    "placeholders": {
-      "amps": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sceneGroupMuted": "muted",
   "sceneGroupUnmuted": "not muted",
-  "sceneGroupLevel": "{to} dB instead of {from} dB",
-  "@sceneGroupLevel": {
-    "placeholders": {
-      "to": {
-        "type": "String"
-      },
-      "from": {
-        "type": "String"
-      }
-    }
-  },
-  "sceneGroupEq": "group EQ changes",
-  "sceneGroupUnchanged": "unchanged",
-  "sceneAmpViaSlot": "recall in the amp from slot {slot}",
-  "@sceneAmpViaSlot": {
-    "placeholders": {
-      "slot": {
-        "type": "int"
-      }
-    }
-  },
-  "sceneAmpViaImport": "slot did not match: sent in full, then saved in the slot",
-  "sceneAmpSkipped": "offline or busy: skipped",
+  "sceneGroupEq": "group EQ differs",
   "sceneSignalNote": "Signal is present. Whether recall briefly interrupts audio is not yet checked on an amp.",
-  "sceneHoldToRecall": "Hold to recall",
   "sceneRecallNoAmp": "No connected amp: nothing can be recalled now.",
   "sceneBusySaving": "Saving scene … do not switch the amps off.",
   "sceneBusyRecalling": "Recalling scene … the amps are locked meanwhile.",
@@ -2234,14 +2155,6 @@
       }
     }
   },
-  "sceneResultRecalled": "“{name}” recalled",
-  "@sceneResultRecalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "sceneResultRestored": "State before “{name}” restored",
   "@sceneResultRestored": {
     "placeholders": {
@@ -2258,11 +2171,6 @@
       }
     }
   },
-  "sceneAmpOk": "done",
-  "sceneAmpCorrected": "slot held something else: sent in full and corrected",
-  "sceneAmpImported": "sent in full",
-  "sceneAmpSlotStored": "slot saved",
-  "sceneAmpOffline": "offline or busy, skipped",
   "sceneAmpRemaining": "{count, plural, =1{1 value differs} other{{count} values differ}}",
   "@sceneAmpRemaining": {
     "placeholders": {
@@ -2318,7 +2226,6 @@
   "syncTake": "Take from amp",
   "syncSending": "Sending …",
   "syncAllDone": "Every amp holds the show's state.",
-  "sceneAmpOfflineShow": "offline: the show changes, nothing is sent",
   "sceneStoreOffline": "Offline: the scene is saved in the show only. It reaches the amps' slots when it is updated or recalled while connected.",
   "evSceneNamesCleared": "All memory slot names cleared",
   "evPresetImported": "Preset file imported",
@@ -4867,5 +4774,201 @@
     }
   },
   "liveSwitchViaSlots": "Recalled from the memory slots in the amps.",
-  "liveSceneSwitch": "Change scene …"
+  "liveSceneSwitch": "Change scene …",
+  "sceneDangerLimiter": "{place}: the {kind} rises from {from} to {to}. The speaker is then less protected.",
+  "pvLevel": "Level",
+  "sceneDangerHighPass": "{place}: the high-pass goes. The speaker then also gets the lowest frequencies.",
+  "scenesSubtitle": "{scenes, plural, =0{no scenes} =1{1 scene} other{{scenes} scenes}} · {amps, plural, =1{1 amp} other{{amps} amps}}",
+  "sceneRecallNothing": "Nothing changes: the amps already have this state.",
+  "pvMute": "Mute",
+  "@sceneRecallSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneResultRecalledChecked": "“{name}” recalled and checked in {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}",
+  "sceneUpdateHint": "“Update” overwrites the active scene with the current state, in the show and in the amps. “…”: rename, delete.",
+  "sceneColScene": "Scene",
+  "sceneAmpsMissing": "{count, plural, =1{{names} missing} other{{names} missing}}",
+  "sceneColSaved": "Saved",
+  "sceneRecallMore": "+ {count} more",
+  "pvLowPass": "Low-pass",
+  "pvMatrix": "Matrix In {input}",
+  "@sceneResultSkippedAmp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneDangerLimiterOff": "{place}: the {kind} is switched off. The speaker is then no longer protected.",
+  "pvInverted": "inverted",
+  "sceneRecallGroups": "Groups",
+  "@sceneDiffGroupLevelsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneColSlot": "Slot",
+  "sceneDiffValuesShort": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}}",
+  "pvDelay": "Delay",
+  "@sceneRecallMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneFreeSlots": "{count, plural, =0{No memory slot free.} =1{1 memory slot free.} other{{count} memory slots free.}} New scenes take a slot that is free in every amp; scenes from other software stay untouched.",
+  "pvNormal": "normal",
+  "sceneHoldRecall": "Hold 2 s: recall",
+  "@scenesSubtitle": {
+    "placeholders": {
+      "scenes": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "pvPeakLimiter": "Peak limiter",
+  "sceneRecallValues": "Single values",
+  "@sceneDangerLimiterOff": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneDiffGroupsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneDiffGroupsShort": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@pvPeq": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "@sceneResultRecalledChecked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneDiffGroupLevelsShort": "{count, plural, =1{1 group level} other{{count} group levels}}",
+  "@sceneAmpsMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneChangesSinceRecall": "{count, plural, =1{1 change since recall} other{{count} changes since recall}}",
+  "sceneRecallChanges": "Changes {what}. Everything else stays as it is.",
+  "@sceneDiffValuesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amps": {
+        "type": "int"
+      }
+    }
+  },
+  "sceneRecallSkipped": "{count, plural, =1{{names} is offline and is skipped. It keeps its state.} other{{names} are offline and are skipped. They keep their state.}}",
+  "pvRmsLimiter": "RMS limiter",
+  "sceneInAmps": "{count} of {total}",
+  "pvPeq": "PEQ {slot}",
+  "@pvMatrix": {
+    "placeholders": {
+      "input": {
+        "type": "int"
+      }
+    }
+  },
+  "@sceneFreeSlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sceneRecallChanges": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneDangerHighPass": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneResultSkippedAmp": "{name} offline, skipped",
+  "sceneColDiff": "Difference to now",
+  "@sceneDangerLimiter": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@sceneChangesSinceRecall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pvPolarity": "Polarity",
+  "@sceneInAmps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pvGate": "Gate",
+  "sceneColAmps": "In the amps",
+  "sceneDiffNoneShort": "none",
+  "pvHighPass": "High-pass"
 }

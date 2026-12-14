@@ -710,6 +710,9 @@ abstract final class AppKeys {
   static const sceneRecallHold = ValueKey('btn_scene_recall_hold');
   static const sceneRecallCancel = ValueKey('btn_scene_recall_cancel');
   static const sceneSignalNote = ValueKey('scene_signal_note');
+  static const sceneRecallDanger = ValueKey('scene_recall_danger');
+  static const sceneRecallSkippedNote = ValueKey('scene_recall_skipped');
+  static const scenesFreeSlots = ValueKey('scenes_free_slots');
   static const sceneOutcome = ValueKey('scene_outcome');
   static const sceneOutcomeDismiss = ValueKey('btn_scene_outcome_dismiss');
   static const sceneRewritePeaks = ValueKey('btn_scene_rewrite_peaks');
@@ -717,7 +720,8 @@ abstract final class AppKeys {
   static ValueKey<String> sceneItem(String id) => ValueKey('scene_item_$id');
   static ValueKey<String> sceneRecall(String id) => ValueKey('btn_scene_recall_$id');
   static ValueKey<String> sceneMenu(String id) => ValueKey('btn_scene_menu_$id');
-  static ValueKey<String> sceneUpdate(String id) => ValueKey('menu_scene_update_$id');
+  static ValueKey<String> sceneUpdate(String id) => ValueKey('btn_scene_update_$id');
+  static ValueKey<String> sceneDiff(String id) => ValueKey('scene_diff_$id');
   static ValueKey<String> sceneRename(String id) => ValueKey('menu_scene_rename_$id');
   static ValueKey<String> sceneDelete(String id) => ValueKey('menu_scene_delete_$id');
   static ValueKey<String> sceneStatus(String id) => ValueKey('scene_status_$id');

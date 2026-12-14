@@ -1023,19 +1023,37 @@ void main() {
     testApp(
       'scenes $tag',
       (h) async {
+        // R10c (mac_52/52b/52c): Konzert active with a change since,
+        // Rede and Pause / DJ with their difference; then the recall
+        // dialog of Pause / DJ and the result after a recall.
         await _demoGroups(h);
         await _demoScenes(h, ['Konzert', 'Rede', 'Pause / DJ']);
+        final scenes = h.controller.scenes;
+        final update = scenes.update(scenes.scenes.first.id);
+        await h.settle(const Duration(seconds: 2));
+        await update;
+        scenes.dismissOutcome();
+        final change = h.controller.fleet!.setOutputVolume(DemoFleet.hosts[2], 1, -12);
+        await h.settle(const Duration(seconds: 1));
+        await change;
         await h.tap(find.byKey(AppKeys.navScenes));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/scenes_$tag.png'),
         );
-        await h.tap(find.byKey(AppKeys.sceneRecall(h.controller.scenes.scenes.first.id)));
+        await h.tap(find.byKey(AppKeys.sceneRecall(scenes.scenes.last.id)));
         await h.settle(const Duration(milliseconds: 600));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/scene_recall_$tag.png'),
+        );
+        if (size != TestSizes.desktop) return;
+        await h.hold(find.byKey(AppKeys.sceneRecallHold), const Duration(milliseconds: 2200));
+        await h.settle(const Duration(seconds: 6));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/scene_recalled_$tag.png'),
         );
       },
       settings: settings,
