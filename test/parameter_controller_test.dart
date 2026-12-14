@@ -169,22 +169,14 @@ void main() {
     });
   });
 
-  test('values without a single command go through a verified state import', () {
+  test('older platform: priorities (no single command) go through a verified state import', () {
     fakeAsync((async) {
       final rig = Rig(async);
       final values = <DeviceParameter, Object>{
-        DeviceParameter.source(1): 2,
-        DeviceParameter.sourceName(1): 'AES 1',
-        DeviceParameter.speakerName(3): 'Fill R',
-        DeviceParameter.gainMatchingLevel(1, 2): -3.0,
-        DeviceParameter.gainMatchingDelay(1, 2): 0.75,
         DeviceParameter.priorityFirst(1): 2,
         DeviceParameter.prioritySecond(1): 0,
         DeviceParameter.priorityBackup(1): 1,
         DeviceParameter.priorityThreshold(1): -40,
-        DeviceParameter.rotaryLock: true,
-        DeviceParameter.bridge(0): 1,
-        DeviceParameter.sceneName: 'Show A',
       };
       final before = Uint8List.fromList(rig.amp().image);
       final r = rig.run(rig.ctl.setAll(values), time: const Duration(minutes: 1));
@@ -215,6 +207,39 @@ void main() {
     });
   });
 
+  test(
+    'older platform: source, names, gain matching, rotary lock and bridge by single command',
+    () {
+      fakeAsync((async) {
+        final rig = Rig(async);
+        final values = <DeviceParameter, Object>{
+          DeviceParameter.source(1): 2,
+          DeviceParameter.sourceName(1): 'AES 1',
+          DeviceParameter.speakerName(3): 'Fill R',
+          DeviceParameter.gainMatchingLevel(1, 2): -3.0,
+          DeviceParameter.gainMatchingDelay(1, 2): 0.75,
+          DeviceParameter.analogInput(1): 3,
+          DeviceParameter.rotaryLock: true,
+          DeviceParameter.bridge(0): 1,
+        };
+        for (final p in values.keys) {
+          expect(rig.ctl.writePathOf(p), WritePath.singleCommand, reason: '$p');
+        }
+        final r = rig.run(rig.ctl.setAll(values), time: const Duration(minutes: 1));
+        expect(r.ok, isTrue, reason: '$r');
+        expect(r.verified, isTrue);
+        expect(r.path, WritePath.singleCommand);
+        expect(rig.amp().importsApplied, 0);
+        final img = rig.amp().image;
+        for (final e in values.entries) {
+          expect(e.key.holds(img, e.value), isTrue, reason: '${e.key}');
+          expect(rig.store.stateOf(e.key), ParameterSyncState.confirmed);
+        }
+        expect(() => rig.ctl.set(DeviceParameter.sceneName, 'x'), throwsArgumentError);
+        rig.close();
+      });
+    },
+  );
   test('state import with nothing to change sends nothing', () {
     fakeAsync((async) {
       final rig = Rig(async);
@@ -402,7 +427,7 @@ void main() {
       expect(
         () => ctl.setAll({
           DeviceParameter.volume(0, ChannelIo.output): -1.0,
-          DeviceParameter.source(0): 1,
+          DeviceParameter.priorityFirst(0): 1,
         }),
         throwsArgumentError,
       );
@@ -479,13 +504,8 @@ void main() {
       final sent = [for (final x in amp.applied) x.header.function];
       expect(sent.where((f) => f == FunctionCode.priorities), hasLength(1));
       expect(sent.where((f) => f == FunctionCode.gainMatching), hasLength(1));
-      // Fields the platform's import does not take and that have no single
-      // command are refused, not sent.
-      ParameterWriteResult? scene;
-      c.set(DeviceParameter.sceneName, 'x').then((x) => scene = x);
-      async.elapse(const Duration(seconds: 30));
-      expect(scene!.ok, isFalse);
-      expect(scene!.error, contains('sceneName'));
+      // The scene name is set by the firmware on recall: read only.
+      expect(() => c.set(DeviceParameter.sceneName, 'x'), throwsArgumentError);
       // The analog input, DEQ band and priority values are checked first.
       expect(() => c.set(DeviceParameter.analogInput(0), 4), throwsA(isA<ValidationException>()));
       expect(
@@ -505,11 +525,11 @@ void main() {
     });
   });
 
-  test('older platform keeps the import path and never sends newer commands', () {
+  test('older platform keeps the import path for priorities and never sends newer commands', () {
     fakeAsync((async) {
       final rig = Rig(async);
       expect(rig.ctl.writePathOf(DeviceParameter.prioritySecond(0)), WritePath.stateImport);
-      expect(rig.ctl.writePathOf(DeviceParameter.analogInput(0)), WritePath.stateImport);
+      expect(rig.ctl.writePathOf(DeviceParameter.analogInput(0)), WritePath.singleCommand);
       expect(
         () => rig.ctl.set(DeviceParameter.deq(ParameterKind.deqAttack, 0, 0), 10),
         throwsArgumentError,

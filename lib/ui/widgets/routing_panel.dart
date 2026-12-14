@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
 import '../../app/fleet.dart';
-import '../../app/pending_imports.dart';
 import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
@@ -20,14 +19,14 @@ const int sourceAutomatic = 3;
 
 /// Quelle page of an input (DECISIONS 3a, mockups mac_30 / ipad_18):
 /// connection and analog jack, switching on signal loss (only with
-/// "Automatisch"), source matching, and on the older platform the bar of
-/// changes not sent yet.
+/// "Automatisch"), and source matching.
 ///
-/// The older platform has no single command for any of these: they go to
-/// the amp as one full verified import, which can interrupt the sound for
-/// about a second. So they are collected ([PendingImports]) and sent with
-/// "An Amp senden". The newer platform applies each change at once (single
-/// commands 11/62/79/80, proven in its emulator only).
+/// Every change goes to the amp at once as a single command (codes 11, 62,
+/// 79, and 80 on the newer platform), verified by reading back. The older
+/// platform takes 11, 62 and 79 like an import of the same value (E2
+/// analysis, emulator) and never reads its priority bytes: there the card
+/// for switching on signal loss and the source "Automatisch" are left out
+/// ([FleetDevice.hasFailover]).
 class RoutingPanel extends StatelessWidget {
   const RoutingPanel({
     super.key,
@@ -42,34 +41,18 @@ class RoutingPanel extends StatelessWidget {
   final FleetDevice device;
   final int input;
 
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller.pendingImports,
-      builder: (context, _) => _build(context),
-    );
-  }
-
-  PendingImports get _pending => controller.pendingImports;
-
-  /// Older platform: collect; newer: send at once.
   void _write(DeviceParameter p, Object v) {
-    if (_pending.collects(device, p)) {
-      _pending.collect(device, p, v);
-    } else if (device.value(p) != v) {
-      fleet.setParameter(device.host, p, v);
-    }
+    if (device.value(p) != v) fleet.setParameter(device.host, p, v);
   }
 
   bool _can(DeviceParameter p) => device.canWrite(p) && !controller.uiLocked;
 
-  Widget _build(BuildContext context) {
-    final l10n = context.l10n;
+  @override
+  Widget build(BuildContext context) {
     final host = device.host;
     final source = _Source(this);
-    final failover = _Failover(this);
+    final failover = device.hasFailover ? _Failover(this) : null;
     final matching = _Matching(this);
-    final count = _pending.count(host, input);
     return Column(
       key: AppKeys.routingPanel(host, input),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,45 +62,39 @@ class RoutingPanel extends StatelessWidget {
             if (c.maxWidth >= 900) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        source,
-                        const SizedBox(height: AppSpace.m),
-                        matching,
+                children: failover == null
+                    ? [
+                        Expanded(child: source),
+                        const SizedBox(width: AppSpace.m),
+                        Expanded(child: matching),
+                      ]
+                    : [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              source,
+                              const SizedBox(height: AppSpace.m),
+                              matching,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.m),
+                        Expanded(child: failover),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.m),
-                  Expanded(child: failover),
-                ],
               );
             }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 source,
-                const SizedBox(height: AppSpace.m),
-                failover,
+                if (failover != null) ...[const SizedBox(height: AppSpace.m), failover],
                 const SizedBox(height: AppSpace.m),
                 matching,
               ],
             );
           },
         ),
-        if (count > 0) ...[
-          const SizedBox(height: AppSpace.m),
-          _PendingBar(
-            key: AppKeys.pendingBar(host, input),
-            text: l10n.pendingChanges(count),
-            onDiscard: () => _pending.discard(host, input),
-            onSend: controller.uiLocked || !device.controllable
-                ? null
-                : () => _pending.send(fleet, host, input),
-          ),
-        ],
       ],
     );
   }
@@ -207,30 +184,6 @@ class _Row extends StatelessWidget {
 }
 
 /// A small blue dot: this value is collected but not sent yet.
-class _PendingDot extends StatelessWidget {
-  const _PendingDot();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final text = context.l10n.pendingMarker;
-    return Tooltip(
-      message: text,
-      child: Semantics(
-        label: text,
-        excludeSemantics: true,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 6),
-          child: Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // =============================================================================
 // Quelle: Anschluss + Analog-Buchse
@@ -244,15 +197,13 @@ class _Source extends StatelessWidget {
     final l10n = context.l10n;
     final d = panel.device;
     final input = panel.input;
-    final pending = panel._pending;
     final p = DeviceParameter.source(input);
-    final current = pending.shown(d, p) as int?;
+    final current = d.value(p) as int?;
     final offered = d.offeredSources;
-    final waiting = pending.valueOf(d.host, p) != null;
+    final auto = d.hasFailover;
     final state = d.stateOf(p);
     final jackP = DeviceParameter.analogInput(input);
-    final jack = pending.shown(d, jackP) as int?;
-    final jackWaiting = pending.valueOf(d.host, jackP) != null;
+    final jack = d.value(jackP) as int?;
     return _Card(
       title: l10n.sourceLabel,
       intro: l10n.sourceIntro,
@@ -270,7 +221,7 @@ class _Source extends StatelessWidget {
                   child: ChoiceSegments<int>(
                     key: AppKeys.source(d.host, input),
                     label: '${l10n.channel(ChannelIo.input, input)} ${l10n.sourceConnection}',
-                    stateText: waiting ? l10n.pendingMarker : l10n.parameterState(state),
+                    stateText: l10n.parameterState(state),
                     value: current,
                     enabled: panel._can(p),
                     onChanged: (v) => panel._write(p, v),
@@ -280,8 +231,8 @@ class _Source extends StatelessWidget {
                           code,
                           l10n.source(code),
                           key: AppKeys.sourceItem(d.host, input, code),
-                          enabled: code == sourceAutomatic || offered.contains(code),
-                          tooltip: code == sourceAutomatic || offered.contains(code)
+                          enabled: code == sourceAutomatic ? auto : offered.contains(code),
+                          tooltip: (code == sourceAutomatic ? auto : offered.contains(code))
                               ? null
                               : l10n.sourceNotAvailable,
                         ),
@@ -289,7 +240,7 @@ class _Source extends StatelessWidget {
                   ),
                 ),
               ),
-              if (waiting) const _PendingDot() else ParameterStateGlyph(state),
+              ParameterStateGlyph(state),
             ],
           ),
         ),
@@ -309,7 +260,7 @@ class _Source extends StatelessWidget {
                 enabled: panel._can(jackP),
                 onChanged: (v) => panel._write(jackP, v),
               ),
-              if (jackWaiting) const _PendingDot() else ParameterStateGlyph(d.stateOf(jackP)),
+              ParameterStateGlyph(d.stateOf(jackP)),
             ],
           ),
         ),
@@ -404,20 +355,17 @@ class _Failover extends StatelessWidget {
     final d = panel.device;
     final host = d.host;
     final input = panel.input;
-    final pending = panel._pending;
-    final auto = pending.shown(d, DeviceParameter.source(input)) == sourceAutomatic;
-    final readOnly =
-        d.writeBlock(DeviceParameter.priorityFirst(input)) == WriteBlock.notTakenByImport;
+    final auto = d.value(DeviceParameter.source(input)) == sourceAutomatic;
     final steps = [
       (DeviceParameter.priorityFirst(input), l10n.priorityFirst),
       (DeviceParameter.prioritySecond(input), l10n.prioritySecond),
       (DeviceParameter.priorityBackup(input), l10n.priorityBackup),
     ];
     final thrP = DeviceParameter.priorityThreshold(input);
-    final thr = pending.shown(d, thrP) as int?;
+    final thr = d.value(thrP) as int?;
     final range = d.limits.priorityThresholdDb;
     String name(DeviceParameter p) {
-      final v = pending.shown(d, p) as int?;
+      final v = d.value(p) as int?;
       return v == null ? '–' : l10n.source(v);
     }
 
@@ -427,24 +375,6 @@ class _Failover extends StatelessWidget {
       title: l10n.failoverTitle,
       intro: auto ? l10n.failoverIntroActive : l10n.failoverIntroInactive,
       children: [
-        if (readOnly)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.s),
-            child: Row(
-              key: AppKeys.readOnlyHint,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.lock_outline, size: 16, color: t.textSecondary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.readOnlyPriorities,
-                    style: AppText.label.copyWith(color: t.textSecondary),
-                  ),
-                ),
-              ],
-            ),
-          ),
         for (final (i, (p, label)) in steps.indexed)
           _Row(
             label: label,
@@ -455,18 +385,15 @@ class _Failover extends StatelessWidget {
                 _Picker(
                   key: AppKeys.priority(host, input, i),
                   label: '${l10n.failoverTitle}, $label',
-                  value: pending.shown(d, p) as int?,
+                  value: d.value(p) as int?,
                   codes: d.offeredSources,
                   name: l10n.source,
                   notOffered: l10n.sourceNotOffered,
                   itemKey: (code) => AppKeys.priorityItem(host, input, i, code),
-                  enabled: auto && !readOnly && panel._can(p),
+                  enabled: auto && panel._can(p),
                   onChanged: (v) => panel._write(p, v),
                 ),
-                if (pending.valueOf(host, p) != null)
-                  const _PendingDot()
-                else
-                  ParameterStateGlyph(d.stateOf(p)),
+                ParameterStateGlyph(d.stateOf(p)),
               ],
             ),
           ),
@@ -487,10 +414,9 @@ class _Failover extends StatelessWidget {
                 decimals: 0,
                 min: range.min,
                 max: range.max,
-                enabled: auto && !readOnly && panel._can(thrP),
+                enabled: auto && panel._can(thrP),
                 onSubmitted: (v) => panel._write(thrP, v.round()),
               ),
-              if (pending.valueOf(host, thrP) != null) const _PendingDot(),
             ],
           ),
         ),
@@ -578,7 +504,6 @@ class _Matching extends StatelessWidget {
       ValueRange range,
       double step,
     ) {
-      final waiting = panel._pending.valueOf(host, p) != null;
       return SizedBox(
         width: _fieldWidth,
         child: Row(
@@ -587,7 +512,7 @@ class _Matching extends StatelessWidget {
               key: key,
               label: l10n.gainMatchSemantics(l10n.source(s), what),
               showLabel: false,
-              value: panel._pending.shown(d, p) as double?,
+              value: d.value(p) as double?,
               state: d.stateOf(p),
               unit: unit,
               decimals: decimals,
@@ -597,7 +522,6 @@ class _Matching extends StatelessWidget {
               enabled: panel._can(p),
               onSubmitted: (v) => panel._write(p, v),
             ),
-            if (waiting) const _PendingDot(),
           ],
         ),
       );
@@ -628,65 +552,6 @@ class _Matching extends StatelessWidget {
             2,
             limits.gainMatchingDelayMs,
             0.1,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// =============================================================================
-// Pending bar (older platform)
-
-class _PendingBar extends StatelessWidget {
-  const _PendingBar({super.key, required this.text, required this.onDiscard, required this.onSend});
-
-  final String text;
-  final VoidCallback onDiscard;
-  final VoidCallback? onSend;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.s),
-      decoration: BoxDecoration(
-        color: t.accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: t.accent.withValues(alpha: 0.45)),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpace.m,
-        runSpacing: AppSpace.s,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: t.textSecondary),
-              const SizedBox(width: AppSpace.s),
-              Flexible(
-                child: Text(text, style: AppText.body.copyWith(color: t.textPrimary)),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextButton(
-                key: AppKeys.pendingDiscard,
-                onPressed: onDiscard,
-                child: Text(l10n.pendingDiscard),
-              ),
-              const SizedBox(width: AppSpace.s),
-              FilledButton(
-                key: AppKeys.pendingSend,
-                onPressed: onSend,
-                child: Text(l10n.pendingSend),
-              ),
-            ],
           ),
         ],
       ),

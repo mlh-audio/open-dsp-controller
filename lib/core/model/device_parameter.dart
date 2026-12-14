@@ -305,21 +305,14 @@ class DeviceParameter {
   static const int deqBlockOffset = 410;
   static const int deqBlockLength = 105;
 
-  /// Kinds the newer platform writes with a single command of its own
+  /// Kinds only the newer platform writes with a single command of its own
   /// (newer-platform emulator, write + read-back; E1 analysis Dec 2026).
   /// On v118 they keep [writePath].
   static const Set<ParameterKind> newerPlatformSingleCommands = {
-    ParameterKind.source,
-    ParameterKind.sourceName,
-    ParameterKind.speakerName,
-    ParameterKind.gainMatchingLevel,
-    ParameterKind.gainMatchingDelay,
     ParameterKind.priorityFirst,
     ParameterKind.prioritySecond,
     ParameterKind.priorityBackup,
     ParameterKind.priorityThreshold,
-    ParameterKind.rotaryLock,
-    ParameterKind.analogInput,
     ParameterKind.deqAttack,
     ParameterKind.deqHold,
     ParameterKind.deqRelease,
@@ -446,20 +439,28 @@ class DeviceParameter {
     ParameterKind.noiseGateThreshold ||
     ParameterKind.standby ||
     // Filter bands: codes 30-34, only the fields that differ (U4).
-    ParameterKind.filterBand => WritePath.singleCommand,
+    ParameterKind.filterBand ||
+    // Single commands of both platforms. On the older platform the emulator
+    // sweep (E2 analysis, Dec 2026) shows the same state image, DSP words
+    // and EEPROM bytes as a full import of the same value. The rotary lock
+    // is not taken from an import there at all (finding E2E-3).
     ParameterKind.source ||
     ParameterKind.sourceName ||
     ParameterKind.speakerName ||
     ParameterKind.gainMatchingLevel ||
     ParameterKind.gainMatchingDelay ||
+    ParameterKind.rotaryLock ||
+    ParameterKind.analogInput ||
+    ParameterKind.bridge => WritePath.singleCommand,
+    // The older platform stores the priorities but never reads them (E2):
+    // no single command, import only. The app does not offer them there.
     ParameterKind.priorityFirst ||
     ParameterKind.prioritySecond ||
     ParameterKind.priorityBackup ||
-    ParameterKind.priorityThreshold ||
-    ParameterKind.rotaryLock ||
-    ParameterKind.analogInput ||
-    ParameterKind.bridge ||
-    ParameterKind.sceneName => WritePath.stateImport,
+    ParameterKind.priorityThreshold => WritePath.stateImport,
+    // Scene name: the name of the last recalled device scene, set by the
+    // firmware on recall (the newer platform writes its own text on
+    // import). Shown only.
     // Output mode has its own adapter path (setOutputMode); limiters have
     // their own engine.
     _ => WritePath.readOnly,

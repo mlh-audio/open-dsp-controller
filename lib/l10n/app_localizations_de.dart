@@ -679,10 +679,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get readOnlyPriorities =>
-      'Die Umschaltung bei Signalausfall kann die App bei diesem Amp nicht ändern, dafür ist kein Befehl bekannt. Sie wird nur angezeigt.';
-
-  @override
   String get matrixHint =>
       'Jedes Feld ist ein Weg von einem Eingang zu einem Ausgang. Feld wählen zum Einstellen, Doppelklick oder langes Drücken schaltet den Weg an oder aus. Die Werte liegen im Amp beim jeweiligen Ausgang.';
 
@@ -2383,14 +2379,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rotaryFree => 'frei';
-
-  @override
-  String get rotaryLockImportNote =>
-      'Bei diesem Amp sendet die App das als komplette Übertragung; der Ton kann etwa 1 Sekunde aussetzen.';
-
-  @override
-  String get rotaryLockNotTaken =>
-      'Dieser Amp übernimmt die Drehgeber-Sperre nicht von der App (für diese Firmware ist kein Befehl bekannt). Angezeigt wird, was der Amp meldet.';
 
   @override
   String ampField(String amp, String field) {
@@ -5234,26 +5222,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get gainMatchIntro =>
       'Gleicht Pegel und Laufzeit der Quellen an, damit beim Umschalten nichts springt.';
-
-  @override
-  String pendingChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Änderungen noch nicht gesendet.',
-      one: '1 Änderung noch nicht gesendet.',
-    );
-    return '$_temp0 Beim Senden kann der Ton etwa 1 Sekunde aussetzen.';
-  }
-
-  @override
-  String get pendingMarker => 'noch nicht gesendet';
-
-  @override
-  String get pendingDiscard => 'Verwerfen';
-
-  @override
-  String get pendingSend => 'An Amp senden';
 
   @override
   String namesAnd(String first, String last) {

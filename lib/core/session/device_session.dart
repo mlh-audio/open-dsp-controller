@@ -265,6 +265,20 @@ class DeviceSession implements SessionContext {
   /// (for example a preset import), or null.
   String? get lockedBy => _lockedBy;
 
+  final StreamController<String?> _lockChanges = StreamController.broadcast(sync: true);
+
+  /// [lockedBy] each time an exclusive job takes or releases the queue, so
+  /// that a monitor can show the end of an import at once instead of at
+  /// its next heartbeat (finding E2E-7). Synchronous: listeners run before
+  /// the job's caller resumes.
+  Stream<String?> get lockChanges => _lockChanges.stream;
+
+  void _setLock(String? label) {
+    if (label == _lockedBy) return;
+    _lockedBy = label;
+    if (!_lockChanges.isClosed) _lockChanges.add(label);
+  }
+
   /// Runs [job] after all previously queued jobs of this device.
   ///
   /// An [urgent] job (mute, standby) runs right after the job that is
@@ -291,15 +305,26 @@ class DeviceSession implements SessionContext {
     final done = Completer<T>();
     _pendingJobs++;
     final entry = _Job(lockLabel, urgent, () async {
-      _lockedBy = lockLabel;
+      _setLock(lockLabel);
       // Count and lock are released before anyone waiting on [done] runs.
+      T? result;
+      Object? error;
+      StackTrace? trace;
+      var failed = false;
       try {
-        done.complete(await job(this));
+        result = await job(this);
       } catch (e, st) {
-        done.completeError(e, st);
+        failed = true;
+        error = e;
+        trace = st;
       } finally {
-        _lockedBy = null;
         _pendingJobs--;
+        _setLock(null);
+      }
+      if (failed) {
+        done.completeError(error!, trace);
+      } else {
+        done.complete(result as T);
       }
     });
     if (urgent) {
@@ -572,6 +597,7 @@ class DeviceSession implements SessionContext {
 
   Future<void> close() {
     _owedReadAcksTimer?.cancel();
+    _lockChanges.close();
     return _unsolicited.close();
   }
 
