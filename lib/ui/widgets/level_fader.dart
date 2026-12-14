@@ -172,3 +172,131 @@ class _LevelFaderState extends State<LevelFader> {
     );
   }
 }
+
+/// Linear slider with a labelled scale under it (design v4: every level
+/// control shows its scale with the unit at the first mark), e.g. the gate
+/// threshold −100..0 dB. Snaps to [step]; reports once when the drag ends,
+/// so one drag is one write and one undo step.
+class ScaleSlider extends StatefulWidget {
+  const ScaleSlider({
+    super.key,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.marks,
+    required this.unit,
+    required this.semanticsLabel,
+    required this.onChanged,
+    this.step = 1,
+    this.decimals = 0,
+    this.enabled = true,
+    this.width,
+  });
+
+  /// Read-back value (null: unknown, the thumb rests at [min]).
+  final double? value;
+  final double min;
+  final double max;
+
+  /// Labelled values; the unit is written after the last one.
+  final List<double> marks;
+  final String unit;
+  final String semanticsLabel;
+  final ValueChanged<double> onChanged;
+  final double step;
+  final int decimals;
+  final bool enabled;
+
+  /// Fixed width; null fills the width it gets (inside a bounded parent).
+  final double? width;
+
+  @override
+  State<ScaleSlider> createState() => _ScaleSliderState();
+}
+
+class _ScaleSliderState extends State<ScaleSlider> {
+  static const double _inset = 10;
+  double? _drag;
+
+  double _snap(double v) => ((v / widget.step).round() * widget.step).clamp(widget.min, widget.max);
+
+  double _pos(double v) => ((v - widget.min) / (widget.max - widget.min)).clamp(0.0, 1.0);
+
+  String _mark(double v) {
+    final n = v.round();
+    return n < 0 ? '−${-n}' : '$n';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final w = widget;
+    final usable = w.enabled && w.value != null;
+    final shown = _drag ?? w.value;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return Semantics(
+      label: w.semanticsLabel,
+      value: shown == null ? '–' : '${formatNumber(shown, locale, decimals: w.decimals)} ${w.unit}',
+      excludeSemantics: true,
+      slider: true,
+      child: SizedBox(
+        width: w.width,
+        height: 40,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth;
+            return Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 26,
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 3,
+                      overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+                      padding: const EdgeInsets.symmetric(horizontal: _inset),
+                    ),
+                    child: Slider(
+                      value: _pos(shown ?? w.min),
+                      onChanged: usable
+                          ? (p) => setState(() => _drag = _snap(w.min + p * (w.max - w.min)))
+                          : null,
+                      onChangeEnd: usable
+                          ? (p) {
+                              final v = _snap(w.min + p * (w.max - w.min));
+                              setState(() => _drag = null);
+                              if (v != w.value) w.onChanged(v);
+                            }
+                          : null,
+                    ),
+                  ),
+                ),
+                for (final (i, m) in w.marks.indexed)
+                  Positioned(
+                    top: 26,
+                    left: _inset + _pos(m) * (width - 2 * _inset) - 24,
+                    width: 48,
+                    child: Text(
+                      i == w.marks.length - 1 ? '${_mark(m)} ${w.unit}' : _mark(m),
+                      textAlign: TextAlign.center,
+                      style: AppText.label.copyWith(
+                        fontSize: 10,
+                        color: t.textTertiary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.visible,
+                      softWrap: false,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

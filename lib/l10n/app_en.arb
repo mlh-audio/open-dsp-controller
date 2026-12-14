@@ -589,7 +589,7 @@
   "undoFailed": "Undo was not confirmed by the amp",
   "blockSource": "Source",
   "blockMatrix": "Matrix",
-  "blockHpLp": "HP / LP",
+  "blockHpLp": "Crossover",
   "blockPeq": "PEQ",
   "blockFir": "FIR",
   "blockLimiter": "Limiter",
@@ -1212,7 +1212,7 @@
   "eqGestures": "Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values",
   "eqResponse": "Frequency response",
   "eqIncludesDelay": "incl. delay and polarity",
-  "blockNoiseGate": "Noise gate",
+  "blockNoiseGate": "Gate",
   "blockDynamicEq": "Dyn. EQ",
   "rangesPlaceholder": "Value ranges are placeholders (emulator or app limits), not confirmed on a device.",
   "limiterActive": "active",
@@ -3740,5 +3740,30 @@
   "bypassBodyOutput": "The output then runs without filters.",
   "bypassUnverified": "What exactly the amp bypasses is not yet checked on an amp.",
   "bypassHold": "Hold 2 s: bypass",
-  "dangerFooter": "Esc cancels. Enter does nothing. Switching back on works instantly at any time."
+  "dangerFooter": "Esc cancels. Enter does nothing. Switching back on works instantly at any time.",
+  "gateSummary": "Threshold {value} dB",
+  "@gateSummary": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gateExplain": "Mutes the output as soon as the signal falls below the threshold, so no hiss is heard in pauses.",
+  "gateFixedValue": "fixed in the amp, about −84 dBFS",
+  "gateFixedNote": "not adjustable on this amp",
+  "gateTimesFixed": "Attack and release times are fixed in the amp.",
+  "gateThresholdUnverified": "The threshold is not yet checked on an amp. The amp does not report whether the gate is open or closed.",
+  "gateFixedUnverified": "The threshold is derived from the vendor software and not yet measured on an amp. The amp does not report whether the gate is open or closed.",
+  "gateSubHint": "This output has a low-pass at {freq}, so it is a sub. Better switch the gate off on subs, or quiet bass and decays get cut off.",
+  "@gateSubHint": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "gateTurnOff": "Switch gate off",
+  "gateFactoryNote": "After a factory reset the gate is on at every output.",
+  "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there."
 }

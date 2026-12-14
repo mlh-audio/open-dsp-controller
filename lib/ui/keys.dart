@@ -391,6 +391,11 @@ abstract final class AppKeys {
   static ValueKey<String> noiseGate(String host, int ch) => ValueKey('gate_${host}_$ch');
   static ValueKey<String> noiseGateThreshold(String host, int ch) =>
       ValueKey('gate_thr_${host}_$ch');
+  static ValueKey<String> noiseGateSlider(String host, int ch) =>
+      ValueKey('gate_thr_slider_${host}_$ch');
+  static ValueKey<String> noiseGateFixed(String host, int ch) => ValueKey('gate_fixed_${host}_$ch');
+  static ValueKey<String> gateSubHint(String host, int ch) => ValueKey('gate_sub_${host}_$ch');
+  static ValueKey<String> gateTurnOff(String host, int ch) => ValueKey('btn_gate_off_${host}_$ch');
   static ValueKey<String> outputMode(String host, int ch) => ValueKey('out_mode_${host}_$ch');
   static ValueKey<String> outputModeItem(String host, int ch, int code) =>
       ValueKey('out_mode_${host}_${ch}_$code');

@@ -8,6 +8,37 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R7a: output Gate page and slim speaker preset bar
+
+Design v4 step R7, part a (DECISIONS 4a, 4b preset bar; mockups mac_41,
+mac_41b, mac_42d, ipad_31).
+
+#### Added
+- Gate page of an output: page header with the read-back summary, a card
+  with the on/off switch and one sentence on what the gate does. Firmware
+  1.19: threshold field and slider −100 … 0 dB with a labelled scale
+  (greyed while the gate is off). Firmware 1.18: "fest im Amp, etwa
+  −84 dBFS · bei diesem Amp nicht einstellbar". Notes: times fixed in the
+  amp; the threshold is not yet checked on an amp and the amp does not
+  report whether the gate is open (violet ?).
+- Sub hint: an output with an active low-pass below 200 Hz and the gate on
+  shows a warning with "Gate ausschalten" (safer direction: instant, one
+  undo step).
+- `ScaleSlider` (linear slider with labelled scale) and block page parts
+  (`BlockPageHeader`, `PageCard`, `PageNote`, `WarnMessage`, `PageColumns`)
+  for the output pages that follow.
+
+#### Changed
+- Speaker preset bar: one slim row under the chain on every output page
+  (was a card above the channel bar). Locked: name, lock, "stimmt mit dem
+  Amp überein" and only "Entsperren"; unlocked: load, save, lock, detach.
+- Chain block names "Gate" (was "Noise Gate") and "Weiche" (was "HP / LP"),
+  the same wording as R3.
+
+#### Removed
+- `NoiseGatePanel` (replaced by the Gate page) and the placeholder note
+  "Wertebereiche sind Platzhalter" on the gate (replaced by the violet ?).
+
 ### R6b: input Quelle, Weiche and PEQ pages, "Filter überbrücken"
 
 Design v4 step R6, part b (DECISIONS 3a–3c, mockups mac_30–32c, ipad_18–20).
