@@ -373,6 +373,31 @@ void main() {
       expect(h.device(host).outputMuted(3), isFalse, reason: 'unmute all, nothing to restore');
     });
 
+    testApp('a health change during the restore does not mute the amp again', (h) async {
+      final fleet = h.controller.fleet!;
+      unawaited(fleet.muteAll());
+      await h.settle(const Duration(seconds: 2));
+      expect(fleet.canRestoreMutes, isTrue);
+      var done = false;
+      final pending = fleet.restoreMutes().whenComplete(() => done = true);
+      // The amp has confirmed its restored mutes while the others are still
+      // sending; now its health changes (e.g. a late heartbeat). That is no
+      // amp coming back, so it must not be muted again.
+      for (var i = 0; i < 300 && h.device(host).outputMuted(0) != false; i++) {
+        await h.tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(h.device(host).outputMuted(0), isFalse);
+      expect(done, isFalse, reason: 'restore still on its way');
+      expect(fleet.muteAllActive, isTrue);
+      final joined = fleet.muteJoining(host);
+      await h.settle(const Duration(seconds: 3));
+      await pending;
+      expect(await joined, isNull, reason: 'nothing sent');
+      expect(fleet.muteAllActive, isFalse);
+      expect(h.device(host).outputMuted(0), isFalse);
+      expect(h.device(host).outputMuted(3), isTrue, reason: 'muted before mute all');
+    });
+
     testApp('restore leaves an offline amp alone and ends mute all', (h) async {
       const off = '192.0.2.13';
       final fleet = h.controller.fleet!;

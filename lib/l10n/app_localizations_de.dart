@@ -661,13 +661,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get priorityTitle => 'Prioritätskette';
+  String get priorityFirst => '1. Quelle';
 
   @override
-  String get priorityFirst => 'Erste';
-
-  @override
-  String get prioritySecond => 'Zweite';
+  String get prioritySecond => '2. Quelle';
 
   @override
   String get priorityBackup => 'Reserve';
@@ -676,24 +673,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get priorityThreshold => 'Umschalten unter';
 
   @override
-  String priorityFlow(String first, String second, String backup, String threshold) {
-    return '$first → $second → $backup · umschalten unter $threshold dB';
+  String priorityFlow(String first, String second, String backup) {
+    return '$first → $second → $backup';
   }
 
   @override
-  String get priorityThresholdHint => 'Einheit dB angenommen, auf Hardware nicht bestätigt';
+  String get priorityThresholdHint => 'Einheit dB angenommen, noch nicht am Amp geprüft.';
 
   @override
-  String get gainMatchTitle => 'Pegelanpassung je Quelle';
+  String get gainMatchTitle => 'Quellenabgleich';
 
   @override
   String gainMatchSemantics(String source, String field) {
     return '$source $field';
   }
-
-  @override
-  String get importHint =>
-      'Name, Quelle, Prioritäten und Pegelanpassung haben keinen bekannten Einzelbefehl. Sie werden als vollständiger geprüfter Import gesendet (Workaround): Der Amp ist dabei etwa eine Sekunde gesperrt, aktive Peak-Limiter gelten danach als ungeprüft.';
 
   @override
   String get readOnlyPriorities =>
@@ -5200,4 +5193,217 @@ class AppLocalizationsDe extends AppLocalizations {
   String channelRenameSemantics(String channel, String name) {
     return '$channel umbenennen, jetziger Name $name';
   }
+
+  @override
+  String get sourceAuto => 'Automatisch';
+
+  @override
+  String get sourceIntro => 'Woher das Signal für diesen Eingang kommt.';
+
+  @override
+  String get sourceConnection => 'Anschluss';
+
+  @override
+  String get sourceConnectionHint =>
+      'Welche Einstellung welchem Anschluss entspricht, ist abgeleitet und noch nicht am Amp geprüft.';
+
+  @override
+  String get sourceNotAvailable => 'Diesen Anschluss hat der Amp nicht';
+
+  @override
+  String get analogJack => 'Analog-Buchse';
+
+  @override
+  String get analogJackHint =>
+      'Welche Analog-Buchse diesen Eingang speist. Noch nicht am Amp geprüft.';
+
+  @override
+  String analogJackItem(int n) {
+    return 'In $n';
+  }
+
+  @override
+  String get failoverTitle => 'Umschalten bei Signalausfall';
+
+  @override
+  String get failoverIntroActive =>
+      'Gilt, weil Anschluss „Automatisch“ gewählt ist. Fällt die aktive Quelle unter die Schwelle, schaltet der Amp auf die nächste in der Reihe.';
+
+  @override
+  String get failoverIntroInactive => 'Gilt nur, wenn Anschluss „Automatisch“ gewählt ist.';
+
+  @override
+  String get gainMatchIntro =>
+      'Gleicht Pegel und Laufzeit der Quellen an, damit beim Umschalten nichts springt.';
+
+  @override
+  String pendingChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen noch nicht gesendet.',
+      one: '1 Änderung noch nicht gesendet.',
+    );
+    return '$_temp0 Beim Senden kann der Ton etwa 1 Sekunde aussetzen.';
+  }
+
+  @override
+  String get pendingMarker => 'noch nicht gesendet';
+
+  @override
+  String get pendingDiscard => 'Verwerfen';
+
+  @override
+  String get pendingSend => 'An Amp senden';
+
+  @override
+  String namesAnd(String first, String last) {
+    return '$first und $last';
+  }
+
+  @override
+  String get xoTitle => 'Weiche';
+
+  @override
+  String xoSummary(String hp, String lp) {
+    return 'Hochpass $hp · Tiefpass $lp';
+  }
+
+  @override
+  String get xoRange => '−30 … +6 dB';
+
+  @override
+  String xoGraphSemantics(String name, String summary) {
+    return '$name Weichenkurve, berechnet: $summary';
+  }
+
+  @override
+  String get legendCrossover => 'Weiche';
+
+  @override
+  String get legendWholeChannel => 'ganzer Kanal mit PEQ';
+
+  @override
+  String get legendPeqTotal => 'PEQ gesamt';
+
+  @override
+  String get legendCrossoverOwnPage => 'Weiche (eigene Seite)';
+
+  @override
+  String get eqComputedFs => 'Kurve aus den Amp-Werten berechnet, nicht gemessen · 48 kHz';
+
+  @override
+  String get xoGestures => 'Punkt ziehen: Frequenz · ⇧ fein';
+
+  @override
+  String get xoGesturesTouch => 'Punkt ziehen: Frequenz';
+
+  @override
+  String get peqGestures =>
+      'Punkt ziehen: Frequenz und Gain · Scrollen: Q · ⇧ fein · Doppelklick: Werte';
+
+  @override
+  String get peqGesturesTouch => 'Punkt ziehen: Frequenz und Gain · zwei Finger: Q';
+
+  @override
+  String get passCardHp => 'Hochpass (HP)';
+
+  @override
+  String get passCardLp => 'Tiefpass (LP)';
+
+  @override
+  String get passFamilyLabel => 'Charakteristik';
+
+  @override
+  String get passSlope => 'Steilheit';
+
+  @override
+  String get slopeUnit => 'dB/Okt';
+
+  @override
+  String get slopeNotForFamily => 'Bessel und Linkwitz-Riley gibt es nur mit 12, 24 und 48 dB/Okt.';
+
+  @override
+  String get xoFooter =>
+      'Bessel und Linkwitz-Riley gibt es nur mit 12, 24 und 48 dB/Okt. · „Filter überbrücken“ schaltet Weiche und PEQ zusammen ab.';
+
+  @override
+  String get filterBypass => 'Filter überbrücken';
+
+  @override
+  String get bypassBanner =>
+      'Weiche und PEQ sind überbrückt. Das Signal läuft ohne diese Filter durch.';
+
+  @override
+  String get bypassReenable => 'Wieder einschalten';
+
+  @override
+  String get peqTitle => 'PEQ';
+
+  @override
+  String get peqBypassNote => 'Überbrücken wirkt auf Weiche und PEQ zusammen';
+
+  @override
+  String get eqMore => 'Weitere EQ-Aktionen';
+
+  @override
+  String get peqColOn => 'An';
+
+  @override
+  String get peqColBand => 'Band';
+
+  @override
+  String get peqColFreq => 'Frequenz Hz';
+
+  @override
+  String get peqColGain => 'Gain dB';
+
+  @override
+  String get chainBypassed => 'überbrückt';
+
+  @override
+  String hpOffTitle(String name) {
+    return 'Hochpass von $name ausschalten?';
+  }
+
+  @override
+  String hpOffBodyInput(String name, String outputs) {
+    return '$name speist $outputs.';
+  }
+
+  @override
+  String hpOffWarnInput(String freq, String outputs) {
+    return 'Der Hochpass bei $freq fällt weg. $outputs bekommen dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String hpOffWarnOutput(String freq) {
+    return 'Der Hochpass bei $freq fällt weg. Der Lautsprecher bekommt dann auch tiefste Frequenzen.';
+  }
+
+  @override
+  String get hpOffHold => '2 s halten: Ausschalten';
+
+  @override
+  String bypassTitle(String name) {
+    return 'Weiche und PEQ von $name überbrücken?';
+  }
+
+  @override
+  String bypassBodyInput(String outputs) {
+    return 'Der Eingang läuft dann ohne Filter. Er speist $outputs.';
+  }
+
+  @override
+  String get bypassBodyOutput => 'Der Ausgang läuft dann ohne Filter.';
+
+  @override
+  String get bypassUnverified => 'Was der Amp genau überbrückt, ist noch nicht am Amp geprüft.';
+
+  @override
+  String get bypassHold => '2 s halten: Überbrücken';
+
+  @override
+  String get dangerFooter =>
+      'Esc bricht ab. Die Eingabetaste löst nichts aus. Wieder einschalten geht jederzeit sofort.';
 }

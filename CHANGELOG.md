@@ -8,6 +8,54 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R6b: input Quelle, Weiche and PEQ pages, "Filter überbrücken"
+
+Design v4 step R6, part b (DECISIONS 3a–3c, mockups mac_30–32c, ipad_18–20).
+
+#### Added
+- Quelle page of an input as cards: connection Analog / Dante / AES /
+  Automatic (connections the amp does not offer are greyed), analog jack
+  (In 1–4), "Umschalten bei Signalausfall" (1st / 2nd source, backup,
+  threshold, flow line; active only with Automatic) and source matching
+  (level and delay per source). Unverified meanings carry the violet ?.
+- Older platform: source settings are collected (`PendingImports`) and sent
+  together with "An Amp senden" as one verified import, or dropped with
+  "Verwerfen"; the bar says that sending can interrupt the sound for about a
+  second. Values waiting to be sent carry a blue dot. The newer platform
+  applies each change at once (single commands).
+- Input Weiche page: crossover curve −30 … +6 dB with HP/LP handles and the
+  whole channel as a faint context curve; cards for high-pass and low-pass
+  with on/off, frequency, characteristic and slope (Bessel and
+  Linkwitz-Riley only at 12/24/48 dB/oct; changing the characteristic keeps
+  the closest slope).
+- Input PEQ page: PEQ total with the crossover dashed as context, all eight
+  bands in an editable table on desktop (band buttons + editor on iPad),
+  "…" menu (copy, paste, reset zoom). No phase view on inputs.
+- "Filter überbrücken" (channel bypass) on the Weiche and PEQ pages: orange
+  when on, banner with "Wieder einschalten", chain blocks say "überbrückt".
+  With an active high-pass where it matters (an output, or an input that
+  feeds outputs) it asks first: red 2 s hold naming the high-pass and the
+  outputs. Switching a high-pass off asks the same way; switching back on is
+  always instant. The output editor uses the same questions.
+- `ChoiceSegments` (segmented choice with greyed options), EQ graph options
+  for a subset of handles, its own main curve, a context curve and an
+  asymmetric dB axis; `EqWorkbench.partial` (response of some slots only).
+- Demo: the first amp's mix inputs have a 25 Hz high-pass and two bands.
+
+#### Changed
+- Source code 3 is shown as "Automatisch" / "Automatic".
+- Texts: "1. Quelle", "2. Quelle", "Reserve", "Quellenabgleich"; the flow
+  line shows only the chain.
+
+#### Fixed
+- "Mute all" restore: a health change of an amp while the restore was still
+  on its way counted as the amp coming back and muted it again (seen as an
+  intermittent Mac UI test failure on main). No amp joins "mute all" while
+  the restore or "unmute all" is being sent.
+
+#### Removed
+- The routing page's import workaround paragraph (developer wording).
+
 ### R6a: amp page frame, matrix junction and central matrix page
 
 First part of R6 (DECISIONS 3a, 3d; mockups mac_30, mac_34, mac_35,

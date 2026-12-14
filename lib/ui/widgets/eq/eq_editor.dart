@@ -9,12 +9,17 @@ import '../../keys.dart';
 import '../../l10n_ext.dart';
 import '../../screens/channel_workspace_screen.dart' show WorkspaceChannel, channelDisplayName;
 import '../../theme/app_theme.dart';
+import '../../theme/layout.dart';
 import '../../theme/tokens.dart';
 import '../app_dialog.dart';
+import '../choice_segments.dart';
+import '../hold_button.dart';
 import '../state_badges.dart';
 import '../sync_parameter_field.dart';
 import '../sync_toggle.dart';
 import 'eq_graph.dart';
+
+part 'eq_pages.dart';
 
 /// Texts for filter types and values, shared by the editor and the block
 /// chain.
@@ -90,7 +95,11 @@ class EqEditor extends StatefulWidget {
     required this.channel,
     this.initialSlot = 1,
     this.onOpenGroup,
+    this.mode = EqEditorMode.combined,
   });
+
+  /// Which part of the filter block this editor shows (R6b).
+  final EqEditorMode mode;
 
   final AppController controller;
   final Fleet fleet;
@@ -107,11 +116,23 @@ class EqEditor extends StatefulWidget {
 
 enum _SecondView { none, phase, groupDelay }
 
+/// [combined]: HP/LP and bands share one editor (outputs until R7).
+/// [crossover]: the Weiche page (HP + LP only, DECISIONS 3b). [peq]: the
+/// PEQ page (bands 1–8, table on desktop, DECISIONS 3c).
+enum EqEditorMode { combined, crossover, peq }
+
 /// Answer to `Band belongs to group …`.
 enum _GroupChoice { group, detach }
 
 class _EqEditorState extends State<EqEditor> {
-  late int _selected = widget.initialSlot;
+  late int _selected = switch (widget.mode) {
+    EqEditorMode.peq when !peqSlots.contains(widget.initialSlot) => peqSlots.first,
+    EqEditorMode.crossover when peqSlots.contains(widget.initialSlot) => highPassSlot,
+    _ => widget.initialSlot,
+  };
+
+  /// setState for the page builders in eq_pages.dart.
+  void _update(VoidCallback f) => setState(f);
 
   /// Values of a drag in progress, shown until their write is confirmed.
   final Map<int, FilterBand> _preview = {};
@@ -206,6 +227,11 @@ class _EqEditorState extends State<EqEditor> {
       _sayLocked();
       return null;
     }
+    // Level 3 (DECISIONS 3b/4b): switching an active high-pass off.
+    final before = _band(slot);
+    if (slot == highPassSlot && before != null && before.enabled && !band.enabled) {
+      if (!await _confirmHighPassOff(before)) return null;
+    }
     if (_owned.contains(slot)) {
       final choice = await _askGroup(slot);
       final g = _group, m = _member;
@@ -217,6 +243,81 @@ class _EqEditorState extends State<EqEditor> {
       await _groups.setExcluded(g.id, m, excluded: true);
     }
     return widget.fleet.setBands(widget.device.host, {_p(slot): band});
+  }
+
+  /// Outputs this input feeds (open matrix cells); empty for outputs.
+  List<int> get _fedOutputs => _io == ChannelIo.input
+      ? [
+          for (var o = 0; o < PresetV118.channelCount; o++)
+            if (widget.device.value(DeviceParameter.matrixMute(o, _ch)) == false) o,
+        ]
+      : const [];
+
+  String _outputNames(BuildContext context, List<int> outs) {
+    final names = [
+      for (final o in outs) channelDisplayName(context, widget.device, WorkspaceChannel.output(o)),
+    ];
+    if (names.length == 1) return names.first;
+    return context.l10n.namesAnd(names.sublist(0, names.length - 1).join(', '), names.last);
+  }
+
+  /// A high-pass protects speakers only where the signal goes: an input
+  /// that feeds no output, or is muted nowhere, needs no question.
+  bool get _highPassMatters => _io == ChannelIo.output || _fedOutputs.isNotEmpty;
+
+  Future<bool> _confirmHighPassOff(FilterBand hp) async {
+    if (!_highPassMatters) return true;
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final name = channelDisplayName(context, widget.device, widget.channel);
+    final outs = _fedOutputs;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => _DangerDialog(
+        key: AppKeys.eqHpOffDialog,
+        title: l10n.hpOffTitle(name),
+        body: _io == ChannelIo.input
+            ? l10n.hpOffBodyInput(name, _outputNames(context, outs))
+            : null,
+        warning: _io == ChannelIo.input
+            ? l10n.hpOffWarnInput(_hz(hp.freqHz, locale), _outputNames(context, outs))
+            : l10n.hpOffWarnOutput(_hz(hp.freqHz, locale)),
+        holdText: l10n.hpOffHold,
+      ),
+    );
+    return ok == true;
+  }
+
+  /// "Filter überbrücken" (channel bypass, fn 36). Switching it on while
+  /// the high-pass is active asks first (level 3); switching it off (back
+  /// to safer) is always instant.
+  Future<void> _setBypass(bool on) async {
+    final d = widget.device;
+    final p = DeviceParameter.channelBypass(_ch, _io);
+    final hp = _band(highPassSlot);
+    if (on && hp != null && hp.enabled && _highPassMatters) {
+      final l10n = context.l10n;
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      final name = channelDisplayName(context, d, widget.channel);
+      final outs = _fedOutputs;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => _DangerDialog(
+          key: AppKeys.eqBypassDialog,
+          title: l10n.bypassTitle(name),
+          body: _io == ChannelIo.input
+              ? l10n.bypassBodyInput(_outputNames(context, outs))
+              : l10n.bypassBodyOutput,
+          warning: _io == ChannelIo.input
+              ? l10n.hpOffWarnInput(_hz(hp.freqHz, locale), _outputNames(context, outs))
+              : l10n.hpOffWarnOutput(_hz(hp.freqHz, locale)),
+          unverified: l10n.bypassUnverified,
+          holdText: l10n.bypassHold,
+        ),
+      );
+      if (ok != true) return;
+    }
+    await widget.fleet.setParameter(d.host, p, on);
   }
 
   void _drag(int slot, FilterBand band) {
@@ -300,7 +401,11 @@ class _EqEditorState extends State<EqEditor> {
         widget.controller.groups,
         widget.controller.speakerPresets,
       ]),
-      builder: (context, _) => _build(context),
+      builder: (context, _) => switch (widget.mode) {
+        EqEditorMode.combined => _build(context),
+        EqEditorMode.crossover => _buildCrossover(context),
+        EqEditorMode.peq => _buildPeq(context),
+      },
     );
   }
 
@@ -409,7 +514,7 @@ class _EqEditorState extends State<EqEditor> {
               state: d.stateOf(bypassP),
               enabled: d.canWrite(bypassP) && !widget.controller.uiLocked,
               activeColor: t.deviating,
-              onChanged: (v) => widget.fleet.setParameter(d.host, bypassP, v),
+              onChanged: _setBypass,
             ),
             _Chip(
               key: AppKeys.eqAb,
@@ -816,7 +921,11 @@ class _BandStrip extends StatelessWidget {
     required this.enabled,
     required this.onSelect,
     required this.onToggle,
+    this.slots,
   });
+
+  /// Slots shown (null = all ten).
+  final List<int>? slots;
 
   final List<FilterBand?> bands;
   final Set<int> groupSlots;
@@ -832,9 +941,10 @@ class _BandStrip extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         const minTile = 96.0;
-        final fits = c.maxWidth / filterSlotCount >= minTile;
+        final shown = slots ?? [for (var s = 0; s < filterSlotCount; s++) s];
+        final fits = c.maxWidth / shown.length >= minTile;
         final tiles = [
-          for (var s = 0; s < filterSlotCount; s++)
+          for (final s in shown)
             _BandTile(
               slot: s,
               band: bands[s],

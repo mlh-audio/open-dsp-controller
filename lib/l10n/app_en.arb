@@ -444,12 +444,11 @@
       }
     }
   },
-  "priorityTitle": "Priority chain",
-  "priorityFirst": "First",
-  "prioritySecond": "Second",
+  "priorityFirst": "1st source",
+  "prioritySecond": "2nd source",
   "priorityBackup": "Backup",
   "priorityThreshold": "Switch below",
-  "priorityFlow": "{first} → {second} → {backup} · switch below {threshold} dB",
+  "priorityFlow": "{first} → {second} → {backup}",
   "@priorityFlow": {
     "placeholders": {
       "first": {
@@ -460,14 +459,11 @@
       },
       "backup": {
         "type": "String"
-      },
-      "threshold": {
-        "type": "String"
       }
     }
   },
-  "priorityThresholdHint": "Unit dB assumed, not confirmed on hardware",
-  "gainMatchTitle": "Gain matching per source",
+  "priorityThresholdHint": "Unit dB assumed, not yet checked on an amp.",
+  "gainMatchTitle": "Source matching",
   "gainMatchSemantics": "{source} {field}",
   "@gainMatchSemantics": {
     "placeholders": {
@@ -479,7 +475,6 @@
       }
     }
   },
-  "importHint": "Name, source, priorities and gain matching have no known single command. They are sent as a full verified import (workaround): the amp is locked for about a second, and active peak limiters are marked unverified afterwards.",
   "readOnlyPriorities": "This platform does not take the priority chain from an import and no single command is known, so it is shown read only.",
   "matrixHint": "Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
@@ -3594,5 +3589,156 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sourceAuto": "Automatic",
+  "sourceIntro": "Where the signal for this input comes from.",
+  "sourceConnection": "Connection",
+  "sourceConnectionHint": "Which setting means which connection is derived from the amp’s memory and not yet checked on an amp.",
+  "sourceNotAvailable": "This amp has no such connection",
+  "analogJack": "Analog jack",
+  "analogJackHint": "Which analog jack feeds this input. Not yet checked on an amp.",
+  "analogJackItem": "In {n}",
+  "@analogJackItem": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "failoverTitle": "Switch on signal loss",
+  "failoverIntroActive": "Applies because connection “Automatic” is selected. If the active source drops below the threshold, the amp switches to the next one in line.",
+  "failoverIntroInactive": "Only applies with connection “Automatic”.",
+  "gainMatchIntro": "Matches level and delay of the sources so nothing jumps when switching.",
+  "pendingChanges": "{count, plural, =1{1 change not sent yet.} other{{count} changes not sent yet.}} Sending can interrupt the sound for about 1 second.",
+  "@pendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingMarker": "not sent yet",
+  "pendingDiscard": "Discard",
+  "pendingSend": "Send to amp",
+  "namesAnd": "{first} and {last}",
+  "@namesAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "xoTitle": "Crossover",
+  "xoSummary": "High-pass {hp} · Low-pass {lp}",
+  "@xoSummary": {
+    "placeholders": {
+      "hp": {
+        "type": "String"
+      },
+      "lp": {
+        "type": "String"
+      }
+    }
+  },
+  "xoRange": "−30 … +6 dB",
+  "xoGraphSemantics": "{name} crossover curve, computed: {summary}",
+  "@xoGraphSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "legendCrossover": "Crossover",
+  "legendWholeChannel": "whole channel with PEQ",
+  "legendPeqTotal": "PEQ total",
+  "legendCrossoverOwnPage": "Crossover (own page)",
+  "eqComputedFs": "Curve computed from the amp values, not measured · 48 kHz",
+  "xoGestures": "Drag a point: frequency · ⇧ fine",
+  "xoGesturesTouch": "Drag a point: frequency",
+  "peqGestures": "Drag a point: frequency and gain · Scroll: Q · ⇧ fine · Double click: values",
+  "peqGesturesTouch": "Drag a point: frequency and gain · two fingers: Q",
+  "passCardHp": "High-pass (HP)",
+  "passCardLp": "Low-pass (LP)",
+  "passFamilyLabel": "Characteristic",
+  "passSlope": "Slope",
+  "slopeUnit": "dB/oct",
+  "slopeNotForFamily": "Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct.",
+  "xoFooter": "Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct. · “Bypass filters” switches crossover and PEQ off together.",
+  "filterBypass": "Bypass filters",
+  "bypassBanner": "Crossover and PEQ are bypassed. The signal passes without these filters.",
+  "bypassReenable": "Switch back on",
+  "peqTitle": "PEQ",
+  "peqBypassNote": "Bypass acts on crossover and PEQ together",
+  "eqMore": "More EQ actions",
+  "peqColOn": "On",
+  "peqColBand": "Band",
+  "peqColFreq": "Frequency Hz",
+  "peqColGain": "Gain dB",
+  "chainBypassed": "bypassed",
+  "hpOffTitle": "Switch off the high-pass of {name}?",
+  "@hpOffTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffBodyInput": "{name} feeds {outputs}.",
+  "@hpOffBodyInput": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "outputs": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffWarnInput": "The high-pass at {freq} is gone. {outputs} then also get the lowest frequencies.",
+  "@hpOffWarnInput": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "outputs": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffWarnOutput": "The high-pass at {freq} is gone. The speaker then also gets the lowest frequencies.",
+  "@hpOffWarnOutput": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "hpOffHold": "Hold 2 s: switch off",
+  "bypassTitle": "Bypass crossover and PEQ of {name}?",
+  "@bypassTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bypassBodyInput": "The input then runs without filters. It feeds {outputs}.",
+  "@bypassBodyInput": {
+    "placeholders": {
+      "outputs": {
+        "type": "String"
+      }
+    }
+  },
+  "bypassBodyOutput": "The output then runs without filters.",
+  "bypassUnverified": "What exactly the amp bypasses is not yet checked on an amp.",
+  "bypassHold": "Hold 2 s: bypass",
+  "dangerFooter": "Esc cancels. Enter does nothing. Switching back on works instantly at any time."
 }

@@ -103,6 +103,38 @@ class EqWorkbench extends ChangeNotifier {
     return r;
   }
 
+  final Map<(EqChannel, String), ChannelEqResponse> _partials = {};
+
+  /// The computed response of only [slots] of a channel (crossover page:
+  /// HP + LP; PEQ page: bands 1–8), with the channel's bypass. Delay and
+  /// polarity are left out: these pages show magnitude only. Cached like
+  /// [response]; previews are not cached.
+  ChannelEqResponse partial(
+    FleetDevice d,
+    ChannelIo io,
+    int ch,
+    Set<int> slots, {
+    Map<int, FilterBand>? preview,
+  }) {
+    final all = bandsOf(d, io, ch);
+    if (preview != null) {
+      for (final e in preview.entries) {
+        all[e.key] = e.value;
+      }
+    }
+    final bands = [for (var s = 0; s < all.length; s++) slots.contains(s) ? all[s] : null];
+    final bypass = d.value(DeviceParameter.channelBypass(ch, io)) == true;
+    final key = ((host: d.host, io: io, channel: ch), (slots.toList()..sort()).join(','));
+    final cached = preview == null ? _partials[key] : null;
+    if (cached != null && listEquals(cached.bands, bands) && cached.bypassed == bypass) {
+      return cached;
+    }
+    computations++;
+    final r = ChannelEqResponse.of(bands, bypassed: bypass);
+    if (preview == null) _partials[key] = r;
+    return r;
+  }
+
   final Expando<ChannelEqResponse> _firCurves = Expando('firCurve');
 
   /// The computed magnitude of [filter] alone (FIR panel, load dialog);
@@ -254,6 +286,7 @@ class EqWorkbench extends ChangeNotifier {
 
   void clear() {
     _responses.clear();
+    _partials.clear();
     _firOf.clear();
     _ab.clear();
     _clipboard = null;

@@ -354,24 +354,31 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             : [const SizedBox(height: AppSpace.m), bar, chain];
       }(),
       const SizedBox(height: AppSpace.l),
-      Panel(
-        key: AppKeys.blockDetail(block.id),
-        padding: const EdgeInsets.all(AppSpace.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The EQ editor has its own header.
-            if (!_isEq(block)) ...[
-              Text(
-                ChainSummary(context, device, ref).title(block),
-                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
-              ),
-              const SizedBox(height: AppSpace.m),
+      // The Quelle page brings its own cards (mockup mac_30).
+      if (block == ChainBlock.source)
+        KeyedSubtree(
+          key: AppKeys.blockDetail(block.id),
+          child: _blockBody(context, fleet, device, ref, block),
+        )
+      else
+        Panel(
+          key: AppKeys.blockDetail(block.id),
+          padding: const EdgeInsets.all(AppSpace.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The EQ editor has its own header.
+              if (!_isEq(block)) ...[
+                Text(
+                  ChainSummary(context, device, ref).title(block),
+                  style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
+                ),
+                const SizedBox(height: AppSpace.m),
+              ],
+              _blockBody(context, fleet, device, ref, block),
             ],
-            _blockBody(context, fleet, device, ref, block),
-          ],
+          ),
         ),
-      ),
     ];
   }
 
@@ -384,7 +391,12 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
   ) {
     switch (block) {
       case ChainBlock.source:
-        return RoutingPanel(fleet: fleet, device: device, input: ref.index);
+        return RoutingPanel(
+          controller: widget.controller,
+          fleet: fleet,
+          device: device,
+          input: ref.index,
+        );
       case ChainBlock.matrix:
         // A junction, not a page: the shell opens the matrix page instead.
         return MatrixPage(
@@ -406,6 +418,11 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             channel: ref,
             initialSlot: block == ChainBlock.hpLp ? highPassSlot : _firstPeq(device, ref),
             onOpenGroup: widget.onOpenGroup,
+            // Inputs: Weiche and PEQ are pages of their own (DECISIONS
+            // 3b/3c). Outputs keep the shared editor until R7.
+            mode: !ref.isInput
+                ? EqEditorMode.combined
+                : (block == ChainBlock.hpLp ? EqEditorMode.crossover : EqEditorMode.peq),
           ),
         );
       case ChainBlock.fir:
