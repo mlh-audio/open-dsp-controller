@@ -26,7 +26,7 @@ void main() {
     (h) => channelWorkspaceFlow(h, host: '192.0.2.14'),
     settings: const AppSettings(language: AppLanguage.german),
   );
-  testApp('matrix cell: type, step, mute', matrixFlow);
+  testApp('matrix page: type, double click, route switch', matrixFlow);
   testApp('EQ: band on, gain, drag, slope, undo', eqFlow);
   testApp('EQ on an iPad-sized window', eqFlow, size: TestSizes.ipad);
   testApp('FIR: load, activate, remove', firFlow);

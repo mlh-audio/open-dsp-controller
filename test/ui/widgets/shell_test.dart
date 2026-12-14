@@ -236,12 +236,12 @@ void main() {
       await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
       expect(find.bySemanticsLabel(RegExp(r'^PEQ, \d of 8 on, confirmed$')), findsWidgets);
       expect(find.bySemanticsLabel(RegExp(r'^Output, Low-Z · \d+ Ω, confirmed$')), findsWidgets);
-      expect(find.bySemanticsLabel(RegExp(r'^Matrix, In 1 \+ In 2, confirmed$')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'^Matrix, ← Mix L, Mix R, confirmed$')), findsWidgets);
     });
 
     testApp('a block opens below the chain; later editors show read values', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(host, 0)));
-      expect(find.byKey(AppKeys.blockDetail('matrix')), findsOneWidget);
+      expect(find.byKey(AppKeys.blockDetail('noisegate')), findsOneWidget);
       await h.tap(find.byKey(AppKeys.block('hplp')));
       expect(find.byKey(AppKeys.blockDetail('hplp')), findsOneWidget);
       expect(find.byKey(AppKeys.eqEditor), findsOneWidget);

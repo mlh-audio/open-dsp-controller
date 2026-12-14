@@ -35,7 +35,6 @@ void main() {
       expect(
         ChainBlock.chainOf(const WorkspaceChannel.output(0)),
         orderedEquals([
-          ChainBlock.input,
           ChainBlock.matrix,
           ChainBlock.noiseGate,
           ChainBlock.hpLp,
@@ -138,11 +137,11 @@ void main() {
       expect(d.stateOf(lim(ParameterKind.peakThreshold, 1)), ParameterSyncState.confirmed);
     });
 
-    testApp('limiter reduction shows in the panel and in the inspector', (h) async {
+    testApp('limiter reduction shows in the panel and in the channel bar', (h) async {
       // Demo amp 1, Sub L: RMS threshold 7 V below its level.
       await open(h, older, 0, ChainBlock.limiter);
       await h.settle(const Duration(seconds: 1));
-      expect(find.byKey(AppKeys.inspectorLimiting(older, 0)), findsOneWidget);
+      expect(find.byKey(AppKeys.channelBarLimiting(older, 0)), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r'^Gain reduction, −1\.\d dB, limiting$')),
         findsOneWidget,
@@ -150,7 +149,7 @@ void main() {
       // Out 3 is not limiting.
       await h.tap(find.byKey(AppKeys.channelSelect(older, 'out3')));
       await h.settle(const Duration(seconds: 1));
-      expect(find.byKey(AppKeys.inspectorLimiting(older, 2)), findsNothing);
+      expect(find.byKey(AppKeys.channelBarLimiting(older, 2)), findsNothing);
     });
   });
 

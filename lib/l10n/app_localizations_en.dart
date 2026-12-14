@@ -699,10 +699,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This platform does not take the priority chain from an import and no single command is known, so it is shown read only.';
 
   @override
-  String get matrixTitle => 'Matrix 4×4';
-
-  @override
-  String get matrixHint => 'Inputs across, outputs down. Tap a cell to change its level and mute.';
+  String get matrixHint =>
+      'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.';
 
   @override
   String matrixCellSemantics(
@@ -714,12 +712,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$input to $output, $value, $muted, $state';
   }
-
-  @override
-  String get matrixMutedWord => 'muted';
-
-  @override
-  String get matrixOpenWord => 'open';
 
   @override
   String matrixCellTitle(String input, String output) {
@@ -839,9 +831,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockSource => 'Source';
-
-  @override
-  String get blockInput => 'Input';
 
   @override
   String get blockMatrix => 'Matrix';
@@ -5072,4 +5061,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get responseFootnoteInput => 'Crossover and EQ combined';
+
+  @override
+  String get inputLevel => 'Input level';
+
+  @override
+  String get outputLevel => 'Output level';
+
+  @override
+  String channelDelayMetres(String channel) {
+    return '$channel delay in metres';
+  }
+
+  @override
+  String get inputMeterLabel => 'Input';
+
+  @override
+  String get inputMeterHint =>
+      'Level the amp reports for this input (shown as on the vendor software). Not yet checked on an amp.';
+
+  @override
+  String inputMeterSemantics(String value, String clip) {
+    return 'Input level $value$clip, not yet checked on an amp';
+  }
+
+  @override
+  String get inputClipOn => ', clipping';
+
+  @override
+  String get selectorInputs => 'Inputs';
+
+  @override
+  String get selectorOutputs => 'Outputs';
+
+  @override
+  String get selectorWholeAmp => 'Whole amp';
+
+  @override
+  String channelInLong(int number) {
+    return 'Input $number';
+  }
+
+  @override
+  String channelOutLong(int number) {
+    return 'Output $number';
+  }
+
+  @override
+  String matrixSubtitle(String amp) {
+    return '$amp · 4 inputs to 4 outputs';
+  }
+
+  @override
+  String matrixMarked(String channel) {
+    return 'Marked: $channel (opened from there)';
+  }
+
+  @override
+  String get matrixAxes => 'Inputs →\nOutputs ↓';
+
+  @override
+  String get matrixOffUnverified =>
+      'That \"off\" really means \"does not reach this output\" is not yet checked on an amp.';
+
+  @override
+  String get matrixOnWord => 'on';
+
+  @override
+  String get matrixOffWord => 'off';
+
+  @override
+  String get matrixToggleHint => 'switch the route on or off';
+
+  @override
+  String get matrixRoute => 'Route';
+
+  @override
+  String matrixOpenInput(String name) {
+    return 'Open input $name';
+  }
+
+  @override
+  String matrixOpenOutput(String name) {
+    return 'Open output $name';
+  }
+
+  @override
+  String get matrixTotal => 'Total to output';
+
+  @override
+  String matrixTotalParts(String input, String matrix, String output) {
+    return 'Input $input · Matrix $matrix · Output $output';
+  }
+
+  @override
+  String get matrixOpenPage => 'Open matrix page';
+
+  @override
+  String get matrixGoToOutput => 'On to output';
+
+  @override
+  String get matrixBackToInput => 'Back to input';
+
+  @override
+  String get channelRename => 'Rename …';
+
+  @override
+  String channelRenameSemantics(String channel, String name) {
+    return 'Rename $channel, current name $name';
+  }
 }

@@ -300,12 +300,33 @@ void main() {
     testApp(
       'workspace matrix $tag',
       (h) async {
-        // Output 2 of the first amp: its row is marked, the subs sum.
+        // Design v4 R6a: the central matrix page, opened from the matrix
+        // junction of output 2 (its row is marked; the subs sum), with
+        // the cell Mix R → Sub R selected.
         await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 1)));
+        await h.tap(find.byKey(AppKeys.block('matrix')));
+        await h.tap(find.byKey(AppKeys.matrixMenuOpen));
+        await h.tap(find.byKey(AppKeys.matrixCell(DemoFleet.hosts[0], 1, 1)));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_matrix_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace matrix menu $tag',
+      (h) async {
+        // The matrix junction's menu at the end of an input chain.
+        await h.openAmpPage(DemoFleet.hosts[0]);
+        await h.tap(find.byKey(AppKeys.block('matrix')));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_matrix_menu_$tag.png'),
         );
       },
       settings: settings,

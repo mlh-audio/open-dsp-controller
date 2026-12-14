@@ -8,6 +8,46 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R6a: amp page frame, matrix junction and central matrix page
+
+First part of R6 (DECISIONS 3a, 3d; mockups mac_30, mac_34, mac_35,
+ipad_18, ipad_22).
+
+#### Added
+- Channel bar on every amp page instead of the inspector: Eingangspegel /
+  Ausgangspegel as field + fader (−80..+12 dB with fader taper and a
+  labelled dB scale) + M, delay in ms and in m (typing metres writes ms).
+  Outputs add polarity and the live values Vp, A, °C (violet ?) and GR.
+  Inputs add the input meter: the level the amp reports for the input
+  (20·log10, dBFS scale −48..0) with a clip box from the 1.19 input clip
+  flag; both marked "noch nicht am Amp geprüft".
+- Central matrix page per amp (one editable 4×4 grid, inputs as columns,
+  outputs as rows): opened with the new "Matrix" button in the "Ganzer
+  Amp" group or from the chain. Off cells say "aus" and keep their level.
+  A click selects a cell; double click (or long press) switches the
+  route. The detail panel shows Weg an/aus (violet ?), Pegel as field +
+  fader with scale, "Gesamt bis Ausgang" (input level + matrix level +
+  output level, computed by the app) and links to both channels. The
+  channel it was opened from is marked.
+- Matrix junction block: last block of an input chain ("→ Sub L, Sub R"),
+  first block of an output chain ("← Mix L, Mix R"). Its menu opens the
+  matrix page or goes straight on to the outputs / back to the inputs,
+  each with its matrix level.
+
+#### Changed
+- Channel selector: labelled groups "Eingänge", "Ausgänge", "Ganzer Amp"
+  (Matrix, Amp) with the channel names in the segments.
+- The chain is one flat strip joined by chevrons (arrows into and out of
+  the matrix); blocks have one summary line.
+- Outputs open on their first processing block (Gate) instead of the
+  matrix; the output "Eingang" block (routing of the feeding input) is
+  gone, the matrix junction replaces it.
+- No inspector and no inspector button on amp pages (the overview keeps
+  it). Header subtitle "Eingang 2 · 192.0.2.11".
+
+#### Removed
+- Matrix cell dialog with ±1 dB steps (the detail panel replaces it).
+
 ### R5c: overview inspector
 
 Last part of R5 (DECISIONS 2, mockups mac_01, mac_01b, ipad_01b).

@@ -48,8 +48,14 @@ void main() {
       expect(find.textContaining('Demo Amp 1 · Sub R'), findsWidgets);
       expect(find.textContaining('Limiters: 3 values'), findsWidgets);
       expect(find.textContaining('Noise gate'), findsWidgets);
-      // Section header and chip, but no preview row for the level.
-      expect(find.textContaining('Level'), findsNWidgets(2));
+      // The level chip, but no preview row for the level.
+      expect(
+        find.descendant(
+          of: find.byKey(AppKeys.channelPasteDialog),
+          matching: find.textContaining('Level'),
+        ),
+        findsOneWidget,
+      );
       h.demo.amp(host).applied.clear();
       await h.tap(find.byKey(AppKeys.channelPasteConfirm));
       await h.settle(const Duration(seconds: 4));
