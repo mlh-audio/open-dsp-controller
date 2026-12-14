@@ -8,6 +8,38 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R7b: output Weiche and PEQ pages
+
+Design v4 step R7, part b (DECISIONS 4b, 4c; mockups mac_42, mac_42b,
+mac_42d, mac_42e, mac_43, ipad_32, ipad_33).
+
+#### Added
+- Output Weiche and PEQ are pages of their own (like the inputs) with the
+  views Frequenzgang / Phase / Laufzeit.
+- Whole path: phase, group delay, compare and sum are computed from the
+  feeding input (its Weiche, PEQ and bypass) through the matrix level to the
+  output (Weiche, PEQ, FIR, delay, polarity). With several inputs mixed in,
+  the loudest route is used and named under the graph. The Frequenzgang
+  view keeps the draggable curve output-only and draws the whole path
+  faintly behind it.
+- "Vergleichen mit" row on both pages: any output of any amp, "Summe
+  zeigen" (response view only) with a one-line explanation. Phase and
+  Laufzeit mark the crossover between the two outputs with the phase or
+  time difference there.
+- PEQ table column "Gehört zu" with the group chip; group banner in the
+  compare row; the group question names the channel that leaves the group
+  EQ.
+- Weiche of a locked speaker preset: lock glyph on both filters, a note
+  pointing to "Entsperren", "Filter überbrücken" disabled.
+- iPad: output Weiche as one row per filter with menus for characteristic
+  and slope.
+
+#### Changed
+- The compare chip shows the compared output ("Kein Vergleich" when none).
+
+#### Removed
+- The shared output EQ editor (`EqEditorMode.combined`).
+
 ### R7a: output Gate page and slim speaker preset bar
 
 Design v4 step R7, part a (DECISIONS 4a, 4b preset bar; mockups mac_41,

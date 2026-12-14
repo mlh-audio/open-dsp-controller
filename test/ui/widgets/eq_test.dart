@@ -47,32 +47,22 @@ Offset handleOf(AppHarness h, int slot, {int ch = top}) {
 
 void main() {
   group('EQ editor (U4)', () {
-    testApp('PEQ opens the editor with curve, bands and read-back values; nothing written', (
+    testApp('PEQ opens the editor with curve, table and read-back values; nothing written', (
       h,
     ) async {
       await openPeq(h);
       expect(find.byKey(AppKeys.eqGraph), findsOneWidget);
-      for (var s = 0; s < filterSlotCount; s++) {
+      expect(find.byKey(AppKeys.eqPeqTable), findsOneWidget);
+      for (final s in peqSlots) {
         expect(find.byKey(AppKeys.eqBand(s)), findsOneWidget);
       }
-      expect(find.byKey(AppKeys.eqComputed), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'^Band 1, on, Peaking, 250 Hz, −2\.5 dB, Q 1\.40, confirmed$'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'^High-pass, on, Linkwitz-Riley 24 dB/oct, 100 Hz, confirmed$'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(AppKeys.eqPassCard(highPassSlot)), findsNothing, reason: 'own page');
+      expect(find.byKey(AppKeys.eqView), findsOneWidget, reason: 'outputs: views');
+      expect(find.byKey(AppKeys.eqCompare), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r'^EQ curve of Top L, computed, 3 bands active$')),
         findsOneWidget,
       );
-      // Band 1 is selected first (first band that is on).
       expect(
         find.bySemanticsLabel(RegExp(r'^Top L Band 1 Gain, −2\.5 dB, confirmed$')),
         findsOneWidget,
@@ -80,20 +70,30 @@ void main() {
       expect(h.demo.amp(host).applied, isEmpty, reason: 'opening only reads');
     });
 
-    testApp('HP/LP block selects the high-pass and offers only the documented slopes', (h) async {
+    testApp('output Weiche: own page, pass cards, only the documented slopes', (h) async {
       await h.tap(find.byKey(AppKeys.openChannel(host, top)));
       await h.tap(find.byKey(AppKeys.block('hplp')));
-      expect(
-        find.bySemanticsLabel(RegExp(r'^Top L High-pass Type, Linkwitz-Riley 24 dB/oct$')),
-        findsOneWidget,
+      expect(find.byKey(AppKeys.eqPassCard(highPassSlot)), findsOneWidget);
+      expect(find.byKey(AppKeys.eqPeqTable), findsNothing);
+      expect(find.byKey(AppKeys.eqView), findsOneWidget);
+      await h.tester.ensureVisible(
+        find.byKey(AppKeys.eqPassFamilyItem(highPassSlot, 'butterworth')),
       );
-      await h.choose(find.byKey(AppKeys.eqType), AppKeys.eqTypeItem(PassType.bw48.code));
+      await h.tap(find.byKey(AppKeys.eqPassFamilyItem(highPassSlot, 'butterworth')));
+      await h.settle(const Duration(seconds: 1));
+      await h.tap(find.byKey(AppKeys.eqPassSlopeItem(highPassSlot, 48)));
       await h.settle(const Duration(seconds: 1));
       final b = band(highPassSlot).decode(h.demo.amp(host).image) as FilterBand;
       expect(b.type, PassType.bw48.code);
       expect(b.freqHz, 100);
       expect(h.device(host).stateOf(band(highPassSlot)), ParameterSyncState.confirmed);
-      expect(find.byKey(AppKeys.eqGain), findsNothing, reason: 'no gain on HP/LP');
+      // Bessel: no 48 dB/oct.
+      await h.tap(find.byKey(AppKeys.eqPassFamilyItem(highPassSlot, 'bessel')));
+      await h.settle(const Duration(seconds: 1));
+      final slope48 = h.tester.widget<InkWell>(
+        find.byKey(AppKeys.eqPassSlopeItem(highPassSlot, 48)),
+      );
+      expect(slope48.onTap, isNull);
     });
 
     testApp('a band switch writes on/off, verified', (h) async {
@@ -182,20 +182,23 @@ void main() {
       expect(band1.freqHz, 250, reason: 'pinch keeps the frequency');
     });
 
-    testApp('numeric entry in the band detail; out of range is refused, nothing sent', (h) async {
+    testApp('numeric entry in the table; out of range is refused, nothing sent', (h) async {
       await openPeq(h);
       final amp = h.demo.amp(host);
-      await typeValue(h, AppKeys.eqGain, '-6');
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqRowGain(1)));
+      await typeValue(h, AppKeys.eqRowGain(1), '-6');
       await h.settle(const Duration(seconds: 1));
       expect((band(1).decode(amp.image) as FilterBand).gainDb, -6);
       final writes = amp.applied.length;
-      await typeValue(h, AppKeys.eqFreq, '50000');
+      await typeValue(h, AppKeys.eqRowFreq(1), '50000');
       await h.settle(const Duration(seconds: 1));
       expect(amp.applied.length, writes);
       expect((band(1).decode(amp.image) as FilterBand).freqHz, 250);
     });
 
-    testApp('a value the amp does not take: set vs amp, accept or send again', (h) async {
+    testApp('a value the amp does not take: set vs amp, accept or send again (iPad detail)', (
+      h,
+    ) async {
       await openPeq(h);
       final amp = h.demo.amp(host);
       amp.clampFilterGainAboveDb = 6;
@@ -221,16 +224,22 @@ void main() {
       expect(find.byKey(AppKeys.eqDeviation), findsNothing);
       h.controller.problems.refresh();
       expect(h.controller.problems.count, 0);
-    });
+    }, size: TestSizes.ipad);
 
-    testApp('phase and group delay views; range and bypass', (h) async {
+    testApp('phase and group delay views of the whole path; range and bypass', (h) async {
       await openPeq(h);
       expect(find.byKey(AppKeys.eqPhaseGraph), findsNothing);
       await h.tap(find.byKey(AppKeys.eqViewPhase));
       expect(find.byKey(AppKeys.eqPhaseGraph), findsOneWidget);
+      expect(find.byKey(AppKeys.eqGraph), findsNothing);
+      expect(find.byKey(AppKeys.eqRange), findsNothing, reason: 'phase has its own range');
+      expect(find.text('±180°'), findsOneWidget);
+      // Top L is fed by Mix L (and Mix R): the path names the loudest input.
+      expect(find.textContaining('Mix L'), findsWidgets);
+      expect(find.byKey(AppKeys.eqPathCaption), findsOneWidget);
       await h.tap(find.byKey(AppKeys.eqViewGroupDelay));
-      expect(find.bySemanticsLabel(RegExp(r'^Group delay, computed$')), findsOneWidget);
-      await h.tap(find.byKey(AppKeys.eqViewGroupDelay));
+      expect(find.bySemanticsLabel(RegExp(r'^Group delay of Top L')), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqViewResponse));
       expect(find.byKey(AppKeys.eqPhaseGraph), findsNothing);
       await h.choose(find.byKey(AppKeys.eqRange), AppKeys.eqRangeItem(6));
       expect(find.text('Range ±6 dB'), findsWidgets);
@@ -280,7 +289,8 @@ void main() {
       await h.settle(const Duration(seconds: 1));
       expect(amp.applied.length, writes);
       // Edit B.
-      await typeValue(h, AppKeys.eqGain, '4');
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqRowGain(1)));
+      await typeValue(h, AppKeys.eqRowGain(1), '4');
       await h.settle(const Duration(seconds: 1));
       expect((band(1).decode(amp.image) as FilterBand).gainDb, 4);
       // Back to A.
@@ -299,9 +309,9 @@ void main() {
     testApp('copy and paste: bands only by default, crossover only when asked', (h) async {
       await openPeq(h);
       final amp = h.demo.amp(host);
-      await h.tap(find.byKey(AppKeys.eqCopy));
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqCopy);
       await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
-      await h.tap(find.byKey(AppKeys.eqPaste));
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqPaste);
       expect(
         find.text('3 bands of Demo Amp 1 · Out 1 will be written and read back.'),
         findsOneWidget,
@@ -315,7 +325,7 @@ void main() {
       expect((band(highPassSlot, 0).decode(amp.image) as FilterBand).freqHz, 30);
       expect((band(lowPassSlot, 0).decode(amp.image) as FilterBand).enabled, isTrue);
 
-      await h.tap(find.byKey(AppKeys.eqPaste));
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqPaste);
       expect(find.text('The bands are already the same.'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.eqPasteHpLp));
       await h.tap(find.byKey(AppKeys.eqPasteConfirm));
@@ -439,9 +449,9 @@ void main() {
 
     testApp('German texts and numbers', (h) async {
       await openPeq(h);
-      expect(find.text('Parametrischer EQ'), findsOneWidget);
+      expect(find.text('Frequenzgang'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp(r'^Band 1, an, Glocke, 250 Hz, −2,5 dB, Q 1,40, bestätigt$')),
+        find.bySemanticsLabel(RegExp(r'^Top L Band 1 Gain, −2,5 dB, bestätigt$')),
         findsOneWidget,
       );
       unawaited(Future<void>.value());

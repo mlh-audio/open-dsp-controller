@@ -195,6 +195,11 @@ abstract final class AppKeys {
   static const eqPhaseGraph = ValueKey('eq_phase_graph');
   static const eqViewPhase = ValueKey('btn_eq_view_phase');
   static const eqViewGroupDelay = ValueKey('btn_eq_view_gd');
+  static const eqView = ValueKey('eq_view');
+  static const eqViewResponse = ValueKey('btn_eq_view_response');
+  static const eqPathCaption = ValueKey('eq_path_caption');
+  static const eqXoPresetLocked = ValueKey('eq_xo_preset_locked');
+  static ValueKey<String> eqPassRow(int slot) => ValueKey('eq_pass_row_$slot');
   static const eqBypass = ValueKey('btn_eq_bypass');
   static const eqRange = ValueKey('btn_eq_range');
   static ValueKey<String> eqRangeItem(int db) => ValueKey('eq_range_$db');

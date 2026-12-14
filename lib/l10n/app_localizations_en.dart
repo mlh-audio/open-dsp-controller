@@ -5416,4 +5416,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gateCopyNote =>
       'To use on other outputs: “Copy channel” at the top, then paste there.';
+
+  @override
+  String get outCompareLabel => 'Compare with';
+
+  @override
+  String get outShowSum => 'Show sum';
+
+  @override
+  String get outSumExplain =>
+      'Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.';
+
+  @override
+  String get outSumExplainShort => 'added electrically, without speakers and room';
+
+  @override
+  String get outSumOnlyResponse => 'The sum is shown in the frequency response only.';
+
+  @override
+  String outPathFrom(String input) {
+    return 'Path from input $input';
+  }
+
+  @override
+  String outPathFromLoudest(String input, int count) {
+    return 'Path from input $input (loudest of $count)';
+  }
+
+  @override
+  String get outPathNoInput => 'No input routed: output alone';
+
+  @override
+  String legendWholePath(String channel) {
+    return '$channel whole path';
+  }
+
+  @override
+  String get legendSum => 'Sum';
+
+  @override
+  String legendGroupBands(String group) {
+    return 'Bands of group $group';
+  }
+
+  @override
+  String outMarkerPhase(String freq, String deg) {
+    return 'Crossover $freq · difference $deg°';
+  }
+
+  @override
+  String outMarkerDelay(String freq, String channel, String ms) {
+    return 'Crossover $freq · $channel $ms ms later';
+  }
+
+  @override
+  String outMarkerSame(String freq) {
+    return 'Crossover $freq · same delay';
+  }
+
+  @override
+  String outPhaseFootnote(String path) {
+    return 'Phase incl. delay and polarity from the bar above. $path. Computed, not measured · 48 kHz';
+  }
+
+  @override
+  String outDelayFootnote(String path) {
+    return 'Delay incl. delay from the bar above, FIR latency compensated. $path. Computed, not measured · 48 kHz';
+  }
+
+  @override
+  String get outPhaseRange => '±180°';
+
+  @override
+  String outDelayRange(String ms) {
+    return '0 … $ms ms';
+  }
+
+  @override
+  String get peqColGroup => 'Belongs to';
+
+  @override
+  String groupChip(String group) {
+    return 'Group $group';
+  }
+
+  @override
+  String eqGroupAskDetachNote(String channel) {
+    return '“Only this channel” takes all group bands of $channel out of the group. They keep their values and then belong to this channel.';
+  }
+
+  @override
+  String xoPresetLocked(String name) {
+    return 'The crossover belongs to speaker preset “$name”. To change it, unlock above.';
+  }
+
+  @override
+  String outViewSemantics(String view, String channel, String path) {
+    return '$view of $channel, $path, computed';
+  }
+
+  @override
+  String get outViewLabel => 'View';
 }

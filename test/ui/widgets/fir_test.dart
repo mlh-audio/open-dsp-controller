@@ -209,19 +209,17 @@ void main() {
       );
     });
 
-    testApp('EQ graph of an output carries the FIR curve and its state', (h) async {
+    testApp('the whole path of an output carries the FIR (DECISIONS 4b)', (h) async {
+      final d = h.device(host);
       await h.tap(find.byKey(AppKeys.openChannel(host, top)));
       await h.tap(find.byKey(AppKeys.block('peq')));
       await h.settle(const Duration(seconds: 1));
-      expect(find.byKey(AppKeys.eqFirLegend), findsOneWidget);
-      expect(find.text('··· FIR on · FIR latency 5.3 ms left out of phase'), findsOneWidget);
-      final r = h.controller.eq.response(h.device(host), ChannelIo.output, top);
+      final r = h.controller.eq.response(d, ChannelIo.output, top);
       expect(r.fir, isNotNull);
       expect(r.firActive, isTrue);
-      // Sub L: pass-through FIR, nothing drawn.
-      await h.tap(find.byKey(AppKeys.channelSelect(host, 'out1')));
-      await h.settle(const Duration(seconds: 1));
-      expect(find.byKey(AppKeys.eqFirLegend), findsNothing);
+      expect(h.controller.eq.path(d, top).firLatencyMs, greaterThan(0));
+      // Sub L: pass-through FIR, no latency.
+      expect(h.controller.eq.path(d, 0).firLatencyMs, 0);
     });
   });
 }

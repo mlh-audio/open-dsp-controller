@@ -8642,6 +8642,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To use on other outputs: “Copy channel” at the top, then paste there.'**
   String get gateCopyNote;
+
+  /// No description provided for @outCompareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with'**
+  String get outCompareLabel;
+
+  /// No description provided for @outShowSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sum'**
+  String get outShowSum;
+
+  /// No description provided for @outSumExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.'**
+  String get outSumExplain;
+
+  /// No description provided for @outSumExplainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'added electrically, without speakers and room'**
+  String get outSumExplainShort;
+
+  /// No description provided for @outSumOnlyResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The sum is shown in the frequency response only.'**
+  String get outSumOnlyResponse;
+
+  /// No description provided for @outPathFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Path from input {input}'**
+  String outPathFrom(String input);
+
+  /// No description provided for @outPathFromLoudest.
+  ///
+  /// In en, this message translates to:
+  /// **'Path from input {input} (loudest of {count})'**
+  String outPathFromLoudest(String input, int count);
+
+  /// No description provided for @outPathNoInput.
+  ///
+  /// In en, this message translates to:
+  /// **'No input routed: output alone'**
+  String get outPathNoInput;
+
+  /// No description provided for @legendWholePath.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} whole path'**
+  String legendWholePath(String channel);
+
+  /// No description provided for @legendSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get legendSum;
+
+  /// No description provided for @legendGroupBands.
+  ///
+  /// In en, this message translates to:
+  /// **'Bands of group {group}'**
+  String legendGroupBands(String group);
+
+  /// No description provided for @outMarkerPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover {freq} · difference {deg}°'**
+  String outMarkerPhase(String freq, String deg);
+
+  /// No description provided for @outMarkerDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover {freq} · {channel} {ms} ms later'**
+  String outMarkerDelay(String freq, String channel, String ms);
+
+  /// No description provided for @outMarkerSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover {freq} · same delay'**
+  String outMarkerSame(String freq);
+
+  /// No description provided for @outPhaseFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase incl. delay and polarity from the bar above. {path}. Computed, not measured · 48 kHz'**
+  String outPhaseFootnote(String path);
+
+  /// No description provided for @outDelayFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay incl. delay from the bar above, FIR latency compensated. {path}. Computed, not measured · 48 kHz'**
+  String outDelayFootnote(String path);
+
+  /// No description provided for @outPhaseRange.
+  ///
+  /// In en, this message translates to:
+  /// **'±180°'**
+  String get outPhaseRange;
+
+  /// No description provided for @outDelayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'0 … {ms} ms'**
+  String outDelayRange(String ms);
+
+  /// No description provided for @peqColGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Belongs to'**
+  String get peqColGroup;
+
+  /// No description provided for @groupChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {group}'**
+  String groupChip(String group);
+
+  /// No description provided for @eqGroupAskDetachNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“Only this channel” takes all group bands of {channel} out of the group. They keep their values and then belong to this channel.'**
+  String eqGroupAskDetachNote(String channel);
+
+  /// No description provided for @xoPresetLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The crossover belongs to speaker preset “{name}”. To change it, unlock above.'**
+  String xoPresetLocked(String name);
+
+  /// No description provided for @outViewSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{view} of {channel}, {path}, computed'**
+  String outViewSemantics(String view, String channel, String path);
+
+  /// No description provided for @outViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get outViewLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

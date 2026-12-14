@@ -441,10 +441,9 @@ void main() {
     testApp(
       'workspace eq $tag',
       (h) async {
-        // Output 3 of the first amp (Top L): crossover, three bands, phase.
-        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        // Output PEQ of Sub L: curve, table, compare row (mac_43).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
         await h.tap(find.byKey(AppKeys.block('peq')));
-        await h.tap(find.byKey(AppKeys.eqViewPhase));
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
@@ -458,17 +457,59 @@ void main() {
     testApp(
       'workspace eq compare $tag',
       (h) async {
-        // Tools package: Top L with Sub L under it and the computed sum.
-        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        // Output Weiche of Sub L with Top L, sum and whole path (mac_42).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
         await h.tap(find.byKey(AppKeys.block('hplp')));
         await h.choose(
           find.byKey(AppKeys.eqCompare),
-          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out1'),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out3'),
         );
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
           matchesGoldenFile('goldens/workspace_eq_compare_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace eq phase $tag',
+      (h) async {
+        // Phase of the whole path, Top L dashed, marker at the crossover (mac_42b).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.choose(
+          find.byKey(AppKeys.eqCompare),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out3'),
+        );
+        await h.tap(find.byKey(AppKeys.eqViewPhase));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_phase_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
+      'workspace eq delay $tag',
+      (h) async {
+        // Group delay of the whole path vs Top L (mac_42e).
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.choose(
+          find.byKey(AppKeys.eqCompare),
+          AppKeys.eqCompareItem(DemoFleet.hosts[0], 'out3'),
+        );
+        await h.tap(find.byKey(AppKeys.eqViewGroupDelay));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_delay_$tag.png'),
         );
       },
       settings: settings,

@@ -420,11 +420,8 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
             channel: ref,
             initialSlot: block == ChainBlock.hpLp ? highPassSlot : _firstPeq(device, ref),
             onOpenGroup: widget.onOpenGroup,
-            // Inputs: Weiche and PEQ are pages of their own (DECISIONS
-            // 3b/3c). Outputs keep the shared editor until R7.
-            mode: !ref.isInput
-                ? EqEditorMode.combined
-                : (block == ChainBlock.hpLp ? EqEditorMode.crossover : EqEditorMode.peq),
+            // Weiche and PEQ are pages of their own (DECISIONS 3b/3c, 4b/4c).
+            mode: block == ChainBlock.hpLp ? EqEditorMode.crossover : EqEditorMode.peq,
           ),
         );
       case ChainBlock.fir:
