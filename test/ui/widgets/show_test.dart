@@ -109,10 +109,13 @@ void main() {
         await h.newShowFromStart();
         await h.tap(find.byKey(AppKeys.emptyAddIp));
         await h.tester.enterText(find.byKey(AppKeys.addIpField), '10.0.0');
-        await h.tap(find.byKey(AppKeys.addIpConfirm));
+        await h.tap(find.byKey(AppKeys.addIpCheck));
         expect(find.text('Not a valid IPv4 address'), findsOneWidget);
         await h.tester.enterText(find.byKey(AppKeys.addIpField), '10.0.0.21');
-        await h.tap(find.byKey(AppKeys.addIpConfirm));
+        await h.tap(find.byKey(AppKeys.addIpCheck));
+        await h.settle(const Duration(seconds: 2));
+        final answered = find.byKey(AppKeys.addIpConfirm).evaluate().isNotEmpty;
+        await h.tap(find.byKey(answered ? AppKeys.addIpConfirm : AppKeys.addIpAnyway));
         expect(h.controller.show!.hosts, ['10.0.0.21']);
         expect(find.byKey(AppKeys.emptyLive), findsNothing);
       },

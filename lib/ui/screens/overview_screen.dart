@@ -446,8 +446,10 @@ class _EmptyLive extends StatelessWidget {
   }
 }
 
-/// "Amp per IP-Adresse hinzufügen?": the address joins the show and the amp
-/// is read (never written). The answer check before adding is step R9.
+/// "Amp per IP-Adresse hinzufügen" (DECISIONS 16, mac_60d/e): the app
+/// first asks the address once (discovery probe only, nothing is written)
+/// and shows what answers. Without an answer the amp can still be added;
+/// the app connects as soon as it answers.
 class AddIpDialog extends StatefulWidget {
   const AddIpDialog({super.key, required this.controller});
   final AppController controller;
@@ -461,9 +463,14 @@ class AddIpDialog extends StatefulWidget {
   State<AddIpDialog> createState() => _AddIpDialogState();
 }
 
+enum _ProbeState { idle, checking, answered, silent }
+
 class _AddIpDialogState extends State<AddIpDialog> {
   final _text = TextEditingController();
-  bool _invalid = false;
+  String? _error;
+  _ProbeState _state = _ProbeState.idle;
+  DiscoveredDevice? _found;
+  String? _checked;
 
   @override
   void dispose() {
@@ -471,46 +478,125 @@ class _AddIpDialogState extends State<AddIpDialog> {
     super.dispose();
   }
 
-  void _add() {
-    if (widget.controller.addManualHost(_text.text)) {
-      Navigator.of(context).pop();
-    } else {
-      setState(() => _invalid = true);
+  Future<void> _check() async {
+    final l10n = context.l10n;
+    final ip = _text.text.trim();
+    if (!DeviceDiscovery.isValidIpv4(ip)) {
+      setState(() => _error = l10n.invalidIp);
+      return;
     }
+    if (widget.controller.hasHost(ip)) {
+      setState(() => _error = l10n.ampAddIpInShow);
+      return;
+    }
+    setState(() {
+      _error = null;
+      _state = _ProbeState.checking;
+      _checked = ip;
+    });
+    final found = await widget.controller.probeHost(ip);
+    if (!mounted || _checked != ip || _text.text.trim() != ip) return;
+    setState(() {
+      _found = found;
+      _state = found == null ? _ProbeState.silent : _ProbeState.answered;
+    });
+  }
+
+  void _add() {
+    if (widget.controller.addManualHost(_text.text)) Navigator.of(context).pop();
+  }
+
+  void _edited(String _) {
+    if (_state == _ProbeState.idle && _error == null) return;
+    setState(() {
+      _state = _ProbeState.idle;
+      _error = null;
+      _found = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
+    final note = AppText.label.copyWith(color: t.textSecondary);
+    final id = _found?.identity;
+    final firmware = switch (id?.generation) {
+      PlatformGeneration.v118 => '1.18',
+      PlatformGeneration.v119 => '1.19',
+      _ => '–',
+    };
+    Widget status(StatusLevel level, String text) => Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s),
+      child: StatusText(level, text, size: 13),
+    );
     return AppDialog(
       title: Text(l10n.addIpTitle),
       content: SizedBox(
-        width: 400,
+        width: 460,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(l10n.ampAddIpIntro, style: note),
+            const SizedBox(height: AppSpace.m),
             TextField(
               key: AppKeys.addIpField,
               controller: _text,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: l10n.manualIpLabel,
+                labelText: l10n.ampAddIpLabel,
                 hintText: l10n.manualIpHint,
-                errorText: _invalid ? l10n.invalidIp : null,
+                errorText: _error,
               ),
-              onSubmitted: (_) => _add(),
+              onChanged: _edited,
+              onSubmitted: (_) => _state == _ProbeState.answered ? _add() : _check(),
             ),
-            const SizedBox(height: AppSpace.s),
-            Text(l10n.addIpBody, style: AppText.label.copyWith(color: t.textSecondary)),
+            if (_state == _ProbeState.checking)
+              status(StatusLevel.sending, l10n.ampAddIpChecking)
+            else if (_state == _ProbeState.answered)
+              KeyedSubtree(
+                key: AppKeys.addIpAnswer,
+                child: status(
+                  StatusLevel.ok,
+                  (id?.inputs ?? 0) > 0 && (id?.outputs ?? 0) > 0
+                      ? l10n.ampAddIpAnswers(firmware, id!.inputs!, id.outputs!)
+                      : l10n.ampAddIpAnswersShort(firmware),
+                ),
+              )
+            else if (_state == _ProbeState.silent)
+              KeyedSubtree(
+                key: AppKeys.addIpNoAnswer,
+                child: status(StatusLevel.offline, l10n.ampAddIpNoAnswer),
+              ),
+            const SizedBox(height: AppSpace.m),
+            Text(
+              _state == _ProbeState.silent ? l10n.ampAddIpAnywayNote : l10n.addIpBody,
+              style: note,
+            ),
           ],
         ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
-        FilledButton(key: AppKeys.addIpConfirm, onPressed: _add, child: Text(l10n.addIpConfirm)),
+        switch (_state) {
+          _ProbeState.answered => FilledButton(
+            key: AppKeys.addIpConfirm,
+            onPressed: _add,
+            child: Text(l10n.addIpConfirm),
+          ),
+          _ProbeState.silent => OutlinedButton(
+            key: AppKeys.addIpAnyway,
+            onPressed: _add,
+            child: Text(l10n.ampAddIpAnyway),
+          ),
+          _ => FilledButton(
+            key: AppKeys.addIpCheck,
+            onPressed: _state == _ProbeState.checking ? null : _check,
+            child: Text(l10n.ampAddIpCheck),
+          ),
+        },
       ],
     );
   }
@@ -1046,17 +1132,44 @@ class _AmpMenu extends StatelessWidget {
     if (v != null) controller.setAmpLocation(device.host, v);
   }
 
+  /// "Aus der Show entfernen" (DECISIONS 16, mac_60f): what the show
+  /// loses, nothing changes on the amp, one undo step brings it back, so a
+  /// normal blue button (no red, no hold).
   Future<void> _remove(BuildContext context) async {
     final l10n = context.l10n;
+    final preview = controller.removalPreview(device.host);
+    final platform = Theme.of(context).platform;
+    final mac = platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
+    final groups = [
+      for (final (i, e) in preview.groups.entries.indexed)
+        i == 0 ? l10n.ampRemoveGroupFirst(e.key, e.value) : l10n.ampRemoveGroupMore(e.key, e.value),
+    ];
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => TouchButtons(
         child: AppDialog(
+          key: AppKeys.removeHostDialog,
           title: Text(l10n.removeAmpTitle(device.displayName)),
-          content: SizedBox(width: 420, child: Text(l10n.removeAmpBody)),
+          content: SizedBox(
+            width: 480,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.ampRemoveIntro),
+                const SizedBox(height: AppSpace.s),
+                _RemoveLine(l10n.ampRemoveChannels(DeviceParameter.channelCount)),
+                if (groups.isNotEmpty) _RemoveLine(l10n.ampRemoveGroups(groups.join(', '))),
+                if (preview.scenes.isNotEmpty)
+                  _RemoveLine(l10n.ampRemoveScenes(device.displayName)),
+                const SizedBox(height: AppSpace.s),
+                Text(l10n.ampRemoveUndo(mac ? '⌘Z' : 'Ctrl+Z')),
+              ],
+            ),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-            DangerButton(
+            FilledButton(
               key: AppKeys.removeHostConfirm,
               onPressed: () => Navigator.pop(context, true),
               child: Text(l10n.removeAmpConfirm),
@@ -1679,4 +1792,16 @@ class _MuteButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One line of what the show loses (info glyph + text).
+class _RemoveLine extends StatelessWidget {
+  const _RemoveLine(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpace.xs),
+    child: StatusText(StatusLevel.info, text, size: 13),
+  );
 }
