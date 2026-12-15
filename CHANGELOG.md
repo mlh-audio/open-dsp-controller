@@ -35,6 +35,42 @@ Design v4 step R11, settings part (DECISIONS 10; mockups mac_54, ipad_44).
 - Showing functions not yet checked on an amp asks once before it turns on.
 - No inspector on the settings page (it has no channel).
 
+### CI: Apple builds on GitHub-hosted runners
+
+#### Changed
+- "Build iOS" and "Build macOS" run on GitHub-hosted macOS runners
+  (`macos-15-intel`) instead of the self-hosted Mac runners; free for public
+  repositories. They now also run for pull requests, like the Windows
+  build, and use the Flutter SDK cache. The arm64 runners were never
+  acquired (capacity) in Dec 2026.
+- UI tests in the real macOS window: own job "macOS UI tests" on the
+  self-hosted Mac, only on request (Run workflow, `mac_ui_tests`). On the
+  hosted Intel Macs the test app did not start. The same flows keep
+  running headless on Linux for every PR.
+- Emulator workflow: automatic runs after pushes to `main` are off by
+  default; they run only by hand, or after setting the repository variable
+  `OPEN_DSP_EMULATOR_AUTORUN=true`. The firmware stays on the self-hosted
+  Mac.
+- Docs (README, `doc/ui-testing.md`, `doc/emulator_integration.md`) updated.
+
+### R9b: add an amp by IP, remove an amp from the show
+
+Design v4 step R9, second part (DECISIONS 16, mockups mac_60d/e/f).
+
+#### Changed
+- "Amp per IP-Adresse hinzufügen" checks the address first ("Prüfen"):
+  an answering amp shows its firmware (and inputs/outputs when its name
+  carries them) and "Die App liest den Amp nur. Es wird nichts gesendet.";
+  an amp that does not answer can still be added ("Trotzdem hinzufügen"),
+  the app connects as soon as it answers. An address already in the show
+  is refused before asking. Checking sends nothing.
+- "Aus der Show entfernen" lists what the show loses (inputs and outputs
+  with names and prepared values, group memberships per group, scenes
+  that then no longer contain the amp) and says nothing changes on the
+  amp. Normal button instead of a red one: the removal is one undo step
+  (⌘Z / Ctrl+Z) that brings back the amp, its group members, its scene
+  entries and slot marks, pending values and its mute-all record.
+
 ### R9a: amp page, memory slots and .sd files
 
 Design v4 step R9, first part (DECISIONS 5, 10, 16): the amp page as

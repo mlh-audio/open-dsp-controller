@@ -3356,7 +3356,7 @@
   },
   "newShowCreate": "Create",
   "emptyLiveAddIp": "Add by IP address…",
-  "addIpTitle": "Add an amp by IP address?",
+  "addIpTitle": "Add an amp by IP address",
   "addIpBody": "The app only reads the amp. Nothing is sent.",
   "addIpConfirm": "Add",
   "ovColChannel": "Channel",
@@ -5198,6 +5198,91 @@
   "sceneColAmps": "In the amps",
   "sceneDiffNoneShort": "none",
   "pvHighPass": "High-pass",
+  "ampAddIpIntro": "For amps the search does not find, e.g. in another network.",
+  "ampAddIpLabel": "IP address",
+  "ampAddIpCheck": "Check",
+  "ampAddIpChecking": "Asking the amp …",
+  "ampAddIpAnswers": "Answers · firmware {firmware} · {inputs} inputs and {outputs} outputs",
+  "@ampAddIpAnswers": {
+    "placeholders": {
+      "firmware": {
+        "type": "String"
+      },
+      "inputs": {
+        "type": "int"
+      },
+      "outputs": {
+        "type": "int"
+      }
+    }
+  },
+  "ampAddIpAnswersShort": "Answers · firmware {firmware}",
+  "@ampAddIpAnswersShort": {
+    "placeholders": {
+      "firmware": {
+        "type": "String"
+      }
+    }
+  },
+  "ampAddIpNoAnswer": "No answer. Check cable, network and address.",
+  "ampAddIpAnywayNote": "You can add it anyway. The app connects as soon as the amp answers.",
+  "ampAddIpAnyway": "Add anyway",
+  "ampAddIpInShow": "This address is already in the show.",
+  "ampRemoveIntro": "Nothing changes on the amp, it keeps playing. The show loses:",
+  "ampRemoveChannels": "All {count} inputs and {count} outputs with their names and prepared values",
+  "@ampRemoveChannels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ampRemoveGroupFirst": "{group} loses {count, plural, =1{1 channel} other{{count} channels}}",
+  "@ampRemoveGroupFirst": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ampRemoveGroupMore": "{group} {count, plural, =1{1 channel} other{{count} channels}}",
+  "@ampRemoveGroupMore": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ampRemoveGroups": "Groups: {list}",
+  "@ampRemoveGroups": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "ampRemoveScenes": "Scenes: {amp} is then in no scene any more",
+  "@ampRemoveScenes": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
+  "ampRemoveUndo": "Undo with {shortcut}.",
+  "@ampRemoveUndo": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
   "settingsSubtitleComputer": "apply to this computer",
   "settingsSubtitleIpad": "apply to this iPad",
   "settingsGeneral": "General",

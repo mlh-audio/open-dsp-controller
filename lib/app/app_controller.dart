@@ -1735,10 +1735,17 @@ class AppController extends ChangeNotifier implements ProblemSource {
     return change;
   }
 
-  /// Removes an amp from the show (live mode).
+  /// Removes an amp from the show (live mode). Nothing changes on the amp
+  /// (it keeps playing); the show loses its channels, its group
+  /// memberships and its scene snapshots. One undo step brings it all back
+  /// (show only, nothing is sent; DECISIONS 16).
   void removeManualHost(String host) {
-    _show?.removeHost(host);
-    if (_mode == AppMode.live) _fleet?.removeHost(host);
+    final s = _show;
+    final f = _fleet;
+    final label = f?.device(host)?.label;
+    final name = f?.device(host)?.displayName ?? host;
+    final removed = s?.removeHost(host);
+    if (_mode == AppMode.live) f?.removeHost(host);
     eventLog.add(
       EventKind.hostRemoved,
       EventSeverity.info,
@@ -1746,7 +1753,64 @@ class AppController extends ChangeNotifier implements ProblemSource {
       detail: host,
       subject: LogSubject(name: host),
     );
+    if (removed != null && f != null) {
+      f.history.record(
+        UndoStep.showOnly(
+          name: name,
+          what: 'remove amp',
+          onTravel: (undo) {
+            final session = _show;
+            if (session == null) return;
+            if (undo) {
+              session.restoreRemoved(removed);
+              if (_mode == AppMode.live) _fleet?.addHost(host).label ??= label;
+            } else {
+              session.removeHost(host);
+              if (_mode == AppMode.live) _fleet?.removeHost(host);
+            }
+            groups.showEdited();
+            notifyListeners();
+          },
+        ),
+      );
+    }
+    groups.showEdited();
+    notifyListeners();
   }
+
+  /// What "Aus der Show entfernen" takes from the show (mac_60f): per
+  /// group the number of this amp's channels in it, and the scenes that
+  /// hold a snapshot of it.
+  RemovalPreview removalPreview(String host) {
+    final s = _show;
+    final amp = s?.ampOf(host);
+    if (s == null || amp == null) return const RemovalPreview(groups: {}, scenes: []);
+    return RemovalPreview(
+      groups: {
+        for (final g in s.show.groups)
+          if (g.members.any((m) => m.ampId == amp.id))
+            g.name: g.members.where((m) => m.ampId == amp.id).length,
+      },
+      scenes: [
+        for (final sc in s.show.scenes)
+          if (sc.amps.containsKey(amp.id)) sc.name,
+      ],
+    );
+  }
+
+  /// Asks [host] once whether an amp answers there (DECISIONS 16,
+  /// mac_60d/e): only the discovery probe goes out, nothing is written and
+  /// the address is not kept. Null when nothing answered.
+  Future<DiscoveredDevice?> probeHost(String host) async {
+    final f = _fleet;
+    final h = host.trim();
+    if (f == null || !DeviceDiscovery.isValidIpv4(h)) return null;
+    final found = await f.discovery.scan(also: [h]);
+    return found.where((d) => d.host == h && d.answered).firstOrNull;
+  }
+
+  /// [host] is already in the show.
+  bool hasHost(String host) => _show?.hosts.contains(host.trim()) ?? false;
 
   void updateSettings(AppSettings next) {
     if (next == _settings) return;
@@ -1825,4 +1889,15 @@ class SlotClearOutcome {
   final PresetSlotResult result;
   final List<String> resaved;
   final List<String> notResaved;
+}
+
+/// See [AppController.removalPreview].
+class RemovalPreview {
+  const RemovalPreview({required this.groups, required this.scenes});
+
+  /// Group name -> channels of the amp in it.
+  final Map<String, int> groups;
+
+  /// Scene names that hold a snapshot of the amp.
+  final List<String> scenes;
 }

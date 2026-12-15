@@ -2,7 +2,7 @@
 # Adds more self-hosted GitHub Actions runners on the same Mac, next to the
 # existing emulator runner in ~/actions-runner, so Apple builds, UI tests and
 # emulator tests can run side by side. See doc/emulator_integration.md,
-# "Several runners on one Mac".
+# "The other CI jobs" (extra runners no longer used since Dec 2026).
 #
 # Usage (in Terminal, on the Mac, as the user that runs ~/actions-runner):
 #   bash add_runners.sh

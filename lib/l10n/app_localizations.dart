@@ -7722,7 +7722,7 @@ abstract class AppLocalizations {
   /// No description provided for @addIpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add an amp by IP address?'**
+  /// **'Add an amp by IP address'**
   String get addIpTitle;
 
   /// No description provided for @addIpBody.
@@ -10719,6 +10719,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High-pass'**
   String get pvHighPass;
+
+  /// No description provided for @ampAddIpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For amps the search does not find, e.g. in another network.'**
+  String get ampAddIpIntro;
+
+  /// No description provided for @ampAddIpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IP address'**
+  String get ampAddIpLabel;
+
+  /// No description provided for @ampAddIpCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get ampAddIpCheck;
+
+  /// No description provided for @ampAddIpChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the amp …'**
+  String get ampAddIpChecking;
+
+  /// No description provided for @ampAddIpAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers · firmware {firmware} · {inputs} inputs and {outputs} outputs'**
+  String ampAddIpAnswers(String firmware, int inputs, int outputs);
+
+  /// No description provided for @ampAddIpAnswersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers · firmware {firmware}'**
+  String ampAddIpAnswersShort(String firmware);
+
+  /// No description provided for @ampAddIpNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer. Check cable, network and address.'**
+  String get ampAddIpNoAnswer;
+
+  /// No description provided for @ampAddIpAnywayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add it anyway. The app connects as soon as the amp answers.'**
+  String get ampAddIpAnywayNote;
+
+  /// No description provided for @ampAddIpAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get ampAddIpAnyway;
+
+  /// No description provided for @ampAddIpInShow.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is already in the show.'**
+  String get ampAddIpInShow;
+
+  /// No description provided for @ampRemoveIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes on the amp, it keeps playing. The show loses:'**
+  String get ampRemoveIntro;
+
+  /// No description provided for @ampRemoveChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} inputs and {count} outputs with their names and prepared values'**
+  String ampRemoveChannels(int count);
+
+  /// No description provided for @ampRemoveGroupFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} loses {count, plural, =1{1 channel} other{{count} channels}}'**
+  String ampRemoveGroupFirst(String group, int count);
+
+  /// No description provided for @ampRemoveGroupMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} {count, plural, =1{1 channel} other{{count} channels}}'**
+  String ampRemoveGroupMore(String group, int count);
+
+  /// No description provided for @ampRemoveGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups: {list}'**
+  String ampRemoveGroups(String list);
+
+  /// No description provided for @ampRemoveScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes: {amp} is then in no scene any more'**
+  String ampRemoveScenes(String amp);
+
+  /// No description provided for @ampRemoveUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo with {shortcut}.'**
+  String ampRemoveUndo(String shortcut);
 
   /// No description provided for @settingsSubtitleComputer.
   ///

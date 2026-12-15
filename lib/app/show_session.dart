@@ -228,9 +228,27 @@ class ShowSession {
   }
 
   /// Removes the amp at [host] from the show, also from groups and scenes.
-  void removeHost(String host) {
+  /// Returns what was taken out, so [restoreRemoved] can put it back (one
+  /// undo step, DECISIONS 16).
+  RemovedAmp removeHost(String host) {
+    final hostIndex = hosts.indexOf(host);
     hosts.remove(host);
     final amp = ampOf(host);
+    final r = RemovedAmp(
+      host: host,
+      hostIndex: hostIndex,
+      amp: amp,
+      ampIndex: amp == null ? -1 : show.amps.indexOf(amp),
+      groups: [for (final g in show.groups) g.copy()],
+      pendingSend: amp != null && pendingSend.contains(amp.id),
+      muteAllBefore: amp == null ? null : show.muteAll?.before[amp.id],
+      offlineBase: amp == null ? null : offlineBase[amp.id],
+      scenes: {
+        if (amp != null)
+          for (final sc in show.scenes)
+            sc.id: (amp: sc.amps[amp.id], stored: sc.storedIn.contains(amp.id)),
+      },
+    );
     if (amp != null) {
       show.amps.remove(amp);
       for (final g in show.groups) {
@@ -240,9 +258,39 @@ class ShowSession {
       }
       pendingSend.remove(amp.id);
       show.muteAll?.before.remove(amp.id);
+      offlineBase.remove(amp.id);
       for (final s in show.scenes) {
         s.amps.remove(amp.id);
         s.storedIn.remove(amp.id);
+      }
+    }
+    dirty = true;
+    return r;
+  }
+
+  /// Puts back what [removeHost] took out: the IP at its place, the amp
+  /// with its channels, its group memberships and its scene snapshots.
+  void restoreRemoved(RemovedAmp r) {
+    if (!hosts.contains(r.host)) {
+      hosts.insert(r.hostIndex < 0 ? hosts.length : r.hostIndex.clamp(0, hosts.length), r.host);
+    }
+    final amp = r.amp;
+    if (amp != null && !show.amps.contains(amp)) {
+      show.amps.insert(r.ampIndex.clamp(0, show.amps.length), amp);
+      show.groups
+        ..clear()
+        ..addAll([for (final g in r.groups) g.copy()]);
+      if (r.pendingSend) pendingSend.add(amp.id);
+      final mute = r.muteAllBefore;
+      if (mute != null) show.muteAll?.before[amp.id] = mute;
+      final base = r.offlineBase;
+      if (base != null) offlineBase[amp.id] = base;
+      for (final sc in show.scenes) {
+        final e = r.scenes[sc.id];
+        if (e == null) continue;
+        final snap = e.amp;
+        if (snap != null) sc.amps[amp.id] = snap;
+        if (e.stored) sc.storedIn.add(amp.id);
       }
     }
     dirty = true;
@@ -279,4 +327,35 @@ class ShowSession {
     pendingSend: pendingSend.toList()..sort(),
     offlineBase: preparedOffline ? Map.of(offlineBase) : const {},
   );
+}
+
+/// What [ShowSession.removeHost] took out of the show (undo of "Aus der
+/// Show entfernen").
+class RemovedAmp {
+  RemovedAmp({
+    required this.host,
+    required this.hostIndex,
+    required this.amp,
+    required this.ampIndex,
+    required this.groups,
+    required this.pendingSend,
+    required this.muteAllBefore,
+    required this.offlineBase,
+    required this.scenes,
+  });
+
+  final String host;
+  final int hostIndex;
+  final ShowAmp? amp;
+  final int ampIndex;
+
+  /// All groups as they were before (memberships of this amp included).
+  final List<ShowGroup> groups;
+  final bool pendingSend;
+  final List<bool>? muteAllBefore;
+  final Uint8List? offlineBase;
+
+  /// Per scene id: the amp's snapshot in it and whether the scene was
+  /// stored in the amp's slot.
+  final Map<String, ({ShowAmp? amp, bool stored})> scenes;
 }

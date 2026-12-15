@@ -43,6 +43,10 @@ abstract final class AppKeys {
   static const emptyLive = ValueKey('empty_live');
   static const addIpField = ValueKey('field_add_ip');
   static const addIpConfirm = ValueKey('btn_add_ip_confirm');
+  static const addIpCheck = ValueKey('btn_add_ip_check');
+  static const addIpAnyway = ValueKey('btn_add_ip_anyway');
+  static const addIpAnswer = ValueKey('add_ip_answer');
+  static const addIpNoAnswer = ValueKey('add_ip_no_answer');
   static const recentShowDeleteConfirm = ValueKey('btn_recent_show_delete_confirm');
   static const showName = ValueKey('show_name');
   static const showNameField = ValueKey('show_name_field');
@@ -134,6 +138,7 @@ abstract final class AppKeys {
   static const locationField = ValueKey('field_location');
   static const locationConfirm = ValueKey('btn_location_confirm');
   static const removeHostConfirm = ValueKey('btn_remove_host_confirm');
+  static const removeHostDialog = ValueKey('dlg_remove_host');
   static const overviewHeader = ValueKey('overview_header');
   static const overviewFindAmps = ValueKey('btn_overview_find_amps');
   static const overviewAddIp = ValueKey('btn_overview_add_ip');

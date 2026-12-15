@@ -1,13 +1,13 @@
 name: CI
 
-# The repository is public (since 2026-12-13): GitHub-hosted runners cost
-# nothing. Pull requests run analyze + tests on Linux and the Windows build.
-# The macOS/iOS builds and UI tests run on the self-hosted Mac runners, and
-# never for pull requests: a self-hosted runner must not run code from a
-# pull request (anyone can open one on a public repository). They run after
-# a merge to main that touches app or platform files, or by hand
-# (workflow_dispatch, needs write access).
-# Documentation-only changes trigger nothing.
+# The repository is public (since 2026-12-13): standard GitHub-hosted
+# runners, macOS included, cost nothing. The regular jobs all run on them:
+# analyze + tests on Linux, the Windows, iOS and macOS builds. They run for
+# pull requests, after a merge to main that touches app or platform files,
+# and by hand (workflow_dispatch). Documentation-only changes trigger
+# nothing. Only on request do jobs use the self-hosted Mac: the UI tests
+# in the real macOS window (below) and the emulator workflow (emulator.yml,
+# the firmware images must never leave that Mac).
 
 on:
   push:
@@ -24,6 +24,11 @@ on:
       - "LICENSE"
       - "NOTICE"
   workflow_dispatch:
+    inputs:
+      mac_ui_tests:
+        description: "Also run the UI tests in the real macOS app window (self-hosted Mac)"
+        type: boolean
+        default: false
 
 # A newer commit on the same branch or PR cancels the older run.
 concurrency:
@@ -80,25 +85,20 @@ jobs:
             echo "platform=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # The Apple jobs run on Marvin's self-hosted Mac runners (Dec 2026:
-  # GitHub-hosted macOS runners were not acquired for hours, and they cost
-  # 10x minutes). Never on pull_request events: a self-hosted runner must
-  # not run pull request code on this public repository.
-  # No `needs: test`: they start in parallel with the Linux tests; the
-  # self-hosted runners cost no Actions minutes.
+  # The Apple builds run on GitHub-hosted macOS runners (Dec 2026: free for
+  # public repositories), also for pull requests (hosted VMs are fresh, so
+  # they may run pull request code). No `needs: test`: they start in
+  # parallel with the Linux tests.
   #
-  # Several runners share that one Mac (doc/emulator_integration.md,
-  # "Several runners on one Mac"). Each has its own work folder, Flutter SDK
-  # and pub cache, so builds can run side by side. What must not run twice
-  # at once is pinned to a label that exactly one runner carries:
-  #   open-dsp-ui        UI integration tests (real app window, app data)
-  #   open-dsp-emulator  emulator tests (emulator.yml: fixed loopback IPs,
-  #                      controller port 45454, /tmp/emu)
+  # Intel (macos-15-intel), not arm64: in Dec 2026 hosted macOS arm64 jobs
+  # were never acquired ("capacity constraints", cancelled after 15 min).
+  # macos-26-intel built three times slower. Switch to arm64 (macos-15 or
+  # macos-latest) once GitHub has capacity again.
   build-ios:
     name: Build iOS
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.changes.outputs.platform != 'false' }}
-    runs-on: [self-hosted, macOS]
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -108,33 +108,53 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          # No actions/cache on the self-hosted runner: the SDK stays in the
-          # runner's local tool cache (uploading it timed out, see emulator.yml).
-          cache: false
+          cache: true # Flutter SDK and pub cache
       - run: flutter pub get
       - run: flutter build ios --debug --no-codesign
 
   build-macos:
-    name: Build macOS + UI tests
+    name: Build macOS
     needs: changes
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.changes.outputs.platform != 'false' }}
+    if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter build macos --debug
+
+  # The user flows in the real macOS app window (integration_test/, against
+  # the built-in simulated amps). The same flows run headless on Linux in
+  # the "Analyze + test" job on every PR. On the hosted Intel Macs the test
+  # app did not start (Dec 2026: "Failed to foreground app", "No tests were
+  # found", or a runner that hung until the timeout), so this job runs on the
+  # self-hosted Mac, and only when asked: Actions > CI > Run workflow with
+  # "mac_ui_tests" ticked. Never on pull_request events (a self-hosted
+  # runner must not run pull request code on this public repository).
+  mac-ui-tests:
+    name: macOS UI tests (self-hosted, on request)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_ui_tests }}
     # Only one runner has this label, so two UI test runs never share the
     # screen or the app's data folder.
     runs-on: [self-hosted, macOS, open-dsp-ui]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode
-        run: xcodebuild -version
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
+          # No actions/cache on the self-hosted runner: the SDK stays in the
+          # runner's local tool cache (uploading it timed out).
           cache: false
       - run: flutter pub get
-      - run: flutter build macos --debug
-      # UI flows in the real macOS app window against the built-in
-      # simulated amps (UI spec 15); nothing goes to the network.
       - name: UI integration tests (macOS)
         run: |
           # The test app starts in the background on the runner; without
@@ -145,7 +165,6 @@ jobs:
   build-windows:
     name: Build Windows
     needs: [test, changes]
-    # GitHub-hosted, so also for pull requests.
     if: ${{ !cancelled() && needs.test.result == 'success' && needs.changes.outputs.platform != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 30
