@@ -19,6 +19,9 @@ class AppSettings {
     this.showNextStepHints = true,
     this.showUnconfirmedFunctions = false,
     this.muteDuringFirLoad = true,
+    this.ampNetwork = '',
+    this.ampNetworkName = '',
+    this.keepScreenOn = true,
   });
 
   final AppLanguage language;
@@ -30,18 +33,35 @@ class AppSettings {
   final bool showUnconfirmedFunctions;
   final bool muteDuringFirLoad;
 
+  /// The network connection the amps are searched on, by its system name
+  /// (`en0`); empty = all connections (DECISIONS 10, gap A6).
+  final String ampNetwork;
+
+  /// The chosen connection's name when it was chosen ("Ethernet"), for the
+  /// hint while it is not there.
+  final String ampNetworkName;
+
+  /// iPad: keep the screen on while a show is open (DECISIONS 10).
+  final bool keepScreenOn;
+
   AppSettings copyWith({
     AppLanguage? language,
     AppThemeChoice? theme,
     bool? showNextStepHints,
     bool? showUnconfirmedFunctions,
     bool? muteDuringFirLoad,
+    String? ampNetwork,
+    String? ampNetworkName,
+    bool? keepScreenOn,
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
     showNextStepHints: showNextStepHints ?? this.showNextStepHints,
     showUnconfirmedFunctions: showUnconfirmedFunctions ?? this.showUnconfirmedFunctions,
     muteDuringFirLoad: muteDuringFirLoad ?? this.muteDuringFirLoad,
+    ampNetwork: ampNetwork ?? this.ampNetwork,
+    ampNetworkName: ampNetworkName ?? this.ampNetworkName,
+    keepScreenOn: keepScreenOn ?? this.keepScreenOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -50,6 +70,9 @@ class AppSettings {
     'showNextStepHints': showNextStepHints,
     'showUnconfirmedFunctions': showUnconfirmedFunctions,
     'muteDuringFirLoad': muteDuringFirLoad,
+    'ampNetwork': ampNetwork,
+    'ampNetworkName': ampNetworkName,
+    'keepScreenOn': keepScreenOn,
   };
 
   /// Unknown or missing fields fall back to the defaults. The former
@@ -66,6 +89,11 @@ class AppSettings {
       showNextStepHints: flag('showNextStepHints', d.showNextStepHints),
       showUnconfirmedFunctions: flag('showUnconfirmedFunctions', d.showUnconfirmedFunctions),
       muteDuringFirLoad: flag('muteDuringFirLoad', d.muteDuringFirLoad),
+      ampNetwork: j['ampNetwork'] is String ? j['ampNetwork'] as String : d.ampNetwork,
+      ampNetworkName: j['ampNetworkName'] is String
+          ? j['ampNetworkName'] as String
+          : d.ampNetworkName,
+      keepScreenOn: flag('keepScreenOn', d.keepScreenOn),
     );
   }
 
@@ -76,11 +104,22 @@ class AppSettings {
       other.theme == theme &&
       other.showNextStepHints == showNextStepHints &&
       other.showUnconfirmedFunctions == showUnconfirmedFunctions &&
-      other.muteDuringFirLoad == muteDuringFirLoad;
+      other.muteDuringFirLoad == muteDuringFirLoad &&
+      other.ampNetwork == ampNetwork &&
+      other.ampNetworkName == ampNetworkName &&
+      other.keepScreenOn == keepScreenOn;
 
   @override
-  int get hashCode =>
-      Object.hash(language, theme, showNextStepHints, showUnconfirmedFunctions, muteDuringFirLoad);
+  int get hashCode => Object.hash(
+    language,
+    theme,
+    showNextStepHints,
+    showUnconfirmedFunctions,
+    muteDuringFirLoad,
+    ampNetwork,
+    ampNetworkName,
+    keepScreenOn,
+  );
 }
 
 /// Where settings live: [FileSettingsStore] in the app, memory in tests.

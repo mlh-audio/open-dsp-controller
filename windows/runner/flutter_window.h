@@ -36,6 +36,10 @@ class FlutterWindow : public Win32Window {
   // lib/app/show_files.dart.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> files_channel_;
 
+  // Channel "open_dsp/system": "interfaces" (IPv4 connections with prefix
+  // length), see lib/app/host_system.dart.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> system_channel_;
+
   // Sends the paths of files dropped onto the window to Dart.
   void OnDropFiles(HDROP drop);
 };

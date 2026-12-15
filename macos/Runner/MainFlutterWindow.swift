@@ -1,5 +1,6 @@
 import Cocoa
 import FlutterMacOS
+import SystemConfiguration
 
 class MainFlutterWindow: NSWindow {
   /// Smallest window the desktop pages are laid out for (design v4: the
@@ -16,6 +17,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     NativeFiles.register(with: flutterViewController)
+    NativeSystem.register(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }
@@ -109,5 +111,95 @@ final class ShowFileDropView: NSView {
     }
     channel.invokeMethod("dropped", arguments: files)
     return !files.isEmpty
+  }
+}
+
+/// Channel "open_dsp/system" (lib/app/host_system.dart, design v4 R11b):
+/// "interfaces" lists the IPv4 connections that are up (system name,
+/// name shown in System Settings, address, prefix length, kind), so the
+/// app can broadcast on the network the user picked for the amps.
+enum NativeSystem {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "open_dsp/system", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "interfaces":
+        result(interfaces())
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Display names and kinds by BSD name (en0 -> "Ethernet"/"WLAN").
+  private static func displayNames() -> [String: (String, String)] {
+    var out: [String: (String, String)] = [:]
+    guard let all = SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] else { return out }
+    for i in all {
+      guard let bsd = SCNetworkInterfaceGetBSDName(i) as String? else { continue }
+      let name = (SCNetworkInterfaceGetLocalizedDisplayName(i) as String?) ?? ""
+      let type = (SCNetworkInterfaceGetInterfaceType(i) as String?) ?? ""
+      let kind: String
+      if type == (kSCNetworkInterfaceTypeIEEE80211 as String) {
+        kind = "wifi"
+      } else if type == (kSCNetworkInterfaceTypeEthernet as String) {
+        kind = "ethernet"
+      } else {
+        kind = "other"
+      }
+      out[bsd] = (name, kind)
+    }
+    return out
+  }
+
+  static func interfaces() -> [[String: Any]] {
+    let names = displayNames()
+    return NativeInterfaces.list().map { i in
+      let shown = names[i.id]
+      return [
+        "id": i.id,
+        "name": shown?.0 ?? "",
+        "address": i.address,
+        "prefix": i.prefix,
+        "kind": shown?.1 ?? "other",
+      ]
+    }
+  }
+}
+
+/// IPv4 addresses and prefix lengths from getifaddrs (macOS and iPadOS).
+enum NativeInterfaces {
+  struct Entry {
+    let id: String
+    let address: String
+    let prefix: Int
+  }
+
+  static func list() -> [Entry] {
+    var out: [Entry] = []
+    var head: UnsafeMutablePointer<ifaddrs>?
+    guard getifaddrs(&head) == 0, let first = head else { return out }
+    defer { freeifaddrs(head) }
+    var cursor: UnsafeMutablePointer<ifaddrs>? = first
+    while let p = cursor {
+      defer { cursor = p.pointee.ifa_next }
+      let flags = Int32(p.pointee.ifa_flags)
+      guard (flags & IFF_UP) != 0, (flags & IFF_RUNNING) != 0, (flags & IFF_LOOPBACK) == 0,
+        let addr = p.pointee.ifa_addr, addr.pointee.sa_family == UInt8(AF_INET),
+        let mask = p.pointee.ifa_netmask
+      else { continue }
+      let ip = addr.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { $0.pointee.sin_addr }
+      let m = mask.withMemoryRebound(to: sockaddr_in.self, capacity: 1) {
+        UInt32(bigEndian: $0.pointee.sin_addr.s_addr)
+      }
+      var buf = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+      var a = ip
+      guard inet_ntop(AF_INET, &a, &buf, socklen_t(INET_ADDRSTRLEN)) != nil else { continue }
+      out.append(
+        Entry(
+          id: String(cString: p.pointee.ifa_name), address: String(cString: buf),
+          prefix: m.nonzeroBitCount))
+    }
+    return out
   }
 }

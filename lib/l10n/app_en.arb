@@ -112,15 +112,11 @@
   "themeLight": "Light",
   "themeSystem": "Follow system",
   "settingsNetwork": "Network",
-  "settingsFunctions": "Functions",
-  "settingsShowUnconfirmed": "Show unchecked functions",
-  "settingsShowUnconfirmedHint": "Functions not yet checked on an amp, for example the dynamic EQ editor. Off by default.",
+  "settingsShowUnconfirmed": "Show functions not yet checked on an amp",
+  "settingsShowUnconfirmedHint": "For example the dynamic EQ editor. Default: off",
   "settingsFirMute": "Mute channel during FIR load",
   "settingsDiagnostics": "Diagnostics",
-  "settingsCopyLog": "Copy log",
   "logCopied": "Log copied",
-  "settingsAboutLicences": "About and licences",
-  "settingsStoredLocally": "Settings are saved on this computer or iPad and kept after quitting.",
   "aboutDescription": "Controller for 4-channel DSP amps.",
   "aboutVersion": "Version {version} (build {build})",
   "@aboutVersion": {
@@ -719,9 +715,9 @@
   "hintNameAmps": "give your amps names. Double-click a name to rename it.",
   "hintAddLocations": "note where each amp stands: “…” › “Change location…”.",
   "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
-  "settingsNextStepHints": "Show next-step hints",
+  "settingsNextStepHints": "Next-step hints",
   "settingsNextStepHintsHint": "One line at the bottom of the work area",
-  "settingsHostsInShow": "Manual IPs belong to the open show (+ in the sidebar).",
+  "settingsHostsInShow": "Belong to the show. Add them with + next to “Amps” in the sidebar.",
   "evShowOpened": "Show opened",
   "evShowOpenFailed": "Show could not be opened",
   "evShowSaveFailed": "Show could not be saved",
@@ -2871,15 +2867,42 @@
   "ampNameInAmpFailed": "The amp did not confirm the name.",
   "ampNameInAmpInvalid": "At most 32 characters: letters without accents, digits and simple punctuation.",
   "ampIdentifyOff": "off · {seconds} s",
-  "@ampIdentifyOff": {"placeholders": {"seconds": {"type": "int"}}},
+  "@ampIdentifyOff": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "ampIdentifyHelp": "The app turns blinking off again after {seconds} s. What the amp shows meanwhile is not yet checked on an amp.",
-  "@ampIdentifyHelp": {"placeholders": {"seconds": {"type": "int"}}},
+  "@ampIdentifyHelp": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "ampModel": "Model",
   "ampModelValue": "{inputs} inputs · {outputs} outputs",
-  "@ampModelValue": {"placeholders": {"inputs": {"type": "int"}, "outputs": {"type": "int"}}},
+  "@ampModelValue": {
+    "placeholders": {
+      "inputs": {
+        "type": "int"
+      },
+      "outputs": {
+        "type": "int"
+      }
+    }
+  },
   "ampFirmware": "Firmware",
   "ampRunTimeHours": "{hours} h",
-  "@ampRunTimeHours": {"placeholders": {"hours": {"type": "String"}}},
+  "@ampRunTimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "ampRunTimeHelp": "As the amp reports them. Whether they keep counting in standby is not yet checked on an amp.",
   "ampDataNote": "Read from the amp; the app never changes these values.",
   "ampDataOlder": "Only firmware 1.19 reports serial number, operating hours and MAC.",
@@ -2894,12 +2917,42 @@
   "ampRatedChange": "Change …",
   "ampRatedEnter": "Enter …",
   "ampRatedMismatch": "The amp reports {max} Vrms, the data sheet says {rated} Vrms. Every limiter then acts at another voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp checked by the manufacturer and measure the limiters with a meter.",
-  "@ampRatedMismatch": {"placeholders": {"max": {"type": "String"}, "rated": {"type": "String"}, "set": {"type": "String"}, "real": {"type": "String"}}},
+  "@ampRatedMismatch": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "rated": {
+        "type": "String"
+      },
+      "set": {
+        "type": "String"
+      },
+      "real": {
+        "type": "String"
+      }
+    }
+  },
   "ampRatedDialogTitle": "Output voltage of {amp} per data sheet",
-  "@ampRatedDialogTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "@ampRatedDialogTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampRatedDialogBody": "The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the maximum the amp reports. Saved in the show, never sent to the amp. Leave empty to remove it.",
   "ampBridge": "Bridge out {a} + {b}",
-  "@ampBridge": {"placeholders": {"a": {"type": "int"}, "b": {"type": "int"}}},
+  "@ampBridge": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
   "ampBridgeOn": "on (bridged)",
   "ampBridgeHelp": "How the amp stores the bridge; the meaning is derived and not yet checked on an amp. It can only be switched on the amp.",
   "ampBridgeWiring": "Bridge cable plugged in? Then the pair must be bridged in the amp too, otherwise the limiter does not protect.",
@@ -2912,10 +2965,22 @@
   "ampStandbyNote": "Standby silences all four outputs; the settings stay. The fans keep running.",
   "ampStandbyBodyQuiet": "Standby silences all four outputs. The settings stay.",
   "ampStandbyAffected": "Affected: {channels} (signal)",
-  "@ampStandbyAffected": {"placeholders": {"channels": {"type": "String"}}},
+  "@ampStandbyAffected": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "ampStandbyHold": "Hold 2 s: standby",
   "ampStandbyOffTitle": "End standby of {amp}?",
-  "@ampStandbyOffTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "@ampStandbyOffTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampStandbyOffBody": "All four outputs play again with their settings afterwards.",
   "ampStandbyOffHold": "Hold 2 s: end standby",
   "ampHoldKeysNote": "Esc cancels. The Enter key triggers nothing.",
@@ -2924,22 +2989,49 @@
   "ampSlots": "Memory slots",
   "ampSlotsOpen": "Open …",
   "ampSlotsSummary": "{count} slots · {used} used",
-  "@ampSlotsSummary": {"placeholders": {"count": {"type": "int"}, "used": {"type": "int"}}},
+  "@ampSlotsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "used": {
+        "type": "int"
+      }
+    }
+  },
   "ampSlotsHelp": "The amp reports the number of slots. Not yet checked on an amp.",
   "ampPresetFile": "Preset file (.sd)",
   "ampImport": "Import …",
   "ampExport": "Export …",
   "ampFilesNote": "Show scenes across several amps are under Scenes.",
   "ampSlotsDialogTitle": "Memory slots in the amp · {amp}",
-  "@ampSlotsDialogTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "@ampSlotsDialogTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampSlotsDialogIntro": "The amp's own memory slots, as in the vendor software. Show scenes across several amps are in the sidebar under Scenes.",
   "ampSlotShowScene": "Show scene",
   "ampSlotShowSceneOf": "Show scene \"{name}\"",
-  "@ampSlotShowSceneOf": {"placeholders": {"name": {"type": "String"}}},
+  "@ampSlotShowSceneOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ampSlotRecall": "Recall …",
   "ampSlotSave": "Save here …",
   "ampSlotsCount": "{count} memory slots, as the amp reports them. Not yet checked on an amp.",
-  "@ampSlotsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@ampSlotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampSlotsClearAll": "Delete all names …",
   "ampSlotRecallBody": "The amp takes the whole stored scene, all four inputs and outputs.",
   "ampSlotRecallOnlyName": "The app cannot read what is inside beforehand; it only knows the name.",
@@ -2950,42 +3042,144 @@
   "ampRestoreBusy": "Sending the previous state … amp locked",
   "ampRestoreDone": "Previous state back in the amp and verified.",
   "ampSlotSaveTitle": "Save the current state in memory slot {slot}?",
-  "@ampSlotSaveTitle": {"placeholders": {"slot": {"type": "int"}}},
+  "@ampSlotSaveTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
   "ampSlotSaveBody": "The sound does not change.",
   "ampSlotNameLabel": "Slot name",
   "ampSlotSaveOverwrite": "Memory slot {slot} holds \"{name}\" and is overwritten.",
-  "@ampSlotSaveOverwrite": {"placeholders": {"slot": {"type": "int"}, "name": {"type": "String"}}},
+  "@ampSlotSaveOverwrite": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ampSlotOverwriteTitle": "Overwrite memory slot {slot} \"{name}\"?",
-  "@ampSlotOverwriteTitle": {"placeholders": {"slot": {"type": "int"}, "name": {"type": "String"}}},
+  "@ampSlotOverwriteTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ampSlotOverwriteBody": "The current state of {amp} is saved in slot {slot}. The sound does not change.",
-  "@ampSlotOverwriteBody": {"placeholders": {"amp": {"type": "String"}, "slot": {"type": "int"}}},
+  "@ampSlotOverwriteBody": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
   "ampSlotOverwriteScene": "Slot {slot} belongs to the show scene \"{scene}\". Whoever recalls it gets the new state in this amp afterwards.",
-  "@ampSlotOverwriteScene": {"placeholders": {"slot": {"type": "int"}, "scene": {"type": "String"}}},
+  "@ampSlotOverwriteScene": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "scene": {
+        "type": "String"
+      }
+    }
+  },
   "ampSlotOverwriteUpdate": "To renew the show scene itself, use \"Update\" there.",
   "ampSlotOverwrite": "Overwrite",
   "ampClearTitle": "Delete all memory slot names in {amp}?",
-  "@ampClearTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "@ampClearTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampClearBody": "The amp cannot delete a single memory slot, only all names at once. Slots without a name can no longer be recalled. The sound does not change.",
   "ampClearLost": "Gone: {names}",
-  "@ampClearLost": {"placeholders": {"names": {"type": "String"}}},
+  "@ampClearLost": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "ampClearScenes": "{count, plural, =1{The show scene {names} is then missing in this amp.} other{The show scenes {names} are then missing in this amp.}}",
-  "@ampClearScenes": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
+  "@ampClearScenes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "ampClearResave": "Save the show scenes in this amp again right after (recommended)",
   "ampClearConfirm": "Delete all names",
   "ampResultSaved": "Saved in memory slot {slot}.",
-  "@ampResultSaved": {"placeholders": {"slot": {"type": "int"}}},
+  "@ampResultSaved": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
   "ampResultCleared": "All names deleted.",
   "ampResultResaved": "Saved again: {names}.",
-  "@ampResultResaved": {"placeholders": {"names": {"type": "String"}}},
+  "@ampResultResaved": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "ampResultNotResaved": "Not saved again because the amp holds another state now: {names}. On recall the app transfers these show scenes completely.",
-  "@ampResultNotResaved": {"placeholders": {"names": {"type": "String"}}},
+  "@ampResultNotResaved": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "ampExportTitle": "Export {amp} as an .sd file",
-  "@ampExportTitle": {"placeholders": {"amp": {"type": "String"}}},
+  "@ampExportTitle": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampExportBody": "The app reads the whole state of the amp and saves it as an .sd file. The vendor software can open it too. Nothing is sent.",
   "ampExportFir": "The FIR filters of the {count} outputs go into the file too.",
-  "@ampExportFir": {"placeholders": {"count": {"type": "int"}}},
+  "@ampExportFir": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampImportTitle": "Import \"{file}\" into {amp}?",
-  "@ampImportTitle": {"placeholders": {"file": {"type": "String"}, "amp": {"type": "String"}}},
+  "@ampImportTitle": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampImportReplaces": "All settings of all four inputs and outputs are replaced: crossovers, EQ, limiters, matrix, levels. The sound may drop out for about 1 second.",
   "ampImportOlder": "The file comes from an amp with firmware 1.18.",
   "ampImportHow": "How should the values arrive?",
@@ -2996,19 +3190,67 @@
   "ampImportPerFile": "Applies to this file only.",
   "ampImportChanges": "What changes",
   "ampImportCount": "{count, plural, =0{No value differs from the amp} =1{1 value differs from the amp} other{{count} values differ from the amp}}",
-  "@ampImportCount": {"placeholders": {"count": {"type": "int"}}},
+  "@ampImportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampImportUnknown": "The amp's state is not read yet, so the changes cannot be shown beforehand.",
   "ampLimiterRises": "Limiters are raised: {list}. This can damage the speakers.",
-  "@ampLimiterRises": {"placeholders": {"list": {"type": "String"}}},
+  "@ampLimiterRises": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
   "ampLimiterRise": "{channel} {from} → {to} {unit}",
-  "@ampLimiterRise": {"placeholders": {"channel": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "unit": {"type": "String"}}},
+  "@ampLimiterRise": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "ampLimiterOff": "{channel} {kind} off",
-  "@ampLimiterOff": {"placeholders": {"channel": {"type": "String"}, "kind": {"type": "String"}}},
+  "@ampLimiterOff": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
   "ampHighPassGone": "High-pass goes: {channels}. Low frequencies then reach the speakers unfiltered and can damage them.",
-  "@ampHighPassGone": {"placeholders": {"channels": {"type": "String"}}},
+  "@ampHighPassGone": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "ampImportFirNone": "FIR filters in the file: none · the FIR in the amp stays",
   "ampImportFirSome": "FIR filters in the file: {count, plural, =1{1 output} other{{count} outputs}} · loaded too",
-  "@ampImportFirSome": {"placeholders": {"count": {"type": "int"}}},
+  "@ampImportFirSome": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampImportClassFits": "The file fits this amp (same power)",
   "ampImportClassDiffers": "The file comes from an amp with another power rating. The limiters act at other voltages here than in the file and can damage the speakers.",
   "ampImportNotTaken": "This amp does not take the rotary lock, scene name, priorities, gain fields and limiter maximum from a file.",
@@ -4961,24 +5203,206 @@
   "ampAddIpCheck": "Check",
   "ampAddIpChecking": "Asking the amp …",
   "ampAddIpAnswers": "Answers · firmware {firmware} · {inputs} inputs and {outputs} outputs",
-  "@ampAddIpAnswers": {"placeholders": {"firmware": {"type": "String"}, "inputs": {"type": "int"}, "outputs": {"type": "int"}}},
+  "@ampAddIpAnswers": {
+    "placeholders": {
+      "firmware": {
+        "type": "String"
+      },
+      "inputs": {
+        "type": "int"
+      },
+      "outputs": {
+        "type": "int"
+      }
+    }
+  },
   "ampAddIpAnswersShort": "Answers · firmware {firmware}",
-  "@ampAddIpAnswersShort": {"placeholders": {"firmware": {"type": "String"}}},
+  "@ampAddIpAnswersShort": {
+    "placeholders": {
+      "firmware": {
+        "type": "String"
+      }
+    }
+  },
   "ampAddIpNoAnswer": "No answer. Check cable, network and address.",
   "ampAddIpAnywayNote": "You can add it anyway. The app connects as soon as the amp answers.",
   "ampAddIpAnyway": "Add anyway",
   "ampAddIpInShow": "This address is already in the show.",
   "ampRemoveIntro": "Nothing changes on the amp, it keeps playing. The show loses:",
   "ampRemoveChannels": "All {count} inputs and {count} outputs with their names and prepared values",
-  "@ampRemoveChannels": {"placeholders": {"count": {"type": "int"}}},
+  "@ampRemoveChannels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampRemoveGroupFirst": "{group} loses {count, plural, =1{1 channel} other{{count} channels}}",
-  "@ampRemoveGroupFirst": {"placeholders": {"group": {"type": "String"}, "count": {"type": "int"}}},
+  "@ampRemoveGroupFirst": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampRemoveGroupMore": "{group} {count, plural, =1{1 channel} other{{count} channels}}",
-  "@ampRemoveGroupMore": {"placeholders": {"group": {"type": "String"}, "count": {"type": "int"}}},
+  "@ampRemoveGroupMore": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ampRemoveGroups": "Groups: {list}",
-  "@ampRemoveGroups": {"placeholders": {"list": {"type": "String"}}},
+  "@ampRemoveGroups": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
   "ampRemoveScenes": "Scenes: {amp} is then in no scene any more",
-  "@ampRemoveScenes": {"placeholders": {"amp": {"type": "String"}}},
+  "@ampRemoveScenes": {
+    "placeholders": {
+      "amp": {
+        "type": "String"
+      }
+    }
+  },
   "ampRemoveUndo": "Undo with {shortcut}.",
-  "@ampRemoveUndo": {"placeholders": {"shortcut": {"type": "String"}}}
+  "@ampRemoveUndo": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSubtitleComputer": "apply to this computer",
+  "settingsSubtitleIpad": "apply to this iPad",
+  "settingsGeneral": "General",
+  "languageSystemCurrent": "Follow system ({language})",
+  "@languageSystemCurrent": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsKeepScreenOn": "Keep the screen on while a show is open",
+  "settingsKeepScreenOnHint": "Otherwise the iPad goes to sleep in the middle of the show",
+  "settingsAmpNetwork": "Network for the amps",
+  "settingsAmpNetworkAuto": "Automatic (all)",
+  "settingsAmpNetworkAutoShort": "Automatic",
+  "settingsAmpNetworkFound": "Found: {list}",
+  "@settingsAmpNetworkFound": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAmpNetworkNone": "No network connection found",
+  "settingsAmpNetworkMissing": "{name} is not connected. Only manual IP addresses are asked.",
+  "@settingsAmpNetworkMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAmpNetworkNotConnected": "{name} (not connected)",
+  "@settingsAmpNetworkNotConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "netKindWifi": "Wi-Fi",
+  "netKindEthernet": "Ethernet",
+  "settingsManualIps": "Manual IP addresses",
+  "settingsLockSection": "Operating lock",
+  "settingsOperateAllowed": "Allowed in Operate",
+  "settingsOperateAllowedHint": "Everything else is view only in Operate. Switch with the lock at the top.",
+  "settingsOperateAllowedValue": "Level · Mute · Recall scenes",
+  "settingsUnlock": "Unlock",
+  "settingsUnlockHint": "Applies to Operate and Locked",
+  "settingsUnlockValue": "Hold 2 s",
+  "settingsSendSafety": "Safety when sending",
+  "settingsFirMuteHint": "Recommended. Prevents clicks during the transfer.",
+  "settingsShowUnconfirmedConfirm": "These functions are not yet checked on an amp. They may behave differently there than shown here. They are marked with the violet ?.",
+  "settingsShowUnconfirmedOn": "Show",
+  "settingsSpeakerPresets": "Speaker presets",
+  "settingsLibrary": "Library",
+  "settingsLibraryHintComputer": "On this computer",
+  "settingsLibraryHintIpad": "On this iPad",
+  "settingsLibraryCount": "{count, plural, =1{1 preset} other{{count} presets}}",
+  "@settingsLibraryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTransfer": "Transfer",
+  "settingsTransferHint": "For example from the Mac to the iPad",
+  "settingsExport": "Export …",
+  "settingsImport": "Import …",
+  "settingsExportEmpty": "The library is empty",
+  "settingsExported": "{count, plural, =1{1 preset exported} other{{count} presets exported}}",
+  "@settingsExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImported": "{count, plural, =0{No new presets} =1{1 preset imported} other{{count} presets imported}}",
+  "@settingsImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportedKnown": "{count} already there",
+  "@settingsImportedKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportedRenamed": "{count} under a new name because the name was taken",
+  "@settingsImportedRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportBadFile": "This file is not a preset library.",
+  "settingsExportFailed": "The file could not be saved.",
+  "settingsDiagnosticsFile": "Diagnostic file",
+  "settingsDiagnosticsFileHint": "For support. Contains the log and amp states, no shows.",
+  "settingsSave": "Save …",
+  "settingsLog": "Log",
+  "settingsCopy": "Copy",
+  "settingsApp": "App",
+  "settingsAbout": "About the app",
+  "settingsAboutValue": "Version {version} · Licences",
+  "@settingsAboutValue": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "presetLibraryManageTitle": "Speaker presets"
 }

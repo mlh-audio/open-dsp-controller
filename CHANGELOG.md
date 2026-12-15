@@ -8,6 +8,33 @@ tags start with that release.
 
 ## [Unreleased]
 
+### R11b: settings
+
+Design v4 step R11, settings part (DECISIONS 10; mockups mac_54, ipad_44).
+
+#### Added
+- "Netzwerk für die Amps" (gap A6): Automatisch searches on every
+  connection (255.255.255.255 plus the subnet broadcast of each
+  connection), or one chosen connection only (its subnet broadcast). Shows
+  what was found ("Ethernet 192.168.1.10 · WLAN 10.0.0.23") and warns when
+  the chosen connection is gone. Connections are read again every 10 s.
+  Network setup writes keep 255.255.255.255. Native channel
+  `open_dsp/system` on macOS, iPadOS and Windows gives address and prefix
+  length (`lib/app/host_system.dart`).
+- iPad: "Bildschirm anlassen, solange eine Show offen ist" (default on).
+- Speaker presets: export the library to a file and import it on another
+  computer or iPad; identical presets are skipped, taken names get "(2)".
+  "Bibliothek" opens the library to look through and delete.
+- Diagnose: "Diagnosedatei speichern" also here.
+
+#### Changed
+- Settings page in two columns of grouped rows (one column on narrow
+  windows and the iPad upright): Allgemein, Netzwerk, Bediensperre,
+  Sicherheit beim Senden, Lautsprecher-Presets, Diagnose, App. Theme as a
+  segmented control, language "Wie System (Deutsch)".
+- Showing functions not yet checked on an amp asks once before it turns on.
+- No inspector on the settings page (it has no channel).
+
 ### CI: Apple builds on GitHub-hosted runners
 
 #### Changed

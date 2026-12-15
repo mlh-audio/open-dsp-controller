@@ -507,22 +507,16 @@ abstract class AppLocalizations {
   /// **'Network'**
   String get settingsNetwork;
 
-  /// No description provided for @settingsFunctions.
-  ///
-  /// In en, this message translates to:
-  /// **'Functions'**
-  String get settingsFunctions;
-
   /// No description provided for @settingsShowUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Show unchecked functions'**
+  /// **'Show functions not yet checked on an amp'**
   String get settingsShowUnconfirmed;
 
   /// No description provided for @settingsShowUnconfirmedHint.
   ///
   /// In en, this message translates to:
-  /// **'Functions not yet checked on an amp, for example the dynamic EQ editor. Off by default.'**
+  /// **'For example the dynamic EQ editor. Default: off'**
   String get settingsShowUnconfirmedHint;
 
   /// No description provided for @settingsFirMute.
@@ -537,29 +531,11 @@ abstract class AppLocalizations {
   /// **'Diagnostics'**
   String get settingsDiagnostics;
 
-  /// No description provided for @settingsCopyLog.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy log'**
-  String get settingsCopyLog;
-
   /// No description provided for @logCopied.
   ///
   /// In en, this message translates to:
   /// **'Log copied'**
   String get logCopied;
-
-  /// No description provided for @settingsAboutLicences.
-  ///
-  /// In en, this message translates to:
-  /// **'About and licences'**
-  String get settingsAboutLicences;
-
-  /// No description provided for @settingsStoredLocally.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings are saved on this computer or iPad and kept after quitting.'**
-  String get settingsStoredLocally;
 
   /// No description provided for @aboutDescription.
   ///
@@ -1746,7 +1722,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNextStepHints.
   ///
   /// In en, this message translates to:
-  /// **'Show next-step hints'**
+  /// **'Next-step hints'**
   String get settingsNextStepHints;
 
   /// No description provided for @settingsNextStepHintsHint.
@@ -1758,7 +1734,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHostsInShow.
   ///
   /// In en, this message translates to:
-  /// **'Manual IPs belong to the open show (+ in the sidebar).'**
+  /// **'Belong to the show. Add them with + next to “Amps” in the sidebar.'**
   String get settingsHostsInShow;
 
   /// No description provided for @evShowOpened.
@@ -10845,6 +10821,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo with {shortcut}.'**
   String ampRemoveUndo(String shortcut);
+
+  /// No description provided for @settingsSubtitleComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'apply to this computer'**
+  String get settingsSubtitleComputer;
+
+  /// No description provided for @settingsSubtitleIpad.
+  ///
+  /// In en, this message translates to:
+  /// **'apply to this iPad'**
+  String get settingsSubtitleIpad;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// No description provided for @languageSystemCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system ({language})'**
+  String languageSystemCurrent(String language);
+
+  /// No description provided for @settingsKeepScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the screen on while a show is open'**
+  String get settingsKeepScreenOn;
+
+  /// No description provided for @settingsKeepScreenOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise the iPad goes to sleep in the middle of the show'**
+  String get settingsKeepScreenOnHint;
+
+  /// No description provided for @settingsAmpNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network for the amps'**
+  String get settingsAmpNetwork;
+
+  /// No description provided for @settingsAmpNetworkAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (all)'**
+  String get settingsAmpNetworkAuto;
+
+  /// No description provided for @settingsAmpNetworkAutoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get settingsAmpNetworkAutoShort;
+
+  /// No description provided for @settingsAmpNetworkFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found: {list}'**
+  String settingsAmpNetworkFound(String list);
+
+  /// No description provided for @settingsAmpNetworkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No network connection found'**
+  String get settingsAmpNetworkNone;
+
+  /// No description provided for @settingsAmpNetworkMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not connected. Only manual IP addresses are asked.'**
+  String settingsAmpNetworkMissing(String name);
+
+  /// No description provided for @settingsAmpNetworkNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (not connected)'**
+  String settingsAmpNetworkNotConnected(String name);
+
+  /// No description provided for @netKindWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get netKindWifi;
+
+  /// No description provided for @netKindEthernet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ethernet'**
+  String get netKindEthernet;
+
+  /// No description provided for @settingsManualIps.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual IP addresses'**
+  String get settingsManualIps;
+
+  /// No description provided for @settingsLockSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating lock'**
+  String get settingsLockSection;
+
+  /// No description provided for @settingsOperateAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed in Operate'**
+  String get settingsOperateAllowed;
+
+  /// No description provided for @settingsOperateAllowedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else is view only in Operate. Switch with the lock at the top.'**
+  String get settingsOperateAllowedHint;
+
+  /// No description provided for @settingsOperateAllowedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Level · Mute · Recall scenes'**
+  String get settingsOperateAllowedValue;
+
+  /// No description provided for @settingsUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get settingsUnlock;
+
+  /// No description provided for @settingsUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to Operate and Locked'**
+  String get settingsUnlockHint;
+
+  /// No description provided for @settingsUnlockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s'**
+  String get settingsUnlockValue;
+
+  /// No description provided for @settingsSendSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety when sending'**
+  String get settingsSendSafety;
+
+  /// No description provided for @settingsFirMuteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended. Prevents clicks during the transfer.'**
+  String get settingsFirMuteHint;
+
+  /// No description provided for @settingsShowUnconfirmedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'These functions are not yet checked on an amp. They may behave differently there than shown here. They are marked with the violet ?.'**
+  String get settingsShowUnconfirmedConfirm;
+
+  /// No description provided for @settingsShowUnconfirmedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get settingsShowUnconfirmedOn;
+
+  /// No description provided for @settingsSpeakerPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker presets'**
+  String get settingsSpeakerPresets;
+
+  /// No description provided for @settingsLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get settingsLibrary;
+
+  /// No description provided for @settingsLibraryHintComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer'**
+  String get settingsLibraryHintComputer;
+
+  /// No description provided for @settingsLibraryHintIpad.
+  ///
+  /// In en, this message translates to:
+  /// **'On this iPad'**
+  String get settingsLibraryHintIpad;
+
+  /// No description provided for @settingsLibraryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 preset} other{{count} presets}}'**
+  String settingsLibraryCount(int count);
+
+  /// No description provided for @settingsTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get settingsTransfer;
+
+  /// No description provided for @settingsTransferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example from the Mac to the iPad'**
+  String get settingsTransferHint;
+
+  /// No description provided for @settingsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export …'**
+  String get settingsExport;
+
+  /// No description provided for @settingsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import …'**
+  String get settingsImport;
+
+  /// No description provided for @settingsExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The library is empty'**
+  String get settingsExportEmpty;
+
+  /// No description provided for @settingsExported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 preset exported} other{{count} presets exported}}'**
+  String settingsExported(int count);
+
+  /// No description provided for @settingsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new presets} =1{1 preset imported} other{{count} presets imported}}'**
+  String settingsImported(int count);
+
+  /// No description provided for @settingsImportedKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already there'**
+  String settingsImportedKnown(int count);
+
+  /// No description provided for @settingsImportedRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} under a new name because the name was taken'**
+  String settingsImportedRenamed(int count);
+
+  /// No description provided for @settingsImportBadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a preset library.'**
+  String get settingsImportBadFile;
+
+  /// No description provided for @settingsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved.'**
+  String get settingsExportFailed;
+
+  /// No description provided for @settingsDiagnosticsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic file'**
+  String get settingsDiagnosticsFile;
+
+  /// No description provided for @settingsDiagnosticsFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For support. Contains the log and amp states, no shows.'**
+  String get settingsDiagnosticsFileHint;
+
+  /// No description provided for @settingsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save …'**
+  String get settingsSave;
+
+  /// No description provided for @settingsLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get settingsLog;
+
+  /// No description provided for @settingsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get settingsCopy;
+
+  /// No description provided for @settingsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsApp;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsAboutValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} · Licences'**
+  String settingsAboutValue(String version);
+
+  /// No description provided for @presetLibraryManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker presets'**
+  String get presetLibraryManageTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

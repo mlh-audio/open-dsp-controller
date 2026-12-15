@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app_controller.dart';
 import 'app/error_handlers.dart';
+import 'app/host_system.dart';
 import 'app/licenses.dart';
 import 'app/log_store.dart';
 import 'app/settings.dart';
@@ -44,6 +45,7 @@ Future<void> main() async {
     firFiles: const SystemFirFileSource(),
     showFiles: const SystemShowFileSource(documents: getApplicationDocumentsDirectory),
     speakerPresetStore: presets,
+    hostSystem: const NativeHostSystem(),
   );
   installErrorHandlers(controller);
   runApp(OpenDspApp(controller: controller));

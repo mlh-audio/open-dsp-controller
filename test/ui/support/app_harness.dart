@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
+import 'package:open_dsp_controller/app/host_system.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/core/core.dart';
@@ -147,6 +148,7 @@ class AppHarness {
     bool liveFails = false,
     SimNetwork? liveNetwork,
     Duration warmUp = const Duration(seconds: 1),
+    HostSystem? hostSystem,
   }) async {
     if (size != null) {
       tester.view.physicalSize = size;
@@ -169,6 +171,7 @@ class AppHarness {
       initialSettings: settings,
       library: library,
       eventLog: EventLog(clock: () => harnessEpoch),
+      hostSystem: hostSystem,
     );
     await tester.pumpWidget(
       OpenDspApp(
@@ -371,6 +374,7 @@ void testApp(
   Size size = TestSizes.desktop,
   bool liveFails = false,
   SimNetwork Function()? liveNetwork,
+  HostSystem Function()? hostSystem,
 }) {
   testWidgets(description, (tester) async {
     final h = await AppHarness.pump(
@@ -381,6 +385,7 @@ void testApp(
       size: size,
       liveFails: liveFails,
       liveNetwork: liveNetwork?.call(),
+      hostSystem: hostSystem?.call(),
     );
     try {
       await body(h);

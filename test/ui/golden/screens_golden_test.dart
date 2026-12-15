@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/host_system.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/core/core.dart';
@@ -1398,6 +1399,8 @@ void main() {
       size: size,
     );
 
+    // Design v4 R11b (mac_54, ipad_44): two connections found, iPad with
+    // the keep-screen-on row.
     testApp(
       'settings $tag',
       (h) async {
@@ -1409,6 +1412,19 @@ void main() {
       },
       settings: settings,
       size: size,
+      hostSystem: () => FakeHostSystem(
+        interfaces: const [
+          HostInterface(
+            id: 'en0',
+            name: 'Ethernet',
+            address: '192.168.1.10',
+            prefix: 24,
+            kind: HostInterfaceKind.ethernet,
+          ),
+          HostInterface(id: 'en1', address: '10.0.0.23', prefix: 24, kind: HostInterfaceKind.wifi),
+        ],
+        canKeepScreenOn: TestSizes.isIpad(size),
+      ),
     );
 
     testApp(

@@ -656,11 +656,13 @@ class AppShellState extends State<AppShell> {
     // Design v4: the inspector belongs to the overview (channel) and the
     // live page (group); the group page shows everything itself.
     // No inspector on the group and scenes pages (DECISIONS 6, mac_52).
+    // Settings have no channel either (mac_54).
     final hasInspector =
         ws == null &&
         !slideIn &&
         _destination != ShellDestination.groups &&
-        _destination != ShellDestination.scenes;
+        _destination != ShellDestination.scenes &&
+        _destination != ShellDestination.settings;
     final topBar = TopBar(
       controller: _c,
       title: _title(context),
@@ -856,6 +858,9 @@ class AppShellState extends State<AppShell> {
     if (_destination == ShellDestination.overview && fleet != null) {
       final amps = fleet.devices.length;
       return amps == 0 ? l10n.ampsInShow(0) : l10n.overviewSubtitle(amps, amps * 4);
+    }
+    if (_destination == ShellDestination.settings) {
+      return TouchLayout.of(context) ? l10n.settingsSubtitleIpad : l10n.settingsSubtitleComputer;
     }
     return null;
   }

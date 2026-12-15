@@ -222,7 +222,7 @@ class DeviceDiscovery {
     this.transport, {
     List<String> broadcastAddresses = const ['255.255.255.255'],
     Duration Function()? now,
-  }) : broadcastAddresses = List.unmodifiable(broadcastAddresses),
+  }) : _broadcastAddresses = List.unmodifiable(broadcastAddresses),
        _now = now ?? _stopwatchClock() {
     _sub = transport.incoming.listen(_onDatagram);
   }
@@ -233,7 +233,13 @@ class DeviceDiscovery {
   }
 
   final DatagramTransport transport;
-  final List<String> broadcastAddresses;
+
+  /// Where [probe] broadcasts to. The app sets it from the chosen network
+  /// connection (design v4 DECISIONS 10): all directed broadcasts plus
+  /// 255.255.255.255, or the directed broadcast of one connection.
+  List<String> get broadcastAddresses => _broadcastAddresses;
+  set broadcastAddresses(List<String> value) => _broadcastAddresses = List.unmodifiable(value);
+  List<String> _broadcastAddresses;
   final Duration Function() _now;
   late final StreamSubscription<Datagram> _sub;
 
