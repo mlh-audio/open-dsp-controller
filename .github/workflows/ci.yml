@@ -1,13 +1,13 @@
 name: CI
 
 # The repository is public (since 2026-12-13): standard GitHub-hosted
-# runners, macOS included, cost nothing. Every job here runs on them:
-# analyze + tests on Linux, the Windows build, the iOS build and the macOS
-# build with the UI integration tests. They run for pull requests, after a
-# merge to main that touches app or platform files, and by hand
-# (workflow_dispatch). Documentation-only changes trigger nothing.
-# Only the emulator workflow (emulator.yml) still needs a self-hosted Mac,
-# because the firmware images must never leave it.
+# runners, macOS included, cost nothing. The regular jobs all run on them:
+# analyze + tests on Linux, the Windows, iOS and macOS builds. They run for
+# pull requests, after a merge to main that touches app or platform files,
+# and by hand (workflow_dispatch). Documentation-only changes trigger
+# nothing. Only on request do jobs use the self-hosted Mac: the UI tests
+# in the real macOS window (below) and the emulator workflow (emulator.yml,
+# the firmware images must never leave that Mac).
 
 on:
   push:
@@ -24,6 +24,11 @@ on:
       - "LICENSE"
       - "NOTICE"
   workflow_dispatch:
+    inputs:
+      mac_ui_tests:
+        description: "Also run the UI tests in the real macOS app window (self-hosted Mac)"
+        type: boolean
+        default: false
 
 # A newer commit on the same branch or PR cancels the older run.
 concurrency:
@@ -80,18 +85,20 @@ jobs:
             echo "platform=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # The Apple jobs run on GitHub-hosted macOS runners (Dec 2026: free for
-  # public repositories). Hosted runners are fresh VMs, so they may also run
-  # pull request code, and two runs never share a screen or app data.
-  # Intel (macos-26-intel), not arm64: in Dec 2026 hosted macOS arm64 jobs
-  # were repeatedly not acquired ("capacity constraints", cancelled after
-  # 15 min); the Intel images were. Switch to macos-26 once that is fixed.
-  # No `needs: test`: they start in parallel with the Linux tests.
+  # The Apple builds run on GitHub-hosted macOS runners (Dec 2026: free for
+  # public repositories), also for pull requests (hosted VMs are fresh, so
+  # they may run pull request code). No `needs: test`: they start in
+  # parallel with the Linux tests.
+  #
+  # Intel (macos-15-intel), not arm64: in Dec 2026 hosted macOS arm64 jobs
+  # were never acquired ("capacity constraints", cancelled after 15 min).
+  # macos-26-intel built three times slower. Switch to arm64 (macos-15 or
+  # macos-latest) once GitHub has capacity again.
   build-ios:
     name: Build iOS
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
-    runs-on: macos-26-intel
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -106,17 +113,11 @@ jobs:
       - run: flutter build ios --debug --no-codesign
 
   build-macos:
-    name: Build macOS + UI tests (${{ matrix.os }})
+    name: Build macOS
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
-    # TEMPORARY diagnosis matrix (PR 73): which hosted macOS image runs the
-    # UI tests. Reduced to one image before merge.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-26-intel, macos-15-intel, macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
@@ -128,24 +129,38 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build macos --debug
-      # UI flows in the real macOS app window against the built-in
-      # simulated amps (UI spec 15); nothing goes to the network.
+
+  # The user flows in the real macOS app window (integration_test/, against
+  # the built-in simulated amps). The same flows run headless on Linux in
+  # the "Analyze + test" job on every PR. On the hosted Intel Macs the test
+  # app did not start (Dec 2026: "Failed to foreground app", "No tests were
+  # found", or a runner that hung until the timeout), so this job runs on the
+  # self-hosted Mac, and only when asked: Actions > CI > Run workflow with
+  # "mac_ui_tests" ticked. Never on pull_request events (a self-hosted
+  # runner must not run pull request code on this public repository).
+  mac-ui-tests:
+    name: macOS UI tests (self-hosted, on request)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_ui_tests }}
+    # Only one runner has this label, so two UI test runs never share the
+    # screen or the app's data folder.
+    runs-on: [self-hosted, macOS, open-dsp-ui]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          # No actions/cache on the self-hosted runner: the SDK stays in the
+          # runner's local tool cache (uploading it timed out).
+          cache: false
+      - run: flutter pub get
       - name: UI integration tests (macOS)
-        # Step timeout below the job timeout, so a hang still uploads the
-        # log (a job killed by its own timeout loses it).
-        timeout-minutes: 35
         run: |
-          # The test app may start in the background; without this macOS
-          # App Nap throttles its timers and the flows crawl.
+          # The test app starts in the background on the runner; without
+          # this macOS App Nap throttles its timers and the flows crawl.
           defaults write com.mlhaudio.openDspController NSAppSleepDisabled -bool YES
           flutter test integration_test -d macos -r expanded
-      - name: Diagnose (TEMPORARY)
-        if: failure()
-        run: |
-          sw_vers; uname -m; system_profiler SPDisplaysDataType | head -30 || true
-          ls -la ~/Library/Logs/DiagnosticReports/ || true
-          for f in ~/Library/Logs/DiagnosticReports/open_dsp*; do head -80 "$f"; done || true
-          log show --last 10m --style compact --predicate 'process == "open_dsp_controller" OR eventMessage CONTAINS "open_dsp_controller"' | tail -80 || true
 
   build-windows:
     name: Build Windows

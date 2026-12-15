@@ -108,11 +108,11 @@ flutter test integration_test -d macos          # UI flows in the real app windo
 
 ## CI
 
-All CI jobs run on GitHub-hosted runners: *Analyze + test* on Linux, the
-Windows build, the iOS build and the macOS build with the UI integration
-tests, for pull requests, on manual dispatch and on pushes to `main` that
-touch app or platform files. Only the emulator workflow uses a self-hosted
-Mac (the firmware stays there; see
+The regular CI jobs run on GitHub-hosted runners: *Analyze + test* on Linux
+and the Windows, iOS and macOS builds, for pull requests, on manual dispatch
+and on pushes to `main` that touch app or platform files. A self-hosted Mac
+is used only on request: the UI tests in the real macOS window and the
+emulator workflow (the firmware stays there; see
 [doc/emulator_integration.md](doc/emulator_integration.md)).
 
 ## Documentation

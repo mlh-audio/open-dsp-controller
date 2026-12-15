@@ -8,21 +8,23 @@ tags start with that release.
 
 ## [Unreleased]
 
-### CI: Apple jobs on GitHub-hosted runners
+### CI: Apple builds on GitHub-hosted runners
 
 #### Changed
-- "Build iOS" and "Build macOS + UI tests" run on GitHub-hosted macOS
-  runners (`macos-26-intel`; the arm64 runners were not acquired for
-  capacity reasons) instead of the self-hosted Mac runners; free for
-  public repositories. They now also run for pull requests, like the
-  Windows build, and use the Flutter SDK cache.
+- "Build iOS" and "Build macOS" run on GitHub-hosted macOS runners
+  (`macos-15-intel`) instead of the self-hosted Mac runners; free for public
+  repositories. They now also run for pull requests, like the Windows
+  build, and use the Flutter SDK cache. The arm64 runners were never
+  acquired (capacity) in Dec 2026.
+- UI tests in the real macOS window: own job "macOS UI tests" on the
+  self-hosted Mac, only on request (Run workflow, `mac_ui_tests`). On the
+  hosted Intel Macs the test app did not start. The same flows keep
+  running headless on Linux for every PR.
 - Emulator workflow: automatic runs after pushes to `main` are off by
   default; they run only by hand, or after setting the repository variable
   `OPEN_DSP_EMULATOR_AUTORUN=true`. The firmware stays on the self-hosted
   Mac.
-- Docs (README, `doc/ui-testing.md`, `doc/emulator_integration.md`): one
-  self-hosted runner for the emulator tests is enough; the extra Mac
-  runners are no longer used.
+- Docs (README, `doc/ui-testing.md`, `doc/emulator_integration.md`) updated.
 
 ### R9a: amp page, memory slots and .sd files
 

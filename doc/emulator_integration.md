@@ -160,12 +160,13 @@ A run on a 4-core Linux container with the bundle layout took about 80 s
 ## The other CI jobs
 
 Since Dec 2026 (repository public, standard GitHub-hosted runners free) the
-iOS build and the macOS build with the UI integration tests run on
-GitHub-hosted macOS runners (`ci.yml`), also for pull requests. Only the
-emulator tests need the self-hosted Mac, so one runner with the
-`open-dsp-emulator` label is enough. The earlier extra runners
-(`marvin-mac-2` with `open-dsp-ui`, `marvin-mac-3`) are no longer used;
-`tool/emulator_runner/add_runners.sh` stays for the record.
+iOS and macOS builds run on GitHub-hosted macOS runners (`ci.yml`), also for
+pull requests. The self-hosted Mac is used only on request: the emulator
+tests (runner with `open-dsp-emulator`) and the UI tests in the real macOS
+window (`ci.yml` job "macOS UI tests", runner with `open-dsp-ui`, started
+by Run workflow with `mac_ui_tests` ticked). `marvin-mac-3` (no extra
+label) is no longer used. A runner whose service is stopped leaves such a
+job queued until it is started (`./run.sh` or `./svc.sh start`).
 
 Why only one emulator runner: the bridges bind fixed loopback addresses
 (`127.0.0.2`-`5`, `.20`-`23`, `.30`) on port 45455, the engine binds the
