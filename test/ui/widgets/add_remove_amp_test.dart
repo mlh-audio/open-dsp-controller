@@ -88,8 +88,14 @@ void main() {
       final writesBefore = removeNet.amps[host]!.applied.length;
       await h.ampMenu(host, AppKeys.removeHost(host));
       expect(find.byKey(AppKeys.removeHostDialog), findsOneWidget);
-      expect(find.text('Nothing changes on the amp, it keeps playing. The show loses:'), findsOneWidget);
-      expect(find.text('All 4 inputs and 4 outputs with their names and prepared values'), findsOneWidget);
+      expect(
+        find.text('Nothing changes on the amp, it keeps playing. The show loses:'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('All 4 inputs and 4 outputs with their names and prepared values'),
+        findsOneWidget,
+      );
       expect(find.text('Groups: Subs loses 2 channels'), findsOneWidget);
       expect(find.textContaining('is then in no scene any more'), findsOneWidget);
       await h.tap(find.byKey(AppKeys.removeHostConfirm));
@@ -97,7 +103,11 @@ void main() {
       expect(c.show!.ampOf(host), isNull);
       expect(c.groups.groups.single.members, isEmpty);
       expect(scene.amps.containsKey(ampId), isFalse);
-      expect(removeNet.amps[host]!.applied, hasLength(writesBefore), reason: 'nothing changes on the amp');
+      expect(
+        removeNet.amps[host]!.applied,
+        hasLength(writesBefore),
+        reason: 'nothing changes on the amp',
+      );
 
       await h.tap(find.byKey(AppKeys.undo));
       await h.settle(const Duration(seconds: 2));
