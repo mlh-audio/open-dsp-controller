@@ -4856,7 +4856,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyLiveAddIp => 'Add by IP address…';
 
   @override
-  String get addIpTitle => 'Add an amp by IP address?';
+  String get addIpTitle => 'Add an amp by IP address';
 
   @override
   String get addIpBody => 'The app only reads the amp. Nothing is sent.';
@@ -6950,4 +6950,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pvHighPass => 'High-pass';
+
+  @override
+  String get ampAddIpIntro => 'For amps the search does not find, e.g. in another network.';
+
+  @override
+  String get ampAddIpLabel => 'IP address';
+
+  @override
+  String get ampAddIpCheck => 'Check';
+
+  @override
+  String get ampAddIpChecking => 'Asking the amp …';
+
+  @override
+  String ampAddIpAnswers(String firmware, int inputs, int outputs) {
+    return 'Answers · firmware $firmware · $inputs inputs and $outputs outputs';
+  }
+
+  @override
+  String ampAddIpAnswersShort(String firmware) {
+    return 'Answers · firmware $firmware';
+  }
+
+  @override
+  String get ampAddIpNoAnswer => 'No answer. Check cable, network and address.';
+
+  @override
+  String get ampAddIpAnywayNote =>
+      'You can add it anyway. The app connects as soon as the amp answers.';
+
+  @override
+  String get ampAddIpAnyway => 'Add anyway';
+
+  @override
+  String get ampAddIpInShow => 'This address is already in the show.';
+
+  @override
+  String get ampRemoveIntro => 'Nothing changes on the amp, it keeps playing. The show loses:';
+
+  @override
+  String ampRemoveChannels(int count) {
+    return 'All $count inputs and $count outputs with their names and prepared values';
+  }
+
+  @override
+  String ampRemoveGroupFirst(String group, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+    );
+    return '$group loses $_temp0';
+  }
+
+  @override
+  String ampRemoveGroupMore(String group, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels',
+      one: '1 channel',
+    );
+    return '$group $_temp0';
+  }
+
+  @override
+  String ampRemoveGroups(String list) {
+    return 'Groups: $list';
+  }
+
+  @override
+  String ampRemoveScenes(String amp) {
+    return 'Scenes: $amp is then in no scene any more';
+  }
+
+  @override
+  String ampRemoveUndo(String shortcut) {
+    return 'Undo with $shortcut.';
+  }
 }

@@ -136,6 +136,10 @@ class GroupController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The show's groups changed outside this controller (an amp removed or
+  /// put back): listeners rebuild.
+  void showEdited() => notifyListeners();
+
   // -- Creating and editing groups ----------------------------------------------
 
   /// The channels of [channels] that are in another group than [except].

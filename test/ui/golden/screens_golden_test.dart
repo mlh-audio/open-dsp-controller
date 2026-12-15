@@ -106,6 +106,65 @@ void main() {
       size: size,
     );
 
+    // Design v4 R9b: "Amp per IP" names the amp before it is added
+    // (mockup mac_60d) and "Aus der Show entfernen" lists what the show
+    // loses (mac_60f).
+    testApp(
+      'add amp by IP answered $tag',
+      (h) async {
+        await h.settle(const Duration(seconds: 1));
+        // The open amp search would sit behind the dialog; close it.
+        final closeSearch = find.byKey(AppKeys.discoveryClose);
+        if (closeSearch.evaluate().isNotEmpty) await h.tap(closeSearch);
+        final empty = find.byKey(AppKeys.emptyAddIp);
+        await h.tap(empty.evaluate().isNotEmpty ? empty : find.byKey(AppKeys.overviewAddIp));
+        await h.tester.enterText(find.byKey(AppKeys.addIpField), '10.0.0.21');
+        await h.tap(find.byKey(AppKeys.addIpCheck));
+        await h.settle(const Duration(seconds: 2));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/add_ip_answered_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: AppMode.live,
+      liveNetwork: discoveryNetwork,
+    );
+
+    testApp(
+      'remove amp dialog $tag',
+      (h) async {
+        const host = '10.0.0.21';
+        await h.settle(const Duration(seconds: 1));
+        // The open amp search would sit behind the dialog; close it.
+        final closeSearch = find.byKey(AppKeys.discoveryClose);
+        if (closeSearch.evaluate().isNotEmpty) await h.tap(closeSearch);
+        final empty = find.byKey(AppKeys.emptyAddIp);
+        await h.tap(empty.evaluate().isNotEmpty ? empty : find.byKey(AppKeys.overviewAddIp));
+        await h.tester.enterText(find.byKey(AppKeys.addIpField), host);
+        await h.tap(find.byKey(AppKeys.addIpCheck));
+        await h.settle(const Duration(seconds: 2));
+        await h.tap(find.byKey(AppKeys.addIpConfirm));
+        await h.settle(const Duration(seconds: 4));
+        h.controller.groups.create('Subs', [
+          (host: host, io: ChannelIo.output, channel: 0),
+          (host: host, io: ChannelIo.output, channel: 1),
+        ]);
+        await h.settle(const Duration(milliseconds: 400));
+        await h.ampMenu(host, AppKeys.removeHost(host));
+        await h.settle(const Duration(milliseconds: 400));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/remove_amp_dialog_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: AppMode.live,
+      liveNetwork: discoveryNetwork,
+    );
+
     // Design v4 R4b: all muted (red bar with restore; one amp offline) and
     // the "Betrieb" level (bar with the 2 s hold back to editing).
     testApp(
