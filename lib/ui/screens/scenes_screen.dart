@@ -159,7 +159,7 @@ class _Cols {
   double get dot => 36;
   double get slot => touch ? 70 : 60;
   double get saved => narrow ? 0 : (touch ? 120 : 104);
-  double get actions => touch ? 200 : 160;
+  double get actions => touch ? 212 : 176;
   double get row => touch ? 64 : 48;
 }
 
@@ -434,11 +434,13 @@ class _SceneRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   if (active)
-                    FilledButton.tonal(
-                      key: AppKeys.sceneUpdate(scene.id),
-                      style: buttonStyle,
-                      onPressed: enabled ? () => _update(context) : null,
-                      child: Text(l10n.sceneUpdate),
+                    Flexible(
+                      child: FilledButton.tonal(
+                        key: AppKeys.sceneUpdate(scene.id),
+                        style: buttonStyle,
+                        onPressed: enabled ? () => _update(context) : null,
+                        child: Text(l10n.sceneUpdate, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
                     )
                   else
                     OperateAllowed(
