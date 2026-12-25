@@ -5778,7 +5778,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelPasteHint.
   ///
   /// In en, this message translates to:
-  /// **'Undo works in one step afterwards, except for the limiters. Mute, names and matrix are never pasted.'**
+  /// **'Undo works in one step afterwards. Mute, names and matrix are never pasted.'**
   String get channelPasteHint;
 
   /// No description provided for @channelPasteConfirm.
@@ -10605,6 +10605,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This amp delivers at most {volts} Vrms, not enough for this line.'**
   String outputModeTooHigh(String volts);
+
+  /// No description provided for @undoDangerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {what}?'**
+  String undoDangerTitle(String what);
+
+  /// No description provided for @redoDangerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo {what}?'**
+  String redoDangerTitle(String what);
+
+  /// No description provided for @undoDangerHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: undo'**
+  String get undoDangerHold;
+
+  /// No description provided for @redoDangerHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold 2 s: redo'**
+  String get redoDangerHold;
+
+  /// No description provided for @undoDangerFirOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel}: the active FIR goes away, with any protection filtering in it.'**
+  String undoDangerFirOff(String channel);
+
+  /// No description provided for @undoWhatRemoveAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove amp'**
+  String get undoWhatRemoveAmp;
+
+  /// No description provided for @undoWhatPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste channel settings'**
+  String get undoWhatPaste;
+
+  /// No description provided for @undoWhatDeleteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get undoWhatDeleteGroup;
+
+  /// No description provided for @undoWhatRemoveChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove channel'**
+  String get undoWhatRemoveChannel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

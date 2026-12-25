@@ -8,6 +8,7 @@ import 'channel_clipboard.dart';
 import 'event_log.dart';
 import 'fleet.dart';
 import 'show_session.dart';
+import 'undo_history.dart';
 
 /// Where the app keeps its speaker preset library (addendum 4.4).
 abstract class SpeakerPresetStore {
@@ -365,16 +366,17 @@ class SpeakerPresetController extends ChangeNotifier {
     }
     final fir = p.fir;
     final read = d.firs[ch]?.filter;
-    if (fir != null && read != null && !SpeakerPreset.sameFir(fir, read)) {
+    if (fir != null && read != null && !fir.sameAs(read)) {
       out.add(PresetDifference('fir', fir.name, read.name));
     }
     return out;
   }
 
   /// Applies [p] to output [ch] of [host]: the filter bands in one verified
-  /// write (one undo step), the limiters through their engine, the FIR
-  /// (muted during transfer when [muteFir]); then binds and locks the
-  /// preset in the show. Stops at the first refused part.
+  /// write, the limiters through their engine, the FIR (muted during
+  /// transfer when [muteFir]); then binds and locks the preset in the show.
+  /// Stops at the first refused part. Everything that was confirmed is ONE
+  /// undo step, together with the output's binding and speaker limit.
   Future<PresetApplyResult?> apply(
     String host,
     int ch,
@@ -385,6 +387,26 @@ class SpeakerPresetController extends ChangeNotifier {
     final s = session();
     final d = f?.device(host);
     if (f == null || s == null || d == null || !d.controllable || uiLocked()) return null;
+    final steps = UndoCollector();
+    void Function(bool undo)? travel;
+    try {
+      return await _apply(f, s, d, ch, p, muteFir, steps, (t) => travel = t);
+    } finally {
+      f.recordCollected(steps, name: d.displayName, what: p.name, onTravel: travel);
+    }
+  }
+
+  Future<PresetApplyResult> _apply(
+    Fleet f,
+    ShowSession s,
+    FleetDevice d,
+    int ch,
+    SpeakerPreset p,
+    bool muteFir,
+    UndoCollector steps,
+    void Function(void Function(bool undo)) onBound,
+  ) async {
+    final host = d.host;
     final bands = <DeviceParameter, Object>{
       for (final e in p.bands.entries)
         if (d.value(DeviceParameter.filterBand(ch, ChannelIo.output, e.key)) != e.value)
@@ -392,7 +414,7 @@ class SpeakerPresetController extends ChangeNotifier {
     };
     ParameterWriteResult? w;
     if (bands.isNotEmpty) {
-      w = await f.setChannelValues(host, bands);
+      w = await f.setChannelValues(host, bands, into: steps);
       if (w != null && !w.ok) return _done(d, ch, p, PresetApplyResult(bands: w));
     }
     final diff = <ParameterKind, Object>{
@@ -423,6 +445,7 @@ class SpeakerPresetController extends ChangeNotifier {
               ? false
               : null,
         ),
+        into: steps,
       );
       if (l != null && !l.ok) return _done(d, ch, p, PresetApplyResult(bands: w, limiter: l));
     }
@@ -430,13 +453,46 @@ class SpeakerPresetController extends ChangeNotifier {
     final fir = p.fir;
     if (fir != null) {
       final now = d.firs[ch]?.filter;
-      if (now == null || !SpeakerPreset.sameFir(now, fir)) {
-        fr = await f.loadFir(host, ch, fir, mute: muteFir);
+      if (now == null || !now.sameAs(fir)) {
+        fr = await f.loadFir(host, ch, fir, mute: muteFir, into: steps);
       }
     }
     final r = PresetApplyResult(bands: w, limiter: l, fir: fr);
-    if (r.ok) _bind(s, f, host, ch, p);
+    if (r.ok) {
+      final before = _BindingState.of(s, host, ch, p.id);
+      _bind(s, f, host, ch, p);
+      onBound((undo) {
+        if (session() != s) return;
+        undo ? _unbind(s, host, ch, before) : _bind(s, f, host, ch, p);
+        notifyListeners();
+      });
+    }
     return _done(d, ch, p, r);
+  }
+
+  /// Undo of [_bind]: the output has the preset (or none) and the speaker
+  /// limit it had before.
+  void _unbind(ShowSession s, String host, int ch, _BindingState before) {
+    final amp = s.ampOf(host);
+    if (amp == null) return;
+    for (final p in before.presets) {
+      s.show.speakerPresets.removeWhere((x) => x.id == p.id);
+      s.show.speakerPresets.add(p);
+    }
+    final b = before.binding;
+    if (b == null) {
+      amp.outputPresets.remove(ch);
+    } else {
+      amp.outputPresets[ch] = PresetBinding(presetId: b.presetId, locked: b.locked);
+    }
+    final limit = before.limit;
+    if (limit == null) {
+      amp.speakerLimits.remove(ch);
+    } else {
+      amp.speakerLimits[ch] = limit;
+    }
+    _dropUnused(s.show);
+    s.dirty = true;
   }
 
   PresetApplyResult _done(FleetDevice d, int ch, SpeakerPreset p, PresetApplyResult r) {
@@ -544,4 +600,27 @@ class SpeakerPresetController extends ChangeNotifier {
   }
 
   void reset() => notifyListeners();
+}
+
+/// What a preset apply replaces in the show, for undo: the binding and
+/// speaker limit of one output, and the presets it needs in the show.
+class _BindingState {
+  _BindingState(this.binding, this.limit, this.presets);
+
+  factory _BindingState.of(ShowSession s, String host, int ch, String newId) {
+    final amp = s.ampOf(host);
+    final b = amp?.outputPresets[ch];
+    return _BindingState(
+      b == null ? null : PresetBinding(presetId: b.presetId, locked: b.locked),
+      amp?.speakerLimits[ch],
+      [
+        for (final p in s.show.speakerPresets)
+          if (p.id == b?.presetId || p.id == newId) p,
+      ],
+    );
+  }
+
+  final PresetBinding? binding;
+  final SpeakerLimit? limit;
+  final List<SpeakerPreset> presets;
 }

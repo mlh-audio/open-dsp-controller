@@ -196,7 +196,7 @@ class GroupController extends ChangeNotifier {
     _editor!.removeGroupMember(groupId, m);
     _pending[groupId]?.remove(m);
     _clamped[groupId]?.remove(m);
-    _recordShowStep(g.name, 'remove channel', (editor, undo) {
+    _recordShowStep(g.name, UndoWhat.removeChannel, (editor, undo) {
       if (undo) {
         editor.restoreGroupMembers(before, (x) => x == m);
       } else if (group(groupId) != null) {
@@ -225,7 +225,7 @@ class GroupController extends ChangeNotifier {
     _editor!.removeGroup(groupId);
     _pending.remove(groupId);
     _clamped.remove(groupId);
-    _recordShowStep(g.name, 'delete group', (editor, undo) {
+    _recordShowStep(g.name, UndoWhat.deleteGroup, (editor, undo) {
       if (undo) {
         editor.restoreGroup(before, index);
       } else if (group(groupId) != null) {
@@ -333,7 +333,7 @@ class GroupController extends ChangeNotifier {
     await _send(
       g,
       values,
-      what: 'volume',
+      what: UndoWhat.volume,
       record: done,
       undoBefore: undoBefore,
       onTravel: (undo) {
@@ -365,7 +365,7 @@ class GroupController extends ChangeNotifier {
       {
         for (final m in g.members) m: {DeviceParameter.mute(m.channel, m.io): muted},
       },
-      what: 'mute',
+      what: UndoWhat.mute,
       onTravel: (undo) {
         if (group(groupId) case final x?) x.muted = undo ? before : muted;
         notifyListeners();
@@ -532,7 +532,7 @@ class GroupController extends ChangeNotifier {
     await _send(
       g,
       values,
-      what: 'PEQ',
+      what: UndoWhat.peq,
       record: before != null,
       onTravel: before == null
           ? null

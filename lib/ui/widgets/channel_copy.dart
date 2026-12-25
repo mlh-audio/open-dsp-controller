@@ -94,8 +94,9 @@ class ChannelCopyButtons extends StatelessWidget {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     final failed = <String>[];
-    for (final p in plans) {
-      final r = await ChannelClipboard.paste(fleet, p);
+    final results = await ChannelClipboard.paste(fleet, plans);
+    for (final (i, p) in plans.indexed) {
+      final r = results[i];
       if (r != null && !r.ok) {
         final d = fleet.device(p.host);
         failed.add('${d?.displayName ?? p.host} · ${l10n.channel(copy.io, p.channel)}');

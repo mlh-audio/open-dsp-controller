@@ -1767,7 +1767,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
       f.history.record(
         UndoStep.showOnly(
           name: name,
-          what: 'remove amp',
+          what: UndoWhat.removeAmp,
           onTravel: (undo) {
             final session = _show;
             if (session == null) return;

@@ -131,6 +131,13 @@ class FirFilter {
     );
   }
 
+  /// Same name and the same taps within [defaultTolerance]: what a
+  /// quantised read-back of this filter gives.
+  bool sameAs(FirFilter other) {
+    final c = compareTo(other);
+    return c.nameMatches && c.differingTaps.isEmpty;
+  }
+
   @override
   String toString() => 'FirFilter("$name", ${isUnitImpulse ? 'unit impulse' : '$tapCount taps'})';
 }

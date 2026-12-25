@@ -3526,7 +3526,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get channelPasteHint =>
-      'Rückgängig geht danach in einem Schritt, außer bei den Limitern. Stumm, Namen und Matrix werden nie eingefügt.';
+      'Rückgängig geht danach in einem Schritt. Stumm, Namen und Matrix werden nie eingefügt.';
 
   @override
   String channelPasteConfirm(int count) {
@@ -6916,4 +6916,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String outputModeTooHigh(String volts) {
     return 'Dieser Amp liefert höchstens $volts Vrms, das reicht dafür nicht.';
   }
+
+  @override
+  String undoDangerTitle(String what) {
+    return '$what rückgängig machen?';
+  }
+
+  @override
+  String redoDangerTitle(String what) {
+    return '$what wiederholen?';
+  }
+
+  @override
+  String get undoDangerHold => '2 s halten: Rückgängig';
+
+  @override
+  String get redoDangerHold => '2 s halten: Wiederholen';
+
+  @override
+  String undoDangerFirOff(String channel) {
+    return '$channel: Der aktive FIR fällt weg, samt Schutzfilterung, falls er eine enthält.';
+  }
+
+  @override
+  String get undoWhatRemoveAmp => 'Amp entfernen';
+
+  @override
+  String get undoWhatPaste => 'Kanal-Werte einfügen';
+
+  @override
+  String get undoWhatDeleteGroup => 'Gruppe löschen';
+
+  @override
+  String get undoWhatRemoveChannel => 'Kanal entfernen';
 }

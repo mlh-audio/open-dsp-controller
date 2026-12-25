@@ -5,6 +5,7 @@ import '../../app/app_controller.dart';
 import '../app_shell.dart' show runUndo;
 import '../keys.dart';
 import '../l10n_ext.dart';
+import '../log_texts.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'mute_all.dart';
@@ -156,7 +157,7 @@ class TopBar extends StatelessWidget {
                 key: AppKeys.undo,
                 tooltip: undoStep == null
                     ? l10n.undoNothing
-                    : l10n.undoTooltip('${undoStep.deviceName} · ${undoStep.what}'),
+                    : l10n.undoTooltip(LogTexts.of(context, fleet: fleet).undoStep(undoStep)),
                 onPressed: locked || undoStep == null ? null : () => runUndo(context, true),
                 icon: const Icon(Icons.undo_rounded, size: 20),
               ),
@@ -164,7 +165,7 @@ class TopBar extends StatelessWidget {
                 key: AppKeys.redo,
                 tooltip: redoStep == null
                     ? l10n.redoNothing
-                    : l10n.redoTooltip('${redoStep.deviceName} · ${redoStep.what}'),
+                    : l10n.redoTooltip(LogTexts.of(context, fleet: fleet).undoStep(redoStep)),
                 onPressed: locked || redoStep == null ? null : () => runUndo(context, false),
                 icon: const Icon(Icons.redo_rounded, size: 20),
               ),
