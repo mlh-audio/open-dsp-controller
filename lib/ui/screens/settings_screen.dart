@@ -77,7 +77,6 @@ class SettingsScreen extends StatelessWidget {
         ),
         _Row(
           title: l10n.settingsNextStepHints,
-          hint: l10n.settingsNextStepHintsHint,
           trailing: Switch(
             key: AppKeys.settingsNextStepHints,
             value: s.showNextStepHints,
@@ -87,7 +86,6 @@ class SettingsScreen extends StatelessWidget {
         if (canKeepOn)
           _Row(
             title: l10n.settingsKeepScreenOn,
-            hint: l10n.settingsKeepScreenOnHint,
             trailing: Switch(
               key: AppKeys.settingsKeepScreenOn,
               value: s.keepScreenOn,
@@ -95,19 +93,16 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
       ]),
-      _Group(l10n.settingsNetwork, [
-        _AmpNetworkRow(controller: controller),
-        _Row(title: l10n.settingsManualIps, hint: l10n.settingsHostsInShow),
-      ]),
+      _Group(l10n.settingsNetwork, [_AmpNetworkRow(controller: controller)]),
       _Group(l10n.settingsLockSection, [
         _Row(
           title: l10n.settingsOperateAllowed,
-          hint: l10n.settingsOperateAllowedHint,
+          titleExtra: InfoTip(l10n.settingsOperateAllowedHint),
           trailing: _Value(l10n.settingsOperateAllowedValue),
         ),
         _Row(
           title: l10n.settingsUnlock,
-          hint: l10n.settingsUnlockHint,
+          titleExtra: InfoTip(l10n.settingsUnlockHint),
           trailing: _Value(l10n.settingsUnlockValue),
         ),
       ]),
@@ -117,7 +112,7 @@ class SettingsScreen extends StatelessWidget {
       _Group(l10n.settingsSendSafety, [
         _Row(
           title: l10n.settingsFirMute,
-          hint: l10n.settingsFirMuteHint,
+          titleExtra: InfoTip(l10n.settingsFirMuteHint),
           trailing: Switch(
             key: AppKeys.settingsFirMute,
             value: s.muteDuringFirLoad,
@@ -126,8 +121,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         _Row(
           title: l10n.settingsShowUnconfirmed,
-          titleExtra: const UnconfirmedMarker(),
-          hint: l10n.settingsShowUnconfirmedHint,
+          titleExtra: UnconfirmedMarker(text: l10n.settingsShowUnconfirmedHint),
           trailing: Switch(
             key: AppKeys.settingsShowUnconfirmed,
             value: s.showUnconfirmedFunctions,
@@ -145,7 +139,6 @@ class SettingsScreen extends StatelessWidget {
           builder: (context, _) => _Row(
             key: AppKeys.settingsLibrary,
             title: l10n.settingsLibrary,
-            hint: touch ? l10n.settingsLibraryHintIpad : l10n.settingsLibraryHintComputer,
             trailing: _Link(l10n.settingsLibraryCount(controller.speakerPresets.library.length)),
             onTap: () => showDialog<void>(
               context: context,
@@ -155,7 +148,6 @@ class SettingsScreen extends StatelessWidget {
         ),
         _Row(
           title: l10n.settingsTransfer,
-          hint: l10n.settingsTransferHint,
           trailing: Wrap(
             spacing: AppSpace.s,
             runSpacing: AppSpace.xs,
@@ -184,7 +176,7 @@ class SettingsScreen extends StatelessWidget {
       _Group(l10n.settingsDiagnostics, [
         _Row(
           title: l10n.settingsDiagnosticsFile,
-          hint: l10n.settingsDiagnosticsFileHint,
+          titleExtra: InfoTip(l10n.settingsDiagnosticsFileHint),
           trailing: OutlinedButton(
             key: AppKeys.settingsDiagnosticsFile,
             onPressed: () => saveDiagnostics(context, controller),

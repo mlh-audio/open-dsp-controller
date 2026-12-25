@@ -121,7 +121,6 @@ class _OutputPageState extends State<OutputPage> {
               title: l10n.outputModeAskTitle(widget.channelName, name),
               warning: warning,
               holdText: l10n.outputModeHold(name),
-              footer: l10n.outputModeFooter,
               extra: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -188,14 +187,18 @@ class _OutputPageState extends State<OutputPage> {
           if (status != null) l10n.channelStatus(status),
         ].join(' · ');
 
-        Widget label(String text, {bool marker = false}) => SizedBox(
+        Widget label(String text, {String? unverified, String? info}) => SizedBox(
           width: 170,
           child: Row(
             children: [
               Flexible(
                 child: Text(text, style: AppText.body.copyWith(color: t.textSecondary)),
               ),
-              if (marker) ...[const SizedBox(width: 4), const UnconfirmedMarker()],
+              if (unverified != null) ...[
+                const SizedBox(width: 4),
+                UnconfirmedMarker(text: unverified),
+              ],
+              if (info != null) ...[const SizedBox(width: 4), InfoTip(info)],
             ],
           ),
         );
@@ -225,9 +228,8 @@ class _OutputPageState extends State<OutputPage> {
             : null;
 
         final card = PageCard(
-          title: l10n.blockOutput,
           children: [
-            row(label(l10n.outputMode), [
+            row(label(l10n.outputMode, info: l10n.outputModeExplain), [
               ChoiceSegments<OutputMode>(
                 key: AppKeys.outputMode(host, ch),
                 label: l10n.channelField(widget.channelName, l10n.outputMode),
@@ -242,7 +244,7 @@ class _OutputPageState extends State<OutputPage> {
                   if (m != mode) _change(m);
                 },
               ),
-              const UnconfirmedMarker(),
+              UnconfirmedMarker(text: l10n.outputModeUnverified),
               if (_busy)
                 const SizedBox(
                   width: 14,
@@ -252,16 +254,15 @@ class _OutputPageState extends State<OutputPage> {
               else
                 ParameterStateGlyph(state),
               ?_prepared(modeP),
-              SizedBox(width: double.infinity, child: hint(l10n.outputModeExplain)),
               if (widget.offline)
                 SizedBox(
                   width: double.infinity,
                   child: PageNote(l10n.outputOfflineHint, key: AppKeys.outputOfflineHint(host, ch)),
                 ),
             ]),
-            row(label(l10n.outputLoad, marker: true), [
+            row(label(l10n.outputLoad, unverified: l10n.outputLoadHint), [
               SizedBox(
-                width: 110,
+                width: 84,
                 child: SyncParameterField(
                   key: AppKeys.outputLoad(host, ch),
                   label: l10n.outputLoad,
@@ -278,13 +279,12 @@ class _OutputPageState extends State<OutputPage> {
                 ),
               ),
               ?_prepared(loadP),
-              hint(l10n.outputLoadHint),
             ]),
             if (widget.offline) ...[
               row(label(l10n.outputMeasured), [hint(l10n.channelBarNotConnected)]),
               row(label(l10n.outputCondition), [hint(l10n.channelBarNotConnected)]),
             ] else ...[
-              row(label(l10n.outputMeasured), [
+              row(label(l10n.outputMeasured, info: l10n.outputMeasuredInfo), [
                 Row(
                   key: AppKeys.outputMeasured(host, ch),
                   mainAxisSize: MainAxisSize.min,
@@ -320,13 +320,8 @@ class _OutputPageState extends State<OutputPage> {
                   Text('–', style: AppText.body.copyWith(color: t.textPrimary))
                 else
                   ChannelStatusChip(status, key: AppKeys.outputCondition(host, ch)),
-                hint(l10n.outputConditionHint),
               ]),
             ],
-            Divider(height: AppSpace.l, color: t.borderHairline),
-            PageNote(l10n.outputUnverifiedNote, level: StatusLevel.unverified),
-            PageNote(l10n.outputPolarityNote, key: AppKeys.outputPolarityInfo(host, ch)),
-            if (_d.generation != PlatformGeneration.v119) PageNote(l10n.outputModeImportNote),
             if (last != null)
               Builder(
                 builder: (context) {
@@ -361,12 +356,12 @@ class _OutputPageState extends State<OutputPage> {
     final host = _d.host;
     final pair = _ch ~/ 2;
     final a = pair * 2, b = pair * 2 + 1;
-    final bridge = _d.bridge(pair);
-    final bridged = bridge != null && bridge != 0;
+    final bridge = _d.bridged(pair);
+    final bridged = bridge == true;
     final rms = _d.value(DeviceParameter.limiter(ParameterKind.rmsThreshold, _ch));
     return PageCard(
       title: l10n.bridgeCardTitle(a + 1, b + 1),
-      trailing: const UnconfirmedMarker(),
+      trailing: UnconfirmedMarker(text: l10n.bridgeCardNote),
       children: [
         Wrap(
           key: AppKeys.bridgeState(host, pair),
@@ -384,7 +379,7 @@ class _OutputPageState extends State<OutputPage> {
             if (bridge != null)
               Text(
                 bridged
-                    ? l10n.bridgeCardOn(bridge, widget.channelNameOf(a), widget.channelNameOf(b))
+                    ? l10n.bridgeCardOn(widget.channelNameOf(a), widget.channelNameOf(b))
                     : l10n.bridgeCardOff(widget.channelNameOf(a), widget.channelNameOf(b)),
                 style: AppText.body.copyWith(color: t.textSecondary),
               ),
@@ -402,10 +397,11 @@ class _OutputPageState extends State<OutputPage> {
             level: StatusLevel.warning,
           ),
         ],
-        const SizedBox(height: AppSpace.m),
-        WarnMessage(text: l10n.bridgeCardWarn),
-        const SizedBox(height: AppSpace.s),
-        PageNote(l10n.bridgeCardNote, level: StatusLevel.unverified),
+        // Bridged in the amp: the line above says what that means instead.
+        if (!bridged) ...[
+          const SizedBox(height: AppSpace.m),
+          WarnMessage(text: l10n.ampBridgeWiring),
+        ],
       ],
     );
   }

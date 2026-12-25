@@ -1286,6 +1286,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
       FleetHealth.connecting => (EventKind.deviceConnecting, EventSeverity.info),
       FleetHealth.locked => (EventKind.deviceLocked, EventSeverity.info),
       FleetHealth.error => (EventKind.deviceError, EventSeverity.error),
+      FleetHealth.deviating when d.onlyPeakUnverified => (
+        EventKind.devicePeakUnverified,
+        EventSeverity.warning,
+      ),
       FleetHealth.deviating => (EventKind.deviceDeviating, EventSeverity.warning),
       FleetHealth.telemetryStale => (EventKind.deviceTelemetryStale, EventSeverity.warning),
       FleetHealth.inSync => (EventKind.deviceInSync, EventSeverity.info),

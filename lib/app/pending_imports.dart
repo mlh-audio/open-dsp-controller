@@ -22,6 +22,9 @@ class PendingImports extends ChangeNotifier {
 
   final Map<String, Map<DeviceParameter, Object>> _byHost = {};
 
+  /// Counts [clear]: a send that ends later belongs to another show.
+  int _shows = 0;
+
   /// True if a change of [p] on [d] is collected instead of sent at once.
   bool collects(FleetDevice d, DeviceParameter p) =>
       live() &&
@@ -79,12 +82,22 @@ class PendingImports extends ChangeNotifier {
 
   /// Sends the waiting changes of [input] of [host] as one verified write.
   /// They leave the list at once: the page shows the amp's values (sending,
-  /// then confirmed or deviating) from here on.
-  Future<ParameterWriteResult?> send(Fleet fleet, String host, int input) {
+  /// then confirmed or deviating) from here on. If nothing was sent (amp
+  /// gone or locked), they wait again; newer changes win.
+  Future<ParameterWriteResult?> send(Fleet fleet, String host, int input) async {
     final values = of(host, input);
-    if (values.isEmpty) return Future.value();
+    if (values.isEmpty) return null;
     discard(host, input);
-    return fleet.setChannelValues(host, values);
+    final show = _shows;
+    final r = await fleet.setChannelValues(host, values);
+    if (r == null && show == _shows) {
+      final m = _byHost.putIfAbsent(host, () => {});
+      for (final e in values.entries) {
+        m.putIfAbsent(e.key, () => e.value);
+      }
+      notifyListeners();
+    }
+    return r;
   }
 
   /// Everything not sent yet, per host; nothing is left waiting.
@@ -96,6 +109,7 @@ class PendingImports extends ChangeNotifier {
 
   /// Forgets everything (show closed).
   void clear() {
+    _shows++;
     if (_byHost.isEmpty) return;
     _byHost.clear();
     notifyListeners();

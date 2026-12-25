@@ -713,6 +713,7 @@ void main() {
           presets.capture(h.device(host), 0, 'Sub 18', withPeq: false, withFir: false)!,
         );
         await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+        await h.tap(find.byKey(AppKeys.presetBar));
         await h.tap(find.byKey(AppKeys.presetLoad));
         await h.tap(find.byKey(AppKeys.presetItem(presets.library.last.id)));
         await h.settle(const Duration(seconds: 1));

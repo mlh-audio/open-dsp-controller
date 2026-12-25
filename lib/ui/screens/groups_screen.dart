@@ -355,7 +355,7 @@ class _LevelCard extends StatelessWidget {
     );
     return PageCard(
       title: l10n.groupLevel,
-      trailing: Text(l10n.groupLevelTrailing, style: AppText.label.copyWith(color: t.textTertiary)),
+      info: l10n.groupRelativeInfo,
       children: [
         Row(
           children: [
@@ -427,20 +427,24 @@ class _LevelCard extends StatelessWidget {
 
 /// Column widths of the Kanäle table (mockup mac_50 / ipad_40).
 class _Cols {
-  const _Cols(this.touch, {this.narrow = false});
+  const _Cols(this.touch, {this.narrow = false, this.stacked = false});
   final bool touch;
 
-  /// iPad portrait, small windows: no signal column, tighter state and EQ.
+  /// iPad portrait, small windows: no signal column, tighter state, and
+  /// the EQ column takes what is left.
   final bool narrow;
+
+  /// Channel name over amp and output instead of two columns.
+  final bool stacked;
   double get name => 96;
   double get signal => touch ? 110 : 90;
-  double get state => narrow ? 120 : (touch ? 200 : 176);
+  double get state => narrow ? (touch ? 140 : 120) : (touch ? 200 : 176);
   double get level => touch ? 80 : 70;
   double get mute => touch ? 44 : 32;
-  double get eq => narrow ? 254 : (touch ? 290 : 280);
+  double get eq => touch ? 290 : 280;
   double get more => touch ? 44 : 30;
   double get gap => touch ? 14 : 12;
-  double get row => touch ? 56 : 40;
+  double get row => touch ? 56 : (stacked ? 48 : 40);
 }
 
 /// Kanäle: one row per member with signal, state, level, M, group EQ and a
@@ -498,18 +502,19 @@ class _ChannelsCard extends StatelessWidget {
             builder: (context, box) {
               // Narrow window: the signal meter goes first.
               final showSignal = box.maxWidth >= 820;
-              final cols = _Cols(touch, narrow: !showSignal);
+              final cols = _Cols(touch, narrow: !showSignal, stacked: touch || box.maxWidth < 1000);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
-                      if (touch)
-                        Expanded(child: h(l10n.groupColChannelAmp, 10))
+                      if (cols.stacked)
+                        Expanded(flex: 3, child: h(l10n.groupColChannelAmp, 10))
                       else ...[
                         h(l10n.groupColChannel, cols.name),
                         Expanded(child: h(l10n.groupColAmpOutput, 10)),
                       ],
+                      SizedBox(width: cols.gap),
                       if (showSignal) ...[
                         h(l10n.colSignal, cols.signal),
                         SizedBox(width: cols.gap),
@@ -519,7 +524,10 @@ class _ChannelsCard extends StatelessWidget {
                       SizedBox(width: cols.gap),
                       h(l10n.colMute, cols.mute, a: TextAlign.center),
                       SizedBox(width: cols.gap),
-                      h(l10n.groupColEq, cols.eq),
+                      if (cols.narrow)
+                        Expanded(flex: 2, child: h(l10n.groupColEq, 10))
+                      else
+                        h(l10n.groupColEq, cols.eq),
                       SizedBox(width: cols.more),
                     ],
                   ),
@@ -580,12 +588,7 @@ class _MemberRow extends StatelessWidget {
     final offline = controller.mode == AppMode.offline || status.state == MemberState.offline;
     final place = touch
         ? [?d?.displayName.replaceFirst('Demo ', ''), l10n.channel(m.io, m.channel)].join(' · ')
-        : [
-            ?d?.displayName,
-            m.io == ChannelIo.output
-                ? l10n.channelOutLong(m.channel + 1)
-                : l10n.channel(m.io, m.channel),
-          ].join(' · ');
+        : [?d?.displayName, l10n.channel(m.io, m.channel)].join(' · ');
 
     ChannelTelemetry? tel() {
       final x = d?.telemetry;
@@ -610,7 +613,7 @@ class _MemberRow extends StatelessWidget {
     );
     final placeText = Text(
       place,
-      style: (touch ? AppText.label : AppText.body).copyWith(color: t.textSecondary),
+      style: (cols.stacked ? AppText.label : AppText.body).copyWith(color: t.textSecondary),
       overflow: TextOverflow.ellipsis,
       maxLines: 1,
     );
@@ -646,6 +649,11 @@ class _MemberRow extends StatelessWidget {
                 if (status.state == MemberState.failed || status.state == MemberState.deviating)
                   TextButton(
                     key: AppKeys.groupMemberRetry(g.id, key),
+                    style: cols.narrow
+                        ? TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+                          )
+                        : null,
                     onPressed: () => groups.retry(g.id, m),
                     child: Text(l10n.groupRetry),
                   ),
@@ -726,19 +734,24 @@ class _MemberRow extends StatelessWidget {
     } else if (excluded) {
       eqCell = Row(
         children: [
-          Flexible(
-            child: Text(
-              l10n.groupMemberExcluded,
-              style: AppText.label.copyWith(color: t.textTertiary),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
+          if (!cols.narrow) ...[
+            Flexible(
+              child: Text(
+                l10n.groupMemberExcluded,
+                style: AppText.label.copyWith(color: t.textTertiary),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpace.s),
-          OutlinedButton(
-            key: AppKeys.groupTakeBackIn(g.id, key),
-            onPressed: () => groups.setExcluded(g.id, m, excluded: false),
-            child: Text(l10n.groupTakeBackIn),
+            const SizedBox(width: AppSpace.s),
+          ],
+          Flexible(
+            flex: cols.narrow ? 1 : 0,
+            child: OutlinedButton(
+              key: AppKeys.groupTakeBackIn(g.id, key),
+              onPressed: () => groups.setExcluded(g.id, m, excluded: false),
+              child: Text(l10n.groupTakeBackIn, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ),
         ],
       );
@@ -799,8 +812,9 @@ class _MemberRow extends StatelessWidget {
       height: cols.row,
       child: Row(
         children: [
-          if (touch)
+          if (cols.stacked)
             Expanded(
+              flex: 3,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -811,6 +825,7 @@ class _MemberRow extends StatelessWidget {
             SizedBox(width: cols.name, child: nameText),
             Expanded(child: placeText),
           ],
+          SizedBox(width: cols.gap),
           if (showSignal) ...[
             SizedBox(width: cols.signal - AppSpace.s, child: signal),
             SizedBox(width: cols.gap + AppSpace.s),
@@ -844,7 +859,10 @@ class _MemberRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: cols.gap),
-          SizedBox(width: cols.eq, child: eqCell),
+          if (cols.narrow)
+            Expanded(flex: 2, child: eqCell)
+          else
+            SizedBox(width: cols.eq, child: eqCell),
           SizedBox(width: cols.more, child: menu),
         ],
       ),
@@ -882,6 +900,7 @@ class _GroupEqCard extends StatelessWidget {
     return PageCard(
       key: AppKeys.groupEq(g.id),
       title: l10n.groupEq,
+      info: l10n.groupEqNote,
       trailing: Wrap(
         spacing: AppSpace.m,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -911,8 +930,6 @@ class _GroupEqCard extends StatelessWidget {
           const SizedBox(height: AppSpace.m),
           for (final c in conflicts) _ConflictRow(controller: controller, group: g, conflict: c),
         ],
-        const SizedBox(height: AppSpace.xs),
-        PageNote(l10n.groupEqNote, key: AppKeys.groupEqNote),
       ],
     );
   }

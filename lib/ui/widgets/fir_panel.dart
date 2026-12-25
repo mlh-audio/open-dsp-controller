@@ -220,7 +220,7 @@ class _FirPanelState extends State<FirPanel> {
                         Text(onText, style: AppText.body.copyWith(color: t.textSecondary)),
                       ],
                       const SizedBox(width: AppSpace.xs),
-                      Tooltip(message: l10n.firTapsUnverified, child: const UnconfirmedMarker()),
+                      UnconfirmedMarker(text: l10n.firTapsUnverified),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -357,14 +357,11 @@ class _FirPanelState extends State<FirPanel> {
             child: Text(l10n.firComputed, style: AppText.label.copyWith(color: t.textTertiary)),
           ),
         ],
-        const SizedBox(height: AppSpace.m),
-        PageNote(
-          show == null
-              ? l10n.firSceneNote
-              : (manages ? l10n.firSceneNoteManaged : l10n.firSceneNoteUnmanaged),
-        ),
-        PageNote(l10n.firTapsUnverified, level: StatusLevel.unverified),
-        PageNote(l10n.firFileHelp),
+        // Only the case that surprises: the show file leaves this FIR out.
+        if (show != null && !manages) ...[
+          const SizedBox(height: AppSpace.m),
+          PageNote(l10n.firSceneNoteUnmanaged),
+        ],
       ],
     );
   }
@@ -438,7 +435,6 @@ class _FirPanelState extends State<FirPanel> {
           title: l10n.firOffTitle(_shortName),
           warning: l10n.firOffWarn(filter!.name),
           holdText: l10n.firOffHold,
-          footer: l10n.firOffFooter,
         ),
       );
       if (ok != true || !mounted) return;

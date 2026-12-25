@@ -67,14 +67,7 @@ class GatePage extends StatelessWidget {
     final canThr = hasThreshold && device.canWrite(thr) && on == true;
     final lp = subLowPass(device, output);
     final word = on == null ? '–' : (on ? l10n.valueOn : l10n.valueOff);
-    final summary = [
-      word,
-      if (on == true && thrValue != null)
-        l10n.gateSummary(formatNumber(thrValue, locale, decimals: 0)),
-    ].join(' · ');
-
     final card = PageCard(
-      title: l10n.blockNoiseGate,
       children: [
         Row(
           children: [
@@ -109,7 +102,9 @@ class GatePage extends StatelessWidget {
           children: [
             Text(l10n.noiseGateThreshold, style: AppText.body.copyWith(color: t.textSecondary)),
             const SizedBox(width: 6),
-            const UnconfirmedMarker(),
+            UnconfirmedMarker(
+              text: hasThreshold ? l10n.gateThresholdUnverified : l10n.gateFixedUnverified,
+            ),
           ],
         ),
         const SizedBox(height: AppSpace.s),
@@ -153,33 +148,18 @@ class GatePage extends StatelessWidget {
             ],
           )
         else
-          Wrap(
+          Text(
+            l10n.gateFixedValue,
             key: AppKeys.noiseGateFixed(host, output),
-            spacing: AppSpace.m,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            children: [
-              Text(
-                l10n.gateFixedValue,
-                style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
-              ),
-              Text(l10n.gateFixedNote, style: AppText.label.copyWith(color: t.textTertiary)),
-            ],
+            style: AppText.body.copyWith(color: t.textPrimary, fontWeight: FontWeight.w600),
           ),
-        const SizedBox(height: AppSpace.m),
-        Divider(height: 1, thickness: 1, color: t.borderHairline),
-        const SizedBox(height: AppSpace.s),
-        PageNote(l10n.gateTimesFixed),
-        PageNote(
-          hasThreshold ? l10n.gateThresholdUnverified : l10n.gateFixedUnverified,
-          level: StatusLevel.unverified,
-        ),
       ],
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BlockPageHeader(title: l10n.blockNoiseGate, summary: summary),
+        BlockPageHeader(title: l10n.blockNoiseGate),
         PageColumns(
           main: card,
           side: [
@@ -193,10 +173,7 @@ class GatePage extends StatelessWidget {
                   child: Text(l10n.gateTurnOff),
                 ),
               ),
-              const SizedBox(height: AppSpace.s),
             ],
-            PageNote(l10n.gateFactoryNote),
-            PageNote(l10n.gateCopyNote),
           ],
         ),
       ],

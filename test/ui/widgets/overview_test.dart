@@ -247,7 +247,7 @@ void main() {
           of: find.byKey(AppKeys.discoveryStatus('10.0.0.22')),
           matching: find.byType(Text),
         );
-        expect(h.tester.widget<Text>(status).data, 'Protect / fault');
+        expect(h.tester.widget<Text>(status).data, 'Fault');
         final netBadge = find.descendant(
           of: find.byKey(AppKeys.discoveryNetwork('10.0.0.22')),
           matching: find.byType(Text),

@@ -30,11 +30,15 @@ class ChannelBar extends StatelessWidget {
     required this.device,
     required this.channel,
     this.offline = false,
+    this.trailing,
   });
 
   final Fleet fleet;
   final FleetDevice device;
   final WorkspaceChannel channel;
+
+  /// Right of the live values (outputs: the speaker preset).
+  final Widget? trailing;
 
   /// Offline mode: the stand-in has no live values ("nicht verbunden",
   /// design v4 11).
@@ -189,6 +193,19 @@ class ChannelBar extends StatelessWidget {
             },
           );
 
+    final second = trailing == null
+        ? live
+        : SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpace.m,
+              runSpacing: AppSpace.xs,
+              children: [live, trailing!],
+            ),
+          );
+
     Widget divider() => Container(
       width: 1,
       height: 28,
@@ -226,7 +243,7 @@ class ChannelBar extends StatelessWidget {
               runSpacing: AppSpace.s,
               children: [
                 Row(mainAxisSize: MainAxisSize.min, children: controls),
-                live,
+                second,
               ],
             );
           }
@@ -243,7 +260,7 @@ class ChannelBar extends StatelessWidget {
                   if (polarity != null) ...[divider(), polarity],
                 ],
               ),
-              live,
+              second,
             ],
           );
         },

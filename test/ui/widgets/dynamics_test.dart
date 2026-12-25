@@ -242,9 +242,12 @@ void main() {
 
     testApp('unverified peak: write again, or confirm after measuring', (h) async {
       final d = h.device(older);
+      expect(d.onlyPeakUnverified, isFalse);
       d.parameters!.markPeakUnverified([0, 1], 'test');
       await open(h, older, 0, ChainBlock.limiter);
       expect(find.byKey(AppKeys.peakUnverified(older, 0)), findsOneWidget);
+      // Nothing differs from what was sent, so nothing says "differs".
+      expect(d.onlyPeakUnverified, isTrue);
       final amp = h.demo.amp(older);
       final before = amp.applied.length;
       await h.tap(find.byKey(AppKeys.peakWriteAgain(older, 0)));
@@ -316,7 +319,7 @@ void main() {
       final amp = h.demo.amp(older);
       expect(gate.decode(amp.image), isTrue);
       expect(find.byKey(AppKeys.gateSubHint(older, 0)), findsOneWidget);
-      expect(find.textContaining('low-pass at 100 Hz'), findsOneWidget);
+      expect(find.textContaining('100 Hz'), findsWidgets);
       await h.tap(find.byKey(AppKeys.gateTurnOff(older, 0)));
       await h.settle(const Duration(seconds: 1));
       expect(gate.decode(amp.image), isFalse);
@@ -372,7 +375,6 @@ void main() {
       await typeValue(h, AppKeys.outputLoad(newer, 2), '6');
       await h.settle(const Duration(seconds: 1));
       expect(DeviceParameter.load(2).decode(amp.image), 6.0);
-      expect(find.byKey(AppKeys.outputPolarityInfo(newer, 2)), findsOneWidget);
       expect(find.byKey(AppKeys.outputCondition(newer, 2)), findsOneWidget);
       expect(find.byKey(AppKeys.bridgeState(newer, 1)), findsOneWidget);
     });
@@ -393,7 +395,7 @@ void main() {
       await h.tap(find.byKey(AppKeys.rotaryLock(older)));
       await h.settle(const Duration(seconds: 3));
       expect(DeviceParameter.rotaryLock.decode(amp.image), lockBefore);
-      expect(find.textContaining('does not take the rotary lock'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('can only be switched on the amp')), findsWidgets);
       // Standby: always a 2 s hold (DECISIONS 5), the outputs with signal
       // named.
       await h.tap(find.byKey(AppKeys.deviceStandby(older)));

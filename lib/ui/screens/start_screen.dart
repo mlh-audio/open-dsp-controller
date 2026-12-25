@@ -126,11 +126,6 @@ class _StartScreenState extends State<StartScreen> {
                   l10n.appTitle,
                   style: AppText.displayTitle.copyWith(color: t.textPrimary, fontSize: 26),
                 ),
-                const SizedBox(height: AppSpace.xs),
-                Text(
-                  l10n.startSubtitle,
-                  style: AppText.body.copyWith(color: t.textSecondary, fontSize: 14),
-                ),
                 const SizedBox(height: AppSpace.xxl),
                 Wrap(
                   spacing: AppSpace.s,
@@ -168,7 +163,7 @@ class _StartScreenState extends State<StartScreen> {
                 const SizedBox(height: AppSpace.s),
                 if (desktop)
                   Text(
-                    [if (shows.isNotEmpty) l10n.startHintKeys, l10n.startHintDrop].join(' '),
+                    l10n.startHintDrop,
                     key: AppKeys.startHint,
                     style: AppText.label.copyWith(color: t.textTertiary),
                   ),

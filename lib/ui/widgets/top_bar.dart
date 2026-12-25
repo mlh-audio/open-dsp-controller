@@ -291,8 +291,8 @@ class LockMenu extends StatelessWidget {
     };
     String? shortcut(OperatingLevel l) => switch (l) {
       OperatingLevel.edit => null,
-      OperatingLevel.operate => apple ? '⌘L' : 'Ctrl+L',
-      OperatingLevel.locked => apple ? '⌥⌘L' : 'Ctrl+Alt+L',
+      OperatingLevel.operate => apple ? '⌘L' : '${l10n.keyCtrl}+L',
+      OperatingLevel.locked => apple ? '⌥⌘L' : '${l10n.keyCtrl}+Alt+L',
     };
     String info(OperatingLevel l) => switch (l) {
       OperatingLevel.edit => l10n.levelEditInfo,

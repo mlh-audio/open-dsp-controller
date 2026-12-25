@@ -258,7 +258,7 @@ void main() {
 
   testApp('German texts', (h) async {
     await openScenes(h);
-    expect(find.textContaining('Den FIR ändern Szenen nicht.'), findsOneWidget);
+    expect(find.text('Aktuellen Stand als neue Szene speichern'), findsOneWidget);
     await storeScene(h, 'Übergang');
     expect(find.text('4 von 4'), findsOneWidget);
     expect(find.text('Gespeichert'), findsOneWidget);

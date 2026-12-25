@@ -210,6 +210,7 @@ class LogTexts {
     EventKind.deviceError => l10n.evDeviceError,
     EventKind.deviceLocked => _cap(l10n.healthLocked),
     EventKind.deviceDeviating => l10n.evDeviceDeviating,
+    EventKind.devicePeakUnverified => l10n.peakLimiterUnchecked,
     EventKind.deviceTelemetryStale => _cap(l10n.healthTelemetryStale),
     EventKind.deviceUnsupported => l10n.evDeviceUnsupported,
     EventKind.uiLocked => l10n.evUiLocked,

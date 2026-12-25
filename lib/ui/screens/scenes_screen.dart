@@ -15,7 +15,7 @@ import '../widgets/app_dialog.dart';
 import '../widgets/group_widgets.dart' show formatOffset;
 import '../widgets/hold_button.dart';
 import '../widgets/operate_gate.dart';
-import '../widgets/page_parts.dart' show PageNote;
+import '../widgets/state_badges.dart';
 
 /// Scenes of the show (design v4 DECISIONS 8, mac_52 / ipad_42): what a
 /// scene holds (intro, FIR excluded), `Aktuellen Stand als neue Szene
@@ -54,7 +54,6 @@ class _ScenesScreenState extends State<ScenesScreen> {
     final scenes = c.scenes;
     final list = scenes.scenes;
     final locked = c.uiLocked;
-    const side = EdgeInsets.symmetric(horizontal: AppSpace.xl);
     return ListView(
       key: AppKeys.screenScenes,
       padding: const EdgeInsets.only(bottom: AppSpace.xl),
@@ -64,9 +63,22 @@ class _ScenesScreenState extends State<ScenesScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.scenesIntro,
-                  style: AppText.body.copyWith(color: t.textSecondary, fontSize: touch ? 14 : 13),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.sceneFreeSlots(scenes.freeSlotCount),
+                        key: AppKeys.scenesFreeSlots,
+                        style: AppText.body.copyWith(
+                          color: t.textSecondary,
+                          fontSize: touch ? 14 : 13,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    InfoTip(l10n.scenesIntro),
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpace.l),
@@ -130,16 +142,6 @@ class _ScenesScreenState extends State<ScenesScreen> {
               },
             ),
           ),
-          const SizedBox(height: AppSpace.m),
-          Padding(
-            padding: side,
-            child: PageNote(
-              l10n.sceneFreeSlots(scenes.freeSlotCount),
-              key: AppKeys.scenesFreeSlots,
-            ),
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Padding(padding: side, child: PageNote(l10n.sceneUpdateHint)),
         ],
       ],
     );
@@ -157,7 +159,7 @@ class _Cols {
   double get dot => 36;
   double get slot => touch ? 70 : 60;
   double get saved => narrow ? 0 : (touch ? 120 : 104);
-  double get actions => touch ? 260 : 240;
+  double get actions => touch ? 200 : 160;
   double get row => touch ? 64 : 48;
 }
 
@@ -177,13 +179,16 @@ class _HeaderRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(width: cols.dot),
-          Expanded(flex: 3, child: Text(l10n.sceneColScene, style: h)),
+          Expanded(flex: 4, child: Text(l10n.sceneColScene, style: h)),
           SizedBox(
             width: cols.slot,
             child: Text(l10n.sceneColSlot, style: h),
           ),
-          Expanded(flex: 2, child: Text(l10n.sceneColAmps, style: h)),
-          Expanded(flex: 3, child: Text(l10n.sceneColDiff, style: h)),
+          Expanded(
+            flex: cols.narrow ? 3 : 2,
+            child: Text(l10n.sceneColAmps, style: h),
+          ),
+          Expanded(flex: 4, child: Text(l10n.sceneColDiff, style: h)),
           SizedBox(
             width: cols.saved,
             child: Text(l10n.sceneColSaved, style: h),
@@ -332,7 +337,7 @@ class _SceneRow extends StatelessWidget {
                   : null,
             ),
             Expanded(
-              flex: 3,
+              flex: 4,
               child: Row(
                 children: [
                   Flexible(
@@ -364,7 +369,7 @@ class _SceneRow extends StatelessWidget {
               ),
             ),
             Expanded(
-              flex: 2,
+              flex: cols.narrow ? 3 : 2,
               child: Row(
                 key: AppKeys.sceneStatus(scene.id),
                 children: [
@@ -397,7 +402,7 @@ class _SceneRow extends StatelessWidget {
               ),
             ),
             Expanded(
-              flex: 3,
+              flex: 4,
               child: Text(
                 active
                     ? (diff.none

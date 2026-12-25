@@ -15,7 +15,7 @@ void main() {
       expect(find.byKey(AppKeys.device(host)), findsOneWidget);
       expect(h.health(host), FleetHealth.inSync, reason: host);
     }
-    expect(find.text('4 amps · 4 in sync'), findsOneWidget);
+    expect(find.text('4 amps · 4 confirmed'), findsOneWidget);
   });
 
   testApp('sidebar reaches every destination', (h) async {
@@ -71,6 +71,6 @@ void main() {
   testApp('German UI', (h) async {
     expect(find.text('Übersicht'), findsWidgets);
     expect(find.text('DEMO'), findsOneWidget);
-    expect(find.text('4 Amps · 4 synchron'), findsOneWidget);
+    expect(find.text('4 Amps · 4 bestätigt'), findsOneWidget);
   }, settings: const AppSettings(language: AppLanguage.german));
 }

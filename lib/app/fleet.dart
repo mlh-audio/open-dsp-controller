@@ -242,9 +242,18 @@ class FleetDevice {
     return image == null ? null : ClassMaximum.fromImage(image, ch);
   }
 
-  /// Bridge byte of output pair [pair] (0 = outputs 1+2, 1 = 3+4) as read;
-  /// what each value means is derived, not proven on a device.
-  int? bridge(int pair) => value(DeviceParameter.bridge(pair)) as int?;
+  /// Whether output pair [pair] (0 = outputs 1+2, 1 = 3+4) is bridged, as
+  /// the amp stores it: 0 = bridged, 1 = stereo (factory state). Derived
+  /// from what the vendor software sends, not proven on an amp yet.
+  bool? bridged(int pair) => switch (value(DeviceParameter.bridge(pair))) {
+    final int v => v == 0,
+    _ => null,
+  };
+
+  /// The amp counts as deviating only because a peak limiter could not be
+  /// checked: no value differs from what was sent.
+  bool get onlyPeakUnverified =>
+      health == FleetHealth.deviating && (state?.deviatingCount ?? 0) == 0;
 
   /// [p] can be written right now.
   bool canWrite(DeviceParameter p) => controllable && writeBlock(p) == null;

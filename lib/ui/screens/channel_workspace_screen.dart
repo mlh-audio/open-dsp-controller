@@ -248,6 +248,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                           child: ToolChip(
                             key: AppKeys.channelName(device.host, ref.id),
                             label: l10n.channelRename,
+                            iconOnly: true,
                             icon: Icons.edit_outlined,
                             onTap: device.canWrite(nameP)
                                 ? () => ChannelNameField.editName(
@@ -358,6 +359,10 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           device: device,
           channel: ref,
           offline: widget.controller.mode == AppMode.offline,
+          // Outputs: the speaker preset, on every output page.
+          trailing: ref.io == ChannelIo.output
+              ? SpeakerPresetMenu(controller: widget.controller, device: device, channel: ref)
+              : null,
         );
         final chain = BlockChainRow(
           device: device,
@@ -369,14 +374,9 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           dynamicEq: _dynamicEqFor(device, ref),
           locked: locked,
         );
-        // Outputs: the speaker preset bar under the chain, on every output
-        // page (DECISIONS 4b, mockups mac_41 / mac_42).
-        final preset = ref.io == ChannelIo.output
-            ? SpeakerPresetBar(controller: widget.controller, device: device, channel: ref)
-            : null;
         return TouchLayout.of(context)
-            ? [const SizedBox(height: AppSpace.m), chain, bar, ?preset]
-            : [const SizedBox(height: AppSpace.m), bar, chain, ?preset];
+            ? [const SizedBox(height: AppSpace.m), chain, bar]
+            : [const SizedBox(height: AppSpace.m), bar, chain];
       }(),
       const SizedBox(height: AppSpace.l),
       // Pages with their own header and cards (mockups mac_30, mac_41).

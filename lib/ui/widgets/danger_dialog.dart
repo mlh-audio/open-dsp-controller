@@ -18,12 +18,8 @@ class DangerDialog extends StatelessWidget {
     required this.holdText,
     this.body,
     this.unverified,
-    this.footer,
     this.extra,
   });
-
-  /// Replaces the standard footer (Esc cancels, Enter does nothing).
-  final String? footer;
 
   /// More content under the warning (e.g. a mute checkbox).
   final Widget? extra;
@@ -63,8 +59,6 @@ class DangerDialog extends StatelessWidget {
             line(Icons.warning_amber_rounded, t.deviating, warning),
             if (unverified != null) line(Icons.help_outline, t.unverified, unverified!),
             if (extra != null) ...[const SizedBox(height: AppSpace.s), extra!],
-            const SizedBox(height: AppSpace.m),
-            Text(footer ?? l10n.dangerFooter, style: AppText.label.copyWith(color: t.textTertiary)),
           ],
         ),
       ),

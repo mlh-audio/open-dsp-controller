@@ -23,6 +23,7 @@ import '../widgets/level_meter.dart';
 import '../widgets/operate_gate.dart';
 import '../widgets/panel.dart';
 import '../widgets/problems.dart';
+import '../widgets/state_badges.dart';
 import '../widgets/sync_parameter_field.dart';
 import 'scenes_screen.dart' show SceneOutcomePanel;
 
@@ -312,12 +313,12 @@ class _SceneLine extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          if (box.maxWidth >= 860) {
+          if (box.maxWidth >= 1000) {
             return Row(
               children: [
-                Expanded(child: scene),
+                Expanded(flex: 3, child: scene),
                 const SizedBox(width: AppSpace.l),
-                Flexible(child: amps),
+                Flexible(flex: 2, child: amps),
                 const SizedBox(width: AppSpace.l),
                 button,
               ],
@@ -625,8 +626,6 @@ class _SceneSwitchDialogState extends State<_SceneSwitchDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpace.m),
-              Text(l10n.liveSwitchFooter, style: AppText.label.copyWith(color: t.textTertiary)),
             ],
           ),
         ],
@@ -1582,18 +1581,20 @@ class LiveInspector extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           divider,
-          Text(l10n.groupLevel, style: section),
-          const SizedBox(height: AppSpace.m),
           Row(
             children: [
               Expanded(
-                child: Text(l10n.groupLevel, style: AppText.body.copyWith(color: t.textSecondary)),
+                child: Row(
+                  children: [
+                    Flexible(child: Text(l10n.groupLevel, style: section)),
+                    const SizedBox(width: 6),
+                    InfoTip(l10n.groupRelativeInfo),
+                  ],
+                ),
               ),
               _DbValue(formatOffset(context, g.volumeOffsetDb)),
             ],
           ),
-          const SizedBox(height: 2),
-          Text(l10n.liveInspectorRelative, style: AppText.body.copyWith(color: t.textTertiary)),
           divider,
           Text(l10n.groupChannels, style: section),
           const SizedBox(height: AppSpace.s),

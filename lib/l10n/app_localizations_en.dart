@@ -88,7 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get condStandby => 'Standby';
 
   @override
-  String get condFault => 'Protect / fault';
+  String get condFault => 'Fault';
 
   @override
   String get condOpenLoad => 'No load';
@@ -207,9 +207,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'Language';
-
-  @override
-  String get languageSystem => 'System';
 
   @override
   String get languageEnglish => 'English';
@@ -421,12 +418,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get muteAllNone => 'No amp is online';
 
   @override
-  String get colChannel => 'CH';
-
-  @override
-  String get colName => 'Name';
-
-  @override
   String get colSignal => 'Signal';
 
   @override
@@ -439,16 +430,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colAmps => 'A';
 
   @override
-  String get colLoad => 'Load Ω';
-
-  @override
   String get colTemp => '°C';
-
-  @override
-  String get colStatus => 'Status';
-
-  @override
-  String get colVolume => 'Vol';
 
   @override
   String get colMute => 'M';
@@ -459,9 +441,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tempUnitHint => 'Unit not yet checked on an amp';
-
-  @override
-  String get grHint => 'Limiter gain reduction in dB (0 = none)';
 
   @override
   String volumeLabel(String channel) {
@@ -478,16 +457,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get valueOff => 'off';
-
-  @override
-  String ioLayout(int inputs, int outputs) {
-    return '$inputs inputs · $outputs outputs';
-  }
-
-  @override
-  String psuTemp(String value) {
-    return 'PSU $value °C';
-  }
 
   @override
   String get standby => 'Standby';
@@ -508,9 +477,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
-
-  @override
-  String get connectingBody => 'Reading the amp\'s state (read only)…';
 
   @override
   String offlineSince(String time) {
@@ -668,7 +634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matrixHint =>
-      'Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.';
+      'Select a cell to adjust it. A double click or long press switches the route on or off.';
 
   @override
   String matrixCellSemantics(
@@ -684,16 +650,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String matrixCellTitle(String input, String output) {
     return '$input → $output';
-  }
-
-  @override
-  String stepDown(String step) {
-    return '−$step dB';
-  }
-
-  @override
-  String stepUp(String step) {
-    return '+$step dB';
   }
 
   @override
@@ -871,9 +827,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get untitledShow => 'Untitled show';
 
   @override
-  String get startSubtitle => 'Start a new show or open an earlier one.';
-
-  @override
   String get newShow => 'New show';
 
   @override
@@ -943,11 +896,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ampLocationSemantics(String location) {
-    return 'Location, $location. Double-click or long press to edit.';
-  }
-
-  @override
   String get addLocation => 'Add location';
 
   @override
@@ -976,13 +924,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNextStepHints => 'Next-step hints';
-
-  @override
-  String get settingsNextStepHintsHint => 'One line at the bottom of the work area';
-
-  @override
-  String get settingsHostsInShow =>
-      'Belong to the show. Add them with + next to “Amps” in the sidebar.';
 
   @override
   String get evShowOpened => 'Show opened';
@@ -1864,9 +1805,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save a diagnostic file and send it to support by e-mail.';
 
   @override
-  String get problemsNone => 'No current problems';
-
-  @override
   String problemsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1978,9 +1916,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factOff => 'off';
 
   @override
-  String get eqTitle => 'Parametric EQ';
-
-  @override
   String eqActiveBands(int count) {
     return '$count of 8 bands active';
   }
@@ -1999,10 +1934,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eqBypass => 'Bypass filters';
-
-  @override
-  String get eqBypassed =>
-      'Filters bypassed: the curve shows the bands, the channel skips crossover and PEQ.';
 
   @override
   String eqRange(int db) {
@@ -2159,14 +2090,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eqGestures =>
-      'Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values';
-
-  @override
   String get eqResponse => 'Frequency response';
-
-  @override
-  String get eqIncludesDelay => 'incl. delay and polarity';
 
   @override
   String get blockNoiseGate => 'Gate';
@@ -2211,7 +2135,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limiterPeakOvershoot =>
-      'The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.';
+      'May let through up to about 2 dB more than set (not yet checked on an amp). Use the RMS limiter as the main protection.';
 
   @override
   String get peakUnverifiedText =>
@@ -2243,18 +2167,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noiseGateSwitch => 'Gate';
-
-  @override
   String get noiseGateThreshold => 'Threshold';
 
   @override
   String get noiseGateFixed =>
       'Threshold and times are fixed in the amp, threshold about −84 dBFS (not yet checked on an amp). Cannot be set on this amp.';
-
-  @override
-  String get noiseGateFactory =>
-      'Factory state: on. Switch it off on subs and on channels with quiet decays.';
 
   @override
   String get outputMode => 'Output mode';
@@ -2266,10 +2183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String outputPolarityInfo(String value) {
     return '$value · set in the level card';
   }
-
-  @override
-  String get outputModeImportNote =>
-      'On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.';
 
   @override
   String get outputModeDone => 'Output mode set and read back';
@@ -2307,12 +2220,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rotaryLock => 'Rotary lock';
 
   @override
-  String get rotaryLockImportNote =>
-      'On this amp the app sends this as a complete transfer; audio may drop out for about 1 second.';
+  String get rotaryLockImportNote => 'Switching may interrupt the sound for about 1 second.';
 
   @override
-  String get rotaryLockNotTaken =>
-      'This amp does not take the rotary lock from the app (no command known for this firmware). Shown as the amp reports it.';
+  String get rotaryLockNotTaken => 'With this firmware the lock can only be switched on the amp.';
 
   @override
   String ampField(String amp, String field) {
@@ -2419,11 +2330,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firMutedDuring => 'output muted during the transfer';
 
   @override
-  String firResultLoaded(String error) {
-    return 'Loaded and read back: matches (largest difference $error).';
-  }
-
-  @override
   String get firResultRemoved => 'Removed and read back: pass-through.';
 
   @override
@@ -2456,9 +2362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String firConfirmBody(String device, String channel) {
     return '$device · $channel. The FIR in the amp is replaced; scenes do not change it.';
   }
-
-  @override
-  String get firNameField => 'FIR name';
 
   @override
   String get firNameInvalid => 'Letters, digits and plain characters only, at most 32';
@@ -2495,26 +2398,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get firComputed => 'curve computed from the taps, not measured · 48 kHz';
-
-  @override
-  String get firStoredInAmp => 'Stored in the amp, independent of scenes.';
+  String get firComputed => 'Computed, not measured';
 
   @override
   String get firStillBypassed => 'The FIR is still off. Switch it on to hear it.';
-
-  @override
-  String eqFirCurve(String state) {
-    return '··· FIR $state';
-  }
-
-  @override
-  String get eqTitleCrossover => 'Crossover and PEQ';
-
-  @override
-  String eqFirLatency(String ms) {
-    return 'FIR latency $ms ms left out of phase';
-  }
 
   @override
   String get networkTitle => 'Network';
@@ -2560,7 +2447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkDhcpNote =>
-      'The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not yet checked on an amp).';
+      'The DHCP server of the network assigns the address. Without one the amp may be at 169.254.x.x (not yet checked on an amp).';
 
   @override
   String get networkGatewayHint => '0.0.0.0 = no gateway';
@@ -2621,16 +2508,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkConfirmOthers =>
-      'Other control software, also on other computers, has to find the amp at its new address.';
+      'Other control software has to find the amp at its new address.';
 
   @override
   String networkConfirmWayBack(int seconds) {
-    return 'If the app does not find the amp at the new address within $seconds s, it sends the current setup back the same way.';
+    return 'If the amp does not answer there within $seconds s, the app sends the old setup back.';
   }
 
   @override
   String get networkConfirmUnconfirmed =>
-      'Not yet checked on an amp: when it takes the setup (at once or only after a restart) and whether it keeps it.';
+      'Not yet checked on an amp: whether it takes the setup at once or only after a restart.';
 
   @override
   String get networkNoWayBack =>
@@ -2786,7 +2673,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupsEmptyBody =>
-      'Groups move several channels together, across amps. Select channels on the overview and choose “Group from selection”, or take a suggestion below.';
+      'Groups move several channels together, across amps. Select channels on the overview or take a suggestion below.';
 
   @override
   String groupMembersOnAmps(int count, int amps) {
@@ -2815,14 +2702,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupsSuggested => 'Suggested from channel names';
-
-  @override
-  String groupNameSemantics(String name) {
-    return 'Group name $name, double-click to rename';
-  }
-
-  @override
-  String get groupRelativeHint => 'the fader moves every channel by the same step';
 
   @override
   String get groupDelete => 'Delete group';
@@ -2856,24 +2735,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupRelative => 'relative';
-
-  @override
   String groupClamped(String list) {
     return 'At the end of its level range, difference not kept: $list';
   }
 
   @override
   String get groupMuteMixed => 'some muted';
-
-  @override
-  String get groupMuteMixedShort => 'Mixed';
-
-  @override
-  String get groupMuteButton => 'Mute';
-
-  @override
-  String get groupMembers => 'Members';
 
   @override
   String groupRetryAll(int count) {
@@ -2901,24 +2768,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupEq => 'Group EQ';
 
   @override
-  String groupEqReserved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'uses $count bands',
-      one: 'uses 1 band',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get groupEqNone => 'uses no bands';
-
-  @override
   String get groupEqReserve => 'Choose bands';
-
-  @override
-  String get groupEqConflicts => 'Not written by the group';
 
   @override
   String groupConflictInUse(String name, int slot, String value) {
@@ -2943,11 +2793,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupLeaveOut => 'Leave out of group EQ';
-
-  @override
-  String groupExcluded(String name) {
-    return '$name is left out of the group EQ.';
-  }
 
   @override
   String get groupTakeBackIn => 'Take back in';
@@ -3083,8 +2928,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count channels are in no group and do not appear here.',
-      one: '1 channel is in no group and does not appear here.',
+      other: '$count channels without a group',
+      one: '1 channel without a group',
     );
     return '$_temp0';
   }
@@ -3097,7 +2942,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveEmptyBody =>
-      'Group the channels you move together during the show, for example all subs. Every group gets a fader here.';
+      'Group channels, for example all subs. Every group gets a fader here.';
 
   @override
   String get liveNoChannels => 'No channels yet';
@@ -3130,7 +2975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveLimiting(String names) {
-    return 'Limiter active · $names';
+    return 'Limiter: $names';
   }
 
   @override
@@ -3185,11 +3030,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Paste and A/B change every band. Leave this channel out of the group EQ first and change it here only?';
 
   @override
-  String get scenesTitle => 'Scenes of the show';
-
-  @override
   String get scenesIntro =>
-      'A scene saves levels, filters, limiters and groups of every amp in the show. It is kept in the show and in a memory slot of every amp. Scenes do not change the FIR.';
+      'A scene saves levels, filters, limiters and groups of every amp, in the show and in a memory slot of every amp. It does not change FIR filters. Scenes from other software stay untouched.';
 
   @override
   String get scenesStore => 'Save current state as new scene';
@@ -3199,7 +3041,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scenesEmptyBody =>
-      'Set the amps the way you want them, then save that state as a scene. You recall it later in one step, also from the live page.';
+      'Set the amps, then save that state as a scene. You recall it later in one step.';
 
   @override
   String sceneDefaultName(int number) {
@@ -3440,8 +3282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncTitle => 'Show and amps differ';
 
   @override
-  String get syncIntro =>
-      'Choose for each amp which state counts. Connected, nothing has been sent yet.';
+  String get syncIntro => 'Which state counts? Nothing has been sent yet.';
 
   @override
   String get syncSend => 'Send to amp';
@@ -3719,29 +3560,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eqCompareNone => 'No comparison';
 
   @override
-  String eqCompareWith(String channel) {
-    return 'Compare: $channel';
-  }
-
-  @override
   String get eqCompareSum => 'Sum';
-
-  @override
-  String get eqCompareSumTip =>
-      'Electrical sum of both outputs with EQ, crossover, FIR, delay, polarity and output level; computed, without input EQ, matrix, speakers and room';
 
   @override
   String eqCompareLegend(String channel) {
     return '– – $channel (computed)';
-  }
-
-  @override
-  String get eqCompareSumLegend =>
-      '━ Sum (computed, electrical only: no input EQ, matrix, speakers or room)';
-
-  @override
-  String eqCompareUnknown(String channel) {
-    return '$channel is not read yet.';
   }
 
   @override
@@ -3764,15 +3587,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get classNoMax =>
-      'The amp reports no usable limiter maximum; thresholds are only checked against the app ranges.';
+  String get classNoMax => 'The amp reports no limiter maximum.';
 
   @override
   String get bridgeOff => 'off (stereo)';
 
   @override
   String limiterClassMax(String rms, String peak) {
-    return 'The amp reports its maximum of $rms Vrms · $peak Vp itself and refuses higher thresholds. Not yet checked on an amp.';
+    return 'Amp maximum $rms Vrms · $peak Vp; the amp refuses higher thresholds. It reports this itself, not yet checked on an amp.';
   }
 
   @override
@@ -3832,9 +3654,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetStateUnlocked => 'unlocked';
-
-  @override
-  String get presetMatches => 'matches the amp';
 
   @override
   String presetDiffers(int count) {
@@ -3993,7 +3812,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$total amps',
       one: '1 amp',
     );
-    return '$_temp0 · $inSync in sync';
+    return '$_temp0 · $inSync confirmed';
   }
 
   @override
@@ -4121,6 +3940,17 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 reachable amp',
     );
     return '$ok of $_temp0 confirmed';
+  }
+
+  @override
+  String muteBarLoud(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outputs loud again',
+      one: '1 output loud again',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4291,23 +4121,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'As the amp reports them. Whether they keep counting in standby is not yet checked on an amp.';
 
   @override
-  String get ampDataNote => 'Read from the amp; the app never changes these values.';
-
-  @override
   String get ampDataOlder => 'Only firmware 1.19 reports serial number, operating hours and MAC.';
 
   @override
   String get ampPowerTitle => 'Power and bridge';
 
   @override
-  String get ampMaxVoltage => 'Max. output voltage';
+  String get ampMaxVoltage => 'Max. voltage';
 
   @override
   String get ampMaxVoltageHelp =>
       'The maximum the amp reports itself; it takes no higher limiter thresholds. Not yet measured on an amp.';
-
-  @override
-  String get ampReportedByAmp => 'reported by the amp';
 
   @override
   String get ampRated => 'Per data sheet';
@@ -4329,7 +4153,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ampRatedMismatch(String max, String rated, String set, String real) {
-    return 'The amp reports $max Vrms, the data sheet says $rated Vrms. Every limiter then acts at another voltage than set: $set V set ≈ $real V real (estimate). Have the amp checked by the manufacturer and measure the limiters with a meter.';
+    return 'The amp reports $max instead of $rated Vrms. Limiters therefore act at another voltage: $set V set ≈ $real V real (estimate). Have the amp checked and measure the limiters.';
   }
 
   @override
@@ -4339,7 +4163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ampRatedDialogBody =>
-      'The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the maximum the amp reports. Saved in the show, never sent to the amp. Leave empty to remove it.';
+      'Output voltage from the data sheet of the amp. The app compares it with the maximum the amp reports. Leave empty to remove it.';
 
   @override
   String ampBridge(int a, int b) {
@@ -4355,16 +4179,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ampBridgeWiring =>
-      'Bridge cable plugged in? Then the pair must be bridged in the amp too, otherwise the limiter does not protect.';
+      'Connect a bridge cable to a bridged pair only, otherwise the limiter does not protect.';
 
   @override
   String get ampOperationTitle => 'Controls on the amp';
 
   @override
-  String get ampRotaryFree => 'free · the amp\'s knob works';
+  String get ampRotaryFree => 'free';
 
   @override
-  String get ampRotaryLocked => 'locked · the amp\'s knob does nothing';
+  String get ampRotaryLocked => 'locked';
 
   @override
   String get ampStandbyOn => 'Switch to standby …';
@@ -4402,9 +4226,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ampStandbyOffHold => 'Hold 2 s: end standby';
 
   @override
-  String get ampHoldKeysNote => 'Esc cancels. The Enter key triggers nothing.';
-
-  @override
   String get ampNetworkHold => 'Hold 2 s: change network';
 
   @override
@@ -4434,16 +4255,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ampExport => 'Export …';
 
   @override
-  String get ampFilesNote => 'Show scenes across several amps are under Scenes.';
-
-  @override
   String ampSlotsDialogTitle(String amp) {
     return 'Memory slots in the amp · $amp';
   }
 
   @override
   String get ampSlotsDialogIntro =>
-      'The amp\'s own memory slots, as in the vendor software. Show scenes across several amps are in the sidebar under Scenes.';
+      'The amp\'s own memory slots. Show scenes across several amps are under Scenes.';
 
   @override
   String get ampSlotShowScene => 'Show scene';
@@ -4458,11 +4276,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ampSlotSave => 'Save here …';
-
-  @override
-  String ampSlotsCount(int count) {
-    return '$count memory slots, as the amp reports them. Not yet checked on an amp.';
-  }
 
   @override
   String get ampSlotsClearAll => 'Delete all names …';
@@ -4588,7 +4401,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ampExportBody =>
-      'The app reads the whole state of the amp and saves it as an .sd file. The vendor software can open it too. Nothing is sent.';
+      'Saves the whole state of the amp as an .sd file. The vendor software can open it too.';
 
   @override
   String ampExportFir(int count) {
@@ -4726,9 +4539,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startColScenes => 'Scenes';
 
   @override
-  String get startHintKeys => 'Return opens the selected show.';
-
-  @override
   String get startHintDrop => 'You can also drag show files into the window.';
 
   @override
@@ -4738,8 +4548,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startEmptyBody => 'Create a new show or open a show file.';
 
   @override
-  String get startDemoBody =>
-      'Four simulated amps to try things out. Nothing is sent and nothing is saved.';
+  String get startDemoBody => 'Four simulated amps to try things out.';
 
   @override
   String get startMissingFile => 'File missing';
@@ -4986,10 +4795,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get removeAmpBody =>
-      'Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.';
-
-  @override
   String get removeAmpConfirm => 'Remove';
 
   @override
@@ -5015,14 +4820,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wakeHold => 'Hold 2 s: End standby';
 
   @override
-  String get holdFooter => 'Esc cancels. Return does not trigger it.';
-
-  @override
   String get inspectorNoChannel => 'No channel selected';
 
   @override
-  String get inspectorNoChannelHint =>
-      'Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.';
+  String get inspectorNoChannelHint => 'Click a channel in the table.';
 
   @override
   String get inspectorDone => 'Done';
@@ -5100,13 +4901,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String matrixSubtitle(String amp) {
-    return '$amp · 4 inputs to 4 outputs';
-  }
-
-  @override
   String matrixMarked(String channel) {
-    return 'Marked: $channel (opened from there)';
+    return 'Marked: $channel';
   }
 
   @override
@@ -5167,9 +4963,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceAuto => 'Automatic';
 
   @override
-  String get sourceIntro => 'Where the signal for this input comes from.';
-
-  @override
   String get sourceConnection => 'Connection';
 
   @override
@@ -5195,10 +4988,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failoverIntroActive =>
-      'Applies because connection “Automatic” is selected. If the active source drops below the threshold, the amp switches to the next one in line.';
+      'If the active source drops below the threshold, the amp switches to the next one in line.';
 
   @override
-  String get failoverIntroInactive => 'Only applies with connection “Automatic”.';
+  String get failoverIntroInactive => 'Only with connection “Automatic”.';
 
   @override
   String get gainMatchIntro =>
@@ -5258,7 +5051,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendCrossoverOwnPage => 'Crossover (own page)';
 
   @override
-  String get eqComputedFs => 'Curve computed from the amp values, not measured · 48 kHz';
+  String get eqComputedFs => 'Computed, not measured';
 
   @override
   String get xoGestures => 'Drag a point: frequency · ⇧ fine';
@@ -5290,10 +5083,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slopeNotForFamily => 'Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct.';
-
-  @override
-  String get xoFooter =>
-      'Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct. · “Bypass filters” switches crossover and PEQ off together.';
 
   @override
   String get filterBypass => 'Bypass filters';
@@ -5372,49 +5161,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bypassHold => 'Hold 2 s: bypass';
 
   @override
-  String get dangerFooter =>
-      'Esc cancels. Enter does nothing. Switching back on works instantly at any time.';
-
-  @override
-  String gateSummary(String value) {
-    return 'Threshold $value dB';
-  }
-
-  @override
-  String get gateExplain =>
-      'Mutes the output as soon as the signal falls below the threshold, so no hiss is heard in pauses.';
+  String get gateExplain => 'Mutes the output as soon as the signal falls below the threshold.';
 
   @override
   String get gateFixedValue => 'fixed in the amp, about −84 dBFS';
 
   @override
-  String get gateFixedNote => 'not adjustable on this amp';
-
-  @override
-  String get gateTimesFixed => 'Attack and release times are fixed in the amp.';
-
-  @override
   String get gateThresholdUnverified =>
-      'The threshold is not yet checked on an amp. The amp does not report whether the gate is open or closed.';
+      'Not yet checked on an amp. The amp does not report whether the gate is open or closed.';
 
   @override
   String get gateFixedUnverified =>
-      'The threshold is derived from the vendor software and not yet measured on an amp. The amp does not report whether the gate is open or closed.';
+      'Fixed in the amp, not adjustable. The value is derived from the vendor software and not yet measured on an amp.';
 
   @override
   String gateSubHint(String freq) {
-    return 'This output has a low-pass at $freq, so it is a sub. Better switch the gate off on subs, or quiet bass and decays get cut off.';
+    return 'Low-pass at $freq, so this is a sub: the gate cuts off quiet bass and decays here.';
   }
 
   @override
   String get gateTurnOff => 'Switch gate off';
-
-  @override
-  String get gateFactoryNote => 'After a factory reset the gate is on at every output.';
-
-  @override
-  String get gateCopyNote =>
-      'To use on other outputs: “Copy channel” at the top, then paste there.';
 
   @override
   String groupSubtitle(int count, int amps) {
@@ -5472,9 +5238,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupDeleteUndo => 'Can be undone.';
-
-  @override
-  String get groupLevelTrailing => 'relative · spacing stays';
 
   @override
   String get groupChannels => 'Channels';
@@ -5846,7 +5609,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncSendInfo =>
-      'Sending replaces all settings of the amp, FIR filters included. The sound can drop out for about 1 second while sending. Then the app reads everything back and checks it.';
+      'Sending replaces all settings of the amp, FIR filters too. The sound may drop out for about 1 second.';
 
   @override
   String get syncLater => 'Later';
@@ -5875,8 +5638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncHoldNote => '“Later” leaves everything as it is. The bar at the top reminds you.';
 
   @override
-  String get syncHoldNoteDanger =>
-      'Red because a protection is lowered or removed. “Later” leaves everything as it is. The bar at the top reminds you.';
+  String get syncHoldNoteDanger => 'Red, because a limiter rises or a protection goes away.';
 
   @override
   String get syncDoneTitle => 'Done: show and amps match';
@@ -6133,17 +5895,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firRemoveHold => 'Hold 2 s: Remove';
 
   @override
-  String get firOffFooter =>
-      'The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.';
-
-  @override
-  String get firSceneNote => 'The FIR is stored in the amp. The amp\'s scenes do not change it.';
-
-  @override
-  String get firSceneNoteManaged =>
-      'The FIR is stored in the amp. The amp\'s scenes do not change it; the show file takes it along.';
-
-  @override
   String get firSceneNoteUnmanaged =>
       'The FIR is stored in the amp. The amp\'s scenes do not change it, and this show file does not take this amp\'s FIR along.';
 
@@ -6193,13 +5944,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deqWarn =>
-      'What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.';
+      'What this block does to the signal is not checked on any amp. It can make the output quieter unnoticed.';
 
   @override
   String get deqTurnOff => 'Switch off';
-
-  @override
-  String get deqReadTitle => 'Read from the amp';
 
   @override
   String get deqBandsLabel => 'Bands';
@@ -6215,21 +5963,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deqUnverifiedNote =>
-      'The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer\'s amp software does not show it for this model.';
-
-  @override
-  String get deqNoteFactory =>
-      'The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.';
-
-  @override
-  String get deqNoteOff =>
-      'Switching off is instant and can be undone. Afterwards the block disappears from the chain.';
-
-  @override
-  String get deqNoteProblems => 'Also listed under Problems, so it stands out at the soundcheck.';
-
-  @override
-  String get deqNoteRaw => 'All raw values: Settings › Show unchecked functions.';
+      'The dyn. EQ is off from the factory. The amp stores these values, their effect is not yet checked on an amp.';
 
   @override
   String limiterSummary(String rms, String peak) {
@@ -6358,9 +6092,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get limiterOffHold => 'Turn off';
 
   @override
-  String get limiterOffFooter => 'Esc cancels, Enter does nothing. Turning on is instant.';
-
-  @override
   String get limiterRaiseTitle => 'Raise above the speaker limit?';
 
   @override
@@ -6395,10 +6126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get limiterRaiseHold => 'Raise';
 
   @override
-  String get limiterRaiseFooter =>
-      'Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.';
-
-  @override
   String limiterLimitSemantics(String value) {
     return 'Speaker limit $value';
   }
@@ -6410,10 +6137,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outputModeExplain =>
-      'Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.';
+      'Low-Z for normal speakers (2–16 Ω), 70 V and 100 V only for distributed-line speakers with a transformer.';
 
   @override
-  String get outputLoadHint => 'stored in the amp · suggested in the limiter calculator';
+  String get outputLoadHint =>
+      'The limiter calculator suggests this value. What the amp does with it is not yet checked on an amp.';
 
   @override
   String get outputMeasured => 'Load measured';
@@ -6424,33 +6152,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get outputMeasuredFits =>
-      'fits the nominal impedance · from voltage and current, only with signal';
+  String get outputMeasuredFits => 'in the usual range';
 
   @override
   String get outputMeasuredOff => 'far from the nominal impedance: wrong speaker or broken cable?';
 
   @override
-  String get outputMeasuredNone => 'only with signal · from voltage and current';
+  String get outputMeasuredNone => 'only with signal';
 
   @override
   String get outputCondition => 'Condition';
-
-  @override
-  String get outputConditionHint =>
-      'reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …';
-
-  @override
-  String outputSummary(String mode, String ohms, String state) {
-    return '$mode · $ohms Ω · $state';
-  }
-
-  @override
-  String get outputUnverifiedNote =>
-      'What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.';
-
-  @override
-  String get outputPolarityNote => 'Polarity and level are in the channel bar above.';
 
   @override
   String outputModeAskTitle(String channel, String mode) {
@@ -6491,10 +6202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get outputModeFooter =>
-      'Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.';
-
-  @override
   String bridgeCardTitle(int a, int b) {
     return 'Bridge Out $a + $b';
   }
@@ -6505,17 +6212,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bridgeCardOn(int value, String a, String b) {
-    return 'bridged (value $value) · $a and $b together';
+  String bridgeCardOn(String a, String b) {
+    return 'bridged · $a and $b together';
   }
 
   @override
-  String get bridgeCardWarn =>
-      'Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.';
-
-  @override
   String get bridgeCardNote =>
-      'This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.';
+      'This is how the amp stores it; the meaning is derived and not yet checked on an amp. Switching works on the amp only.';
 
   @override
   String get fieldPrepared => 'prepared, not yet sent';
@@ -6564,7 +6267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get liveSceneNoChange => 'no change since';
+  String get liveSceneNoChange => 'unchanged';
 
   @override
   String liveInspectorBand(int slot) {
@@ -6576,8 +6279,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count changes since',
-      one: '1 change since',
+      other: '$count changes',
+      one: '1 change',
     );
     return '$_temp0';
   }
@@ -6621,23 +6324,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get liveInspectorRelative => 'relative · the channels keep their spacing';
-
-  @override
   String liveSwitchHold(String name) {
     return 'Hold 2 s: recall “$name”';
   }
 
   @override
   String liveSceneSince(String time) {
-    return 'active since $time';
+    return 'since $time';
   }
 
   @override
   String get sceneDiffNone => 'same as now';
-
-  @override
-  String get liveSwitchNoScenes => 'No scenes yet. Save them on the Scenes page.';
 
   @override
   String liveSwitchSkipped(int count, String names) {
@@ -6701,9 +6398,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get liveSwitchFooter => 'See the differences first under Scenes. Esc cancels.';
-
-  @override
   String get liveFaderScale => 'Level dB';
 
   @override
@@ -6760,10 +6454,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '“$name” recalled and checked in $_temp0';
   }
-
-  @override
-  String get sceneUpdateHint =>
-      '“Update” overwrites the active scene with the current state, in the show and in the amps. “…”: rename, delete.';
 
   @override
   String get sceneColScene => 'Scene';
@@ -6834,11 +6524,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count memory slots free.',
-      one: '1 memory slot free.',
-      zero: 'No memory slot free.',
+      other: '$count memory slots free',
+      one: '1 memory slot free',
+      zero: 'No memory slot free',
     );
-    return '$_temp0 New scenes take a slot that is free in every amp; scenes from other software stay untouched.';
+    return '$_temp0';
   }
 
   @override
@@ -7036,10 +6726,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKeepScreenOn => 'Keep the screen on while a show is open';
 
   @override
-  String get settingsKeepScreenOnHint =>
-      'Otherwise the iPad goes to sleep in the middle of the show';
-
-  @override
   String get settingsAmpNetwork => 'Network for the amps';
 
   @override
@@ -7071,9 +6757,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netKindEthernet => 'Ethernet';
-
-  @override
-  String get settingsManualIps => 'Manual IP addresses';
 
   @override
   String get settingsLockSection => 'Operating lock';
@@ -7117,12 +6800,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLibrary => 'Library';
 
   @override
-  String get settingsLibraryHintComputer => 'On this computer';
-
-  @override
-  String get settingsLibraryHintIpad => 'On this iPad';
-
-  @override
   String settingsLibraryCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7135,9 +6812,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTransfer => 'Transfer';
-
-  @override
-  String get settingsTransferHint => 'For example from the Mac to the iPad';
 
   @override
   String get settingsExport => 'Export …';
@@ -7216,4 +6890,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetLibraryManageTitle => 'Speaker presets';
+
+  @override
+  String get outputModeUnverified =>
+      'Only Low-Z is proven. 70 V and 100 V are not yet checked on an amp.';
+
+  @override
+  String get outputMeasuredInfo =>
+      'Estimated from voltage and current. Music and resonances move the value; only clear misfits turn orange.';
+
+  @override
+  String get peakLimiterUnchecked => 'Peak limiter not checked';
+
+  @override
+  String get groupRelativeInfo =>
+      'Relative: the fader moves every channel by the same step, their differences stay.';
+
+  @override
+  String get keyCtrl => 'Ctrl';
+
+  @override
+  String get keyShift => 'Shift';
 }

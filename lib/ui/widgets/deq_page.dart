@@ -76,8 +76,6 @@ class DeqPage extends StatelessWidget {
     );
 
     final card = PageCard(
-      title: l10n.blockDynamicEq,
-      trailing: const UnconfirmedMarker(),
       children: [
         Row(
           children: [
@@ -111,15 +109,9 @@ class DeqPage extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpace.m),
-        Text(
-          l10n.deqReadTitle,
-          style: AppText.label.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600),
-        ),
         fact(l10n.deqBandsLabel, '${DeviceParameter.deqBandCount}'),
         fact(l10n.deqCrossoversLabel, crossovers, unverified: true),
         fact(l10n.deqCurveLabel, l10n.deqCurveUnknown, unverified: true),
-        Divider(height: AppSpace.l, color: t.borderHairline),
-        PageNote(l10n.deqUnverifiedNote, level: StatusLevel.unverified),
       ],
     );
 
@@ -130,16 +122,9 @@ class DeqPage extends StatelessWidget {
           title: l10n.blockDynamicEq,
           summary: byp == null ? '–' : (on ? l10n.deqSummaryOn : l10n.valueOff),
           summaryColor: on ? t.deviating : null,
+          unverified: l10n.deqUnverifiedNote,
         ),
-        PageColumns(
-          main: card,
-          side: [
-            PageNote(l10n.deqNoteFactory),
-            PageNote(l10n.deqNoteOff),
-            if (on) PageNote(l10n.deqNoteProblems),
-            if (!unconfirmed) PageNote(l10n.deqNoteRaw),
-          ],
-        ),
+        card,
         if (unconfirmed) ...[
           const SizedBox(height: AppSpace.l),
           DynamicEqPanel(fleet: fleet, device: device, output: output, withToggle: false),

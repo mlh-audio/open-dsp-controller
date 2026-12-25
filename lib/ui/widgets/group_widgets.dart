@@ -505,7 +505,9 @@ String? pageConfirmation(BuildContext context, AppController c, Iterable<FleetDe
   final list = devices.where((d) => d.controllable).toList();
   if (list.isEmpty) return null;
   if (list.any((d) => d.health == FleetHealth.sending)) return l10n.pageSending;
-  if (list.any((d) => d.health == FleetHealth.deviating)) return l10n.pageDeviating;
+  final deviating = list.where((d) => d.health == FleetHealth.deviating);
+  if (deviating.any((d) => !d.onlyPeakUnverified)) return l10n.pageDeviating;
+  if (deviating.isNotEmpty) return l10n.peakLimiterUnchecked;
   DateTime? at;
   for (final d in list) {
     final x = d.confirmedAt;

@@ -213,13 +213,9 @@ class _ShowSyncDialogState extends State<ShowSyncDialog> {
                         ),
                       ],
               ),
-              if (send.isNotEmpty) ...[
+              if (dangers.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.xs),
-                Text(
-                  dangers.isEmpty ? l10n.syncHoldNote : l10n.syncHoldNoteDanger,
-                  key: AppKeys.syncHoldNote,
-                  style: small,
-                ),
+                Text(l10n.syncHoldNoteDanger, key: AppKeys.syncHoldNote, style: small),
               ],
             ],
           ),
@@ -349,12 +345,12 @@ class _ShowSyncDialogState extends State<ShowSyncDialog> {
                 const Expanded(child: SizedBox()),
                 SizedBox(
                   width: col,
-                  child: Text(l10n.syncColShow.toUpperCase(), style: head),
+                  child: Text(l10n.syncColShow, style: head),
                 ),
                 SizedBox(width: arrow),
                 SizedBox(
                   width: col,
-                  child: Text(l10n.syncColAmp.toUpperCase(), style: head),
+                  child: Text(l10n.syncColAmp, style: head),
                 ),
               ],
             ),

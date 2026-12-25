@@ -166,4 +166,24 @@ void main() {
     await _wait(h, c.scenes.recall(c.scenes.scenes.single.id), 10);
     expect(c.groups.group(tops.id)!.volumeOffsetDb, 0);
   });
+
+  testApp('waiting source changes wait again when the amp cannot take them', (h) async {
+    final c = h.controller;
+    final p = DeviceParameter.source(0);
+    final now = h.device(_a1).value(p)! as int;
+    c.pendingImports.collect(h.device(_a1), p, now == 0 ? 1 : 0);
+    expect(c.pendingImports.count(_a1, 0), 1);
+    h.demo.setScenario(_a1, const DemoScenario(DemoScenarioKind.offline));
+    await h.settle(const Duration(seconds: 5));
+    expect(await _wait(h, c.pendingImports.send(c.fleet!, _a1, 0)), isNull);
+    expect(c.pendingImports.count(_a1, 0), 1);
+  });
+
+  testApp('the mute bar counts outputs that are loud again', (h) async {
+    final c = h.controller;
+    await _wait(h, c.muteAll());
+    expect(find.textContaining('loud again'), findsNothing);
+    await _wait(h, c.fleet!.setOutputMute(_a1, 0, false));
+    expect(find.textContaining('1 output loud again'), findsOneWidget);
+  });
 }
