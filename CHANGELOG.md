@@ -8,6 +8,34 @@ tags start with that release.
 
 ## [Unreleased]
 
+### E2: single commands instead of a full import (older platform)
+
+Emulator analysis E2 (Dec 2026, report outside the repository): the older
+platform's firmware takes single commands for source, analog input, source
+matching, source and speaker names, rotary lock and bridge, with the same
+state bytes, DSP words and EEPROM bytes as a full import of the same value.
+A full import rewrites the whole DSP state (about a second with read-back,
+all peak limiters rewritten); these changes no longer need one.
+
+#### Changed
+- v118: source (11), analog input (79), source matching (62), names (77),
+  rotary lock (17) and bridge (50) are written by verified single commands.
+  Bridge (50) also on the newer platform. The UI still only shows the
+  bridge (meaning of 0/1 to be confirmed on a device).
+- v118: the input priorities and the source "Automatisch" are no longer
+  offered (the firmware stores the priorities but never reads them). The
+  Quelle page has no "An Amp senden" bar any more; every change is sent at
+  once on both platforms.
+- The scene name is read only (the firmware sets it on recall).
+- The built-in simulated amp models the v118 single commands and keeps its
+  rotary lock byte on import, like the v118 emulator.
+
+#### Fixed
+- E2E-3: the rotary lock can be set on v118 (it was shown as read only,
+  because the firmware does not take it from an import).
+- E2E-7: after an import or FIR transfer the amp is controllable at once,
+  not only after the next heartbeat.
+
 ### Bug hunt and calmer pages
 
 #### Fixed
@@ -26,7 +54,6 @@ tags start with that release.
   an unrelated new group.
 - Bridge state was shown the wrong way round: the amp stores 0 for bridged
   and 1 for stereo (seen in the vendor software, not yet checked on an amp).
-- Waiting source changes wait again if the amp could not take them.
 - A peak limiter that could not be checked reads "Peak-Limiter nicht
   geprüft" instead of "Werte weichen ab".
 - Group page no longer overflows in a narrow window; cut texts on the

@@ -390,12 +390,11 @@ void main() {
       expect(h.tester.widget<OutlinedButton>(find.byKey(AppKeys.identify(older))).enabled, isFalse);
       expect(find.byKey(AppKeys.deviceSerial(older)), findsNothing);
       final amp = h.demo.amp(older);
-      // Rotary lock: shown as read, not offered on this platform (E2E-3).
-      final lockBefore = DeviceParameter.rotaryLock.decode(amp.image);
+      // Rotary lock: single command 17 on this platform too (E2, E2E-3).
+      final lockBefore = DeviceParameter.rotaryLock.decode(amp.image) as bool;
       await h.tap(find.byKey(AppKeys.rotaryLock(older)));
       await h.settle(const Duration(seconds: 3));
-      expect(DeviceParameter.rotaryLock.decode(amp.image), lockBefore);
-      expect(find.bySemanticsLabel(RegExp('can only be switched on the amp')), findsWidgets);
+      expect(DeviceParameter.rotaryLock.decode(amp.image), !lockBefore);
       // Standby: always a 2 s hold (DECISIONS 5), the outputs with signal
       // named.
       await h.tap(find.byKey(AppKeys.deviceStandby(older)));

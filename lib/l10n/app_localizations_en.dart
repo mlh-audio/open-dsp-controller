@@ -629,10 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get readOnlyPriorities =>
-      'The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.';
-
-  @override
   String get matrixHint =>
       'Select a cell to adjust it. A double click or long press switches the route on or off.';
 
@@ -2218,12 +2214,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rotaryLock => 'Rotary lock';
-
-  @override
-  String get rotaryLockImportNote => 'Switching may interrupt the sound for about 1 second.';
-
-  @override
-  String get rotaryLockNotTaken => 'With this firmware the lock can only be switched on the amp.';
 
   @override
   String ampField(String amp, String field) {
@@ -4996,26 +4986,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gainMatchIntro =>
       'Matches level and delay of the sources so nothing jumps when switching.';
-
-  @override
-  String pendingChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changes not sent yet.',
-      one: '1 change not sent yet.',
-    );
-    return '$_temp0 Sending can interrupt the sound for about 1 second.';
-  }
-
-  @override
-  String get pendingMarker => 'not sent yet';
-
-  @override
-  String get pendingDiscard => 'Discard';
-
-  @override
-  String get pendingSend => 'Send to amp';
 
   @override
   String namesAnd(String first, String last) {

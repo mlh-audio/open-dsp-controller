@@ -425,7 +425,6 @@
       }
     }
   },
-  "readOnlyPriorities": "The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.",
   "matrixHint": "Select a cell to adjust it. A double click or long press switches the route on or off.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
@@ -1215,8 +1214,6 @@
   "deqKnee": "Knee",
   "deviceSegment": "Amp",
   "rotaryLock": "Rotary lock",
-  "rotaryLockImportNote": "Switching may interrupt the sound for about 1 second.",
-  "rotaryLockNotTaken": "With this firmware the lock can only be switched on the amp.",
   "ampField": "{amp} {field}",
   "@ampField": {
     "placeholders": {
@@ -3443,17 +3440,6 @@
   "failoverIntroActive": "If the active source drops below the threshold, the amp switches to the next one in line.",
   "failoverIntroInactive": "Only with connection “Automatic”.",
   "gainMatchIntro": "Matches level and delay of the sources so nothing jumps when switching.",
-  "pendingChanges": "{count, plural, =1{1 change not sent yet.} other{{count} changes not sent yet.}} Sending can interrupt the sound for about 1 second.",
-  "@pendingChanges": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "pendingMarker": "not sent yet",
-  "pendingDiscard": "Discard",
-  "pendingSend": "Send to amp",
   "namesAnd": "{first} and {last}",
   "@namesAnd": {
     "placeholders": {

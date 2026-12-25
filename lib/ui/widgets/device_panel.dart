@@ -487,7 +487,6 @@ class _DevicePanelState extends State<DevicePanel> {
     final fleet = widget.fleet;
     final host = d.host;
     final lock = DeviceParameter.rotaryLock;
-    final lockBlock = d.writeBlock(lock);
     final standby = d.standby;
     final canStandby = d.canWrite(DeviceParameter.standby) && !_offline && standby != null;
     final sending = d.stateOf(DeviceParameter.standby) == ParameterSyncState.sending;
@@ -526,18 +525,12 @@ class _DevicePanelState extends State<DevicePanel> {
                     ),
                     const SizedBox(width: 4),
                     ParameterStateGlyph(d.stateOf(lock)),
-                    if (lockBlock == WriteBlock.notTakenByImport) ...[
-                      const SizedBox(width: 4),
-                      InfoTip(l10n.rotaryLockNotTaken),
-                    ],
                   ],
                 ),
               );
             },
           ),
         ),
-        if (lockBlock == null && d.parameters?.writePathOf(lock) == WritePath.stateImport)
-          AmpNote(l10n.rotaryLockImportNote),
         AmpRow(
           label: l10n.standby,
           child: Wrap(
