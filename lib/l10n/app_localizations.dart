@@ -10875,6 +10875,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The level rises from {now} to {next} dB.'**
   String presetLevelRises(String now, String next);
+
+  /// No description provided for @menuBarShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get menuBarShow;
+
+  /// No description provided for @menuBarEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get menuBarEdit;
+
+  /// No description provided for @menuBarView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get menuBarView;
+
+  /// No description provided for @menuBarAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Amp'**
+  String get menuBarAmp;
+
+  /// No description provided for @menuBarControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Control'**
+  String get menuBarControl;
+
+  /// No description provided for @menuBarWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get menuBarWindow;
+
+  /// No description provided for @menuBarHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get menuBarHelp;
+
+  /// No description provided for @menuAboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About Open DSP Controller'**
+  String get menuAboutApp;
+
+  /// No description provided for @menuSettingsItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings …'**
+  String get menuSettingsItem;
+
+  /// No description provided for @menuBarOpenShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open show …'**
+  String get menuBarOpenShow;
+
+  /// No description provided for @menuBarSaveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as …'**
+  String get menuBarSaveAs;
+
+  /// No description provided for @menuBarDifferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Review differences …'**
+  String get menuBarDifferences;
+
+  /// No description provided for @menuBarQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get menuBarQuit;
+
+  /// No description provided for @menuBarUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get menuBarUndo;
+
+  /// No description provided for @menuBarRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get menuBarRedo;
+
+  /// No description provided for @menuBarCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get menuBarCut;
+
+  /// No description provided for @menuBarCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get menuBarCopy;
+
+  /// No description provided for @menuBarPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get menuBarPaste;
+
+  /// No description provided for @menuBarSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get menuBarSelectAll;
+
+  /// No description provided for @menuBarCopyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy channel values'**
+  String get menuBarCopyChannel;
+
+  /// No description provided for @menuBarPasteChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste channel values …'**
+  String get menuBarPasteChannel;
+
+  /// No description provided for @menuBarSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar'**
+  String get menuBarSidebar;
+
+  /// No description provided for @menuBarInspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspector'**
+  String get menuBarInspector;
+
+  /// No description provided for @menuBarLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get menuBarLog;
+
+  /// No description provided for @menuBarProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get menuBarProblems;
+
+  /// No description provided for @menuBarFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get menuBarFullScreen;
+
+  /// No description provided for @menuBarFindAmps.
+  ///
+  /// In en, this message translates to:
+  /// **'Find amps on the network …'**
+  String get menuBarFindAmps;
+
+  /// No description provided for @menuBarAddIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by IP address …'**
+  String get menuBarAddIp;
+
+  /// No description provided for @menuBarReadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again from the amp'**
+  String get menuBarReadAgain;
+
+  /// No description provided for @menuBarNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Change network …'**
+  String get menuBarNetwork;
+
+  /// No description provided for @menuBarImportSd.
+  ///
+  /// In en, this message translates to:
+  /// **'Import .sd file …'**
+  String get menuBarImportSd;
+
+  /// No description provided for @menuBarExportSd.
+  ///
+  /// In en, this message translates to:
+  /// **'Export .sd file …'**
+  String get menuBarExportSd;
+
+  /// No description provided for @menuBarSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory slots in the amp …'**
+  String get menuBarSlots;
+
+  /// No description provided for @menuBarAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign another amp …'**
+  String get menuBarAssign;
+
+  /// No description provided for @menuBarMuteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute all …'**
+  String get menuBarMuteAll;
+
+  /// No description provided for @menuBarRestoreMutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore mutes …'**
+  String get menuBarRestoreMutes;
+
+  /// No description provided for @menuBarRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall scene'**
+  String get menuBarRecall;
+
+  /// No description provided for @menuBarRecallItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} …'**
+  String menuBarRecallItem(String name);
+
+  /// No description provided for @menuBarUpdateScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Update active scene …'**
+  String get menuBarUpdateScene;
+
+  /// No description provided for @menuBarNewScene.
+  ///
+  /// In en, this message translates to:
+  /// **'New scene …'**
+  String get menuBarNewScene;
+
+  /// No description provided for @menuBarLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked (view only)'**
+  String get menuBarLocked;
+
+  /// No description provided for @menuBarDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Save diagnostic file'**
+  String get menuBarDiagnostics;
+
+  /// No description provided for @menuBarLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get menuBarLicences;
+
+  /// No description provided for @showAllSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is saved'**
+  String get showAllSaved;
+
+  /// No description provided for @restoreMutesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the mutes?'**
+  String get restoreMutesTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -438,7 +438,9 @@ class _SceneRow extends StatelessWidget {
                       child: FilledButton.tonal(
                         key: AppKeys.sceneUpdate(scene.id),
                         style: buttonStyle,
-                        onPressed: enabled ? () => _update(context) : null,
+                        onPressed: enabled
+                            ? () => updateSceneWithDialog(context, controller, scene)
+                            : null,
                         child: Text(l10n.sceneUpdate, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                     )
@@ -493,43 +495,6 @@ class _SceneRow extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _update(BuildContext context) async {
-    final l10n = context.l10n;
-    final scenes = controller.scenes;
-    final overwrites = scenes.overwrites(sceneId: scene.id);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AppDialog(
-        title: Text(l10n.sceneUpdateTitle(scene.name)),
-        content: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.sceneUpdateBody),
-              if (overwrites.isNotEmpty) ...[
-                const SizedBox(height: AppSpace.m),
-                _Overwrites(overwrites),
-              ],
-              const SizedBox(height: AppSpace.m),
-              _PowerWarning(),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
-            key: AppKeys.sceneUpdateConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.sceneUpdate),
-          ),
-        ],
-      ),
-    );
-    if (ok ?? false) await scenes.update(scene.id);
   }
 
   Future<void> _rename(BuildContext context) async {
@@ -606,6 +571,48 @@ class _PowerWarning extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Asks, then writes the amps' current state into [scene].
+Future<void> updateSceneWithDialog(
+  BuildContext context,
+  AppController controller,
+  ShowScene scene,
+) async {
+  final l10n = context.l10n;
+  final scenes = controller.scenes;
+  final overwrites = scenes.overwrites(sceneId: scene.id);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AppDialog(
+      title: Text(l10n.sceneUpdateTitle(scene.name)),
+      content: SizedBox(
+        width: 400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.sceneUpdateBody),
+            if (overwrites.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.m),
+              _Overwrites(overwrites),
+            ],
+            const SizedBox(height: AppSpace.m),
+            _PowerWarning(),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+        FilledButton(
+          key: AppKeys.sceneUpdateConfirm,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.sceneUpdate),
+        ),
+      ],
+    ),
+  );
+  if (ok ?? false) await scenes.update(scene.id);
 }
 
 /// Asks for a scene name and stores the current state as a new scene.

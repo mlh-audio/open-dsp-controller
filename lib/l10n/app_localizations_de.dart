@@ -7088,4 +7088,141 @@ class AppLocalizationsDe extends AppLocalizations {
   String presetLevelRises(String now, String next) {
     return 'Der Pegel steigt von $now auf $next dB.';
   }
+
+  @override
+  String get menuBarShow => 'Show';
+
+  @override
+  String get menuBarEdit => 'Bearbeiten';
+
+  @override
+  String get menuBarView => 'Ansicht';
+
+  @override
+  String get menuBarAmp => 'Amp';
+
+  @override
+  String get menuBarControl => 'Steuerung';
+
+  @override
+  String get menuBarWindow => 'Fenster';
+
+  @override
+  String get menuBarHelp => 'Hilfe';
+
+  @override
+  String get menuAboutApp => 'Über Open DSP Controller';
+
+  @override
+  String get menuSettingsItem => 'Einstellungen …';
+
+  @override
+  String get menuBarOpenShow => 'Show öffnen …';
+
+  @override
+  String get menuBarSaveAs => 'Speichern unter …';
+
+  @override
+  String get menuBarDifferences => 'Unterschiede ansehen …';
+
+  @override
+  String get menuBarQuit => 'Beenden';
+
+  @override
+  String get menuBarUndo => 'Widerrufen';
+
+  @override
+  String get menuBarRedo => 'Wiederholen';
+
+  @override
+  String get menuBarCut => 'Ausschneiden';
+
+  @override
+  String get menuBarCopy => 'Kopieren';
+
+  @override
+  String get menuBarPaste => 'Einfügen';
+
+  @override
+  String get menuBarSelectAll => 'Alles auswählen';
+
+  @override
+  String get menuBarCopyChannel => 'Kanal-Werte kopieren';
+
+  @override
+  String get menuBarPasteChannel => 'Kanal-Werte einfügen …';
+
+  @override
+  String get menuBarSidebar => 'Seitenleiste';
+
+  @override
+  String get menuBarInspector => 'Inspector';
+
+  @override
+  String get menuBarLog => 'Protokoll';
+
+  @override
+  String get menuBarProblems => 'Probleme';
+
+  @override
+  String get menuBarFullScreen => 'Vollbild';
+
+  @override
+  String get menuBarFindAmps => 'Amps im Netzwerk suchen …';
+
+  @override
+  String get menuBarAddIp => 'Per IP-Adresse hinzufügen …';
+
+  @override
+  String get menuBarReadAgain => 'Vom Amp neu lesen';
+
+  @override
+  String get menuBarNetwork => 'Netzwerk ändern …';
+
+  @override
+  String get menuBarImportSd => '.sd-Datei importieren …';
+
+  @override
+  String get menuBarExportSd => '.sd-Datei exportieren …';
+
+  @override
+  String get menuBarSlots => 'Speicherplätze im Amp …';
+
+  @override
+  String get menuBarAssign => 'Anderen Amp zuordnen …';
+
+  @override
+  String get menuBarMuteAll => 'Alle stummschalten …';
+
+  @override
+  String get menuBarRestoreMutes => 'Stummschaltung wiederherstellen …';
+
+  @override
+  String get menuBarRecall => 'Szene abrufen';
+
+  @override
+  String menuBarRecallItem(String name) {
+    return '$name …';
+  }
+
+  @override
+  String get menuBarUpdateScene => 'Aktive Szene aktualisieren …';
+
+  @override
+  String get menuBarNewScene => 'Neue Szene …';
+
+  @override
+  String get menuBarLocked => 'Gesperrt (nur ansehen)';
+
+  @override
+  String get menuBarDiagnostics => 'Diagnosedatei speichern';
+
+  @override
+  String get menuBarLicences => 'Lizenzen';
+
+  @override
+  String get showAllSaved => 'Alles ist gespeichert';
+
+  @override
+  String get restoreMutesTitle => 'Stummschaltung wiederherstellen?';
 }

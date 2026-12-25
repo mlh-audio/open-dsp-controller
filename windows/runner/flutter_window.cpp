@@ -140,10 +140,15 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(), "open_dsp/system",
       &flutter::StandardMethodCodec::GetInstance());
   system_channel_->SetMethodCallHandler(
-      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
          std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
         if (call.method_name() == "interfaces") {
           result->Success(flutter::EncodableValue(NetworkInterfaces()));
+          return;
+        }
+        if (call.method_name() == "toggleFullScreen") {
+          ToggleFullScreen();
+          result->Success();
           return;
         }
         result->NotImplemented();
@@ -162,6 +167,33 @@ bool FlutterWindow::OnCreate() {
   flutter_controller_->ForceRedraw();
 
   return true;
+}
+
+void FlutterWindow::ToggleFullScreen() {
+  HWND window = GetHandle();
+  if (window == nullptr) {
+    return;
+  }
+  if (full_screen_) {
+    full_screen_ = false;
+    ::SetWindowLongPtr(window, GWL_STYLE, windowed_style_);
+    ::SetWindowPlacement(window, &windowed_placement_);
+    ::SetWindowPos(window, nullptr, 0, 0, 0, 0,
+                   SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+    return;
+  }
+  MONITORINFO monitor = {sizeof(MONITORINFO)};
+  if (!::GetWindowPlacement(window, &windowed_placement_) ||
+      !::GetMonitorInfo(::MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) {
+    return;
+  }
+  full_screen_ = true;
+  windowed_style_ = ::GetWindowLongPtr(window, GWL_STYLE);
+  ::SetWindowLongPtr(window, GWL_STYLE, windowed_style_ & ~WS_OVERLAPPEDWINDOW);
+  ::SetWindowPos(window, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top,
+                 monitor.rcMonitor.right - monitor.rcMonitor.left,
+                 monitor.rcMonitor.bottom - monitor.rcMonitor.top,
+                 SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
 }
 
 void FlutterWindow::OnDropFiles(HDROP drop) {

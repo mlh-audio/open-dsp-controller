@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_controller.dart';
 import '../app/event_log.dart' show LogSubject;
 import '../app/undo_danger.dart';
 import '../core/core.dart' show ShowGroup;
+import 'app_menus.dart';
 import 'keys.dart';
 import 'l10n_ext.dart';
 import 'log_texts.dart';
@@ -50,10 +50,16 @@ typedef ShellWorkspace = ({String host, WorkspaceChannel channel, ChainBlock blo
 /// windows put the sidebar into a drawer and the inspector into a bottom
 /// sheet. Mode frame, UI lock and event log as before.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.controller, this.initial = ShellDestination.overview});
+  const AppShell({
+    super.key,
+    required this.controller,
+    this.initial = ShellDestination.overview,
+    this.menuBar = AppMenuBar.none,
+  });
 
   final AppController controller;
   final ShellDestination initial;
+  final AppMenuBar menuBar;
 
   /// Narrower than this: the sidebar becomes a drawer.
   static const double sidebarBreakpoint = 720;
@@ -137,6 +143,40 @@ class AppShellState extends State<AppShell> {
 
   /// Opens the full event log (problem list footer).
   void openLog() => logOpen.value = true;
+
+  // -- For the menus (app_menus.dart) ------------------------------------------
+
+  /// A dialog or another page lies over the shell.
+  bool get covered => _covered;
+  bool _covered = false;
+
+  /// Wide windows can hide the sidebar (⌃⌘S); narrow ones open the drawer.
+  bool get sidebarShown => _wide && _sidebarOpen;
+  bool _wide = true;
+  bool _sidebarOpen = true;
+
+  void toggleSidebar() {
+    if (_wide) {
+      setState(() => _sidebarOpen = !_sidebarOpen);
+    } else {
+      final s = _scaffoldKey.currentState;
+      (s?.isDrawerOpen ?? false) ? s!.closeDrawer() : s?.openDrawer();
+    }
+  }
+
+  /// This page has the inspector button, and the inspector is open.
+  bool get hasInspector => _hasInspector;
+  bool _hasInspector = false;
+  bool _docked = false;
+  bool get inspectorShown => _hasInspector && _docked && _inspectorOpen;
+  void toggleInspectorHere() => toggleInspector(_docked);
+
+  final MenuController _problemMenu = MenuController();
+  void toggleProblems() => _problemMenu.isOpen ? _problemMenu.close() : _problemMenu.open();
+
+  /// The settings page; without a show the one of the start screen.
+  void openSettings() =>
+      _c.show == null ? openStartSettings(context, _c) : go(ShellDestination.settings);
 
   bool _syncOpen = false;
 
@@ -456,10 +496,15 @@ class AppShellState extends State<AppShell> {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= AppShell.sidebarBreakpoint;
     final docked = width >= AppShell.inspectorBreakpoint;
+    _covered = !(ModalRoute.isCurrentOf(context) ?? true);
+    _wide = wide;
+    _docked = docked;
+    final sidebarShown = this.sidebarShown;
     final show = _c.show;
     if (show == null) {
       _showId = null;
-      return StartScreen(controller: _c);
+      _hasInspector = false;
+      return _withMenus(StartScreen(controller: _c));
     }
     if (show.id != _showId) {
       _showId = show.id;
@@ -670,19 +715,21 @@ class AppShellState extends State<AppShell> {
         _destination != ShellDestination.groups &&
         _destination != ShellDestination.scenes &&
         _destination != ShellDestination.settings;
+    _hasInspector = hasInspector;
     final topBar = TopBar(
       controller: _c,
+      problemMenu: _problemMenu,
       title: _title(context),
       subtitle: _subtitle(context),
       onBack: ws == null ? null : () => go(ShellDestination.overview),
-      onMenu: wide ? null : () => _scaffoldKey.currentState?.openDrawer(),
+      onMenu: sidebarShown ? null : toggleSidebar,
       inspectorOpen: docked && _inspectorOpen,
       // Amp pages have the channel bar instead (design v4); the iPad
       // overview opens its inspector by a tap on a channel.
       onToggleInspector: hasInspector ? () => toggleInspector(docked) : null,
       onSettings: () => go(ShellDestination.settings),
       // Without the sidebar the mode label sits next to the title.
-      showModeBadge: !wide,
+      showModeBadge: !sidebarShown,
       onAbout: () => AboutScreen.open(context),
       onJump: jumpTo,
       onOpenLog: openLog,
@@ -717,48 +764,13 @@ class AppShellState extends State<AppShell> {
       ],
     );
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.comma, meta: true): () =>
-            go(ShellDestination.settings),
-        const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
-            go(ShellDestination.settings),
-        // Undo / redo of the app's writes; text fields keep their own.
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () => runUndo(context, true),
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () => runUndo(context, true),
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): () =>
-            runUndo(context, false),
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): () =>
-            runUndo(context, false),
-        const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
-            runUndo(context, false),
-        // Operating lock (DECISIONS 13): ⌘L Betrieb, ⌥⌘L Gesperrt; only
-        // towards stricter, back to Bearbeiten is the 2 s hold.
-        const SingleActivator(LogicalKeyboardKey.keyL, meta: true): () =>
-            _stricter(OperatingLevel.operate),
-        const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
-            _stricter(OperatingLevel.operate),
-        const SingleActivator(LogicalKeyboardKey.keyL, meta: true, alt: true): () =>
-            _stricter(OperatingLevel.locked),
-        const SingleActivator(LogicalKeyboardKey.keyL, control: true, alt: true): () =>
-            _stricter(OperatingLevel.locked),
-        // The log (design v4 9): ⇧⌘L opens and closes it.
-        const SingleActivator(LogicalKeyboardKey.keyL, meta: true, shift: true): () =>
-            logOpen.value = !logOpen.value,
-        const SingleActivator(LogicalKeyboardKey.keyL, control: true, shift: true): () =>
-            logOpen.value = !logOpen.value,
-        // Mute all (⇧⌘M) never mutes directly: it opens the 1 s hold.
-        const SingleActivator(LogicalKeyboardKey.keyM, meta: true, shift: true): () =>
-            MuteAllButton.openHoldDialog(context, _c),
-        const SingleActivator(LogicalKeyboardKey.keyM, control: true, shift: true): () =>
-            MuteAllButton.openHoldDialog(context, _c),
-      },
-      child: Focus(
+    return _withMenus(
+      Focus(
         autofocus: true,
         child: Scaffold(
           key: _scaffoldKey,
           drawer: wide ? null : Drawer(width: Sidebar.width, child: sidebar),
-          body: wide
+          body: sidebarShown
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -773,9 +785,17 @@ class AppShellState extends State<AppShell> {
     );
   }
 
-  void _stricter(OperatingLevel l) {
-    if (l.index > _c.level.index) _c.setLevel(l);
-  }
+  /// The menus and shortcuts (DECISIONS 13) around the page.
+  Widget _withMenus(Widget child) => ListenableBuilder(
+    listenable: Listenable.merge([logOpen, _c.clipboard]),
+    child: child,
+    builder: (_, child) => AppMenuHost(
+      menus: buildAppMenus(context, this, mac: widget.menuBar == AppMenuBar.system),
+      bar: widget.menuBar,
+      covered: _covered,
+      child: child!,
+    ),
+  );
 
   /// Operating lock over a part of the window (DECISIONS 10): Betrieb lets
   /// level, mute and scene recall through ([OperateAllowed]), Gesperrt

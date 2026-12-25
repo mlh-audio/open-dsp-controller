@@ -43,9 +43,11 @@ class ProblemCounter extends StatelessWidget {
     required this.onJump,
     required this.onOpenLog,
     this.compact = false,
+    this.menu,
   });
 
   final AppController controller;
+  final MenuController? menu;
 
   /// Narrow top bar: glyph and number only.
   final bool compact;
@@ -71,6 +73,7 @@ class ProblemCounter extends StatelessWidget {
             : l10n.problemsNoneShort;
         final touch = TouchLayout.of(context);
         return MenuAnchor(
+          controller: menu,
           alignmentOffset: const Offset(0, 6),
           onOpen: () => center.setLooking(true),
           onClose: () => center.setLooking(false),

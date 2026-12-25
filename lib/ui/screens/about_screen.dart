@@ -13,6 +13,16 @@ class AboutScreen extends StatelessWidget {
   static Future<void> open(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
 
+  static void openLicences(BuildContext context) {
+    final l10n = context.l10n;
+    showLicensePage(
+      context: context,
+      applicationName: l10n.appTitle,
+      applicationVersion: l10n.aboutVersion(appVersion, appBuild),
+      applicationLegalese: l10n.aboutCopyright(copyrightYear, copyrightHolder),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
@@ -60,12 +70,7 @@ class AboutScreen extends StatelessWidget {
               label: Text(l10n.aboutLicences),
               // Flutter's licence page lists every registered licence: the
               // SDK, the packages and the bundled fonts (NOTICE).
-              onPressed: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appTitle,
-                applicationVersion: version,
-                applicationLegalese: legalese,
-              ),
+              onPressed: () => openLicences(context),
             ),
           ),
         ],

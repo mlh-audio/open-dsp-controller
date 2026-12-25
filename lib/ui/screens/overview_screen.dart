@@ -1084,6 +1084,104 @@ class _AmpHeader extends StatelessWidget {
 String _hm(BuildContext context, DateTime t) =>
     DateFormat.Hm(Localizations.localeOf(context).toLanguageTag()).format(t);
 
+Future<void> renameAmpWithDialog(
+  BuildContext context,
+  AppController controller,
+  FleetDevice device,
+) async {
+  final l10n = context.l10n;
+  final name = await TextEntryDialog.open(
+    context,
+    TextEntryDialog(
+      title: l10n.renameAmpTitle,
+      label: l10n.ampNameLabel,
+      confirm: l10n.renameShowConfirm,
+      initial: device.displayName,
+      fieldKey: AppKeys.renameAmpField,
+      confirmKey: AppKeys.renameAmpConfirm,
+    ),
+  );
+  if (name != null) controller.renameAmp(device.host, name);
+}
+
+Future<void> changeLocationWithDialog(
+  BuildContext context,
+  AppController controller,
+  FleetDevice device,
+) async {
+  final l10n = context.l10n;
+  final v = await TextEntryDialog.open(
+    context,
+    TextEntryDialog(
+      title: l10n.locationTitle,
+      label: l10n.locationLabel,
+      hint: l10n.locationHint,
+      confirm: l10n.save,
+      initial: controller.locationOf(device.host),
+      allowEmpty: true,
+      fieldKey: AppKeys.locationField,
+      confirmKey: AppKeys.locationConfirm,
+    ),
+  );
+  if (v != null) controller.setAmpLocation(device.host, v);
+}
+
+/// "Aus der Show entfernen" (DECISIONS 16, mac_60f): what the show
+/// loses, nothing changes on the amp, one undo step brings it back, so a
+/// normal blue button (no red, no hold).
+Future<void> removeAmpWithDialog(
+  BuildContext context,
+  AppController controller,
+  FleetDevice device,
+) async {
+  final l10n = context.l10n;
+  final preview = controller.removalPreview(device.host);
+  final platform = Theme.of(context).platform;
+  final mac = platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
+  final groups = [
+    for (final (i, e) in preview.groups.entries.indexed)
+      i == 0 ? l10n.ampRemoveGroupFirst(e.key, e.value) : l10n.ampRemoveGroupMore(e.key, e.value),
+  ];
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => TouchButtons(
+      child: AppDialog(
+        key: AppKeys.removeHostDialog,
+        title: Text(l10n.removeAmpTitle(device.displayName)),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.ampRemoveIntro),
+              const SizedBox(height: AppSpace.s),
+              _RemoveLine(l10n.ampRemoveChannels(DeviceParameter.channelCount)),
+              if (groups.isNotEmpty) _RemoveLine(l10n.ampRemoveGroups(groups.join(', '))),
+              if (preview.scenes.isNotEmpty) _RemoveLine(l10n.ampRemoveScenes(device.displayName)),
+              const SizedBox(height: AppSpace.s),
+              Text(l10n.ampRemoveUndo(mac ? '⌘Z' : '${l10n.keyCtrl}+Z')),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(
+            key: AppKeys.removeHostConfirm,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.removeAmpConfirm),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok ?? false) controller.removeManualHost(device.host);
+}
+
+/// Standby on or off for the amp, with the 2 s hold.
+Future<void> openStandbyDialog(BuildContext context, AppController c, FleetDevice d) =>
+    _StandbyDialog.open(context, c, d);
+
 /// The amp's "…" menu (mockup mac_01g).
 class _AmpMenu extends StatelessWidget {
   const _AmpMenu({
@@ -1097,89 +1195,6 @@ class _AmpMenu extends StatelessWidget {
   final FleetDevice device;
   final VoidCallback? onRemove;
   final OpenChannel? onOpenChannel;
-
-  Future<void> _rename(BuildContext context) async {
-    final l10n = context.l10n;
-    final name = await TextEntryDialog.open(
-      context,
-      TextEntryDialog(
-        title: l10n.renameAmpTitle,
-        label: l10n.ampNameLabel,
-        confirm: l10n.renameShowConfirm,
-        initial: device.displayName,
-        fieldKey: AppKeys.renameAmpField,
-        confirmKey: AppKeys.renameAmpConfirm,
-      ),
-    );
-    if (name != null) controller.renameAmp(device.host, name);
-  }
-
-  Future<void> _location(BuildContext context) async {
-    final l10n = context.l10n;
-    final v = await TextEntryDialog.open(
-      context,
-      TextEntryDialog(
-        title: l10n.locationTitle,
-        label: l10n.locationLabel,
-        hint: l10n.locationHint,
-        confirm: l10n.save,
-        initial: controller.locationOf(device.host),
-        allowEmpty: true,
-        fieldKey: AppKeys.locationField,
-        confirmKey: AppKeys.locationConfirm,
-      ),
-    );
-    if (v != null) controller.setAmpLocation(device.host, v);
-  }
-
-  /// "Aus der Show entfernen" (DECISIONS 16, mac_60f): what the show
-  /// loses, nothing changes on the amp, one undo step brings it back, so a
-  /// normal blue button (no red, no hold).
-  Future<void> _remove(BuildContext context) async {
-    final l10n = context.l10n;
-    final preview = controller.removalPreview(device.host);
-    final platform = Theme.of(context).platform;
-    final mac = platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
-    final groups = [
-      for (final (i, e) in preview.groups.entries.indexed)
-        i == 0 ? l10n.ampRemoveGroupFirst(e.key, e.value) : l10n.ampRemoveGroupMore(e.key, e.value),
-    ];
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => TouchButtons(
-        child: AppDialog(
-          key: AppKeys.removeHostDialog,
-          title: Text(l10n.removeAmpTitle(device.displayName)),
-          content: SizedBox(
-            width: 480,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.ampRemoveIntro),
-                const SizedBox(height: AppSpace.s),
-                _RemoveLine(l10n.ampRemoveChannels(DeviceParameter.channelCount)),
-                if (groups.isNotEmpty) _RemoveLine(l10n.ampRemoveGroups(groups.join(', '))),
-                if (preview.scenes.isNotEmpty)
-                  _RemoveLine(l10n.ampRemoveScenes(device.displayName)),
-                const SizedBox(height: AppSpace.s),
-                Text(l10n.ampRemoveUndo(mac ? '⌘Z' : '${l10n.keyCtrl}+Z')),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-            FilledButton(
-              key: AppKeys.removeHostConfirm,
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.removeAmpConfirm),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (ok ?? false) onRemove?.call();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1207,12 +1222,12 @@ class _AmpMenu extends StatelessWidget {
         ),
         MenuItemButton(
           key: AppKeys.ampMenuRename(device.host),
-          onPressed: readable ? () => _rename(context) : null,
+          onPressed: readable ? () => renameAmpWithDialog(context, controller, device) : null,
           child: Text(l10n.ampMenuRename),
         ),
         MenuItemButton(
           key: AppKeys.ampMenuLocation(device.host),
-          onPressed: readable ? () => _location(context) : null,
+          onPressed: readable ? () => changeLocationWithDialog(context, controller, device) : null,
           child: Text(l10n.ampMenuLocation),
         ),
         MenuItemButton(
@@ -1259,7 +1274,7 @@ class _AmpMenu extends StatelessWidget {
           const Divider(height: 1),
           MenuItemButton(
             key: AppKeys.removeHost(device.host),
-            onPressed: () => _remove(context),
+            onPressed: () => removeAmpWithDialog(context, controller, device),
             child: Text(l10n.ampMenuRemove, style: TextStyle(color: t.error)),
           ),
         ],

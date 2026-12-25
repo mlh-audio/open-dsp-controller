@@ -17,6 +17,8 @@ import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/app/show_library.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
+import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/app_menus.dart' show AppMenuBar;
 import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/widgets/block_chain.dart';
 
@@ -807,6 +809,30 @@ void main() {
       settings: settings,
       size: size,
     );
+
+    if (!TestSizes.isIpad(size)) {
+      // Windows only: macOS shows the same menus in its own menu bar.
+      testApp(
+        'menu bar $tag',
+        (h) async {
+          OpenDspApp.shellKey.currentState!.openDevice(DemoFleet.hosts[0]);
+          await h.settle(const Duration(seconds: 1));
+          for (final id in ['show', 'amp', 'control']) {
+            await h.tester.tap(find.byKey(AppKeys.menuBarItem(id)));
+            await h.settle(const Duration(milliseconds: 500));
+            await expectLater(
+              find.byType(Directionality).first,
+              matchesGoldenFile('goldens/menu_bar_${id}_$tag.png'),
+            );
+            await h.tester.tap(find.byKey(AppKeys.menuBarItem(id)));
+            await h.settle(const Duration(milliseconds: 500));
+          }
+        },
+        settings: settings,
+        size: size,
+        menuBar: AppMenuBar.window,
+      );
+    }
 
     testApp(
       'eq as fir $tag',

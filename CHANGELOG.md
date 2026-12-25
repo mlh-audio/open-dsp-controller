@@ -8,6 +8,25 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Menus and keyboard shortcuts
+
+- The menus Show, Edit, View, Amp, Control and Help: in the menu bar on macOS
+  (with the usual app and window entries) and as a bar at the top of the window
+  on Windows. What is not possible right now is grey, not hidden.
+- New shortcuts (macOS / Windows): new show ⌘N, open ⌘O, save ⌘S, save as
+  ⇧⌘S, close ⌘W, pages ⌘1 to ⌘3, sidebar ⌃⌘S / Ctrl+Alt+S, inspector ⌥⌘I,
+  problems ⌥⌘0, copy and paste channel values ⌥⌘C / ⌥⌘V, find amps ⇧⌘F,
+  read again ⌘R / F5, rename F2 (Windows), full screen ⌃⌘F / F11. On Windows
+  Ctrl takes the place of ⌘ and Alt of ⌥.
+- No shortcut changes the sound directly. "Restore mutes" in the menu asks with
+  the same 2 s hold as the red bar. Operate and Locked grey the entries that
+  the pages block, too.
+- While a text field has the focus, undo, copy and paste belong to the field,
+  and AltGr characters such as "}" are typed instead of running a shortcut. On
+  macOS only the ⌘ shortcuts are taken now, not the Ctrl ones.
+- The sidebar can be hidden on wide windows.
+- Settings from the macOS menu also open while no show is open.
+
 ### Speaker presets with level, delay and polarity
 
 - A speaker preset can carry the output's level, delay and polarity, for the

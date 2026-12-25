@@ -5362,5 +5362,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "menuBarShow": "Show",
+  "menuBarEdit": "Edit",
+  "menuBarView": "View",
+  "menuBarAmp": "Amp",
+  "menuBarControl": "Control",
+  "menuBarWindow": "Window",
+  "menuBarHelp": "Help",
+  "menuAboutApp": "About Open DSP Controller",
+  "menuSettingsItem": "Settings …",
+  "menuBarOpenShow": "Open show …",
+  "menuBarSaveAs": "Save as …",
+  "menuBarDifferences": "Review differences …",
+  "menuBarQuit": "Quit",
+  "menuBarUndo": "Undo",
+  "menuBarRedo": "Redo",
+  "menuBarCut": "Cut",
+  "menuBarCopy": "Copy",
+  "menuBarPaste": "Paste",
+  "menuBarSelectAll": "Select all",
+  "menuBarCopyChannel": "Copy channel values",
+  "menuBarPasteChannel": "Paste channel values …",
+  "menuBarSidebar": "Sidebar",
+  "menuBarInspector": "Inspector",
+  "menuBarLog": "Log",
+  "menuBarProblems": "Problems",
+  "menuBarFullScreen": "Full screen",
+  "menuBarFindAmps": "Find amps on the network …",
+  "menuBarAddIp": "Add by IP address …",
+  "menuBarReadAgain": "Read again from the amp",
+  "menuBarNetwork": "Change network …",
+  "menuBarImportSd": "Import .sd file …",
+  "menuBarExportSd": "Export .sd file …",
+  "menuBarSlots": "Memory slots in the amp …",
+  "menuBarAssign": "Assign another amp …",
+  "menuBarMuteAll": "Mute all …",
+  "menuBarRestoreMutes": "Restore mutes …",
+  "menuBarRecall": "Recall scene",
+  "menuBarRecallItem": "{name} …",
+  "@menuBarRecallItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "menuBarUpdateScene": "Update active scene …",
+  "menuBarNewScene": "New scene …",
+  "menuBarLocked": "Locked (view only)",
+  "menuBarDiagnostics": "Save diagnostic file",
+  "menuBarLicences": "Licences",
+  "showAllSaved": "Everything is saved",
+  "restoreMutesTitle": "Restore the mutes?"
 }
