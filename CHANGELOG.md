@@ -8,6 +8,12 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Menus on the iPad
+
+- The same menus as on macOS and Windows in the menu bar of iPadOS and in the
+  overview that a held ⌘ key shows. Cut, copy and paste stay the system's own.
+  Built by CI and tested up to the system interface; not yet tried on an iPad.
+
 ### Menus and keyboard shortcuts
 
 - The menus Show, Edit, View, Amp, Control and Help: in the menu bar on macOS

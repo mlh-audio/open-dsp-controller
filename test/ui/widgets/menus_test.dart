@@ -259,4 +259,49 @@ void main() {
       }
     }, menuBar: AppMenuBar.system);
   });
+
+  group('iPad', () {
+    final sent = <List<Object?>>[];
+    setUp(() {
+      sent.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        tabletMenuChannel,
+        (call) async {
+          sent.add(call.arguments as List<Object?>);
+          return null;
+        },
+      );
+    });
+
+    testApp(
+      'gives the menus to the system and runs what it chose',
+      (h) async {
+        final menus = sent.last.cast<Map<Object?, Object?>>();
+        expect(menus.map((m) => m['id']), ['show', 'edit', 'view', 'amp', 'control', 'help']);
+        final ids = [
+          for (final m in menus)
+            for (final g in m['groups']! as List<Object?>)
+              for (final i in (g! as List<Object?>).cast<Map<Object?, Object?>>()) i['id'],
+        ];
+        expect(ids, containsAll(['newShow', 'undo', 'muteAll', 'levelLocked', 'about']));
+        expect(ids, isNot(contains('quit')));
+        expect(ids, isNot(contains('copy')), reason: "the system's own");
+        final count = sent.length;
+        await h.settle(const Duration(seconds: 2));
+        expect(sent.length, count, reason: 'only sent when something changed');
+
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+              tabletMenuChannel.name,
+              tabletMenuChannel.codec.encodeMethodCall(const MethodCall('run', 'scenes')),
+              (_) {},
+            );
+        await h.settle();
+        expect(_shell().destination, ShellDestination.scenes);
+        expect(sent.length, greaterThan(count));
+      },
+      menuBar: AppMenuBar.tablet,
+      size: TestSizes.ipadLandscape,
+    );
+  });
 }

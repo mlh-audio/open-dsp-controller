@@ -28,9 +28,14 @@ import 'widgets/problems.dart' show saveDiagnostics;
 import 'widgets/show_sync_dialog.dart';
 
 /// Where the menus show (DECISIONS 13): in the macOS menu bar, as a bar at
-/// the top of the window (Windows), or not at all (iPad and tests: the
-/// shortcuts work, the "…" menu has the entries for the show).
-enum AppMenuBar { none, system, window }
+/// the top of the window (Windows), in the menu bar and the ⌘ overview of
+/// iPadOS, or not at all (tests; the shortcuts work there, too).
+enum AppMenuBar { none, system, window, tablet }
+
+/// The menus of iPadOS (`ios/Runner/AppDelegate.swift`): "set" gives them
+/// to the system, "run" comes back with the id of the chosen entry.
+/// Flutter's own menu channel only exists on macOS.
+const MethodChannel tabletMenuChannel = MethodChannel('open_dsp/menu');
 
 /// One menu entry. [run] null: greyed, never hidden. The shortcuts work on
 /// every platform: [mac] on macOS and iPadOS, [other] elsewhere.
@@ -107,7 +112,9 @@ void _undoOr(Intent intent, VoidCallback run) => editingText ? _textIntent(inten
 /// the sound directly: "…" opens a dialog first, with the guard of the
 /// page. Locked levels grey everything but view, mute all and recall;
 /// offline greys what reads from or sends to an amp.
-List<AppMenu> buildAppMenus(BuildContext context, AppShellState shell, {required bool mac}) {
+List<AppMenu> buildAppMenus(BuildContext context, AppShellState shell, AppMenuBar bar) {
+  final mac = bar == AppMenuBar.system;
+  final tablet = bar == AppMenuBar.tablet;
   final l10n = context.l10n;
   final c = shell.widget.controller;
   final fleet = c.fleet;
@@ -277,13 +284,14 @@ List<AppMenu> buildAppMenus(BuildContext context, AppShellState shell, {required
       if (!mac)
         [
           settings,
-          MenuCommand(
-            'quit',
-            l10n.menuBarQuit,
-            run: () => unawaited(
-              ServicesBinding.instance.exitApplication(AppExitType.cancelable).then((_) {}),
+          if (!tablet)
+            MenuCommand(
+              'quit',
+              l10n.menuBarQuit,
+              run: () => unawaited(
+                ServicesBinding.instance.exitApplication(AppExitType.cancelable).then((_) {}),
+              ),
             ),
-          ),
         ],
     ]),
     AppMenu('edit', l10n.menuBarEdit, [
@@ -431,21 +439,22 @@ List<AppMenu> buildAppMenus(BuildContext context, AppShellState shell, {required
           other: _ctrl(LogicalKeyboardKey.digit0, alt: true),
         ),
       ],
-      [
-        if (mac)
-          const MenuCommand(
-            'fullScreen',
-            '',
-            provided: PlatformProvidedMenuItemType.toggleFullScreen,
-          )
-        else
-          MenuCommand(
-            'fullScreen',
-            l10n.menuBarFullScreen,
-            run: () => unawaited(toggleFullScreen()),
-            other: const SingleActivator(LogicalKeyboardKey.f11, includeRepeats: false),
-          ),
-      ],
+      if (!tablet)
+        [
+          if (mac)
+            const MenuCommand(
+              'fullScreen',
+              '',
+              provided: PlatformProvidedMenuItemType.toggleFullScreen,
+            )
+          else
+            MenuCommand(
+              'fullScreen',
+              l10n.menuBarFullScreen,
+              run: () => unawaited(toggleFullScreen()),
+              other: const SingleActivator(LogicalKeyboardKey.f11, includeRepeats: false),
+            ),
+        ],
     ]),
     AppMenu('amp', l10n.menuBarAmp, [
       [
@@ -690,6 +699,22 @@ class _AppMenuHostState extends State<AppMenuHost> {
 
   VoidCallback? _runOf(MenuCommand c) => widget.covered && !c.text ? null : c.run;
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.bar == AppMenuBar.tablet) {
+      tabletMenuChannel.setMethodCallHandler((call) async {
+        if (call.method == 'run' && mounted) _runId('${call.arguments}');
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.bar == AppMenuBar.tablet) tabletMenuChannel.setMethodCallHandler(null);
+    super.dispose();
+  }
+
   void _runId(String id) {
     for (final m in widget.menus) {
       for (final c in m.commands) {
@@ -738,8 +763,9 @@ class _AppMenuHostState extends State<AppMenuHost> {
       onKeyEvent: _onKey,
       child: widget.child,
     );
+    if (widget.bar == AppMenuBar.tablet) _sendTabletMenus();
     return switch (widget.bar) {
-      AppMenuBar.none => body,
+      AppMenuBar.none || AppMenuBar.tablet => body,
       AppMenuBar.system => PlatformMenuBar(menus: _nativeMenus(), child: body),
       AppMenuBar.window => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -753,15 +779,21 @@ class _AppMenuHostState extends State<AppMenuHost> {
 
   // ----------------------------------------------------------- macOS
 
-  List<PlatformMenuItem> _nativeMenus() {
+  /// Whether the menus look different from the ones given out last.
+  bool _changed() {
     final signature = [
       for (final m in widget.menus) ...[
         m.label,
         for (final c in m.commands) '${c.id}|${c.label}|${c.checked}|${_runOf(c) != null}',
       ],
     ].join('\n');
-    if (signature == _signature) return _native;
+    if (signature == _signature) return false;
     _signature = signature;
+    return true;
+  }
+
+  List<PlatformMenuItem> _nativeMenus() {
+    if (!_changed()) return _native;
     PlatformMenuItem item(MenuCommand c) {
       if (c.provided case final p?) return PlatformProvidedMenuItem(type: p);
       final label = c.checked ? '✓ ${c.label}' : c.label;
@@ -790,6 +822,47 @@ class _AppMenuHostState extends State<AppMenuHost> {
           ],
         ),
     ];
+  }
+
+  // ------------------------------------------------------------ iPad
+
+  void _sendTabletMenus() {
+    if (!_changed()) return;
+    Map<String, Object?> item(MenuCommand c) => {
+      'id': c.id,
+      'title': c.label,
+      'enabled': _runOf(c) != null,
+      'checked': c.checked,
+      if (c.mac case final a?) ...{
+        'key': a.trigger.keyLabel.toLowerCase(),
+        'shift': a.shift,
+        'alt': a.alt,
+        'control': a.control,
+      },
+      if (c.children case final list?) 'children': [for (final x in list) item(x)],
+    };
+    final menus = [
+      for (final m in widget.menus)
+        {
+          'id': m.id,
+          'title': m.label,
+          'groups': [
+            for (final g in m.groups)
+              // Cut, copy and paste are the system's own there.
+              if ([
+                    for (final c in g)
+                      if (!_textOnly.contains(c.id)) item(c),
+                  ]
+                  case final list when list.isNotEmpty)
+                list,
+          ],
+        },
+    ];
+    unawaited(
+      tabletMenuChannel
+          .invokeMethod<void>('set', menus)
+          .catchError((Object _) {}, test: (e) => e is MissingPluginException),
+    );
   }
 
   // --------------------------------------------------------- Windows
