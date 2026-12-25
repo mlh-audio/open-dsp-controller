@@ -98,7 +98,7 @@ class ParameterCommands {
 
   /// Code 14: input or output delay in ms.
   Command delay(int channel, ChannelIo io, double ms) {
-    limits.checkDelay(ms);
+    limits.checkDelay(ms, input: io == ChannelIo.input);
     return _ch(FunctionCode.delay, channel, io: io, body: _f32('delayMs', ms));
   }
 

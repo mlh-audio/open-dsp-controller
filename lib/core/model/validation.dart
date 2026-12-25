@@ -88,19 +88,25 @@ const int filterTypeCount = 11;
 
 /// App-side safety limits for filter parameters.
 ///
-/// The defaults are conservative limits chosen by this project, not values
-/// read from the device. They exist because the device does no checking of
-/// its own. Wider custom limits are allowed, but [HardLimits] always apply:
+/// The defaults are the ranges the original PC software offers (observed
+/// against the emulators, Dec 2026), not values read from the device. They
+/// exist because the device does no checking of its own. [stored] is wider
+/// and checks whole states and files. Wider custom limits are allowed, but [HardLimits] always apply:
 /// freq and Q must be finite and > 0, freq at most 24 kHz, gain finite.
 class FilterLimits {
   const FilterLimits({
-    this.minFreqHz = 10,
-    this.maxFreqHz = 24000,
-    this.minGainDb = -30,
-    this.maxGainDb = 15,
+    this.minFreqHz = 20,
+    this.maxFreqHz = 20000,
+    this.minGainDb = -24,
+    this.maxGainDb = 24,
     this.minQ = 0.1,
     this.maxQ = 20,
   });
+
+  /// For values that are already stored somewhere (an amp's own state, a
+  /// preset or show file): wide enough that older files and amps set with
+  /// other software can still be read back and sent.
+  static const FilterLimits stored = FilterLimits(minFreqHz: 10, maxFreqHz: 24000, minGainDb: -30);
 
   final double minFreqHz;
   final double maxFreqHz;
@@ -179,7 +185,8 @@ class FilterLimits {
 /// App-side limits for the non-filter parameters of one channel.
 ///
 /// Every range here is an app-side placeholder ([ValueRange.confirmed] is
-/// false) unless noted. They are meant to stop obviously wrong or unsafe
+/// false) unless noted: what the original PC software offers, with a lower
+/// top level (+12 instead of +18 dB) and load minimum 1 Ohm. They are meant to stop obviously wrong or unsafe
 /// values before they are sent, not to describe what the device accepts.
 /// Encoders for these commands come with the platform adapters; they must
 /// call these checks before building a frame.
@@ -188,39 +195,53 @@ class ChannelLimits {
     this.channelCount = 4,
     this.volumeDb = const ValueRange('volumeDb', -80, 12, unit: ' dB'),
     this.matrixGainDb = const ValueRange('matrixGainDb', -80, 12, unit: ' dB'),
-    this.delayMs = const ValueRange('delayMs', 0, 1000, unit: ' ms'),
+    this.inputDelayMs = const ValueRange('delayMs', 0, 100, unit: ' ms'),
+    this.outputDelayMs = const ValueRange('delayMs', 0, 20, unit: ' ms'),
     this.rmsAttackMs = const ValueRange('rmsAttackMs', 1, 2000, unit: ' ms'),
-    this.rmsRelease = const ValueRange('rmsRelease', 1, 255),
+    this.rmsRelease = const ValueRange('rmsRelease', 2, 32),
     this.peakHoldMs = const ValueRange('peakHoldMs', 0, 2000, unit: ' ms'),
-    this.peakDecayMs = const ValueRange('peakDecayMs', 1, 10000, unit: ' ms'),
+    this.peakDecayMs = const ValueRange('peakDecayMs', 20, 1000, unit: ' ms'),
     this.thresholdVolts = const ValueRange('thresholdVolts', 0.1, 200, unit: ' V'),
-    this.loadOhms = const ValueRange('loadOhms', 1, 10000, unit: ' Ohm'),
-    this.gainMatchingDb = const ValueRange('gainMatchingDb', -40, 20, unit: ' dB'),
-    this.gainMatchingDelayMs = const ValueRange('gainMatchingDelayMs', 0, 100, unit: ' ms'),
+    this.loadOhms = const ValueRange('loadOhms', 1, 999, unit: ' Ohm'),
+    this.gainMatchingDb = const ValueRange('gainMatchingDb', -18, 18, unit: ' dB'),
+    this.gainMatchingDelayMs = const ValueRange('gainMatchingDelayMs', 0, 10, unit: ' ms'),
     this.priorityThresholdDb = const ValueRange('priorityThresholdDb', -100, 0, unit: ' dB'),
     this.noiseGateThresholdDb = const ValueRange('noiseGateThresholdDb', -100, 0, unit: ' dB'),
   });
 
-  /// Limits for the newer platform (platform 106). Limiter ranges are the
-  /// ones its emulator accepted (`v119_protocol_cleanroom.md` ch. 11):
-  /// values outside are acknowledged but ignored there, so they are refused
-  /// here before sending. RMS release 2..32, peak hold 1..2000 (0 is stored
-  /// as 1, above 2000 clamped), peak decay 20..4000, noise gate threshold
-  /// -100..0 dB (-101 and +5 ignored). RMS attack keeps the app range: the
-  /// emulator takes 1..65535, the state stores it as int16. Emulator, not
-  /// hardware: [ValueRange.confirmed] stays false.
+  /// Limits for the newer platform (platform 106): its emulator stores a
+  /// peak hold of 0 as 1, so 1 is the lowest value here. Outside RMS release
+  /// 2..32, peak decay 20..4000 and noise gate -100..0 dB it acknowledges
+  /// but ignores values. Emulator, not hardware: [ValueRange.confirmed]
+  /// stays false.
   static const ChannelLimits newerPlatform = ChannelLimits(
-    rmsRelease: ValueRange('rmsRelease', 2, 32),
     peakHoldMs: ValueRange('peakHoldMs', 1, 2000, unit: ' ms'),
-    peakDecayMs: ValueRange('peakDecayMs', 20, 4000, unit: ' ms'),
-    noiseGateThresholdDb: ValueRange('noiseGateThresholdDb', -100, 0, unit: ' dB'),
   );
+
+  /// For values that are already stored somewhere (an amp's own state, a
+  /// preset or show file), see [FilterLimits.stored].
+  static const ChannelLimits stored = ChannelLimits(
+    volumeDb: ValueRange('volumeDb', -80, 18, unit: ' dB'),
+    matrixGainDb: ValueRange('matrixGainDb', -80, 18, unit: ' dB'),
+    inputDelayMs: ValueRange('delayMs', 0, 1000, unit: ' ms'),
+    outputDelayMs: ValueRange('delayMs', 0, 1000, unit: ' ms'),
+    rmsRelease: ValueRange('rmsRelease', 1, 255),
+    peakDecayMs: ValueRange('peakDecayMs', 1, 10000, unit: ' ms'),
+    loadOhms: ValueRange('loadOhms', 0.1, 10000, unit: ' Ohm'),
+    gainMatchingDb: ValueRange('gainMatchingDb', -40, 20, unit: ' dB'),
+    gainMatchingDelayMs: ValueRange('gainMatchingDelayMs', 0, 100, unit: ' ms'),
+  );
+
+  /// Whether an output with [maxVrms] can drive a [lineVolts] line (70.7 V
+  /// or 100 V, small tolerance).
+  static bool canDriveLine(double lineVolts, double maxVrms) => maxVrms >= lineVolts * 0.98;
 
   /// Channels per device. 4 for the documented four-channel platform.
   final int channelCount;
   final ValueRange volumeDb;
   final ValueRange matrixGainDb;
-  final ValueRange delayMs;
+  final ValueRange inputDelayMs;
+  final ValueRange outputDelayMs;
   final ValueRange rmsAttackMs;
 
   /// Stored as one byte: a multiple of the attack time (the vendor software
@@ -253,7 +274,10 @@ class ChannelLimits {
 
   void checkVolume(double db) => volumeDb.check(db);
   void checkMatrixGain(double db) => matrixGainDb.check(db);
-  void checkDelay(double ms) => delayMs.check(ms);
+
+  /// Delay range of an input or output channel.
+  ValueRange delayMs({required bool input}) => input ? inputDelayMs : outputDelayMs;
+  void checkDelay(double ms, {required bool input}) => delayMs(input: input).check(ms);
   void checkLoad(double ohms) => loadOhms.check(ohms);
   void checkGainMatching(double db) => gainMatchingDb.check(db);
   void checkGainMatchingDelay(double ms) => gainMatchingDelayMs.check(ms);

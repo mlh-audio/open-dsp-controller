@@ -1750,5 +1750,6 @@
   "peakLimiterUnchecked": "Peak-Limiter nicht geprüft",
   "groupRelativeInfo": "Relativ: Der Regler bewegt alle Kanäle um denselben Schritt, ihre Abstände bleiben.",
   "keyCtrl": "Strg",
-  "keyShift": "Umschalt"
+  "keyShift": "Umschalt",
+  "outputModeTooHigh": "Dieser Amp liefert höchstens {volts} Vrms, das reicht dafür nicht."
 }

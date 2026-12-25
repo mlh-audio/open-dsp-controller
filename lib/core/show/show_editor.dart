@@ -157,7 +157,7 @@ class ShowEditor {
       case ParameterKind.volume:
         limits.checkVolume(_double(p, value));
       case ParameterKind.delay:
-        limits.checkDelay(_double(p, value));
+        limits.checkDelay(_double(p, value), input: p.io == ChannelIo.input);
       default:
         ParameterCommands(limits: limits).validateValue(p, value, image ?? amp.state);
     }

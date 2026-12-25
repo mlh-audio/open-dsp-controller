@@ -67,7 +67,7 @@ void main() {
 
     test('not finite: WRITE_INVALID', () {
       expect(
-        () => const ChannelLimits().checkDelay(double.nan),
+        () => const ChannelLimits().checkDelay(double.nan, input: true),
         throwsA(isA<ValidationException>().having((e) => e.code, 'code', ProblemCode.writeInvalid)),
       );
     });

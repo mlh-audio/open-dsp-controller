@@ -8,14 +8,14 @@ import 'preset_v118.dart';
 ///
 /// * Hard rules: every float finite, filter frequency and Q > 0, frequency at
 ///   most 24 kHz, filter type 0-10. Disabled filters are checked too.
-/// * [FilterLimits] and [ChannelLimits] ranges, which are app-side
-///   placeholders unless marked confirmed.
+/// * [FilterLimits.stored] and [ChannelLimits.stored]: wider than what the
+///   editors offer, so an amp's own state always fits back.
 /// * Fields the project does not interpret (dynamic EQ, the limiter "max"
 ///   floats, the gains at the end) are only checked to be finite.
 class PresetValidator {
   const PresetValidator({
-    this.filters = const FilterLimits(),
-    this.channel = const ChannelLimits(),
+    this.filters = FilterLimits.stored,
+    this.channel = ChannelLimits.stored,
     this.classMaxVolts,
   });
 
@@ -43,16 +43,22 @@ class PresetValidator {
       final c = p.channels[ch];
       final at = 'channel[$ch]';
       for (var k = 0; k < c.gainMatching.length; k++) {
-        run('$at.gainMatching[$k].volumeDb', () => channel.checkVolume(c.gainMatching[k].volumeDb));
-        run('$at.gainMatching[$k].delayMs', () => channel.checkDelay(c.gainMatching[k].delayMs));
+        run(
+          '$at.gainMatching[$k].volumeDb',
+          () => channel.checkGainMatching(c.gainMatching[k].volumeDb),
+        );
+        run(
+          '$at.gainMatching[$k].delayMs',
+          () => channel.checkGainMatchingDelay(c.gainMatching[k].delayMs),
+        );
       }
       for (var j = 0; j < c.matrix.length; j++) {
         run('$at.matrix[$j].gainDb', () => channel.checkMatrixGain(c.matrix[j].gainDb));
       }
       run('$at.volumeOutDb', () => channel.checkVolume(c.volumeOutDb));
       run('$at.volumeInDb', () => channel.checkVolume(c.volumeInDb));
-      run('$at.delayInMs', () => channel.checkDelay(c.delayInMs));
-      run('$at.delayOutMs', () => channel.checkDelay(c.delayOutMs));
+      run('$at.delayInMs', () => channel.checkDelay(c.delayInMs, input: true));
+      run('$at.delayOutMs', () => channel.checkDelay(c.delayOutMs, input: false));
       run('$at.loadOhms', () => channel.checkLoad(c.loadOhms));
       final rms = c.rmsLimiter;
       run(

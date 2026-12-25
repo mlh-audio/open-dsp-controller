@@ -6911,4 +6911,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keyShift => 'Umschalt';
+
+  @override
+  String outputModeTooHigh(String volts) {
+    return 'Dieser Amp liefert höchstens $volts Vrms, das reicht dafür nicht.';
+  }
 }

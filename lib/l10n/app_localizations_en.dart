@@ -6881,4 +6881,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyShift => 'Shift';
+
+  @override
+  String outputModeTooHigh(String volts) {
+    return 'This amp delivers at most $volts Vrms, not enough for this line.';
+  }
 }

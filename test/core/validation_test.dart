@@ -14,8 +14,8 @@ void main() {
           slot: slot,
         );
       }
-      limits.validate(const BandTarget(freqHz: 10, gainDb: -30, q: 0.1, type: 0), slot: 1);
-      limits.validate(const BandTarget(freqHz: 24000, gainDb: 15, q: 20), slot: 1);
+      limits.validate(const BandTarget(freqHz: 20, gainDb: -24, q: 0.1, type: 0), slot: 1);
+      limits.validate(const BandTarget(freqHz: 20000, gainDb: 24, q: 20), slot: 1);
     });
 
     final nonFinite = [double.nan, double.infinity, double.negativeInfinity];
@@ -29,10 +29,10 @@ void main() {
 
     test('rejects out-of-range values', () {
       for (final t in const [
-        BandTarget(freqHz: 9.99),
-        BandTarget(freqHz: 24000.1),
-        BandTarget(gainDb: -30.1),
-        BandTarget(gainDb: 15.1),
+        BandTarget(freqHz: 19.99),
+        BandTarget(freqHz: 20000.1),
+        BandTarget(gainDb: -24.1),
+        BandTarget(gainDb: 24.1),
         BandTarget(q: 0.09),
         BandTarget(q: 20.1),
         BandTarget(type: -1),
@@ -103,7 +103,7 @@ void main() {
       final checks = <String, void Function(double)>{
         'volume': limits.checkVolume,
         'matrix': limits.checkMatrixGain,
-        'delay': limits.checkDelay,
+        'delay': (double v) => limits.checkDelay(v, input: true),
         'load': limits.checkLoad,
       };
       checks.forEach((name, check) {
@@ -113,21 +113,41 @@ void main() {
       });
       limits.checkVolume(0);
       limits.checkMatrixGain(-6);
-      limits.checkDelay(0);
+      limits.checkDelay(0, input: false);
       limits.checkLoad(8);
-      expect(() => limits.checkDelay(-0.1), rejects);
+      expect(() => limits.checkDelay(-0.1, input: true), rejects);
       expect(() => limits.checkLoad(0), rejects);
     });
 
     test('limiter values', () {
-      limits.checkRmsLimiter(attackMs: 10, release: 50, thresholdVrms: 80);
+      limits.checkRmsLimiter(attackMs: 10, release: 32, thresholdVrms: 80);
       limits.checkPeakLimiter(holdMs: 10, decayMs: 100, thresholdVp: 110);
       expect(() => limits.checkRmsLimiter(thresholdVrms: 0), rejects);
       expect(() => limits.checkRmsLimiter(thresholdVrms: double.nan), rejects);
       expect(() => limits.checkPeakLimiter(thresholdVp: -1), rejects);
-      expect(() => limits.checkRmsLimiter(release: 256), rejects);
+      expect(() => limits.checkRmsLimiter(release: 33), rejects);
       expect(() => limits.checkRmsLimiter(attackMs: 0), rejects);
       expect(() => limits.checkPeakLimiter(holdMs: 40000), rejects);
+    });
+
+    test('delay: 100 ms on inputs, 20 ms on outputs', () {
+      limits.checkDelay(100, input: true);
+      limits.checkDelay(20, input: false);
+      expect(() => limits.checkDelay(100.1, input: true), rejects);
+      expect(() => limits.checkDelay(20.1, input: false), rejects);
+    });
+
+    test('stored values from older files stay readable', () {
+      ChannelLimits.stored.checkDelay(500, input: false);
+      ChannelLimits.stored.checkRmsLimiter(release: 100);
+      FilterLimits.stored.validate(const BandTarget(freqHz: 10, gainDb: -30), slot: 1);
+      expect(() => FilterLimits.stored.validate(const BandTarget(freqHz: 0), slot: 1), rejects);
+    });
+
+    test('a line needs its voltage from the amp', () {
+      expect(ChannelLimits.canDriveLine(100, 92.3), isFalse);
+      expect(ChannelLimits.canDriveLine(70.7, 92.3), isTrue);
+      expect(ChannelLimits.canDriveLine(100, 127.4), isTrue);
     });
 
     test('limiter threshold respects the class maximum when known', () {
