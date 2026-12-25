@@ -5414,5 +5414,47 @@
   "menuBarDiagnostics": "Save diagnostic file",
   "menuBarLicences": "Licences",
   "showAllSaved": "Everything is saved",
-  "restoreMutesTitle": "Restore the mutes?"
+  "restoreMutesTitle": "Restore the mutes?",
+  "showVersionsMenu": "Earlier versions …",
+  "showVersionsTitle": "Earlier versions of {name}",
+  "@showVersionsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "showVersionsTip": "The app keeps the previous version when it saves, at most every 10 minutes: the last 20, before that one per day for 30 days.",
+  "showVersionsNone": "No earlier version yet.",
+  "showVersionsOffline": "The show opens offline with this version. Nothing changes on the amps, and the current version is kept.",
+  "showVersionsOpen": "Open this version",
+  "evShowRestored": "Earlier version of the show opened",
+  "settingsShows": "Shows",
+  "settingsAllShows": "All shows",
+  "settingsAllShowsTip": "All shows in one file, as a backup or for another computer. Import adds the shows that are not there yet and replaces none.",
+  "settingsShowsExported": "{count, plural, =1{1 show exported} other{{count} shows exported}}",
+  "@settingsShowsExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShowsImported": "{count, plural, =0{No new shows} =1{1 show imported} other{{count} shows imported}}",
+  "@settingsShowsImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShowsUnreadable": "{count, plural, =1{1 show could not be read} other{{count} shows could not be read}}",
+  "@settingsShowsUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShowsBadFile": "This is not a file with all shows."
 }

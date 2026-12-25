@@ -8,6 +8,16 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Earlier versions of a show, all shows in one file
+
+- "Earlier versions …" (row menu on the start screen, Show menu): the app keeps
+  the content a save replaces, at most every 10 minutes, the last 20 and before
+  that one per day for 30 days. Opening one opens the show offline, nothing is
+  sent, and the current content is kept as a version. It also brings back a show
+  whose file is missing or damaged.
+- Settings → Shows: export all shows into one file and import them on another
+  computer. Import adds what is missing and never replaces a show.
+
 ### Menus on the iPad
 
 - The same menus as on macOS and Windows in the menu bar of iPadOS and in the

@@ -7225,4 +7225,76 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restoreMutesTitle => 'Stummschaltung wiederherstellen?';
+
+  @override
+  String get showVersionsMenu => 'Ältere Stände …';
+
+  @override
+  String showVersionsTitle(String name) {
+    return 'Ältere Stände von $name';
+  }
+
+  @override
+  String get showVersionsTip =>
+      'Beim Speichern hebt die App den vorherigen Stand auf, höchstens alle 10 Minuten: die letzten 20, davor einen pro Tag für 30 Tage.';
+
+  @override
+  String get showVersionsNone => 'Noch kein älterer Stand.';
+
+  @override
+  String get showVersionsOffline =>
+      'Die Show öffnet offline mit diesem Stand. An den Amps ändert sich nichts, und der jetzige Stand bleibt erhalten.';
+
+  @override
+  String get showVersionsOpen => 'Diesen Stand öffnen';
+
+  @override
+  String get evShowRestored => 'Älterer Stand der Show geöffnet';
+
+  @override
+  String get settingsShows => 'Shows';
+
+  @override
+  String get settingsAllShows => 'Alle Shows';
+
+  @override
+  String get settingsAllShowsTip =>
+      'Alle Shows in einer Datei, als Sicherung oder für einen anderen Computer. Beim Importieren kommen die Shows dazu, die noch fehlen, ersetzt wird keine.';
+
+  @override
+  String settingsShowsExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Shows exportiert',
+      one: '1 Show exportiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsShowsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Shows importiert',
+      one: '1 Show importiert',
+      zero: 'Keine neuen Shows',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsShowsUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Shows waren nicht lesbar',
+      one: '1 Show war nicht lesbar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsShowsBadFile => 'Das ist keine Datei mit allen Shows.';
 }

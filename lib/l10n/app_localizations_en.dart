@@ -7195,4 +7195,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreMutesTitle => 'Restore the mutes?';
+
+  @override
+  String get showVersionsMenu => 'Earlier versions …';
+
+  @override
+  String showVersionsTitle(String name) {
+    return 'Earlier versions of $name';
+  }
+
+  @override
+  String get showVersionsTip =>
+      'The app keeps the previous version when it saves, at most every 10 minutes: the last 20, before that one per day for 30 days.';
+
+  @override
+  String get showVersionsNone => 'No earlier version yet.';
+
+  @override
+  String get showVersionsOffline =>
+      'The show opens offline with this version. Nothing changes on the amps, and the current version is kept.';
+
+  @override
+  String get showVersionsOpen => 'Open this version';
+
+  @override
+  String get evShowRestored => 'Earlier version of the show opened';
+
+  @override
+  String get settingsShows => 'Shows';
+
+  @override
+  String get settingsAllShows => 'All shows';
+
+  @override
+  String get settingsAllShowsTip =>
+      'All shows in one file, as a backup or for another computer. Import adds the shows that are not there yet and replaces none.';
+
+  @override
+  String settingsShowsExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shows exported',
+      one: '1 show exported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsShowsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shows imported',
+      one: '1 show imported',
+      zero: 'No new shows',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsShowsUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shows could not be read',
+      one: '1 show could not be read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsShowsBadFile => 'This is not a file with all shows.';
 }

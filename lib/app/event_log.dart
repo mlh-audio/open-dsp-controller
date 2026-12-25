@@ -223,6 +223,7 @@ enum EventKind {
   /// sent to an amp, the show took an amp's state, a scene stored or
   /// recalled.
   showSaved,
+  showRestored,
   showSent,
   showTaken,
   sceneStored,

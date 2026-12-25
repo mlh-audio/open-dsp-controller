@@ -11145,6 +11145,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore the mutes?'**
   String get restoreMutesTitle;
+
+  /// No description provided for @showVersionsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions …'**
+  String get showVersionsMenu;
+
+  /// No description provided for @showVersionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions of {name}'**
+  String showVersionsTitle(String name);
+
+  /// No description provided for @showVersionsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The app keeps the previous version when it saves, at most every 10 minutes: the last 20, before that one per day for 30 days.'**
+  String get showVersionsTip;
+
+  /// No description provided for @showVersionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier version yet.'**
+  String get showVersionsNone;
+
+  /// No description provided for @showVersionsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The show opens offline with this version. Nothing changes on the amps, and the current version is kept.'**
+  String get showVersionsOffline;
+
+  /// No description provided for @showVersionsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this version'**
+  String get showVersionsOpen;
+
+  /// No description provided for @evShowRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier version of the show opened'**
+  String get evShowRestored;
+
+  /// No description provided for @settingsShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows'**
+  String get settingsShows;
+
+  /// No description provided for @settingsAllShows.
+  ///
+  /// In en, this message translates to:
+  /// **'All shows'**
+  String get settingsAllShows;
+
+  /// No description provided for @settingsAllShowsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'All shows in one file, as a backup or for another computer. Import adds the shows that are not there yet and replaces none.'**
+  String get settingsAllShowsTip;
+
+  /// No description provided for @settingsShowsExported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 show exported} other{{count} shows exported}}'**
+  String settingsShowsExported(int count);
+
+  /// No description provided for @settingsShowsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new shows} =1{1 show imported} other{{count} shows imported}}'**
+  String settingsShowsImported(int count);
+
+  /// No description provided for @settingsShowsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 show could not be read} other{{count} shows could not be read}}'**
+  String settingsShowsUnreadable(int count);
+
+  /// No description provided for @settingsShowsBadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a file with all shows.'**
+  String get settingsShowsBadFile;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

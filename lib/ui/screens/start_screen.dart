@@ -15,6 +15,7 @@ import '../theme/tokens.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/show_file_drop.dart';
 import '../widgets/show_sync_dialog.dart' show openShowFileWithMessage, showFileOpenMessage;
+import '../widgets/show_versions_dialog.dart';
 import 'about_screen.dart';
 import 'settings_screen.dart';
 
@@ -602,6 +603,14 @@ class _RowMenu extends StatelessWidget {
               ? null
               : () => unawaited(controller.duplicateShow(entry.id, l10n.showCopyWord)),
           child: Text(l10n.showMenuDuplicate),
+        ),
+        // Also for a missing or damaged file: the way back to its content.
+        MenuItemButton(
+          key: AppKeys.recentShowVersions(entry.id),
+          onPressed: () => unawaited(
+            showVersionsWithDialog(context, controller, id: entry.id, name: entry.name),
+          ),
+          child: Text(l10n.showVersionsMenu),
         ),
         MenuItemButton(
           key: AppKeys.recentShowReveal(entry.id),

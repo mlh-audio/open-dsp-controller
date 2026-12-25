@@ -173,6 +173,30 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
       ]),
+      _Group(l10n.settingsShows, [
+        _Row(
+          title: l10n.settingsAllShows,
+          titleExtra: InfoTip(l10n.settingsAllShowsTip),
+          trailing: Wrap(
+            spacing: AppSpace.s,
+            runSpacing: AppSpace.xs,
+            children: [
+              OutlinedButton(
+                key: AppKeys.settingsShowsExport,
+                onPressed: controller.recentShows.isEmpty
+                    ? null
+                    : () => _exportShows(context, controller),
+                child: Text(l10n.settingsExport),
+              ),
+              OutlinedButton(
+                key: AppKeys.settingsShowsImport,
+                onPressed: () => _importShows(context, controller),
+                child: Text(l10n.settingsImport),
+              ),
+            ],
+          ),
+        ),
+      ]),
       _Group(l10n.settingsDiagnostics, [
         _Row(
           title: l10n.settingsDiagnosticsFile,
@@ -255,6 +279,46 @@ Future<bool> _confirmUnconfirmed(BuildContext context) async {
     ),
   );
   return ok ?? false;
+}
+
+void _sayShows(ScaffoldMessengerState messenger, String text) => messenger
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(key: AppKeys.settingsShowsResult, content: Text(text)));
+
+Future<void> _exportShows(BuildContext context, AppController c) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  // The ISO date sorts by itself in a folder of backups.
+  final day = c.eventLog.now().toLocal().toIso8601String().substring(0, 10);
+  final r = await c.exportAllShows('${l10n.settingsShows} $day');
+  if (r == null) return;
+  _sayShows(
+    messenger,
+    [
+      l10n.settingsShowsExported(r.shows),
+      if (r.unreadable > 0) l10n.settingsShowsUnreadable(r.unreadable),
+    ].join(' · '),
+  );
+}
+
+Future<void> _importShows(BuildContext context, AppController c) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final r = await c.importAllShows();
+    if (r == null) return;
+    _sayShows(
+      messenger,
+      [
+        l10n.settingsShowsImported(r.added),
+        if (r.known > 0) l10n.settingsImportedKnown(r.known),
+        if (r.renamed > 0) l10n.settingsImportedRenamed(r.renamed),
+        if (r.unreadable > 0) l10n.settingsShowsUnreadable(r.unreadable),
+      ].join(' · '),
+    );
+  } on Object {
+    _sayShows(messenger, l10n.settingsShowsBadFile);
+  }
 }
 
 Future<void> _exportPresets(BuildContext context, AppController c) async {

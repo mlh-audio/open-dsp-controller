@@ -28,7 +28,7 @@ Future<T> _wait<T>(AppHarness h, Future<T> f, [int seconds = 6]) async {
 /// A library whose saves take a moment, like a slow disk.
 class _SlowLibrary extends MemoryShowLibrary {
   @override
-  Future<void> save(ShowEntry entry, ShowFile show) async {
+  Future<void> save(ShowEntry entry, ShowFile show, {bool keepVersion = false}) async {
     final copy = ShowFile.decode(show.encode());
     await Future<void>.delayed(const Duration(milliseconds: 400));
     await super.save(entry, copy);
