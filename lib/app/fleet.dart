@@ -254,6 +254,16 @@ class FleetDevice {
     return image == null ? null : ClassMaximum.fromImage(image, ch);
   }
 
+  /// Whether output [ch] can be switched to [mode]: a 70 V or 100 V line
+  /// needs that much RMS voltage from the amp. True while the maximum is
+  /// unknown, and always for the mode the output already has.
+  bool offersOutputMode(int ch, OutputMode mode) {
+    if (value(DeviceParameter.outputMode(ch)) == mode.code) return true;
+    final max = classMaximum(ch)?.rmsVolts;
+    final line = mode.lineVolts;
+    return max == null || line == null || ChannelLimits.canDriveLine(line, max);
+  }
+
   /// Whether output pair [pair] (0 = outputs 1+2, 1 = 3+4) is bridged, as
   /// the amp stores it: 0 = bridged, 1 = stereo (factory state). Derived
   /// from what the vendor software sends, not proven on an amp yet.
@@ -1054,7 +1064,7 @@ class Fleet extends ChangeNotifier {
   Future<DeviceApplyReport?> setOutputMode(String host, int ch, OutputMode mode) async {
     final d = _devices[host];
     final p = d?.parameters;
-    if (d == null || p == null || !d.controllable) return null;
+    if (d == null || p == null || !d.controllable || !d.offersOutputMode(ch, mode)) return null;
     final future = p.setOutputMode(ch, mode);
     notifyListeners();
     final r = await future;

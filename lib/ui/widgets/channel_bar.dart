@@ -105,6 +105,7 @@ class ChannelBar extends StatelessWidget {
       ),
     );
 
+    final delayRange = limits.delayMs(input: channel.isInput);
     final canDelay = device.canWrite(delayP);
     final delayGroup = Row(
       mainAxisSize: MainAxisSize.min,
@@ -120,8 +121,8 @@ class ChannelBar extends StatelessWidget {
           state: device.stateOf(delayP),
           unit: 'ms',
           decimals: 2,
-          min: limits.delayMs.min,
-          max: limits.delayMs.max,
+          min: delayRange.min,
+          max: delayRange.max,
           dragStep: 0.1,
           enabled: canDelay,
           onSubmitted: (v) => fleet.setParameter(host, delayP, v),
@@ -137,14 +138,14 @@ class ChannelBar extends StatelessWidget {
           state: device.stateOf(delayP),
           unit: 'm',
           decimals: 2,
-          min: limits.delayMs.min * _soundMs,
-          max: limits.delayMs.max * _soundMs,
+          min: delayRange.min * _soundMs,
+          max: delayRange.max * _soundMs,
           dragStep: 0.05,
           enabled: canDelay,
           onSubmitted: (m) => fleet.setParameter(
             host,
             delayP,
-            (m / _soundMs).clamp(limits.delayMs.min, limits.delayMs.max),
+            (m / _soundMs).clamp(delayRange.min, delayRange.max),
           ),
         ),
       ],

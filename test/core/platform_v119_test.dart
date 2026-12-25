@@ -281,7 +281,7 @@ void main() {
       rig.adapter
           .setLimiter(
             1,
-            const LimiterTarget(rmsRelease: 32, peakDecayMs: 4000, peakThresholdVp: 70),
+            const LimiterTarget(rmsRelease: 32, peakDecayMs: 1000, peakThresholdVp: 70),
           )
           .then((x) => r = x);
       async.elapse(const Duration(seconds: 30));

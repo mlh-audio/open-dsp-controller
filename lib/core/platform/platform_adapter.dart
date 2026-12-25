@@ -605,11 +605,14 @@ class FirWriteResult {
 /// [derived].
 enum OutputMode {
   lowZ(0),
-  line70V(1),
-  line100V(2);
+  line70V(1, 70.7),
+  line100V(2, 100);
 
-  const OutputMode(this.code);
+  const OutputMode(this.code, [this.lineVolts]);
   final int code;
+
+  /// RMS voltage of the line, null for low impedance.
+  final double? lineVolts;
 
   static OutputMode? fromCode(int code) => values.where((m) => m.code == code).firstOrNull;
 }

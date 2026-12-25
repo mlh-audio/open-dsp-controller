@@ -355,15 +355,18 @@ void main() {
       await open(h, newer, 2, ChainBlock.output);
       final amp = h.demo.amp(newer);
       final sent = amp.applied.length;
+      // 100 V: greyed, this amp's maximum is below it.
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
+      expect(find.byKey(AppKeys.outputModeDialog), findsNothing);
+      await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line70V.code)));
       await h.tap(find.byKey(AppKeys.eqDangerCancel));
       expect(amp.applied.length, sent);
       expect(DeviceParameter.outputMode(2).decode(amp.image), 0);
 
-      await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line100V.code)));
+      await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.line70V.code)));
       await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 2));
-      expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.line100V.code);
+      expect(DeviceParameter.outputMode(2).decode(amp.image), OutputMode.line70V.code);
 
       await h.tap(find.byKey(AppKeys.outputModeItem(newer, 2, OutputMode.lowZ.code)));
       expect(find.byKey(AppKeys.outputModeDialog), findsOneWidget);

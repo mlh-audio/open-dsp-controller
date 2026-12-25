@@ -92,6 +92,7 @@ class _ChannelControlsState extends State<ChannelControls> {
         onChanged: (v) => fleet.setParameter(host, muteP, v),
       ),
     );
+    final delayRange = limits.delayMs(input: channel.isInput);
     final delayField = SyncParameterField(
       key: AppKeys.channelDelay(host, channel.id),
       label: l10n.fieldDelay,
@@ -101,8 +102,8 @@ class _ChannelControlsState extends State<ChannelControls> {
       state: device.stateOf(delayP),
       unit: 'ms',
       decimals: 2,
-      min: limits.delayMs.min,
-      max: limits.delayMs.max,
+      min: delayRange.min,
+      max: delayRange.max,
       dragStep: 0.1,
       enabled: device.canWrite(delayP),
       onSubmitted: (v) => fleet.setParameter(host, delayP, v),
@@ -172,8 +173,8 @@ class _ChannelControlsState extends State<ChannelControls> {
       state: device.stateOf(delayP),
       unit: 'm',
       decimals: 2,
-      min: limits.delayMs.min * _soundMs,
-      max: limits.delayMs.max * _soundMs,
+      min: delayRange.min * _soundMs,
+      max: delayRange.max * _soundMs,
       dragStep: 0.05,
       enabled: device.canWrite(delayP),
       onSubmitted: (v) => fleet.setParameter(host, delayP, v / _soundMs),

@@ -5184,5 +5184,13 @@
   "peakLimiterUnchecked": "Peak limiter not checked",
   "groupRelativeInfo": "Relative: the fader moves every channel by the same step, their differences stay.",
   "keyCtrl": "Ctrl",
-  "keyShift": "Shift"
+  "keyShift": "Shift",
+  "outputModeTooHigh": "This amp delivers at most {volts} Vrms, not enough for this line.",
+  "@outputModeTooHigh": {
+    "placeholders": {
+      "volts": {
+        "type": "String"
+      }
+    }
+  }
 }

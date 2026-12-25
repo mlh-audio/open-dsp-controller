@@ -238,7 +238,17 @@ class _OutputPageState extends State<OutputPage> {
                 value: mode,
                 segments: [
                   for (final m in OutputMode.values)
-                    ChoiceSegment(m, _modeName(m), key: AppKeys.outputModeItem(host, ch, m.code)),
+                    ChoiceSegment(
+                      m,
+                      _modeName(m),
+                      enabled: _d.offersOutputMode(ch, m),
+                      tooltip: _d.offersOutputMode(ch, m)
+                          ? null
+                          : l10n.outputModeTooHigh(
+                              formatNumber(_d.classMaximum(ch)!.rmsVolts, locale, decimals: 0),
+                            ),
+                      key: AppKeys.outputModeItem(host, ch, m.code),
+                    ),
                 ],
                 onChanged: (m) {
                   if (m != mode) _change(m);

@@ -8,6 +8,20 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Value ranges
+
+#### Changed
+- The editors offer the ranges the original PC software offers (seen against
+  the emulators, not on an amp): delay up to 100 ms on inputs and 20 ms on
+  outputs (was 1000 ms), EQ gain ±24 dB (was −30 … +15), filter frequency
+  20 Hz … 20 kHz, RMS release 2 … 32 × attack, peak decay 20 … 1000 ms, load
+  up to 999 Ω, source matching ±18 dB and 10 ms. The level stays at +12 dB
+  at most.
+- Values already stored in an amp, a `.sd` file or a show file keep the wide
+  ranges (`ChannelLimits.stored`, `FilterLimits.stored`), so they still can
+  be read and sent.
+- 70 V and 100 V are greyed when the amp reports a lower maximum voltage.
+
 ### E2: single commands instead of a full import (older platform)
 
 Emulator analysis E2 (Dec 2026, report outside the repository): the older

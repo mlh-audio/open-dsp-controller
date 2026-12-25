@@ -10599,6 +10599,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shift'**
   String get keyShift;
+
+  /// No description provided for @outputModeTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'This amp delivers at most {volts} Vrms, not enough for this line.'**
+  String outputModeTooHigh(String volts);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

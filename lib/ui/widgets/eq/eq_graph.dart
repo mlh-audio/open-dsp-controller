@@ -257,12 +257,12 @@ class _EqGraphState extends State<EqGraph> {
     final fine = _fine ? 0.1 : 1.0;
     final dx = (d.localFocalPoint.dx - origin.dx) * fine;
     final dy = (d.localFocalPoint.dy - origin.dy) * fine;
-    final f = (g.fOf(g.xOf(start.freqHz) + dx)).clamp(10.0, 24000.0);
+    final f = (g.fOf(g.xOf(start.freqHz) + dx)).clamp(20.0, 20000.0);
     var gain = start.gainDb;
     if (s != highPassSlot &&
         s != lowPassSlot &&
         (PeqType.fromCode(start.type)?.usesGain ?? false)) {
-      gain = (g.dbOf(g.yOf(start.gainDb) + dy)).clamp(-30.0, 15.0);
+      gain = (g.dbOf(g.yOf(start.gainDb) + dy)).clamp(-24.0, 24.0);
     }
     widget.callbacks.onDrag(
       s,
