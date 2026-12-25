@@ -8,6 +8,22 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Undo for everything that is written to an amp
+
+- Undo and redo now also cover limiters, the output mode (with the high-pass
+  the newer platform moves along with 70 V) and the FIR filters. Each value goes
+  back through its own engine and counts only when the read-back matches.
+- Applying a speaker preset is one undo step: filters, limiters, FIR, the
+  preset binding and the speaker limit go back together. So is pasting channel
+  settings, into any number of channels, limiters included.
+- Before a FIR goes back, the amp's current FIR is read: one loaded from
+  elsewhere is not overwritten without asking.
+- An undo or redo that can harm a speaker (limiter off or above the speaker
+  limit, high-pass off, filters bypassed, output mode, FIR off) asks with the
+  same red 2 s hold as the change by hand.
+- The undo and redo buttons name the step in words instead of parameter names.
+- A quantised FIR read-back no longer shows as "differs from preset".
+
 ### Value ranges
 
 #### Changed

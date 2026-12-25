@@ -948,7 +948,7 @@
   "channelPasteBands": "{count, plural, =1{1 Filter} other{{count} Filter}}",
   "channelPasteGroupBands": "Bänder, die eine Gruppe auf {channel} schreibt, bleiben, wie sie sind.",
   "channelPasteNotOnPlatform": "{channel}: dieser Amp hat keine Gate-Schwelle bzw. kein RMS-Auto; diese Werte entfallen.",
-  "channelPasteHint": "Rückgängig geht danach in einem Schritt, außer bei den Limitern. Stumm, Namen und Matrix werden nie eingefügt.",
+  "channelPasteHint": "Rückgängig geht danach in einem Schritt. Stumm, Namen und Matrix werden nie eingefügt.",
   "channelPasteConfirm": "{count, plural, =1{In 1 Kanal einfügen} other{In {count} Kanäle einfügen}}",
   "channelPasteDone": "{count, plural, =1{In 1 Kanal eingefügt} other{In {count} Kanäle eingefügt}}",
   "channelPasteFailed": "Einfügen auf {channels} nicht bestätigt. Details am Kanal.",
@@ -1751,5 +1751,14 @@
   "groupRelativeInfo": "Relativ: Der Regler bewegt alle Kanäle um denselben Schritt, ihre Abstände bleiben.",
   "keyCtrl": "Strg",
   "keyShift": "Umschalt",
-  "outputModeTooHigh": "Dieser Amp liefert höchstens {volts} Vrms, das reicht dafür nicht."
+  "outputModeTooHigh": "Dieser Amp liefert höchstens {volts} Vrms, das reicht dafür nicht.",
+  "undoDangerTitle": "{what} rückgängig machen?",
+  "redoDangerTitle": "{what} wiederholen?",
+  "undoDangerHold": "2 s halten: Rückgängig",
+  "redoDangerHold": "2 s halten: Wiederholen",
+  "undoDangerFirOff": "{channel}: Der aktive FIR fällt weg, samt Schutzfilterung, falls er eine enthält.",
+  "undoWhatRemoveAmp": "Amp entfernen",
+  "undoWhatPaste": "Kanal-Werte einfügen",
+  "undoWhatDeleteGroup": "Gruppe löschen",
+  "undoWhatRemoveChannel": "Kanal entfernen"
 }

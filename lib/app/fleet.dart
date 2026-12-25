@@ -771,9 +771,23 @@ class Fleet extends ChangeNotifier {
   // read-back; the model shows sending / confirmed / deviating.
 
   /// Writes limiter values of output [ch] (spec 5.5). A value the core
-  /// refuses is reported as a failed write; nothing is sent. Not an undo
-  /// step: limiters are written by their own engine.
-  Future<LimiterWriteResult?> setLimiter(String host, int ch, LimiterTarget target) async {
+  /// refuses is reported as a failed write; nothing is sent. One undo step,
+  /// or part of the step gathered in [into].
+  Future<LimiterWriteResult?> setLimiter(
+    String host,
+    int ch,
+    LimiterTarget target, {
+    UndoCollector? into,
+  }) => _setLimiter(host, ch, target, FleetWriteKind.channel, into: into);
+
+  Future<LimiterWriteResult?> _setLimiter(
+    String host,
+    int ch,
+    LimiterTarget target,
+    FleetWriteKind kind, {
+    bool record = true,
+    UndoCollector? into,
+  }) async {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable || target.isEmpty) return null;
@@ -788,9 +802,13 @@ class Fleet extends ChangeNotifier {
         error: message,
         problem: problem,
       );
-      onWrite?.call(d, FleetWriteKind.channel, what, technical, _asWrite(r.ok, r.error, r.problem));
+      onWrite?.call(d, kind, what, technical, _asWrite(r.ok, r.error, r.problem));
       return r;
     }
+
+    // Auto on also sets attack and release: every limiter value counts.
+    final fields = [for (final k in DeviceParameter.limiterKinds) DeviceParameter.limiter(k, ch)];
+    final before = record ? _snapshot(d, fields) : null;
 
     // The core checks the values before sending and refuses with an
     // exception; ParameterController.setLimiter is async, so the refusal
@@ -816,15 +834,65 @@ class Fleet extends ChangeNotifier {
       );
     }
     if (_disposed) return r;
+    if (r.ok && before != null) _recordChange(d, before, fields, into);
     onWrite?.call(
       d,
-      FleetWriteKind.channel,
+      kind,
       what,
       technical,
       _asWrite(r.ok, r.error, r.problem, verified: r.readBackVerified, rounds: r.rounds),
     );
     notifyListeners();
     return r;
+  }
+
+  /// The known values of [params] right now.
+  static Map<DeviceParameter, Object> _snapshot(FleetDevice d, Iterable<DeviceParameter> params) =>
+      {for (final p in params) p: ?d.value(p)};
+
+  /// Records what changed since [before] among [params] as an undo step (or
+  /// into [into]).
+  void _recordChange(
+    FleetDevice d,
+    Map<DeviceParameter, Object> before,
+    Iterable<DeviceParameter> params,
+    UndoCollector? into, {
+    Map<int, FirFilter> firBefore = const {},
+    Map<int, FirFilter> firAfter = const {},
+  }) {
+    final after = _snapshot(d, params.where(before.containsKey));
+    final known = {for (final k in after.keys) k: before[k]!};
+    final changed = UndoStep.changedSince(known, (k) => after[k]);
+    if (changed.isEmpty && firBefore.isEmpty) return;
+    final step = UndoStep(
+      host: d.host,
+      deviceName: d.displayName,
+      before: {for (final k in changed) k: known[k]!},
+      after: {for (final k in changed) k: after[k]!},
+      firBefore: firBefore,
+      firAfter: firAfter,
+    );
+    into == null ? history.record(step) : into.add(step);
+  }
+
+  /// Records everything gathered in [c] as one undo step named [name] ·
+  /// [what]. [onTravel] puts app-side values back (undo) or forward (redo).
+  /// When no amp value changed, the step is about the show alone.
+  void recordCollected(
+    UndoCollector c, {
+    required String name,
+    required String what,
+    void Function(bool undo)? onTravel,
+  }) {
+    if (_disposed) return;
+    if (!c.isEmpty) {
+      history.record(UndoStep.compound(name: name, what: what, parts: c.parts, onTravel: onTravel));
+    } else if (onTravel != null) {
+      history.record(UndoStep.showOnly(name: name, what: what, onTravel: onTravel));
+    } else {
+      return;
+    }
+    notifyListeners();
   }
 
   /// The values of a limiter write, for the event log.
@@ -1061,18 +1129,36 @@ class Fleet extends ChangeNotifier {
   }
 
   /// Sets the output mode of output [ch] (spec 9; the UI confirms first).
-  Future<DeviceApplyReport?> setOutputMode(String host, int ch, OutputMode mode) async {
+  /// One undo step with everything the amp changed along with it (the newer
+  /// platform's 70 V moves the output's high-pass, emulator).
+  Future<DeviceApplyReport?> setOutputMode(String host, int ch, OutputMode mode) =>
+      _setOutputMode(host, ch, mode, FleetWriteKind.channel);
+
+  Future<DeviceApplyReport?> _setOutputMode(
+    String host,
+    int ch,
+    OutputMode mode,
+    FleetWriteKind kind, {
+    bool record = true,
+  }) async {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable || !d.offersOutputMode(ch, mode)) return null;
+    final fields = [
+      DeviceParameter.outputMode(ch),
+      for (var i = 0; i < filterSlotCount; i++) DeviceParameter.filterBand(ch, ChannelIo.output, i),
+      for (final k in DeviceParameter.limiterKinds) DeviceParameter.limiter(k, ch),
+    ];
+    final before = record ? _snapshot(d, fields) : null;
     final future = p.setOutputMode(ch, mode);
     notifyListeners();
     final r = await future;
     if (_disposed) return r;
     final stored = d.value(DeviceParameter.outputMode(ch)) == mode.code;
+    if (stored && before != null) _recordChange(d, before, fields, null);
     onWrite?.call(
       d,
-      FleetWriteKind.channel,
+      kind,
       LogSubject(channel: ch, io: ChannelIo.output, block: LogBlock.output),
       'out${ch + 1}.outputMode=${mode.name}',
       _asWrite(r.error == null && stored, r.error, r.problem),
@@ -1311,7 +1397,11 @@ class Fleet extends ChangeNotifier {
   /// Sets several single-command values of [host] at once (channel paste,
   /// speaker presets): one verified write and one undo step. Parameters the
   /// amp cannot write here are left out.
-  Future<ParameterWriteResult?> setChannelValues(String host, Map<DeviceParameter, Object> values) {
+  Future<ParameterWriteResult?> setChannelValues(
+    String host,
+    Map<DeviceParameter, Object> values, {
+    UndoCollector? into,
+  }) {
     final d = _devices[host];
     if (d == null) return Future.value();
     final ok = {
@@ -1319,7 +1409,7 @@ class Fleet extends ChangeNotifier {
         if (d.writeBlock(e.key) == null) e.key: e.value,
     };
     if (ok.isEmpty) return Future.value();
-    return _write(host, FleetWriteKind.channel, ok);
+    return _write(host, FleetWriteKind.channel, ok, into: into);
   }
 
   /// Sets filter bands of one or more channels of [host] (EQ editor, A/B,
@@ -1396,8 +1486,14 @@ class Fleet extends ChangeNotifier {
   /// [mute] the output is muted for the transfer and its mute restored
   /// afterwards. Does not change the FIR bypass. A filter the core refuses
   /// is reported as a failed result; nothing is sent.
-  Future<FirWriteResult?> loadFir(String host, int ch, FirFilter filter, {bool mute = true}) =>
-      _firWrite(host, ch, FirActivity.loading, filter, mute);
+  /// One undo step, or part of the step gathered in [into].
+  Future<FirWriteResult?> loadFir(
+    String host,
+    int ch,
+    FirFilter filter, {
+    bool mute = true,
+    UndoCollector? into,
+  }) => _firWrite(host, ch, FirActivity.loading, filter, mute, into: into);
 
   /// Resets output [ch] to pass-through (unit impulse, name "---"),
   /// verified like [loadFir].
@@ -1409,11 +1505,19 @@ class Fleet extends ChangeNotifier {
     int ch,
     FirActivity activity,
     FirFilter filter,
-    bool mute,
-  ) async {
+    bool mute, {
+    bool record = true,
+    UndoCollector? into,
+  }) async {
     final d = _devices[host];
     final p = d?.parameters;
     if (d == null || p == null || !d.controllable || d.firActivity.containsKey(ch)) return null;
+    // Undo needs the FIR that is replaced: read it when it is not known yet
+    // (a speaker preset is applied without its page open).
+    if (record && d.firs[ch]?.filter == null) {
+      await _readFir(d, p, ch);
+      if (_disposed || !d.controllable || d.firActivity.containsKey(ch)) return null;
+    }
     final op = activity == FirActivity.loading ? 'load' : 'remove';
     final previous = d.firs[ch]?.filter;
     d.firActivity[ch] = activity;
@@ -1454,6 +1558,16 @@ class Fleet extends ChangeNotifier {
         bypassed: d.value(DeviceParameter.firBypass(ch)) as bool? ?? d.firs[ch]?.bypassed,
       );
       d.firReadProblems.remove(ch);
+      if (record && previous != null && !previous.sameAs(filter)) {
+        _recordChange(
+          d,
+          const {},
+          const [],
+          into,
+          firBefore: {ch: previous},
+          firAfter: {ch: filter},
+        );
+      }
     } else {
       d.firs.remove(ch);
     }
@@ -1476,6 +1590,7 @@ class Fleet extends ChangeNotifier {
     Map<DeviceParameter, Object> values, {
     bool record = true,
     Map<DeviceParameter, Object>? undoBefore,
+    UndoCollector? into,
   }) async {
     final d = _devices[host];
     final p = d?.parameters;
@@ -1514,9 +1629,8 @@ class Fleet extends ChangeNotifier {
       };
       // A write that changed nothing is no step.
       if (UndoStep.changedSince(before, (k) => after[k]).isNotEmpty) {
-        history.record(
-          UndoStep(host: host, deviceName: d.displayName, before: before, after: after),
-        );
+        final step = UndoStep(host: host, deviceName: d.displayName, before: before, after: after);
+        into == null ? history.record(step) : into.add(step);
       }
     }
     onWrite?.call(d, kind, LogSubject.ofValues(values, deviating: r.deviating), technical, r);
@@ -1533,15 +1647,33 @@ class Fleet extends ChangeNotifier {
   /// Writes the undone change again.
   Future<UndoOutcome> redo({bool force = false}) => _travel(undo: false, force: force);
 
-  /// Parameters of the next undo (or redo) step changed outside the app.
+  /// Parameters of the next undo (or redo) step changed outside the app. A
+  /// value that already is where the step wants it is no conflict. A FIR is
+  /// named by its bypass parameter.
   List<DeviceParameter> conflictsOf({required bool undo}) {
     final step = undo ? history.nextUndo : history.nextRedo;
-    if (step == null || step.showOnly) return const [];
-    return [
-      for (final part in step.isCompound ? step.parts : [step])
-        if (_devices[part.host] case final d?)
-          ...UndoStep.changedSince(undo ? part.after : part.before, d.value),
-    ];
+    if (step == null) return const [];
+    final out = <DeviceParameter>[];
+    for (final part in step.writes) {
+      final d = _devices[part.host];
+      if (d == null) continue;
+      final target = undo ? part.before : part.after;
+      out.addAll(
+        UndoStep.changedSince(
+          undo ? part.after : part.before,
+          d.value,
+        ).where((p) => UndoStep.changedSince({p: ?target[p]}, d.value).isNotEmpty),
+      );
+      for (final e in (undo ? part.firAfter : part.firBefore).entries) {
+        final now = d.firs[e.key]?.filter;
+        if (now == null) continue;
+        if (now.sameAs(e.value)) continue;
+        final target = (undo ? part.firBefore : part.firAfter)[e.key];
+        if (target != null && now.sameAs(target)) continue;
+        out.add(DeviceParameter.firBypass(e.key));
+      }
+    }
+    return out;
   }
 
   Future<UndoOutcome> _travel({required bool undo, required bool force}) async {
@@ -1554,27 +1686,82 @@ class Fleet extends ChangeNotifier {
       notifyListeners();
       return UndoOutcome.done;
     }
-    final parts = step.isCompound ? step.parts : [step];
+    final parts = step.writes;
     for (final part in parts) {
       final d = _devices[part.host];
       if (d == null || !d.controllable) return UndoOutcome.unavailable;
     }
-    if (!force && conflictsOf(undo: undo).isNotEmpty) return UndoOutcome.conflict;
-    final results = await Future.wait([
-      for (final part in parts)
-        _write(
-          part.host,
-          undo ? FleetWriteKind.undo : FleetWriteKind.redo,
-          undo ? part.before : part.after,
-          record: false,
-        ),
-    ]);
+    if (!force) {
+      // The heartbeat does not carry the FIR: read it, or a FIR loaded from
+      // outside would be overwritten without asking.
+      final reads = await Future.wait([
+        for (final part in parts)
+          for (final ch in part.firBefore.keys) readFir(part.host, ch),
+      ]);
+      if (_disposed || reads.any((r) => r?.filter == null)) return UndoOutcome.unavailable;
+      if (conflictsOf(undo: undo).isNotEmpty) return UndoOutcome.conflict;
+    }
+    final results = await Future.wait([for (final part in parts) _travelPart(part, undo)]);
     if (results.any((r) => r == null)) return UndoOutcome.unavailable;
-    if (results.any((r) => !r!.ok)) return UndoOutcome.failed;
+    if (results.any((r) => !r!)) return UndoOutcome.failed;
     undo ? history.undone() : history.redone();
     step.onTravel?.call(undo);
     notifyListeners();
     return UndoOutcome.done;
+  }
+
+  /// Writes one amp's part of a step, each value through its own engine and
+  /// verified; stops at the first part that is not confirmed. The output
+  /// mode goes first, because it can move other values. True = confirmed,
+  /// null = nothing could be sent.
+  Future<bool?> _travelPart(UndoStep part, bool undo) async {
+    final kind = undo ? FleetWriteKind.undo : FleetWriteKind.redo;
+    final host = part.host;
+    final values = undo ? part.before : part.after;
+    final plain = <DeviceParameter, Object>{};
+    final limiters = <int, Map<ParameterKind, Object>>{};
+    final modes = <int, OutputMode>{};
+    for (final MapEntry(key: p, :value) in values.entries) {
+      if (DeviceParameter.limiterKinds.contains(p.kind)) {
+        (limiters[p.channel!] ??= {})[p.kind] = value;
+      } else if (p.kind == ParameterKind.outputMode) {
+        final mode = OutputMode.values.where((m) => m.code == value).firstOrNull;
+        if (mode == null) return false;
+        modes[p.channel!] = mode;
+      } else {
+        plain[p] = value;
+      }
+    }
+    for (final e in modes.entries) {
+      final r = await _setOutputMode(host, e.key, e.value, kind, record: false);
+      if (r == null) return null;
+      if (_devices[host]?.value(DeviceParameter.outputMode(e.key)) != e.value.code) return false;
+    }
+    if (plain.isNotEmpty) {
+      final r = await _write(host, kind, plain, record: false);
+      if (r == null || !r.ok) return r?.ok;
+    }
+    for (final e in limiters.entries) {
+      final auto =
+          e.value[ParameterKind.rmsAuto] ??
+          _devices[host]?.value(DeviceParameter.limiter(ParameterKind.rmsAuto, e.key));
+      final target = LimiterTarget.fromValues(e.value, autoOn: auto == true);
+      if (target.isEmpty) continue;
+      final r = await _setLimiter(host, e.key, target, kind, record: false);
+      if (r == null || !r.ok) return r?.ok;
+    }
+    for (final e in (undo ? part.firBefore : part.firAfter).entries) {
+      final r = await _firWrite(
+        host,
+        e.key,
+        e.value.isUnitImpulse ? FirActivity.removing : FirActivity.loading,
+        e.value,
+        true,
+        record: false,
+      );
+      if (r == null || !r.ok) return r?.ok;
+    }
+    return true;
   }
 
   /// Writes the values of a group change (U6) to several amps: one

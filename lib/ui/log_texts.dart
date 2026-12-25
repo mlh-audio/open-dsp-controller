@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/event_log.dart';
 import '../app/fleet.dart';
+import '../app/undo_history.dart';
 import '../core/core.dart';
 import 'l10n_ext.dart';
 import 'problem_texts.dart';
@@ -116,6 +117,49 @@ class LogTexts {
       parts.add(l10n.evValues(s.count));
     }
     return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  /// What an undo step is about, for the undo and redo buttons:
+  /// `Amp 1 · Top L · Limiter`.
+  String undoStep(UndoStep step) {
+    final part = step.writes.length == 1 ? step.writes.single : null;
+    String? channel() {
+      if (part == null) return null;
+      final s = LogSubject.ofValues({
+        ...part.before,
+        for (final ch in part.firBefore.keys) DeviceParameter.firBypass(ch): false,
+      });
+      return subject(LogSubject(channel: s.channel, io: s.io), part.host);
+    }
+
+    String? what;
+    switch (step.ownName) {
+      case UndoWhat.paste:
+        what = [?channel(), l10n.undoWhatPaste].join(' · ');
+      case UndoWhat.removeAmp:
+        what = l10n.undoWhatRemoveAmp;
+      case UndoWhat.deleteGroup:
+        what = l10n.undoWhatDeleteGroup;
+      case UndoWhat.removeChannel:
+        what = l10n.undoWhatRemoveChannel;
+      case UndoWhat.volume:
+        what = l10n.fieldLevel;
+      case UndoWhat.mute:
+        what = l10n.fieldMute;
+      case UndoWhat.peq:
+        what = l10n.blockPeq;
+      case final own?:
+        what = [?channel(), own].join(' · ');
+      case null:
+        final keys = [
+          ...step.before.keys,
+          for (final ch in step.firBefore.keys) DeviceParameter.firBypass(ch),
+        ];
+        // Without values: the button says what goes back, not to where.
+        final s = LogSubject.ofValues({for (final k in keys) k: null});
+        what = subject(s, step.host);
+    }
+    return [if (step.deviceName.isNotEmpty) step.deviceName, ?what].join(' · ');
   }
 
   /// [subject] without the value (the deviating text has both values).

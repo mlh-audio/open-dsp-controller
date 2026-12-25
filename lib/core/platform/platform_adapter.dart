@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../fir/fir_filter.dart';
+import '../model/device_parameter.dart';
 import '../model/float32.dart';
 import '../preset/preset_file.dart';
 import '../preset/preset_import.dart';
@@ -97,6 +98,21 @@ class LimiterTarget {
     peakThresholdVp: ch.peakLimiter.thresholdVp,
     peakBypass: ch.peakLimiter.bypass != 0,
   );
+
+  /// The limiter fields in [v] (values as `DeviceParameter` decodes them).
+  /// With [autoOn] attack and release are left out: auto sets them itself.
+  factory LimiterTarget.fromValues(Map<ParameterKind, Object> v, {bool autoOn = false}) =>
+      LimiterTarget(
+        rmsAttackMs: autoOn ? null : v[ParameterKind.rmsAttack] as int?,
+        rmsRelease: autoOn ? null : v[ParameterKind.rmsRelease] as int?,
+        rmsThresholdVrms: (v[ParameterKind.rmsThreshold] as num?)?.toDouble(),
+        rmsBypass: v[ParameterKind.rmsBypass] as bool?,
+        peakHoldMs: v[ParameterKind.peakHold] as int?,
+        peakDecayMs: v[ParameterKind.peakDecay] as int?,
+        peakThresholdVp: (v[ParameterKind.peakThreshold] as num?)?.toDouble(),
+        peakBypass: v[ParameterKind.peakBypass] as bool?,
+        rmsAuto: v[ParameterKind.rmsAuto] as bool?,
+      );
 
   final int? rmsAttackMs;
   final int? rmsRelease;

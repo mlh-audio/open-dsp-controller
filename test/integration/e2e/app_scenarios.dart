@@ -573,8 +573,8 @@ Future<void> copyPaste(AppRig rig, String from, String to) async {
   final dst = rig.device(to);
   final plan = rig.app.clipboard.plan(dst, 1, ChannelSection.of(ChannelIo.output).toSet());
   expect(plan.isEmpty, isFalse);
-  final r = await ChannelClipboard.paste(rig.fleet, plan);
-  expect(r?.ok, isTrue, reason: '${r?.write} ${r?.limiter}');
+  final r = await ChannelClipboard.paste(rig.fleet, [plan]);
+  expect(r.single?.ok, isTrue, reason: '${r.single?.write} ${r.single?.limiter}');
   expect(dst.outputVolume(1), -8);
   expect(
     dst.value(DeviceParameter.filterBand(1, ChannelIo.output, 6)),

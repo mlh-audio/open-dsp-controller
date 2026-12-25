@@ -6,9 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_controller.dart';
+import '../app/event_log.dart' show LogSubject;
+import '../app/undo_danger.dart';
 import '../core/core.dart' show ShowGroup;
 import 'keys.dart';
 import 'l10n_ext.dart';
+import 'log_texts.dart';
 import 'screens/about_screen.dart';
 import 'screens/channel_workspace_screen.dart';
 import 'screens/groups_screen.dart';
@@ -21,6 +24,7 @@ import 'theme/layout.dart';
 import 'theme/tokens.dart';
 import 'widgets/app_dialog.dart';
 import 'widgets/block_chain.dart';
+import 'widgets/danger_dialog.dart';
 import 'widgets/event_log_panel.dart';
 import 'widgets/group_widgets.dart' show groupSubtitle;
 import 'widgets/hold_button.dart';
@@ -869,6 +873,27 @@ class AppShellState extends State<AppShell> {
   }
 }
 
+/// One sentence per danger, naming its channels.
+List<String> _dangerTexts(AppLocalizations l10n, LogTexts texts, List<UndoDanger> dangers) => [
+  for (final kind in UndoDangerKind.values)
+    if (dangers.where((d) => d.kind == kind).toList() case final ds when ds.isNotEmpty)
+      () {
+        final ch = {
+          for (final d in ds)
+            texts.subject(LogSubject(channel: d.channel, io: d.io), d.device.host) ??
+                d.device.displayName,
+        }.join(', ');
+        return switch (kind) {
+          UndoDangerKind.limiterRaise => l10n.syncDangerRaise(ch),
+          UndoDangerKind.limiterOff => l10n.syncDangerLimiterOff(ch),
+          UndoDangerKind.highPassOff => l10n.syncDangerHpOff(ch),
+          UndoDangerKind.bypass => l10n.syncDangerBypass(ch),
+          UndoDangerKind.outputMode => l10n.syncDangerOutputMode(ch),
+          UndoDangerKind.firOff => l10n.undoDangerFirOff(ch),
+        };
+      }(),
+];
+
 /// Undo or redo with the conflict question of addendum 8: a value changed
 /// outside the app since is not overwritten without asking.
 Future<void> runUndo(BuildContext context, bool undo) async {
@@ -881,6 +906,31 @@ Future<void> runUndo(BuildContext context, bool undo) async {
   if (c == null || c.uiLocked) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
+  final fleet = c.fleet;
+  final step = undo ? fleet?.history.nextUndo : fleet?.history.nextRedo;
+  if (fleet != null && step != null) {
+    // Level 3 like the same change by hand (DECISIONS 14). Offline nothing
+    // reaches a speaker.
+    final dangers = c.mode == AppMode.offline
+        ? const <UndoDanger>[]
+        : undoDangers(fleet, undo: undo, limitOf: c.speakerPresets.speakerLimitOf);
+    if (dangers.isNotEmpty) {
+      final texts = LogTexts.of(context, fleet: fleet);
+      final what = texts.undoStep(step);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (_) => DangerDialog(
+          key: AppKeys.undoDangerDialog,
+          title: undo ? l10n.undoDangerTitle(what) : l10n.redoDangerTitle(what),
+          warning: _dangerTexts(l10n, texts, dangers).join('\n'),
+          holdText: undo ? l10n.undoDangerHold : l10n.redoDangerHold,
+        ),
+      );
+      if (ok != true || !context.mounted) return;
+      // The step on top may have changed while the question was open.
+      if ((undo ? fleet.history.nextUndo : fleet.history.nextRedo) != step) return;
+    }
+  }
   var r = undo ? await c.undo() : await c.redo();
   if (r == UndoOutcome.conflict && context.mounted) {
     final changed = c.fleet?.conflictsOf(undo: undo) ?? const [];
@@ -888,7 +938,18 @@ Future<void> runUndo(BuildContext context, bool undo) async {
       context: context,
       builder: (context) => AppDialog(
         title: Text(l10n.undoConflictTitle),
-        content: Text(l10n.undoConflictBody(changed.map((p) => p.name).join(', '))),
+        content: Text(
+          l10n.undoConflictBody(
+            {
+              for (final p in changed)
+                LogTexts.of(
+                      context,
+                      fleet: c.fleet,
+                    ).subject(LogSubject.ofValues({p: null}), null) ??
+                    p.name,
+            }.join(', '),
+          ),
+        ),
         actions: [
           TextButton(
             key: AppKeys.undoConflictCancel,

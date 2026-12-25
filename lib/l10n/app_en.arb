@@ -2248,7 +2248,7 @@
       }
     }
   },
-  "channelPasteHint": "Undo works in one step afterwards, except for the limiters. Mute, names and matrix are never pasted.",
+  "channelPasteHint": "Undo works in one step afterwards. Mute, names and matrix are never pasted.",
   "channelPasteConfirm": "{count, plural, =1{Paste into 1 channel} other{Paste into {count} channels}}",
   "@channelPasteConfirm": {
     "placeholders": {
@@ -5192,5 +5192,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "undoDangerTitle": "Undo {what}?",
+  "@undoDangerTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "redoDangerTitle": "Redo {what}?",
+  "@redoDangerTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "undoDangerHold": "Hold 2 s: undo",
+  "redoDangerHold": "Hold 2 s: redo",
+  "undoDangerFirOff": "{channel}: the active FIR goes away, with any protection filtering in it.",
+  "@undoDangerFirOff": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "undoWhatRemoveAmp": "Remove amp",
+  "undoWhatPaste": "Paste channel settings",
+  "undoWhatDeleteGroup": "Delete group",
+  "undoWhatRemoveChannel": "Remove channel"
 }

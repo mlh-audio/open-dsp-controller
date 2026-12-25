@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import 'fleet.dart';
+import 'undo_history.dart';
 
 /// Parts of a channel that copy and paste can carry (addendum 10, open
 /// since U3). Mute, names, routing and the matrix are never copied: they
@@ -318,14 +319,35 @@ class ChannelClipboard extends ChangeNotifier {
     return ChannelPastePlan._(target.host, ch, changes, writes, limiter, skips);
   }
 
-  /// Pastes [plan]: one verified write for the channel values (one undo
-  /// step), then the limiter engine. Returns null when nothing was sent.
-  static Future<ChannelPasteResult?> paste(Fleet fleet, ChannelPastePlan plan) async {
+  /// Pastes [plans] one after the other; everything confirmed is ONE undo
+  /// step. The results are in the order of [plans], null where nothing was
+  /// sent.
+  static Future<List<ChannelPasteResult?>> paste(Fleet fleet, List<ChannelPastePlan> plans) async {
+    final steps = UndoCollector();
+    try {
+      return [for (final p in plans) await _paste(fleet, p, steps)];
+    } finally {
+      fleet.recordCollected(
+        steps,
+        name: steps.parts.map((p) => p.deviceName).join(', '),
+        what: UndoWhat.paste,
+      );
+    }
+  }
+
+  /// One verified write for the channel values, then the limiter engine.
+  static Future<ChannelPasteResult?> _paste(
+    Fleet fleet,
+    ChannelPastePlan plan,
+    UndoCollector steps,
+  ) async {
     if (plan.isEmpty) return null;
-    final w = plan.writes.isEmpty ? null : await fleet.setChannelValues(plan.host, plan.writes);
+    final w = plan.writes.isEmpty
+        ? null
+        : await fleet.setChannelValues(plan.host, plan.writes, into: steps);
     final l = plan.limiter == null
         ? null
-        : await fleet.setLimiter(plan.host, plan.channel, plan.limiter!);
+        : await fleet.setLimiter(plan.host, plan.channel, plan.limiter!, into: steps);
     return ChannelPasteResult(plan, w, l);
   }
 }

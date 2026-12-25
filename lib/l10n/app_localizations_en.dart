@@ -3505,7 +3505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelPasteHint =>
-      'Undo works in one step afterwards, except for the limiters. Mute, names and matrix are never pasted.';
+      'Undo works in one step afterwards. Mute, names and matrix are never pasted.';
 
   @override
   String channelPasteConfirm(int count) {
@@ -6886,4 +6886,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String outputModeTooHigh(String volts) {
     return 'This amp delivers at most $volts Vrms, not enough for this line.';
   }
+
+  @override
+  String undoDangerTitle(String what) {
+    return 'Undo $what?';
+  }
+
+  @override
+  String redoDangerTitle(String what) {
+    return 'Redo $what?';
+  }
+
+  @override
+  String get undoDangerHold => 'Hold 2 s: undo';
+
+  @override
+  String get redoDangerHold => 'Hold 2 s: redo';
+
+  @override
+  String undoDangerFirOff(String channel) {
+    return '$channel: the active FIR goes away, with any protection filtering in it.';
+  }
+
+  @override
+  String get undoWhatRemoveAmp => 'Remove amp';
+
+  @override
+  String get undoWhatPaste => 'Paste channel settings';
+
+  @override
+  String get undoWhatDeleteGroup => 'Delete group';
+
+  @override
+  String get undoWhatRemoveChannel => 'Remove channel';
 }

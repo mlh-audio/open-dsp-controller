@@ -9,8 +9,12 @@ class UndoStep {
     required this.deviceName,
     required Map<DeviceParameter, Object> before,
     required Map<DeviceParameter, Object> after,
+    Map<int, FirFilter> firBefore = const {},
+    Map<int, FirFilter> firAfter = const {},
   }) : before = Map.unmodifiable(before),
        after = Map.unmodifiable(after),
+       firBefore = Map.unmodifiable(firBefore),
+       firAfter = Map.unmodifiable(firAfter),
        parts = const [],
        onTravel = null,
        showOnly = false,
@@ -28,6 +32,8 @@ class UndoStep {
        deviceName = name,
        before = const {},
        after = const {},
+       firBefore = const {},
+       firAfter = const {},
        showOnly = false,
        parts = List.unmodifiable(parts);
 
@@ -42,6 +48,8 @@ class UndoStep {
        deviceName = name,
        before = const {},
        after = const {},
+       firBefore = const {},
+       firAfter = const {},
        showOnly = true,
        parts = const [];
 
@@ -52,6 +60,11 @@ class UndoStep {
   final String deviceName;
   final Map<DeviceParameter, Object> before;
   final Map<DeviceParameter, Object> after;
+
+  /// FIR filters by output channel (the FIR is not part of the state image,
+  /// so it is no [DeviceParameter]).
+  final Map<int, FirFilter> firBefore;
+  final Map<int, FirFilter> firAfter;
 
   /// The per-amp steps of a compound step; empty for a single-amp step.
   final List<UndoStep> parts;
@@ -66,8 +79,24 @@ class UndoStep {
 
   bool get isCompound => parts.isNotEmpty;
 
+  /// The per-amp steps to write: [parts], or this step itself.
+  List<UndoStep> get writes => showOnly
+      ? const []
+      : isCompound
+      ? parts
+      : [this];
+
+  /// What the step is called when it has a name of its own (compound and
+  /// show steps); null when it is named by its parameters.
+  String? get ownName => _what;
+
   /// `out1.volume, out1.mute` (field names as in the event log).
-  String get what => _what ?? before.keys.map((p) => p.name).join(', ');
+  String get what =>
+      _what ??
+      [
+        ...before.keys.map((p) => p.name),
+        ...firBefore.keys.map((ch) => 'out${ch + 1}.fir'),
+      ].join(', ');
 
   /// The parameters whose value on the device is no longer [expected]
   /// (changed outside the app, spec 7.4). Empty: safe to write.
@@ -88,6 +117,45 @@ class UndoStep {
       if (x[i] != y[i]) return false;
     }
     return true;
+  }
+}
+
+/// Names of steps that are not named by their parameters; the UI has a text
+/// for each (any other name is shown as it is, e.g. a speaker preset's).
+abstract final class UndoWhat {
+  static const paste = 'paste';
+  static const removeAmp = 'remove amp';
+  static const deleteGroup = 'delete group';
+  static const removeChannel = 'remove channel';
+  static const volume = 'volume';
+  static const mute = 'mute';
+  static const peq = 'PEQ';
+}
+
+/// Gathers the confirmed changes of an action that needs several writes
+/// (speaker preset: filters, limiters, FIR; paste into several channels),
+/// so it becomes ONE undo step. Hand it to the write calls as `into`, then
+/// to `Fleet.recordCollected`.
+class UndoCollector {
+  final Map<String, UndoStep> _byHost = {};
+
+  bool get isEmpty => _byHost.isEmpty;
+  List<UndoStep> get parts => List.unmodifiable(_byHost.values);
+
+  /// Adds a confirmed change. The first value before and the last value
+  /// after of a parameter win.
+  void add(UndoStep s) {
+    final old = _byHost[s.host];
+    _byHost[s.host] = old == null
+        ? s
+        : UndoStep(
+            host: s.host,
+            deviceName: s.deviceName,
+            before: {...s.before, ...old.before},
+            after: {...old.after, ...s.after},
+            firBefore: {...s.firBefore, ...old.firBefore},
+            firAfter: {...old.firAfter, ...s.firAfter},
+          );
   }
 }
 

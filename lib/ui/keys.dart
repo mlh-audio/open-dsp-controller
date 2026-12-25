@@ -67,6 +67,7 @@ abstract final class AppKeys {
   static const inspectorToggle = ValueKey('btn_inspector');
   static const undo = ValueKey('btn_undo');
   static const redo = ValueKey('btn_redo');
+  static const undoDangerDialog = ValueKey('dialog_undo_danger');
   static const undoResult = ValueKey('undo_result');
   static const undoConflictCancel = ValueKey('btn_undo_conflict_cancel');
   static const undoConflictOverwrite = ValueKey('btn_undo_conflict_overwrite');
