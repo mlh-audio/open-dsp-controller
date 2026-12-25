@@ -154,7 +154,6 @@ void main() {
     final g = h.controller.groups.group(id)!;
     expect(g.peqSlots, [7, 8]);
     expect(find.byKey(AppKeys.groupBand(id, 7)), findsOneWidget);
-    expect(find.byKey(AppKeys.groupEqNote), findsOneWidget);
     // Switch band 8 on: both members get it.
     await h.tap(find.byKey(AppKeys.groupBandOn(id, 8)));
     await h.settle();

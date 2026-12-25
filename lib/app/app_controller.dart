@@ -318,7 +318,9 @@ class AppController extends ChangeNotifier implements ProblemSource {
   List<ShowEntry> get recentShows => _recent;
 
   Timer? _autosave;
-  bool _saving = false;
+
+  /// Completes when the save that is running now has ended; null when none.
+  Completer<void>? _saveRunning;
 
   AppSettings _settings;
   AppSettings get settings => _settings;
@@ -823,7 +825,12 @@ class AppController extends ChangeNotifier implements ProblemSource {
       ..preparedOffline = true
       ..dirty = true
       ..beginOffline();
+    // Source settings not sent yet become prepared changes of the show.
+    final unsent = pendingImports.takeAll();
     await setMode(AppMode.offline);
+    for (final e in unsent.entries) {
+      unawaited(_fleet?.setChannelValues(e.key, e.value));
+    }
     await saveShow();
     return true;
   }
@@ -937,12 +944,17 @@ class AppController extends ChangeNotifier implements ProblemSource {
   /// Saves the open show if anything changed (autosave, on close, when the
   /// app goes to the background). The demo show is never saved.
   Future<bool> saveShow() async {
+    // A save is running: wait for it, then save what changed since (an edit
+    // made meanwhile must not get lost when the show closes right after).
+    while (_saveRunning != null) {
+      await _saveRunning!.future;
+    }
     final s = _show;
-    if (s == null || s.demo || _saving) return false;
+    if (s == null || s.demo) return false;
     final f = _fleet;
     if (f != null) s.capture(f);
     if (!s.dirty) return false;
-    _saving = true;
+    final running = _saveRunning = Completer<void>();
     try {
       final now = eventLog.now();
       s.show.modified = now.toUtc();
@@ -964,7 +976,8 @@ class AppController extends ChangeNotifier implements ProblemSource {
       problems.report(AppProblem(ProblemCode.fileIo, technical: 'show save: $e', cause: e));
       return false;
     } finally {
-      _saving = false;
+      _saveRunning = null;
+      running.complete();
     }
   }
 
@@ -1255,7 +1268,11 @@ class AppController extends ChangeNotifier implements ProblemSource {
 
   void _logHealth(FleetDevice d, FleetHealth from, FleetHealth to) {
     if (to == FleetHealth.inSync) d.confirmedAt = eventLog.now();
-    if (d.controllable && (_fleet?.muteAllActive ?? false)) unawaited(_muteJoining(d));
+    // Only an amp that comes back: a channel the user makes loud again on
+    // purpose while all is muted stays loud.
+    if (!from.answers && d.controllable && (_fleet?.muteAllActive ?? false)) {
+      unawaited(_muteJoining(d));
+    }
     // Right after connecting the first heartbeat is still on its way; that
     // short "stale" is not news.
     if (to == FleetHealth.telemetryStale &&
@@ -1269,6 +1286,10 @@ class AppController extends ChangeNotifier implements ProblemSource {
       FleetHealth.connecting => (EventKind.deviceConnecting, EventSeverity.info),
       FleetHealth.locked => (EventKind.deviceLocked, EventSeverity.info),
       FleetHealth.error => (EventKind.deviceError, EventSeverity.error),
+      FleetHealth.deviating when d.onlyPeakUnverified => (
+        EventKind.devicePeakUnverified,
+        EventSeverity.warning,
+      ),
       FleetHealth.deviating => (EventKind.deviceDeviating, EventSeverity.warning),
       FleetHealth.telemetryStale => (EventKind.deviceTelemetryStale, EventSeverity.warning),
       FleetHealth.inSync => (EventKind.deviceInSync, EventSeverity.info),

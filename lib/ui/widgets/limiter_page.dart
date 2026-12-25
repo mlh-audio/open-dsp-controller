@@ -187,6 +187,9 @@ class _LimiterBody extends StatelessWidget {
           title: l10n.blockLimiter,
           summary: summary,
           summaryColor: off ? t.error : null,
+          unverified: cls == null
+              ? null
+              : l10n.limiterClassMax(v1(cls.rmsVolts), v1(cls.peakVolts)),
         ),
         if (offline)
           PageNote(l10n.limiterOfflineHint, key: AppKeys.limiterOfflineHint(host, output))
@@ -212,16 +215,9 @@ class _LimiterBody extends StatelessWidget {
         cards,
         const SizedBox(height: AppSpace.m),
         _Calculator(body: this, maximum: cls),
-        const SizedBox(height: AppSpace.s),
         if (cls == null)
           PageNote(
             l10n.limiterClassMaxUnknown,
-            key: AppKeys.limiterClassMax(host, output),
-            level: StatusLevel.unverified,
-          )
-        else
-          PageNote(
-            l10n.limiterClassMax(v1(cls.rmsVolts), v1(cls.peakVolts)),
             key: AppKeys.limiterClassMax(host, output),
             level: StatusLevel.unverified,
           ),
@@ -234,7 +230,6 @@ class _LimiterBody extends StatelessWidget {
             key: AppKeys.limiterRealEstimate(host, output),
             level: StatusLevel.error,
           ),
-        PageNote(l10n.limiterPeakOvershoot, level: StatusLevel.unverified),
       ],
     );
   }
@@ -279,7 +274,6 @@ class _LimiterBody extends StatelessWidget {
           ),
           warning: warning,
           holdText: l10n.limiterRaiseHold,
-          footer: l10n.limiterRaiseFooter,
         ),
       );
       if (ok != true) return;
@@ -312,7 +306,6 @@ class _LimiterBody extends StatelessWidget {
           title: l10n.limiterOffTitle(peak ? l10n.limiterPeak : l10n.limiterRms, channelName),
           warning: warning,
           holdText: l10n.limiterOffHold,
-          footer: l10n.limiterOffFooter,
         ),
       );
       if (ok != true) return;
@@ -430,13 +423,22 @@ List<double> _scaleMarks(double max) {
 
 /// A label column + content row inside a limiter card.
 class _Row extends StatelessWidget {
-  const _Row({super.key, required this.label, required this.children, this.marker = false});
+  const _Row({
+    super.key,
+    required this.label,
+    required this.children,
+    this.marker = false,
+    this.info,
+  });
 
   final String label;
   final List<Widget> children;
 
   /// Violet ? after the label (value not yet checked on an amp).
   final bool marker;
+
+  /// Explanation behind an `i` after the label.
+  final String? info;
 
   @override
   Widget build(BuildContext context) {
@@ -453,6 +455,7 @@ class _Row extends StatelessWidget {
                   child: Text(label, style: AppText.body.copyWith(color: t.textSecondary)),
                 ),
                 if (marker) ...[const SizedBox(width: 4), const UnconfirmedMarker()],
+                if (info != null) ...[const SizedBox(width: 4), InfoTip(info!)],
               ],
             ),
           ),
@@ -701,6 +704,7 @@ class _PeakCard extends StatelessWidget {
         ?b.deviation(context, ParameterKind.peakBypass),
         _Row(
           label: l10n.limiterThresholdVp,
+          info: l10n.limiterPeakOvershoot,
           children: [
             b.field(
               context,
@@ -1300,7 +1304,7 @@ class _CalculatorState extends State<_Calculator> {
                   style: AppText.cardHeader.copyWith(color: t.textPrimary),
                 ),
               ),
-              Text(l10n.limiterCalcFormula, style: AppText.label.copyWith(color: t.textTertiary)),
+              InfoTip('${l10n.limiterCalcNote}\n${l10n.limiterCalcFormula}'),
             ],
           ),
           const SizedBox(height: AppSpace.m),
@@ -1321,10 +1325,10 @@ class _CalculatorState extends State<_Calculator> {
                     ],
                   ),
           ),
-          const SizedBox(height: AppSpace.s),
-          Text(l10n.limiterCalcNote, style: AppText.label.copyWith(color: t.textSecondary)),
-          if (_rating != PowerRating.continuous)
+          if (_rating != PowerRating.continuous) ...[
+            const SizedBox(height: AppSpace.s),
             Text(l10n.limiterCalcRatingNote, style: AppText.label.copyWith(color: t.textSecondary)),
+          ],
           if (above)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.xs),

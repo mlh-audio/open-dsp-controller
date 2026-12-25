@@ -81,10 +81,7 @@ class DeviceToolsSection extends StatelessWidget {
           const SizedBox(height: AppSpace.s),
           _Busy(_jobText(context, device.sceneJob!), key: AppKeys.toolsBusy(host)),
         ],
-        AmpNote(
-          offline ? l10n.toolsOffline : l10n.ampFilesNote,
-          level: offline ? StatusLevel.offline : StatusLevel.info,
-        ),
+        if (offline) AmpNote(l10n.toolsOffline, level: StatusLevel.offline),
       ],
     );
   }
@@ -410,18 +407,20 @@ class _SlotsDialogState extends State<_SlotsDialog> {
         final can = d != null && d.controllable && !busy && !widget.controller.uiLocked;
         return AppDialog(
           key: AppKeys.slotsDialog,
-          title: Text(l10n.ampSlotsDialogTitle(d?.displayName ?? widget.host)),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(l10n.ampSlotsDialogTitle(d?.displayName ?? widget.host))),
+              const SizedBox(width: AppSpace.s),
+              InfoTip(l10n.ampSlotsDialogIntro),
+            ],
+          ),
           content: SizedBox(
             width: 640,
             height: 480,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.ampSlotsDialogIntro,
-                  style: AppText.body.copyWith(color: t.textSecondary),
-                ),
-                const SizedBox(height: AppSpace.m),
                 if (_restoring)
                   _Busy(l10n.ampRestoreBusy)
                 else if (d?.sceneJob != null)
@@ -477,8 +476,6 @@ class _SlotsDialogState extends State<_SlotsDialog> {
                       ),
                     ),
                   ),
-                if (dir != null)
-                  AmpNote(l10n.ampSlotsCount(dir.slotCount), level: StatusLevel.unverified),
               ],
             ),
           ),

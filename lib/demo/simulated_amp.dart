@@ -229,6 +229,8 @@ class SimulatedAmp {
   /// like a subwoofer preset.
   static Uint8List initialImage({bool newerPlatform = false}) {
     final img = Uint8List(newerPlatform ? PresetV119.length : SdImageV118.length);
+    // Factory state: both output pairs stereo.
+    img.fillRange(34, 36, 1);
     final name = newerPlatform ? simNameNewer : simName;
     img.setRange(0, name.length, name.codeUnits);
     if (newerPlatform) {

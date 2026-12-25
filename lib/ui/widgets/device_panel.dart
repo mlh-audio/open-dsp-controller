@@ -199,11 +199,13 @@ class _DevicePanelState extends State<DevicePanel> {
                   },
                 ),
               ),
-              const SizedBox(width: AppSpace.m),
-              Text(
-                l10n.ampNameInAmpOnlyNewer,
-                style: AppText.label.copyWith(color: t.textTertiary),
-              ),
+              if (!newer) ...[
+                const SizedBox(width: AppSpace.m),
+                Text(
+                  l10n.ampNameInAmpOnlyNewer,
+                  style: AppText.label.copyWith(color: t.textTertiary),
+                ),
+              ],
             ],
           ),
         ),
@@ -282,6 +284,7 @@ class _DevicePanelState extends State<DevicePanel> {
     ];
     return AmpSection(
       title: l10n.deviceInfoTitle,
+      info: newer ? null : l10n.ampDataOlder,
       trailing: newer
           ? _RefreshButton(
               key: AppKeys.deviceInfoRead(d.host),
@@ -304,7 +307,6 @@ class _DevicePanelState extends State<DevicePanel> {
             ),
           ),
         if (d.deviceInfoProblem != null) AmpNote(l10n.deviceInfoFailed, level: StatusLevel.error),
-        AmpNote(newer ? l10n.ampDataNote : l10n.ampDataOlder),
       ],
     );
   }
@@ -327,15 +329,7 @@ class _DevicePanelState extends State<DevicePanel> {
         AmpRow(
           label: l10n.ampMaxVoltage,
           help: l10n.ampMaxVoltageHelp,
-          child: Wrap(
-            spacing: AppSpace.m,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _Value(cls == null ? '–' : l10n.classMaxValue(v(cls.rmsVolts), v(cls.peakVolts))),
-              if (cls != null)
-                Text(l10n.ampReportedByAmp, style: AppText.label.copyWith(color: t.textTertiary)),
-            ],
-          ),
+          child: _Value(cls == null ? '–' : l10n.classMaxValue(v(cls.rmsVolts), v(cls.peakVolts))),
         ),
         if (widget.controller != null)
           AmpRow(
@@ -375,16 +369,18 @@ class _DevicePanelState extends State<DevicePanel> {
             label: l10n.ampBridge(pair * 2 + 1, pair * 2 + 2),
             help: l10n.ampBridgeHelp,
             child: _Value(
-              switch (d.bridge(pair)) {
+              switch (d.bridged(pair)) {
                 null => '–',
-                0 => l10n.bridgeOff,
-                _ => l10n.ampBridgeOn,
+                false => l10n.bridgeOff,
+                true => l10n.ampBridgeOn,
               },
               id: AppKeys.bridgeState(d.host, pair),
-              color: (d.bridge(pair) ?? 0) != 0 ? t.deviating : null,
+              color: d.bridged(pair) == true ? t.deviating : null,
             ),
           ),
-        AmpNote(l10n.ampBridgeWiring, level: StatusLevel.warning),
+        // Only while a pair is not bridged: then a bridge cable is the danger.
+        if (d.bridged(0) != true || d.bridged(1) != true)
+          AmpNote(l10n.ampBridgeWiring, level: StatusLevel.warning),
       ],
     );
   }
@@ -530,6 +526,10 @@ class _DevicePanelState extends State<DevicePanel> {
                     ),
                     const SizedBox(width: 4),
                     ParameterStateGlyph(d.stateOf(lock)),
+                    if (lockBlock == WriteBlock.notTakenByImport) ...[
+                      const SizedBox(width: 4),
+                      InfoTip(l10n.rotaryLockNotTaken),
+                    ],
                   ],
                 ),
               );
@@ -538,7 +538,6 @@ class _DevicePanelState extends State<DevicePanel> {
         ),
         if (lockBlock == null && d.parameters?.writePathOf(lock) == WritePath.stateImport)
           AmpNote(l10n.rotaryLockImportNote),
-        if (lockBlock == WriteBlock.notTakenByImport) AmpNote(l10n.rotaryLockNotTaken),
         AmpRow(
           label: l10n.standby,
           child: Wrap(
@@ -559,6 +558,7 @@ class _DevicePanelState extends State<DevicePanel> {
                   label: Text(standby == true ? l10n.ampStandbyOff : l10n.ampStandbyOn),
                 ),
               ),
+              if (standby != true) InfoTip(l10n.ampStandbyNote),
               if (standby == true)
                 StatusText(StatusLevel.warning, l10n.ampStandbyActive)
               else if (sending)
@@ -566,7 +566,6 @@ class _DevicePanelState extends State<DevicePanel> {
             ],
           ),
         ),
-        AmpNote(l10n.ampStandbyNote),
       ],
     );
   }
@@ -610,7 +609,6 @@ Future<void> showStandbyDialog(
             ),
             if (on && signal.isNotEmpty)
               AmpNote(l10n.ampStandbyAffected(signal.join(', ')), level: StatusLevel.warning),
-            AmpNote(l10n.ampHoldKeysNote, plain: true),
           ],
         ),
       ),
@@ -648,9 +646,18 @@ String channelName(BuildContext context, FleetDevice d, int ch) {
 /// One section of the amp page: flat panel, title row with an optional
 /// action on the right, hairline, rows.
 class AmpSection extends StatelessWidget {
-  const AmpSection({super.key, required this.title, required this.children, this.trailing});
+  const AmpSection({
+    super.key,
+    required this.title,
+    required this.children,
+    this.trailing,
+    this.info,
+  });
 
   final String title;
+
+  /// Explanation behind an `i` after the title.
+  final String? info;
   final List<Widget> children;
   final Widget? trailing;
 
@@ -677,10 +684,20 @@ class AmpSection extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        title,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 15),
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.cardHeader.copyWith(
+                                color: t.textPrimary,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          if (info != null) ...[const SizedBox(width: 6), InfoTip(info!)],
+                        ],
                       ),
                     ),
                     ?trailing,
@@ -726,7 +743,7 @@ class AmpRow extends StatelessWidget {
                     Flexible(
                       child: Text(label, style: AppText.body.copyWith(color: t.textSecondary)),
                     ),
-                    if (help != null) ...[const SizedBox(width: 6), UnverifiedMark(help!)],
+                    if (help != null) ...[const SizedBox(width: 6), UnconfirmedMarker(text: help!)],
                   ],
                 ),
               ),
@@ -737,26 +754,6 @@ class AmpRow extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-/// The small violet question mark of "noch nicht am Amp geprüft"; the
-/// explanation is its tooltip and screen reader text.
-class UnverifiedMark extends StatelessWidget {
-  const UnverifiedMark(this.text, {super.key});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final look = statusLook(StatusLevel.unverified, t);
-    return Tooltip(
-      message: text,
-      child: Semantics(
-        label: text,
-        child: Icon(look.icon, size: 15, color: look.color),
       ),
     );
   }

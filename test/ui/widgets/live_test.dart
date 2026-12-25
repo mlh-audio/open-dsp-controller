@@ -39,7 +39,7 @@ void main() {
     expect(find.byKey(AppKeys.groupInspector), findsOneWidget);
     // 14 outputs are in no group: the hint says so and offers a group.
     expect(find.byKey(AppKeys.liveUngrouped), findsOneWidget);
-    expect(find.text('14 channels are in no group and do not appear here.'), findsOneWidget);
+    expect(find.text('14 channels without a group'), findsOneWidget);
     await h.tap(find.byKey(AppKeys.liveCreateGroup));
     expect(find.byKey(AppKeys.screenOverview), findsOneWidget);
     expect(find.byKey(AppKeys.selectionBar), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
     final state = h.tester.widget<Text>(
       find.descendant(of: find.byKey(AppKeys.liveState(g.id)), matching: find.byType(Text)),
     );
-    expect(state.data, startsWith('Limiter active · Sub L'));
+    expect(state.data, 'Limiter: Sub L');
     expect(find.byKey(AppKeys.liveMeter(g.id)), findsOneWidget);
     // GR bar under the name; the inspector names the channel's reduction.
     expect(find.byKey(AppKeys.liveGr(g.id)), findsOneWidget);
@@ -138,7 +138,7 @@ void main() {
     await openLive(h);
     // Rede was stored last: it is active, nothing changed since.
     expect(scenes.active?.name, 'Rede');
-    expect(find.textContaining('no change since'), findsOneWidget);
+    expect(find.textContaining('unchanged'), findsOneWidget);
 
     await h.tap(find.byKey(AppKeys.liveSceneSwitch));
     await h.settle();
@@ -164,12 +164,12 @@ void main() {
     expect(find.byKey(AppKeys.liveSwitchDialog), findsNothing);
     expect(scenes.active?.id, k.id);
     expect(g.volumeOffsetDb, 0);
-    expect(find.textContaining('no change since'), findsOneWidget);
+    expect(find.textContaining('unchanged'), findsOneWidget);
 
     // A change after the recall is counted in the scene line.
     await h.tap(find.byKey(AppKeys.liveMinus(g.id)));
     await h.settle(const Duration(seconds: 1));
-    expect(find.textContaining('1 change since'), findsOneWidget);
+    expect(find.textContaining('· 1 change'), findsOneWidget);
 
     // Cancel and Esc leave everything as it is.
     await h.tap(find.byKey(AppKeys.liveSceneSwitch));
@@ -198,7 +198,6 @@ void main() {
     await openLive(h);
     await h.tap(find.byKey(AppKeys.liveColumnHeader(g.id)));
     expect(find.byKey(AppKeys.groupInspector), findsOneWidget);
-    expect(find.text('relative · the channels keep their spacing'), findsOneWidget);
     final ampId = g.members.first.ampId;
     await h.tap(find.byKey(AppKeys.liveMemberMute(ampId, 0)));
     await h.settle(const Duration(seconds: 1));

@@ -360,14 +360,14 @@ class _LogTable extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: timeW,
-                    child: Text(l10n.eventLogColTime.toUpperCase(), style: head),
+                    child: Text(l10n.eventLogColTime, style: head),
                   ),
                   SizedBox(width: touch ? 36 : 26),
                   SizedBox(
                     width: ampW,
-                    child: Text(l10n.eventLogColAmp.toUpperCase(), style: head),
+                    child: Text(l10n.eventLogColAmp, style: head),
                   ),
-                  Expanded(child: Text(l10n.eventLogColEvent.toUpperCase(), style: head)),
+                  Expanded(child: Text(l10n.eventLogColEvent, style: head)),
                   Text(
                     l10n.eventLogToday(DateFormat.Md(locale).format(log.now())),
                     style: AppText.label.copyWith(color: t.textTertiary),

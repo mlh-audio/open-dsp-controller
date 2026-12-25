@@ -120,10 +120,7 @@ class _MatrixPageState extends State<MatrixPage> {
                   style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
                 ),
                 const SizedBox(width: AppSpace.m),
-                Text(
-                  l10n.matrixSubtitle(d.displayName),
-                  style: AppText.body.copyWith(color: t.textSecondary),
-                ),
+                InfoTip(l10n.matrixHint),
               ],
             ),
             if (h != null)
@@ -153,35 +150,6 @@ class _MatrixPageState extends State<MatrixPage> {
           input: _cell.$1,
           output: _cell.$2,
           onOpenChannel: widget.onOpenChannel,
-        ),
-        const SizedBox(height: AppSpace.m),
-        _Hint(icon: Icons.info_outline, color: t.textSecondary, text: l10n.matrixHint),
-        const SizedBox(height: AppSpace.xs),
-        _Hint(icon: Icons.help_outline, color: t.unverified, text: l10n.matrixOffUnverified),
-      ],
-    );
-  }
-}
-
-class _Hint extends StatelessWidget {
-  const _Hint({required this.icon, required this.color, required this.text});
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: 15, color: color),
-        ),
-        const SizedBox(width: AppSpace.s),
-        Expanded(
-          child: Text(text, style: AppText.body.copyWith(color: t.textSecondary)),
         ),
       ],
     );
@@ -489,10 +457,7 @@ class _Detail extends StatelessWidget {
       children: [
         Text(l10n.matrixRoute, style: labelStyle),
         const SizedBox(width: 4),
-        Tooltip(
-          message: l10n.matrixOffUnverified,
-          child: Icon(Icons.help_outline, size: 15, color: t.unverified),
-        ),
+        UnconfirmedMarker(text: l10n.matrixOffUnverified),
         const SizedBox(width: AppSpace.s),
         Semantics(
           label: l10n.toggleSemantics(

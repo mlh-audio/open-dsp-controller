@@ -320,7 +320,6 @@ abstract final class AppKeys {
   static const eqValuesGain = ValueKey('eq_values_gain');
   static const eqValuesQ = ValueKey('eq_values_q');
   static const eqValuesSave = ValueKey('btn_eq_values_save');
-  static const eqFirLegend = ValueKey('eq_fir_legend');
 
   /// FIR panel (outputs, U4 part 2, spec 5.4).
   static const firPanel = ValueKey('fir_panel');
@@ -451,8 +450,6 @@ abstract final class AppKeys {
   static ValueKey<String> outputModeResult(String host, int ch) =>
       ValueKey('out_mode_result_${host}_$ch');
   static ValueKey<String> outputLoad(String host, int ch) => ValueKey('out_load_${host}_$ch');
-  static ValueKey<String> outputPolarityInfo(String host, int ch) =>
-      ValueKey('out_polarity_${host}_$ch');
   static const outputModeDialog = ValueKey('out_mode_dialog');
   static const deqPanel = ValueKey('deq_panel');
   static ValueKey<String> deqActive(String host, int ch) => ValueKey('deq_on_${host}_$ch');
@@ -636,7 +633,6 @@ abstract final class AppKeys {
   static ValueKey<String> groupEq(String id) => ValueKey('group_eq_$id');
   static ValueKey<String> groupEqReserve(String id) => ValueKey('btn_group_eq_reserve_$id');
   static ValueKey<String> groupEqChoose(String id) => ValueKey('btn_group_eq_choose_$id');
-  static const groupEqNote = ValueKey('group_eq_note');
   static ValueKey<String> groupBand(String id, int slot) => ValueKey('group_band_${id}_$slot');
   static ValueKey<String> groupBandOn(String id, int slot) => ValueKey('group_band_on_${id}_$slot');
   static ValueKey<String> groupBandType(String id, int slot) =>

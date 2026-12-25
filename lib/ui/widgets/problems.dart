@@ -420,7 +420,7 @@ class ProblemList extends StatelessWidget {
                   ),
                   if (!touch)
                     Text(
-                      _logShortcut(Theme.of(context).platform),
+                      _logShortcut(context, Theme.of(context).platform),
                       style: AppText.label.copyWith(color: t.textTertiary),
                     ),
                 ],
@@ -440,8 +440,10 @@ class ProblemList extends StatelessWidget {
     );
   }
 
-  static String _logShortcut(TargetPlatform p) =>
-      p == TargetPlatform.macOS || p == TargetPlatform.iOS ? '⇧⌘L' : 'Ctrl+Shift+L';
+  static String _logShortcut(BuildContext context, TargetPlatform p) =>
+      p == TargetPlatform.macOS || p == TargetPlatform.iOS
+      ? '⇧⌘L'
+      : '${context.l10n.keyCtrl}+${context.l10n.keyShift}+L';
 
   static bool _isOffline(ActiveProblem p) =>
       p.code == ProblemCode.devOffline || p.code == ProblemCode.devNoAnswer;

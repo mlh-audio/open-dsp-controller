@@ -8,6 +8,38 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Bug hunt and calmer pages
+
+#### Fixed
+- Undo of a group EQ change also brings back the group's own EQ. Undo of
+  "delete group", "remove channel" and "remove amp" only touches what that
+  step changed; groups made since then stay.
+- "Zurück zum vorherigen Stand" after a scene recall restores the groups
+  too, and groups follow a recall only if at least one amp took it.
+- Mute all: restoring while no amp answers keeps the remembered state; a
+  single unmute meanwhile stays, and the red bar counts outputs that are
+  loud again.
+- An edit made while the show is being saved is no longer lost.
+- A scene that bridges the filters of an output with a high-pass is named
+  as dangerous before the recall.
+- Ids of deleted groups are never used again, so an old scene cannot move
+  an unrelated new group.
+- Bridge state was shown the wrong way round: the amp stores 0 for bridged
+  and 1 for stereo (seen in the vendor software, not yet checked on an amp).
+- Waiting source changes wait again if the amp could not take them.
+- A peak limiter that could not be checked reads "Peak-Limiter nicht
+  geprüft" instead of "Werte weichen ab".
+- Group page no longer overflows in a narrow window; cut texts on the
+  overview, live, scenes, groups and amp pages.
+
+#### Changed
+- Explanations moved behind small "i" and "?" marks (hover or tap), each
+  fact stands once per page. Warnings, consequences of dangerous steps and
+  the hold buttons stay visible.
+- Speaker preset row of the output pages is now one menu button.
+- "Nächster Schritt" shows on the overview only.
+- Unused texts removed.
+
 ### Repository tidy-up and CLAUDE.md
 
 #### Added

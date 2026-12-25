@@ -649,7 +649,10 @@ class AppShellState extends State<AppShell> {
                 )
               : _gate(locked, screen),
         ),
-        if (!emptyOverview) NextStepBar(controller: _c),
+        // The hint is about building the show, so it stays on the overview
+        // and does not follow into every page.
+        if (_destination == ShellDestination.overview && ws == null && !emptyOverview)
+          NextStepBar(controller: _c),
       ],
     );
 

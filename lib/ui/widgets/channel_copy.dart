@@ -387,12 +387,22 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
 }
 
 class ToolChip extends StatelessWidget {
-  const ToolChip({super.key, required this.label, required this.icon, this.onTap, this.tooltip});
+  const ToolChip({
+    super.key,
+    required this.label,
+    required this.icon,
+    this.onTap,
+    this.tooltip,
+    this.iconOnly = false,
+  });
 
   final String label;
   final IconData icon;
   final VoidCallback? onTap;
   final String? tooltip;
+
+  /// Only the icon; [label] moves into the tooltip.
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -419,20 +429,23 @@ class ToolChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 15, color: t.textSecondary),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: AppText.label.copyWith(
-                    color: t.textSecondary,
-                    fontWeight: FontWeight.w600,
+                if (!iconOnly) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: AppText.label.copyWith(
+                      color: t.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
         ),
       ),
     );
-    return tooltip == null ? chip : Tooltip(message: tooltip!, child: chip);
+    final tip = tooltip ?? (iconOnly ? label : null);
+    return tip == null ? chip : Tooltip(message: tip, child: chip);
   }
 }

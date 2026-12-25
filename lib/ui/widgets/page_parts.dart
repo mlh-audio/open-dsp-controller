@@ -19,6 +19,7 @@ class BlockPageHeader extends StatelessWidget {
     required this.title,
     this.summary,
     this.summaryColor,
+    this.unverified,
     this.actions = const [],
   });
 
@@ -27,6 +28,9 @@ class BlockPageHeader extends StatelessWidget {
 
   /// Summary in another colour (warning: `an · Wirkung nicht geprüft`).
   final Color? summaryColor;
+
+  /// Text of the violet ? after the summary; null: none.
+  final String? unverified;
   final List<Widget> actions;
 
   @override
@@ -61,6 +65,10 @@ class BlockPageHeader extends StatelessWidget {
                   ),
                 ),
               ],
+              if (unverified != null) ...[
+                const SizedBox(width: AppSpace.s),
+                UnconfirmedMarker(text: unverified),
+              ],
             ],
           ),
           if (actions.isNotEmpty)
@@ -81,13 +89,18 @@ class BlockPageHeader extends StatelessWidget {
 class PageCard extends StatelessWidget {
   const PageCard({
     super.key,
-    required this.title,
+    this.title,
     required this.children,
     this.trailing,
     this.titleExtra,
+    this.info,
   });
 
-  final String title;
+  /// Null: no title row (the page header right above says it already).
+  final String? title;
+
+  /// Explanation behind an `i` after the title.
+  final String? info;
 
   /// Small text after the title (`an`, `aus`).
   final Widget? titleExtra;
@@ -106,30 +119,33 @@ class PageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.m, AppSpace.m),
-            child: Row(
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
-                ),
-                if (titleExtra != null) ...[const SizedBox(width: AppSpace.s), titleExtra!],
-                // The rest of the row, right-aligned: a trailing Wrap breaks
-                // onto a second line in a narrow window instead of running
-                // off the card.
-                if (trailing == null)
-                  const Spacer()
-                else ...[
-                  const SizedBox(width: AppSpace.m),
-                  Expanded(
-                    child: Align(alignment: Alignment.centerRight, child: trailing),
+          if (title != null) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.m, AppSpace.m),
+              child: Row(
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(title!, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
                   ),
+                  if (info != null) ...[const SizedBox(width: 6), InfoTip(info!)],
+                  if (titleExtra != null) ...[const SizedBox(width: AppSpace.s), titleExtra!],
+                  // The rest of the row, right-aligned: a trailing Wrap breaks
+                  // onto a second line in a narrow window instead of running
+                  // off the card.
+                  if (trailing == null)
+                    const Spacer()
+                  else ...[
+                    const SizedBox(width: AppSpace.m),
+                    Expanded(
+                      child: Align(alignment: Alignment.centerRight, child: trailing),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          Divider(height: 1, thickness: 1, color: t.borderHairline),
+            Divider(height: 1, thickness: 1, color: t.borderHairline),
+          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),

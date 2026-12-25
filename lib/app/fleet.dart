@@ -242,9 +242,18 @@ class FleetDevice {
     return image == null ? null : ClassMaximum.fromImage(image, ch);
   }
 
-  /// Bridge byte of output pair [pair] (0 = outputs 1+2, 1 = 3+4) as read;
-  /// what each value means is derived, not proven on a device.
-  int? bridge(int pair) => value(DeviceParameter.bridge(pair)) as int?;
+  /// Whether output pair [pair] (0 = outputs 1+2, 1 = 3+4) is bridged, as
+  /// the amp stores it: 0 = bridged, 1 = stereo (factory state). Derived
+  /// from what the vendor software sends, not proven on an amp yet.
+  bool? bridged(int pair) => switch (value(DeviceParameter.bridge(pair))) {
+    final int v => v == 0,
+    _ => null,
+  };
+
+  /// The amp counts as deviating only because a peak limiter could not be
+  /// checked: no value differs from what was sent.
+  bool get onlyPeakUnverified =>
+      health == FleetHealth.deviating && (state?.deviatingCount ?? 0) == 0;
 
   /// [p] can be written right now.
   bool canWrite(DeviceParameter p) => controllable && writeBlock(p) == null;
@@ -333,6 +342,13 @@ enum FleetHealth {
     DeviceHealth.sending => sending,
     DeviceHealth.telemetryStale => telemetryStale,
     DeviceHealth.inSync => inSync,
+  };
+
+  /// The amp answers and takes changes in this state (its values are read
+  /// and nobody has it locked).
+  bool get answers => switch (this) {
+    noAnswer || unsupported || offline || connecting || locked => false,
+    error || deviating || sending || telemetryStale || inSync => true,
   };
 
   /// Lower index = worse; used for the fleet sync summary.
@@ -1661,7 +1677,7 @@ class Fleet extends ChangeNotifier {
           for (final r in results)
             if (!r.ok) r.device.host,
         ]);
-    } else if (results.every((r) => r.ok)) {
+    } else if (results.isNotEmpty && results.every((r) => r.ok)) {
       _endMuteAll();
     }
     notifyListeners();
@@ -1732,7 +1748,8 @@ class Fleet extends ChangeNotifier {
     for (final r in results) {
       if (r.ok) _muteSnapshot.remove(r.device.host);
     }
-    if (results.every((r) => r.ok)) _endMuteAll();
+    // No amp answered: nothing was restored, so the way back stays.
+    if (results.isNotEmpty && results.every((r) => r.ok)) _endMuteAll();
     notifyListeners();
     return results;
   }

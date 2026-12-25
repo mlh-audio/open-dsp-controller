@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_controller.dart';
 import '../../app/fleet.dart';
+import '../../core/core.dart';
 import '../keys.dart';
 import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart' show channelDisplayName, WorkspaceChannel;
@@ -28,6 +29,20 @@ class MuteAllFacts {
     for (final d in fleet?.devices ?? const <FleetDevice>[])
       if (!d.controllable) d,
   ];
+
+  /// Outputs made loud again one by one while all is muted.
+  int get loudAgain {
+    var n = 0;
+    for (final d in reachable) {
+      for (var ch = 0; ch < 4; ch++) {
+        if (d.outputMuted(ch) == false &&
+            d.stateOf(DeviceParameter.mute(ch, ChannelIo.output)) != ParameterSyncState.sending) {
+          n++;
+        }
+      }
+    }
+    return n;
+  }
 
   bool get offlineMode => controller.mode == AppMode.offline;
 
@@ -335,6 +350,7 @@ class _MuteAllBarState extends State<MuteAllBar> {
       text = [
         if (since != null) l10n.muteBarSince(_hm(context, since)),
         l10n.muteBarConfirmed(ok, reach.length),
+        if (facts.loudAgain case final n when n > 0) l10n.muteBarLoud(n),
         if (off.isNotEmpty) l10n.muteBarOffline(off.map((d) => d.displayName).join(', ')),
       ].join(' · ');
     } else {

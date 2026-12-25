@@ -189,7 +189,7 @@ void main() {
     testApp('limiter shows the Amp maximum and refuses a threshold above it', (h) async {
       await openLimiter(h, topL);
       // The simulated amp reports 90 Vrms / 130 Vp.
-      expect(find.textContaining('maximum of 90.0 Vrms · 130.0 Vp'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('90.0 Vrms · 130.0 Vp')), findsOneWidget);
       h.demo.amp(host).applied.clear();
       await typeValue(h, AppKeys.limiterRmsThreshold(host, topL), '95');
       await h.settle(const Duration(seconds: 1));
@@ -245,7 +245,7 @@ void main() {
       // Set on the amp; opening the amp page again reads the state again.
       await openOutput(topL);
       expect(find.byKey(AppKeys.limiterBridged(host, topL)), findsNothing);
-      DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 1);
+      DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 0);
       await h.tap(find.byKey(AppKeys.navOverview));
       await openOutput(topL);
       await h.settle(const Duration(seconds: 2));
@@ -267,6 +267,7 @@ void main() {
     );
 
     Future<void> saveAs(AppHarness h, String name, {bool withPeq = false}) async {
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetSave));
       expect(find.byKey(AppKeys.presetSaveDialog), findsOneWidget);
       await h.tester.enterText(find.byKey(AppKeys.presetSaveName), name);
@@ -290,7 +291,7 @@ void main() {
       expect(lock.slots, {highPassSlot, lowPassSlot});
       expect(h.controller.show!.show.speakerPresets.single.name, 'Top 12/1');
       expect(find.byKey(AppKeys.presetState), findsOneWidget);
-      expect(find.text('matches the amp'), findsOneWidget);
+      expect(find.byKey(AppKeys.presetDiff), findsNothing);
       // HP/LP and limiter are locked, the PEQ stays free.
       expect(lockGlyph(ChainBlock.hpLp), findsOneWidget);
       expect(lockGlyph(ChainBlock.limiter), findsOneWidget);
@@ -299,6 +300,7 @@ void main() {
       await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
       expect(find.byKey(AppKeys.limiterPresetLocked(host, topL)), findsOneWidget);
 
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetLockToggle));
       expect(presets.lockOf(host, topL)!.locked, isFalse);
       expect(find.byKey(AppKeys.limiterPresetLocked(host, topL)), findsNothing);
@@ -317,6 +319,7 @@ void main() {
       expect(lim(ParameterKind.rmsThreshold, topL).decode(h.demo.amp(host).image), 30.0);
       expect(find.text('1 value differs from the preset'), findsOneWidget);
 
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetDetach));
       expect(presets.lockOf(host, topL), isNull);
       expect(h.controller.show!.show.speakerPresets, isEmpty);
@@ -335,6 +338,7 @@ void main() {
       final amp = h.demo.amp(host);
 
       await h.tap(find.byKey(AppKeys.channelSelect(host, 'out2')));
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetLoad));
       expect(find.byKey(AppKeys.presetLibraryDialog), findsOneWidget);
       expect(find.textContaining('HP '), findsWidgets);
@@ -349,7 +353,7 @@ void main() {
       expect(lim(ParameterKind.peakThreshold, subR).decode(amp.image), 56.0);
       expect(presets.lockOf(host, subR)!.locked, isTrue);
       expect(lockGlyph(ChainBlock.peq), findsOneWidget);
-      expect(find.text('matches the amp'), findsOneWidget);
+      expect(find.byKey(AppKeys.presetDiff), findsNothing);
       expect(
         h.controller.eventLog.events.where((e) => e.kind == EventKind.speakerPresetApplied),
         hasLength(1),
@@ -370,6 +374,7 @@ void main() {
       expect(lim(ParameterKind.rmsThreshold, subR).decode(amp.image), 28.0);
 
       // Unlock, change, apply again: back to the preset and locked again.
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetLockToggle));
       expect(presets.lockOf(host, subR)!.locked, isFalse);
       await h.tap(find.byKey(AppKeys.block(ChainBlock.limiter.id)));
@@ -379,11 +384,12 @@ void main() {
       await h.hold(find.byKey(AppKeys.eqDangerHold), const Duration(milliseconds: 2200));
       await h.settle(const Duration(seconds: 1));
       expect(find.text('1 value differs from the preset'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetReapply));
       await h.settle(const Duration(seconds: 3));
       expect(lim(ParameterKind.rmsThreshold, subR).decode(amp.image), 28.0);
       expect(presets.lockOf(host, subR)!.locked, isTrue);
-      expect(find.text('matches the amp'), findsOneWidget);
+      expect(find.byKey(AppKeys.presetDiff), findsNothing);
 
       // Locked: the bar offers only "Entsperren" (design v4, mac_42d).
       expect(find.byKey(AppKeys.presetLoad), findsNothing);
@@ -393,7 +399,9 @@ void main() {
       expect(find.byKey(AppKeys.eqXoPresetLocked), findsOneWidget);
       expect(h.tester.widget<InkWell>(find.byKey(AppKeys.eqBypass)).onTap, isNull);
       // Delete from the library (asks first); the show keeps its copy.
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetLockToggle));
+      await h.tap(find.byKey(AppKeys.presetBar));
       await h.tap(find.byKey(AppKeys.presetLoad));
       await h.tap(find.byKey(AppKeys.presetDelete(p.id)));
       await h.tap(find.byKey(AppKeys.presetDeleteConfirm));

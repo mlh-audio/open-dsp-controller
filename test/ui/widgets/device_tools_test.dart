@@ -73,10 +73,6 @@ void main() {
     h.demo.amp(older).presetNames[4] = 'Band';
     await openSlots(h, older);
     expect(h.controller.fleet!.device(older)!.sceneDirectory!.slotCount, 24);
-    expect(
-      find.text('24 memory slots, as the amp reports them. Not yet checked on an amp.'),
-      findsOneWidget,
-    );
     expect(find.text('Konzert'), findsOneWidget);
     expect(find.byKey(AppKeys.slotShowTag(0)), findsOneWidget, reason: 'show scene in slot 1');
     expect(find.byKey(AppKeys.slotShowTag(4)), findsNothing, reason: 'slot of the amp only');
@@ -269,7 +265,7 @@ void main() {
     await openImport(h, newer, 'old.sd', bytes);
     expect(find.text('The file comes from an amp with firmware 1.18.'), findsOneWidget);
     expect(find.text('Adapt to this amp (recommended)'), findsOneWidget);
-    expect(find.textContaining('does not take the rotary lock'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('can only be switched on the amp')), findsWidgets);
     final differs = cls != fileCls;
     expect(find.byKey(AppKeys.importClassDiffers), differs ? findsOneWidget : findsNothing);
     expect(holdOf(h, AppKeys.importConfirm).level, differs ? HoldLevel.danger : HoldLevel.confirm);

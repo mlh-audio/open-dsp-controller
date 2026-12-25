@@ -5,6 +5,7 @@ import '../../app/fleet.dart';
 import '../../core/core.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 
 /// Glyph and colour of a state (design v4 status system, sheet ds1: every
@@ -210,21 +211,60 @@ class ParameterStateGlyph extends StatelessWidget {
   }
 }
 
-/// Marks a function that is not yet checked on a real amp (shown only when
-/// the setting "show unconfirmed functions" is on).
+/// Marks a value or function that is not yet checked on a real amp. The
+/// tooltip (hover, or a tap) says what exactly: [text] replaces the plain
+/// "not yet checked on an amp".
 class UnconfirmedMarker extends StatelessWidget {
-  const UnconfirmedMarker({super.key});
+  const UnconfirmedMarker({super.key, this.text});
+
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) => _TipIcon(
+    text: text ?? context.l10n.unconfirmedFunction,
+    icon: Icons.help_outline,
+    color: AppTokens.of(context).unverified,
+  );
+}
+
+/// An explanation behind a small `i` (hover, or a tap), so pages show
+/// values and controls instead of paragraphs. Never for warnings or for the
+/// consequence of a dangerous step: those stay visible.
+class InfoTip extends StatelessWidget {
+  const InfoTip(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      _TipIcon(text: text, icon: Icons.info_outline, color: AppTokens.of(context).textTertiary);
+}
+
+class _TipIcon extends StatelessWidget {
+  const _TipIcon({required this.text, required this.icon, required this.color});
+
+  final String text;
+  final IconData icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final text = context.l10n.unconfirmedFunction;
+    final touch = TouchLayout.of(context);
     return Semantics(
       label: text,
       excludeSemantics: true,
       child: Tooltip(
         message: text,
-        child: Icon(Icons.help_outline, size: 16, color: t.unverified),
+        triggerMode: TooltipTriggerMode.tap,
+        showDuration: const Duration(seconds: 8),
+        constraints: const BoxConstraints(maxWidth: 360),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+        child: Padding(
+          padding: touch
+              ? const EdgeInsets.symmetric(horizontal: 6, vertical: 10)
+              : EdgeInsets.zero,
+          child: Icon(icon, size: 16, color: color),
+        ),
       ),
     );
   }
@@ -305,6 +345,7 @@ class ConfirmationLine extends StatelessWidget {
         ),
         FleetHealth.inSync => l10n.confirmedPlain,
         FleetHealth.sending => l10n.confirmSending,
+        FleetHealth.deviating when device.onlyPeakUnverified => l10n.peakLimiterUnchecked,
         FleetHealth.deviating => l10n.confirmDeviating,
         _ => l10n.health(health),
       };

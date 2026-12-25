@@ -125,10 +125,13 @@ class RoutingPanel extends StatelessWidget {
 
 /// A titled card: header line, hairline, body (mockup mac_30).
 class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.children, this.intro});
+  const _Card({required this.title, required this.children, this.intro, this.info});
 
   final String title;
   final String? intro;
+
+  /// Explanation behind an `i` after the title.
+  final String? info;
   final List<Widget> children;
 
   @override
@@ -145,9 +148,14 @@ class _Card extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.m, AppSpace.l, AppSpace.m),
-            child: Semantics(
-              header: true,
-              child: Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
+            child: Row(
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
+                ),
+                if (info != null) ...[const SizedBox(width: 6), InfoTip(info!)],
+              ],
             ),
           ),
           Divider(height: 1, thickness: 1, color: t.borderHairline),
@@ -192,10 +200,7 @@ class _Row extends StatelessWidget {
             label,
             style: AppText.body.copyWith(color: enabled ? t.textPrimary : t.textTertiary),
           ),
-          if (hint != null) ...[
-            const SizedBox(width: 6),
-            Tooltip(message: hint!, child: const UnconfirmedMarker()),
-          ],
+          if (hint != null) ...[const SizedBox(width: 6), UnconfirmedMarker(text: hint)],
           const SizedBox(width: AppSpace.m),
           Expanded(
             child: Align(alignment: Alignment.centerRight, child: child),
@@ -255,7 +260,6 @@ class _Source extends StatelessWidget {
     final jackWaiting = pending.valueOf(d.host, jackP) != null;
     return _Card(
       title: l10n.sourceLabel,
-      intro: l10n.sourceIntro,
       children: [
         _Row(
           label: l10n.sourceConnection,
@@ -425,7 +429,8 @@ class _Failover extends StatelessWidget {
     final flowStyle = AppText.body.copyWith(color: auto ? t.textSecondary : t.textTertiary);
     return _Card(
       title: l10n.failoverTitle,
-      intro: auto ? l10n.failoverIntroActive : l10n.failoverIntroInactive,
+      intro: auto ? null : l10n.failoverIntroInactive,
+      info: auto ? l10n.failoverIntroActive : null,
       children: [
         if (readOnly)
           Padding(
@@ -537,7 +542,7 @@ class _Matching extends StatelessWidget {
     final header = AppText.label.copyWith(color: t.textSecondary);
     return _Card(
       title: l10n.gainMatchTitle,
-      intro: l10n.gainMatchIntro,
+      info: l10n.gainMatchIntro,
       children: [
         Row(
           children: [

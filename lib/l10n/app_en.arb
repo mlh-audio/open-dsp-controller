@@ -26,7 +26,7 @@
   "unconfirmedFunction": "Not yet checked on an amp",
   "condActive": "Active",
   "condStandby": "Standby",
-  "condFault": "Protect / fault",
+  "condFault": "Fault",
   "condOpenLoad": "No load",
   "condWarning": "Warning",
   "condShortCircuit": "Short / overload",
@@ -104,7 +104,6 @@
     }
   },
   "settingsLanguage": "Language",
-  "languageSystem": "System",
   "languageEnglish": "English",
   "languageGerman": "Deutsch",
   "settingsTheme": "Theme",
@@ -227,20 +226,14 @@
     }
   },
   "muteAllNone": "No amp is online",
-  "colChannel": "CH",
-  "colName": "Name",
   "colSignal": "Signal",
   "colGr": "GR",
   "colVpk": "Vp",
   "colAmps": "A",
-  "colLoad": "Load Ω",
   "colTemp": "°C",
-  "colStatus": "Status",
-  "colVolume": "Vol",
   "colMute": "M",
   "loadEstimateHint": "Load estimated from voltage and current, only above 0.1 A. Not yet checked on an amp.",
   "tempUnitHint": "Unit not yet checked on an amp",
-  "grHint": "Limiter gain reduction in dB (0 = none)",
   "volumeLabel": "{channel} volume",
   "@volumeLabel": {
     "placeholders": {
@@ -265,25 +258,6 @@
   },
   "valueOn": "on",
   "valueOff": "off",
-  "ioLayout": "{inputs} inputs · {outputs} outputs",
-  "@ioLayout": {
-    "placeholders": {
-      "inputs": {
-        "type": "int"
-      },
-      "outputs": {
-        "type": "int"
-      }
-    }
-  },
-  "psuTemp": "PSU {value} °C",
-  "@psuTemp": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "standby": "Standby",
   "standbySemantics": "{amp} standby, {value}, {state}",
   "@standbySemantics": {
@@ -309,7 +283,6 @@
   },
   "standbyConfirmBody": "Outputs of this amp carry signal right now. Standby silences all four outputs.",
   "cancel": "Cancel",
-  "connectingBody": "Reading the amp's state (read only)…",
   "offlineSince": "offline since {time}",
   "@offlineSince": {
     "placeholders": {
@@ -453,7 +426,7 @@
     }
   },
   "readOnlyPriorities": "The app cannot change switching on signal loss on this amp because no command for it is known. It is shown only.",
-  "matrixHint": "Each cell is a route from an input to an output. Select a cell to adjust it; a double click or long press switches the route on or off. The amp stores the values with each output.",
+  "matrixHint": "Select a cell to adjust it. A double click or long press switches the route on or off.",
   "matrixCellSemantics": "{input} to {output}, {value}, {muted}, {state}",
   "@matrixCellSemantics": {
     "placeholders": {
@@ -481,22 +454,6 @@
         "type": "String"
       },
       "output": {
-        "type": "String"
-      }
-    }
-  },
-  "stepDown": "−{step} dB",
-  "@stepDown": {
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "stepUp": "+{step} dB",
-  "@stepUp": {
-    "placeholders": {
-      "step": {
         "type": "String"
       }
     }
@@ -635,7 +592,6 @@
   "limiterRms": "RMS limiter",
   "limiterPeak": "Peak limiter",
   "untitledShow": "Untitled show",
-  "startSubtitle": "Start a new show or open an earlier one.",
   "newShow": "New show",
   "findAmps": "Find amps",
   "recentShows": "Recently opened",
@@ -692,14 +648,6 @@
       }
     }
   },
-  "ampLocationSemantics": "Location, {location}. Double-click or long press to edit.",
-  "@ampLocationSemantics": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "addLocation": "Add location",
   "nextStep": "Next step",
   "nextStepSemantics": "Next step: {text}",
@@ -716,8 +664,6 @@
   "hintAddLocations": "note where each amp stands: “…” › “Change location…”.",
   "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
   "settingsNextStepHints": "Next-step hints",
-  "settingsNextStepHintsHint": "One line at the bottom of the work area",
-  "settingsHostsInShow": "Belong to the show. Add them with + next to “Amps” in the sidebar.",
   "evShowOpened": "Show opened",
   "evShowOpenFailed": "Show could not be opened",
   "evShowSaveFailed": "Show could not be saved",
@@ -968,7 +914,6 @@
   "problemReportFailedTitle": "Report could not be sent",
   "problemReportFailedCause": "The problem report could not be sent.",
   "problemReportFailedAction": "Save a diagnostic file and send it to support by e-mail.",
-  "problemsNone": "No current problems",
   "problemsCount": "{count, plural, =1{1 problem} other{{count} problems}}",
   "@problemsCount": {
     "placeholders": {
@@ -1023,7 +968,6 @@
   "factStatusCode": "Status code",
   "factOn": "on",
   "factOff": "off",
-  "eqTitle": "Parametric EQ",
   "eqActiveBands": "{count} of 8 bands active",
   "@eqActiveBands": {
     "placeholders": {
@@ -1037,7 +981,6 @@
   "eqViewPhase": "Phase",
   "eqViewGroupDelay": "Group delay",
   "eqBypass": "Bypass filters",
-  "eqBypassed": "Filters bypassed: the curve shows the bands, the channel skips crossover and PEQ.",
   "eqRange": "Range ±{db} dB",
   "@eqRange": {
     "placeholders": {
@@ -1186,9 +1129,7 @@
       }
     }
   },
-  "eqGestures": "Drag a point: frequency and gain · scroll: Q · Shift: fine · double-click: enter values",
   "eqResponse": "Frequency response",
-  "eqIncludesDelay": "incl. delay and polarity",
   "blockNoiseGate": "Gate",
   "blockDynamicEq": "Dyn. EQ",
   "rangesPlaceholder": "Value ranges not yet checked on an amp.",
@@ -1212,7 +1153,7 @@
       }
     }
   },
-  "limiterPeakOvershoot": "The peak limiter may let through up to about 2 dB more than set. Use the RMS limiter as the main protection.",
+  "limiterPeakOvershoot": "May let through up to about 2 dB more than set (not yet checked on an amp). Use the RMS limiter as the main protection.",
   "peakUnverifiedText": "The amp cannot prove that this peak threshold is live in the DSP (after a scene recall, import or power-up). Write it again, or confirm after measuring.",
   "peakWriteAgain": "Write again",
   "peakMeasured": "Measured, fine",
@@ -1238,10 +1179,8 @@
       }
     }
   },
-  "noiseGateSwitch": "Gate",
   "noiseGateThreshold": "Threshold",
   "noiseGateFixed": "Threshold and times are fixed in the amp, threshold about −84 dBFS (not yet checked on an amp). Cannot be set on this amp.",
-  "noiseGateFactory": "Factory state: on. Switch it off on subs and on channels with quiet decays.",
   "outputMode": "Output mode",
   "outputLoad": "Nominal impedance",
   "outputPolarityInfo": "{value} · set in the level card",
@@ -1252,7 +1191,6 @@
       }
     }
   },
-  "outputModeImportNote": "On this amp the app sends a mode change as a complete transfer. The amp is locked for about 1 second and audio may drop out for that long. Peak limiters count as not checked afterwards.",
   "outputModeDone": "Output mode set and read back",
   "outputModeFailed": "Output mode not confirmed: {reason}",
   "@outputModeFailed": {
@@ -1277,8 +1215,8 @@
   "deqKnee": "Knee",
   "deviceSegment": "Amp",
   "rotaryLock": "Rotary lock",
-  "rotaryLockImportNote": "On this amp the app sends this as a complete transfer; audio may drop out for about 1 second.",
-  "rotaryLockNotTaken": "This amp does not take the rotary lock from the app (no command known for this firmware). Shown as the amp reports it.",
+  "rotaryLockImportNote": "Switching may interrupt the sound for about 1 second.",
+  "rotaryLockNotTaken": "With this firmware the lock can only be switched on the amp.",
   "ampField": "{amp} {field}",
   "@ampField": {
     "placeholders": {
@@ -1354,14 +1292,6 @@
   "firLoading": "Sending the FIR, then reading it back…",
   "firRemoving": "Resetting to pass-through, then reading it back…",
   "firMutedDuring": "output muted during the transfer",
-  "firResultLoaded": "Loaded and read back: matches (largest difference {error}).",
-  "@firResultLoaded": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "firResultRemoved": "Removed and read back: pass-through.",
   "firResend": "Send again",
   "firFileHelp": "Text or CSV: one coefficient per line or separated by commas, up to 512 values.",
@@ -1401,7 +1331,6 @@
       }
     }
   },
-  "firNameField": "FIR name",
   "firNameInvalid": "Letters, digits and plain characters only, at most 32",
   "firValues": "{count} values",
   "@firValues": {
@@ -1448,26 +1377,8 @@
       }
     }
   },
-  "firComputed": "curve computed from the taps, not measured · 48 kHz",
-  "firStoredInAmp": "Stored in the amp, independent of scenes.",
+  "firComputed": "Computed, not measured",
   "firStillBypassed": "The FIR is still off. Switch it on to hear it.",
-  "eqFirCurve": "··· FIR {state}",
-  "@eqFirCurve": {
-    "placeholders": {
-      "state": {
-        "type": "String"
-      }
-    }
-  },
-  "eqTitleCrossover": "Crossover and PEQ",
-  "eqFirLatency": "FIR latency {ms} ms left out of phase",
-  "@eqFirLatency": {
-    "placeholders": {
-      "ms": {
-        "type": "String"
-      }
-    }
-  },
   "networkTitle": "Network",
   "networkModeLabel": "Address mode",
   "networkModeDhcp": "DHCP (automatic)",
@@ -1494,7 +1405,7 @@
       }
     }
   },
-  "networkDhcpNote": "The amp asks the DHCP server of the network for an address. Without a DHCP server it may end up with a link-local address (169.254.x.x, not yet checked on an amp).",
+  "networkDhcpNote": "The DHCP server of the network assigns the address. Without one the amp may be at 169.254.x.x (not yet checked on an amp).",
   "networkGatewayHint": "0.0.0.0 = no gateway",
   "networkErrInvalid": "Not an IPv4 address (four numbers 0–255)",
   "networkErrMask": "Not a usable subnet mask",
@@ -1526,8 +1437,8 @@
   "networkNew": "New",
   "networkUnknown": "current setup unknown",
   "networkConfirmLoss": "The connection to the amp drops for a moment. The app then opens it at its new address.",
-  "networkConfirmOthers": "Other control software, also on other computers, has to find the amp at its new address.",
-  "networkConfirmWayBack": "If the app does not find the amp at the new address within {seconds} s, it sends the current setup back the same way.",
+  "networkConfirmOthers": "Other control software has to find the amp at its new address.",
+  "networkConfirmWayBack": "If the amp does not answer there within {seconds} s, the app sends the old setup back.",
   "@networkConfirmWayBack": {
     "placeholders": {
       "seconds": {
@@ -1535,7 +1446,7 @@
       }
     }
   },
-  "networkConfirmUnconfirmed": "Not yet checked on an amp: when it takes the setup (at once or only after a restart) and whether it keeps it.",
+  "networkConfirmUnconfirmed": "Not yet checked on an amp: whether it takes the setup at once or only after a restart.",
   "networkNoWayBack": "The current setup is not known, so the app cannot go back to it automatically.",
   "networkDhcpLater": "With DHCP the amp may get another address later; the discovery list then shows it under the new address.",
   "networkApply": "Change network",
@@ -1645,7 +1556,7 @@
     }
   },
   "groupsEmptyTitle": "No groups yet",
-  "groupsEmptyBody": "Groups move several channels together, across amps. Select channels on the overview and choose “Group from selection”, or take a suggestion below.",
+  "groupsEmptyBody": "Groups move several channels together, across amps. Select channels on the overview or take a suggestion below.",
   "groupMembersOnAmps": "{count, plural, =0{no channels} =1{1 channel} other{{count} channels}} on {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}",
   "@groupMembersOnAmps": {
     "placeholders": {
@@ -1660,15 +1571,6 @@
   "groupsSelectOnOverview": "Select channels on the overview",
   "groupNewEmpty": "New empty group",
   "groupsSuggested": "Suggested from channel names",
-  "groupNameSemantics": "Group name {name}, double-click to rename",
-  "@groupNameSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupRelativeHint": "the fader moves every channel by the same step",
   "groupDelete": "Delete group",
   "groupDeleteTitle": "Delete group “{name}”?",
   "@groupDeleteTitle": {
@@ -1704,7 +1606,6 @@
       }
     }
   },
-  "groupRelative": "relative",
   "groupClamped": "At the end of its level range, difference not kept: {list}",
   "@groupClamped": {
     "placeholders": {
@@ -1714,9 +1615,6 @@
     }
   },
   "groupMuteMixed": "some muted",
-  "groupMuteMixedShort": "Mixed",
-  "groupMuteButton": "Mute",
-  "groupMembers": "Members",
   "groupRetryAll": "Retry all ({count})",
   "@groupRetryAll": {
     "placeholders": {
@@ -1738,17 +1636,7 @@
   },
   "groupAddChannels": "Add channels …",
   "groupEq": "Group EQ",
-  "groupEqReserved": "{count, plural, =1{uses 1 band} other{uses {count} bands}}",
-  "@groupEqReserved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "groupEqNone": "uses no bands",
   "groupEqReserve": "Choose bands",
-  "groupEqConflicts": "Not written by the group",
   "groupConflictInUse": "{name}: band {slot} is in use ({value}).",
   "@groupConflictInUse": {
     "placeholders": {
@@ -1797,14 +1685,6 @@
     }
   },
   "groupLeaveOut": "Leave out of group EQ",
-  "groupExcluded": "{name} is left out of the group EQ.",
-  "@groupExcluded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "groupTakeBackIn": "Take back in",
   "groupChooseTitle": "Bands for the group EQ",
   "groupChooseBody": "Choose 1 to {count} bands. Bands in use stay untouched on those channels until you take them over.",
@@ -1905,7 +1785,7 @@
       }
     }
   },
-  "liveUngrouped": "{count, plural, =1{1 channel is in no group and does not appear here.} other{{count} channels are in no group and do not appear here.}}",
+  "liveUngrouped": "{count, plural, =1{1 channel without a group} other{{count} channels without a group}}",
   "@liveUngrouped": {
     "placeholders": {
       "count": {
@@ -1915,7 +1795,7 @@
   },
   "liveCreateGroup": "Show",
   "liveEmptyTitle": "The live page is built from your groups",
-  "liveEmptyBody": "Group the channels you move together during the show, for example all subs. Every group gets a fader here.",
+  "liveEmptyBody": "Group channels, for example all subs. Every group gets a fader here.",
   "liveNoChannels": "No channels yet",
   "liveColumnSemantics": "Group {name}",
   "@liveColumnSemantics": {
@@ -1949,7 +1829,7 @@
       }
     }
   },
-  "liveLimiting": "Limiter active · {names}",
+  "liveLimiting": "Limiter: {names}",
   "@liveLimiting": {
     "placeholders": {
       "names": {
@@ -2010,11 +1890,10 @@
       }
     }
   },
-  "scenesTitle": "Scenes of the show",
-  "scenesIntro": "A scene saves levels, filters, limiters and groups of every amp in the show. It is kept in the show and in a memory slot of every amp. Scenes do not change the FIR.",
+  "scenesIntro": "A scene saves levels, filters, limiters and groups of every amp, in the show and in a memory slot of every amp. It does not change FIR filters. Scenes from other software stay untouched.",
   "scenesStore": "Save current state as new scene",
   "scenesEmptyTitle": "No scenes yet",
-  "scenesEmptyBody": "Set the amps the way you want them, then save that state as a scene. You recall it later in one step, also from the live page.",
+  "scenesEmptyBody": "Set the amps, then save that state as a scene. You recall it later in one step.",
   "sceneDefaultName": "Scene {number}",
   "@sceneDefaultName": {
     "placeholders": {
@@ -2188,7 +2067,7 @@
   },
   "syncReview": "View …",
   "syncTitle": "Show and amps differ",
-  "syncIntro": "Choose for each amp which state counts. Connected, nothing has been sent yet.",
+  "syncIntro": "Which state counts? Nothing has been sent yet.",
   "syncSend": "Send to amp",
   "syncTake": "Take from amp",
   "syncSending": "Sending …",
@@ -2411,27 +2290,9 @@
   "eqCompare": "Compare",
   "eqCompareTip": "Show the curve of another output, for example the sub under the top, and their sum",
   "eqCompareNone": "No comparison",
-  "eqCompareWith": "Compare: {channel}",
-  "@eqCompareWith": {
-    "placeholders": {
-      "channel": {
-        "type": "String"
-      }
-    }
-  },
   "eqCompareSum": "Sum",
-  "eqCompareSumTip": "Electrical sum of both outputs with EQ, crossover, FIR, delay, polarity and output level; computed, without input EQ, matrix, speakers and room",
   "eqCompareLegend": "– – {channel} (computed)",
   "@eqCompareLegend": {
-    "placeholders": {
-      "channel": {
-        "type": "String"
-      }
-    }
-  },
-  "eqCompareSumLegend": "━ Sum (computed, electrical only: no input EQ, matrix, speakers or room)",
-  "eqCompareUnknown": "{channel} is not read yet.",
-  "@eqCompareUnknown": {
     "placeholders": {
       "channel": {
         "type": "String"
@@ -2469,9 +2330,9 @@
       }
     }
   },
-  "classNoMax": "The amp reports no usable limiter maximum; thresholds are only checked against the app ranges.",
+  "classNoMax": "The amp reports no limiter maximum.",
   "bridgeOff": "off (stereo)",
-  "limiterClassMax": "The amp reports its maximum of {rms} Vrms · {peak} Vp itself and refuses higher thresholds. Not yet checked on an amp.",
+  "limiterClassMax": "Amp maximum {rms} Vrms · {peak} Vp; the amp refuses higher thresholds. It reports this itself, not yet checked on an amp.",
   "@limiterClassMax": {
     "placeholders": {
       "rms": {
@@ -2548,7 +2409,6 @@
   "presetNone": "none",
   "presetStateLocked": "locked",
   "presetStateUnlocked": "unlocked",
-  "presetMatches": "matches the amp",
   "presetDiffers": "{count, plural, =1{1 value differs from the preset} other{{count} values differ from the preset}}",
   "@presetDiffers": {
     "placeholders": {
@@ -2675,7 +2535,7 @@
   "offlineBarTitle": "Offline",
   "offlineBarText": "Nothing is sent. Changes only go into the show. The amps keep playing as before.",
   "offlineBarShort": "Nothing is sent.",
-  "statusBarAmps": "{total, plural, =1{1 amp} other{{total} amps}} · {inSync} in sync",
+  "statusBarAmps": "{total, plural, =1{1 amp} other{{total} amps}} · {inSync} confirmed",
   "@statusBarAmps": {
     "placeholders": {
       "total": {
@@ -2774,6 +2634,14 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "muteBarLoud": "{count, plural, =1{1 output loud again} other{{count} outputs loud again}}",
+  "@muteBarLoud": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }
@@ -2904,19 +2772,17 @@
     }
   },
   "ampRunTimeHelp": "As the amp reports them. Whether they keep counting in standby is not yet checked on an amp.",
-  "ampDataNote": "Read from the amp; the app never changes these values.",
   "ampDataOlder": "Only firmware 1.19 reports serial number, operating hours and MAC.",
   "ampPowerTitle": "Power and bridge",
-  "ampMaxVoltage": "Max. output voltage",
+  "ampMaxVoltage": "Max. voltage",
   "ampMaxVoltageHelp": "The maximum the amp reports itself; it takes no higher limiter thresholds. Not yet measured on an amp.",
-  "ampReportedByAmp": "reported by the amp",
   "ampRated": "Per data sheet",
   "ampRatedFits": "fits",
   "ampRatedDiffers": "differs",
   "ampRatedNone": "not entered",
   "ampRatedChange": "Change …",
   "ampRatedEnter": "Enter …",
-  "ampRatedMismatch": "The amp reports {max} Vrms, the data sheet says {rated} Vrms. Every limiter then acts at another voltage than set: {set} V set ≈ {real} V real (estimate). Have the amp checked by the manufacturer and measure the limiters with a meter.",
+  "ampRatedMismatch": "The amp reports {max} instead of {rated} Vrms. Limiters therefore act at another voltage: {set} V set ≈ {real} V real (estimate). Have the amp checked and measure the limiters.",
   "@ampRatedMismatch": {
     "placeholders": {
       "max": {
@@ -2941,7 +2807,7 @@
       }
     }
   },
-  "ampRatedDialogBody": "The output voltage (Vrms) from the data sheet of this amp model. The app compares it with the maximum the amp reports. Saved in the show, never sent to the amp. Leave empty to remove it.",
+  "ampRatedDialogBody": "Output voltage from the data sheet of the amp. The app compares it with the maximum the amp reports. Leave empty to remove it.",
   "ampBridge": "Bridge out {a} + {b}",
   "@ampBridge": {
     "placeholders": {
@@ -2955,10 +2821,10 @@
   },
   "ampBridgeOn": "on (bridged)",
   "ampBridgeHelp": "How the amp stores the bridge; the meaning is derived and not yet checked on an amp. It can only be switched on the amp.",
-  "ampBridgeWiring": "Bridge cable plugged in? Then the pair must be bridged in the amp too, otherwise the limiter does not protect.",
+  "ampBridgeWiring": "Connect a bridge cable to a bridged pair only, otherwise the limiter does not protect.",
   "ampOperationTitle": "Controls on the amp",
-  "ampRotaryFree": "free · the amp's knob works",
-  "ampRotaryLocked": "locked · the amp's knob does nothing",
+  "ampRotaryFree": "free",
+  "ampRotaryLocked": "locked",
   "ampStandbyOn": "Switch to standby …",
   "ampStandbyOff": "End standby …",
   "ampStandbyActive": "in standby · all outputs silent",
@@ -2983,7 +2849,6 @@
   },
   "ampStandbyOffBody": "All four outputs play again with their settings afterwards.",
   "ampStandbyOffHold": "Hold 2 s: end standby",
-  "ampHoldKeysNote": "Esc cancels. The Enter key triggers nothing.",
   "ampNetworkHold": "Hold 2 s: change network",
   "ampFilesTitle": "Memory slots and files in the amp",
   "ampSlots": "Memory slots",
@@ -3003,7 +2868,6 @@
   "ampPresetFile": "Preset file (.sd)",
   "ampImport": "Import …",
   "ampExport": "Export …",
-  "ampFilesNote": "Show scenes across several amps are under Scenes.",
   "ampSlotsDialogTitle": "Memory slots in the amp · {amp}",
   "@ampSlotsDialogTitle": {
     "placeholders": {
@@ -3012,7 +2876,7 @@
       }
     }
   },
-  "ampSlotsDialogIntro": "The amp's own memory slots, as in the vendor software. Show scenes across several amps are in the sidebar under Scenes.",
+  "ampSlotsDialogIntro": "The amp's own memory slots. Show scenes across several amps are under Scenes.",
   "ampSlotShowScene": "Show scene",
   "ampSlotShowSceneOf": "Show scene \"{name}\"",
   "@ampSlotShowSceneOf": {
@@ -3024,14 +2888,6 @@
   },
   "ampSlotRecall": "Recall …",
   "ampSlotSave": "Save here …",
-  "ampSlotsCount": "{count} memory slots, as the amp reports them. Not yet checked on an amp.",
-  "@ampSlotsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "ampSlotsClearAll": "Delete all names …",
   "ampSlotRecallBody": "The amp takes the whole stored scene, all four inputs and outputs.",
   "ampSlotRecallOnlyName": "The app cannot read what is inside beforehand; it only knows the name.",
@@ -3160,7 +3016,7 @@
       }
     }
   },
-  "ampExportBody": "The app reads the whole state of the amp and saves it as an .sd file. The vendor software can open it too. Nothing is sent.",
+  "ampExportBody": "Saves the whole state of the amp as an .sd file. The vendor software can open it too.",
   "ampExportFir": "The FIR filters of the {count} outputs go into the file too.",
   "@ampExportFir": {
     "placeholders": {
@@ -3265,11 +3121,10 @@
   "startColAmps": "Amps",
   "startColGroups": "Groups",
   "startColScenes": "Scenes",
-  "startHintKeys": "Return opens the selected show.",
   "startHintDrop": "You can also drag show files into the window.",
   "startEmptyTitle": "No shows yet",
   "startEmptyBody": "Create a new show or open a show file.",
-  "startDemoBody": "Four simulated amps to try things out. Nothing is sent and nothing is saved.",
+  "startDemoBody": "Four simulated amps to try things out.",
   "startMissingFile": "File missing",
   "startFindFile": "Find…",
   "startFindFileSemantics": "{name}: file missing. Find the show file",
@@ -3434,7 +3289,6 @@
       }
     }
   },
-  "removeAmpBody": "Nothing changes on the amp. The app no longer connects to it, and its channels leave their groups and scenes.",
   "removeAmpConfirm": "Remove",
   "standbyBodyQuiet": "Standby silences all four outputs of this amp.",
   "standbyAffected": "Affected: {channels} (signal)",
@@ -3456,9 +3310,8 @@
   },
   "wakeBody": "All four outputs play again at their current level.",
   "wakeHold": "Hold 2 s: End standby",
-  "holdFooter": "Esc cancels. Return does not trigger it.",
   "inspectorNoChannel": "No channel selected",
-  "inspectorNoChannelHint": "Click a channel in the table. Its level, delay, live values, frequency response and signal flow then show here.",
+  "inspectorNoChannelHint": "Click a channel in the table.",
   "inspectorDone": "Done",
   "inspectorClose": "Close the inspector",
   "liveVoltage": "Voltage",
@@ -3512,15 +3365,7 @@
       }
     }
   },
-  "matrixSubtitle": "{amp} · 4 inputs to 4 outputs",
-  "@matrixSubtitle": {
-    "placeholders": {
-      "amp": {
-        "type": "String"
-      }
-    }
-  },
-  "matrixMarked": "Marked: {channel} (opened from there)",
+  "matrixMarked": "Marked: {channel}",
   "@matrixMarked": {
     "placeholders": {
       "channel": {
@@ -3581,7 +3426,6 @@
     }
   },
   "sourceAuto": "Automatic",
-  "sourceIntro": "Where the signal for this input comes from.",
   "sourceConnection": "Connection",
   "sourceConnectionHint": "Which setting means which connection is derived from the amp’s memory and not yet checked on an amp.",
   "sourceNotAvailable": "This amp has no such connection",
@@ -3596,8 +3440,8 @@
     }
   },
   "failoverTitle": "Switch on signal loss",
-  "failoverIntroActive": "Applies because connection “Automatic” is selected. If the active source drops below the threshold, the amp switches to the next one in line.",
-  "failoverIntroInactive": "Only applies with connection “Automatic”.",
+  "failoverIntroActive": "If the active source drops below the threshold, the amp switches to the next one in line.",
+  "failoverIntroInactive": "Only with connection “Automatic”.",
   "gainMatchIntro": "Matches level and delay of the sources so nothing jumps when switching.",
   "pendingChanges": "{count, plural, =1{1 change not sent yet.} other{{count} changes not sent yet.}} Sending can interrupt the sound for about 1 second.",
   "@pendingChanges": {
@@ -3649,7 +3493,7 @@
   "legendWholeChannel": "whole channel with PEQ",
   "legendPeqTotal": "PEQ total",
   "legendCrossoverOwnPage": "Crossover (own page)",
-  "eqComputedFs": "Curve computed from the amp values, not measured · 48 kHz",
+  "eqComputedFs": "Computed, not measured",
   "xoGestures": "Drag a point: frequency · ⇧ fine",
   "xoGesturesTouch": "Drag a point: frequency",
   "peqGestures": "Drag a point: frequency and gain · Scroll: Q · ⇧ fine · Double click: values",
@@ -3660,7 +3504,6 @@
   "passSlope": "Slope",
   "slopeUnit": "dB/oct",
   "slopeNotForFamily": "Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct.",
-  "xoFooter": "Bessel and Linkwitz-Riley exist only with 12, 24 and 48 dB/oct. · “Bypass filters” switches crossover and PEQ off together.",
   "filterBypass": "Bypass filters",
   "bypassBanner": "Crossover and PEQ are bypassed. The signal passes without these filters.",
   "bypassReenable": "Switch back on",
@@ -3730,22 +3573,11 @@
   "bypassBodyOutput": "The output then runs without filters.",
   "bypassUnverified": "What exactly the amp bypasses is not yet checked on an amp.",
   "bypassHold": "Hold 2 s: bypass",
-  "dangerFooter": "Esc cancels. Enter does nothing. Switching back on works instantly at any time.",
-  "gateSummary": "Threshold {value} dB",
-  "@gateSummary": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gateExplain": "Mutes the output as soon as the signal falls below the threshold, so no hiss is heard in pauses.",
+  "gateExplain": "Mutes the output as soon as the signal falls below the threshold.",
   "gateFixedValue": "fixed in the amp, about −84 dBFS",
-  "gateFixedNote": "not adjustable on this amp",
-  "gateTimesFixed": "Attack and release times are fixed in the amp.",
-  "gateThresholdUnverified": "The threshold is not yet checked on an amp. The amp does not report whether the gate is open or closed.",
-  "gateFixedUnverified": "The threshold is derived from the vendor software and not yet measured on an amp. The amp does not report whether the gate is open or closed.",
-  "gateSubHint": "This output has a low-pass at {freq}, so it is a sub. Better switch the gate off on subs, or quiet bass and decays get cut off.",
+  "gateThresholdUnverified": "Not yet checked on an amp. The amp does not report whether the gate is open or closed.",
+  "gateFixedUnverified": "Fixed in the amp, not adjustable. The value is derived from the vendor software and not yet measured on an amp.",
+  "gateSubHint": "Low-pass at {freq}, so this is a sub: the gate cuts off quiet bass and decays here.",
   "@gateSubHint": {
     "placeholders": {
       "freq": {
@@ -3754,8 +3586,6 @@
     }
   },
   "gateTurnOff": "Switch gate off",
-  "gateFactoryNote": "After a factory reset the gate is on at every output.",
-  "gateCopyNote": "To use on other outputs: “Copy channel” at the top, then paste there.",
   "groupSubtitle": "Group · {count, plural, =0{no channels} =1{1 channel} other{{count} channels}} in {amps, plural, =0{no amp} =1{1 amp} other{{amps} amps}}",
   "@groupSubtitle": {
     "placeholders": {
@@ -3793,7 +3623,6 @@
   },
   "groupDeleteBodyEmpty": "The group has no channels. Nothing changes on the amp.",
   "groupDeleteUndo": "Can be undone.",
-  "groupLevelTrailing": "relative · spacing stays",
   "groupChannels": "Channels",
   "groupColChannel": "Channel",
   "groupColAmpOutput": "Amp · output",
@@ -4142,7 +3971,7 @@
       }
     }
   },
-  "syncSendInfo": "Sending replaces all settings of the amp, FIR filters included. The sound can drop out for about 1 second while sending. Then the app reads everything back and checks it.",
+  "syncSendInfo": "Sending replaces all settings of the amp, FIR filters too. The sound may drop out for about 1 second.",
   "syncLater": "Later",
   "syncSummarySend": "{count} send",
   "@syncSummarySend": {
@@ -4177,7 +4006,7 @@
     }
   },
   "syncHoldNote": "“Later” leaves everything as it is. The bar at the top reminds you.",
-  "syncHoldNoteDanger": "Red because a protection is lowered or removed. “Later” leaves everything as it is. The bar at the top reminds you.",
+  "syncHoldNoteDanger": "Red, because a limiter rises or a protection goes away.",
   "syncDoneTitle": "Done: show and amps match",
   "syncDoneTitlePartial": "Not everything arrived",
   "syncResultSent": "sent and checked on the amp · {count, plural, =1{1 value} other{{count} values}}",
@@ -4444,9 +4273,6 @@
   },
   "firOffHold": "Hold 2 s: Switch off",
   "firRemoveHold": "Hold 2 s: Remove",
-  "firOffFooter": "The same applies to “Remove”. Esc cancels, Enter does nothing. Switching on is instant.",
-  "firSceneNote": "The FIR is stored in the amp. The amp's scenes do not change it.",
-  "firSceneNoteManaged": "The FIR is stored in the amp. The amp's scenes do not change it; the show file takes it along.",
   "firSceneNoteUnmanaged": "The FIR is stored in the amp. The amp's scenes do not change it, and this show file does not take this amp's FIR along.",
   "firMaxBoostLabel": "Largest boost",
   "firMaxBoost": "{db} dB at {freq}",
@@ -4471,18 +4297,13 @@
   "deqSummaryOn": "on · effect not checked",
   "deqOnInAmp": "switched on in the amp",
   "deqOffInAmp": "off (factory state)",
-  "deqWarn": "What this block does to the signal is not checked on any amp. It can make the output quieter without it showing here.",
+  "deqWarn": "What this block does to the signal is not checked on any amp. It can make the output quieter unnoticed.",
   "deqTurnOff": "Switch off",
-  "deqReadTitle": "Read from the amp",
   "deqBandsLabel": "Bands",
   "deqCrossoversLabel": "Crossover frequencies",
   "deqCurveLabel": "Curve per band",
   "deqCurveUnknown": "Meaning unknown",
-  "deqUnverifiedNote": "The amp stores the values. What they do and where the block sits in the signal path is not yet checked on an amp. The manufacturer's amp software does not show it for this model.",
-  "deqNoteFactory": "The dynamic EQ is off from the factory. It gets switched on, for example, by a loaded file or other software.",
-  "deqNoteOff": "Switching off is instant and can be undone. Afterwards the block disappears from the chain.",
-  "deqNoteProblems": "Also listed under Problems, so it stands out at the soundcheck.",
-  "deqNoteRaw": "All raw values: Settings › Show unchecked functions.",
+  "deqUnverifiedNote": "The dyn. EQ is off from the factory. The amp stores these values, their effect is not yet checked on an amp.",
   "limiterSummary": "RMS {rms} Vrms · Peak {peak} Vp",
   "@limiterSummary": {
     "placeholders": {
@@ -4646,7 +4467,6 @@
     }
   },
   "limiterOffHold": "Turn off",
-  "limiterOffFooter": "Esc cancels, Enter does nothing. Turning on is instant.",
   "limiterRaiseTitle": "Raise above the speaker limit?",
   "limiterRaiseWhat": "{channel} · {what} {from} → {to}",
   "@limiterRaiseWhat": {
@@ -4705,7 +4525,6 @@
     }
   },
   "limiterRaiseHold": "Raise",
-  "limiterRaiseFooter": "Raising up to the limit needs no question; the slider stops there briefly. Lowering is always instant.",
   "limiterLimitSemantics": "Speaker limit {value}",
   "@limiterLimitSemantics": {
     "placeholders": {
@@ -4725,8 +4544,8 @@
       }
     }
   },
-  "outputModeExplain": "Low-Z for normal speakers (2–16 Ω). 70 V / 100 V only for distributed-line speakers with a transformer.",
-  "outputLoadHint": "stored in the amp · suggested in the limiter calculator",
+  "outputModeExplain": "Low-Z for normal speakers (2–16 Ω), 70 V and 100 V only for distributed-line speakers with a transformer.",
+  "outputLoadHint": "The limiter calculator suggests this value. What the amp does with it is not yet checked on an amp.",
   "outputMeasured": "Load measured",
   "outputMeasuredValue": "≈ {ohms} Ω",
   "@outputMeasuredValue": {
@@ -4736,27 +4555,10 @@
       }
     }
   },
-  "outputMeasuredFits": "fits the nominal impedance · from voltage and current, only with signal",
+  "outputMeasuredFits": "in the usual range",
   "outputMeasuredOff": "far from the nominal impedance: wrong speaker or broken cable?",
-  "outputMeasuredNone": "only with signal · from voltage and current",
+  "outputMeasuredNone": "only with signal",
   "outputCondition": "Condition",
-  "outputConditionHint": "reported by the amp · Ready, Active, Clip, Limiter, Over temperature, DC protection, Fault …",
-  "outputSummary": "{mode} · {ohms} Ω · {state}",
-  "@outputSummary": {
-    "placeholders": {
-      "mode": {
-        "type": "String"
-      },
-      "ohms": {
-        "type": "String"
-      },
-      "state": {
-        "type": "String"
-      }
-    }
-  },
-  "outputUnverifiedNote": "What the amp does with the nominal impedance is not yet checked. The codes for 70 V and 100 V are derived; only Low-Z is proven.",
-  "outputPolarityNote": "Polarity and level are in the channel bar above.",
   "outputModeAskTitle": "Set {channel} to {mode}?",
   "@outputModeAskTitle": {
     "placeholders": {
@@ -4800,7 +4602,6 @@
       }
     }
   },
-  "outputModeFooter": "Back to Low-Z asks the same way, because level and high-pass change then too. Esc cancels.",
   "bridgeCardTitle": "Bridge Out {a} + {b}",
   "@bridgeCardTitle": {
     "placeholders": {
@@ -4823,12 +4624,9 @@
       }
     }
   },
-  "bridgeCardOn": "bridged (value {value}) · {a} and {b} together",
+  "bridgeCardOn": "bridged · {a} and {b} together",
   "@bridgeCardOn": {
     "placeholders": {
-      "value": {
-        "type": "int"
-      },
       "a": {
         "type": "String"
       },
@@ -4837,8 +4635,7 @@
       }
     }
   },
-  "bridgeCardWarn": "Bridge cable plugged in? Then the pair must also be bridged in the amp. Otherwise each channel limits only its half, and the speaker gets clearly more than set.",
-  "bridgeCardNote": "This is how the amp stores it; the meaning is derived. Switching comes once it is checked on an amp.",
+  "bridgeCardNote": "This is how the amp stores it; the meaning is derived and not yet checked on an amp. Switching works on the amp only.",
   "fieldPrepared": "prepared, not yet sent",
   "limiterOfflineHint": "Offline the app does not ask here. The questions (turning off, raising above the speaker limit) come when sending in the comparison.",
   "outputOfflineHint": "Offline the app does not ask here. The question about the output mode comes when sending in the comparison.",
@@ -4881,9 +4678,9 @@
       }
     }
   },
-  "liveSceneNoChange": "no change since",
+  "liveSceneNoChange": "unchanged",
   "liveInspectorBand": "Band {slot}",
-  "liveSceneChanges": "{count, plural, =1{1 change since} other{{count} changes since}}",
+  "liveSceneChanges": "{count, plural, =1{1 change} other{{count} changes}}",
   "liveLimitingMember": "Limiter active · {value}",
   "liveMutedOf": "{muted} of {total} muted",
   "@liveChannelCount": {
@@ -4904,7 +4701,6 @@
   },
   "liveSceneLabel": "Scene",
   "sceneDiffValues": "{count, plural, =1{1 value} other{{count} values}} in {amps, plural, =1{1 amp} other{{amps} amps}} differ",
-  "liveInspectorRelative": "relative · the channels keep their spacing",
   "@liveInspectorBands": {
     "placeholders": {
       "count": {
@@ -4916,7 +4712,7 @@
     }
   },
   "liveSwitchHold": "Hold 2 s: recall “{name}”",
-  "liveSceneSince": "active since {time}",
+  "liveSceneSince": "since {time}",
   "@liveLimitingMember": {
     "placeholders": {
       "value": {
@@ -4932,7 +4728,6 @@
     }
   },
   "sceneDiffNone": "same as now",
-  "liveSwitchNoScenes": "No scenes yet. Save them on the Scenes page.",
   "liveSwitchSkipped": "{count, plural, =1{{names} is offline and is skipped.} other{{names} are offline and are skipped.}}",
   "liveSwitchTitle": "Change scene",
   "liveGroupsSubtitle": "{groups, plural, =1{1 group} other{{groups} groups}} · {channels, plural, =1{1 channel} other{{channels} channels}}",
@@ -4971,7 +4766,6 @@
   "liveGrLabel": "GR",
   "sceneDiffGroups": "{count, plural, =1{1 group differs} other{{count} groups differ}}",
   "liveSwitchImport": "{names}: complete transfer because the memory slot does not match. Sound may drop out for about 1 second.",
-  "liveSwitchFooter": "See the differences first under Scenes. Esc cancels.",
   "liveFaderScale": "Level dB",
   "@liveSwitchHold": {
     "placeholders": {
@@ -5019,7 +4813,6 @@
     }
   },
   "sceneResultRecalledChecked": "“{name}” recalled and checked in {count, plural, =0{no amp} =1{1 amp} other{{count} amps}}",
-  "sceneUpdateHint": "“Update” overwrites the active scene with the current state, in the show and in the amps. “…”: rename, delete.",
   "sceneColScene": "Scene",
   "sceneAmpsMissing": "{count, plural, =1{{names} missing} other{{names} missing}}",
   "sceneColSaved": "Saved",
@@ -5053,7 +4846,7 @@
       }
     }
   },
-  "sceneFreeSlots": "{count, plural, =0{No memory slot free.} =1{1 memory slot free.} other{{count} memory slots free.}} New scenes take a slot that is free in every amp; scenes from other software stay untouched.",
+  "sceneFreeSlots": "{count, plural, =0{No memory slot free} =1{1 memory slot free} other{{count} memory slots free}}",
   "pvNormal": "normal",
   "sceneHoldRecall": "Hold 2 s: recall",
   "@scenesSubtitle": {
@@ -5295,7 +5088,6 @@
     }
   },
   "settingsKeepScreenOn": "Keep the screen on while a show is open",
-  "settingsKeepScreenOnHint": "Otherwise the iPad goes to sleep in the middle of the show",
   "settingsAmpNetwork": "Network for the amps",
   "settingsAmpNetworkAuto": "Automatic (all)",
   "settingsAmpNetworkAutoShort": "Automatic",
@@ -5326,7 +5118,6 @@
   },
   "netKindWifi": "Wi-Fi",
   "netKindEthernet": "Ethernet",
-  "settingsManualIps": "Manual IP addresses",
   "settingsLockSection": "Operating lock",
   "settingsOperateAllowed": "Allowed in Operate",
   "settingsOperateAllowedHint": "Everything else is view only in Operate. Switch with the lock at the top.",
@@ -5340,8 +5131,6 @@
   "settingsShowUnconfirmedOn": "Show",
   "settingsSpeakerPresets": "Speaker presets",
   "settingsLibrary": "Library",
-  "settingsLibraryHintComputer": "On this computer",
-  "settingsLibraryHintIpad": "On this iPad",
   "settingsLibraryCount": "{count, plural, =1{1 preset} other{{count} presets}}",
   "@settingsLibraryCount": {
     "placeholders": {
@@ -5351,7 +5140,6 @@
     }
   },
   "settingsTransfer": "Transfer",
-  "settingsTransferHint": "For example from the Mac to the iPad",
   "settingsExport": "Export …",
   "settingsImport": "Import …",
   "settingsExportEmpty": "The library is empty",
@@ -5404,5 +5192,11 @@
       }
     }
   },
-  "presetLibraryManageTitle": "Speaker presets"
+  "presetLibraryManageTitle": "Speaker presets",
+  "outputModeUnverified": "Only Low-Z is proven. 70 V and 100 V are not yet checked on an amp.",
+  "outputMeasuredInfo": "Estimated from voltage and current. Music and resonances move the value; only clear misfits turn orange.",
+  "peakLimiterUnchecked": "Peak limiter not checked",
+  "groupRelativeInfo": "Relative: the fader moves every channel by the same step, their differences stay.",
+  "keyCtrl": "Ctrl",
+  "keyShift": "Shift"
 }

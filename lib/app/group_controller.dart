@@ -169,7 +169,7 @@ class GroupController extends ChangeNotifier {
     for (final m in _membersMovedFrom(channels, except: groupId)) {
       editor.addGroupMember(groupId, m);
     }
-    _writeBands(group(groupId)!, record: false);
+    unawaited(_writeBands(group(groupId)!));
     _changed();
   }
 
@@ -192,11 +192,17 @@ class GroupController extends ChangeNotifier {
   void removeMember(String groupId, GroupMember m) {
     final g = group(groupId);
     if (g == null) return;
-    final before = _snapshot();
+    final before = g.copy();
     _editor!.removeGroupMember(groupId, m);
     _pending[groupId]?.remove(m);
     _clamped[groupId]?.remove(m);
-    _recordShowStep(g.name, 'remove channel', before);
+    _recordShowStep(g.name, 'remove channel', (editor, undo) {
+      if (undo) {
+        editor.restoreGroupMembers(before, (x) => x == m);
+      } else if (group(groupId) != null) {
+        editor.removeGroupMember(groupId, m);
+      }
+    });
     _changed();
   }
 
@@ -214,33 +220,34 @@ class GroupController extends ChangeNotifier {
   void delete(String groupId) {
     final g = group(groupId);
     if (g == null) return;
-    final before = _snapshot();
+    final before = g.copy();
+    final index = groups.indexOf(g);
     _editor!.removeGroup(groupId);
     _pending.remove(groupId);
     _clamped.remove(groupId);
-    _recordShowStep(g.name, 'delete group', before);
+    _recordShowStep(g.name, 'delete group', (editor, undo) {
+      if (undo) {
+        editor.restoreGroup(before, index);
+      } else if (group(groupId) != null) {
+        editor.removeGroup(groupId);
+      }
+    });
     _changed();
   }
 
-  List<ShowGroup> _snapshot() => [for (final g in groups) g.copy()];
-
-  /// Records a show-only undo step from [before] to the groups now.
-  void _recordShowStep(String name, String what, List<ShowGroup> before) {
-    final f = fleet();
-    if (f == null) return;
-    final after = _snapshot();
-    f.history.record(
+  /// Records an undo step that changes the show only. It puts back (or
+  /// takes away again) exactly what the step changed: groups made or edited
+  /// since stay as they are.
+  void _recordShowStep(String name, String what, void Function(ShowEditor e, bool undo) travel) {
+    fleet()?.history.record(
       UndoStep.showOnly(
         name: name,
         what: what,
         onTravel: (undo) {
-          final list = _show?.groups;
-          if (list == null) return;
-          list
-            ..clear()
-            ..addAll([for (final g in undo ? before : after) g.copy()]);
-          session()?.dirty = true;
-          notifyListeners();
+          final editor = _editor;
+          if (editor == null) return;
+          travel(editor, undo);
+          _changed();
         },
       ),
     );
@@ -400,6 +407,7 @@ class GroupController extends ChangeNotifier {
   Future<void> setBandCount(String groupId, int count) async {
     final g = group(groupId);
     if (g == null || count == g.peqBandCount || !_capture()) return;
+    final before = g.copy();
     final editor = _editor!;
     final reserved = List.of(g.peqSlots)..sort();
     if (reserved.length > count) {
@@ -417,7 +425,7 @@ class GroupController extends ChangeNotifier {
       }
     }
     _changed();
-    await _writeBands(g);
+    await _writeBands(g, before: before);
   }
 
   /// "Bänder ändern …" (DECISIONS 6): the group uses exactly [slots]
@@ -427,6 +435,7 @@ class GroupController extends ChangeNotifier {
     if (g == null || slots.isEmpty || slots.length > ShowGroup.maxPeqBandCount || !_capture()) {
       return const {};
     }
+    final before = g.copy();
     final editor = _editor!;
     final Set<BandConflict> conflicts;
     if (slots.length >= g.peqBandCount) {
@@ -437,7 +446,7 @@ class GroupController extends ChangeNotifier {
       editor.setPeqBandCount(groupId, slots.length);
     }
     _changed();
-    await _writeBands(g);
+    await _writeBands(g, before: before);
     return conflicts;
   }
 
@@ -446,10 +455,11 @@ class GroupController extends ChangeNotifier {
   Future<Set<BandConflict>> reserve(String groupId, [List<int>? slots]) async {
     final g = group(groupId);
     if (g == null || !_capture()) return const {};
+    final before = g.copy();
     final editor = _editor!;
     final conflicts = editor.reservePeq(groupId, slots ?? editor.proposePeqSlots(groupId));
     _changed();
-    await _writeBands(g);
+    await _writeBands(g, before: before);
     return conflicts;
   }
 
@@ -459,9 +469,10 @@ class GroupController extends ChangeNotifier {
     final g = group(groupId);
     if (g == null || !g.peqSlots.contains(slot)) return;
     _capture();
+    final before = g.copy();
     _editor!.setGroupBands(groupId, {slot: band});
     _changed();
-    await _writeBands(g);
+    await _writeBands(g, before: before);
   }
 
   /// The user takes over a conflicting band for the group (after seeing its
@@ -470,9 +481,10 @@ class GroupController extends ChangeNotifier {
     final g = group(groupId);
     if (g == null || !g.isConflict(m, slot)) return;
     _capture();
+    final before = g.copy();
     _editor!.takeOverBand(groupId, m, slot);
     _changed();
-    await _writeBands(g);
+    await _writeBands(g, before: before);
   }
 
   /// Leaves a member out of the group EQ, or takes it back in.
@@ -480,9 +492,10 @@ class GroupController extends ChangeNotifier {
     final g = group(groupId);
     if (g == null || !g.members.contains(m)) return;
     _capture();
+    final before = g.copy();
     _editor!.setPeqExcluded(groupId, m, excluded: excluded);
     _changed();
-    if (!excluded) await _writeBands(g);
+    if (!excluded) await _writeBands(g, before: before);
   }
 
   final Map<String, ChannelEqResponse> _responses = {};
@@ -502,7 +515,10 @@ class GroupController extends ChangeNotifier {
   FilterBand? memberBand(GroupMember m, int slot) =>
       deviceOf(m)?.value(DeviceParameter.filterBand(m.channel, m.io, slot)) as FilterBand?;
 
-  Future<void> _writeBands(ShowGroup g, {bool record = true}) async {
+  /// Writes the group's bands into the members. With [before] (the group
+  /// before the change) it is an undo step, which takes the group's own EQ
+  /// back too.
+  Future<void> _writeBands(ShowGroup g, {ShowGroup? before}) async {
     final values = <GroupMember, Map<DeviceParameter, Object>>{};
     for (final m in g.members) {
       for (final s in g.peqSlots) {
@@ -512,7 +528,20 @@ class GroupController extends ChangeNotifier {
       }
     }
     if (values.isEmpty) return;
-    await _send(g, values, what: 'PEQ', record: record);
+    final after = g.copy();
+    await _send(
+      g,
+      values,
+      what: 'PEQ',
+      record: before != null,
+      onTravel: before == null
+          ? null
+          : (undo) {
+              if (group(g.id) == null || !_capture()) return;
+              _editor!.setGroupEq(g.id, undo ? before : after);
+              _changed();
+            },
+    );
   }
 
   // -- Sending and per-member results ---------------------------------------------

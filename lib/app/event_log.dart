@@ -197,6 +197,9 @@ enum EventKind {
   deviceError,
   deviceLocked,
   deviceDeviating,
+
+  /// No value differs, but a peak limiter could not be checked.
+  devicePeakUnverified,
   deviceTelemetryStale,
   deviceUnsupported,
   uiLocked,

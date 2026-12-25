@@ -180,7 +180,7 @@ void main() {
       );
       expect(
         h.tester.widget<Text>(find.byKey(AppKeys.statusBarSummary)).data,
-        '4 amps · 4 in sync',
+        '4 amps · 4 confirmed',
       );
     }, size: TestSizes.wide);
 

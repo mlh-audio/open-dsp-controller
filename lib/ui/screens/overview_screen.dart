@@ -1163,7 +1163,7 @@ class _AmpMenu extends StatelessWidget {
                 if (preview.scenes.isNotEmpty)
                   _RemoveLine(l10n.ampRemoveScenes(device.displayName)),
                 const SizedBox(height: AppSpace.s),
-                Text(l10n.ampRemoveUndo(mac ? '⌘Z' : 'Ctrl+Z')),
+                Text(l10n.ampRemoveUndo(mac ? '⌘Z' : '${l10n.keyCtrl}+Z')),
               ],
             ),
           ),
@@ -1372,8 +1372,6 @@ class _StandbyDialog extends StatelessWidget {
                 ],
               ),
             ],
-            const SizedBox(height: AppSpace.m),
-            Text(l10n.holdFooter, style: AppText.label.copyWith(color: t.textTertiary)),
           ],
         ),
       ),

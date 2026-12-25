@@ -144,7 +144,7 @@ extension _EqPages on _EqEditorState {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Tooltip(message: l10n.bypassUnverified, child: const UnconfirmedMarker()),
+                  UnconfirmedMarker(text: '${l10n.peqBypassNote}. ${l10n.bypassUnverified}'),
                 ],
               ),
             ),
@@ -252,12 +252,11 @@ extension _EqPages on _EqEditorState {
     final style = AppText.label.copyWith(color: t.textTertiary);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.xs),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: AppSpace.m,
+      child: Row(
         children: [
           Text(l10n.eqComputedFs, key: AppKeys.eqComputed, style: style),
-          Text(gestures, style: style),
+          const SizedBox(width: 6),
+          InfoTip(gestures),
         ],
       ),
     );
@@ -448,8 +447,6 @@ extension _EqPages on _EqEditorState {
                   ],
                 ),
         ),
-        const SizedBox(height: AppSpace.s),
-        Text(l10n.xoFooter, style: AppText.label.copyWith(color: t.textTertiary)),
       ],
     );
   }
@@ -497,89 +494,82 @@ extension _EqPages on _EqEditorState {
       key: AppKeys.eqEditor,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(
-          context,
-          l10n.peqTitle,
-          touch || _isOut
-              ? l10n.eqActiveBands(active)
-              : '${l10n.eqActiveBands(active)} · ${l10n.peqBypassNote}',
-          [
-            if (out != null) _viewSeg(context),
-            if (!response)
-              _viewRange(context, out.path, cmp?.other)
-            else
-              PopupMenuButton<int>(
-                key: AppKeys.eqRange,
-                tooltip: l10n.eqRange(_range),
-                initialValue: _range,
-                onSelected: (v) => _update(() => _range = v),
-                itemBuilder: (context) => [
-                  for (final r in const [3, 6, 12, 24])
-                    PopupMenuItem(
-                      key: AppKeys.eqRangeItem(r),
-                      value: r,
-                      child: Text(l10n.eqRange(r)),
-                    ),
-                ],
-                child: _ChipBody(
-                  label: l10n.eqRange(_range),
-                  selected: false,
-                  icon: Icons.unfold_more,
-                ),
-              ),
-            _Chip(
-              key: AppKeys.eqAb,
-              label: l10n.eqAb,
-              tooltip: l10n.eqAbStartTip,
-              selected: ab != null,
-              onTap: _canWrite && ab == null && !peqSlots.any(_locked.contains)
-                  ? () => eq.startAb(d, _io, _ch)
-                  : null,
-            ),
-            _bypassToggle(context, c.name),
-            PopupMenuButton<String>(
-              key: AppKeys.eqMore,
-              tooltip: l10n.eqMore,
-              onSelected: (v) {
-                switch (v) {
-                  case 'copy':
-                    final source = '${d.displayName} · ${c.name}';
-                    if (eq.copy(d, _io, _ch, source)) {
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.eqCopied(source)),
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    }
-                  case 'paste':
-                    _paste(context);
-                  case 'zoom':
-                    _update(() {
-                      _fMin = 20;
-                      _fMax = 20000;
-                    });
-                }
-              },
+        _header(context, l10n.peqTitle, l10n.eqActiveBands(active), [
+          if (out != null) _viewSeg(context),
+          if (!response)
+            _viewRange(context, out.path, cmp?.other)
+          else
+            PopupMenuButton<int>(
+              key: AppKeys.eqRange,
+              tooltip: l10n.eqRange(_range),
+              initialValue: _range,
+              onSelected: (v) => _update(() => _range = v),
               itemBuilder: (context) => [
-                PopupMenuItem(key: AppKeys.eqCopy, value: 'copy', child: Text(l10n.eqCopy)),
-                PopupMenuItem(
-                  key: AppKeys.eqPaste,
-                  value: 'paste',
-                  enabled: eq.clipboard != null && _canWrite,
-                  child: Text(l10n.eqPaste),
-                ),
-                PopupMenuItem(
-                  key: AppKeys.eqZoomReset,
-                  value: 'zoom',
-                  enabled: zoomed,
-                  child: Text(l10n.eqZoomReset),
-                ),
+                for (final r in const [3, 6, 12, 24])
+                  PopupMenuItem(
+                    key: AppKeys.eqRangeItem(r),
+                    value: r,
+                    child: Text(l10n.eqRange(r)),
+                  ),
               ],
-              child: const _ChipBody(label: '', selected: false, icon: Icons.more_horiz),
+              child: _ChipBody(
+                label: l10n.eqRange(_range),
+                selected: false,
+                icon: Icons.unfold_more,
+              ),
             ),
-          ],
-        ),
+          _Chip(
+            key: AppKeys.eqAb,
+            label: l10n.eqAb,
+            tooltip: l10n.eqAbStartTip,
+            selected: ab != null,
+            onTap: _canWrite && ab == null && !peqSlots.any(_locked.contains)
+                ? () => eq.startAb(d, _io, _ch)
+                : null,
+          ),
+          _bypassToggle(context, c.name),
+          PopupMenuButton<String>(
+            key: AppKeys.eqMore,
+            tooltip: l10n.eqMore,
+            onSelected: (v) {
+              switch (v) {
+                case 'copy':
+                  final source = '${d.displayName} · ${c.name}';
+                  if (eq.copy(d, _io, _ch, source)) {
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.eqCopied(source)),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                case 'paste':
+                  _paste(context);
+                case 'zoom':
+                  _update(() {
+                    _fMin = 20;
+                    _fMax = 20000;
+                  });
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(key: AppKeys.eqCopy, value: 'copy', child: Text(l10n.eqCopy)),
+              PopupMenuItem(
+                key: AppKeys.eqPaste,
+                value: 'paste',
+                enabled: eq.clipboard != null && _canWrite,
+                child: Text(l10n.eqPaste),
+              ),
+              PopupMenuItem(
+                key: AppKeys.eqZoomReset,
+                value: 'zoom',
+                enabled: zoomed,
+                child: Text(l10n.eqZoomReset),
+              ),
+            ],
+            child: const _ChipBody(label: '', selected: false, icon: Icons.more_horiz),
+          ),
+        ]),
         if (ab != null) ...[
           const SizedBox(height: AppSpace.s),
           _AbBar(
