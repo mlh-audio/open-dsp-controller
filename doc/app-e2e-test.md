@@ -11,7 +11,7 @@ backends:
 
 | File | Amps | Where it runs |
 |---|---|---|
-| `test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network without loss | every CI run (Linux, about 30 s) |
+| `test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network; a part of the scenarios again with 10 % of the datagrams lost, 5 % doubled and all out of order | every CI run (Linux, about 100 s) |
 | `test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | by hand with the emulators installed, or `emulator.yml` on the Mac runner (about 2.5 min) |
 
 Emulated firmware is not hardware: see `doc/emulator_integration.md` for
@@ -36,6 +36,10 @@ scenario checks the app's workaround instead (`Backend` in
 | Device scene slots: save, directory, recall, clear names | `deviceSlots` | yes | yes | save not stored: the app reports `SCENE_SAVE_UNCONFIRMED` |
 | Preset files (.sd): export with FIR, import, verified | `presetFiles`, `loadPreset` | yes | yes | yes |
 | Channel copy/paste between amps | `copyPaste` | yes | yes | - |
+| Speaker preset with filters, limiters, level, delay and polarity: from one output to another amp of the same and of the other platform, no differences, one undo step | `speakerPresets` | yes | yes | yes |
+| Undo of limiter and output mode | `engineUndo` | yes | yes | yes |
+| EQ as FIR: FIR loaded, its bands off, one undo step | `eqAsFir` | yes | yes | - |
+| A second controller: its change is shown and logged, undo asks instead of overwriting, both write at the same time | `secondController` | yes | - | - |
 | Groups: relative volume, mute, group PEQ over amps of both platforms | `groups` | yes | yes | yes |
 | Show scenes: store in slots, recall, go back | `showScenes` | yes | yes | yes (recall by verified import) |
 | Work offline, edit, connect, send show | `offlineAndSend` | yes | yes | yes |
@@ -43,9 +47,13 @@ scenario checks the app's workaround instead (`Backend` in
 | Error codes: out of range, invalid name | `errors` | yes | yes | yes |
 | HP in slot 0, then import-based functions | `highPassThenImport` | yes | yes (workaround E2E-1) | yes (workaround E2E-1) |
 
-Not covered yet (part 2 or later): speaker presets, discovery by broadcast and a real IP move (the emulators do not apply
-function 4), the app under packet loss (only the core group test runs with
-loss), change notices from a second controller, the screens themselves.
+With packet loss (simulated amps only): undo and redo, EQ bands, limiters,
+channel copy, speaker preset, undo of limiter and output mode, FIR, EQ as
+FIR, groups, show scenes, offline work and send.
+
+Not covered yet: discovery by broadcast and a real IP move (the emulators
+do not apply function 4). The screens have their own tests
+(`doc/ui-testing.md`).
 
 ## Findings (December 2026)
 

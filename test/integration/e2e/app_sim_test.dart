@@ -5,6 +5,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
+import 'package:open_dsp_controller/demo/sim_network.dart';
 
 import 'app_rig.dart';
 import 'app_scenarios.dart';
@@ -15,10 +16,11 @@ const Timeout slow = Timeout(Duration(minutes: 3));
 void main() {
   group('app end to end, simulated amps', () {
     late AppRig rig;
+    late SimNetwork net;
     const a = '10.9.0.11', b = '10.9.0.12', n = '10.9.0.21';
 
     setUpAll(() async {
-      final net = simNetwork();
+      net = simNetwork();
       rig = await AppRig.open(
         RigFleetFactory(() async => SimSocket(net), broadcast: const ['10.9.0.255']),
         const [a, b, n],
@@ -51,6 +53,20 @@ void main() {
     test('preset files', () => presetFiles(rig, a));
     test('preset files, newer platform', () => presetFiles(rig, n));
     test('channel copy and paste', () => copyPaste(rig, a, b));
+    test('speaker preset, same and other platform', () async {
+      await speakerPresets(rig, a, b);
+      await speakerPresets(rig, a, n);
+    });
+    test('undo of limiter and output mode', () async {
+      await engineUndo(rig, a);
+      await engineUndo(rig, n);
+    });
+    test('EQ as FIR', () => eqAsFir(rig, a));
+    test('a second controller', () async {
+      final other = await AppRig.open(RigFleetFactory(() async => net.client()), const [a]);
+      await secondController(rig, other, a);
+      await other.close();
+    });
     test('groups', () => groups(rig));
     test('show scenes', () => showScenes(rig, sim));
     test('device functions (newer platform)', () => deviceFunctions(rig, n));
@@ -62,5 +78,30 @@ void main() {
       () => highPassThenImport(rig, b),
       timeout: slow,
     );
+  });
+
+  // The app over a bad network: every tenth datagram is lost, some come
+  // twice, all come out of order.
+  group('app end to end, 10 % packet loss', () {
+    late AppRig rig;
+    const a = '10.9.0.11', b = '10.9.0.12', n = '10.9.0.21';
+
+    setUpAll(() async {
+      final net = simNetwork(loss: 0.1, duplicate: 0.05, maxLatencyMs: 20);
+      rig = await AppRig.open(RigFleetFactory(() async => SimSocket(net)), const [a, b, n]);
+    });
+    tearDownAll(() => rig.close());
+
+    test('undo and redo', () => undoRedo(rig), timeout: slow);
+    test('EQ bands', () => eqBands(rig), timeout: slow);
+    test('limiters', () => limiters(rig, a), timeout: slow);
+    test('channel copy and paste', () => copyPaste(rig, a, b), timeout: slow);
+    test('speaker preset', () => speakerPresets(rig, a, n), timeout: slow);
+    test('undo of limiter and output mode', () => engineUndo(rig, n), timeout: slow);
+    test('FIR', () => fir(rig, b, sim), timeout: slow);
+    test('EQ as FIR', () => eqAsFir(rig, b), timeout: slow);
+    test('groups', () => groups(rig), timeout: slow);
+    test('show scenes', () => showScenes(rig, sim), timeout: slow);
+    test('offline work and send', () => offlineAndSend(rig), timeout: slow);
   });
 }

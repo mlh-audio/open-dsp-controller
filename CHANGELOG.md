@@ -8,6 +8,14 @@ tags start with that release.
 
 ## [Unreleased]
 
+### End-to-end test: speaker presets, packet loss, second controller
+
+- The end-to-end test also covers speaker presets with level, delay and
+  polarity, undo of limiter and output mode, and EQ as FIR, on the simulated amps
+  and on the firmware emulators.
+- On the simulated amps, eleven scenarios run again with 10 % of the datagrams
+  lost, and one runs with a second controller changing the same amp.
+
 ### Earlier versions of a show, all shows in one file
 
 - "Earlier versions …" (row menu on the start screen, Show menu): the app keeps

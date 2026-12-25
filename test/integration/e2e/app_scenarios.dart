@@ -13,6 +13,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/eq_as_fir.dart';
+import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/core/core.dart';
 
@@ -746,4 +748,141 @@ Future<void> errors(AppRig rig) async {
 /// Throws if the list is not empty, printing every entry.
 void expectNoFailures(List<String> failures, String what) {
   expect(failures, isEmpty, reason: '$what:\n${failures.join('\n')}');
+}
+
+/// Speaker preset with filters, limiters, level, delay and polarity: from
+/// one output onto another amp, bound and locked, one undo step.
+Future<void> speakerPresets(AppRig rig, String from, String to) async {
+  await settle(rig);
+  final sp = rig.app.speakerPresets;
+  final src = rig.device(from), dst = rig.device(to);
+  DeviceParameter p(ParameterKind k, int ch) => switch (k) {
+    ParameterKind.volume => DeviceParameter.volume(ch, ChannelIo.output),
+    ParameterKind.delay => DeviceParameter.delay(ch, ChannelIo.output),
+    _ => DeviceParameter.polarity(ch),
+  };
+  final set = await rig.fleet.setChannelValues(from, {
+    p(ParameterKind.volume, 1): -9.0,
+    p(ParameterKind.delay, 1): 1.5,
+    p(ParameterKind.polarity, 1): true,
+    DeviceParameter.filterBand(1, ChannelIo.output, highPassSlot): const FilterBand(
+      type: 1,
+      enabled: true,
+      gainDb: 0,
+      freqHz: 95,
+      q: 0.7,
+    ),
+  });
+  expect(set?.ok, isTrue, reason: '$set');
+  await waitControllable(rig, from);
+  final preset = sp.capture(
+    src,
+    1,
+    'E2E Top',
+    withPeq: true,
+    withFir: false,
+    withLevel: true,
+    withDelay: true,
+    withPolarity: true,
+  );
+  expect(preset, isNotNull);
+  // Through the file form, as from the library.
+  final loaded = SpeakerPreset.fromJson(preset!.toJson());
+  final wasDelay = dst.value(p(ParameterKind.delay, 2));
+  final wasRms = dst.value(DeviceParameter.limiter(ParameterKind.rmsThreshold, 2));
+  final wasHp = dst.value(DeviceParameter.filterBand(2, ChannelIo.output, highPassSlot));
+
+  final r = await sp.apply(to, 2, loaded);
+  expect(r?.error, isNull, reason: '${r?.error}');
+  expect(r?.bands?.ok, isTrue, reason: '${r?.bands}');
+  expect(r?.limiter?.ok, isTrue, reason: '${r?.limiter}');
+  expect(dst.value(p(ParameterKind.volume, 2)), -9.0);
+  expect(dst.value(p(ParameterKind.delay, 2)), 1.5);
+  expect(dst.value(p(ParameterKind.polarity, 2)), isTrue);
+  expect(sp.differences(dst, 2, loaded).map((x) => '${x.field} ${x.device}'), isEmpty);
+  await waitControllable(rig, to);
+
+  expect(await rig.app.undo(), UndoOutcome.done);
+  await waitControllable(rig, to);
+  expect(dst.value(p(ParameterKind.delay, 2)), wasDelay);
+  expect(dst.value(DeviceParameter.limiter(ParameterKind.rmsThreshold, 2)), wasRms);
+  expect(dst.value(DeviceParameter.filterBand(2, ChannelIo.output, highPassSlot)), wasHp);
+}
+
+/// Undo of what has an engine of its own: limiter and output mode.
+Future<void> engineUndo(AppRig rig, String host) async {
+  await settle(rig);
+  final d = rig.device(host);
+  final rms = DeviceParameter.limiter(ParameterKind.rmsThreshold, 1);
+  final before = d.value(rms)! as double;
+  final target = before == 20 ? 24.0 : 20.0;
+  final r = await rig.fleet.setLimiter(host, 1, LimiterTarget(rmsThresholdVrms: target));
+  expect(r?.ok, isTrue, reason: '$r');
+  await waitControllable(rig, host);
+  expect(await rig.app.undo(), UndoOutcome.done);
+  expect(d.value(rms), before);
+  await waitControllable(rig, host);
+
+  final m = await rig.fleet.setOutputMode(host, 1, OutputMode.line70V);
+  expect(m?.error, isNull, reason: '$m');
+  await waitControllable(rig, host);
+  expect(await rig.app.undo(), UndoOutcome.done);
+  expect(d.value(DeviceParameter.outputMode(1)), OutputMode.lowZ.code);
+}
+
+/// EQ as FIR: the FIR goes in, the bands it stands for go off, undo.
+Future<void> eqAsFir(AppRig rig, String host) async {
+  await settle(rig);
+  final d = rig.device(host);
+  final slot = DeviceParameter.filterBand(3, ChannelIo.output, 5);
+  const band = FilterBand(type: 0, enabled: true, gainDb: -5, freqHz: 3000, q: 1);
+  expect((await rig.fleet.setBands(host, {slot: band}))?.ok, isTrue);
+  await waitControllable(rig, host);
+  final design = EqToFir.design({5: band}, FirPhase.linear);
+  expect(design.accurate, isTrue);
+  final r = await EqAsFir.apply(
+    rig.fleet,
+    d,
+    3,
+    FirFilter(name: 'E2E EQ', taps: design.taps),
+    bandsOff: {5},
+  );
+  expect(r, EqAsFirResult.done);
+  expect((d.value(slot)! as FilterBand).enabled, isFalse);
+  expect(d.value(DeviceParameter.firBypass(3)), isFalse);
+  await waitControllable(rig, host);
+  expect(await rig.app.undo(), UndoOutcome.done);
+  expect(d.value(slot), band);
+}
+
+/// A second controller changes a value: the app shows it after reading the
+/// amp again, logs it, and undo asks instead of overwriting it.
+Future<void> secondController(AppRig rig, AppRig other, String host) async {
+  await settle(rig);
+  final vol = DeviceParameter.volume(1, ChannelIo.output);
+  final d = rig.device(host);
+  expect((await rig.fleet.setOutputVolume(host, 1, -11))?.ok, isTrue);
+  await other.fleet.refresh(host);
+  await waitControllable(other, host);
+  expect((await other.fleet.setOutputVolume(host, 1, -14))?.ok, isTrue);
+  await waitControllable(rig, host);
+  // The log keeps the newest 500 only, so its length says nothing.
+  final logged = {...rig.app.eventLog.events};
+  await rig.fleet.refresh(host);
+  expect(d.value(vol), -14.0);
+  expect(
+    rig.app.eventLog.events.where((e) => !logged.contains(e)).map((e) => e.kind),
+    contains(EventKind.changedOnDevice),
+  );
+  expect(await rig.app.undo(), UndoOutcome.conflict);
+  expect(d.value(vol), -14.0, reason: 'nothing overwritten');
+  // Both write at the same time: every write that claims success is there.
+  final results = await Future.wait([
+    rig.fleet.setOutputVolume(host, 1, -20),
+    other.fleet.setOutputVolume(host, 2, -21),
+  ]);
+  expect(results.map((r) => r?.ok), everyElement(isTrue));
+  await rig.fleet.refresh(host);
+  expect(d.value(vol), -20.0);
+  expect(d.value(DeviceParameter.volume(2, ChannelIo.output)), -21.0);
 }
