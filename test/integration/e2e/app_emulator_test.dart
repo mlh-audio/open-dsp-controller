@@ -121,6 +121,15 @@ void main() {
     test('preset files, older platform', () => presetFiles(rig, a), timeout: slow);
     test('preset files, newer platform', () => presetFiles(rig, n), timeout: slow);
     test('channel copy and paste', () => copyPaste(rig, a, b));
+    test('speaker preset, same and other platform', () async {
+      await speakerPresets(rig, a, b);
+      await speakerPresets(rig, a, n);
+    }, timeout: slow);
+    test('undo of limiter and output mode', () async {
+      await engineUndo(rig, a);
+      await engineUndo(rig, n);
+    }, timeout: slow);
+    test('EQ as FIR, older platform', () => eqAsFir(rig, a), timeout: slow);
     test('groups over both platforms', () => groups(rig), timeout: slow);
     test('show scenes over both platforms', () => showScenes(rig, v119), timeout: slow);
     test('device functions (newer platform)', () => deviceFunctions(rig, n));

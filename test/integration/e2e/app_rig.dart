@@ -86,14 +86,21 @@ class AppRig {
   }
 }
 
-/// The built-in simulated amps on a simulated network without loss.
-SimNetwork simNetwork({int v118 = 2, int v119 = 1}) {
+/// The built-in simulated amps on a simulated network, without loss unless
+/// [loss] is given.
+SimNetwork simNetwork({
+  int v118 = 2,
+  int v119 = 1,
+  double loss = 0,
+  double duplicate = 0,
+  int maxLatencyMs = 4,
+}) {
   final net = SimNetwork(
     seed: 5,
-    loss: 0,
-    duplicate: 0,
+    loss: loss,
+    duplicate: duplicate,
     minLatency: const Duration(milliseconds: 1),
-    maxLatency: const Duration(milliseconds: 4),
+    maxLatency: Duration(milliseconds: maxLatencyMs),
   );
   for (var i = 0; i < v118; i++) {
     net.addAmp('10.9.0.${11 + i}', ampSeed: 11 + i).discoveryMac = [2, 0, 0, 0, 0, 0x11 + i];
@@ -108,11 +115,11 @@ SimNetwork simNetwork({int v118 = 2, int v119 = 1}) {
 
 /// One socket of a fleet on a shared [SimNetwork].
 class SimSocket implements DatagramTransport {
-  SimSocket(this.net) {
+  SimSocket(SimNetwork net) : net = net.client() {
     _sub = net.incoming.listen(_in.add);
   }
 
-  final SimNetwork net;
+  final DatagramTransport net;
   final StreamController<Datagram> _in = StreamController.broadcast(sync: true);
   late final StreamSubscription<Datagram> _sub;
 

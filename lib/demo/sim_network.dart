@@ -30,7 +30,7 @@ class SimNetwork implements DatagramTransport {
   final Duration maxLatency;
 
   final Map<String, SimulatedAmp> amps = {};
-  final StreamController<Datagram> _incoming = StreamController.broadcast(sync: true);
+  final StreamController<(Object?, Datagram)> _incoming = StreamController.broadcast(sync: true);
 
   int sent = 0;
   int dropped = 0;
@@ -53,11 +53,15 @@ class SimNetwork implements DatagramTransport {
     seed: ampSeed,
     newerPlatform: newerPlatform,
     onNetworkConfig: followNetworkSetup ? _move : null,
-    (amp, data) => _carry(data, (d) {
-      if (!_incoming.isClosed) {
-        _incoming.add(Datagram(DeviceAddress(amp.address.host, devicePort), d));
-      }
-    }),
+    (amp, data) {
+      // The answer goes to whoever asked (see [client]).
+      final to = Zone.current[#simClient];
+      _carry(data, (d) {
+        if (!_incoming.isClosed) {
+          _incoming.add((to, Datagram(DeviceAddress(amp.address.host, devicePort), d)));
+        }
+      });
+    },
   );
 
   void _move(SimulatedAmp amp, NetworkConfig config) {
@@ -68,7 +72,11 @@ class SimNetwork implements DatagramTransport {
   }
 
   @override
-  Stream<Datagram> get incoming => _incoming.stream;
+  Stream<Datagram> get incoming => _incoming.stream.map((x) => x.$2);
+
+  /// A second controller on this network: it gets only the answers to its
+  /// own datagrams, as with a socket of its own.
+  DatagramTransport client() => _SimClient(this);
 
   @override
   void send(DeviceAddress to, Uint8List data) {
@@ -105,4 +113,21 @@ class SimNetwork implements DatagramTransport {
 
   @override
   Future<void> close() => _incoming.close();
+}
+
+class _SimClient implements DatagramTransport {
+  _SimClient(this._net);
+  final SimNetwork _net;
+
+  @override
+  Stream<Datagram> get incoming =>
+      _net._incoming.stream.where((x) => identical(x.$1, this)).map((x) => x.$2);
+
+  @override
+  void send(DeviceAddress to, Uint8List data) =>
+      runZoned(() => _net.send(to, data), zoneValues: {#simClient: this});
+
+  /// The network stays up for the others.
+  @override
+  Future<void> close() async {}
 }
