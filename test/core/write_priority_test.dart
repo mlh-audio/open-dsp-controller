@@ -1,5 +1,5 @@
 // Write coalescing ("latest value wins") and urgent mute/standby against
-// SIMULATED amps on a virtual network (see test/support). Proves the
+// SIMULATED amps on a virtual network (see lib/demo). Proves the
 // engine's queueing only; real-device timing is not known.
 
 import 'dart:async';

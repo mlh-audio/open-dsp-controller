@@ -25,7 +25,6 @@ abstract final class PresetV119 {
   static const int v118Length = PresetV118.length;
   static const int noiseGateOffset = 2232;
   static const int reservedOffset = 2236;
-  static const int reservedLength = length - reservedOffset;
 
   /// Threshold the vendor software writes when it converts a v118 file.
   static const int defaultNoiseGateDb = -70;
@@ -58,15 +57,6 @@ abstract final class PresetV119 {
     }
     return false;
   }
-
-  /// Names of the ignored fields, for reports.
-  static const List<String> ignoredFields = [
-    'rotaryLock',
-    'sceneName',
-    'priorities',
-    'gains',
-    'limiter max values',
-  ];
 
   /// Field name of byte [offset], for read-back reports.
   static String fieldAt(int offset) {

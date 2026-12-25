@@ -40,6 +40,23 @@ tags start with that release.
 - "Nächster Schritt" shows on the overview only.
 - Unused texts removed.
 
+### Repository tidy-up and CLAUDE.md
+
+#### Added
+- `CLAUDE.md`: project rules, commands and architecture for Claude Code.
+
+#### Changed
+- The engine tests that lay loose in `test/` moved to `test/core/`,
+  `problem_flow_test.dart` to `test/app/`. No test changed.
+- Docs: outdated colour and type tables marked as such, old paths of the
+  simulated amp corrected, unused runner no longer mentioned.
+
+#### Removed
+- Unused code without callers: `UndoHistory.redoCount`, `Biquad.unity`,
+  `runTime` of the device info (the minutes stay), `PresetV119.reservedLength`
+  and `PresetV119.ignoredFields`.
+- Template comments in `pubspec.yaml`.
+
 ### R11b: settings
 
 Design v4 step R11, settings part (DECISIONS 10; mockups mac_54, ipad_44).

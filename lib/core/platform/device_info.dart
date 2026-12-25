@@ -56,11 +56,6 @@ class DeviceInfo {
     return v == 0xFFFFFFFF ? null : v;
   }
 
-  Duration? get runTime {
-    final m = runTimeMinutes;
-    return m == null ? null : Duration(minutes: m);
-  }
-
   /// Run time as "2 h 5 min" (null when unset).
   String? get runTimeText {
     final m = runTimeMinutes;

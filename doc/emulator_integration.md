@@ -100,7 +100,7 @@ in one show) is described in `doc/app-e2e-test.md`.
    off after packet 1 and left the emulated device in an open import that
    swallowed all later reads. The engine now accepts any ACK of the device
    for the one datagram in flight and keeps relying on read-back. The
-   simulated amp in `test/support/` now sends this ACK format too.
+   simulated amp (now in `lib/demo/`) sends this ACK format too.
 2. **Device state has Q = 0 on disabled HP/LP slots.** Our preset validator
    required Q > 0 for every slot, so the device's own state could not be
    imported back unchanged, which blocked the v118 output mode change and
@@ -164,8 +164,7 @@ iOS and macOS builds run on GitHub-hosted macOS runners (`ci.yml`), also for
 pull requests. The self-hosted Mac is used only on request: the emulator
 tests (runner with `open-dsp-emulator`) and the UI tests in the real macOS
 window (`ci.yml` job "macOS UI tests", runner with `open-dsp-ui`, started
-by Run workflow with `mac_ui_tests` ticked). `marvin-mac-3` (no extra
-label) is no longer used. A runner whose service is stopped leaves such a
+by Run workflow with `mac_ui_tests` ticked). A runner whose service is stopped leaves such a
 job queued until it is started (`./run.sh` or `./svc.sh start`).
 
 Why only one emulator runner: the bridges bind fixed loopback addresses

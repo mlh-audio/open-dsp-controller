@@ -125,6 +125,7 @@ emulator workflow (the firmware stays there; see
 | [doc/show-file-format.md](doc/show-file-format.md) | Show file format v1 |
 | [doc/app-e2e-test.md](doc/app-e2e-test.md) | App end-to-end test: coverage and findings |
 | [doc/emulator_integration.md](doc/emulator_integration.md) | Emulator tests and the Mac runner |
+| [CLAUDE.md](CLAUDE.md) | Rules, commands and architecture for work with Claude Code |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per milestone; every milestone PR adds an entry |
 
 ## Repository rules
