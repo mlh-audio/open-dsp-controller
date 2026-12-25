@@ -104,11 +104,16 @@ class MuteAllButton extends StatefulWidget {
 
   static const Duration hold = Duration(seconds: 1);
 
+  static bool canMute(AppController c) {
+    final facts = MuteAllFacts.of(c);
+    return !facts.offlineMode && facts.reachable.isNotEmpty && !facts.barShown;
+  }
+
   /// ⇧⌘M (DECISIONS 13: no shortcut changes the sound directly): a dialog
   /// with the same 1 s hold.
   static Future<void> openHoldDialog(BuildContext context, AppController c) async {
+    if (!canMute(c)) return;
     final facts = MuteAllFacts.of(c);
-    if (facts.offlineMode || facts.reachable.isEmpty || facts.barShown) return;
     final l10n = context.l10n;
     await showDialog<void>(
       context: context,
@@ -301,30 +306,6 @@ class _MuteAllBarState extends State<MuteAllBar> {
   final _preview = OverlayPortalController();
   final _link = LayerLink();
 
-  Future<void> _restore(bool known) async {
-    final c = widget.controller;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final l10n = context.l10n;
-    final results = known ? await c.restoreMutes() : await c.muteAll(muted: false);
-    if (results.isEmpty) return;
-    final ok = results.where((r) => r.ok).length;
-    final failed = [
-      for (final r in results)
-        if (!r.ok) r.device.displayName,
-    ];
-    final head = l10n.unmuteAllResult(ok, results.length);
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            failed.isEmpty ? head : '$head. ${l10n.muteAllFailed(failed.join(', '))}',
-            key: AppKeys.muteAllResult,
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -375,7 +356,7 @@ class _MuteAllBarState extends State<MuteAllBar> {
           text: known ? l10n.unmuteRestoreHold : l10n.unmuteAllHold,
           label: known ? l10n.unmuteRestoreHold : l10n.unmuteAllHold,
           onHolding: (on) => on ? _preview.show() : _preview.hide(),
-          onConfirmed: () => _restore(known),
+          onConfirmed: () => _restoreMutes(context, c, known: known),
         ),
       ),
     );
@@ -462,4 +443,55 @@ class _UnmutePreview extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<void> _restoreMutes(BuildContext context, AppController c, {required bool known}) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = context.l10n;
+  final results = known ? await c.restoreMutes() : await c.muteAll(muted: false);
+  if (results.isEmpty) return;
+  final ok = results.where((r) => r.ok).length;
+  final failed = [
+    for (final r in results)
+      if (!r.ok) r.device.displayName,
+  ];
+  final head = l10n.unmuteAllResult(ok, results.length);
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          failed.isEmpty ? head : '$head. ${l10n.muteAllFailed(failed.join(', '))}',
+          key: AppKeys.muteAllResult,
+        ),
+      ),
+    );
+}
+
+/// "Stummschaltung wiederherstellen …" of the menu: what gets loud, with
+/// the same 2 s hold as the red bar.
+Future<void> openRestoreMutesDialog(BuildContext context, AppController c) async {
+  final l10n = context.l10n;
+  await showDialog<void>(
+    context: context,
+    builder: (dialog) => AppDialog(
+      key: AppKeys.restoreMutesDialog,
+      title: Text(l10n.restoreMutesTitle),
+      content: SizedBox(width: 420, child: _RestorePreview(controller: c)),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(dialog).pop(), child: Text(l10n.cancel)),
+        HoldButton(
+          key: AppKeys.restoreMutesHold,
+          icon: Icons.volume_up_rounded,
+          hold: const Duration(seconds: 2),
+          text: l10n.unmuteRestoreHold,
+          label: l10n.unmuteRestoreHold,
+          onConfirmed: () {
+            Navigator.of(dialog).pop();
+            _restoreMutes(context, c, known: true);
+          },
+        ),
+      ],
+    ),
+  );
 }

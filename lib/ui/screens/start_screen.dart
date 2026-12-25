@@ -79,30 +79,7 @@ class _StartScreenState extends State<StartScreen> {
     return KeyEventResult.ignored;
   }
 
-  Future<void> _open(ShowEntry e) async {
-    if (e.missing) {
-      await _find(e);
-      return;
-    }
-    await _c.openShow(e.id);
-  }
-
-  Future<void> _find(ShowEntry e) async {
-    final r = await _c.relinkShow(e.id);
-    if (!mounted) return;
-    final text = showFileOpenMessage(context, r);
-    if (text != null) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text, key: AppKeys.showFileMessage)));
-    }
-  }
-
-  Future<void> _newShow() async {
-    final r = await NewShowDialog.open(context, today: _c.eventLog.now());
-    if (r == null) return;
-    await _c.newShow(r.name, findAmps: false, groups: r.groups);
-  }
+  Future<void> _open(ShowEntry e) => openShowEntry(context, _c, e);
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +110,7 @@ class _StartScreenState extends State<StartScreen> {
                   children: [
                     FilledButton.icon(
                       key: AppKeys.startNewShow,
-                      onPressed: () => unawaited(_newShow()),
+                      onPressed: () => unawaited(newShowWithDialog(context, _c)),
                       icon: const Icon(Icons.add_rounded, size: 18),
                       label: Text(l10n.newShowButton),
                     ),
@@ -158,7 +135,7 @@ class _StartScreenState extends State<StartScreen> {
                     _focus.requestFocus();
                   },
                   onOpen: (e) => unawaited(_open(e)),
-                  onFind: (e) => unawaited(_find(e)),
+                  onFind: (e) => unawaited(_open(e)),
                 ),
                 const SizedBox(height: AppSpace.s),
                 if (desktop)
@@ -199,7 +176,7 @@ class _StartScreenState extends State<StartScreen> {
         children: [
           OutlinedButton.icon(
             key: AppKeys.startSettings,
-            onPressed: () => _openSettings(context),
+            onPressed: () => openStartSettings(context, _c),
             icon: const Icon(Icons.settings_outlined, size: 18),
             label: Text(l10n.navSettings),
           ),
@@ -247,32 +224,49 @@ class _StartScreenState extends State<StartScreen> {
 
   Future<void> _openDropped(PickedFile file) async {
     final r = await _c.openPickedShowFile(file);
-    if (!mounted) return;
-    final text = showFileOpenMessage(context, r);
-    if (text != null) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text, key: AppKeys.showFileMessage)));
-    }
-  }
-
-  void _openSettings(BuildContext context) {
-    final controller = _c;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (context) => Scaffold(
-            appBar: AppBar(title: Text(context.l10n.navSettings)),
-            body: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => SettingsScreen(controller: controller),
-            ),
-          ),
-        ),
-      ),
-    );
+    if (mounted) _sayOpened(context, r);
   }
 }
+
+void _sayOpened(BuildContext context, ShowFileOpen r) {
+  final text = showFileOpenMessage(context, r);
+  if (text == null) return;
+  ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text, key: AppKeys.showFileMessage)));
+}
+
+/// Opens a show of the library; asks for the file when it is missing.
+Future<void> openShowEntry(BuildContext context, AppController c, ShowEntry e) async {
+  if (!e.missing) {
+    await c.openShow(e.id);
+    return;
+  }
+  final r = await c.relinkShow(e.id);
+  if (context.mounted) _sayOpened(context, r);
+}
+
+/// "Neue Show …": the dialog, then the new show (an open one is saved and
+/// closed).
+Future<void> newShowWithDialog(BuildContext context, AppController c) async {
+  final r = await NewShowDialog.open(context, today: c.eventLog.now());
+  if (r != null) await c.newShow(r.name, findAmps: false, groups: r.groups);
+}
+
+/// The settings as a page of their own while no show is open.
+void openStartSettings(BuildContext context, AppController controller) => unawaited(
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        appBar: AppBar(title: Text(context.l10n.navSettings)),
+        body: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => SettingsScreen(controller: controller),
+        ),
+      ),
+    ),
+  ),
+);
 
 /// Column widths of the show table (desktop; iPad a bit wider).
 abstract final class _Col {

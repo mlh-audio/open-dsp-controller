@@ -47,7 +47,7 @@ class ChannelCopyButtons extends StatelessWidget {
               label: l10n.channelCopy,
               tooltip: l10n.channelCopyTip,
               icon: Icons.copy_outlined,
-              onTap: () => _copy(context),
+              onTap: () => copyChannelValues(context, controller, device, channel),
             ),
             if (copy != null && copy.io == channel.io) ...[
               const SizedBox(width: AppSpace.s),
@@ -56,7 +56,9 @@ class ChannelCopyButtons extends StatelessWidget {
                 label: l10n.channelPaste,
                 tooltip: l10n.channelPasteTip(copy.source),
                 icon: Icons.content_paste_outlined,
-                onTap: canPaste ? () => _paste(context) : null,
+                onTap: canPaste
+                    ? () => pasteChannelValues(context, controller, device, channel)
+                    : null,
               ),
             ],
           ],
@@ -64,55 +66,67 @@ class ChannelCopyButtons extends StatelessWidget {
       },
     );
   }
+}
 
-  void _copy(BuildContext context) {
-    final l10n = context.l10n;
-    final source = '${device.displayName} · ${channelDisplayName(context, device, channel)}';
-    final ok = controller.clipboard.copyFrom(device, channel.io, channel.index, source);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(ok ? l10n.channelCopied(source) : l10n.channelCopyUnknown),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
+/// Copies the values of [channel] (button, menu ⌥⌘C).
+void copyChannelValues(
+  BuildContext context,
+  AppController controller,
+  FleetDevice device,
+  WorkspaceChannel channel,
+) {
+  final l10n = context.l10n;
+  final source = '${device.displayName} · ${channelDisplayName(context, device, channel)}';
+  final ok = controller.clipboard.copyFrom(device, channel.io, channel.index, source);
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(
+      content: Text(ok ? l10n.channelCopied(source) : l10n.channelCopyUnknown),
+      duration: const Duration(seconds: 2),
+    ),
+  );
+}
 
-  Future<void> _paste(BuildContext context) async {
-    final fleet = controller.fleet;
-    final copy = controller.clipboard.copy;
-    if (fleet == null || copy == null) return;
-    final plans = await showDialog<List<ChannelPastePlan>>(
-      context: context,
-      builder: (_) => ChannelPasteDialog(
-        controller: controller,
-        fleet: fleet,
-        copy: copy,
-        initialTarget: (host: device.host, io: channel.io, channel: channel.index),
-      ),
-    );
-    if (plans == null || plans.isEmpty || !context.mounted) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final l10n = context.l10n;
-    final failed = <String>[];
-    final results = await ChannelClipboard.paste(fleet, plans);
-    for (final (i, p) in plans.indexed) {
-      final r = results[i];
-      if (r != null && !r.ok) {
-        final d = fleet.device(p.host);
-        failed.add('${d?.displayName ?? p.host} · ${l10n.channel(copy.io, p.channel)}');
-      }
+/// Pastes the copied values after the preview dialog (button, menu ⌥⌘V).
+Future<void> pasteChannelValues(
+  BuildContext context,
+  AppController controller,
+  FleetDevice device,
+  WorkspaceChannel channel,
+) async {
+  final fleet = controller.fleet;
+  final copy = controller.clipboard.copy;
+  if (fleet == null || copy == null) return;
+  final plans = await showDialog<List<ChannelPastePlan>>(
+    context: context,
+    builder: (_) => ChannelPasteDialog(
+      controller: controller,
+      fleet: fleet,
+      copy: copy,
+      initialTarget: (host: device.host, io: channel.io, channel: channel.index),
+    ),
+  );
+  if (plans == null || plans.isEmpty || !context.mounted) return;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = context.l10n;
+  final failed = <String>[];
+  final results = await ChannelClipboard.paste(fleet, plans);
+  for (final (i, p) in plans.indexed) {
+    final r = results[i];
+    if (r != null && !r.ok) {
+      final d = fleet.device(p.host);
+      failed.add('${d?.displayName ?? p.host} · ${l10n.channel(copy.io, p.channel)}');
     }
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          failed.isEmpty
-              ? l10n.channelPasteDone(plans.length)
-              : l10n.channelPasteFailed(failed.join(', ')),
-        ),
-        duration: const Duration(seconds: 3),
-      ),
-    );
   }
+  messenger?.showSnackBar(
+    SnackBar(
+      content: Text(
+        failed.isEmpty
+            ? l10n.channelPasteDone(plans.length)
+            : l10n.channelPasteFailed(failed.join(', ')),
+      ),
+      duration: const Duration(seconds: 3),
+    ),
+  );
 }
 
 /// Paste dialog: what (sections), into which channels (every Amp of the

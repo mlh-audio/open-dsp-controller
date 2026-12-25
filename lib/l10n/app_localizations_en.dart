@@ -7058,4 +7058,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String presetLevelRises(String now, String next) {
     return 'The level rises from $now to $next dB.';
   }
+
+  @override
+  String get menuBarShow => 'Show';
+
+  @override
+  String get menuBarEdit => 'Edit';
+
+  @override
+  String get menuBarView => 'View';
+
+  @override
+  String get menuBarAmp => 'Amp';
+
+  @override
+  String get menuBarControl => 'Control';
+
+  @override
+  String get menuBarWindow => 'Window';
+
+  @override
+  String get menuBarHelp => 'Help';
+
+  @override
+  String get menuAboutApp => 'About Open DSP Controller';
+
+  @override
+  String get menuSettingsItem => 'Settings …';
+
+  @override
+  String get menuBarOpenShow => 'Open show …';
+
+  @override
+  String get menuBarSaveAs => 'Save as …';
+
+  @override
+  String get menuBarDifferences => 'Review differences …';
+
+  @override
+  String get menuBarQuit => 'Quit';
+
+  @override
+  String get menuBarUndo => 'Undo';
+
+  @override
+  String get menuBarRedo => 'Redo';
+
+  @override
+  String get menuBarCut => 'Cut';
+
+  @override
+  String get menuBarCopy => 'Copy';
+
+  @override
+  String get menuBarPaste => 'Paste';
+
+  @override
+  String get menuBarSelectAll => 'Select all';
+
+  @override
+  String get menuBarCopyChannel => 'Copy channel values';
+
+  @override
+  String get menuBarPasteChannel => 'Paste channel values …';
+
+  @override
+  String get menuBarSidebar => 'Sidebar';
+
+  @override
+  String get menuBarInspector => 'Inspector';
+
+  @override
+  String get menuBarLog => 'Log';
+
+  @override
+  String get menuBarProblems => 'Problems';
+
+  @override
+  String get menuBarFullScreen => 'Full screen';
+
+  @override
+  String get menuBarFindAmps => 'Find amps on the network …';
+
+  @override
+  String get menuBarAddIp => 'Add by IP address …';
+
+  @override
+  String get menuBarReadAgain => 'Read again from the amp';
+
+  @override
+  String get menuBarNetwork => 'Change network …';
+
+  @override
+  String get menuBarImportSd => 'Import .sd file …';
+
+  @override
+  String get menuBarExportSd => 'Export .sd file …';
+
+  @override
+  String get menuBarSlots => 'Memory slots in the amp …';
+
+  @override
+  String get menuBarAssign => 'Assign another amp …';
+
+  @override
+  String get menuBarMuteAll => 'Mute all …';
+
+  @override
+  String get menuBarRestoreMutes => 'Restore mutes …';
+
+  @override
+  String get menuBarRecall => 'Recall scene';
+
+  @override
+  String menuBarRecallItem(String name) {
+    return '$name …';
+  }
+
+  @override
+  String get menuBarUpdateScene => 'Update active scene …';
+
+  @override
+  String get menuBarNewScene => 'New scene …';
+
+  @override
+  String get menuBarLocked => 'Locked (view only)';
+
+  @override
+  String get menuBarDiagnostics => 'Save diagnostic file';
+
+  @override
+  String get menuBarLicences => 'Licences';
+
+  @override
+  String get showAllSaved => 'Everything is saved';
+
+  @override
+  String get restoreMutesTitle => 'Restore the mutes?';
 }

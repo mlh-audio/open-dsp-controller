@@ -28,6 +28,7 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/demo_fleet.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/app.dart';
+import 'package:open_dsp_controller/ui/app_menus.dart' show AppMenuBar;
 import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/screens/overview_screen.dart';
 import 'package:open_dsp_controller/ui/widgets/inspector.dart';
@@ -149,6 +150,7 @@ class AppHarness {
     SimNetwork? liveNetwork,
     Duration warmUp = const Duration(seconds: 1),
     HostSystem? hostSystem,
+    AppMenuBar menuBar = AppMenuBar.none,
   }) async {
     if (size != null) {
       tester.view.physicalSize = size;
@@ -176,7 +178,7 @@ class AppHarness {
     await tester.pumpWidget(
       OpenDspApp(
         controller: controller,
-        nativeMenu: false,
+        menuBar: menuBar,
         touch: size != null && TestSizes.isIpad(size),
       ),
     );
@@ -383,6 +385,7 @@ void testApp(
   bool liveFails = false,
   SimNetwork Function()? liveNetwork,
   HostSystem Function()? hostSystem,
+  AppMenuBar menuBar = AppMenuBar.none,
 }) {
   testWidgets(description, (tester) async {
     final h = await AppHarness.pump(
@@ -394,6 +397,7 @@ void testApp(
       liveFails: liveFails,
       liveNetwork: liveNetwork?.call(),
       hostSystem: hostSystem?.call(),
+      menuBar: menuBar,
     );
     try {
       await body(h);

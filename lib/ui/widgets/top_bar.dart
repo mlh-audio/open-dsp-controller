@@ -36,7 +36,11 @@ class TopBar extends StatelessWidget {
     this.showModeBadge = false,
     this.titleAction,
     this.onTitleDoubleTap,
+    this.problemMenu,
   });
+
+  /// Opens the problem list from the menu (⌥⌘0).
+  final MenuController? problemMenu;
 
   /// Double click on the title (group page: rename, DECISIONS 6).
   final VoidCallback? onTitleDoubleTap;
@@ -172,6 +176,7 @@ class TopBar extends StatelessWidget {
               const SizedBox(width: AppSpace.s),
               ProblemCounter(
                 controller: c,
+                menu: problemMenu,
                 compact: narrow,
                 onJump: onJump ?? (_) {},
                 onOpenLog: onOpenLog ?? () {},

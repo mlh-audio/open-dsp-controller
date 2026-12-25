@@ -52,6 +52,67 @@ Future<void> saveShowFileWithMessage(BuildContext context, AppController c) asyn
   }
 }
 
+/// "Speichern" (⌘S): the show is saved by itself every 30 s; this saves
+/// now and says so. A failed save is in the problem list.
+Future<void> saveShowNow(BuildContext context, AppController c) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  await c.saveShow();
+  if (c.show?.dirty ?? true) return;
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.showAllSaved, key: AppKeys.showFileMessage),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+}
+
+/// "Anderen Amp zuordnen …": picks the device that plays the show's amp
+/// from now on; nothing is sent.
+Future<void> assignAmpWithDialog(BuildContext context, AppController c, String ampId) async {
+  final amp = c.show?.show.ampOrNull(ampId);
+  if (amp == null) return;
+  final l10n = context.l10n;
+  final t = AppTokens.of(context);
+  final candidates = c.showSync.candidates(ampId);
+  final host = await showDialog<String>(
+    context: context,
+    builder: (context) => AppDialog(
+      key: AppKeys.syncAssignDialog,
+      title: Text(l10n.syncAssignTitle(amp.label)),
+      content: SizedBox(
+        width: 440,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.syncAssignIntro(amp.label),
+              style: AppText.body.copyWith(color: t.textSecondary),
+            ),
+            const SizedBox(height: AppSpace.m),
+            if (candidates.isEmpty)
+              Text(l10n.syncAssignNone, style: AppText.body.copyWith(color: t.textSecondary)),
+            for (final d in candidates)
+              ListTile(
+                key: AppKeys.syncAssignTo(d.host),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(d.label ?? d.info?.name ?? d.host),
+                subtitle: Text(d.host == amp.host ? '${d.host} · ${l10n.syncAssignHere}' : d.host),
+                onTap: () => Navigator.of(context).pop(d.host),
+              ),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel))],
+    ),
+  );
+  if (host != null) c.assignShowAmp(ampId, host);
+}
+
 /// "Show und Amps unterscheiden sich" (design v4 12, mockups mac_56,
 /// mac_56b/c, ipad_46): one card per amp of the show with the choice "An
 /// Amp senden" / "Vom Amp übernehmen" and the differing values, matching
@@ -285,7 +346,7 @@ class _ShowSyncDialogState extends State<ShowSyncDialog> {
     } else if (p.link == ShowAmpLink.otherDevice) {
       trailing = OutlinedButton(
         key: AppKeys.syncAssign(id),
-        onPressed: _c.uiLocked ? null : () => _assign(context, p),
+        onPressed: _c.uiLocked ? null : () => assignAmpWithDialog(context, _c, p.amp.id),
         child: Text(l10n.syncAssign),
       );
       notes.add(_note(context, StatusLevel.warning, l10n.syncOtherDeviceNote(p.amp.label)));
@@ -540,50 +601,6 @@ class _ShowSyncDialogState extends State<ShowSyncDialog> {
     return texts.value(param.kind, v) ?? l10n.syncChanged;
   }
 
-  // ------------------------------------------------------------- assign
-
-  Future<void> _assign(BuildContext context, ShowAmpSync p) async {
-    final l10n = context.l10n;
-    final t = AppTokens.of(context);
-    final candidates = _c.showSync.candidates(p.amp.id);
-    final host = await showDialog<String>(
-      context: context,
-      builder: (context) => AppDialog(
-        key: AppKeys.syncAssignDialog,
-        title: Text(l10n.syncAssignTitle(p.amp.label)),
-        content: SizedBox(
-          width: 440,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.syncAssignIntro(p.amp.label),
-                style: AppText.body.copyWith(color: t.textSecondary),
-              ),
-              const SizedBox(height: AppSpace.m),
-              if (candidates.isEmpty)
-                Text(l10n.syncAssignNone, style: AppText.body.copyWith(color: t.textSecondary)),
-              for (final d in candidates)
-                ListTile(
-                  key: AppKeys.syncAssignTo(d.host),
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(d.label ?? d.info?.name ?? d.host),
-                  subtitle: Text(d.host == p.host ? '${d.host} · ${l10n.syncAssignHere}' : d.host),
-                  onTap: () => Navigator.of(context).pop(d.host),
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
-        ],
-      ),
-    );
-    if (host != null) _c.assignShowAmp(p.amp.id, host);
-  }
-
   // ------------------------------------------------------------- result
 
   Widget _result(BuildContext context) {
@@ -637,7 +654,7 @@ class _ShowSyncDialogState extends State<ShowSyncDialog> {
                 key: AppKeys.syncAssign(r.ampId),
                 onPressed: () {
                   _c.showSync.clearResults();
-                  unawaited(_assign(context, _c.showSync.of(p)));
+                  unawaited(assignAmpWithDialog(context, _c, r.ampId));
                 },
                 child: Text(l10n.syncAssignShort),
               ),

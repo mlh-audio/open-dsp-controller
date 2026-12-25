@@ -286,6 +286,10 @@ abstract final class AppKeys {
   static ValueKey<String> limiterBridged(String host, int ch) =>
       ValueKey('limiter_bridged_${host}_$ch');
   // Channel copy/paste and EQ compare (tools package).
+  static const menuBar = ValueKey('menu_bar');
+  static ValueKey<String> menuBarItem(String id) => ValueKey('menu_bar_$id');
+  static const restoreMutesDialog = ValueKey('dialog_restore_mutes');
+  static const restoreMutesHold = ValueKey('btn_restore_mutes_hold');
   static const channelCopy = ValueKey('btn_channel_copy');
   static const channelPaste = ValueKey('btn_channel_paste');
   static const channelPasteDialog = ValueKey('channel_paste_dialog');

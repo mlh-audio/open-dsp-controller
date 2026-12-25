@@ -98,6 +98,15 @@ abstract interface class HostSystem {
 /// "keepScreenOn" (iPad) turns the idle timer off.
 const MethodChannel nativeSystemChannel = MethodChannel('open_dsp/system');
 
+/// Full screen on and off (Windows, F11; macOS has its own menu entry).
+Future<void> toggleFullScreen() async {
+  try {
+    await nativeSystemChannel.invokeMethod<void>('toggleFullScreen');
+  } on MissingPluginException {
+    // No native side here (tests).
+  }
+}
+
 class NativeHostSystem implements HostSystem {
   const NativeHostSystem();
 

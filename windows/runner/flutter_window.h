@@ -37,8 +37,15 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> files_channel_;
 
   // Channel "open_dsp/system": "interfaces" (IPv4 connections with prefix
-  // length), see lib/app/host_system.dart.
+  // length) and "toggleFullScreen", see lib/app/host_system.dart.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> system_channel_;
+
+  // Full screen on and off (F11): borderless over the whole monitor, back
+  // to the window as it was before.
+  void ToggleFullScreen();
+  bool full_screen_ = false;
+  LONG_PTR windowed_style_ = 0;
+  WINDOWPLACEMENT windowed_placement_ = {sizeof(WINDOWPLACEMENT)};
 
   // Sends the paths of files dropped onto the window to Dart.
   void OnDropFiles(HDROP drop);
