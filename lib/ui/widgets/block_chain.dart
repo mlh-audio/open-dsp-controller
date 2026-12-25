@@ -583,7 +583,7 @@ class BlockTile extends StatelessWidget {
             duration: AppMotion.of(context, AppMotion.short),
             curve: AppMotion.curve,
             height: height,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
             decoration: BoxDecoration(
               borderRadius: r,
               color: selected ? t.bgSelected : null,

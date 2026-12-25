@@ -189,10 +189,11 @@ class _HeaderRow extends StatelessWidget {
             child: Text(l10n.sceneColAmps, style: h),
           ),
           Expanded(flex: 4, child: Text(l10n.sceneColDiff, style: h)),
-          SizedBox(
-            width: cols.saved,
-            child: Text(l10n.sceneColSaved, style: h),
-          ),
+          if (cols.saved > 0)
+            SizedBox(
+              width: cols.saved,
+              child: Text(l10n.sceneColSaved, style: h),
+            ),
           SizedBox(width: cols.actions),
         ],
       ),

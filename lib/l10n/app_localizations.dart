@@ -11229,6 +11229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is not a file with all shows.'**
   String get settingsShowsBadFile;
+
+  /// No description provided for @limiterReducingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Limiter · {value}'**
+  String limiterReducingShort(String value);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

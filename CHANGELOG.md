@@ -8,6 +8,18 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Polish: cut texts and small type
+
+- Overview: a level such as −12.0 broke into two lines while the row was narrow;
+  it now stays on one line.
+- Crossover, PEQ and output pages with a compared output no longer run out of the
+  smallest window (1024 x 700).
+- Group page: the limiter text of a member is short where the column is narrow
+  instead of cut; the dBFS value under the meter is larger.
+- "Crossover" fits its tile next to the lock, the gain reduction bar of the
+  limiter page shows its track, the scenes table has no empty "Saved" column.
+- New test for the smallest window with the real fonts.
+
 ### End-to-end test: speaker presets, packet loss, second controller
 
 - The end-to-end test also covers speaker presets with level, delay and

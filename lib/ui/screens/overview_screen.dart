@@ -1714,6 +1714,7 @@ class _VolumeField extends StatelessWidget {
         unit: 'dB',
         // The column header says "Pegel dB".
         showUnit: false,
+        tableCell: true,
         min: range.min,
         max: range.max,
         dragStep: 0.5,
