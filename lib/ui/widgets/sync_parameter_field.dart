@@ -28,11 +28,15 @@ class SyncParameterField extends StatefulWidget {
     this.semanticLabel,
     this.valueStyle,
     this.showUnit = true,
+    this.tableCell = false,
   });
 
   /// False: the unit is only in the semantics and the edit field (table
   /// cells whose header names it, e.g. "Pegel dB").
   final bool showUnit;
+
+  /// Narrow table column: no inset on the left, the value gets the room.
+  final bool tableCell;
 
   final String label;
   final double? value;
@@ -183,6 +187,8 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
         : Text(
             widget.showUnit ? '$valueText$unit' : valueText,
             style: AppText.value.copyWith(color: widget.enabled ? t.textPrimary : t.textSecondary),
+            // A value never breaks after its decimal sign.
+            softWrap: false,
           );
 
     return Semantics(
@@ -207,7 +213,7 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
               widthFactor: 1,
               heightFactor: 1,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: EdgeInsets.fromLTRB(widget.tableCell ? 0 : 8, 4, 8, 4),
                 child: widget.showLabel
                     ? Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,

@@ -1037,7 +1037,7 @@ class _ReductionScale extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                     child: Stack(
                       children: [
-                        Container(color: t.bgCanvas),
+                        Container(color: t.bgControl),
                         FractionallySizedBox(
                           widthFactor: fraction,
                           child: Container(color: t.deviating),

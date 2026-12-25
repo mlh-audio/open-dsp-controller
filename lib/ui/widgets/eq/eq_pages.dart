@@ -834,14 +834,17 @@ extension _EqPages on _EqEditorState {
                 style: AppText.body.copyWith(color: can ? t.textPrimary : t.textTertiary),
               ),
               const SizedBox(width: AppSpace.m),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: Text(
-                  key: AppKeys.eqCompareLegend,
-                  !resp
-                      ? l10n.outSumOnlyResponse
-                      : (touch ? l10n.outSumExplainShort : l10n.outSumExplain),
-                  style: AppText.label.copyWith(color: t.textSecondary),
+              // Wraps in a narrow window.
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: Text(
+                    key: AppKeys.eqCompareLegend,
+                    !resp
+                        ? l10n.outSumOnlyResponse
+                        : (touch ? l10n.outSumExplainShort : l10n.outSumExplain),
+                    style: AppText.label.copyWith(color: t.textSecondary),
+                  ),
                 ),
               ),
             ],

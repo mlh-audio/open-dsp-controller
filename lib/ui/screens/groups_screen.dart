@@ -668,13 +668,17 @@ class _MemberRow extends StatelessWidget {
               }
               final gr = x.limiterReductionDb ?? 0;
               if (gr < LimiterReductionBar.activeBelowDb) {
+                final reduction = '${formatNumber(gr, locale, decimals: 1)} dB';
                 return Row(
                   children: [
                     StatusIcon(statusLook(StatusLevel.warning, t), size: 13),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        l10n.limiterReducing('${formatNumber(gr, locale, decimals: 1)} dB'),
+                        cols.narrow
+                            ? l10n.limiterReducingShort(reduction)
+                            : l10n.limiterReducing(reduction),
+                        semanticsLabel: l10n.limiterReducing(reduction),
                         style: AppText.label.copyWith(color: t.textPrimary),
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
@@ -706,7 +710,7 @@ class _MemberRow extends StatelessWidget {
               _ => '– dBFS',
             },
             style: AppText.label.copyWith(
-              fontSize: touch ? 10.5 : 9.5,
+              fontSize: touch ? 12 : 11,
               color: t.textTertiary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

@@ -7267,4 +7267,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShowsBadFile => 'This is not a file with all shows.';
+
+  @override
+  String limiterReducingShort(String value) {
+    return 'Limiter · $value';
+  }
 }

@@ -5456,5 +5456,13 @@
       }
     }
   },
-  "settingsShowsBadFile": "This is not a file with all shows."
+  "settingsShowsBadFile": "This is not a file with all shows.",
+  "limiterReducingShort": "Limiter · {value}",
+  "@limiterReducingShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }
