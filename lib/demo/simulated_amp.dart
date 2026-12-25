@@ -20,7 +20,11 @@ class AppliedCommand {
 /// * Answers a sync read (27, status 2) with its full 2232-byte image, sent
 ///   once and never retransmitted (worst case for the client).
 /// * Takes a sync import (27, status 1) of 2232 bytes if its flow letter and
-///   platform digits match its own name, and keeps its own name.
+///   platform digits match its own name, and keeps its own name and its
+///   rotary lock byte (the v118 emulator does not take that from an import).
+/// * Single commands of both platforms (E2 analysis): rotary lock 17 (0/1),
+///   source 11 (0..3), analog input 79 (any byte), gain matching 62
+///   (segment 0..2), names 77 (io 0/1), bridge 50 (pair 0/1, value 0/1).
 /// * Models the documented import interruption: a datagram of another
 ///   command that arrives after the first datagram of a multi-datagram
 ///   import drops the import and that command, both still ACKed; after the
@@ -67,9 +71,7 @@ class AppliedCommand {
 /// high-pass (slot 0) to 100 Hz.
 ///
 /// Newer platform single commands (M11, as the E1 emulator analysis showed
-/// them): rotary lock 17 (0/1), source 11 (0..3), analog input 79 (any byte,
-/// unchecked like the firmware), priorities 80, gain matching 62 (segment
-/// 0..2), names 77 (io 0/1), customer name 60, RMS auto 48 (0/1), dynamic EQ
+/// them), besides the ones of both platforms: priorities 80, customer name 60, RMS auto 48 (0/1), dynamic EQ
 /// 19-24 and 53 with the firmware's ranges and **without** a band check
 /// (band 4 lands in the next channel, like the firmware), identify 83
 /// (status 0 sets, status 1 toggles), and reads of 83, 60, 71 and 4. A
@@ -384,7 +386,11 @@ class SimulatedAmp {
           body[9] == image[9] &&
           body[10] == image[10] &&
           body[11] == image[11]) {
+        // Like the v118 emulator (finding E2E-3): the rotary lock byte is
+        // not taken from an import.
+        final lock = image[33];
         image.setRange(32, SdImageV118.length, body, 32);
+        image[33] = lock;
         importsApplied++;
         _rollAllPeaks();
       }
@@ -664,11 +670,14 @@ class SimulatedAmp {
       if (op == 2) {
         recalls++;
         final stored = presetSlots[slot];
+        // The rotary lock is not part of a scene (v118 emulator, E2).
+        final lock = image[33];
         if (stored == null) {
           image.fillRange(32, image.length, 0xFF);
         } else {
           image.setRange(32, image.length, stored, 32);
         }
+        image[33] = lock;
         final scene = Uint8List(32);
         final n = (presetNames[slot] ?? SceneDirectory.emptyName).codeUnits;
         scene.setRange(0, n.length, n);
@@ -685,7 +694,7 @@ class SimulatedAmp {
       }
       return true;
     }
-    if (newerPlatform && _applyNewer(h, body)) return true;
+    if (_applySingle(h, body)) return true;
     if (newerPlatform && !_inNewerRange(h.function, body)) return true;
     const limiterCodes = {37, 38, 39, 40, 41, 42, 46, 47, FunctionCode.outputMode};
     if (!limiterCodes.contains(h.function)) return false;
@@ -817,8 +826,18 @@ class SimulatedAmp {
     return true;
   }
 
-  /// Newer platform single commands. Returns true if handled.
-  bool _applyNewer(CommandHeader h, Uint8List body) {
+  /// Single commands of both platforms (E2) and of the newer platform only
+  /// (M11). Returns true if handled.
+  bool _applySingle(CommandHeader h, Uint8List body) {
+    const both = {
+      FunctionCode.rotaryLock,
+      FunctionCode.source,
+      FunctionCode.analogInput,
+      FunctionCode.gainMatching,
+      FunctionCode.channelName,
+      FunctionCode.bridge,
+    };
+    if (!newerPlatform && !both.contains(h.function)) return false;
     final ch = h.channel;
     final chOk = ch < SdImageV118.channelCount;
     final c = SdImageV118.channelBase + ch * SdImageV118.channelStride;
@@ -839,6 +858,8 @@ class SimulatedAmp {
         if (chOk && body.isNotEmpty && body[0] <= 3) image[c + 49] = body[0];
       case FunctionCode.analogInput:
         if (chOk && body.isNotEmpty) image[2196 + ch] = body[0];
+      case FunctionCode.bridge:
+        if (ch < 2 && body.isNotEmpty && body[0] <= 1) image[34 + ch] = body[0];
       case FunctionCode.priorities:
         if (chOk && body.length >= 4) put(2200 + 4 * ch, body.sublist(0, 4));
       case FunctionCode.gainMatching:

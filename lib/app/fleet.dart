@@ -213,14 +213,26 @@ class FleetDevice {
         PresetV119.importIgnores(p.offset)) {
       return WriteBlock.notTakenByImport;
     }
-    // The older platform has no known single command for the rotary lock,
-    // and its firmware does not take it from an import (emulator, finding
-    // E2E-3 in doc/app-e2e-test.md): shown as read, not offered.
-    if (g == PlatformGeneration.v118 && p.kind == ParameterKind.rotaryLock) {
-      return WriteBlock.notTakenByImport;
+    // The older platform stores the input priorities but its firmware never
+    // reads them (E2 analysis, emulator): there is no switching on signal
+    // loss to set up, so they are not offered.
+    if (g == PlatformGeneration.v118 && _priorityKinds.contains(p.kind)) {
+      return WriteBlock.notOnPlatform;
     }
     return null;
   }
+
+  static const Set<ParameterKind> _priorityKinds = {
+    ParameterKind.priorityFirst,
+    ParameterKind.prioritySecond,
+    ParameterKind.priorityBackup,
+    ParameterKind.priorityThreshold,
+  };
+
+  /// True if this amp switches between sources on signal loss (input
+  /// priorities and the source "automatic"). The older platform's firmware
+  /// never reads its priority bytes (E2 analysis, emulator).
+  bool get hasFailover => writeBlock(DeviceParameter.priorityFirst(0)) != WriteBlock.notOnPlatform;
 
   /// Value ranges of this amp's encoders (app-side placeholders).
   ChannelLimits get limits => parameters?.commands.limits ?? const ChannelLimits();

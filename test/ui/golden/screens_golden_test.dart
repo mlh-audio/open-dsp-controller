@@ -436,17 +436,17 @@ void main() {
     );
 
     testApp(
-      'workspace routing pending $tag',
+      'workspace routing newer $tag',
       (h) async {
-        // Design v4 R6b: the older platform collects source changes and
-        // sends them with one button (connection "Automatic" + a level).
-        final host = DemoFleet.hosts[0];
+        // The newer platform switches on signal loss: connection
+        // "Automatic" with the failover card (the older platform has none).
+        final host = DemoFleet.hosts[3];
         await h.openAmpPage(host);
         await h.tap(find.byKey(AppKeys.sourceItem(host, 0, 3)));
-        await h.settle(const Duration(milliseconds: 400));
+        await h.settle(const Duration(seconds: 2));
         await expectLater(
           find.byType(Directionality).first,
-          matchesGoldenFile('goldens/workspace_routing_pending_$tag.png'),
+          matchesGoldenFile('goldens/workspace_routing_newer_$tag.png'),
         );
       },
       settings: settings,

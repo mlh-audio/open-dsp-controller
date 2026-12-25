@@ -241,6 +241,7 @@ class DeviceMonitor {
   }) : _now = now ?? _stopwatchClock() {
     _started = _now();
     _noticeSub = session.unsolicited.listen(_onUnsolicited);
+    _lockSub = session.lockChanges.listen((_) => _publish());
     _state = _compute();
   }
 
@@ -255,6 +256,7 @@ class DeviceMonitor {
   final Duration Function() _now;
   late final Duration _started;
   late final StreamSubscription<ReceivedFrame> _noticeSub;
+  late final StreamSubscription<String?> _lockSub;
 
   Timer? _timer;
   bool _heartbeatQueued = false;
@@ -512,6 +514,7 @@ class DeviceMonitor {
   Future<void> close() async {
     stop();
     await _noticeSub.cancel();
+    await _lockSub.cancel();
     await _states.close();
     await _telemetryOut.close();
     await _notices.close();

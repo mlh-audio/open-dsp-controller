@@ -159,7 +159,6 @@ abstract final class AppKeys {
   /// fir, limiter, output.
   static ValueKey<String> block(String id) => ValueKey('block_$id');
   static ValueKey<String> blockDetail(String id) => ValueKey('block_detail_$id');
-  static const readOnlyHint = ValueKey('ws_read_only_hint');
   static ValueKey<String> channelSelect(String host, String ch) => ValueKey('ws_sel_${host}_$ch');
   static ValueKey<String> channelName(String host, String ch) => ValueKey('ws_name_${host}_$ch');
   static ValueKey<String> channelVolume(String host, String ch) => ValueKey('ws_vol_${host}_$ch');
@@ -183,9 +182,6 @@ abstract final class AppKeys {
   static ValueKey<String> analogJack(String host, int ch) => ValueKey('ws_jack_${host}_$ch');
   static ValueKey<String> analogJackItem(String host, int ch, int code) =>
       ValueKey('ws_jack_${host}_${ch}_$code');
-  static ValueKey<String> pendingBar(String host, int ch) => ValueKey('ws_pending_${host}_$ch');
-  static const pendingDiscard = ValueKey('ws_pending_discard');
-  static const pendingSend = ValueKey('ws_pending_send');
   static ValueKey<String> gainMatchLevel(String host, int ch, int source) =>
       ValueKey('ws_gm_level_${host}_${ch}_$source');
   static ValueKey<String> gainMatchDelay(String host, int ch, int source) =>

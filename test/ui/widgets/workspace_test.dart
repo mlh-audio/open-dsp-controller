@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show DropdownButton, DropdownMenuItem, InkWell;
+import 'package:material_ui/material_ui.dart' show DropdownButton, InkWell;
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
@@ -93,70 +95,57 @@ void main() {
     testApp('German workspace uses German numbers and words', (h) async {
       await h.openAmpPage(older);
       expect(find.bySemanticsLabel(RegExp(r'^Ein 1 Pegel, 0,0 dB, bestätigt$')), findsOneWidget);
-      expect(find.byKey(AppKeys.priorityFlow(older, 0)), findsOneWidget);
-      expect(find.bySemanticsLabel('Analog → AES → Analog'), findsOneWidget);
-      expect(find.text('Umschalten bei Signalausfall'), findsOneWidget);
       expect(find.text('Quellenabgleich'), findsOneWidget);
     }, settings: const AppSettings(language: AppLanguage.german));
 
-    testApp('older platform offers analog and AES, priorities writable', (h) async {
+    testApp('German failover card on the newer platform', (h) async {
+      await h.openAmpPage(newer);
+      expect(find.byKey(AppKeys.priorityFlow(newer, 0)), findsOneWidget);
+      expect(find.text('Umschalten bei Signalausfall'), findsOneWidget);
+    }, settings: const AppSettings(language: AppLanguage.german));
+
+    testApp('older platform offers analog and AES, no switching on signal loss', (h) async {
       await h.openAmpPage(older);
-      // Connection: Analog, AES and Automatic; no Dante on this amp.
+      // Connection: Analog and AES; no Dante, and no "Automatic": the
+      // firmware never reads its priorities (E2 analysis).
       InkWell seg(int code) =>
           h.tester.widget<InkWell>(find.byKey(AppKeys.sourceItem(older, 0, code)));
       expect(seg(1).onTap, isNull, reason: 'no Dante');
       expect(seg(2).onTap, isNotNull);
-      expect(seg(3).onTap, isNotNull);
+      expect(seg(3).onTap, isNull, reason: 'no failover on this platform');
       expect(seg(0).onTap, isNull, reason: 'already chosen');
-      // The failover chain applies only with "Automatic".
-      DropdownButton<int> prio(int i) => h.tester.widget<DropdownButton<int>>(
-        find.descendant(
-          of: find.byKey(AppKeys.priority(older, 0, i)),
-          matching: find.byType(DropdownButton<int>),
-        ),
+      expect(h.device(older).hasFailover, isFalse);
+      expect(
+        h.device(older).writeBlock(DeviceParameter.priorityFirst(0)),
+        WriteBlock.notOnPlatform,
       );
-      expect(prio(0).onChanged, isNull);
-      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 3)));
-      expect(prio(0).onChanged, isNotNull);
-      expect([for (final DropdownMenuItem<int> i in prio(0).items!) i.value], [0, 2]);
-      expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
+      expect(find.byKey(AppKeys.priority(older, 0, 0)), findsNothing);
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 0)), findsOneWidget);
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 2)), findsOneWidget);
       expect(find.byKey(AppKeys.gainMatchLevel(older, 0, 1)), findsNothing, reason: 'no Dante');
     });
 
-    testApp('older platform: collected source changes can be discarded', (h) async {
+    testApp('older platform: a source change is sent at once by single command', (h) async {
       await h.openAmpPage(older);
+      final d = h.device(older);
+      expect(d.parameters!.writePathOf(DeviceParameter.source(0)), WritePath.singleCommand);
       await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 2)));
-      expect(find.byKey(AppKeys.pendingBar(older, 0)), findsOneWidget);
-      expect(
-        find.textContaining('1 change not sent yet. Sending can interrupt the sound'),
-        findsOneWidget,
-      );
-      // Choosing the amp's value again drops the entry.
-      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 0)));
-      expect(find.byKey(AppKeys.pendingBar(older, 0)), findsNothing);
-      await h.tap(find.byKey(AppKeys.sourceItem(older, 0, 2)));
-      await h.tap(find.byKey(AppKeys.pendingDiscard));
-      expect(find.byKey(AppKeys.pendingBar(older, 0)), findsNothing);
       await h.settle(const Duration(seconds: 2));
-      expect(h.device(older).value(DeviceParameter.source(0)), 0, reason: 'nothing sent');
+      expect(d.value(DeviceParameter.source(0)), 2);
     });
 
     testApp('newer platform: priority chain and names writable by single command', (h) async {
       await h.openAmpPage(newer);
       final d = h.device(newer);
+      expect(d.hasFailover, isTrue);
       expect(d.writeBlock(DeviceParameter.priorityFirst(0)), isNull);
       expect(d.writeBlock(DeviceParameter.priorityThreshold(0)), isNull);
       expect(d.writeBlock(DeviceParameter.sourceName(0)), isNull);
       expect(d.writeBlock(DeviceParameter.source(0)), isNull);
-      // Still not taken by its import and no single command known.
-      expect(d.writeBlock(DeviceParameter.sceneName), WriteBlock.notTakenByImport);
-      expect(find.byKey(AppKeys.readOnlyHint), findsNothing);
-      // Applied at once on this platform: no bar of changes not sent.
+      // Set by the firmware on scene recall; shown only.
+      expect(d.writeBlock(DeviceParameter.sceneName), WriteBlock.ownEditor);
       await h.tap(find.byKey(AppKeys.sourceItem(newer, 0, 3)));
       await h.settle(const Duration(seconds: 3));
-      expect(find.byKey(AppKeys.pendingBar(newer, 0)), findsNothing);
       expect(d.value(DeviceParameter.source(0)), 3);
       final p = h.tester.widget<DropdownButton<int>>(
         find.descendant(
@@ -167,10 +156,13 @@ void main() {
       expect(p.onChanged, isNotNull);
     });
 
-    testApp('rotary lock: blocked on the older platform (E2E-3), writable on the newer', (h) async {
+    testApp('rotary lock: writable by single command on both platforms (E2E-3)', (h) async {
       await h.settle(const Duration(seconds: 1));
-      expect(h.device(older).writeBlock(DeviceParameter.rotaryLock), WriteBlock.notTakenByImport);
+      expect(h.device(older).writeBlock(DeviceParameter.rotaryLock), isNull);
       expect(h.device(newer).writeBlock(DeviceParameter.rotaryLock), isNull);
+      unawaited(h.controller.fleet!.setParameter(older, DeviceParameter.rotaryLock, true));
+      await h.settle(const Duration(seconds: 2));
+      expect(h.device(older).value(DeviceParameter.rotaryLock), isTrue);
     });
 
     testApp('matrix page shows all 16 cells; off ones say so by text', (h) async {

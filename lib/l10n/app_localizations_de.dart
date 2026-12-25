@@ -628,10 +628,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get readOnlyPriorities =>
-      'Die Umschaltung bei Signalausfall kann die App bei diesem Amp nicht ändern, dafür ist kein Befehl bekannt. Sie wird nur angezeigt.';
-
-  @override
   String get matrixHint =>
       'Feld wählen zum Einstellen. Doppelklick oder langes Drücken schaltet den Weg an oder aus.';
 
@@ -2236,13 +2232,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rotaryLock => 'Drehgeber-Sperre';
-
-  @override
-  String get rotaryLockImportNote => 'Umschalten kann den Ton etwa 1 Sekunde unterbrechen.';
-
-  @override
-  String get rotaryLockNotTaken =>
-      'Mit dieser Firmware lässt sich die Sperre nur am Amp umschalten.';
 
   @override
   String ampField(String amp, String field) {
@@ -5028,26 +5017,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get gainMatchIntro =>
       'Gleicht Pegel und Laufzeit der Quellen an, damit beim Umschalten nichts springt.';
-
-  @override
-  String pendingChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Änderungen noch nicht gesendet.',
-      one: '1 Änderung noch nicht gesendet.',
-    );
-    return '$_temp0 Beim Senden kann der Ton etwa 1 Sekunde aussetzen.';
-  }
-
-  @override
-  String get pendingMarker => 'noch nicht gesendet';
-
-  @override
-  String get pendingDiscard => 'Verwerfen';
-
-  @override
-  String get pendingSend => 'An Amp senden';
 
   @override
   String namesAnd(String first, String last) {
