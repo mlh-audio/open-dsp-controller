@@ -23,6 +23,8 @@ class OpenDspApp extends StatelessWidget {
               ? AppMenuBar.system
               : Platform.isWindows
               ? AppMenuBar.window
+              : Platform.isIOS
+              ? AppMenuBar.tablet
               : AppMenuBar.none);
 
   final AppController controller;

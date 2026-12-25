@@ -790,7 +790,7 @@ class AppShellState extends State<AppShell> {
     listenable: Listenable.merge([logOpen, _c.clipboard]),
     child: child,
     builder: (_, child) => AppMenuHost(
-      menus: buildAppMenus(context, this, mac: widget.menuBar == AppMenuBar.system),
+      menus: buildAppMenus(context, this, widget.menuBar),
       bar: widget.menuBar,
       covered: _covered,
       child: child!,
