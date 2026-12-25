@@ -201,6 +201,9 @@ class SpeakerPresetController extends ChangeNotifier {
     String name, {
     required bool withPeq,
     required bool withFir,
+    bool withLevel = false,
+    bool withDelay = false,
+    bool withPolarity = false,
   }) {
     FilterBand? band(int s) =>
         d.value(DeviceParameter.filterBand(ch, ChannelIo.output, s)) as FilterBand?;
@@ -212,6 +215,11 @@ class SpeakerPresetController extends ChangeNotifier {
     if (withPeq && peq.contains(null)) return null;
     final fir = d.firs[ch]?.filter;
     if (withFir && fir == null) return null;
+    final level = d.value(DeviceParameter.volume(ch, ChannelIo.output)) as double?;
+    final delay = d.value(DeviceParameter.delay(ch, ChannelIo.output)) as double?;
+    final inverted = d.value(DeviceParameter.polarity(ch)) as bool?;
+    if (withLevel && level == null || withDelay && delay == null) return null;
+    if (withPolarity && inverted == null) return null;
     return SpeakerPreset(
       id: _newId(),
       name: name.trim(),
@@ -220,6 +228,9 @@ class SpeakerPresetController extends ChangeNotifier {
       peq: withPeq ? [for (final b in peq) b!] : null,
       fir: withFir ? fir : null,
       speakerLimit: speakerLimitOf(d.host, ch),
+      levelDb: withLevel ? level : null,
+      delayMs: withDelay ? delay : null,
+      inverted: withPolarity ? inverted : null,
       modified: _clock(),
       limiter: SpeakerLimiter(
         rmsThresholdVrms: (l(ParameterKind.rmsThreshold) as num).toDouble(),
@@ -353,12 +364,15 @@ class SpeakerPresetController extends ChangeNotifier {
   }
 
   /// Values of output [ch] of [d] that differ from [p] (read-back against
-  /// the preset). Unknown values are not counted.
+  /// the preset). Unknown values are not counted, nor are level, delay and
+  /// polarity: they are starting values.
   List<PresetDifference> differences(FleetDevice d, int ch, SpeakerPreset p) {
     final out = <PresetDifference>[];
     for (final e in p.bands.entries) {
       final v = d.value(DeviceParameter.filterBand(ch, ChannelIo.output, e.key));
-      if (v != null && v != e.value) out.add(PresetDifference('band ${e.key}', e.value, v));
+      if (v is FilterBand && !sameFilterIn(e.key, v, e.value)) {
+        out.add(PresetDifference('band ${e.key}', e.value, v));
+      }
     }
     for (final e in p.limiter.values.entries) {
       final v = d.value(DeviceParameter.limiter(e.key, ch));
@@ -372,8 +386,8 @@ class SpeakerPresetController extends ChangeNotifier {
     return out;
   }
 
-  /// Applies [p] to output [ch] of [host]: the filter bands in one verified
-  /// write, the limiters through their engine, the FIR (muted during
+  /// Applies [p] to output [ch] of [host]: the filter bands (with level,
+  /// delay and polarity when the preset has them) in one verified write, the limiters through their engine, the FIR (muted during
   /// transfer when [muteFir]); then binds and locks the preset in the show.
   /// Stops at the first refused part. Everything that was confirmed is ONE
   /// undo step, together with the output's binding and speaker limit.
@@ -411,7 +425,10 @@ class SpeakerPresetController extends ChangeNotifier {
       for (final e in p.bands.entries)
         if (d.value(DeviceParameter.filterBand(ch, ChannelIo.output, e.key)) != e.value)
           DeviceParameter.filterBand(ch, ChannelIo.output, e.key): e.value,
-    };
+      DeviceParameter.volume(ch, ChannelIo.output): ?p.levelDb,
+      DeviceParameter.delay(ch, ChannelIo.output): ?p.delayMs,
+      DeviceParameter.polarity(ch): ?p.inverted,
+    }..removeWhere((k, v) => d.value(k) == v);
     ParameterWriteResult? w;
     if (bands.isNotEmpty) {
       w = await f.setChannelValues(host, bands, into: steps);

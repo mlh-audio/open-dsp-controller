@@ -201,6 +201,7 @@ entry format). Presets no output uses are dropped when the show is saved.
 | `peq` | Optional: exactly 8 bands (slots 1–8). Missing: the preset leaves the PEQ alone (room tuning). |
 | `fir` | Optional: FIR as in `firs`. Missing: the preset leaves the FIR alone. |
 | `limiter` | RMS and peak limiter values; thresholds are volts at the amp output, so they need an amp of the right class. |
+| `levelDb`, `delayMs`, `inverted` | Optional starting values for output level, delay and polarity. Sent when the preset is applied, free afterwards. Missing: left alone. |
 | `speakerLimit` | Optional loudspeaker limit (same entry as in `speakerLimits`). Missing: the limiter thresholds are the limit. Applying the preset copies it to the output. |
 
 ## EQ file (`.dspeq`)

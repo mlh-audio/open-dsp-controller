@@ -49,6 +49,9 @@ SpeakerPreset _speaker(String id) => SpeakerPreset(
   highPass: const FilterBand(type: 4, enabled: true, gainDb: 0, freqHz: 95, q: 0.7),
   lowPass: const FilterBand(type: 4, enabled: true, gainDb: 0, freqHz: 15000, q: 0.7),
   fir: _fir('TOP $id'),
+  levelDb: -4.5,
+  delayMs: 1.25,
+  inverted: true,
   modified: DateTime.utc(2026, 12, 25),
   limiter: _preset,
 );
@@ -151,8 +154,23 @@ void main() {
     expect(sp.bindingOf(host, 0)!.presetId, 'x1');
     expect(h.controller.fleet!.history.undoCount, steps + 1);
 
+    final level = DeviceParameter.volume(0, ChannelIo.output);
+    final delay = DeviceParameter.delay(0, ChannelIo.output);
+    final polarity = DeviceParameter.polarity(0);
+    expect(level.decode(amp.image), -4.5);
+    expect(delay.decode(amp.image), 1.25);
+    expect(polarity.decode(amp.image), isTrue);
+    // Starting values: a trim on site is no difference from the preset.
+    final d = h.controller.fleet!.device(host)!;
+    await _wait(h, h.controller.fleet!.setOutputVolume(host, 0, -6));
+    expect(sp.differences(d, 0, _speaker('x1')), isEmpty);
+    expect(await _wait(h, c.undo(), 20), UndoOutcome.done);
+
     expect(await _wait(h, c.undo(), 20), UndoOutcome.done);
     final diff = [
+      level,
+      delay,
+      polarity,
       for (final k in DeviceParameter.limiterKinds) DeviceParameter.limiter(k, 0),
       for (var i = 0; i < filterSlotCount; i++) DeviceParameter.filterBand(0, ChannelIo.output, i),
     ].where((p) => p.decode(amp.image) != p.decode(before));

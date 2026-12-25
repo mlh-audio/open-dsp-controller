@@ -10833,6 +10833,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EQ as FIR'**
   String get undoWhatEqAsFir;
+
+  /// No description provided for @presetWithLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the level ({db} dB)'**
+  String presetWithLevel(String db);
+
+  /// No description provided for @presetWithDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the delay ({ms} ms)'**
+  String presetWithDelay(String ms);
+
+  /// No description provided for @presetWithPolarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the polarity ({state})'**
+  String presetWithPolarity(String state);
+
+  /// No description provided for @presetStartValuesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Level, delay and polarity are starting values: applying the preset sends them, afterwards they stay free for the place.'**
+  String get presetStartValuesTip;
+
+  /// No description provided for @presetSumLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {db} dB'**
+  String presetSumLevel(String db);
+
+  /// No description provided for @presetSumDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay {ms} ms'**
+  String presetSumDelay(String ms);
+
+  /// No description provided for @presetLevelRises.
+  ///
+  /// In en, this message translates to:
+  /// **'The level rises from {now} to {next} dB.'**
+  String presetLevelRises(String now, String next);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

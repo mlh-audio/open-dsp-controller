@@ -7024,4 +7024,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoWhatEqAsFir => 'EQ as FIR';
+
+  @override
+  String presetWithLevel(String db) {
+    return 'Include the level ($db dB)';
+  }
+
+  @override
+  String presetWithDelay(String ms) {
+    return 'Include the delay ($ms ms)';
+  }
+
+  @override
+  String presetWithPolarity(String state) {
+    return 'Include the polarity ($state)';
+  }
+
+  @override
+  String get presetStartValuesTip =>
+      'Level, delay and polarity are starting values: applying the preset sends them, afterwards they stay free for the place.';
+
+  @override
+  String presetSumLevel(String db) {
+    return 'Level $db dB';
+  }
+
+  @override
+  String presetSumDelay(String ms) {
+    return 'Delay $ms ms';
+  }
+
+  @override
+  String presetLevelRises(String now, String next) {
+    return 'The level rises from $now to $next dB.';
+  }
 }

@@ -1789,5 +1789,12 @@
   "eqAsFirPartly": "Der FIR ist geladen, aber nicht jede Änderung wurde bestätigt. Prüfe FIR und EQ dieses Ausgangs.",
   "firSaveFile": "Als Datei speichern …",
   "firSaved": "FIR als Datei gespeichert",
-  "undoWhatEqAsFir": "EQ als FIR"
+  "undoWhatEqAsFir": "EQ als FIR",
+  "presetWithLevel": "Pegel mitnehmen ({db} dB)",
+  "presetWithDelay": "Delay mitnehmen ({ms} ms)",
+  "presetWithPolarity": "Polarität mitnehmen ({state})",
+  "presetStartValuesTip": "Pegel, Delay und Polarität sind Startwerte: Beim Anwenden werden sie gesendet, danach bleiben sie frei für den Ort.",
+  "presetSumLevel": "Pegel {db} dB",
+  "presetSumDelay": "Delay {ms} ms",
+  "presetLevelRises": "Der Pegel steigt von {now} auf {next} dB."
 }

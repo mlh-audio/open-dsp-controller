@@ -804,4 +804,25 @@ void main() {
       });
     });
   });
+
+  test('speaker preset: level, delay and polarity are optional and checked', () {
+    final old = samplePreset().toJson();
+    expect(old.keys, isNot(contains('levelDb')));
+    expect(SpeakerPreset.fromJson(old).levelDb, isNull);
+    final full = SpeakerPreset.fromJson({...old, 'levelDb': -3, 'delayMs': 2.5, 'inverted': true});
+    expect((full.levelDb, full.delayMs, full.inverted), (-3, 2.5, true));
+    expect(SpeakerPreset.fromJson(full.toJson()).sameSettings(full), isTrue);
+    expect(full.sameSettings(samplePreset()), isFalse);
+    for (final bad in [
+      {'levelDb': 40},
+      {'delayMs': -1},
+      {'inverted': 'yes'},
+    ]) {
+      expect(
+        () => SpeakerPreset.fromJson({...old, ...bad}),
+        throwsA(isA<ShowFormatException>()),
+        reason: '$bad',
+      );
+    }
+  });
 }

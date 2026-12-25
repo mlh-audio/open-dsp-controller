@@ -5310,5 +5310,57 @@
   "eqAsFirPartly": "The FIR is loaded, but not every change was confirmed. Check the FIR and the EQ of this output.",
   "firSaveFile": "Save as file …",
   "firSaved": "FIR saved as file",
-  "undoWhatEqAsFir": "EQ as FIR"
+  "undoWhatEqAsFir": "EQ as FIR",
+  "presetWithLevel": "Include the level ({db} dB)",
+  "@presetWithLevel": {
+    "placeholders": {
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "presetWithDelay": "Include the delay ({ms} ms)",
+  "@presetWithDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "presetWithPolarity": "Include the polarity ({state})",
+  "@presetWithPolarity": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "presetStartValuesTip": "Level, delay and polarity are starting values: applying the preset sends them, afterwards they stay free for the place.",
+  "presetSumLevel": "Level {db} dB",
+  "@presetSumLevel": {
+    "placeholders": {
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "presetSumDelay": "Delay {ms} ms",
+  "@presetSumDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "presetLevelRises": "The level rises from {now} to {next} dB.",
+  "@presetLevelRises": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  }
 }
