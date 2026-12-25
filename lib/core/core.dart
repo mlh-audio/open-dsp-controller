@@ -14,6 +14,7 @@ export 'device/parameter_controller.dart';
 export 'device/parameter_store.dart';
 export 'discovery/device_discovery.dart';
 export 'discovery/network_configurator.dart';
+export 'fir/eq_to_fir.dart';
 export 'fir/fir_filter.dart';
 export 'group/filter_engine.dart';
 export 'model/class_maximum.dart';

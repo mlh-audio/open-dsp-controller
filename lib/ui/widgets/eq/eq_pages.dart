@@ -549,6 +549,8 @@ extension _EqPages on _EqEditorState {
                   _saveFile(context);
                 case 'open':
                   _openFile(context);
+                case 'fir':
+                  EqAsFirDialog.open(context, widget.controller, widget.fleet, d, _ch);
                 case 'reset':
                   _reset(context);
                 case 'zoom':
@@ -566,6 +568,13 @@ extension _EqPages on _EqEditorState {
                 enabled: eq.clipboard != null && _canWrite,
                 child: Text(l10n.eqPaste),
               ),
+              if (_isOut)
+                PopupMenuItem(
+                  key: AppKeys.eqAsFir,
+                  value: 'fir',
+                  enabled: EqAsFirDialog.available(widget.controller, d, _ch),
+                  child: Text(l10n.eqAsFir),
+                ),
               PopupMenuItem(
                 key: AppKeys.eqReset,
                 value: 'reset',

@@ -8,6 +8,19 @@ tags start with that release.
 
 ## [Unreleased]
 
+### EQ as FIR
+
+- FIR page and PEQ page (outputs), "…" menu: "EQ als FIR übernehmen …" makes a
+  FIR from chosen EQ bands, linear phase or with the phase of the EQ. All 512
+  taps are used. The dialog draws the EQ and the FIR and names the largest
+  deviation; bands too low or narrow for 512 taps are not proposed.
+- Loading it switches the FIR on, switches the bands off (so they do not work
+  twice), and on request delays the amp's other outputs by the 5.33 ms latency.
+  All of it is verified and one undo step. Taking an active high-pass out of the
+  EQ needs the red 2 s hold.
+- FIR page: save the loaded FIR as a text file, one coefficient per line.
+- The curves come from the app's computed filter model, not from a measurement.
+
 ### EQ: reset and files
 
 - PEQ page, "…" menu: reset the parametric bands (flat and off, one undo step).

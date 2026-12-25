@@ -16,6 +16,7 @@ import '../theme/tokens.dart';
 import 'app_dialog.dart';
 import 'choice_segments.dart';
 import 'danger_dialog.dart';
+import 'eq/eq_as_fir_dialog.dart';
 import 'eq/eq_editor.dart' show formatHz;
 import 'eq/eq_graph.dart';
 import 'hold_button.dart';
@@ -140,11 +141,30 @@ class _FirPanelState extends State<FirPanel> {
             switch (v) {
               case 'read':
                 widget.fleet.readFir(d.host, _ch);
+              case 'eq':
+                EqAsFirDialog.open(context, widget.controller, widget.fleet, d, _ch);
+              case 'save':
+                if (filter != null) {
+                  saveFirFile(widget.controller, filter, l10n, ScaffoldMessenger.maybeOf(context));
+                }
               case 'restore':
                 if (before != null) _restore(before);
             }
           },
           itemBuilder: (context) => [
+            PopupMenuItem(
+              key: AppKeys.eqAsFir,
+              value: 'eq',
+              enabled: EqAsFirDialog.available(widget.controller, d, _ch),
+              child: Text(l10n.eqAsFir),
+            ),
+            PopupMenuItem(
+              key: AppKeys.firSaveFile,
+              value: 'save',
+              enabled: loaded,
+              child: Text(l10n.firSaveFile),
+            ),
+            const PopupMenuDivider(),
             PopupMenuItem(
               key: AppKeys.firReadBack,
               value: 'read',

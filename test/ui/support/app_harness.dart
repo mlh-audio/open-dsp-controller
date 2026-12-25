@@ -340,6 +340,14 @@ class AppHarness {
 
   FleetDevice device(String host) => controller.fleet!.device(host)!;
 
+  /// Awaits [f] while the fake clock runs for [seconds].
+  Future<T> run<T>(Future<T> f, [int seconds = 5]) async {
+    T? r;
+    unawaited(f.then((v) => r = v));
+    await settle(Duration(seconds: seconds));
+    return r as T;
+  }
+
   /// Presses [f] for [hold] (hold buttons: mute all, unlock).
   Future<void> hold(Finder f, [Duration hold = const Duration(milliseconds: 1200)]) async {
     await tester.ensureVisible(f);

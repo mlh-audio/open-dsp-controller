@@ -10695,6 +10695,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file is not an EQ of this app.'**
   String get eqFileBad;
+
+  /// No description provided for @eqAsFir.
+  ///
+  /// In en, this message translates to:
+  /// **'Use EQ as FIR …'**
+  String get eqAsFir;
+
+  /// No description provided for @eqAsFirTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the EQ of {channel} as FIR'**
+  String eqAsFirTitle(String channel);
+
+  /// No description provided for @eqAsFirLinear.
+  ///
+  /// In en, this message translates to:
+  /// **'Linear phase'**
+  String get eqAsFirLinear;
+
+  /// No description provided for @eqAsFirLikeEq.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the EQ'**
+  String get eqAsFirLikeEq;
+
+  /// No description provided for @eqAsFirPhaseTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Linear phase: changes the level only and does not shift the phase, but plays 5.33 ms later. Like the EQ: same level and phase as the bands, without added delay.'**
+  String get eqAsFirPhaseTip;
+
+  /// No description provided for @eqAsFirGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR made from the EQ of {channel}, computed'**
+  String eqAsFirGraph(String channel);
+
+  /// No description provided for @eqAsFirGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the EQ within {db} dB (computed)'**
+  String eqAsFirGood(String db);
+
+  /// No description provided for @eqAsFirBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {db} dB off at {freq}: 512 taps are not enough for bands this low or narrow. Better leave them in the EQ.'**
+  String eqAsFirBad(String db, String freq);
+
+  /// No description provided for @eqAsFirNothingChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one band.'**
+  String get eqAsFirNothingChosen;
+
+  /// No description provided for @eqAsFirNoBands.
+  ///
+  /// In en, this message translates to:
+  /// **'No band is on that could go into a FIR.'**
+  String get eqAsFirNoBands;
+
+  /// No description provided for @eqAsFirDoubled.
+  ///
+  /// In en, this message translates to:
+  /// **'The bands stay on in the EQ and then work twice.'**
+  String get eqAsFirDoubled;
+
+  /// No description provided for @eqAsFirReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the loaded FIR “{name}”.'**
+  String eqAsFirReplaces(String name);
+
+  /// No description provided for @eqAsFirBandsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch these bands off in the EQ'**
+  String get eqAsFirBandsOff;
+
+  /// No description provided for @eqAsFirDelayOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay the other outputs of this amp by {ms} ms'**
+  String eqAsFirDelayOthers(String ms);
+
+  /// No description provided for @eqAsFirDelayTip.
+  ///
+  /// In en, this message translates to:
+  /// **'This output then plays {ms} ms later. With the delay all outputs of the amp stay together. Outputs of other amps are not changed.'**
+  String eqAsFirDelayTip(String ms);
+
+  /// No description provided for @eqAsFirSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending …'**
+  String get eqAsFirSending;
+
+  /// No description provided for @eqAsFirDone.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ loaded as FIR and confirmed'**
+  String get eqAsFirDone;
+
+  /// No description provided for @eqAsFirUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible right now, nothing was sent'**
+  String get eqAsFirUnavailable;
+
+  /// No description provided for @eqAsFirFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The amp did not confirm the FIR. The EQ is unchanged.'**
+  String get eqAsFirFailed;
+
+  /// No description provided for @eqAsFirPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIR is loaded, but not every change was confirmed. Check the FIR and the EQ of this output.'**
+  String get eqAsFirPartly;
+
+  /// No description provided for @firSaveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file …'**
+  String get firSaveFile;
+
+  /// No description provided for @firSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'FIR saved as file'**
+  String get firSaved;
+
+  /// No description provided for @undoWhatEqAsFir.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ as FIR'**
+  String get undoWhatEqAsFir;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

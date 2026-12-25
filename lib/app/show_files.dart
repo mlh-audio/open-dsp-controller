@@ -44,6 +44,9 @@ abstract interface class ShowFileSource {
   /// Saves a channel EQ, like [save].
   Future<String?> saveEq(String fileName, Uint8List bytes);
 
+  /// Saves FIR coefficients as text, like [save].
+  Future<String?> saveFir(String fileName, Uint8List bytes);
+
   /// Shows the file at [path] in Finder (macOS), Explorer (Windows) or the
   /// Files app (iPad: its folder). False when that did not work.
   Future<bool> reveal(String path);
@@ -93,6 +96,16 @@ class SystemShowFileSource implements ShowFileSource {
     extensions: [eqFileExtension, 'json'],
     uniformTypeIdentifiers: ['public.json', 'public.data'],
   );
+
+  static const XTypeGroup _firTypes = XTypeGroup(
+    label: 'FIR',
+    extensions: ['txt'],
+    uniformTypeIdentifiers: ['public.plain-text'],
+  );
+
+  @override
+  Future<String?> saveFir(String fileName, Uint8List bytes) =>
+      _save(fileName, bytes, _firTypes, 'txt');
 
   @override
   Future<PickedFile?> openEq() => _open(_eqTypes, eqFileMaxBytes);
@@ -215,6 +228,9 @@ class MemoryShowFileSource implements ShowFileSource {
 
   @override
   Future<String?> saveEq(String fileName, Uint8List bytes) => save(fileName, bytes);
+
+  @override
+  Future<String?> saveFir(String fileName, Uint8List bytes) => save(fileName, bytes);
 
   /// The text of a saved file.
   String text(String fileName) => utf8.decode(saved[fileName]!);
