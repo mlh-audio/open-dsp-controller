@@ -1,6 +1,6 @@
 // FIR load / read-back / remove, preset files with FIR and the scene
 // directory through the v118 adapter, against SIMULATED amps on a lossy
-// virtual network (see test/support). The simulation follows our v118
+// virtual network (see lib/demo). The simulation follows our v118
 // emulator probes (8.24 rounding and wrap, status 6 ignored, "Null" names,
 // operation 3 clears every name). Proves the adapter's logic against that
 // model only, not against real hardware.
@@ -14,7 +14,7 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
-import 'support/preset_fixture.dart';
+import '../support/preset_fixture.dart';
 
 const int ampCount = 4;
 const int seeds = 10;

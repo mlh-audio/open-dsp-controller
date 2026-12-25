@@ -95,8 +95,6 @@ enum PeqType {
 class Biquad {
   const Biquad(this.b0, this.b1, this.b2, this.a1, this.a2);
 
-  static const Biquad unity = Biquad(1, 0, 0, 0, 0);
-
   final double b0, b1, b2, a1, a2;
 
   /// Bilinear transform of an analog section

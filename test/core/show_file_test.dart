@@ -1,6 +1,6 @@
 // Show file (M10): format, offline editing, groups, scenes, binding, and
 // diff / send / take / backup against SIMULATED amps on a lossy virtual
-// network (see test/support). The live part proves the show logic on top of
+// network (see lib/demo). The live part proves the show logic on top of
 // the adapters against that model only, not against real hardware.
 
 import 'dart:convert';
@@ -13,7 +13,7 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
-import 'support/preset_fixture.dart';
+import '../support/preset_fixture.dart';
 
 // Made-up names in the documented scheme (class, 4 in / 4 out, flow B,
 // platform, firmware). No vendor codes.

@@ -240,6 +240,9 @@ desktop apps; no third-party icons, fonts or brand elements are copied.
 | Haptics (iPad) | light tick at 0 dB and at range limits |
 | Empty states | say what is missing and offer the next step |
 
+**Superseded:** the app now uses the design v4 colours in
+`lib/ui/theme/tokens.dart` (steel-blue accent). The table is kept as history.
+
 Dark tokens v2 (light mode gets the same structure with its own values;
 contrast rules of spec 11.1 stay: text ≥ 4.5:1, state colours ≥ 3:1):
 
