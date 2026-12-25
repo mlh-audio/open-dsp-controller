@@ -8,6 +8,15 @@ tags start with that release.
 
 ## [Unreleased]
 
+### EQ: reset and files
+
+- PEQ page, "…" menu: reset the parametric bands (flat and off, one undo step).
+  The crossover, bands of a group EQ and bands locked by a speaker preset stay.
+- Save a channel's EQ as a file (`.dspeq`) and open it on any channel. Opening
+  asks what to take over, like a paste; the crossover only when asked for.
+- Pasting or opening an EQ that switches an active high-pass off asks with the
+  red 2 s hold.
+
 ### Undo for everything that is written to an amp
 
 - Undo and redo now also cover limiters, the output mode (with the high-pass

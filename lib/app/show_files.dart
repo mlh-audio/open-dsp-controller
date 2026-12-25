@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 
+import '../core/core.dart' show eqFileExtension, eqFileMaxBytes;
 import 'device_tools.dart' show presetFileExtension, presetFileMaxBytes;
 import 'fir_files.dart' show PickedFile;
 import 'show_library.dart';
@@ -36,6 +37,12 @@ abstract interface class ShowFileSource {
 
   /// Saves an exported speaker preset library, like [save].
   Future<String?> saveSpeakerPresets(String fileName, Uint8List bytes);
+
+  /// Lets the user pick a saved channel EQ; null when cancelled.
+  Future<PickedFile?> openEq();
+
+  /// Saves a channel EQ, like [save].
+  Future<String?> saveEq(String fileName, Uint8List bytes);
 
   /// Shows the file at [path] in Finder (macOS), Explorer (Windows) or the
   /// Files app (iPad: its folder). False when that did not work.
@@ -80,6 +87,19 @@ class SystemShowFileSource implements ShowFileSource {
     extensions: [speakerPresetFileExtension, 'json'],
     uniformTypeIdentifiers: ['public.json', 'public.data'],
   );
+
+  static const XTypeGroup _eqTypes = XTypeGroup(
+    label: 'EQ',
+    extensions: [eqFileExtension, 'json'],
+    uniformTypeIdentifiers: ['public.json', 'public.data'],
+  );
+
+  @override
+  Future<PickedFile?> openEq() => _open(_eqTypes, eqFileMaxBytes);
+
+  @override
+  Future<String?> saveEq(String fileName, Uint8List bytes) =>
+      _save(fileName, bytes, _eqTypes, eqFileExtension);
 
   @override
   Future<PickedFile?> open() => _open(_types, showFileMaxBytes);
@@ -186,6 +206,15 @@ class MemoryShowFileSource implements ShowFileSource {
 
   @override
   Future<String?> saveSpeakerPresets(String fileName, Uint8List bytes) => save(fileName, bytes);
+
+  /// The file the next [openEq] returns; null = the user cancels.
+  PickedFile? nextEq;
+
+  @override
+  Future<PickedFile?> openEq() async => nextEq;
+
+  @override
+  Future<String?> saveEq(String fileName, Uint8List bytes) => save(fileName, bytes);
 
   /// The text of a saved file.
   String text(String fileName) => utf8.decode(saved[fileName]!);

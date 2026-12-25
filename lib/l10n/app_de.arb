@@ -1760,5 +1760,11 @@
   "undoWhatRemoveAmp": "Amp entfernen",
   "undoWhatPaste": "Kanal-Werte einfügen",
   "undoWhatDeleteGroup": "Gruppe löschen",
-  "undoWhatRemoveChannel": "Kanal entfernen"
+  "undoWhatRemoveChannel": "Kanal entfernen",
+  "eqReset": "PEQ zurücksetzen",
+  "eqResetDone": "PEQ von {channel} zurückgesetzt",
+  "eqFileOpen": "EQ aus Datei öffnen …",
+  "eqFileSave": "EQ als Datei speichern …",
+  "eqFileSaved": "EQ als Datei gespeichert",
+  "eqFileBad": "Diese Datei ist kein EQ dieser App."
 }

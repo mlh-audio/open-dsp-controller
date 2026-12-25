@@ -171,14 +171,14 @@ abstract class ShowLibrary {
 
   /// The file name a show named [name] gets: characters file systems do not
   /// take are replaced, the extension added.
-  static String fileNameOf(String name) {
+  static String fileNameOf(String name, {String extension = showFileExtension}) {
     var base = name.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_').trim();
     while (base.startsWith('.')) {
       base = base.substring(1);
     }
     if (base.length > 120) base = base.substring(0, 120).trim();
     if (base.isEmpty) base = 'Show';
-    return '$base.$showFileExtension';
+    return '$base.$extension';
   }
 }
 

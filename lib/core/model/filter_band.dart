@@ -11,6 +11,16 @@ const List<int> peqSlots = [1, 2, 3, 4, 5, 6, 7, 8];
 
 const int filterSlotCount = 10;
 
+/// PEQ band [slot] (1–8) after a reset: a bell at 0 dB, switched off, one
+/// octave apart from 63 Hz to 8 kHz.
+FilterBand neutralPeqBand(int slot) => FilterBand(
+  type: 0,
+  enabled: false,
+  gainDb: 0,
+  freqHz: const [63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0][slot - 1],
+  q: 1.41,
+);
+
 /// One filter slot as stored on the device.
 ///
 /// The device stores a signed type byte. A disabled filter of type `t` is

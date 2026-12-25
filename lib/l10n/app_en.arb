@@ -5222,5 +5222,18 @@
   "undoWhatRemoveAmp": "Remove amp",
   "undoWhatPaste": "Paste channel settings",
   "undoWhatDeleteGroup": "Delete group",
-  "undoWhatRemoveChannel": "Remove channel"
+  "undoWhatRemoveChannel": "Remove channel",
+  "eqReset": "Reset PEQ",
+  "eqResetDone": "PEQ of {channel} reset",
+  "@eqResetDone": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "eqFileOpen": "Open EQ from file …",
+  "eqFileSave": "Save EQ as file …",
+  "eqFileSaved": "EQ saved as file",
+  "eqFileBad": "This file is not an EQ of this app."
 }

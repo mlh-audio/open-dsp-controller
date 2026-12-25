@@ -247,6 +247,10 @@ abstract final class AppKeys {
   static const eqAbHint = ValueKey('eq_ab_hint');
   static const eqCopy = ValueKey('btn_eq_copy');
   static const eqPaste = ValueKey('btn_eq_paste');
+  static const eqReset = ValueKey('btn_eq_reset');
+  static const eqFileOpen = ValueKey('btn_eq_file_open');
+  static const eqFileSave = ValueKey('btn_eq_file_save');
+  static const eqFileResult = ValueKey('eq_file_result');
   static const eqPasteHpLp = ValueKey('eq_paste_hplp');
   static const eqPasteConfirm = ValueKey('btn_eq_paste_confirm');
   static const eqPasteCancel = ValueKey('btn_eq_paste_cancel');

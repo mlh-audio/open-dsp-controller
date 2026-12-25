@@ -2,11 +2,14 @@
 // the app's write path against our own amp model, not the device.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show InkWell;
+import 'package:open_dsp_controller/app/fir_files.dart' show PickedFile;
 import 'package:open_dsp_controller/app/settings.dart';
+import 'package:open_dsp_controller/app/show_files.dart' show MemoryShowFileSource;
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/app.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
@@ -331,6 +334,80 @@ void main() {
       await h.tap(find.byKey(AppKeys.eqPasteConfirm));
       await h.settle(const Duration(seconds: 2));
       expect((band(highPassSlot, 0).decode(amp.image) as FilterBand).freqHz, 100);
+    });
+
+    testApp('reset: bands flat and off, crossover stays, one undo step', (h) async {
+      await openPeq(h);
+      final amp = h.demo.amp(host);
+      final before = amp.image;
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqReset);
+      await h.settle(const Duration(seconds: 2));
+      for (final s in peqSlots) {
+        expect(band(s).decode(amp.image), neutralPeqBand(s));
+      }
+      for (final s in [highPassSlot, lowPassSlot]) {
+        expect(band(s).decode(amp.image), band(s).decode(before));
+      }
+      await h.tap(find.byKey(AppKeys.undo));
+      await h.settle(const Duration(seconds: 2));
+      for (final s in peqSlots) {
+        expect(band(s).decode(amp.image), band(s).decode(before));
+      }
+    });
+
+    testApp('EQ file: save, reset, open; a wrong file is refused', (h) async {
+      await openPeq(h);
+      final amp = h.demo.amp(host);
+      final before = amp.image;
+      final files = h.controller.showFiles as MemoryShowFileSource;
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqFileSave);
+      final name = files.saved.keys.single;
+      expect(name, endsWith('.dspeq'));
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqReset);
+      await h.settle(const Duration(seconds: 2));
+      files.nextEq = PickedFile(name, files.saved[name]!);
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqFileOpen);
+      await h.tap(find.byKey(AppKeys.eqPasteConfirm));
+      await h.settle(const Duration(seconds: 2));
+      for (final s in peqSlots) {
+        expect(band(s).decode(amp.image), band(s).decode(before));
+      }
+      final now = amp.image;
+      files.nextEq = PickedFile('x.dspeq', Uint8List.fromList('{"format":"x"}'.codeUnits));
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqFileOpen);
+      expect(find.byKey(AppKeys.eqFileResult), findsOneWidget);
+      expect(find.byKey(AppKeys.eqPasteConfirm), findsNothing);
+      expect(amp.image, now);
+    });
+
+    testApp('an EQ file that switches the high-pass off asks with a red hold', (h) async {
+      await openPeq(h);
+      final amp = h.demo.amp(host);
+      final files = h.controller.showFiles as MemoryShowFileSource;
+      final bands = [
+        for (var s = 0; s < filterSlotCount; s++) band(s).decode(amp.image) as FilterBand,
+      ];
+      final hp = bands[highPassSlot];
+      expect(hp.enabled, isTrue);
+      bands[highPassSlot] = FilterBand(
+        type: hp.type,
+        enabled: false,
+        gainDb: hp.gainDb,
+        freqHz: hp.freqHz,
+        q: hp.q,
+      );
+      files.nextEq = PickedFile(
+        'x.dspeq',
+        Uint8List.fromList(EqFile(name: 'x', bands: bands).encode().codeUnits),
+      );
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqFileOpen);
+      await h.tap(find.byKey(AppKeys.eqPasteHpLp));
+      await h.tap(find.byKey(AppKeys.eqPasteConfirm));
+      await h.settle(const Duration(seconds: 1));
+      expect(find.byKey(AppKeys.eqHpOffDialog), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqDangerCancel));
+      await h.settle(const Duration(seconds: 1));
+      expect((band(highPassSlot).decode(amp.image) as FilterBand).enabled, isTrue);
     });
 
     testApp('inspector: small computed curve opens the EQ', (h) async {

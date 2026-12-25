@@ -545,6 +545,12 @@ extension _EqPages on _EqEditorState {
                   }
                 case 'paste':
                   _paste(context);
+                case 'save':
+                  _saveFile(context);
+                case 'open':
+                  _openFile(context);
+                case 'reset':
+                  _reset(context);
                 case 'zoom':
                   _update(() {
                     _fMin = 20;
@@ -560,6 +566,21 @@ extension _EqPages on _EqEditorState {
                 enabled: eq.clipboard != null && _canWrite,
                 child: Text(l10n.eqPaste),
               ),
+              PopupMenuItem(
+                key: AppKeys.eqReset,
+                value: 'reset',
+                enabled: _canWrite && !_resetPlan.isEmpty,
+                child: Text(l10n.eqReset),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                key: AppKeys.eqFileOpen,
+                value: 'open',
+                enabled: _canWrite,
+                child: Text(l10n.eqFileOpen),
+              ),
+              PopupMenuItem(key: AppKeys.eqFileSave, value: 'save', child: Text(l10n.eqFileSave)),
+              const PopupMenuDivider(),
               PopupMenuItem(
                 key: AppKeys.eqZoomReset,
                 value: 'zoom',

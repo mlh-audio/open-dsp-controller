@@ -10659,6 +10659,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove channel'**
   String get undoWhatRemoveChannel;
+
+  /// No description provided for @eqReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset PEQ'**
+  String get eqReset;
+
+  /// No description provided for @eqResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'PEQ of {channel} reset'**
+  String eqResetDone(String channel);
+
+  /// No description provided for @eqFileOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open EQ from file …'**
+  String get eqFileOpen;
+
+  /// No description provided for @eqFileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save EQ as file …'**
+  String get eqFileSave;
+
+  /// No description provided for @eqFileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'EQ saved as file'**
+  String get eqFileSaved;
+
+  /// No description provided for @eqFileBad.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not an EQ of this app.'**
+  String get eqFileBad;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

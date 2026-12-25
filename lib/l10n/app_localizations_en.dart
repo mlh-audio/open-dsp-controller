@@ -6919,4 +6919,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoWhatRemoveChannel => 'Remove channel';
+
+  @override
+  String get eqReset => 'Reset PEQ';
+
+  @override
+  String eqResetDone(String channel) {
+    return 'PEQ of $channel reset';
+  }
+
+  @override
+  String get eqFileOpen => 'Open EQ from file …';
+
+  @override
+  String get eqFileSave => 'Save EQ as file …';
+
+  @override
+  String get eqFileSaved => 'EQ saved as file';
+
+  @override
+  String get eqFileBad => 'This file is not an EQ of this app.';
 }
