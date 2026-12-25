@@ -5235,5 +5235,80 @@
   "eqFileOpen": "Open EQ from file …",
   "eqFileSave": "Save EQ as file …",
   "eqFileSaved": "EQ saved as file",
-  "eqFileBad": "This file is not an EQ of this app."
+  "eqFileBad": "This file is not an EQ of this app.",
+  "eqAsFir": "Use EQ as FIR …",
+  "eqAsFirTitle": "Use the EQ of {channel} as FIR",
+  "@eqAsFirTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirLinear": "Linear phase",
+  "eqAsFirLikeEq": "Like the EQ",
+  "eqAsFirPhaseTip": "Linear phase: changes the level only and does not shift the phase, but plays 5.33 ms later. Like the EQ: same level and phase as the bands, without added delay.",
+  "eqAsFirGraph": "FIR made from the EQ of {channel}, computed",
+  "@eqAsFirGraph": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirGood": "Follows the EQ within {db} dB (computed)",
+  "@eqAsFirGood": {
+    "placeholders": {
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirBad": "Up to {db} dB off at {freq}: 512 taps are not enough for bands this low or narrow. Better leave them in the EQ.",
+  "@eqAsFirBad": {
+    "placeholders": {
+      "db": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirNothingChosen": "Choose at least one band.",
+  "eqAsFirNoBands": "No band is on that could go into a FIR.",
+  "eqAsFirDoubled": "The bands stay on in the EQ and then work twice.",
+  "eqAsFirReplaces": "Replaces the loaded FIR “{name}”.",
+  "@eqAsFirReplaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirBandsOff": "Switch these bands off in the EQ",
+  "eqAsFirDelayOthers": "Delay the other outputs of this amp by {ms} ms",
+  "@eqAsFirDelayOthers": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirDelayTip": "This output then plays {ms} ms later. With the delay all outputs of the amp stay together. Outputs of other amps are not changed.",
+  "@eqAsFirDelayTip": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "eqAsFirSending": "Sending …",
+  "eqAsFirDone": "EQ loaded as FIR and confirmed",
+  "eqAsFirUnavailable": "Not possible right now, nothing was sent",
+  "eqAsFirFailed": "The amp did not confirm the FIR. The EQ is unchanged.",
+  "eqAsFirPartly": "The FIR is loaded, but not every change was confirmed. Check the FIR and the EQ of this output.",
+  "firSaveFile": "Save as file …",
+  "firSaved": "FIR saved as file",
+  "undoWhatEqAsFir": "EQ as FIR"
 }

@@ -785,6 +785,24 @@ void main() {
     );
 
     testApp(
+      'eq as fir $tag',
+      (h) async {
+        // EQ as FIR: the bands 512 taps can follow are chosen.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('fir')));
+        await h.settle(const Duration(seconds: 1));
+        await h.choose(find.byKey(AppKeys.firMore), AppKeys.eqAsFir);
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/eq_as_fir_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'fir load boost $tag',
       (h) async {
         // Load dialog with a file that boosts > 6 dB: orange, 2 s hold (mac_44b).

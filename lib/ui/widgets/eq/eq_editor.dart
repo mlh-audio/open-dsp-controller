@@ -18,6 +18,7 @@ import '../choice_segments.dart';
 import '../danger_dialog.dart';
 import '../state_badges.dart';
 import '../sync_parameter_field.dart';
+import 'eq_as_fir_dialog.dart';
 import 'eq_graph.dart';
 
 part 'eq_pages.dart';

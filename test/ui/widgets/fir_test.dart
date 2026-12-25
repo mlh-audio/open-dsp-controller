@@ -252,4 +252,74 @@ void main() {
       expect(amp.firs[sub].taps[0], closeTo(3.0, 1e-6));
     });
   });
+
+  group('EQ as FIR (E3)', () {
+    FilterBand bandOf(AppHarness h, int ch, int slot) =>
+        DeviceParameter.filterBand(ch, ChannelIo.output, slot).decode(h.demo.amp(host).image)
+            as FilterBand;
+
+    Future<void> openDialog(AppHarness h, {int ch = top}) async {
+      await openFir(h, ch: ch);
+      await h.choose(find.byKey(AppKeys.firMore), AppKeys.eqAsFir);
+      expect(find.byKey(AppKeys.eqAsFirDialog), findsOneWidget);
+    }
+
+    testApp('loads the FIR, switches it on and the bands off: one undo step', (h) async {
+      await openDialog(h);
+      final amp = h.demo.amp(host);
+      final before = Uint8List.fromList(amp.image);
+      final old = amp.firs[top];
+      final on = [
+        for (final s in peqSlots)
+          if (bandOf(h, top, s).enabled) s,
+      ];
+      expect(on, isNotEmpty);
+      final steps = h.controller.fleet!.history.undoCount;
+      // The crossover is offered, but not chosen.
+      expect(find.byKey(AppKeys.eqAsFirBand(highPassSlot)), findsOneWidget);
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqAsFirDelayOthers));
+      await h.tap(find.byKey(AppKeys.eqAsFirDelayOthers));
+      await h.tap(find.byKey(AppKeys.eqAsFirConfirm));
+      await h.settle(const Duration(seconds: 8));
+      expect(find.byKey(AppKeys.eqAsFirDialog), findsNothing);
+      expect(amp.firs[top].name, 'EQ Top L');
+      expect(DeviceParameter.firBypass(top).decode(amp.image), isFalse);
+      expect(on.where((s) => bandOf(h, top, s).enabled), isEmpty);
+      expect(bandOf(h, top, highPassSlot).enabled, isTrue);
+      expect(DeviceParameter.mute(top, ChannelIo.output).decode(amp.image), isFalse);
+      double delay(int ch) =>
+          DeviceParameter.delay(ch, ChannelIo.output).decode(amp.image) as double;
+      final was = DeviceParameter.delay(0, ChannelIo.output).decode(before) as double;
+      expect(delay(0), closeTo(was + EqToFir.linearLatencyMs, 0.01));
+      expect(h.controller.fleet!.history.undoCount, steps + 1);
+      expect(await h.run(h.controller.undo(), 10), UndoOutcome.done);
+      expect(amp.firs[top].sameAs(old), isTrue);
+      for (final s in on) {
+        expect(bandOf(h, top, s).enabled, isTrue);
+      }
+      expect(delay(0), was);
+    });
+
+    testApp('taking the high-pass out of the EQ needs the red hold', (h) async {
+      await openDialog(h);
+      await h.tap(find.byKey(AppKeys.eqAsFirBand(highPassSlot)));
+      expect(find.byKey(AppKeys.eqAsFirConfirm), findsNothing);
+      expect(find.byKey(AppKeys.eqAsFirHold), findsOneWidget);
+      // Leaving the bands on: no protection lost, but they work twice.
+      await h.tester.ensureVisible(find.byKey(AppKeys.eqAsFirBandsOff));
+      await h.tap(find.byKey(AppKeys.eqAsFirBandsOff));
+      expect(find.text('The bands stay on in the EQ and then work twice.'), findsOneWidget);
+      await h.tap(find.byKey(AppKeys.eqAsFirCancel));
+      expect(h.demo.amp(host).applied, isEmpty);
+    });
+
+    testApp('save as file: the text loads again as the same FIR', (h) async {
+      await openDialog(h);
+      await h.tap(find.byKey(AppKeys.eqAsFirSave));
+      final files = h.controller.showFiles as MemoryShowFileSource;
+      final text = files.text('EQ Top L.txt');
+      expect(FirCoefficientParser.parse(text).valuesInFile, FirFilter.tapCount);
+      expect(h.demo.amp(host).applied, isEmpty);
+    });
+  });
 }

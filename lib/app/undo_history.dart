@@ -124,6 +124,7 @@ class UndoStep {
 /// for each (any other name is shown as it is, e.g. a speaker preset's).
 abstract final class UndoWhat {
   static const paste = 'paste';
+  static const eqAsFir = 'EQ as FIR';
   static const removeAmp = 'remove amp';
   static const deleteGroup = 'delete group';
   static const removeChannel = 'remove channel';

@@ -131,6 +131,10 @@ class FirFilter {
     );
   }
 
+  /// The coefficients as text, one per line (read by [FirCoefficientParser]
+  /// and other FIR tools).
+  String toText() => '${taps.join('\n')}\n';
+
   /// Same name and the same taps within [defaultTolerance]: what a
   /// quantised read-back of this filter gives.
   bool sameAs(FirFilter other) {

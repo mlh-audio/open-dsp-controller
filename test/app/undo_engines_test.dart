@@ -3,6 +3,7 @@
 // brings everything back, verified on the simulated amps.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/channel_clipboard.dart';
@@ -139,7 +140,7 @@ void main() {
     final host = _older;
     final c = h.controller;
     final amp = h.demo.amp(host);
-    final before = amp.image;
+    final before = Uint8List.fromList(amp.image);
     final sp = c.speakerPresets;
     final wasBound = sp.bindingOf(host, 0)?.presetId;
     final limit = sp.speakerLimitOf(host, 0);
@@ -178,7 +179,7 @@ void main() {
         const LimiterTarget(rmsThresholdVrms: 19, peakThresholdVp: 31),
       ),
     );
-    final before = amp.image;
+    final before = Uint8List.fromList(amp.image);
     final steps = h.controller.fleet!.history.undoCount;
     c.clipboard.copyFrom(d, ChannelIo.output, 0, 'src');
     final all = ChannelSection.of(ChannelIo.output).toSet();

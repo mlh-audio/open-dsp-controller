@@ -6939,4 +6939,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eqFileBad => 'This file is not an EQ of this app.';
+
+  @override
+  String get eqAsFir => 'Use EQ as FIR …';
+
+  @override
+  String eqAsFirTitle(String channel) {
+    return 'Use the EQ of $channel as FIR';
+  }
+
+  @override
+  String get eqAsFirLinear => 'Linear phase';
+
+  @override
+  String get eqAsFirLikeEq => 'Like the EQ';
+
+  @override
+  String get eqAsFirPhaseTip =>
+      'Linear phase: changes the level only and does not shift the phase, but plays 5.33 ms later. Like the EQ: same level and phase as the bands, without added delay.';
+
+  @override
+  String eqAsFirGraph(String channel) {
+    return 'FIR made from the EQ of $channel, computed';
+  }
+
+  @override
+  String eqAsFirGood(String db) {
+    return 'Follows the EQ within $db dB (computed)';
+  }
+
+  @override
+  String eqAsFirBad(String db, String freq) {
+    return 'Up to $db dB off at $freq: 512 taps are not enough for bands this low or narrow. Better leave them in the EQ.';
+  }
+
+  @override
+  String get eqAsFirNothingChosen => 'Choose at least one band.';
+
+  @override
+  String get eqAsFirNoBands => 'No band is on that could go into a FIR.';
+
+  @override
+  String get eqAsFirDoubled => 'The bands stay on in the EQ and then work twice.';
+
+  @override
+  String eqAsFirReplaces(String name) {
+    return 'Replaces the loaded FIR “$name”.';
+  }
+
+  @override
+  String get eqAsFirBandsOff => 'Switch these bands off in the EQ';
+
+  @override
+  String eqAsFirDelayOthers(String ms) {
+    return 'Delay the other outputs of this amp by $ms ms';
+  }
+
+  @override
+  String eqAsFirDelayTip(String ms) {
+    return 'This output then plays $ms ms later. With the delay all outputs of the amp stay together. Outputs of other amps are not changed.';
+  }
+
+  @override
+  String get eqAsFirSending => 'Sending …';
+
+  @override
+  String get eqAsFirDone => 'EQ loaded as FIR and confirmed';
+
+  @override
+  String get eqAsFirUnavailable => 'Not possible right now, nothing was sent';
+
+  @override
+  String get eqAsFirFailed => 'The amp did not confirm the FIR. The EQ is unchanged.';
+
+  @override
+  String get eqAsFirPartly =>
+      'The FIR is loaded, but not every change was confirmed. Check the FIR and the EQ of this output.';
+
+  @override
+  String get firSaveFile => 'Save as file …';
+
+  @override
+  String get firSaved => 'FIR saved as file';
+
+  @override
+  String get undoWhatEqAsFir => 'EQ as FIR';
 }

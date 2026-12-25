@@ -339,7 +339,7 @@ void main() {
     testApp('reset: bands flat and off, crossover stays, one undo step', (h) async {
       await openPeq(h);
       final amp = h.demo.amp(host);
-      final before = amp.image;
+      final before = Uint8List.fromList(amp.image);
       await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqReset);
       await h.settle(const Duration(seconds: 2));
       for (final s in peqSlots) {
@@ -358,7 +358,7 @@ void main() {
     testApp('EQ file: save, reset, open; a wrong file is refused', (h) async {
       await openPeq(h);
       final amp = h.demo.amp(host);
-      final before = amp.image;
+      final before = Uint8List.fromList(amp.image);
       final files = h.controller.showFiles as MemoryShowFileSource;
       await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqFileSave);
       final name = files.saved.keys.single;
@@ -372,7 +372,7 @@ void main() {
       for (final s in peqSlots) {
         expect(band(s).decode(amp.image), band(s).decode(before));
       }
-      final now = amp.image;
+      final now = Uint8List.fromList(amp.image);
       files.nextEq = PickedFile('x.dspeq', Uint8List.fromList('{"format":"x"}'.codeUnits));
       await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqFileOpen);
       expect(find.byKey(AppKeys.eqFileResult), findsOneWidget);
