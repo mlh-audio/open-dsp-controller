@@ -1,5 +1,5 @@
 // Heartbeat loop and observable device state against SIMULATED amps on a
-// lossy virtual network (see test/support). Proves the monitor's logic
+// lossy virtual network (see lib/demo). Proves the monitor's logic
 // against our model only; poll rate, thresholds and timeouts are app-side
 // placeholders until checked on an amplifier.
 

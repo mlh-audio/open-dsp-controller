@@ -1,5 +1,5 @@
 // Parameter controller against SIMULATED amps on a lossy virtual network
-// (see test/support). Proves the controller's logic (verified writes, the
+// (see lib/demo). Proves the controller's logic (verified writes, the
 // state-import workaround, change detection) against our model of the
 // device only. Change notices are modelled from static analysis of the
 // newer platform and were never observed with two controllers.

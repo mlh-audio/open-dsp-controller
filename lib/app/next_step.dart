@@ -3,8 +3,7 @@ import 'fleet.dart';
 import 'show_session.dart';
 
 /// The next-step hint (addendum section 3): one line at the bottom of the
-/// work area, never a dialog. Only steps the app can do today; the live
-/// page joins with U6 part 2.
+/// work area, never a dialog. Only steps the app can do today.
 enum NextStep {
   /// The show has no amp yet.
   findAmps,

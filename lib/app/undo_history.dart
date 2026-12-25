@@ -109,7 +109,6 @@ class UndoHistory {
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
   int get undoCount => _undo.length;
-  int get redoCount => _redo.length;
 
   /// A new change: it goes on the undo stack and clears redo.
   void record(UndoStep step) {

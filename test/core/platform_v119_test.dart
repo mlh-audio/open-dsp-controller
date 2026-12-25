@@ -12,7 +12,7 @@ import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/demo/simulated_amp.dart';
 
-import 'support/preset_fixture.dart';
+import '../support/preset_fixture.dart';
 
 const String host = '10.0.6.11';
 final DeviceIdentity identity = DeviceIdentity.parse(SimulatedAmp.simNameNewer);

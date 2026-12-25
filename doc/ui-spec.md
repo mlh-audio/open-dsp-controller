@@ -643,6 +643,9 @@ once (device settings), which enables the class check.
 
 ### 11.1 Colour tokens
 
+The values below are the first draft. Current values (design v4) are in
+`lib/ui/theme/tokens.dart`; the meanings and contrast rules here still apply.
+
 Dark is the default (stage/FOH). All text colours reach at least 4.5:1 and
 all state colours at least 3:1 on `bgSurface` in both modes. Each hue has one
 meaning.
@@ -677,6 +680,8 @@ level only), `◌` sending, `▲` deviating, `?` unverified, `✕` error, `ⓘ` 
 (HP/LP), dotted (FIR), thick (total).
 
 ### 11.3 Typography
+
+Current sizes: `lib/ui/theme/tokens.dart` and `app_theme.dart`.
 
 - UI: Inter (bundled, OFL), fallback system font.
 - Numbers: Inter with tabular figures, so live values do not jitter
@@ -788,7 +793,7 @@ milestone (U1–U7) ships its widget, flow and golden tests in the same PR.
 
 - Widgets get state from injectable controllers; no network or timers in
   widgets. Clocks are injectable so `pump` is deterministic.
-- A fake device layer (built on the simulated amp in `test/support/`) can
+- A fake device layer (built on the simulated amp in `lib/demo/`) can
   produce every state in section 7: deviating, unverified peak, locked
   (own and foreign import), stale telemetry, offline, every status code,
   change notices.

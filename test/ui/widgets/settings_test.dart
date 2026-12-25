@@ -10,7 +10,7 @@ import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
 
-import '../../show_file_test.dart' show samplePreset;
+import '../../core/show_file_test.dart' show samplePreset;
 import '../support/app_harness.dart';
 
 const _eth = HostInterface(

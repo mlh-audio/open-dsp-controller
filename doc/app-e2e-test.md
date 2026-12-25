@@ -12,7 +12,7 @@ backends:
 | File | Amps | Where it runs |
 |---|---|---|
 | `test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network without loss | every CI run (Linux, about 30 s) |
-| `test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | Mac runner, `emulator.yml` (about 2.5 min) |
+| `test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | by hand with the emulators installed, or `emulator.yml` on the Mac runner (about 2.5 min) |
 
 Emulated firmware is not hardware: see `doc/emulator_integration.md` for
 what the emulators do not model. Where an emulator lacks a function, the
@@ -43,8 +43,7 @@ scenario checks the app's workaround instead (`Backend` in
 | Error codes: out of range, invalid name | `errors` | yes | yes | yes |
 | HP in slot 0, then import-based functions | `highPassThenImport` | yes | yes (workaround E2E-1) | yes (workaround E2E-1) |
 
-Not covered yet (part 2 or later): speaker presets (tools PR, not on main
-yet), discovery by broadcast and a real IP move (the emulators do not apply
+Not covered yet (part 2 or later): speaker presets, discovery by broadcast and a real IP move (the emulators do not apply
 function 4), the app under packet loss (only the core group test runs with
 loss), change notices from a second controller, the screens themselves.
 
