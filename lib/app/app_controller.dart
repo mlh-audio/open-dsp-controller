@@ -496,17 +496,7 @@ class AppController extends ChangeNotifier implements ProblemSource {
   Future<ShowFileOpen> openPickedShowFile(PickedFile picked) async {
     final file = _decodePicked(picked);
     if (file == null) return _lastDecodeResult;
-    var n = 0;
-    final used = {for (final a in file.amps) ?a.host};
-    for (final a in file.amps) {
-      if (a.host != null) continue;
-      String host;
-      do {
-        host = '198.51.100.${++n}';
-      } while (used.contains(host));
-      used.add(host);
-      a.host = host;
-    }
+    _standInHosts(file);
     await closeShow();
     final now = eventLog.now();
     final session =
@@ -526,6 +516,21 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await _openSession(session, AppMode.offline);
     await saveShow();
     return ShowFileOpen.opened;
+  }
+
+  /// Amps without an IP get one that is never routed, to stand in at.
+  static void _standInHosts(ShowFile file) {
+    var n = 0;
+    final used = {for (final a in file.amps) ?a.host};
+    for (final a in file.amps) {
+      if (a.host != null) continue;
+      String host;
+      do {
+        host = '198.51.100.${++n}';
+      } while (used.contains(host));
+      used.add(host);
+      a.host = host;
+    }
   }
 
   ShowFileOpen _lastDecodeResult = ShowFileOpen.invalid;
@@ -1115,6 +1120,140 @@ class AppController extends ChangeNotifier implements ProblemSource {
     await _reloadLibrary();
     notifyListeners();
     return ShowFileOpen.opened;
+  }
+
+  /// Puts an earlier version of a show back (the open show is closed
+  /// first) and opens it offline; what the show was until now stays as a
+  /// version. Nothing is sent to any amp.
+  Future<bool> restoreShowVersion(String id, String key) async {
+    if (_show?.id == id) await closeShow();
+    final entry = _recent.where((e) => e.id == id).firstOrNull;
+    final file = await library.loadVersion(id, key);
+    if (entry == null || file == null) {
+      const why = 'show version cannot be read';
+      _fileProblem(ProblemCode.fileShowInvalid, why, why);
+      return false;
+    }
+    final now = eventLog.now();
+    file
+      ..name = entry.name
+      ..modified = now.toUtc();
+    try {
+      await _saveOffline(id, file, now, dismissedHints: entry.dismissedHints, keepVersion: true);
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'restore show version: $e', e);
+      return false;
+    }
+    eventLog.add(
+      EventKind.showRestored,
+      EventSeverity.info,
+      detail: '${file.name}: $key',
+      subject: LogSubject(name: file.name),
+    );
+    await _reloadLibrary();
+    return openShow(id);
+  }
+
+  /// Saves a show the user brings in; it opens offline (U7).
+  Future<void> _saveOffline(
+    String id,
+    ShowFile file,
+    DateTime modified, {
+    Set<String> dismissedHints = const {},
+    bool keepVersion = false,
+  }) {
+    _standInHosts(file);
+    return library.save(
+      ShowEntry(
+        id: id,
+        name: file.name,
+        modified: modified,
+        ampCount: file.amps.length,
+        groupCount: file.groups.length,
+        sceneCount: file.scenes.length,
+        hosts: [for (final a in file.amps) ?a.host],
+        dismissedHints: dismissedHints,
+        offline: file.amps.isNotEmpty,
+      ),
+      file,
+      keepVersion: keepVersion,
+    );
+  }
+
+  /// All shows of the library in one file (backup, move to another
+  /// computer). How many went in and how many could not be read; null when
+  /// cancelled or when the file could not be written (problem list).
+  Future<({int shows, int unreadable})?> exportAllShows(String name) async {
+    await saveShow();
+    final shows = <ShowFile>[];
+    var unreadable = 0;
+    for (final e in _recent) {
+      final f = await library.load(e.id);
+      f == null ? unreadable++ : shows.add(f);
+    }
+    if (shows.isEmpty) return null;
+    try {
+      final where = await showFiles.saveAllShows(
+        ShowLibrary.fileNameOf(name, extension: showArchiveExtension),
+        Uint8List.fromList(utf8.encode(ShowArchive.encode(shows, exported: eventLog.now()))),
+      );
+      return where == null ? null : (shows: shows.length, unreadable: unreadable);
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'export all shows: $e', e);
+      return null;
+    }
+  }
+
+  /// Adds the shows of such a file to the library. One that is there
+  /// already is skipped, a taken name gets a number. Null when cancelled;
+  /// throws [ShowFormatException] for another kind of file.
+  Future<({int added, int known, int renamed, int unreadable})?> importAllShows() async {
+    final picked = await showFiles.openAllShows();
+    if (picked == null) return null;
+    if (picked.bytes.length > showArchiveMaxBytes) throw ShowFormatException('file too large');
+    final String text;
+    try {
+      text = utf8.decode(picked.bytes);
+    } on FormatException {
+      throw ShowFormatException('not text');
+    }
+    final read = ShowArchive.decode(text);
+    await saveShow();
+    // Without the time and the stand-in IPs of amps that had none.
+    String content(ShowFile f) {
+      final c = ShowFile.decode(f.encode())..modified = null;
+      _standInHosts(c);
+      return c.encode();
+    }
+
+    final there = {for (final e in _recent) e.id: await library.load(e.id)};
+    final known = {
+      for (final f in there.values)
+        if (f != null) content(f),
+    };
+    final now = eventLog.now();
+    var added = 0;
+    var skipped = 0;
+    var renamed = 0;
+    final base = now.toUtc().microsecondsSinceEpoch;
+    try {
+      for (final (i, f) in read.shows.indexed) {
+        if (!known.add(content(f))) {
+          skipped++;
+          continue;
+        }
+        final name = _freeName(f.name);
+        if (name != f.name) renamed++;
+        f.name = name;
+        await _saveOffline('show-$base-$i', f, f.modified ?? now);
+        await _reloadLibrary();
+        added++;
+      }
+    } on Object catch (e) {
+      _fileProblem(ProblemCode.fileIo, 'import shows: $e', e);
+    }
+    notifyListeners();
+    return (added: added, known: skipped, renamed: renamed, unreadable: read.unreadable);
   }
 
   /// Shows the show file of [id] in Finder, Explorer or the Files app.

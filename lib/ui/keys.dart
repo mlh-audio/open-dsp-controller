@@ -286,6 +286,13 @@ abstract final class AppKeys {
   static ValueKey<String> limiterBridged(String host, int ch) =>
       ValueKey('limiter_bridged_${host}_$ch');
   // Channel copy/paste and EQ compare (tools package).
+  static const showVersionsDialog = ValueKey('dialog_show_versions');
+  static ValueKey<String> showVersion(String key) => ValueKey('show_version_$key');
+  static const showVersionOpen = ValueKey('btn_show_version_open');
+  static ValueKey<String> recentShowVersions(String id) => ValueKey('recent_show_versions_$id');
+  static const settingsShowsExport = ValueKey('btn_settings_shows_export');
+  static const settingsShowsImport = ValueKey('btn_settings_shows_import');
+  static const settingsShowsResult = ValueKey('snack_settings_shows');
   static const menuBar = ValueKey('menu_bar');
   static ValueKey<String> menuBarItem(String id) => ValueKey('menu_bar_$id');
   static const restoreMutesDialog = ValueKey('dialog_restore_mutes');

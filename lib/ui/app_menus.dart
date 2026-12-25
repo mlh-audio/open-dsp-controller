@@ -26,6 +26,7 @@ import 'widgets/mute_all.dart';
 import 'widgets/network_setup_dialog.dart';
 import 'widgets/problems.dart' show saveDiagnostics;
 import 'widgets/show_sync_dialog.dart';
+import 'widgets/show_versions_dialog.dart';
 
 /// Where the menus show (DECISIONS 13): in the macOS menu bar, as a bar at
 /// the top of the window (Windows), in the menu bar and the ⌘ overview of
@@ -241,6 +242,14 @@ List<AppMenu> buildAppMenus(BuildContext context, AppShellState shell, AppMenuBa
           run: when(open, () => unawaited(saveShowFileWithMessage(context, c))),
           mac: _mac(LogicalKeyboardKey.keyS, shift: true),
           other: _ctrl(LogicalKeyboardKey.keyS, shift: true),
+        ),
+        MenuCommand(
+          'versions',
+          l10n.showVersionsMenu,
+          run: when(
+            open && edit && !c.show!.demo,
+            () => unawaited(showVersionsWithDialog(context, c, id: c.show!.id, name: c.show!.name)),
+          ),
         ),
         MenuCommand(
           'close',

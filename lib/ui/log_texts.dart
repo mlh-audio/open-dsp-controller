@@ -91,6 +91,8 @@ class LogTexts {
       case EventKind.showOpened ||
           EventKind.showOpenFailed ||
           EventKind.showSaved ||
+          EventKind.showRestored ||
+          EventKind.showRestored ||
           EventKind.presetImported ||
           EventKind.presetExported ||
           EventKind.speakerPresetApplied ||
@@ -276,6 +278,7 @@ class LogTexts {
     EventKind.showOpenFailed => l10n.evShowOpenFailed,
     EventKind.showSaveFailed => l10n.evShowSaveFailed,
     EventKind.showSaved => l10n.evShowSaved,
+    EventKind.showRestored => l10n.evShowRestored,
     EventKind.showSent => l10n.evShowSent,
     EventKind.showTaken => l10n.evShowTaken,
     EventKind.sceneStored => l10n.evSceneStored,
@@ -320,6 +323,7 @@ StatusLevel eventLevel(LogEvent e) {
     EventKind.problemEnded ||
     EventKind.showOpened ||
     EventKind.showSaved ||
+    EventKind.showRestored ||
     EventKind.showSent ||
     EventKind.showTaken ||
     EventKind.sceneStored ||

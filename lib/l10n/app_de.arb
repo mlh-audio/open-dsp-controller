@@ -1841,5 +1841,19 @@
   "menuBarDiagnostics": "Diagnosedatei speichern",
   "menuBarLicences": "Lizenzen",
   "showAllSaved": "Alles ist gespeichert",
-  "restoreMutesTitle": "Stummschaltung wiederherstellen?"
+  "restoreMutesTitle": "Stummschaltung wiederherstellen?",
+  "showVersionsMenu": "Ältere Stände …",
+  "showVersionsTitle": "Ältere Stände von {name}",
+  "showVersionsTip": "Beim Speichern hebt die App den vorherigen Stand auf, höchstens alle 10 Minuten: die letzten 20, davor einen pro Tag für 30 Tage.",
+  "showVersionsNone": "Noch kein älterer Stand.",
+  "showVersionsOffline": "Die Show öffnet offline mit diesem Stand. An den Amps ändert sich nichts, und der jetzige Stand bleibt erhalten.",
+  "showVersionsOpen": "Diesen Stand öffnen",
+  "evShowRestored": "Älterer Stand der Show geöffnet",
+  "settingsShows": "Shows",
+  "settingsAllShows": "Alle Shows",
+  "settingsAllShowsTip": "Alle Shows in einer Datei, als Sicherung oder für einen anderen Computer. Beim Importieren kommen die Shows dazu, die noch fehlen, ersetzt wird keine.",
+  "settingsShowsExported": "{count, plural, =1{1 Show exportiert} other{{count} Shows exportiert}}",
+  "settingsShowsImported": "{count, plural, =0{Keine neuen Shows} =1{1 Show importiert} other{{count} Shows importiert}}",
+  "settingsShowsUnreadable": "{count, plural, =1{1 Show war nicht lesbar} other{{count} Shows waren nicht lesbar}}",
+  "settingsShowsBadFile": "Das ist keine Datei mit allen Shows."
 }

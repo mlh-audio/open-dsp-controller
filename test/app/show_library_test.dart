@@ -37,6 +37,59 @@ void main() {
       expect(await lib.load('show-1'), isNull);
     });
 
+    test(
+      'keeps what a save replaces: every 10 minutes, thinned out, deleted with the show',
+      () async {
+        final lib = FileShowLibrary(Directory('${dir.path}/shows'));
+        final start = DateTime.utc(2026, 12, 1, 20);
+        Future<void> save(Duration after, String group, {bool always = false}) => lib.save(
+          entry('show-1', 'Club', start.add(after)),
+          ShowFile(
+            name: 'Club',
+            groups: [ShowGroup(id: 'g', name: group)],
+          ),
+          keepVersion: always,
+        );
+        await save(Duration.zero, 'A');
+        expect(await lib.versions('show-1'), isEmpty);
+        await save(const Duration(seconds: 30), 'B');
+        await save(const Duration(minutes: 1), 'C');
+        final first = (await lib.versions('show-1')).single;
+        expect((first.key, first.saved, first.groupCount), ('20261201T200000Z', start, 1));
+        expect((await lib.loadVersion('show-1', first.key))!.groups.single.name, 'A');
+        await save(const Duration(minutes: 12), 'D');
+        expect(await lib.versions('show-1'), hasLength(1), reason: 'C was 1 minute after A');
+        await save(const Duration(minutes: 13), 'E', always: true);
+        await save(const Duration(minutes: 13, seconds: 5), 'F', always: true);
+        expect((await lib.versions('show-1')).map((v) => v.saved.difference(start).inMinutes), [
+          13,
+          12,
+          0,
+        ]);
+        // A damaged version is left out, the others stay.
+        File('${dir.path}/shows/versions/show-1/${first.key}.dspshow').writeAsStringSync('x');
+        expect(await lib.versions('show-1'), hasLength(2));
+        expect(await lib.loadVersion('show-1', first.key), isNull);
+        expect(await lib.loadVersion('show-1', '../../library'), isNull);
+        await lib.delete('show-1');
+        expect(Directory('${dir.path}/shows/versions/show-1').existsSync(), isFalse);
+      },
+    );
+
+    test('versions: the last 20 stay, before that one per day for 30 days', () {
+      final now = DateTime.utc(2026, 12, 25, 23);
+      final keys = [
+        for (var i = 0; i < 25; i++) ShowVersion.keyOf(now.subtract(Duration(minutes: 10 * i))),
+        for (var d = 1; d < 40; d++)
+          for (final h in [1, 5]) ShowVersion.keyOf(now.subtract(Duration(days: d, hours: h))),
+      ];
+      final gone = ShowVersion.outdated(keys);
+      final left = [...keys]..removeWhere(gone.contains);
+      expect(left.take(20), keys.take(20));
+      // The day itself keeps one more, then one per day.
+      expect(left.length, 20 + 1 + 29);
+    });
+
     test('a broken index or show file is skipped, not fatal', () async {
       final shows = Directory('${dir.path}/shows')..createSync();
       File('${shows.path}/library.json').writeAsStringSync('{not json');
@@ -53,9 +106,10 @@ void main() {
       await lib.save(entry('show-1', 'Stadtfest: 2027', DateTime.utc(2026)), ShowFile(name: 'x'));
       // A second show with the same name gets a numbered file.
       await lib.save(entry('show-2', 'Stadtfest: 2027', DateTime.utc(2026)), ShowFile(name: 'y'));
-      List<String> files() => [for (final f in shows.listSync()) f.uri.pathSegments.last]
-        ..remove('library.json')
-        ..sort();
+      List<String> files() =>
+          [for (final f in shows.listSync().whereType<File>()) f.uri.pathSegments.last]
+            ..remove('library.json')
+            ..sort();
       expect(files(), ['Stadtfest_ 2027 2.dspshow', 'Stadtfest_ 2027.dspshow']);
       expect(await lib.pathOf('show-1'), endsWith('/Stadtfest_ 2027.dspshow'));
       // Saving again keeps the file; renaming moves it.

@@ -835,6 +835,43 @@ void main() {
     }
 
     testApp(
+      'show versions $tag',
+      (h) async {
+        await h.tap(find.byKey(AppKeys.recentShowMenu('show-1')));
+        await h.tap(find.byKey(AppKeys.recentShowVersions('show-1')));
+        await h.tap(find.byKey(AppKeys.showVersion('20261209T191500Z')));
+        await h.settle();
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/show_versions_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+      mode: null,
+      library: () {
+        final lib = MemoryShowLibrary();
+        for (final (i, t) in [
+          DateTime.utc(2026, 12, 6, 21, 40),
+          DateTime.utc(2026, 12, 9, 18, 5),
+          DateTime.utc(2026, 12, 9, 19, 15),
+          DateTime.utc(2026, 12, 9, 20, 30),
+        ].indexed) {
+          unawaited(
+            lib.save(
+              ShowEntry(id: 'show-1', name: 'Club', modified: t),
+              ShowFile(
+                name: 'Club',
+                groups: [for (var g = 0; g < i; g++) ShowGroup(id: 'g$g', name: 'G$g')],
+              ),
+            ),
+          );
+        }
+        return lib;
+      },
+    );
+
+    testApp(
       'eq as fir $tag',
       (h) async {
         // EQ as FIR: the bands 512 taps can follow are chosen.

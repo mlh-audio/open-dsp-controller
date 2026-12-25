@@ -13,6 +13,7 @@ import '../preset/preset_v118.dart';
 import '../protocol/function_codes.dart';
 
 part 'eq_file.dart';
+part 'show_archive.dart';
 part 'speaker_limit.dart';
 part 'speaker_preset.dart';
 

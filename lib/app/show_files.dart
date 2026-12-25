@@ -5,7 +5,8 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 
-import '../core/core.dart' show eqFileExtension, eqFileMaxBytes;
+import '../core/core.dart'
+    show eqFileExtension, eqFileMaxBytes, showArchiveExtension, showArchiveMaxBytes;
 import 'device_tools.dart' show presetFileExtension, presetFileMaxBytes;
 import 'fir_files.dart' show PickedFile;
 import 'show_library.dart';
@@ -46,6 +47,10 @@ abstract interface class ShowFileSource {
 
   /// Saves FIR coefficients as text, like [save].
   Future<String?> saveFir(String fileName, Uint8List bytes);
+
+  /// A file with all shows of a library ([ShowArchive]).
+  Future<PickedFile?> openAllShows();
+  Future<String?> saveAllShows(String fileName, Uint8List bytes);
 
   /// Shows the file at [path] in Finder (macOS), Explorer (Windows) or the
   /// Files app (iPad: its folder). False when that did not work.
@@ -96,6 +101,19 @@ class SystemShowFileSource implements ShowFileSource {
     extensions: [eqFileExtension, 'json'],
     uniformTypeIdentifiers: ['public.json', 'public.data'],
   );
+
+  static const XTypeGroup _allShowsTypes = XTypeGroup(
+    label: 'Shows',
+    extensions: [showArchiveExtension, 'json'],
+    uniformTypeIdentifiers: ['public.json', 'public.data'],
+  );
+
+  @override
+  Future<PickedFile?> openAllShows() => _open(_allShowsTypes, showArchiveMaxBytes);
+
+  @override
+  Future<String?> saveAllShows(String fileName, Uint8List bytes) =>
+      _save(fileName, bytes, _allShowsTypes, showArchiveExtension);
 
   static const XTypeGroup _firTypes = XTypeGroup(
     label: 'FIR',
@@ -219,6 +237,15 @@ class MemoryShowFileSource implements ShowFileSource {
 
   @override
   Future<String?> saveSpeakerPresets(String fileName, Uint8List bytes) => save(fileName, bytes);
+
+  /// The file the next [openAllShows] returns; null = the user cancels.
+  PickedFile? nextAllShows;
+
+  @override
+  Future<PickedFile?> openAllShows() async => nextAllShows;
+
+  @override
+  Future<String?> saveAllShows(String fileName, Uint8List bytes) => save(fileName, bytes);
 
   /// The file the next [openEq] returns; null = the user cancels.
   PickedFile? nextEq;

@@ -138,6 +138,77 @@ Map<String, Uint8List> _bases(Object? json) {
   return out;
 }
 
+/// An earlier version of a show, kept by the library.
+@immutable
+class ShowVersion {
+  const ShowVersion({
+    required this.key,
+    required this.saved,
+    this.ampCount = 0,
+    this.groupCount = 0,
+    this.sceneCount = 0,
+  });
+
+  /// Names the version within its show: when it was saved, `20261225T193000Z`.
+  final String key;
+  final DateTime saved;
+  final int ampCount;
+  final int groupCount;
+  final int sceneCount;
+
+  static String keyOf(DateTime saved) =>
+      '${saved.toUtc().toIso8601String().replaceAll(RegExp(r'[-:]|\.\d+'), '').replaceAll('Z', '')}Z';
+
+  static final RegExp _key = RegExp(r'^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$');
+
+  static DateTime? timeOf(String key) {
+    final m = _key.firstMatch(key);
+    if (m == null) return null;
+    int n(int i) => int.parse(m.group(i)!);
+    return DateTime.utc(n(1), n(2), n(3), n(4), n(5), n(6));
+  }
+
+  /// Autosave runs every 30 s; a version is kept at most this often.
+  static const Duration every = Duration(minutes: 10);
+
+  /// The newest ones all stay; of the older ones, the last of each day for
+  /// [days] days.
+  static const int newest = 20;
+  static const int days = 30;
+
+  /// The keys of [all] that are no longer kept.
+  static List<String> outdated(Iterable<String> all) {
+    final list = [
+      for (final k in all)
+        if (timeOf(k) case final t?) (k, t),
+    ]..sort((a, b) => b.$2.compareTo(a.$2));
+    if (list.length <= newest) return const [];
+    final limit = list.first.$2.subtract(const Duration(days: days));
+    final seen = <DateTime>{};
+    return [
+      for (final (k, t) in list.skip(newest))
+        if (t.isBefore(limit) || !seen.add(DateTime.utc(t.year, t.month, t.day))) k,
+    ];
+  }
+
+  static ShowVersion? read(String key, String text) {
+    final saved = timeOf(key);
+    if (saved == null) return null;
+    try {
+      final f = ShowFile.decode(text);
+      return ShowVersion(
+        key: key,
+        saved: saved,
+        ampCount: f.amps.length,
+        groupCount: f.groups.length,
+        sceneCount: f.scenes.length,
+      );
+    } on ShowFormatException {
+      return null;
+    }
+  }
+}
+
 /// Where the shows live (addendum decision 3, Marvin 2026-12-11: an app
 /// library; show files are opened and saved with a file dialog, see
 /// `show_files.dart`). Every show is a show file
@@ -150,7 +221,15 @@ abstract class ShowLibrary {
   /// The show file of [id], or null if it is gone or cannot be read.
   Future<ShowFile?> load(String id);
 
-  Future<void> save(ShowEntry entry, ShowFile show);
+  /// Saves [show]. The content it replaces is kept as a version when the
+  /// last one is old enough ([ShowVersion.every]), or always with
+  /// [keepVersion].
+  Future<void> save(ShowEntry entry, ShowFile show, {bool keepVersion = false});
+
+  /// Earlier versions of [id], newest first; unreadable ones are left out.
+  Future<List<ShowVersion>> versions(String id);
+
+  Future<ShowFile?> loadVersion(String id, String key);
 
   Future<void> delete(String id);
 
@@ -185,6 +264,13 @@ abstract class ShowLibrary {
 /// Show file extension (`doc/show-file-format.md`).
 const String showFileExtension = 'dspshow';
 
+/// Whether the content saved at [modified] is far enough from the versions
+/// kept already.
+bool _due(Iterable<String> keys, DateTime modified) {
+  final times = keys.map(ShowVersion.timeOf).nonNulls;
+  return times.every((t) => modified.difference(t) >= ShowVersion.every);
+}
+
 /// For tests and the demo: nothing touches the disk.
 class MemoryShowLibrary implements ShowLibrary {
   final Map<String, ShowEntry> _entries = {};
@@ -214,9 +300,32 @@ class MemoryShowLibrary implements ShowLibrary {
     }
   }
 
+  final Map<String, Map<String, String>> _versions = {};
+
   @override
-  Future<void> save(ShowEntry entry, ShowFile show) async {
+  Future<List<ShowVersion>> versions(String id) async => [
+    for (final e in (_versions[id] ?? const <String, String>{}).entries)
+      ?ShowVersion.read(e.key, e.value),
+  ]..sort((a, b) => b.saved.compareTo(a.saved));
+
+  @override
+  Future<ShowFile?> loadVersion(String id, String key) async {
+    final text = _versions[id]?[key];
+    return text == null ? null : ShowFile.decode(text);
+  }
+
+  @override
+  Future<void> save(ShowEntry entry, ShowFile show, {bool keepVersion = false}) async {
     saves++;
+    final before = _files[entry.id];
+    final old = _entries[entry.id];
+    if (before != null && old != null) {
+      final kept = _versions.putIfAbsent(entry.id, () => {});
+      if (keepVersion || _due(kept.keys, old.modified)) {
+        kept[ShowVersion.keyOf(old.modified)] = before;
+        ShowVersion.outdated(kept.keys).forEach(kept.remove);
+      }
+    }
     _files[entry.id] = show.encode();
     _entries[entry.id] = entry.copyWith(file: ShowLibrary.fileNameOf(entry.name), missing: false);
   }
@@ -225,6 +334,7 @@ class MemoryShowLibrary implements ShowLibrary {
   Future<void> delete(String id) async {
     _entries.remove(id);
     _files.remove(id);
+    _versions.remove(id);
   }
 
   /// A made-up path (nothing is on disk); tests check what was revealed.
@@ -334,10 +444,67 @@ class FileShowLibrary implements ShowLibrary {
     }
   }
 
+  /// The versions of [id], next to the index: `versions/<id>/<key>.dspshow`.
+  Directory _versionsOf(String id) => Directory('${index.parent.path}/versions/$id');
+
+  Future<Map<String, File>> _versionFiles(String id) async {
+    final dir = _versionsOf(id);
+    if (!ShowLibrary.isValidId(id) || !await dir.exists()) return const {};
+    const end = '.$showFileExtension';
+    return {
+      await for (final f in dir.list())
+        if (f is File && f.uri.pathSegments.last.endsWith(end))
+          f.uri.pathSegments.last.substring(0, f.uri.pathSegments.last.length - end.length): f,
+    };
+  }
+
+  /// Copies the show file of [old] to its versions before it is replaced.
+  /// Never keeps the save itself from happening.
+  Future<void> _keepVersion(ShowEntry old, {required bool always}) async {
+    try {
+      final now = _fileOf(old);
+      if (!await now.exists()) return;
+      final kept = await _versionFiles(old.id);
+      if (!always && !_due(kept.keys, old.modified)) return;
+      final key = ShowVersion.keyOf(old.modified);
+      final file = File('${_versionsOf(old.id).path}/$key.$showFileExtension');
+      await _atomic(file, await now.readAsString());
+      for (final k in ShowVersion.outdated({...kept.keys, key})) {
+        await kept[k]?.delete();
+      }
+    } on Object {
+      // A full disk or a missing right shows up at the save itself.
+    }
+  }
+
   @override
-  Future<void> save(ShowEntry entry, ShowFile show) async {
+  Future<List<ShowVersion>> versions(String id) async {
+    final out = <ShowVersion>[];
+    for (final e in (await _versionFiles(id)).entries) {
+      try {
+        final v = ShowVersion.read(e.key, await e.value.readAsString());
+        if (v != null) out.add(v);
+      } on Object {
+        // Unreadable: left out.
+      }
+    }
+    return out..sort((a, b) => b.saved.compareTo(a.saved));
+  }
+
+  @override
+  Future<ShowFile?> loadVersion(String id, String key) async {
+    try {
+      return ShowFile.decode(await (await _versionFiles(id))[key]!.readAsString());
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> save(ShowEntry entry, ShowFile show, {bool keepVersion = false}) async {
     final all = await _read();
     final old = all[entry.id];
+    if (old != null) await _keepVersion(old, always: keepVersion);
     final name = await _fileNameFor(entry.id, entry.name, old, all.values);
     final saved = entry.copyWith(file: name, missing: false);
     await _atomic(_fileOf(saved), show.encode());
@@ -360,6 +527,8 @@ class FileShowLibrary implements ShowLibrary {
     if (e == null) return;
     final f = _fileOf(e);
     if (await f.exists()) await f.delete();
+    final versions = _versionsOf(id);
+    if (await versions.exists()) await versions.delete(recursive: true);
   }
 
   @override

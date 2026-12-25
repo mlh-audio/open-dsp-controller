@@ -214,3 +214,27 @@ part of a show file.
 | `format`, `formatVersion` | `open-dsp-eq`, 1. Other versions are refused. |
 | `name` | Where the EQ came from, for information only. |
 | `bands` | Exactly 10 filter entries as in a speaker preset: high-pass, PEQ bands 1-8, low-pass. Values outside the stored limits are refused. |
+
+## All shows (`.dspshows`)
+
+Settings → Shows writes the whole library into one file and reads it back on
+another computer.
+
+| Field | Meaning |
+|---|---|
+| `format` | `open-dsp-shows` |
+| `formatVersion` | `1` |
+| `exported` | When it was written (UTC) |
+| `shows` | List of complete show files as described above |
+
+A show that cannot be read is skipped and counted; the others are imported. A
+show with the same content is not imported twice, and a taken name gets a
+number. Speaker presets of the library have their own file (`.dspspeakers`).
+
+## Earlier versions
+
+When the library saves a show, it keeps the content it replaces: at most one
+version every 10 minutes, the last 20 of them, and before that one per day for
+30 days. They are ordinary show files in `versions/<show id>/` next to the
+library index, named after the time they were saved. Deleting a show deletes its
+versions, too.
