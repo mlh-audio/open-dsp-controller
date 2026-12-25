@@ -202,3 +202,14 @@ entry format). Presets no output uses are dropped when the show is saved.
 | `fir` | Optional: FIR as in `firs`. Missing: the preset leaves the FIR alone. |
 | `limiter` | RMS and peak limiter values; thresholds are volts at the amp output, so they need an amp of the right class. |
 | `speakerLimit` | Optional loudspeaker limit (same entry as in `speakerLimits`). Missing: the limiter thresholds are the limit. Applying the preset copies it to the output. |
+
+## EQ file (`.dspeq`)
+
+The 10 filter slots of one channel, saved and opened on the PEQ page. Not
+part of a show file.
+
+| Key | Meaning |
+|---|---|
+| `format`, `formatVersion` | `open-dsp-eq`, 1. Other versions are refused. |
+| `name` | Where the EQ came from, for information only. |
+| `bands` | Exactly 10 filter entries as in a speaker preset: high-pass, PEQ bands 1-8, low-pass. Values outside the stored limits are refused. |

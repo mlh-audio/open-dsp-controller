@@ -5,12 +5,14 @@ import 'dart:typed_data';
 import '../fir/fir_filter.dart';
 import '../model/device_parameter.dart';
 import '../model/filter_band.dart';
+import '../model/validation.dart';
 import '../platform/device_identity.dart';
 import '../platform/platform_adapter.dart';
 import '../preset/preset_file.dart';
 import '../preset/preset_v118.dart';
 import '../protocol/function_codes.dart';
 
+part 'eq_file.dart';
 part 'speaker_limit.dart';
 part 'speaker_preset.dart';
 

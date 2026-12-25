@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert' show utf8;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -462,9 +463,76 @@ class _EqEditorState extends State<EqEditor> {
     );
   }
 
-  Future<void> _paste(BuildContext context) async {
+  /// Everything a reset may change: not the group's bands and not those a
+  /// speaker preset locks.
+  EqPastePlan get _resetPlan =>
+      widget.controller.eq.resetPlan(widget.device, _io, _ch, keep: {..._owned, ..._locked});
+
+  /// Level 1 (undo brings the bands back).
+  Future<void> _reset(BuildContext context) async {
+    final plan = _resetPlan;
+    if (plan.isEmpty) return;
+    final done = context.l10n.eqResetDone(_channelName(context));
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final r = await widget.fleet.setBands(widget.device.host, plan.bands);
+    if (r?.ok ?? false) _say(messenger, done);
+  }
+
+  static void _say(ScaffoldMessengerState? messenger, String text) => messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        key: AppKeys.eqFileResult,
+        content: Text(text),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+
+  Future<void> _saveFile(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final bands = EqWorkbench.bandsOf(widget.device, _io, _ch);
+    if (bands.any((b) => b == null)) return;
+    final name = '${widget.device.displayName} · ${_channelName(context)}';
+    final file = EqFile(name: name, bands: bands.cast<FilterBand>());
+    try {
+      final where = await widget.controller.showFiles.saveEq(
+        showFileName('EQ ${name.replaceAll(' · ', ' ')}')
+            .replaceFirst(RegExp(r'\.\w+$'), '.$eqFileExtension'),
+        utf8.encode(file.encode()),
+      );
+      if (where != null) _say(messenger, l10n.eqFileSaved);
+    } on Object {
+      _say(messenger, l10n.settingsExportFailed);
+    }
+  }
+
+  /// The bands of a file go the same way as a paste: a question that says
+  /// what changes, the crossover only when asked for.
+  Future<void> _openFile(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final picked = await widget.controller.showFiles.openEq();
+    if (picked == null) return;
+    final EqFile file;
+    try {
+      if (picked.bytes.length > eqFileMaxBytes) throw ShowFormatException('file too large');
+      file = EqFile.decode(utf8.decode(picked.bytes));
+    } on ShowFormatException {
+      return _say(messenger, l10n.eqFileBad);
+    } on FormatException {
+      return _say(messenger, l10n.eqFileBad); // not text
+    }
+    if (!context.mounted) return;
+    await _paste(
+      context,
+      from: EqClipboard(source: picked.name, bands: file.bands),
+    );
+  }
+
+  Future<void> _paste(BuildContext context, {EqClipboard? from}) async {
     final eq = widget.controller.eq;
-    final clip = eq.clipboard;
+    final clip = from ?? eq.clipboard;
     if (clip == null) return;
     final d = widget.device;
     final l10n = context.l10n;
@@ -474,7 +542,7 @@ class _EqEditorState extends State<EqEditor> {
       builder: (context) => _PasteDialog(
         source: clip.source,
         target: target,
-        plan: (hpLp) => eq.pastePlan(d, _io, _ch, includeHpLp: hpLp),
+        plan: (hpLp) => eq.pastePlan(d, _io, _ch, includeHpLp: hpLp, from: clip),
       ),
     );
     if (ok == null || ok.isEmpty) return;
@@ -485,6 +553,12 @@ class _EqEditorState extends State<EqEditor> {
     };
     if (bands.length != ok.bands.length) _sayLocked();
     if (bands.isEmpty) return;
+    // Level 3 like the switch on the crossover page.
+    final hp = _band(highPassSlot);
+    final next = bands[_p(highPassSlot)];
+    if (hp != null && hp.enabled && next != null && !next.enabled) {
+      if (!await _confirmHighPassOff(hp)) return;
+    }
     if (bands.keys.any((p) => _owned.contains(p.index)) && !await _detachFirst()) return;
     await widget.fleet.setBands(d.host, bands);
   }

@@ -231,8 +231,15 @@ class EqWorkbench extends ChangeNotifier {
 
   /// The bands a paste onto [ch] would write. HP/LP only with
   /// [includeHpLp] (a crossover is not copied by accident).
-  EqPastePlan pastePlan(FleetDevice d, ChannelIo io, int ch, {required bool includeHpLp}) {
-    final clip = _clipboard;
+  /// [from] replaces the clipboard (an EQ file).
+  EqPastePlan pastePlan(
+    FleetDevice d,
+    ChannelIo io,
+    int ch, {
+    required bool includeHpLp,
+    EqClipboard? from,
+  }) {
+    final clip = from ?? _clipboard;
     if (clip == null) return EqPastePlan(const {});
     final now = bandsOf(d, io, ch);
     return EqPastePlan({
@@ -242,7 +249,18 @@ class EqWorkbench extends ChangeNotifier {
     });
   }
 
-  /// Forgets everything of a closed show.
+  /// The bands a reset of the parametric bands would write: every band flat
+  /// and off. [keep] stays (group bands, locked by a speaker preset), and
+  /// so does the crossover: it protects the speaker.
+  EqPastePlan resetPlan(FleetDevice d, ChannelIo io, int ch, {Set<int> keep = const {}}) {
+    final now = bandsOf(d, io, ch);
+    return EqPastePlan({
+      for (final s in peqSlots)
+        if (!keep.contains(s) && now[s] != null && now[s] != neutralPeqBand(s))
+          DeviceParameter.filterBand(ch, io, s): neutralPeqBand(s),
+    });
+  }
+
   // -- Compare (crossover view) --------------------------------------------
 
   final Map<EqChannel, EqChannel> _compare = {};
@@ -366,6 +384,7 @@ class EqWorkbench extends ChangeNotifier {
     return (own: a, other: b, otherLevelDb: rel, sum: sum);
   }
 
+  /// Forgets everything of a closed show.
   void clear() {
     _responses.clear();
     _partials.clear();
