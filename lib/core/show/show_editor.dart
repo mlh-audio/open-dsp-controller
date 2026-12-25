@@ -232,6 +232,83 @@ class ShowEditor {
     _touch();
   }
 
+  /// Puts a deleted group back at [index] as it was. Members that are in
+  /// another group by now stay there; members whose amp is gone are left
+  /// out. Does nothing if the group is in the show.
+  void restoreGroup(ShowGroup deleted, int index) {
+    if (show.groups.any((g) => g.id == deleted.id)) return;
+    final g = deleted.copy();
+    for (final m in deleted.members) {
+      if (!_canJoin(m)) {
+        g.members.remove(m);
+        g.peqExcluded.remove(m);
+        g.peqConflicts.removeWhere((c) => c.member == m);
+      }
+    }
+    show.groups.insert(index.clamp(0, show.groups.length), g);
+    _touch();
+  }
+
+  /// Puts members of [before] that [which] picks back into the group with
+  /// the same id, each at its place, with its group EQ exclusion and
+  /// conflicts. Other changes of the group since stay.
+  void restoreGroupMembers(ShowGroup before, bool Function(GroupMember m) which) {
+    final g = show.groups.where((x) => x.id == before.id).firstOrNull;
+    if (g == null) return;
+    for (final (i, m) in before.members.indexed) {
+      if (!which(m) || !_canJoin(m)) continue;
+      g.members.insert(i.clamp(0, g.members.length), m);
+      _copyMemberEq(before, g, m);
+    }
+    _touch();
+  }
+
+  bool _canJoin(GroupMember m) =>
+      show.ampOrNull(m.ampId) != null && !show.groups.any((g) => g.members.contains(m));
+
+  /// Exclusion and conflicts of [m] as in [from]. A slot [from] did not
+  /// reserve is checked on what the member holds now.
+  void _copyMemberEq(ShowGroup from, ShowGroup g, GroupMember m) {
+    if (from.peqExcluded.contains(m)) g.peqExcluded.add(m);
+    for (final s in g.peqSlots) {
+      final c = from.peqSlots.contains(s)
+          ? from.peqConflicts.where((c) => c.member == m && c.slot == s).firstOrNull
+          : _conflictFor(g, m, s);
+      if (c != null) g.peqConflicts.add(c);
+    }
+  }
+
+  /// Gives the group the EQ (reserved slots, bands, exclusions, conflicts)
+  /// of [from], an earlier state of it (undo, scene). The members stay the
+  /// group's own; one [from] does not know keeps its exclusion, and a band
+  /// it uses becomes a conflict. Member bands are not written.
+  void setGroupEq(String groupId, ShowGroup from) {
+    final g = show.group(groupId);
+    final excluded = Set.of(g.peqExcluded);
+    g
+      ..peqBandCount = from.peqBandCount
+      ..peqExcluded.clear()
+      ..peqConflicts.clear();
+    g.peqSlots
+      ..clear()
+      ..addAll(from.peqSlots);
+    g.peqBands
+      ..clear()
+      ..addAll(from.peqBands);
+    for (final m in g.members) {
+      if (from.members.contains(m)) {
+        _copyMemberEq(from, g, m);
+        continue;
+      }
+      if (excluded.contains(m)) g.peqExcluded.add(m);
+      for (final s in g.peqSlots) {
+        final c = _conflictFor(g, m, s);
+        if (c != null) g.peqConflicts.add(c);
+      }
+    }
+    _touch();
+  }
+
   /// Relative volume: moves every member by `offsetDb - current offset`,
   /// keeping their differences. Members at the end of their range are
   /// clamped and reported.

@@ -335,6 +335,13 @@ enum FleetHealth {
     DeviceHealth.inSync => inSync,
   };
 
+  /// The amp answers and takes changes in this state (its values are read
+  /// and nobody has it locked).
+  bool get answers => switch (this) {
+    noAnswer || unsupported || offline || connecting || locked => false,
+    error || deviating || sending || telemetryStale || inSync => true,
+  };
+
   /// Lower index = worse; used for the fleet sync summary.
   int get rank => switch (this) {
     error => 0,
@@ -1661,7 +1668,7 @@ class Fleet extends ChangeNotifier {
           for (final r in results)
             if (!r.ok) r.device.host,
         ]);
-    } else if (results.every((r) => r.ok)) {
+    } else if (results.isNotEmpty && results.every((r) => r.ok)) {
       _endMuteAll();
     }
     notifyListeners();
@@ -1732,7 +1739,8 @@ class Fleet extends ChangeNotifier {
     for (final r in results) {
       if (r.ok) _muteSnapshot.remove(r.device.host);
     }
-    if (results.every((r) => r.ok)) _endMuteAll();
+    // No amp answered: nothing was restored, so the way back stays.
+    if (results.isNotEmpty && results.every((r) => r.ok)) _endMuteAll();
     notifyListeners();
     return results;
   }

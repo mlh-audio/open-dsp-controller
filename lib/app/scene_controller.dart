@@ -222,6 +222,7 @@ class SceneOutcome {
     this.noSlot = false,
     this.previous = const {},
     this.previousActive,
+    this.previousGroups = const [],
   });
 
   final SceneOperation operation;
@@ -242,6 +243,9 @@ class SceneOutcome {
 
   /// Recall: the scene that was active before (going back restores it).
   final ActiveSceneRecord? previousActive;
+
+  /// Recall: the groups before the recall (level, mute and EQ go back too).
+  final List<ShowGroup> previousGroups;
 
   bool get ok => !noSlot && amps.every((a) => a.ok);
   int get failed => amps.where((a) => !a.ok).length;
@@ -532,13 +536,14 @@ class SceneController extends ChangeNotifier {
             }
           }
         }
-        final hp = byParam[DeviceParameter.filterBand(ch, ChannelIo.output, highPassSlot)];
-        if (hp != null) {
-          final from = hp.deviceValue as FilterBand;
-          final to = hp.showValue as FilterBand;
-          if (from.enabled && !to.enabled) {
-            out.add(SceneDanger(ampLabel: a.label, channel: ch, highPassOff: true));
-          }
+        // The high-pass works only while it is on and the channel's filters
+        // are not bridged.
+        final hp = DeviceParameter.filterBand(ch, ChannelIo.output, highPassSlot);
+        final bridge = DeviceParameter.channelBypass(ch, ChannelIo.output);
+        bool active(Uint8List image) =>
+            (hp.decode(image) as FilterBand).enabled && !(bridge.decode(image) as bool);
+        if (active(_current(a)!) && !active(scene.amps[a.id]!.stateView)) {
+          out.add(SceneDanger(ampLabel: a.label, channel: ch, highPassOff: true));
         }
       }
     }
@@ -846,6 +851,7 @@ class SceneController extends ChangeNotifier {
     _changed();
     final previous = <String, Uint8List>{};
     final previousActive = show.activeScene;
+    final previousGroups = [for (final g in show.groups) g.copy()];
     try {
       for (final p in plan.reached) {
         final a = show.ampOrNull(p.ampId);
@@ -855,9 +861,9 @@ class SceneController extends ChangeNotifier {
       final results = await Future.wait([
         for (final p in plan.amps) _recallOne(f, s, show.amp(p.ampId), p.method),
       ]);
-      _applyGroups(s);
       _capture();
       if (results.isEmpty || results.any((r) => r.ok)) {
+        _applyGroups(s.groups);
         show.activeScene = ActiveSceneRecord(sceneId: s.id, since: _clock());
       }
       return _finish(
@@ -869,6 +875,7 @@ class SceneController extends ChangeNotifier {
           amps: results,
           previous: previous,
           previousActive: previousActive,
+          previousGroups: previousGroups,
         ),
       );
     } finally {
@@ -955,19 +962,18 @@ class SceneController extends ChangeNotifier {
     return _count(ShowDiff.compare(snap, img));
   }
 
-  /// The scene's group values (relative level, mute, group bands) for the
+  /// The group values (relative level, mute, group EQ) of [from] for the
   /// groups that still exist; their effects are already in the amp states.
-  void _applyGroups(ShowScene s) {
-    final groups = session()?.show.groups ?? const <ShowGroup>[];
-    for (final g in s.groups) {
-      final cur = groups.where((x) => x.id == g.id).firstOrNull;
+  void _applyGroups(List<ShowGroup> from) {
+    final show = session()?.show;
+    if (show == null) return;
+    for (final g in from) {
+      final cur = show.groups.where((x) => x.id == g.id).firstOrNull;
       if (cur == null) continue;
       cur
         ..volumeOffsetDb = g.volumeOffsetDb
         ..muted = g.muted;
-      cur.peqBands
-        ..clear()
-        ..addAll(g.peqBands);
+      _editor!.setGroupEq(g.id, g);
     }
   }
 
@@ -988,8 +994,11 @@ class SceneController extends ChangeNotifier {
           if (show.ampOrNull(e.key) case final a?) _restoreOne(f, a, e.value),
       ]);
       _capture();
-      final back = last.previousActive;
-      show.activeScene = back != null && scene(back.sceneId) != null ? back : null;
+      if (results.any((r) => r.ok)) {
+        _applyGroups(last.previousGroups);
+        final back = last.previousActive;
+        show.activeScene = back != null && scene(back.sceneId) != null ? back : null;
+      }
       return _finish(
         SceneOutcome(
           operation: SceneOperation.restore,

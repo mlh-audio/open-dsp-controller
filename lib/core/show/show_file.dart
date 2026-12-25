@@ -99,13 +99,24 @@ class ShowFile {
   ShowScene scene(String id) =>
       scenes.firstWhere((s) => s.id == id, orElse: () => throw ArgumentError.value(id, 'scene id'));
 
-  /// A new id with [prefix] that no amp, group or scene uses yet.
+  /// Highest number given out per id prefix since the show was opened.
+  final Map<String, int> _lastIds = {};
+
+  /// A new id with [prefix] that no amp, group or scene uses, also not
+  /// inside a scene, and that was not given out before: the id of a deleted
+  /// group must not come back for another one, or a scene (or undo) would
+  /// put the old group's values on it.
   String newId(String prefix) {
-    final used = {...amps.map((a) => a.id), ...groups.map((g) => g.id), ...scenes.map((s) => s.id)};
-    var n = 1;
+    final used = {
+      ...amps.map((a) => a.id),
+      ...groups.map((g) => g.id),
+      for (final s in scenes) ...[s.id, ...s.amps.keys, ...s.groups.map((g) => g.id)],
+    };
+    var n = (_lastIds[prefix] ?? 0) + 1;
     while (used.contains('$prefix$n')) {
       n++;
     }
+    _lastIds[prefix] = n;
     return '$prefix$n';
   }
 

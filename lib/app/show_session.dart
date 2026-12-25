@@ -277,9 +277,11 @@ class ShowSession {
     final amp = r.amp;
     if (amp != null && !show.amps.contains(amp)) {
       show.amps.insert(r.ampIndex.clamp(0, show.amps.length), amp);
-      show.groups
-        ..clear()
-        ..addAll([for (final g in r.groups) g.copy()]);
+      // Only this amp's channels: groups made or edited since stay.
+      final editor = ShowEditor(show);
+      for (final g in r.groups) {
+        editor.restoreGroupMembers(g, (m) => m.ampId == amp.id);
+      }
       if (r.pendingSend) pendingSend.add(amp.id);
       final mute = r.muteAllBefore;
       if (mute != null) show.muteAll?.before[amp.id] = mute;

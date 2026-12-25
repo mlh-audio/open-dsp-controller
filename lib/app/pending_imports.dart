@@ -87,6 +87,13 @@ class PendingImports extends ChangeNotifier {
     return fleet.setChannelValues(host, values);
   }
 
+  /// Everything not sent yet, per host; nothing is left waiting.
+  Map<String, Map<DeviceParameter, Object>> takeAll() {
+    final all = {for (final e in _byHost.entries) e.key: Map.of(e.value)};
+    clear();
+    return all;
+  }
+
   /// Forgets everything (show closed).
   void clear() {
     if (_byHost.isEmpty) return;
