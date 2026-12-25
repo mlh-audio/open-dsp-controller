@@ -8,6 +8,19 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Speaker presets with level, delay and polarity
+
+- A speaker preset can carry the output's level, delay and polarity, for the
+  ways of a multi-way speaker. When saving, the dialog shows the current values;
+  a delay or an inverted polarity is proposed, the level is not.
+- They are starting values: sent when the preset is applied (part of the same
+  undo step), free afterwards and never counted as "differs from preset".
+- The library dialog says when a preset would raise the level.
+- Older preset and show files still open; the new fields are optional.
+- Saving a preset reads the output's FIR first, so it can be included without
+  opening the FIR page before. The unused Q of a high- or low-pass no longer
+  counts as a difference.
+
 ### EQ as FIR
 
 - FIR page and PEQ page (outputs), "…" menu: "EQ als FIR übernehmen …" makes a

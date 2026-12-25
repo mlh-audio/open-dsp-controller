@@ -82,7 +82,7 @@ void main() {
       );
 
       // One undo step per Amp: the last one (Amp 2) first, then Sub R's
-      // filters come back (limiters are not undo steps).
+      // filters come back.
       await h.tap(find.byKey(AppKeys.undo));
       await h.settle(const Duration(seconds: 2));
       await h.tap(find.byKey(AppKeys.undo));

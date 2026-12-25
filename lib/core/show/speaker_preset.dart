@@ -114,6 +114,9 @@ class SpeakerPreset {
     List<FilterBand>? peq,
     this.fir,
     this.speakerLimit,
+    this.levelDb,
+    this.delayMs,
+    this.inverted,
     this.note = '',
     this.modified,
   }) : peq = peq == null ? null : List.unmodifiable(peq) {
@@ -123,6 +126,13 @@ class SpeakerPreset {
       );
     }
     if (name.trim().isEmpty) throw ShowFormatException('preset "$id": empty name');
+    const limits = ChannelLimits.stored;
+    try {
+      if (levelDb case final v?) limits.volumeDb.check(v);
+      if (delayMs case final v?) limits.checkDelay(v, input: false);
+    } on ValidationException catch (e) {
+      throw ShowFormatException('preset "$name": ${e.message}');
+    }
   }
 
   /// PEQ slots 1–8 (wire slots between high-pass 0 and low-pass 9).
@@ -146,6 +156,15 @@ class SpeakerPreset {
   /// Loudspeaker limit saved with the preset (limiter calculator), or null:
   /// then the preset's limiter thresholds are the limit.
   final SpeakerLimit? speakerLimit;
+
+  /// Output level (dB), delay (ms) and polarity the speaker starts with, for
+  /// the ways of a multi-way speaker. Null: the preset leaves the value
+  /// alone. They are written when the preset is applied and stay free
+  /// afterwards (trim and alignment on site), so they never count as a
+  /// difference from the preset.
+  final double? levelDb;
+  final double? delayMs;
+  final bool? inverted;
 
   /// The limit this preset stands for.
   SpeakerLimit get effectiveLimit => speakerLimit ?? SpeakerLimit.fromLimiter(limiter);
@@ -173,6 +192,9 @@ class SpeakerPreset {
         peq: peq,
         fir: fir,
         speakerLimit: speakerLimit,
+        levelDb: levelDb,
+        delayMs: delayMs,
+        inverted: inverted,
         note: note ?? this.note,
         modified: modified ?? this.modified,
       );
@@ -213,6 +235,9 @@ class SpeakerPreset {
     'limiter': limiter.toJson(),
     if (fir != null) 'fir': ShowAmp._firToJson(fir!),
     if (speakerLimit != null) 'speakerLimit': speakerLimit!.toJson(),
+    'levelDb': ?levelDb,
+    'delayMs': ?delayMs,
+    'inverted': ?inverted,
   };
 
   factory SpeakerPreset.fromJson(Object? json) {
@@ -220,7 +245,17 @@ class SpeakerPreset {
     final id = _string(m, 'id');
     final what = 'speaker preset "$id"';
     final peq = m['peq'];
+    double? number(String k) => switch (m[k]) {
+      null => null,
+      final num v when v.isFinite => v.toDouble(),
+      final v => throw ShowFormatException('$what: invalid $k "$v"'),
+    };
+    final inverted = m['inverted'];
+    if (inverted is! bool?) throw ShowFormatException('$what: invalid inverted "$inverted"');
     return SpeakerPreset(
+      levelDb: number('levelDb'),
+      delayMs: number('delayMs'),
+      inverted: inverted,
       id: id,
       name: _string(m, 'name'),
       note: m['note'] as String? ?? '',
@@ -244,6 +279,9 @@ class SpeakerPreset {
       o.lowPass == lowPass &&
       o.limiter == limiter &&
       o.speakerLimit == speakerLimit &&
+      o.levelDb == levelDb &&
+      o.delayMs == delayMs &&
+      o.inverted == inverted &&
       _sameBands(o.peq, peq) &&
       sameFir(o.fir, fir);
 

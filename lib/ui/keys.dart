@@ -332,6 +332,10 @@ abstract final class AppKeys {
   static const presetSaveDialog = ValueKey('preset_save_dialog');
   static const presetSaveName = ValueKey('preset_save_name');
   static const presetSaveWithPeq = ValueKey('preset_save_with_peq');
+  static const presetSaveWithLevel = ValueKey('preset_save_with_level');
+  static const presetSaveWithDelay = ValueKey('preset_save_with_delay');
+  static const presetSaveWithPolarity = ValueKey('preset_save_with_polarity');
+  static const presetLevelRises = ValueKey('preset_level_rises');
   static const presetSaveWithFir = ValueKey('preset_save_with_fir');
   static const presetSaveConfirm = ValueKey('preset_save_confirm');
   static const eqValuesDialog = ValueKey('eq_values_dialog');

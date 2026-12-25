@@ -785,6 +785,30 @@ void main() {
     );
 
     testApp(
+      'speaker preset save $tag',
+      (h) async {
+        final host = DemoFleet.hosts[0];
+        await h.run(
+          h.controller.fleet!.setChannelValues(host, {
+            DeviceParameter.delay(2, ChannelIo.output): 1.8,
+            DeviceParameter.polarity(2): true,
+          }),
+          2,
+        );
+        await h.tap(find.byKey(AppKeys.openChannel(host, 2)));
+        await h.tap(find.byKey(AppKeys.presetBar));
+        await h.tap(find.byKey(AppKeys.presetSave));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/speaker_preset_save_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'eq as fir $tag',
       (h) async {
         // EQ as FIR: the bands 512 taps can follow are chosen.

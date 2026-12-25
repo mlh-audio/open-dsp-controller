@@ -11,6 +11,16 @@ const List<int> peqSlots = [1, 2, 3, 4, 5, 6, 7, 8];
 
 const int filterSlotCount = 10;
 
+/// Whether [a] and [b] sound the same in [slot]. The high- and low-pass do
+/// not use Q (the type sets the shape), and the band write leaves the
+/// stored one alone.
+bool sameFilterIn(int slot, FilterBand a, FilterBand b) =>
+    a == b ||
+    ((slot == highPassSlot || slot == lowPassSlot) &&
+        a.rawType == b.rawType &&
+        toFloat32(a.freqHz) == toFloat32(b.freqHz) &&
+        toFloat32(a.gainDb) == toFloat32(b.gainDb));
+
 /// PEQ band [slot] (1–8) after a reset: a bell at 0 dB, switched off, one
 /// octave apart from 63 Hz to 8 kHz.
 FilterBand neutralPeqBand(int slot) => FilterBand(

@@ -9,6 +9,7 @@ import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
+import 'group_widgets.dart' show formatOffset;
 import 'state_badges.dart';
 
 /// The speaker preset of an output, in the channel bar of every output page:
@@ -149,6 +150,7 @@ class SpeakerPresetMenu extends StatelessWidget {
       builder: (_) => SpeakerPresetLibraryDialog(
         controller: controller,
         channelName: '${device.displayName} · ${channelDisplayName(context, device, channel)}',
+        levelDb: device.value(DeviceParameter.volume(_ch, ChannelIo.output)) as double?,
       ),
     );
     if (choice == null || !context.mounted) return;
@@ -182,12 +184,18 @@ class SpeakerPresetMenu extends StatelessWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final name = channelDisplayName(context, device, channel);
-    final choice = await showDialog<({String name, bool withPeq, bool withFir})>(
+    // The FIR is only read when its page opens; the dialog offers it here.
+    if (device.firs[_ch]?.filter == null) await controller.fleet?.readFir(_host, _ch);
+    if (!context.mounted) return;
+    final choice = await showDialog<PresetSaveChoice>(
       context: context,
       builder: (_) => SpeakerPresetSaveDialog(
         channelName: '${device.displayName} · $name',
         initialName: name,
         firLoaded: device.firs[_ch]?.filter?.isUnitImpulse == false,
+        levelDb: device.value(DeviceParameter.volume(_ch, ChannelIo.output)) as double?,
+        delayMs: device.value(DeviceParameter.delay(_ch, ChannelIo.output)) as double?,
+        inverted: device.value(DeviceParameter.polarity(_ch)) as bool?,
       ),
     );
     if (choice == null) return;
@@ -198,6 +206,9 @@ class SpeakerPresetMenu extends StatelessWidget {
       choice.name,
       withPeq: choice.withPeq,
       withFir: choice.withFir,
+      withLevel: choice.withLevel,
+      withDelay: choice.withDelay,
+      withPolarity: choice.withPolarity,
     );
     if (p == null) {
       messenger?.showSnackBar(SnackBar(content: Text(l10n.presetSaveUnknown)));
@@ -233,19 +244,40 @@ List<String> speakerPresetSummary(BuildContext context, SpeakerPreset p) {
       formatNumber(p.limiter.rmsThresholdVrms, locale),
       formatNumber(p.limiter.peakThresholdVp, locale),
     ),
+    if (p.levelDb case final v?) l10n.presetSumLevel(formatOffset(context, v)),
+    if (p.delayMs case final v?) l10n.presetSumDelay(formatNumber(v, locale, decimals: 2)),
+    if (p.inverted case final v?) '${l10n.pvPolarity} ${v ? l10n.pvInverted : l10n.pvNormal}',
   ];
 }
+
+/// What the user chose to save as a preset.
+typedef PresetSaveChoice = ({
+  String name,
+  bool withPeq,
+  bool withFir,
+  bool withLevel,
+  bool withDelay,
+  bool withPolarity,
+});
 
 /// Picks a preset of the library (or of the open show) for one output.
 /// Returns the preset and whether to mute while the FIR loads.
 class SpeakerPresetLibraryDialog extends StatefulWidget {
-  const SpeakerPresetLibraryDialog({super.key, required this.controller, this.channelName});
+  const SpeakerPresetLibraryDialog({
+    super.key,
+    required this.controller,
+    this.channelName,
+    this.levelDb,
+  });
 
   final AppController controller;
 
   /// The output the preset is for; null: the library alone (settings),
   /// to look through and delete, without applying.
   final String? channelName;
+
+  /// The output's level now: a preset that raises it says so.
+  final double? levelDb;
 
   @override
   State<SpeakerPresetLibraryDialog> createState() => _SpeakerPresetLibraryDialogState();
@@ -319,6 +351,27 @@ class _SpeakerPresetLibraryDialogState extends State<SpeakerPresetLibraryDialog>
                       value: _muteFir,
                       onChanged: (v) => setState(() => _muteFir = v ?? true),
                       title: Text(l10n.firMuteDuring),
+                    ),
+                  if ((widget.levelDb, sel?.levelDb) case (final now?, final next?)
+                      when next > now + 0.05)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.s),
+                      child: Row(
+                        key: AppKeys.presetLevelRises,
+                        children: [
+                          Icon(Icons.warning_amber_rounded, size: 16, color: t.deviating),
+                          const SizedBox(width: AppSpace.s),
+                          Expanded(
+                            child: Text(
+                              l10n.presetLevelRises(
+                                formatOffset(context, now),
+                                formatOffset(context, next),
+                              ),
+                              style: AppText.body.copyWith(color: t.textPrimary),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   if (!manage && list.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.s),
@@ -435,11 +488,19 @@ class SpeakerPresetSaveDialog extends StatefulWidget {
     required this.channelName,
     required this.initialName,
     required this.firLoaded,
+    this.levelDb,
+    this.delayMs,
+    this.inverted,
   });
 
   final String channelName;
   final String initialName;
   final bool firLoaded;
+
+  /// Values of the output now; null while unknown.
+  final double? levelDb;
+  final double? delayMs;
+  final bool? inverted;
 
   @override
   State<SpeakerPresetSaveDialog> createState() => _SpeakerPresetSaveDialogState();
@@ -450,6 +511,12 @@ class _SpeakerPresetSaveDialogState extends State<SpeakerPresetSaveDialog> {
   bool _withPeq = false;
   late bool _withFir = widget.firLoaded;
 
+  // Delay and polarity that were set belong to the speaker (its ways); the
+  // level is more often a matter of the place.
+  bool _withLevel = false;
+  late bool _withDelay = (widget.delayMs ?? 0) > 0;
+  late bool _withPolarity = widget.inverted ?? false;
+
   @override
   void dispose() {
     _name.dispose();
@@ -459,13 +526,21 @@ class _SpeakerPresetSaveDialogState extends State<SpeakerPresetSaveDialog> {
   void _ok() {
     final n = _name.text.trim();
     if (n.isEmpty) return;
-    Navigator.pop(context, (name: n, withPeq: _withPeq, withFir: _withFir));
+    Navigator.pop(context, (
+      name: n,
+      withPeq: _withPeq,
+      withFir: _withFir,
+      withLevel: _withLevel,
+      withDelay: _withDelay,
+      withPolarity: _withPolarity,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
     return AppDialog(
       key: AppKeys.presetSaveDialog,
       title: Text(l10n.presetSaveTitle(widget.channelName)),
@@ -504,6 +579,47 @@ class _SpeakerPresetSaveDialogState extends State<SpeakerPresetSaveDialog> {
               onChanged: widget.firLoaded ? (v) => setState(() => _withFir = v ?? false) : null,
               title: Text(l10n.presetWithFir),
             ),
+            for (final (key, on, known, text, set) in [
+              (
+                AppKeys.presetSaveWithLevel,
+                _withLevel,
+                widget.levelDb != null,
+                l10n.presetWithLevel(formatOffset(context, widget.levelDb ?? 0)),
+                (bool v) => _withLevel = v,
+              ),
+              (
+                AppKeys.presetSaveWithDelay,
+                _withDelay,
+                widget.delayMs != null,
+                l10n.presetWithDelay(formatNumber(widget.delayMs ?? 0, locale, decimals: 2)),
+                (bool v) => _withDelay = v,
+              ),
+              (
+                AppKeys.presetSaveWithPolarity,
+                _withPolarity,
+                widget.inverted != null,
+                l10n.presetWithPolarity(
+                  (widget.inverted ?? false) ? l10n.pvInverted : l10n.pvNormal,
+                ),
+                (bool v) => _withPolarity = v,
+              ),
+            ])
+              CheckboxListTile(
+                key: key,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: on,
+                onChanged: known ? (v) => setState(() => set(v ?? false)) : null,
+                title: Row(
+                  children: [
+                    Flexible(child: Text(text)),
+                    if (key == AppKeys.presetSaveWithLevel) ...[
+                      const SizedBox(width: AppSpace.xs),
+                      InfoTip(l10n.presetStartValuesTip),
+                    ],
+                  ],
+                ),
+              ),
           ],
         ),
       ),

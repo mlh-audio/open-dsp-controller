@@ -7054,4 +7054,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get undoWhatEqAsFir => 'EQ als FIR';
+
+  @override
+  String presetWithLevel(String db) {
+    return 'Pegel mitnehmen ($db dB)';
+  }
+
+  @override
+  String presetWithDelay(String ms) {
+    return 'Delay mitnehmen ($ms ms)';
+  }
+
+  @override
+  String presetWithPolarity(String state) {
+    return 'Polarität mitnehmen ($state)';
+  }
+
+  @override
+  String get presetStartValuesTip =>
+      'Pegel, Delay und Polarität sind Startwerte: Beim Anwenden werden sie gesendet, danach bleiben sie frei für den Ort.';
+
+  @override
+  String presetSumLevel(String db) {
+    return 'Pegel $db dB';
+  }
+
+  @override
+  String presetSumDelay(String ms) {
+    return 'Delay $ms ms';
+  }
+
+  @override
+  String presetLevelRises(String now, String next) {
+    return 'Der Pegel steigt von $now auf $next dB.';
+  }
 }
