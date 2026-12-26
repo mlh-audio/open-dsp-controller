@@ -458,8 +458,8 @@ class _EqEditorState extends State<EqEditor> {
       ],
       child: _ChipBody(
         label: current ?? l10n.eqCompareNone,
-        selected: false,
-        icon: Icons.unfold_more,
+        selected: current != null,
+        icon: Icons.compare_arrows_rounded,
       ),
     );
   }
@@ -575,19 +575,20 @@ class _ChipBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     return Container(
-      constraints: const BoxConstraints(minHeight: 32),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      // One shape for every tool of the row (sheet ds2).
+      height: TouchLayout.of(context) ? 44 : 30,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: selected ? t.selectedFill : t.bgElevated,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: selected ? t.accent : t.borderHairline),
+        color: selected ? t.selectedFill : t.bgControl,
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        border: Border.all(color: selected ? t.accent : Colors.transparent),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 14, color: t.textSecondary),
-            const SizedBox(width: 6),
+            if (label.isNotEmpty) const SizedBox(width: 6),
           ],
           Text(
             label,
@@ -626,7 +627,7 @@ class _Chip extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.control),
         child: Opacity(
           opacity: onTap == null ? 0.5 : 1,
           child: _ChipBody(label: label, selected: selected),
@@ -714,7 +715,7 @@ class _BandStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        const minTile = 96.0;
+        const minTile = 76.0;
         final shown = slots ?? [for (var s = 0; s < filterSlotCount; s++) s];
         final fits = c.maxWidth / shown.length >= minTile;
         final tiles = [
@@ -730,32 +731,26 @@ class _BandStrip extends StatelessWidget {
               onToggle: (on) => onToggle(s, on),
             ),
         ];
-        if (fits) {
-          return IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, w) in tiles.indexed) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(child: w),
-                ],
+        Widget row(List<Widget> tiles) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, w) in tiles.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(child: w),
               ],
-            ),
-          );
-        }
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, w) in tiles.indexed) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  SizedBox(width: minTile, child: w),
-                ],
-              ],
-            ),
+            ],
           ),
+        );
+        if (fits) return row(tiles);
+        // Narrow (split view): two rows, so no band is out of sight.
+        final half = (tiles.length / 2).ceil();
+        return Column(
+          children: [
+            row(tiles.sublist(0, half)),
+            const SizedBox(height: 6),
+            row(tiles.sublist(half)),
+          ],
         );
       },
     );
@@ -815,7 +810,7 @@ class _BandTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.tile),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 8, 6, 10),
+          padding: const EdgeInsets.fromLTRB(8, 0, 0, 8),
           decoration: BoxDecoration(
             color: selected ? t.selectedFill : t.bgSurface,
             borderRadius: BorderRadius.circular(AppRadii.tile),
@@ -831,49 +826,69 @@ class _BandTile extends StatelessWidget {
               Row(
                 children: [
                   _SlotBadge(slot: slot, on: on, selected: selected),
-                  if (group != null) ...[
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.layers_outlined,
-                      key: AppKeys.eqGroupTag(slot),
-                      size: 14,
-                      color: t.group,
-                    ),
-                  ],
                   const Spacer(),
                   ExcludeSemantics(
-                    child: SizedBox(
-                      height: 24,
-                      child: FittedBox(
-                        child: Switch(
-                          key: AppKeys.eqBandSwitch(slot),
-                          value: on,
-                          onChanged: enabled && b != null ? onToggle : null,
+                    // The switch is drawn small; the finger has 44 pt.
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: enabled && b != null ? () => onToggle(!on) : null,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Center(
+                          child: SizedBox(
+                            height: 28,
+                            width: 38,
+                            child: FittedBox(
+                              child: Switch(
+                                key: AppKeys.eqBandSwitch(slot),
+                                value: on,
+                                onChanged: enabled && b != null ? onToggle : null,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
               ExcludeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      b == null ? '–' : l10n.bandType(slot, b.type, short: true),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.label.copyWith(color: t.textSecondary),
+                    Row(
+                      children: [
+                        if (group != null) ...[
+                          Icon(
+                            Icons.layers_outlined,
+                            key: AppKeys.eqGroupTag(slot),
+                            size: 14,
+                            color: t.group,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            b == null ? '–' : l10n.bandType(slot, b.type, short: true),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.label.copyWith(color: t.textSecondary),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      b == null ? '–' : formatHz(b.freqHz, locale),
-                      maxLines: 1,
-                      style: AppText.value.copyWith(
-                        color: dim,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        b == null ? '–' : formatHz(b.freqHz, locale),
+                        maxLines: 1,
+                        style: AppText.value.copyWith(
+                          color: dim,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
