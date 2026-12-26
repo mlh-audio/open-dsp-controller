@@ -8,6 +8,23 @@ tags start with that release.
 
 ## [Unreleased]
 
+### EQ curves match what the amp really does
+
+- The computed curves were compared with the filters both firmware emulators
+  set, for every filter type (not on hardware). Three were wrong and are
+  right now, within 0.2 dB from 40 Hz up:
+  - Shelves: the amp takes Q as the shelf slope, not as resonance. The curve
+    was off by 0.5 dB in common settings and by up to 6 dB with a high Q.
+  - Bessel 24 and 48 dB: the amp uses the 12 dB section two and four times.
+    The curve was off by up to 2 and 7 dB around the corner.
+  - First-order allpass: the phase was off by up to 11 degrees in the treble.
+  "EQ as FIR" uses the same curves and changes with them.
+- Shelf Q goes up to 1.25. Far above that a shelf rings without limit, so a
+  band that is turned into a shelf gets a lower Q first, and an active shelf
+  that rings is not sent.
+- All EQ fields offer the ranges the core checks: ±24 dB, 20 Hz to 20 kHz.
+  Some still said −30 to +15 dB and 10 Hz to 24 kHz.
+
 ### Polish: cut texts and small type
 
 - Overview: a level such as −12.0 broke into two lines while the row was narrow;

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/core/core.dart';
 
@@ -84,6 +86,42 @@ void main() {
       expect(() => limits.validateBand(nan, slot: highPassSlot), rejects);
       // Single-band writes still require Q > 0 everywhere.
       expect(() => limits.validate(const BandTarget(q: 0), slot: highPassSlot), rejects);
+    });
+  });
+
+  group('shelf Q', () {
+    const limits = FilterLimits();
+    const peak = FilterBand(type: 0, enabled: true, gainDb: 12, freqHz: 1000, q: 5);
+    const ringing = FilterBand(type: 1, enabled: true, gainDb: 12, freqHz: 1000, q: 5);
+
+    test('edits keep the Q of a shelf in the range where it does not ring', () {
+      expect(limits.edit(peak, 3, type: 2).q, 1.25);
+      expect(limits.edit(peak, 3, type: 5).q, 5);
+      expect(limits.edit(ringing, 3, gainDb: 6).q, 1.25);
+      expect(limits.edit(ringing, 3, enabled: true).q, 1.25);
+      expect(limits.edit(ringing, 3, freqHz: 900), isNot(limits.edit(ringing, 3)));
+      expect(limits.edit(ringing, 3, freqHz: 900).q, 5, reason: 'frequency only');
+      // Type 1 in a pass slot is a slope, not a shelf.
+      expect(limits.edit(ringing, highPassSlot, enabled: true).q, 5);
+      expect(limits.maxQFor(3, 1), 1.25);
+      expect(limits.maxQFor(lowPassSlot, 1), 20);
+    });
+
+    test('an active shelf that rings is refused, stored moderate values are not', () {
+      expect(() => limits.checkShelf(ringing, slot: 3), rejects);
+      limits
+        ..checkShelf(peak, slot: 3)
+        ..checkShelf(ringing, slot: highPassSlot)
+        ..checkShelf(
+          const FilterBand(type: 1, enabled: false, gainDb: 12, freqHz: 1000, q: 5),
+          slot: 3,
+        )
+        ..checkShelf(
+          const FilterBand(type: 1, enabled: true, gainDb: -6, freqHz: 1000, q: 4),
+          slot: 3,
+        );
+      final p = DeviceParameter.filterBand(0, ChannelIo.output, 3);
+      expect(() => const ParameterCommands().validateValue(p, ringing, Uint8List(2232)), rejects);
     });
   });
 

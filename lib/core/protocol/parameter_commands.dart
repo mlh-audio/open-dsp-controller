@@ -426,7 +426,11 @@ class ParameterCommands {
         // HP/LP slot, milestone 5) that a write leaves alone.
         final band = v as FilterBand;
         final target = bandDelta(p.decode(current) as FilterBand, band);
-        if (!target.isEmpty) filterLimits.validate(target, slot: p.index!);
+        if (!target.isEmpty) {
+          filterLimits
+            ..validate(target, slot: p.index!)
+            ..checkShelf(band, slot: p.index!);
+        }
       case _ when p.writePath == WritePath.singleCommand:
         // Builds the command once against an empty state, which runs the
         // encoder's own range checks.

@@ -34,6 +34,30 @@ void main() {
   group('delta planning', () {
     List<int> fns(List<Command> c) => c.map((x) => x.function).toList();
 
+    test('a shelf never gets a Q that is too high for its gain on the way', () {
+      List<int> plan(FilterBand from, BandTarget to) =>
+          fns(planBandDelta(channel: 0, io: ChannelIo.input, slot: 3, current: from, target: to));
+      const peak = FilterBand(type: 0, enabled: true, gainDb: 6, freqHz: 1000, q: 5);
+      const shelf = FilterBand(type: 1, enabled: true, gainDb: 0, freqHz: 1000, q: 1);
+      final type = FilterCommands.type(
+        channel: 0,
+        io: ChannelIo.input,
+        slot: 3,
+        rawType: 0,
+      ).function;
+      final q = FilterCommands.q(channel: 0, io: ChannelIo.input, slot: 3, q: 1).function;
+      final gain = FilterCommands.boost(
+        channel: 0,
+        io: ChannelIo.input,
+        slot: 3,
+        gainDb: 1,
+      ).function;
+      expect(plan(peak, const BandTarget(type: 1, q: 1.25)), [q, type]);
+      expect(plan(shelf, const BandTarget(type: 0, q: 5)), [type, q]);
+      expect(plan(shelf, const BandTarget(gainDb: 6, q: 0.5)), [q, gain]);
+      expect(plan(shelf, const BandTarget(gainDb: 6, q: 1.25)), [gain, q]);
+    });
+
     test('no commands when nothing differs', () {
       final c = planBandDelta(
         channel: 0,

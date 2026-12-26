@@ -957,16 +957,11 @@ class _GroupBandRow extends StatelessWidget {
     final b = groups.bandOf(g, slot);
     final state = groups.isBusy(g.id) ? ParameterSyncState.sending : ParameterSyncState.confirmed;
     final name = '${g.name} ${l10n.filterBand(slot)}';
+    const lim = FilterLimits();
     void set({bool? on, int? type, double? f, double? gain, double? q}) => groups.setBand(
       g.id,
       slot,
-      FilterBand(
-        type: type ?? b.type,
-        enabled: on ?? b.enabled,
-        gainDb: gain ?? b.gainDb,
-        freqHz: f ?? b.freqHz,
-        q: q ?? b.q,
-      ),
+      lim.edit(b, slot, enabled: on, type: type, freqHz: f, gainDb: gain, q: q),
     );
     final label = AppText.body.copyWith(color: t.textSecondary);
     Widget well(Widget child, double w) => Container(
@@ -1041,8 +1036,8 @@ class _GroupBandRow extends StatelessWidget {
           value: b.freqHz,
           unit: 'Hz',
           decimals: b.freqHz < 100 ? 1 : 0,
-          min: 10,
-          max: 24000,
+          min: lim.minFreqHz,
+          max: lim.maxFreqHz,
           state: state,
           enabled: b.enabled,
           onSubmitted: (v) => set(f: v),
@@ -1060,8 +1055,8 @@ class _GroupBandRow extends StatelessWidget {
           semanticLabel: '$name ${l10n.eqGain}',
           value: b.gainDb,
           unit: 'dB',
-          min: -30,
-          max: 15,
+          min: lim.minGainDb,
+          max: lim.maxGainDb,
           dragStep: 0.5,
           state: state,
           enabled: b.enabled,
@@ -1080,8 +1075,8 @@ class _GroupBandRow extends StatelessWidget {
           semanticLabel: '$name ${l10n.eqQ}',
           value: b.q,
           decimals: 2,
-          min: 0.1,
-          max: 20,
+          min: lim.minQ,
+          max: lim.maxQFor(slot, b.type),
           dragStep: 0.05,
           state: state,
           enabled: b.enabled,

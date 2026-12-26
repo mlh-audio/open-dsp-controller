@@ -1,4 +1,5 @@
 import '../model/filter_band.dart';
+import '../model/filter_response.dart';
 import '../model/float32.dart';
 import '../model/sd_v118.dart';
 import '../model/validation.dart';
@@ -45,6 +46,10 @@ class GroupResult {
 /// If the band gets switched on, its values are written first and the type
 /// last; if it gets switched off, the type is written first. That way a band
 /// is never briefly active with stale values.
+///
+/// A shelf rings if its Q is too high for its gain ([FilterDesign.shelfQ]),
+/// so a band that turns into a shelf also gets its values first, and Q goes
+/// before the gain when it gets lower.
 List<Command> planBandDelta({
   required int channel,
   required ChannelIo io,
@@ -53,6 +58,7 @@ List<Command> planBandDelta({
   required BandTarget target,
 }) {
   final params = <Command>[];
+  bool shelf(int type) => peqSlots.contains(slot) && (PeqType.fromCode(type)?.isShelf ?? false);
   final gain = target.gainDb;
   final freq = target.freqHz;
   final gainChanged = gain != null && toFloat32(gain) != toFloat32(current.gainDb);
@@ -68,7 +74,8 @@ List<Command> planBandDelta({
   }
   final q = target.q;
   if (q != null && toFloat32(q) != toFloat32(current.q)) {
-    params.add(FilterCommands.q(channel: channel, io: io, slot: slot, q: q));
+    final cmd = FilterCommands.q(channel: channel, io: io, slot: slot, q: q);
+    q < current.q && shelf(target.type ?? current.type) ? params.insert(0, cmd) : params.add(cmd);
   }
 
   final rawType = encodeFilterType(
@@ -78,7 +85,8 @@ List<Command> planBandDelta({
   if (rawType == current.rawType) return params;
   final typeCmd = FilterCommands.type(channel: channel, io: io, slot: slot, rawType: rawType);
   final turningOn = rawType >= 0 && !current.enabled;
-  return turningOn ? [...params, typeCmd] : [typeCmd, ...params];
+  final toShelf = rawType >= 0 && shelf(rawType) && !shelf(current.type);
+  return turningOn || toShelf ? [...params, typeCmd] : [typeCmd, ...params];
 }
 
 /// Verified, non-destructive filter writes.

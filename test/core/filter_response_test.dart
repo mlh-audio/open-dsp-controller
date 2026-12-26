@@ -74,33 +74,53 @@ void main() {
     }
   });
 
-  test('Bessel: phase-matched poles (reference values from numpy roots)', () {
-    final p2 = FilterDesign.besselPoles(2);
-    expect(p2.single.$1, closeTo(-math.sqrt(3) / 2, 1e-9));
-    expect(p2.single.$2, closeTo(0.5, 1e-9));
-    expect(FilterDesign.besselPoles(4), hasLength(2));
-    expect(FilterDesign.besselPoles(8), hasLength(4));
-    expect(
-      phaseDeg(FilterDesign.pass(PassType.be12, 1000, highPass: false), 1000),
-      closeTo(-90, 0.1),
-    );
-    expect(
-      phaseDeg(FilterDesign.pass(PassType.be12, 1000, highPass: true), 1000),
-      closeTo(90, 0.1),
-    );
-    // Analog prototype phase at the corner: order 4 −178.15°, order 8
-    // −350.24° (wrapped +9.76°); the bilinear transform keeps it exactly.
-    expect(
-      phaseDeg(FilterDesign.pass(PassType.be24, 300, highPass: false), 300),
-      closeTo(-178.15, 0.05),
-    );
-    expect(
-      phaseDeg(FilterDesign.pass(PassType.be48, 300, highPass: false), 300),
-      closeTo(9.76, 0.05),
-    );
+  test('Bessel: 24 and 48 dB are the 12 dB section two and four times', () {
+    expect(FilterDesign.besselPole.$1, closeTo(-math.sqrt(3) / 2, 1e-9));
+    expect(FilterDesign.besselPole.$2, closeTo(0.5, 1e-9));
+    for (final hp in [false, true]) {
+      List<Biquad> pass(PassType t) => FilterDesign.pass(t, 1000, highPass: hp);
+      expect(phaseDeg(pass(PassType.be12), 1000), closeTo(hp ? 90 : -90, 0.1));
+      // One section: 1/√3 at the corner.
+      expect(magDb(pass(PassType.be12), 1000), closeTo(-4.77, 0.01));
+      for (final hz in [300.0, 1000.0, 2500.0]) {
+        final one = magDb(pass(PassType.be12), hz);
+        expect(magDb(pass(PassType.be24), hz), closeTo(2 * one, 1e-6));
+        expect(magDb(pass(PassType.be48), hz), closeTo(4 * one, 1e-6));
+      }
+    }
     for (final t in [PassType.be12, PassType.be24, PassType.be48]) {
       expect(magDb(FilterDesign.pass(t, 1000, highPass: false), 20), closeTo(0, 0.01));
     }
+  });
+
+  test('shelf: the Q field is the shelf slope', () {
+    // S = 1 is Q 0.707 whatever the gain.
+    for (final g in [-24.0, -6.0, 3.0, 24.0]) {
+      expect(FilterDesign.shelfQ(g, 1), closeTo(math.sqrt1_2, 1e-12));
+    }
+    // 1/Q² = (A + 1/A)(1/S − 1) + 2, worked out by hand for +12 dB
+    // (A = 1.99526, A + 1/A = 2.49645).
+    expect(FilterDesign.shelfQ(12, 0.5), closeTo(0.47155, 1e-4));
+    expect(FilterDesign.shelfQ(12, 1.25), closeTo(0.81624, 1e-4));
+    // At 0 dB, Q² = S / 2.
+    expect(FilterDesign.shelfQ(0, 0.7), closeTo(math.sqrt(0.35), 1e-12));
+    // Within the app's range a shelf never rings, whatever the gain.
+    const lim = FilterLimits();
+    for (var g = lim.minGainDb; g <= lim.maxGainDb; g += 1) {
+      expect(FilterDesign.shelfQ(g, lim.maxShelfQ), lessThan(1));
+    }
+    // Far above it the resonance has no limit; the firmwares go on with
+    // the absolute value beyond that point.
+    expect(FilterDesign.shelfQ(24, 1.896), greaterThan(10));
+    expect(FilterDesign.shelfQ(24, 4), closeTo(0.92, 0.01));
+    expect(FilterDesign.biquads(band(PeqType.lowShelf.code, 1000, gain: 6, q: 0), 2), isEmpty);
+  });
+
+  test('first-order allpass: pole at exp(−w0), phase slightly off −90° in the treble', () {
+    double at(double f) => phaseDeg([FilterDesign.peq(PeqType.allpass1, f, 0, 1)], f);
+    expect(at(100), closeTo(-90, 0.1));
+    expect(at(1000), closeTo(-90.1, 0.1));
+    expect(at(8000), closeTo(-100.5, 0.5));
   });
 
   test('parametric types', () {
@@ -117,7 +137,7 @@ void main() {
         expect(magDb(peq(t, 1000, q: 0.7), hz), closeTo(0, 1e-6), reason: '$t');
       }
     }
-    expect(phaseDeg(peq(PeqType.allpass1, 1000), 1000), closeTo(-90, 0.1));
+    expect(phaseDeg(peq(PeqType.allpass1, 1000), 1000), closeTo(-90, 0.2));
     expect(phaseDeg(peq(PeqType.allpass2, 1000, q: 0.7), 1000).abs(), closeTo(180, 0.1));
     expect(magDb(peq(PeqType.genericLow, 1000, q: 0.707), 1000), closeTo(-3.01, 0.05));
     expect(
