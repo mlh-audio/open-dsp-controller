@@ -8,6 +8,15 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Phase over the EQ curve
+
+- Crossover and PEQ pages of the outputs: "Show phase" draws the phase of the
+  curve over it, with its own axis (±180°) on the right. The read-out under the
+  mouse names it too. The setting holds for all channels while the app runs.
+- It is the phase of the drawn filters alone, without delay, polarity and FIR.
+  The phase of the whole path keeps its own view.
+- Computed, not measured.
+
 ### Sources, backup switch and parallel outputs
 
 - Newer platform: the connections offered follow the interface digit of the

@@ -261,6 +261,17 @@ class EqWorkbench extends ChangeNotifier {
     });
   }
 
+  /// The phase is drawn over the level curve on the output pages (a view
+  /// setting for all channels, kept while the app runs).
+  bool get phaseOverlay => _phaseOverlay;
+  bool _phaseOverlay = false;
+
+  void setPhaseOverlay(bool on) {
+    if (on == _phaseOverlay) return;
+    _phaseOverlay = on;
+    notifyListeners();
+  }
+
   // -- Compare (crossover view) --------------------------------------------
 
   final Map<EqChannel, EqChannel> _compare = {};

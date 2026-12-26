@@ -29,6 +29,9 @@ class EqGeometry {
   static const double top = 10;
   static const double bottom = 22;
 
+  /// Padding with room for the phase axis on the right.
+  static const EdgeInsets phasePadding = EdgeInsets.fromLTRB(left, top, 40, bottom);
+
   final Size size;
   final double fMin;
   final double fMax;
@@ -133,6 +136,7 @@ class EqGraph extends StatefulWidget {
     this.backdrop,
     this.backdropDashed = false,
     this.dbTop,
+    this.phase,
   });
 
   /// Slots with handles and faint single curves; null = all ten. The
@@ -150,6 +154,10 @@ class EqGraph extends StatefulWidget {
 
   /// Top of the dB axis (default +[dbRange]).
   final double? dbTop;
+
+  /// Phase drawn over the level curves, with its own axis (±180°) on the
+  /// right; null = no phase and no axis.
+  final FrequencyResponse? phase;
 
   /// Slots owned by the channel's group: their handles get the group colour.
   final Set<int> groupSlots;
@@ -181,6 +189,9 @@ class EqGraph extends StatefulWidget {
   State<EqGraph> createState() => _EqGraphState();
 }
 
+EdgeInsets _paddingFor(FrequencyResponse? phase) =>
+    phase == null ? const EqGeometry(Size.zero).padding : EqGeometry.phasePadding;
+
 class _EqGraphState extends State<EqGraph> {
   static const FilterLimits _limits = FilterLimits();
 
@@ -195,6 +206,7 @@ class _EqGraphState extends State<EqGraph> {
     fMax: widget.fMax,
     dbRange: widget.dbRange,
     dbTop: widget.dbTop,
+    padding: _paddingFor(widget.phase),
   );
 
   bool _shown(int s) => widget.slots?.contains(s) ?? true;
@@ -380,13 +392,14 @@ class _EqGraphState extends State<EqGraph> {
                               backdrop: widget.backdrop,
                               backdropDashed: widget.backdropDashed,
                               dbTop: widget.dbTop,
+                              phase: widget.phase,
                             ),
                           ),
                         ),
                       ),
                       if (hoverText != null)
                         Positioned(
-                          right: EqGeometry.right + 6,
+                          right: _paddingFor(widget.phase).right + 6,
                           top: EqGeometry.top + 4,
                           child: _CursorChip(text: hoverText),
                         ),
@@ -475,6 +488,7 @@ void _text(
   Color c, {
   bool center = false,
   bool right = false,
+  bool middle = false,
   double? endAt,
 }) {
   final tp = TextPainter(
@@ -490,6 +504,7 @@ void _text(
   )..layout();
   var o = at;
   if (center) o = Offset(at.dx - tp.width / 2, at.dy);
+  if (middle) o = Offset(at.dx, at.dy - tp.height / 2);
   if (right) o = Offset(at.dx - tp.width, at.dy - tp.height / 2);
   if (endAt != null) o = Offset(endAt - tp.width, at.dy);
   tp.paint(canvas, o);
@@ -533,6 +548,48 @@ void _dashed(Canvas canvas, Path path, Paint paint) {
   }
 }
 
+const List<double> _phaseTicks = [-180, -90, 0, 90, 180];
+
+String _phaseLabel(double deg) {
+  final n = deg.round();
+  return n > 0 ? '+$n°' : (n < 0 ? '\u2212${-n}°' : '0°');
+}
+
+/// −180° at the bottom of [plot], +180° at the top.
+double _phaseY(Rect plot, double deg) => plot.bottom - (deg + 180) / 360 * plot.height;
+
+/// The phase of [r] over the full height of the plot. It is wrapped to
+/// ±180°: the line breaks where it jumps.
+void _wrappedPhase(
+  Canvas canvas,
+  EqGeometry g,
+  FrequencyResponse r,
+  Paint paint, {
+  bool dashed = false,
+}) {
+  Path? path;
+  double? prev;
+  void flush() {
+    if (path == null) return;
+    dashed ? _dashed(canvas, path, paint) : canvas.drawPath(path, paint);
+  }
+
+  for (var i = 0; i < r.freqs.length; i++) {
+    final f = r.freqs[i];
+    if (f < g.fMin * 0.98 || f > g.fMax * 1.02) continue;
+    final v = r.phaseDeg[i];
+    final o = Offset(g.xOf(f), _phaseY(g.plot, v));
+    if (path == null || (prev != null && (v - prev).abs() > 180)) {
+      flush();
+      path = Path()..moveTo(o.dx, o.dy);
+    } else {
+      path.lineTo(o.dx, o.dy);
+    }
+    prev = v;
+  }
+  flush();
+}
+
 /// Paints the magnitude graph. Repaints only when its inputs change.
 class EqGraphPainter extends CustomPainter {
   EqGraphPainter({
@@ -555,8 +612,10 @@ class EqGraphPainter extends CustomPainter {
     this.backdrop,
     this.backdropDashed = false,
     this.dbTop,
+    this.phase,
   });
 
+  final FrequencyResponse? phase;
   final Set<int> groupSlots;
   final FrequencyResponse? compare;
   final double compareLevelDb;
@@ -581,7 +640,14 @@ class EqGraphPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = tokens;
-    final g = EqGeometry(size, fMin: fMin, fMax: fMax, dbRange: dbRange, dbTop: dbTop);
+    final g = EqGeometry(
+      size,
+      fMin: fMin,
+      fMax: fMax,
+      dbRange: dbRange,
+      dbTop: dbTop,
+      padding: _paddingFor(phase),
+    );
     final p = g.plot;
     bool shown(int s) => slots?.contains(s) ?? true;
     canvas.drawRRect(
@@ -606,6 +672,13 @@ class EqGraphPainter extends CustomPainter {
       _text(canvas, label, Offset(p.left - 6, y), t.textTertiary, right: true);
     }
     _paintUnit(canvas, p, 'dB', t);
+    if (phase != null) {
+      for (final deg in _phaseTicks) {
+        final y = _phaseY(p, deg);
+        canvas.drawLine(Offset(p.right, y), Offset(p.right + 4, y), Paint()..color = t.phase);
+        _text(canvas, _phaseLabel(deg), Offset(p.right + 7, y), t.phase, middle: true);
+      }
+    }
     canvas.restore();
 
     canvas.save();
@@ -687,6 +760,19 @@ class EqGraphPainter extends CustomPainter {
       } else {
         canvas.drawPath(path, paint);
       }
+    }
+
+    final ph = phase;
+    if (ph != null) {
+      _wrappedPhase(
+        canvas,
+        g,
+        ph,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = t.phase,
+      );
     }
 
     // Total: one accent line (design v4: no fill under it, no glow).
@@ -802,6 +888,7 @@ class EqGraphPainter extends CustomPainter {
       !identical(old.backdrop, backdrop) ||
       old.backdropDashed != backdropDashed ||
       old.dbTop != dbTop ||
+      !identical(old.phase, phase) ||
       !setEquals(old.slots, slots) ||
       old.tokens != tokens;
 
@@ -934,16 +1021,14 @@ class _PhasePainter extends CustomPainter {
     } else {
       lo = -180;
       hi = 180;
-      ticks = const [-180, -90, 0, 90, 180];
+      ticks = _phaseTicks;
     }
     double yOf(double v) => p.bottom - (v - lo) / (hi - lo) * p.height;
     for (final v in ticks) {
       final y = yOf(v);
       canvas.drawLine(Offset(p.left, y), Offset(p.right, y), Paint()..color = t.borderHairline);
       final n = v.round();
-      final text = groupDelay
-          ? (v == hi ? '$n ms' : '$n')
-          : (n > 0 ? '+$n°' : (n < 0 ? '\u2212${-n}°' : '0°'));
+      final text = groupDelay ? (v == hi ? '$n ms' : '$n') : _phaseLabel(v);
       _text(canvas, text, Offset(p.left - 6, y), t.textTertiary, right: true);
     }
     canvas.save();
@@ -954,28 +1039,7 @@ class _PhasePainter extends CustomPainter {
         dashed ? _dashed(canvas, path, paint) : canvas.drawPath(path, paint);
         return;
       }
-      // Phase is wrapped: break the line where it jumps.
-      Path? path;
-      double? prev;
-      void flush() {
-        if (path == null) return;
-        dashed ? _dashed(canvas, path, paint) : canvas.drawPath(path, paint);
-      }
-
-      for (var i = 0; i < r.freqs.length; i++) {
-        final f = r.freqs[i];
-        if (f < fMin * 0.98 || f > fMax * 1.02) continue;
-        final v = r.phaseDeg[i];
-        final o = Offset(g.xOf(f), yOf(v));
-        if (path == null || (prev != null && (v - prev).abs() > 180)) {
-          flush();
-          path = Path()..moveTo(o.dx, o.dy);
-        } else {
-          path.lineTo(o.dx, o.dy);
-        }
-        prev = v;
-      }
-      flush();
+      _wrappedPhase(canvas, g, r, paint, dashed: dashed);
     }
 
     final cmp = compare;

@@ -479,9 +479,12 @@ class FrequencyResponse {
   /// Magnitude at [hz], interpolated on the log grid.
   double magnitudeAt(double hz) => _interp(magnitudeDb, hz);
   double groupDelayAt(double hz) => _interp(groupDelayMs, hz);
-  double phaseAt(double hz) => _interp(phaseDeg, hz);
 
-  double _interp(Float64List v, double hz) {
+  /// Phase at [hz], −180..180°; between two grid points the short way
+  /// around, also across the wrap.
+  double phaseAt(double hz) => _wrapDeg(_interp(phaseDeg, hz, wrapped: true));
+
+  double _interp(Float64List v, double hz, {bool wrapped = false}) {
     final f = freqs;
     if (hz <= f.first) return v.first;
     if (hz >= f.last) return v.last;
@@ -495,7 +498,8 @@ class FrequencyResponse {
       }
     }
     final t = (math.log(hz) - math.log(f[lo])) / (math.log(f[hi]) - math.log(f[lo]));
-    return v[lo] + (v[hi] - v[lo]) * t;
+    final step = v[hi] - v[lo];
+    return v[lo] + (wrapped ? _wrapDeg(step) : step) * t;
   }
 }
 

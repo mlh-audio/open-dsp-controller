@@ -249,6 +249,7 @@ abstract final class AppKeys {
   static const eqAbHint = ValueKey('eq_ab_hint');
   static const eqCopy = ValueKey('btn_eq_copy');
   static const eqPaste = ValueKey('btn_eq_paste');
+  static const eqPhaseOverlay = ValueKey('btn_eq_phase_overlay');
   static const eqAsFir = ValueKey('btn_eq_as_fir');
   static const eqAsFirDialog = ValueKey('eq_as_fir_dialog');
   static const eqAsFirPhase = ValueKey('eq_as_fir_phase');

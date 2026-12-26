@@ -615,6 +615,23 @@ void main() {
     );
 
     testApp(
+      'workspace eq phase overlay $tag',
+      (h) async {
+        // The phase of the crossover curve over it, axis on the right.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.tap(find.byKey(AppKeys.eqPhaseOverlay));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_phase_overlay_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace eq phase $tag',
       (h) async {
         // Phase of the whole path, Top L dashed, marker at the crossover (mac_42b).

@@ -16,6 +16,14 @@ FilterBand band(int type, double f, {double gain = 0, double q = 0.707, bool on 
     FilterBand(type: type, enabled: on, gainDb: gain, freqHz: f, q: q);
 
 void main() {
+  test('phase between two grid points does not run through zero at the ±180° wrap', () {
+    // 1 ms of delay passes 180° at 500 Hz.
+    final r = FrequencyResponse.of(const [], delayMs: 1);
+    for (var f = 490.0; f <= 510; f += 0.5) {
+      expect(r.phaseAt(f).abs(), greaterThan(175), reason: '$f Hz');
+    }
+  });
+
   test('type tables follow the documented codes', () {
     expect(PassType.values.map((t) => t.code), List.generate(11, (i) => i));
     expect(PeqType.values.map((t) => t.code), List.generate(11, (i) => i));
