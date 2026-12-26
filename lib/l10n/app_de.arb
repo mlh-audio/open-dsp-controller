@@ -1860,5 +1860,8 @@
   "settingsShowsImported": "{count, plural, =0{Keine neuen Shows} =1{1 Show importiert} other{{count} Shows importiert}}",
   "settingsShowsUnreadable": "{count, plural, =1{1 Show war nicht lesbar} other{{count} Shows waren nicht lesbar}}",
   "settingsShowsBadFile": "Das ist keine Datei mit allen Shows.",
-  "limiterReducingShort": "Limiter · {value}"
+  "limiterReducingShort": "Limiter · {value}",
+  "eqPhaseOverlay": "Phase zeigen",
+  "eqPhaseOverlayTip": "Zeichnet die Phase dieser Kurve darüber, ±180° rechts. Ohne Delay, Polarität und FIR; den ganzen Weg zeigt „Phase“.",
+  "legendPhase": "Phase (rechte Achse)"
 }

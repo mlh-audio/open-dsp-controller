@@ -35,6 +35,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.onAccent,
     required this.group,
     required this.crossover,
+    required this.phase,
     required this.ok,
     required this.deviating,
     required this.error,
@@ -101,6 +102,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Groups have no colour of their own in v4 (neutral label): text2.
   final Color group;
   final Color crossover;
+
+  /// Phase curve over a level curve, and its axis on the right.
+  final Color phase;
   final Color ok;
 
   /// `warn`: deviating, warning, limiter acting.
@@ -147,6 +151,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     onAccent: Color(0xFF1C1C1E),
     group: Color(0xFFA3A3A9),
     crossover: Color(0xFFC7C7CC),
+    phase: Color(0xFF45B5BD),
     ok: Color(0xFF41B36A),
     deviating: Color(0xFFE2A23B),
     error: Color(0xFFE5554D),
@@ -178,6 +183,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     onAccent: Color(0xFFFFFFFF),
     group: Color(0xFF5B5B61),
     crossover: Color(0xFF48484D),
+    phase: Color(0xFF0B7780),
     ok: Color(0xFF248A47),
     deviating: Color(0xFFB86A0B),
     error: Color(0xFFC8322B),

@@ -292,6 +292,49 @@ void main() {
       expect(r.total.magnitudeAt(3150), closeTo(r.fir!.magnitudeAt(3150), 1e-9));
     });
 
+    testApp('phase overlay: right axis, read-out, kept across pages; nothing written', (h) async {
+      await openPeq(h);
+      EqGraph graph() => h.tester.widget<EqGraph>(find.byKey(AppKeys.eqGraph));
+      expect(graph().phase, isNull, reason: 'off by default');
+      await h.tap(find.byKey(AppKeys.eqPhaseOverlay));
+      final d = h.device(host);
+      final peq = h.controller.eq.partial(d, ChannelIo.output, top, peqSlots.toSet());
+      expect(graph().phase, same(peq.total), reason: 'phase of the drawn curve');
+      expect(find.text('Phase (right axis)'), findsOneWidget);
+
+      // The handles keep working on the narrower plot.
+      final box = h.tester.getRect(find.byKey(AppKeys.eqGraph));
+      final at =
+          box.topLeft +
+          EqGeometry(
+            box.size,
+            padding: EqGeometry.phasePadding,
+          ).handle(2, d.value(band(2)) as FilterBand, peq);
+      final mouse = TestPointer(3, PointerDeviceKind.mouse);
+      await h.tester.sendEventToBinding(mouse.hover(at));
+      await h.tester.pump();
+      final chip = find.descendant(
+        of: find.byKey(AppKeys.eqCursor),
+        matching: find.textContaining('°'),
+      );
+      expect(chip, findsOneWidget);
+      await h.tester.tapAt(at);
+      await h.settle(const Duration(milliseconds: 400));
+      expect(graph().selected, 2);
+      expect(h.demo.amp(host).applied, isEmpty, reason: 'display only');
+
+      // The crossover page shows the phase of its own curve.
+      await h.tap(find.byKey(AppKeys.block('hplp')));
+      final xo = h.controller.eq.partial(d, ChannelIo.output, top, {highPassSlot, lowPassSlot});
+      expect(graph().phase, same(xo.total));
+      await h.tap(find.byKey(AppKeys.eqPhaseOverlay));
+      expect(graph().phase, isNull);
+
+      // Only in the response view: the phase view has its own graph.
+      await h.tap(find.byKey(AppKeys.eqViewPhase));
+      expect(find.byKey(AppKeys.eqPhaseOverlay), findsNothing);
+    });
+
     testApp('the computed response is cached: rebuilds do not recompute', (h) async {
       await openPeq(h);
       final eq = h.controller.eq;
@@ -449,6 +492,7 @@ void main() {
       );
       expect(find.byKey(AppKeys.eqPeqTable), findsOneWidget);
       expect(find.byKey(AppKeys.eqViewPhase), findsNothing, reason: 'inputs: no phase view');
+      expect(find.byKey(AppKeys.eqPhaseOverlay), findsNothing);
       expect(find.byKey(AppKeys.eqPassCard(highPassSlot)), findsNothing);
       await h.tester.ensureVisible(find.byKey(AppKeys.eqBandSwitch(4)));
       await h.tap(find.byKey(AppKeys.eqBandSwitch(4)));

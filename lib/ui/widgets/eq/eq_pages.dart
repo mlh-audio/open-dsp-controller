@@ -345,6 +345,7 @@ extension _EqPages on _EqEditorState {
           l10n.xoSummary(one(c.readBack[highPassSlot]), one(c.readBack[lowPassSlot])),
           [
             if (out != null) _viewSeg(context),
+            if (out != null && response) _phaseChip(context),
             if (response)
               _ChipBody(label: l10n.xoRange, selected: false, icon: Icons.unfold_more)
             else
@@ -363,6 +364,7 @@ extension _EqPages on _EqEditorState {
                     (t.accent, _Line.solid, c.name),
                     ..._compareLegend(context, out.cmpShort, cmp?.sum != null),
                     (t.textTertiary, _Line.faint, l10n.legendWholePath(c.name)),
+                    if (_phaseOf(xo) != null) (t.phase, _Line.solid, l10n.legendPhase),
                   ]),
           ),
           const SizedBox(height: AppSpace.xs),
@@ -379,6 +381,7 @@ extension _EqPages on _EqEditorState {
             height: height,
             slots: _passSlots,
             backdrop: whole,
+            phase: _phaseOf(xo),
             compare: cmp?.other.total,
             compareLevelDb: cmp?.otherLevelDb ?? 0,
             sum: cmp?.sum,
@@ -387,8 +390,7 @@ extension _EqPages on _EqEditorState {
               c.name,
               l10n.xoSummary(one(c.readBack[highPassSlot]), one(c.readBack[lowPassSlot])),
             ),
-            formatCursor: (hz, db) =>
-                '${formatHz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
+            formatCursor: (hz, db) => _cursorText(locale, hz, db, _phaseOf(xo)),
             callbacks: _callbacks,
           ),
           _footnote(context, touch ? l10n.xoGesturesTouch : l10n.xoGestures),
@@ -499,6 +501,7 @@ extension _EqPages on _EqEditorState {
       children: [
         _header(context, l10n.peqTitle, l10n.eqActiveBands(active), [
           if (out != null) _viewSeg(context),
+          if (out != null && response) _phaseChip(context),
           if (!response)
             _viewRange(context, out.path, cmp?.other)
           else
@@ -647,6 +650,7 @@ extension _EqPages on _EqEditorState {
                       (t.group, _Line.dotted, l10n.legendGroupBands(group.name)),
                     ..._compareLegend(context, out.cmpShort, cmp?.sum != null),
                     (t.textTertiary, _Line.dashed, l10n.legendCrossoverOwnPage),
+                    if (_phaseOf(peq) != null) (t.phase, _Line.solid, l10n.legendPhase),
                   ]),
           ),
           const SizedBox(height: AppSpace.xs),
@@ -663,14 +667,14 @@ extension _EqPages on _EqEditorState {
             slots: peqSet,
             backdrop: xo.total,
             backdropDashed: true,
+            phase: _phaseOf(peq),
             compare: cmp?.other.total,
             compareLevelDb: cmp?.otherLevelDb ?? 0,
             sum: cmp?.sum,
             enabled: _canWrite,
             groupSlots: owned,
             semanticLabel: l10n.eqGraphSemantics(c.name, active),
-            formatCursor: (hz, db) =>
-                '${formatHz(hz, locale)} · ${formatNumber(db, locale, decimals: 1)} dB',
+            formatCursor: (hz, db) => _cursorText(locale, hz, db, _phaseOf(peq)),
             callbacks: _callbacks,
           ),
           _footnote(context, touch ? l10n.peqGesturesTouch : l10n.peqGestures),
@@ -788,6 +792,29 @@ extension _EqPages on _EqEditorState {
       ],
     );
   }
+
+  /// Shows the phase of the drawn curve over it (outputs only: on an input
+  /// it would shift every output the same way, DECISIONS 3b).
+  Widget _phaseChip(BuildContext context) {
+    final l10n = context.l10n;
+    final eq = widget.controller.eq;
+    return _Chip(
+      key: AppKeys.eqPhaseOverlay,
+      label: l10n.eqPhaseOverlay,
+      tooltip: l10n.eqPhaseOverlayTip,
+      selected: eq.phaseOverlay,
+      onTap: () => eq.setPhaseOverlay(!eq.phaseOverlay),
+    );
+  }
+
+  FrequencyResponse? _phaseOf(ChannelEqResponse r) =>
+      _isOut && widget.controller.eq.phaseOverlay ? r.total : null;
+
+  String _cursorText(String locale, double hz, double db, FrequencyResponse? phase) => [
+    formatHz(hz, locale),
+    '${formatNumber(db, locale, decimals: 1)} dB',
+    if (phase != null) '${formatNumber(phase.phaseAt(hz), locale, decimals: 0)}°',
+  ].join(' · ');
 
   /// The value range of the phase / delay views (display only).
   Widget _viewRange(BuildContext context, OutputPath path, OutputPath? other) {

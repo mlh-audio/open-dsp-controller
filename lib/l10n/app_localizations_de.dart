@@ -7319,4 +7319,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String limiterReducingShort(String value) {
     return 'Limiter · $value';
   }
+
+  @override
+  String get eqPhaseOverlay => 'Phase zeigen';
+
+  @override
+  String get eqPhaseOverlayTip =>
+      'Zeichnet die Phase dieser Kurve darüber, ±180° rechts. Ohne Delay, Polarität und FIR; den ganzen Weg zeigt „Phase“.';
+
+  @override
+  String get legendPhase => 'Phase (rechte Achse)';
 }

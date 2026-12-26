@@ -11259,6 +11259,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Limiter · {value}'**
   String limiterReducingShort(String value);
+
+  /// No description provided for @eqPhaseOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Show phase'**
+  String get eqPhaseOverlay;
+
+  /// No description provided for @eqPhaseOverlayTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Draws the phase of this curve over it, ±180° on the right. Without delay, polarity and FIR; the whole path is under Phase.'**
+  String get eqPhaseOverlayTip;
+
+  /// No description provided for @legendPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase (right axis)'**
+  String get legendPhase;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

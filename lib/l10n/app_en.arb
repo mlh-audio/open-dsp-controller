@@ -5482,5 +5482,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "eqPhaseOverlay": "Show phase",
+  "eqPhaseOverlayTip": "Draws the phase of this curve over it, ±180° on the right. Without delay, polarity and FIR; the whole path is under Phase.",
+  "legendPhase": "Phase (right axis)"
 }
