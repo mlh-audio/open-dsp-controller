@@ -393,7 +393,7 @@ class BlockChainRow extends StatelessWidget {
 
     return Container(
       key: AppKeys.chainStrip,
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
       child: LayoutBuilder(
         builder: (context, c) {
           final fit = ((c.maxWidth + gap) / (minTile + gap)).floor().clamp(1, blocks.length);
@@ -412,7 +412,7 @@ class BlockChainRow extends StatelessWidget {
           final perRow = (blocks.length / rows).ceil();
           final width = (c.maxWidth - (perRow - 1) * gap) / perRow;
           return Wrap(
-            runSpacing: AppSpace.s,
+            runSpacing: AppSpace.xs,
             children: [
               for (final (i, b) in blocks.indexed) ...[
                 SizedBox(width: width, child: tile(b)),
@@ -559,7 +559,7 @@ class BlockTile extends StatelessWidget {
   final bool junction;
 
   /// Room for the title and two short summary lines.
-  static const double height = 58;
+  static const double height = 50;
 
   @override
   Widget build(BuildContext context) {

@@ -304,6 +304,13 @@ class GroupMuteM extends StatelessWidget {
     final mixed = muted == null;
     final state = on ? l10n.valueOn : (mixed ? l10n.groupMuteMixed : l10n.valueOff);
     final radius = BorderRadius.circular(AppRadii.control);
+    final rest = mixed
+        ? t.textPrimary
+        : (enabled ? t.textSecondary : t.textSecondary.withValues(alpha: 0.5));
+    Widget letter(Color c) => Text(
+      l10n.colMute,
+      style: AppText.cardHeader.copyWith(fontSize: height >= 40 ? 15 : 13, color: c),
+    );
     return Semantics(
       label: '$label, $state',
       button: true,
@@ -334,17 +341,13 @@ class GroupMuteM extends StatelessWidget {
                     widthFactor: 0.5,
                     child: ColoredBox(color: t.mute),
                   ),
-                Center(
-                  child: Text(
-                    l10n.colMute,
-                    style: AppText.cardHeader.copyWith(
-                      fontSize: height >= 40 ? 15 : 13,
-                      color: on || mixed
-                          ? Colors.white
-                          : (enabled ? t.textSecondary : t.textSecondary.withValues(alpha: 0.5)),
-                    ),
+                Center(child: letter(on ? Colors.white : rest)),
+                // The half of the letter over the red is white.
+                if (mixed)
+                  ClipRect(
+                    clipper: const _LeftHalf(),
+                    child: Center(child: letter(Colors.white)),
                   ),
-                ),
               ],
             ),
           ),
@@ -352,6 +355,16 @@ class GroupMuteM extends StatelessWidget {
       ),
     );
   }
+}
+
+class _LeftHalf extends CustomClipper<Rect> {
+  const _LeftHalf();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width / 2, size.height);
+
+  @override
+  bool shouldReclip(_LeftHalf old) => false;
 }
 
 /// Linear group level slider −60 … +12 dB (design v4: group offset

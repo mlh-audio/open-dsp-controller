@@ -367,7 +367,7 @@ void main() {
       expect(find.byKey(AppKeys.unmuteAll), findsOneWidget);
       expect(find.byKey(AppKeys.muteAllBar), findsOneWidget);
       expect(find.textContaining('previous state not known'), findsOneWidget);
-      expect(find.bySemanticsLabel('Hold 2 s: All loud again'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hold 2 s: all loud again'), findsOneWidget);
       await h.hold(find.byKey(AppKeys.unmuteAll), restoreHold);
       await h.settle(const Duration(seconds: 2));
       expect(h.device(host).outputMuted(3), isFalse, reason: 'unmute all, nothing to restore');

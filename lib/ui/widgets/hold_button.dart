@@ -15,8 +15,8 @@ enum HoldLevel { confirm, danger }
 /// hold.
 ///
 /// Without [text] it is an icon with a progress ring. With [text] it is a
-/// control-shaped button that fills from left to right in the level colour
-/// while held; [filled] shows an active state (for example all muted).
+/// button in the level colour (blue or red) that fills from left to right
+/// while held; [quiet] keeps it neutral until then.
 class HoldButton extends StatefulWidget {
   const HoldButton({
     super.key,
@@ -30,6 +30,7 @@ class HoldButton extends StatefulWidget {
     this.enabled = true,
     this.onHolding,
     this.onAlert = false,
+    this.quiet = false,
   });
 
   /// Called with true when the hold starts and false when it ends (done
@@ -38,6 +39,10 @@ class HoldButton extends StatefulWidget {
 
   /// Drawn on the red state bar: a light button that fills white.
   final bool onAlert;
+
+  /// In a bar or toolbar: neutral at rest. In a dialog the button is the
+  /// main action and stands in its level colour from the start.
+  final bool quiet;
 
   final IconData icon;
   final String label;
@@ -140,7 +145,12 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
         ),
       );
     } else {
-      final onFill = c.computeLuminance() > 0.4 ? t.bgCanvas : Colors.white;
+      // The darker red and the button colours of the theme keep the word at
+      // 4.5:1 or better on the fill.
+      final danger = widget.level == HoldLevel.danger;
+      final fill = danger ? t.mute : t.accent;
+      final onFill = danger ? Colors.white : t.onAccent;
+      final solid = !widget.onAlert && enabled && (widget.filled || !widget.quiet);
       body = SizedBox(
         height: 44,
         // Only as wide as the pill: a dialog's action bar stays one row.
@@ -152,8 +162,8 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
               height: 32,
               color: widget.onAlert
                   ? Colors.white.withValues(alpha: 0.22)
-                  : widget.filled
-                  ? c
+                  : solid
+                  ? fill
                   : t.bgControl,
               child: AnimatedBuilder(
                 animation: _progress,
@@ -166,7 +176,11 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                           alignment: Alignment.centerLeft,
                           widthFactor: _progress.value,
                           child: ColoredBox(
-                            color: widget.filled ? onFill.withValues(alpha: 0.25) : c,
+                            // Away from the word's colour, so it stays readable.
+                            color: solid
+                                ? (onFill.computeLuminance() > 0.5 ? Colors.black : Colors.white)
+                                      .withValues(alpha: 0.35)
+                                : c,
                           ),
                         ),
                       ),
@@ -182,20 +196,24 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                           ? (_progress.value > 0.5 ? t.mute : Colors.white)
                           : !enabled
                           ? t.textTertiary
-                          : (widget.filled || _progress.value > 0.5)
+                          : (solid || _progress.value > 0.5)
                           ? onFill
-                          // Red at rest: the risk shows before the hold.
-                          : widget.level == HoldLevel.danger
-                          ? t.error
                           : t.textPrimary;
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(widget.icon, size: 14, color: fg),
                           const SizedBox(width: 6),
-                          Text(
-                            widget.text!,
-                            style: AppText.label.copyWith(color: fg, fontWeight: FontWeight.w500),
+                          Flexible(
+                            child: Text(
+                              widget.text!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body.copyWith(
+                                color: fg,
+                                fontWeight: solid ? FontWeight.w600 : FontWeight.w500,
+                              ),
+                            ),
                           ),
                         ],
                       );

@@ -964,17 +964,7 @@ class _GroupBandRow extends StatelessWidget {
       lim.edit(b, slot, enabled: on, type: type, freqHz: f, gainDb: gain, q: q),
     );
     final label = AppText.body.copyWith(color: t.textSecondary);
-    Widget well(Widget child, double w) => Container(
-      width: w,
-      height: touch ? 40 : 30,
-      alignment: Alignment.centerRight,
-      decoration: BoxDecoration(
-        color: t.bgWell,
-        borderRadius: BorderRadius.circular(AppRadii.control),
-        border: Border.all(color: t.borderHairline),
-      ),
-      child: child,
-    );
+    Widget well(Widget child, double w) => SizedBox(width: w, child: child);
     final head = <Widget>[
       SizedBox(
         width: touch ? 80 : 64,

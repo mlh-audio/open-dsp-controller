@@ -8,6 +8,23 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Design review: room for the EQ, clearer hold buttons and fields
+
+- Crossover and PEQ pages: one row of tools instead of three, the legend sits
+  in the graph, and the graph grows with the window. At 1280 × 800 the curve
+  and all 8 bands (or both filter cards) are visible without scrolling.
+- iPad in portrait: all 8 bands fit side by side, and each band switch has a
+  touch area of 44 × 44 points.
+- Buttons that need a 2 s hold are filled: red where speakers may be damaged,
+  blue for the rest. All of them now say "Hold 2 s"; three did not.
+- Values that can be changed look like fields everywhere, also when they are
+  not being edited. The whole number stays visible while typing.
+- Visible again: check marks on the chips for pasting a channel, the "M" of a
+  partly muted group in the light theme, and the label of the button that
+  deletes a scene.
+- English texts: "switch off" instead of "turn off" for limiters, and the same
+  spelling on all hold buttons. Four unused texts are gone.
+
 ### Phase correction of the crossover by FIR
 
 - "Correct crossover phase …" in the "…" menu of the output crossover page and

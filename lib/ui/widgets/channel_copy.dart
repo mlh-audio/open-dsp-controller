@@ -7,6 +7,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
 
@@ -236,6 +237,7 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
                       key: AppKeys.channelPasteSection(s.name),
                       label: Text(sectionLabel(s)),
                       selected: _sections.contains(s),
+                      checkmarkColor: t.textPrimary,
                       onSelected: (on) => setState(() {
                         _sections = {..._sections};
                         on ? _sections.add(s) : _sections.remove(s);
@@ -329,6 +331,7 @@ class _ChannelPasteDialogState extends State<ChannelPasteDialog> {
         key: AppKeys.channelPasteTarget(d.host, ref.id),
         label: Text(number),
         selected: on,
+        checkmarkColor: AppTokens.of(context).textPrimary,
         onSelected: source || !d.controllable
             ? null
             : (v) => setState(() => v ? _targets.add(c) : _targets.remove(c)),
@@ -433,7 +436,7 @@ class ToolChip extends StatelessWidget {
         child: Opacity(
           opacity: onTap == null ? 0.5 : 1,
           child: Container(
-            height: 38,
+            height: TouchLayout.of(context) ? 44 : 30,
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
             decoration: BoxDecoration(
               color: t.bgSurface,

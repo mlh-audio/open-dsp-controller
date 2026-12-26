@@ -7,6 +7,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
 import 'group_widgets.dart' show formatOffset;
@@ -89,6 +90,12 @@ class SpeakerPresetMenu extends StatelessWidget {
           ],
           builder: (context, menu, _) => OutlinedButton(
             key: AppKeys.presetBar,
+            style: TouchLayout.of(context)
+                ? null
+                : OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
             onPressed: () => menu.isOpen ? menu.close() : menu.open(),
             child: Row(
               mainAxisSize: MainAxisSize.min,

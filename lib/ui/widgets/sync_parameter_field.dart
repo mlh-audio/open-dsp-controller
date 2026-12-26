@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/core.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'state_badges.dart';
 
@@ -29,14 +30,18 @@ class SyncParameterField extends StatefulWidget {
     this.valueStyle,
     this.showUnit = true,
     this.tableCell = false,
+    this.dense = false,
   });
 
   /// False: the unit is only in the semantics and the edit field (table
   /// cells whose header names it, e.g. "Pegel dB").
   final bool showUnit;
 
-  /// Narrow table column: no inset on the left, the value gets the room.
+  /// Narrow table column: hardly any inset, the value gets the room.
   final bool tableCell;
+
+  /// Row of a dense desktop table (28 px).
+  final bool dense;
 
   final String label;
   final double? value;
@@ -152,44 +157,102 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
     final canEdit = widget.enabled && widget.onSubmitted != null;
     final canDrag = canEdit && widget.dragStep != null && !_editing;
 
-    final valueWidget = _editing
-        ? SizedBox(
-            width: 96,
-            child: TextField(
-              controller: _controller,
-              focusNode: _focus,
-              autofocus: true,
-              style: AppText.value.copyWith(color: t.textPrimary),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-              decoration: InputDecoration(suffixText: widget.unit, errorText: _invalid ? '' : null),
-              onSubmitted: _submit,
-              onTapOutside: (_) => setState(() => _editing = false),
-            ),
-          )
-        : widget.valueStyle != null
-        ? Text.rich(
+    final large = widget.valueStyle != null;
+    final Widget valueWidget;
+    if (_editing) {
+      valueWidget = SizedBox(
+        // Room for the longest value the field takes ("14.966 Hz").
+        width: large ? 104 : 88,
+        child: TextField(
+          controller: _controller,
+          focusNode: _focus,
+          autofocus: true,
+          textAlign: TextAlign.right,
+          style: AppText.value.copyWith(color: t.textPrimary),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+          // The field around it draws fill and outline.
+          decoration: const InputDecoration(
+            isCollapsed: true,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
+          onSubmitted: _submit,
+          onTapOutside: (_) => setState(() => _editing = false),
+        ),
+      );
+    } else if (large) {
+      valueWidget = Text.rich(
+        TextSpan(
+          children: [
             TextSpan(
-              children: [
-                TextSpan(
-                  text: valueText,
-                  style: widget.valueStyle!.copyWith(
-                    color: widget.enabled ? t.textPrimary : t.textSecondary,
-                  ),
-                ),
-                if (widget.unit.isNotEmpty)
-                  TextSpan(
-                    text: ' ${widget.unit}',
-                    style: AppText.body.copyWith(color: t.textTertiary),
-                  ),
-              ],
+              text: valueText,
+              style: widget.valueStyle!.copyWith(
+                color: widget.enabled ? t.textPrimary : t.textSecondary,
+              ),
             ),
-          )
-        : Text(
-            widget.showUnit ? '$valueText$unit' : valueText,
-            style: AppText.value.copyWith(color: widget.enabled ? t.textPrimary : t.textSecondary),
-            // A value never breaks after its decimal sign.
-            softWrap: false,
-          );
+            if (widget.unit.isNotEmpty)
+              TextSpan(
+                text: ' ${widget.unit}',
+                style: AppText.body.copyWith(color: t.textTertiary),
+              ),
+          ],
+        ),
+        softWrap: false,
+      );
+    } else {
+      valueWidget = Text(
+        widget.showUnit ? '$valueText$unit' : valueText,
+        style: AppText.value.copyWith(color: widget.enabled ? t.textPrimary : t.textSecondary),
+        // A value never breaks after its decimal sign.
+        softWrap: false,
+      );
+    }
+
+    // One look for every value that can be changed: a recessed field. Plain
+    // text is display only.
+    final touch = TouchLayout.of(context);
+    final height = widget.dense
+        ? 24.0
+        : large
+        ? 40.0
+        : touch
+        ? 40.0
+        : 28.0;
+    final glyph = state != ParameterSyncState.confirmed;
+    final box = Container(
+      height: height,
+      constraints: BoxConstraints(minWidth: widget.tableCell ? 0 : (large ? 104 : 72)),
+      padding: EdgeInsets.symmetric(horizontal: widget.tableCell ? 5 : AppSpace.s),
+      decoration: BoxDecoration(
+        color: widget.onSubmitted == null
+            ? null
+            : canEdit
+            ? t.bgWell
+            : t.bgWell.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        border: widget.onSubmitted == null
+            ? null
+            : Border.all(
+                color: _editing ? (_invalid ? t.error : t.accent) : t.borderHairline,
+                width: _editing ? 1.5 : 1,
+              ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (glyph && !_editing) ...[
+            SizedBox.square(dimension: 14, child: FittedBox(child: ParameterStateGlyph(state))),
+            const SizedBox(width: 4),
+          ],
+          Flexible(child: valueWidget),
+          if (_editing && widget.unit.isNotEmpty && widget.showUnit)
+            Text(unit, style: AppText.value.copyWith(color: t.textSecondary)),
+        ],
+      ),
+    );
 
     return Semantics(
       label: semantics,
@@ -204,37 +267,28 @@ class _SyncParameterFieldState extends State<SyncParameterField> {
           onTap: canEdit && !_editing ? _startEdit : null,
           borderRadius: BorderRadius.circular(4),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            // Content vertically centred in the 44 pt target.
+            // The finger gets 44 pt; the pointer the dense desktop height.
+            constraints: BoxConstraints(
+              minHeight: widget.dense
+                  ? 28
+                  : touch
+                  ? 44
+                  : 36,
+            ),
             child: Align(
-              alignment: widget.showLabel || widget.valueStyle != null
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight,
+              alignment: widget.showLabel || large ? Alignment.centerLeft : Alignment.centerRight,
               widthFactor: 1,
               heightFactor: 1,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(widget.tableCell ? 0 : 8, 4, 8, 4),
-                child: widget.showLabel
-                    ? Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        children: [
-                          Text(widget.label, style: AppText.label.copyWith(color: t.textSecondary)),
-                          valueWidget,
-                          ParameterStateGlyph(state),
-                        ],
-                      )
-                    // Table cell: value and glyph on one line, value right-aligned.
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Flexible(child: valueWidget),
-                          const SizedBox(width: 4),
-                          ParameterStateGlyph(state),
-                        ],
-                      ),
-              ),
+              child: widget.showLabel
+                  ? Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Text(widget.label, style: AppText.label.copyWith(color: t.textSecondary)),
+                        box,
+                      ],
+                    )
+                  : box,
             ),
           ),
         ),
