@@ -125,7 +125,7 @@ void main() {
   });
 
   group('reply info bytes (observed from another controller program vs emulator)', () {
-    test('MAC, status, online and IP problem flag are decoded', () {
+    test('MAC, status and IP problem flag are decoded', () {
       final body = DiscoveryInfo.encode(
         '39404B06-005118-XYZ',
         modelText: 'M',
@@ -142,26 +142,52 @@ void main() {
       expect(info.deviceKey, '02:11:22:33:44:55');
       expect(info.statusCode, 9);
       expect(info.status, DiscoveryStatus.temperature);
-      expect(info.networkOnline, isTrue);
       expect(info.ipProblem, isTrue);
     });
 
-    test('all-zero MAC, offline byte and unknown codes', () {
-      final extra = DiscoveryInfo.encodeInfo(status: 3, online: false)..[11] = 5;
+    test('all-zero MAC and unknown codes', () {
+      final extra = DiscoveryInfo.encodeInfo(status: 3);
       final info = DiscoveryInfo.tryParse(DiscoveryInfo.encode('A-B-C', extra: extra))!;
       expect(info.hasMac, isFalse);
       expect(info.macText, isNull);
       expect(info.deviceKey, isNull);
-      expect(info.networkOnline, isFalse);
       expect(info.status, DiscoveryStatus.normal, reason: 'code 3 is shown as normal');
       expect(DiscoveryStatus.fromCode(7), DiscoveryStatus.unknown);
+    });
+
+    test('byte 76 is a set of flags, byte 75 the vendor code', () {
+      DiscoveryInfo info({bool ip = false, bool wink = false, bool fixed = false}) =>
+          DiscoveryInfo.tryParse(
+            DiscoveryInfo.encode(
+              '42504B11-106119',
+              modelText: 'Rack A',
+              extra: DiscoveryInfo.encodeInfo(
+                maxGainDb: 42,
+                vendorCode: 0x11,
+                ipProblem: ip,
+                identifying: wink,
+                staticIp: fixed,
+              ),
+            ),
+          )!;
+      // Seen on the emulator: 0x09 while an amp with an IP problem blinks.
+      final blinking = info(ip: true, wink: true);
+      expect(blinking.raw[DiscoveryInfo.networkFlagsOffset], 0x09);
+      expect((blinking.ipProblem, blinking.identifying, blinking.staticIp), (true, true, false));
+      final fixed = info(fixed: true);
+      expect(fixed.raw[DiscoveryInfo.networkFlagsOffset], 0x10);
+      expect((fixed.ipProblem, fixed.identifying, fixed.staticIp), (false, false, true));
+      expect((fixed.vendorCode, fixed.identity.vendorCode), ('11', '11'));
+      expect((fixed.maxGainDb, fixed.identity.maxGainDb), (42, 42));
+      expect(fixed.customerName, 'Rack A');
     });
 
     test('short body: info getters are null', () {
       final info = DiscoveryInfo.tryParse(DiscoveryInfo.encode('A-B-C'))!;
       expect(info.mac, isNull);
       expect(info.statusCode, isNull);
-      expect(info.networkOnline, isNull);
+      expect(info.vendorCode, isNull);
+      expect(info.maxGainDb, isNull);
       expect(info.ipProblem, isNull);
     });
 

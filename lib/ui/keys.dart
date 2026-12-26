@@ -519,6 +519,7 @@ abstract final class AppKeys {
   static ValueKey<String> discoveryEntry(String host) => ValueKey('disc_$host');
   static ValueKey<String> discoveryOpen(String host) => ValueKey('btn_disc_open_$host');
   static ValueKey<String> discoveryStatus(String host) => ValueKey('disc_status_$host');
+  static ValueKey<String> discoveryCustomerName(String host) => ValueKey('disc_customer_$host');
   static ValueKey<String> discoveryNetwork(String host) => ValueKey('disc_net_$host');
   static ValueKey<String> discoveryIpProblem(String host) => ValueKey('disc_ip_problem_$host');
   static ValueKey<String> discoveryIpChanged(String host) => ValueKey('disc_ip_changed_$host');

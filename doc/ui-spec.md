@@ -96,9 +96,11 @@ Any parameter is at most two steps from the fleet overview: tap a channel row
   - **MAC** (bytes 64–69) is the key of the list; the same MAC from another
     IP is the same amp (IP shown as changed). An all-zero MAC is listed with
     a `no MAC` hint and can only be bound by IP.
-  - **Status** (byte 74, same codes as section 7.3) and **network online**
-    (byte 75 == 6) as a small badge.
-  - **IP problem flag** (byte 76): `⚠ Check IP configuration` with a one-line
+  - **Status** (byte 74, same codes as section 7.3) as a small badge. On the
+    newer platform also the name given to the amp (bytes 32–63) and static
+    IP or DHCP (byte 76, bit 4). Byte 75 is the vendor code of the name, not
+    a network state.
+  - **IP problem flag** (byte 76, bit 0): `⚠ Check IP configuration` with a one-line
     hint (link-local address, other subnet). The app still tries to open the
     amp. A newer-platform amp with a MAC that is not open in the show gets
     `Set up network …` right in the list (section 9.1), since it may not be
@@ -923,7 +925,7 @@ Checked against the core on `main` after M10 and the live observation of
 another controller program against the emulators.
 
 - New principle: connecting is read-only (section 1).
-- Discovery list with MAC key, status, network online, IP problem flag,
+- Discovery list with MAC key, status, address mode, IP problem flag,
   4 s refresh, empty state; manual loopback IPs for the emulator bridges.
 - Device states: `connecting`, offline after 3.5 s (was 5 s), parameter state
   `no answer`; re-read after offline or background.

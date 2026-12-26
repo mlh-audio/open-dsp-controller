@@ -741,17 +741,17 @@ abstract class AppLocalizations {
   /// **'no MAC'**
   String get discoveryNoMac;
 
-  /// No description provided for @discoveryNetOnline.
+  /// No description provided for @discoveryIpStatic.
   ///
   /// In en, this message translates to:
-  /// **'network online'**
-  String get discoveryNetOnline;
+  /// **'static IP'**
+  String get discoveryIpStatic;
 
-  /// No description provided for @discoveryNetOffline.
+  /// No description provided for @discoveryIpDhcp.
   ///
   /// In en, this message translates to:
-  /// **'network offline'**
-  String get discoveryNetOffline;
+  /// **'DHCP'**
+  String get discoveryIpDhcp;
 
   /// No description provided for @discoveryIpProblem.
   ///

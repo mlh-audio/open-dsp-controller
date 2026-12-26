@@ -67,7 +67,7 @@ starts a new live show, the default `AppMode.demo` the demo show. Pass
 ## Live mode on a simulated network
 
 `discoveryNetwork()` in `test/ui/support/app_harness.dart` builds a
-`SimNetwork` with three amps (normal; fault + network offline + IP problem;
+`SimNetwork` with three amps (normal; fault + other vendor code + IP problem;
 no MAC). Pass it as `liveNetwork:` to `testApp` or `AppHarness.pump` to test
 the discovery list and opening amps in live mode without a real network.
 Simulated amps record every write in `applied`; an empty list proves that

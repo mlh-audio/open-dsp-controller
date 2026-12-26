@@ -8,6 +8,16 @@ tags start with that release.
 
 ## [Unreleased]
 
+### List of found amps reads the amp's answer correctly
+
+- The list called an amp "network offline" when its vendor code was not 06.
+  That byte is the vendor code, not a network state; the label is gone.
+- An amp with an IP problem is also recognised while it blinks for
+  identification. Before, the warning and "Set up network" disappeared then.
+- Newer platform: the list shows the name given to the amp and whether its
+  address is static or from DHCP.
+- Decoded with both firmware emulators, not on an amp.
+
 ### EQ curves match what the amp really does
 
 - The computed curves were compared with the filters both firmware emulators

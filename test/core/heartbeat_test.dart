@@ -199,6 +199,12 @@ void main() {
       expect(info.identity.generation, PlatformGeneration.v118);
       expect(info.modelText, isNotEmpty);
       expect(info.extra, hasLength(15));
+      expect((info.maxGainDb, info.identity.maxGainDb), (39, 39));
+      expect((info.analogInputs, info.digitalInputs, info.outputs), (4, 0, 4));
+      expect((info.vendorCode, info.identity.vendorCode), ('06', '06'));
+      expect(info.ipProblem, isFalse);
+      expect(info.staticIp, isNull, reason: 'only the newer platform reports it');
+      expect(info.customerName, isEmpty, reason: 'fixed text on the older platform');
     });
 
     test('roundtrip and refusal of short or nameless bodies', () {

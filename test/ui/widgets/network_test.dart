@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart'
     show FilledButton, OutlinedButton, SelectableText, TextField;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
+import 'package:open_dsp_controller/core/core.dart' show NetworkMode;
 import 'package:open_dsp_controller/demo/sim_network.dart';
 import 'package:open_dsp_controller/ui/app.dart';
 import 'package:open_dsp_controller/ui/keys.dart';
@@ -170,6 +171,35 @@ void main() {
         await h.settle(const Duration(seconds: 2));
         expect(h.device('10.0.0.61').controllable, isTrue);
         expect(h.factory.liveNetwork!.amps['10.0.0.61']!.discoveryIpProblem, isFalse);
+      },
+      mode: AppMode.live,
+      liveNetwork: ipProblemNetwork,
+    );
+
+    testApp(
+      'list: name given to the amp, address mode, IP warning while it blinks',
+      (h) async {
+        await h.settle(const Duration(seconds: 1));
+        final amp = h.factory.liveNetwork!.amps['10.0.0.41']!;
+        expect(find.byKey(AppKeys.discoveryCustomerName('10.0.0.41')), findsNothing);
+        amp
+          ..customerName.setRange(0, 7, 'Rack A\u0000'.codeUnits)
+          ..networkMode = NetworkMode.staticIp.code
+          ..identify = true;
+        await h.settle(const Duration(seconds: 5));
+        expect(
+          h.tester.widget<Text>(find.byKey(AppKeys.discoveryCustomerName('10.0.0.41'))).data,
+          'Rack A',
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(AppKeys.discoveryNetwork('10.0.0.41')),
+            matching: find.text('static IP'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(AppKeys.discoveryIpProblem('10.0.0.41')), findsOneWidget);
+        expect(find.byKey(AppKeys.discoverySetupNetwork('10.0.0.41')), findsOneWidget);
       },
       mode: AppMode.live,
       liveNetwork: ipProblemNetwork,

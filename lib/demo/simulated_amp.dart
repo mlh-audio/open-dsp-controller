@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -116,8 +117,8 @@ class SimulatedAmp {
   /// List status code sent in the discovery reply (byte 74).
   int discoveryStatus = 0;
 
-  /// Network-online byte of the discovery reply (75 == 6 when true).
-  bool discoveryNetworkOnline = true;
+  /// Vendor code of the discovery reply (byte 75).
+  int discoveryVendorCode = 6;
 
   /// IP problem flag of the discovery reply (byte 76).
   bool discoveryIpProblem = false;
@@ -352,12 +353,17 @@ class SimulatedAmp {
       segment: 10,
       body: DiscoveryInfo.encode(
         name,
-        modelText: simModelText,
+        modelText: newerPlatform
+            ? latin1.decode(customerName.takeWhile((b) => b != 0).toList())
+            : simModelText,
         extra: DiscoveryInfo.encodeInfo(
           mac: discoveryMac,
           status: discoveryStatus,
-          online: discoveryNetworkOnline,
+          maxGainDb: DeviceIdentity.parse(name).maxGainDb ?? 0,
+          vendorCode: discoveryVendorCode,
           ipProblem: discoveryIpProblem,
+          identifying: identify,
+          staticIp: newerPlatform && networkMode == NetworkMode.staticIp.code,
         ),
       ),
     );
