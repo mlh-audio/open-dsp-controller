@@ -479,7 +479,7 @@ void main() {
       });
       run({DeviceParameter.deq(ParameterKind.deqAttack, 2, 3): 50});
       run({
-        DeviceParameter.deq(ParameterKind.deqPoints, 2, 1): [-10.0, -20.0, -30.0, -40.0],
+        DeviceParameter.deq(ParameterKind.deqPoints, 2, 1): [-40.0, -30.0, -20.0, -10.0],
       });
       run({DeviceParameter.deq(ParameterKind.deqBypass, 2): false});
       async.elapse(const Duration(seconds: 60));

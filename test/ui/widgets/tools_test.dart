@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Tools package: channel copy/paste and the crossover view (compare + sum)
 // against the demo fleet's simulated amps. Proves the UI and the app's
 // write path against our own amp model, not the device.
@@ -257,6 +259,11 @@ void main() {
       expect(find.byKey(AppKeys.limiterBridged(host, subL)), findsNothing);
       await h.tap(find.byKey(AppKeys.deviceSelect(host)));
       expect(find.text('on (bridged)'), findsOneWidget);
+      // 2 = parallel: neither bridged nor stereo.
+      DeviceParameter.bridge(1).writeInto(h.demo.amp(host).image, 2);
+      unawaited(h.controller.fleet!.refresh(host));
+      await h.settle(const Duration(seconds: 2));
+      expect(find.text('off (parallel)'), findsOneWidget);
     });
   });
 

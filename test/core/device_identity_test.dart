@@ -75,4 +75,29 @@ void main() {
     expect(kinds(id), [IdentityIssueKind.unexpectedChannelLayout]);
     expect(id.issues.single.severity, IssueSeverity.info);
   });
+
+  test('interface digit: digital sources of the card', () {
+    List<int>? card(int digit) => DeviceIdentity.parse('394${digit}4B06-106119').cardSources;
+    expect([
+      for (final d in [0, 3]) card(d),
+    ], everyElement(isEmpty));
+    expect([
+      for (final d in [1, 4, 6]) card(d),
+    ], everyElement([InputSource.aes]));
+    expect(card(2), [InputSource.network]);
+    expect(card(5), [InputSource.network, InputSource.aes]);
+    expect(card(9), isNull, reason: 'no known meaning');
+  });
+
+  test('source codes from 3 on: automatic, with the active source', () {
+    expect(
+      [for (var c = 0; c < 6; c++) InputSource.isAutomatic(c)],
+      [false, false, false, true, true, true],
+    );
+    expect([for (var c = 3; c < 6; c++) InputSource.active(c)], [0, 1, 2]);
+    expect(
+      [for (var c = 0; c < 4; c++) PairMode.fromCode(c)],
+      [PairMode.bridged, PairMode.stereo, PairMode.parallel, null],
+    );
+  });
 }

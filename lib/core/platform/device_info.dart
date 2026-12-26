@@ -15,7 +15,7 @@ import '../problem/problem.dart';
 /// | 10 | 32 | serial number, text (0xFF in an unset device; the vendor software does not show it) |
 /// | 42 | 32 | device name |
 /// | 74 | 4 | run time, u32 minutes (125 was shown as "2h-5min") |
-/// | 78 | 3 | not known |
+/// | 78 | 3 | hottest channel, highest temperature, device state (vendor software; not used here) |
 /// | 81 | 12 | identifier (shown as 01-02-...-0C) |
 ///
 /// The function is never written by this app: a write is a factory

@@ -398,16 +398,14 @@
   "prioritySecond": "2nd source",
   "priorityBackup": "Backup",
   "priorityThreshold": "Threshold",
-  "priorityFlow": "{first} → {second} → {backup}",
+  "priorityBackupHint": "On/off as the amp stores it. What it changes on signal loss is not yet checked on an amp.",
+  "priorityFlow": "{first} → {second}",
   "@priorityFlow": {
     "placeholders": {
       "first": {
         "type": "String"
       },
       "second": {
-        "type": "String"
-      },
-      "backup": {
         "type": "String"
       }
     }
@@ -2817,6 +2815,7 @@
     }
   },
   "ampBridgeOn": "on (bridged)",
+  "ampBridgeParallel": "off (parallel)",
   "ampBridgeHelp": "How the amp stores the bridge; the meaning is derived and not yet checked on an amp. It can only be switched on the amp.",
   "ampBridgeWiring": "Connect a bridge cable to a bridged pair only, otherwise the limiter does not protect.",
   "ampOperationTitle": "Controls on the amp",
@@ -3423,6 +3422,14 @@
     }
   },
   "sourceAuto": "Automatic",
+  "sourceAutoNow": "Automatic (now {source})",
+  "@sourceAutoNow": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "sourceConnection": "Connection",
   "sourceConnectionHint": "Which setting means which connection is derived from the amp’s memory and not yet checked on an amp.",
   "sourceNotAvailable": "This amp has no such connection",
@@ -4601,6 +4608,17 @@
   },
   "bridgeCardOff": "Stereo · {a} and {b} separate",
   "@bridgeCardOff": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "bridgeCardParallel": "parallel · {a} and {b} carry the same signal",
+  "@bridgeCardParallel": {
     "placeholders": {
       "a": {
         "type": "String"

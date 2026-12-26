@@ -80,7 +80,7 @@ PresetV118 buildTestPreset({String name = SimulatedAmp.simName}) {
     deviceName: text(32, name),
     standby: 0,
     rotaryLock: 0,
-    bridge: [0, 0],
+    bridge: [1, 1],
     channels: [for (var ch = 0; ch < 4; ch++) channel(ch)],
     linkInput: List.filled(8, 0),
     linkOutput: List.filled(8, 0),

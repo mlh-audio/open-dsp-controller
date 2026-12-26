@@ -612,8 +612,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get priorityThreshold => 'Schwelle';
 
   @override
-  String priorityFlow(String first, String second, String backup) {
-    return '$first → $second → $backup';
+  String get priorityBackupHint =>
+      'An/aus, wie der Amp es speichert. Was es bei Signalausfall ändert, ist noch nicht am Amp geprüft.';
+
+  @override
+  String priorityFlow(String first, String second) {
+    return '$first → $second';
   }
 
   @override
@@ -4190,6 +4194,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ampBridgeOn => 'an (gebrückt)';
 
   @override
+  String get ampBridgeParallel => 'aus (parallel)';
+
+  @override
   String get ampBridgeHelp =>
       'So speichert der Amp die Brücke; die Bedeutung ist abgeleitet und am Amp noch nicht geprüft. Umschalten geht nur am Amp.';
 
@@ -4981,6 +4988,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sourceAuto => 'Automatisch';
+
+  @override
+  String sourceAutoNow(String source) {
+    return 'Automatisch (jetzt $source)';
+  }
 
   @override
   String get sourceConnection => 'Anschluss';
@@ -6208,6 +6220,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String bridgeCardOff(String a, String b) {
     return 'Stereo · $a und $b getrennt';
+  }
+
+  @override
+  String bridgeCardParallel(String a, String b) {
+    return 'parallel · $a und $b führen dasselbe Signal';
   }
 
   @override
