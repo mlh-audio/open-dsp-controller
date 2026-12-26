@@ -11,6 +11,9 @@ const Set<int> _passSlots = {highPassSlot, lowPassSlot};
 /// 12, 24 and 48 dB/oct (type codes, project report section 6).
 const List<int> _slopes = [12, 18, 24, 36, 48];
 
+/// Ranges of the EQ fields: the same the core checks before sending.
+const FilterLimits _limits = FilterLimits();
+
 PassType? _passOf(PassFamily f, int slope) =>
     PassType.values.where((t) => t.family == f && t.dbPerOctave == slope).firstOrNull;
 
@@ -936,7 +939,7 @@ extension _EqPages on _EqEditorState {
   void _toggle(int s, bool on) {
     final b = _band(s);
     if (b == null) return;
-    _set(s, FilterBand(type: b.type, enabled: on, gainDb: b.gainDb, freqHz: b.freqHz, q: b.q));
+    _set(s, _limits.edit(b, s, enabled: on));
   }
 }
 
@@ -1063,8 +1066,8 @@ class _PassCard extends StatelessWidget {
                           value: b.freqHz,
                           unit: 'Hz',
                           decimals: b.freqHz < 100 ? 1 : 0,
-                          min: 10,
-                          max: 24000,
+                          min: _limits.minFreqHz,
+                          max: _limits.maxFreqHz,
                           state: state,
                           enabled: enabled,
                           onSubmitted: (v) => onSet(change(freq: v)),
@@ -1244,8 +1247,8 @@ class _PassCard extends StatelessWidget {
                   value: b.freqHz,
                   unit: 'Hz',
                   decimals: b.freqHz < 100 ? 1 : 0,
-                  min: 10,
-                  max: 24000,
+                  min: _limits.minFreqHz,
+                  max: _limits.maxFreqHz,
                   state: state,
                   enabled: enabled,
                   onSubmitted: (v) => onSet(change(freq: v)),
@@ -1399,13 +1402,8 @@ class _PeqTable extends StatelessWidget {
     final peq = b == null ? null : PeqType.fromCode(b.type);
     final sem = '$channelName ${l10n.slotName(s)}';
     final fg = on ? t.textPrimary : t.textTertiary;
-    FilterBand change({int? type, double? gain, double? freq, double? q}) => FilterBand(
-      type: type ?? b!.type,
-      enabled: b!.enabled,
-      gainDb: gain ?? b.gainDb,
-      freqHz: freq ?? b.freqHz,
-      q: q ?? b.q,
-    );
+    FilterBand change({int? type, double? gain, double? freq, double? q}) =>
+        _limits.edit(b!, s, type: type, gainDb: gain, freqHz: freq, q: q);
     Widget field({
       required Key key,
       required String what,
@@ -1533,8 +1531,8 @@ class _PeqTable extends StatelessWidget {
                   value: b?.freqHz,
                   unit: 'Hz',
                   decimals: (b?.freqHz ?? 1000) < 100 ? 1 : 0,
-                  min: 10,
-                  max: 24000,
+                  min: _limits.minFreqHz,
+                  max: _limits.maxFreqHz,
                   onSubmitted: (v) => onSet(s, change(freq: v)),
                 ),
               ),
@@ -1547,8 +1545,8 @@ class _PeqTable extends StatelessWidget {
                   value: b?.gainDb,
                   unit: 'dB',
                   decimals: 1,
-                  min: -30,
-                  max: 15,
+                  min: _limits.minGainDb,
+                  max: _limits.maxGainDb,
                   step: 0.5,
                   used: peq?.usesGain ?? true,
                   onSubmitted: (v) => onSet(s, change(gain: v)),
@@ -1563,8 +1561,8 @@ class _PeqTable extends StatelessWidget {
                   value: b?.q,
                   unit: '',
                   decimals: 2,
-                  min: 0.1,
-                  max: 20,
+                  min: _limits.minQ,
+                  max: _limits.maxQFor(s, b?.type ?? 0),
                   step: 0.05,
                   used: peq?.usesQ ?? true,
                   onSubmitted: (v) => onSet(s, change(q: v)),

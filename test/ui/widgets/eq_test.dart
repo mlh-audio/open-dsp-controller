@@ -199,6 +199,26 @@ void main() {
       expect((band(1).decode(amp.image) as FilterBand).freqHz, 250);
     });
 
+    testApp('a band turned into a shelf gets a Q that does not ring', (h) async {
+      await openPeq(h);
+      final amp = h.demo.amp(host);
+      // Band 2 is a bell with Q 2.
+      await h.tap(find.byKey(AppKeys.eqRowType(2)));
+      await h.settle();
+      await h.tester.tap(find.byKey(AppKeys.eqRowTypeItem(2, PeqType.lowShelf.code)).last);
+      await h.settle(const Duration(seconds: 1));
+      final b = band(2).decode(amp.image) as FilterBand;
+      expect((b.type, b.q), (PeqType.lowShelf.code, 1.25));
+      // More is refused for a shelf, nothing is sent.
+      await typeValue(h, AppKeys.eqRowQ(2), '4');
+      await h.settle(const Duration(seconds: 1));
+      expect((band(2).decode(amp.image) as FilterBand).q, 1.25);
+      // The range of the gain field is the one the core checks: +24 dB.
+      await typeValue(h, AppKeys.eqRowGain(1), '18');
+      await h.settle(const Duration(seconds: 1));
+      expect((band(1).decode(amp.image) as FilterBand).gainDb, 18);
+    });
+
     testApp('a value the amp does not take: set vs amp, accept or send again (iPad detail)', (
       h,
     ) async {

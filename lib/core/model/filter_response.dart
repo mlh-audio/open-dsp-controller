@@ -76,18 +76,15 @@ enum PeqType {
   static PeqType? fromCode(int code) => values.where((t) => t.code == code).firstOrNull;
 
   /// Gain changes the response of this type (in the app's computed model).
-  /// The device's exact use of each field is [open] (UI spec 5.3): the UI
-  /// keeps every field editable and only marks the ones the model ignores.
-  bool get usesGain => this == peaking || this == lowShelf || this == highShelf;
+  /// The emulated firmwares ignore the other fields as well (not checked on
+  /// hardware).
+  bool get usesGain => this == peaking || isShelf;
+
+  bool get isShelf => this == lowShelf || this == highShelf;
 
   /// Q changes the response of this type (computed model, see [usesGain]).
   bool get usesQ =>
-      this == peaking ||
-      this == lowShelf ||
-      this == highShelf ||
-      this == allpass2 ||
-      this == genericLow ||
-      this == genericHigh;
+      this == peaking || isShelf || this == allpass2 || this == genericLow || this == genericHigh;
 }
 
 /// One second-order section, normalised (a0 = 1):
@@ -131,12 +128,13 @@ class Biquad {
 
 /// The app's model of a band: the biquads it computes from type, frequency,
 /// gain and Q. **Computed, not read from the device** (design addendum 10):
-/// textbook designs (RBJ cookbook for the parametric types, analog
-/// Butterworth / Bessel / Linkwitz-Riley prototypes through the bilinear
-/// transform for the slopes) at [assumedSampleRate]. The project's emulator
-/// run matched HP/LP biquads of the v118 firmware within 0.03 dB of the
-/// textbook design; the parametric types and the Bessel normalisation are
-/// [derived] until checked on hardware.
+/// RBJ cookbook designs for the parametric types and analog prototypes
+/// through the bilinear transform for the slopes, at [assumedSampleRate].
+/// Compared with the filters both firmware emulators set (Dec 2026, every
+/// type, several frequencies, gains and Q values): within 0.2 dB from
+/// 40 Hz up. Three of them are not the obvious textbook choice: the Q of a
+/// shelf ([shelfQ]), Bessel slopes above 12 dB ([pass]) and the
+/// first-order allpass ([peq]). Not measured on hardware.
 abstract final class FilterDesign {
   /// Biquads of [band] in [slot]; empty for a disabled band (pass-through)
   /// or values the model cannot draw (frequency outside 0 < f < fs/2,
@@ -157,14 +155,31 @@ abstract final class FilterDesign {
     return [peq(t, f, band.gainDb, band.q, fs: fs)];
   }
 
-  /// One parametric band (RBJ audio EQ cookbook; shelves use Q as the
-  /// cookbook's Q).
+  /// Resonance (cookbook Q) of a shelf whose Q field holds [slope].
+  ///
+  /// The amp takes the Q field of a shelf as the cookbook's *shelf slope*:
+  /// `1/Q² = (A + 1/A)(1/S − 1) + 2` with `A = 10^(gain/40)`. Up to
+  /// [FilterLimits.maxShelfQ] the result stays below 1. Far above it the
+  /// right side crosses zero, where the shelf rings without limit; beyond
+  /// that the emulated firmwares go on with the absolute value.
+  static double shelfQ(double gainDb, double slope) =>
+      1 / math.sqrt(_shelfInverseQ2(gainDb, slope));
+
+  static double _shelfInverseQ2(double gainDb, double slope) {
+    final a = math.pow(10, gainDb / 40).toDouble();
+    return ((a + 1 / a) * (1 / slope - 1) + 2).abs();
+  }
+
+  /// One parametric band (RBJ audio EQ cookbook). For shelves [q] is the
+  /// value of the Q field, see [shelfQ]. The first-order allpass places its
+  /// pole at `exp(−2π f / fs)` instead of using the bilinear transform, so
+  /// its phase passes −90° slightly beside [f] in the treble.
   static Biquad peq(PeqType t, double f, double gainDb, double q, {double fs = assumedSampleRate}) {
     final w0 = 2 * math.pi * f / fs;
     final cw = math.cos(w0);
     final sw = math.sin(w0);
     final a = math.pow(10, gainDb / 40).toDouble();
-    final alpha = sw / (2 * q);
+    final alpha = t.isShelf ? sw / 2 * math.sqrt(_shelfInverseQ2(gainDb, q)) : sw / (2 * q);
     Biquad norm(double b0, double b1, double b2, double a0, double a1, double a2) =>
         Biquad(b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0);
     switch (t) {
@@ -191,8 +206,8 @@ abstract final class FilterDesign {
           (a + 1) - (a - 1) * cw - s,
         );
       case PeqType.allpass1:
-        final k = math.tan(math.pi * f / fs);
-        return Biquad.bilinear(k, const [1, -1, 0], const [1, 1, 0]);
+        final c = math.exp(-w0);
+        return Biquad(-c, 1, 0, -c, 0);
       case PeqType.allpass2:
         return norm(1 - alpha, -2 * cw, 1 + alpha, 1 + alpha, -2 * cw, 1 - alpha);
       case PeqType.genericLow:
@@ -212,10 +227,11 @@ abstract final class FilterDesign {
 
   /// Sections of a high- or low-pass slope at corner [f].
   ///
-  /// Butterworth and Bessel of order n come from their analog prototype
-  /// poles; Linkwitz-Riley of order 2m is a Butterworth of order m twice
-  /// (−6 dB at the corner). Bessel uses the phase-matched normalisation
-  /// (same asymptotes as Butterworth) [derived].
+  /// Butterworth of order n comes from its analog prototype poles;
+  /// Linkwitz-Riley of order 2m is a Butterworth of order m twice (−6 dB at
+  /// the corner). Bessel 24 and 48 dB are the 12 dB Bessel section two and
+  /// four times, as both emulated firmwares do it, not a true Bessel of
+  /// order 4 and 8 (up to 7 dB apart around the corner).
   static List<Biquad> pass(
     PassType t,
     double f, {
@@ -228,7 +244,7 @@ abstract final class FilterDesign {
       case PassFamily.butterworth:
         poles = butterworthPoles(t.order);
       case PassFamily.bessel:
-        poles = besselPoles(t.order);
+        poles = List.filled(t.order ~/ 2, besselPole);
       case PassFamily.linkwitzRiley:
         final half = butterworthPoles(t.order ~/ 2);
         poles = [...half, ...half];
@@ -270,71 +286,9 @@ abstract final class FilterDesign {
     if (order.isOdd) (-1.0, 0.0),
   ];
 
-  static final Map<int, List<(double, double)>> _besselCache = {};
-
-  /// Poles of the Bessel prototype of [order], phase-matched (roots of the
-  /// reverse Bessel polynomial scaled by a0^(−1/n)), one per pair.
-  static List<(double, double)> besselPoles(int order) =>
-      _besselCache.putIfAbsent(order, () => _computeBessel(order));
-
-  static List<(double, double)> _computeBessel(int n) {
-    // Reverse Bessel polynomial θn(s) = Σ a_k s^k, a_k = (2n−k)! / (2^(n−k) k! (n−k)!).
-    double fact(int x) => x <= 1 ? 1 : x * fact(x - 1);
-    final coeffs = [
-      for (var k = 0; k <= n; k++) fact(2 * n - k) / (math.pow(2, n - k) * fact(k) * fact(n - k)),
-    ];
-    final roots = _polyRoots(coeffs);
-    final scale = math.pow(coeffs[0], -1 / n).toDouble();
-    final out = <(double, double)>[];
-    for (final (re, im) in roots) {
-      if (im > 1e-9) out.add((re * scale, im * scale));
-      if (im.abs() <= 1e-9) out.add((re * scale, 0.0));
-    }
-    out.sort((a, b) => b.$2.compareTo(a.$2));
-    return out;
-  }
-
-  /// Roots of Σ c_k x^k (Durand–Kerner); enough for the small orders here.
-  static List<(double, double)> _polyRoots(List<double> c) {
-    final n = c.length - 1;
-    final lead = c[n];
-    final a = [for (final x in c) x / lead];
-    var zr = List<double>.generate(n, (i) => math.cos(2 * math.pi * i / n + 0.4) * 1.5);
-    var zi = List<double>.generate(n, (i) => math.sin(2 * math.pi * i / n + 0.4) * 1.5);
-    for (var iter = 0; iter < 500; iter++) {
-      var change = 0.0;
-      final nr = List<double>.of(zr), ni = List<double>.of(zi);
-      for (var i = 0; i < n; i++) {
-        // p(z) by Horner.
-        var pr = 1.0, pi = 0.0;
-        for (var k = n - 1; k >= 0; k--) {
-          final tr = pr * zr[i] - pi * zi[i] + a[k];
-          final ti = pr * zi[i] + pi * zr[i];
-          pr = tr;
-          pi = ti;
-        }
-        var dr = 1.0, di = 0.0;
-        for (var j = 0; j < n; j++) {
-          if (j == i) continue;
-          final er = zr[i] - zr[j], ei = zi[i] - zi[j];
-          final tr = dr * er - di * ei;
-          final ti = dr * ei + di * er;
-          dr = tr;
-          di = ti;
-        }
-        final den = dr * dr + di * di;
-        final qr = (pr * dr + pi * di) / den;
-        final qi = (pi * dr - pr * di) / den;
-        nr[i] = zr[i] - qr;
-        ni[i] = zi[i] - qi;
-        change = math.max(change, qr.abs() + qi.abs());
-      }
-      zr = nr;
-      zi = ni;
-      if (change < 1e-14) break;
-    }
-    return [for (var i = 0; i < n; i++) (zr[i], zi[i])];
-  }
+  /// Pole of the second-order Bessel prototype, phase-matched (same
+  /// asymptotes as Butterworth), one per conjugate pair.
+  static final (double, double) besselPole = (-math.sqrt(3) / 2, 0.5);
 }
 
 /// Magnitude, phase and group delay of a chain of biquads on a fixed

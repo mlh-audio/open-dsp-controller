@@ -988,13 +988,9 @@ class _BandDetail extends StatelessWidget {
     final types = isPass
         ? [for (final p in PassType.byFamily) p.code]
         : [for (final p in PeqType.values) p.code];
-    FilterBand withValues({int? type, double? gain, double? freq, double? q}) => FilterBand(
-      type: type ?? b.type,
-      enabled: b.enabled,
-      gainDb: gain ?? b.gainDb,
-      freqHz: freq ?? b.freqHz,
-      q: q ?? b.q,
-    );
+    const lim = FilterLimits();
+    FilterBand withValues({int? type, double? gain, double? freq, double? q}) =>
+        lim.edit(b, slot, type: type, gainDb: gain, freqHz: freq, q: q);
     final semName = '$channelName ${l10n.slotName(slot)}';
     final gainUsed = peq?.usesGain ?? false;
     final qUsed = peq?.usesQ ?? false;
@@ -1057,8 +1053,8 @@ class _BandDetail extends StatelessWidget {
                   value: b.freqHz,
                   unit: 'Hz',
                   decimals: b.freqHz < 100 ? 1 : 0,
-                  min: 10,
-                  max: 24000,
+                  min: lim.minFreqHz,
+                  max: lim.maxFreqHz,
                   state: state,
                   enabled: enabled,
                   onSubmitted: (v) => onSet(withValues(freq: v)),
@@ -1075,8 +1071,8 @@ class _BandDetail extends StatelessWidget {
                     semanticLabel: '$semName ${l10n.eqGain}',
                     value: b.gainDb,
                     unit: 'dB',
-                    min: -30,
-                    max: 15,
+                    min: lim.minGainDb,
+                    max: lim.maxGainDb,
                     dragStep: 0.5,
                     state: state,
                     enabled: enabled,
@@ -1095,8 +1091,8 @@ class _BandDetail extends StatelessWidget {
                     semanticLabel: '$semName ${l10n.eqQ}',
                     value: b.q,
                     decimals: 2,
-                    min: 0.1,
-                    max: 20,
+                    min: lim.minQ,
+                    max: lim.maxQFor(slot, b.type),
                     dragStep: 0.05,
                     state: state,
                     enabled: enabled,
@@ -1179,6 +1175,8 @@ class _ValuesDialogState extends State<_ValuesDialog> {
   late final TextEditingController _q;
   String? _error;
 
+  static const FilterLimits _limits = FilterLimits();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -1202,8 +1200,8 @@ class _ValuesDialogState extends State<_ValuesDialog> {
     final f = parseNumber(_f.text);
     final g = parseNumber(_g.text);
     final q = parseNumber(_q.text);
-    const lim = FilterLimits();
     final b = widget.band;
+    final lim = FilterLimits(maxQ: _limits.maxQFor(widget.slot, b.type));
     final next = FilterBand(
       type: b.type,
       enabled: b.enabled,
@@ -1225,15 +1223,28 @@ class _ValuesDialogState extends State<_ValuesDialog> {
       setState(() => _error = e.message);
       return;
     }
-    Navigator.of(context).pop(next);
+    Navigator.of(context).pop(
+      _limits.edit(
+        next,
+        widget.slot,
+        gainDb: next.gainDb == b.gainDb ? null : next.gainDb,
+        q: next.q == b.q ? null : next.q,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isPass = widget.slot == highPassSlot || widget.slot == lowPassSlot;
-    InputDecoration dec(String label, String unit, String range) =>
-        InputDecoration(labelText: label, suffixText: unit, helperText: range);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String n(double v) =>
+        formatNumber(v, locale, decimals: v == v.roundToDouble() ? 0 : (v * 10 % 1 == 0 ? 1 : 2));
+    InputDecoration dec(String label, String unit, double min, double max) => InputDecoration(
+      labelText: label,
+      suffixText: unit,
+      helperText: '${n(min)} – ${min < 0 ? '+' : ''}${n(max)}',
+    );
     return AppDialog(
       key: AppKeys.eqValuesDialog,
       title: Text('${l10n.slotName(widget.slot)} · ${l10n.eqEditValues}'),
@@ -1246,20 +1257,25 @@ class _ValuesDialogState extends State<_ValuesDialog> {
               key: AppKeys.eqValuesFreq,
               controller: _f,
               autofocus: true,
-              decoration: dec(l10n.eqFreq, 'Hz', '10 – 24000'),
+              decoration: dec(l10n.eqFreq, 'Hz', _limits.minFreqHz, _limits.maxFreqHz),
               onSubmitted: (_) => _save(),
             ),
             if (!isPass) ...[
               TextField(
                 key: AppKeys.eqValuesGain,
                 controller: _g,
-                decoration: dec(l10n.eqGain, 'dB', '−30 – +15'),
+                decoration: dec(l10n.eqGain, 'dB', _limits.minGainDb, _limits.maxGainDb),
                 onSubmitted: (_) => _save(),
               ),
               TextField(
                 key: AppKeys.eqValuesQ,
                 controller: _q,
-                decoration: dec(l10n.eqQ, '', '0,1 – 20'),
+                decoration: dec(
+                  l10n.eqQ,
+                  '',
+                  _limits.minQ,
+                  _limits.maxQFor(widget.slot, widget.band.type),
+                ),
                 onSubmitted: (_) => _save(),
               ),
             ],

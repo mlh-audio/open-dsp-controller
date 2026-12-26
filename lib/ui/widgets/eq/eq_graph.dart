@@ -182,6 +182,8 @@ class EqGraph extends StatefulWidget {
 }
 
 class _EqGraphState extends State<EqGraph> {
+  static const FilterLimits _limits = FilterLimits();
+
   int? _drag;
   FilterBand? _dragStart;
   Offset? _dragOrigin;
@@ -240,40 +242,25 @@ class _EqGraphState extends State<EqGraph> {
     if (d.pointerCount >= 2 || _pinch) {
       _pinch = true;
       if (s == highPassSlot || s == lowPassSlot || d.scale == 1) return;
-      final q = (start.q * d.scale).clamp(0.1, 20.0);
-      widget.callbacks.onDrag(
-        s,
-        FilterBand(
-          type: start.type,
-          enabled: start.enabled,
-          gainDb: start.gainDb,
-          freqHz: start.freqHz,
-          q: _round(q, 0.01),
-        ),
-      );
+      final q = (start.q * d.scale).clamp(_limits.minQ, _limits.maxQFor(s, start.type));
+      widget.callbacks.onDrag(s, _limits.edit(start, s, q: _round(q, 0.01)));
       return;
     }
     final g = _geo(size);
     final fine = _fine ? 0.1 : 1.0;
     final dx = (d.localFocalPoint.dx - origin.dx) * fine;
     final dy = (d.localFocalPoint.dy - origin.dy) * fine;
-    final f = (g.fOf(g.xOf(start.freqHz) + dx)).clamp(20.0, 20000.0);
-    var gain = start.gainDb;
+    final f = g.fOf(g.xOf(start.freqHz) + dx).clamp(_limits.minFreqHz, _limits.maxFreqHz);
+    double? gain;
     if (s != highPassSlot &&
         s != lowPassSlot &&
         (PeqType.fromCode(start.type)?.usesGain ?? false)) {
-      gain = (g.dbOf(g.yOf(start.gainDb) + dy)).clamp(-24.0, 24.0);
+      gain = _round(
+        g.dbOf(g.yOf(start.gainDb) + dy).clamp(_limits.minGainDb, _limits.maxGainDb),
+        0.1,
+      );
     }
-    widget.callbacks.onDrag(
-      s,
-      FilterBand(
-        type: start.type,
-        enabled: start.enabled,
-        gainDb: _round(gain, 0.1),
-        freqHz: _roundFreq(f),
-        q: start.q,
-      ),
-    );
+    widget.callbacks.onDrag(s, _limits.edit(start, s, gainDb: gain, freqHz: _roundFreq(f)));
   }
 
   void _panEnd() {
@@ -301,17 +288,11 @@ class _EqGraphState extends State<EqGraph> {
     final b = widget.bands[s];
     if (b == null || s == highPassSlot || s == lowPassSlot) return;
     final step = _fine ? 1.02 : 1.12;
-    final q = (e.scrollDelta.dy < 0 ? b.q * step : b.q / step).clamp(0.1, 20.0);
-    widget.callbacks.onQ(
-      s,
-      FilterBand(
-        type: b.type,
-        enabled: b.enabled,
-        gainDb: b.gainDb,
-        freqHz: b.freqHz,
-        q: _round(q, 0.01),
-      ),
+    final q = (e.scrollDelta.dy < 0 ? b.q * step : b.q / step).clamp(
+      _limits.minQ,
+      _limits.maxQFor(s, b.type),
     );
+    widget.callbacks.onQ(s, _limits.edit(b, s, q: _round(q, 0.01)));
   }
 
   static double _round(double v, double step) => (v / step).roundToDouble() * step;

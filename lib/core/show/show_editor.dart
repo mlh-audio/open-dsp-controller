@@ -134,7 +134,9 @@ class ShowEditor {
     switch (p.kind) {
       case ParameterKind.filterBand:
         if (value is! FilterBand) throw ValidationException('${p.name}: not a filter band');
-        filterLimits.validateBand(value, slot: p.index!);
+        filterLimits
+          ..validateBand(value, slot: p.index!)
+          ..checkShelf(value, slot: p.index!);
       case ParameterKind.rmsAttack:
         limits.checkRmsLimiter(attackMs: _int(p, value));
       case ParameterKind.rmsRelease:
@@ -435,7 +437,9 @@ class ShowEditor {
       if (!g.peqSlots.contains(e.key)) {
         throw ValidationException('group "${g.name}" does not reserve slot ${e.key}');
       }
-      filterLimits.validateBand(e.value, slot: e.key);
+      filterLimits
+        ..validateBand(e.value, slot: e.key)
+        ..checkShelf(e.value, slot: e.key);
     }
     g.peqBands.addAll(bands);
     final r = _writeGroupBands(g);

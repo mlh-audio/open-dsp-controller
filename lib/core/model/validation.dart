@@ -1,5 +1,6 @@
 import '../problem/problem.dart';
 import 'filter_band.dart';
+import 'filter_response.dart';
 import 'float32.dart';
 
 /// Thrown before anything is sent when a value is not acceptable.
@@ -101,6 +102,7 @@ class FilterLimits {
     this.maxGainDb = 24,
     this.minQ = 0.1,
     this.maxQ = 20,
+    this.maxShelfQ = 1.25,
   });
 
   /// For values that are already stored somewhere (an amp's own state, a
@@ -114,6 +116,53 @@ class FilterLimits {
   final double maxGainDb;
   final double minQ;
   final double maxQ;
+
+  /// Highest Q the app sets on a shelf, where Q is the shelf slope (see
+  /// [FilterDesign.shelfQ]). Above it a shelf starts to ring.
+  final double maxShelfQ;
+
+  /// Highest resonance of a shelf that is still sent. Reached only far above
+  /// [maxShelfQ], for example with values from other software.
+  static const double maxShelfResonance = 4;
+
+  /// Highest Q for a band of [type] in [slot].
+  double maxQFor(int slot, int type) => _isShelf(slot, type) ? maxShelfQ : maxQ;
+
+  static bool _isShelf(int slot, int type) =>
+      slot != highPassSlot && slot != lowPassSlot && (PeqType.fromCode(type)?.isShelf ?? false);
+
+  /// [b] in [slot] with the given fields changed by the user. A shelf gets a
+  /// Q of at most [maxShelfQ] with every change that can make it ring (type,
+  /// gain, Q, switching on); moving its frequency leaves Q alone.
+  FilterBand edit(
+    FilterBand b,
+    int slot, {
+    int? type,
+    bool? enabled,
+    double? gainDb,
+    double? freqHz,
+    double? q,
+  }) {
+    final t = type ?? b.type;
+    var nextQ = q ?? b.q;
+    final critical = type != null || gainDb != null || q != null || enabled == true;
+    if (critical && _isShelf(slot, t) && nextQ > maxShelfQ) nextQ = maxShelfQ;
+    return FilterBand(
+      type: t,
+      enabled: enabled ?? b.enabled,
+      gainDb: gainDb ?? b.gainDb,
+      freqHz: freqHz ?? b.freqHz,
+      q: nextQ,
+    );
+  }
+
+  /// Refuses an active shelf that rings: see [FilterDesign.shelfQ]. Values
+  /// the amp already holds are not checked, only what would be sent.
+  void checkShelf(FilterBand b, {required int slot}) {
+    if (!b.enabled || !_isShelf(slot, b.type) || !(b.q > maxShelfQ)) return;
+    if (FilterDesign.shelfQ(b.gainDb, b.q) <= maxShelfResonance) return;
+    ValueRange('q', minQ, maxShelfQ).check(b.q);
+  }
 
   ValueRange get freq => ValueRange('freqHz', minFreqHz, maxFreqHz, unit: ' Hz');
   ValueRange get gain => ValueRange('gainDb', minGainDb, maxGainDb, unit: ' dB');
