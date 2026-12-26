@@ -11277,6 +11277,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phase (right axis)'**
   String get legendPhase;
+
+  /// No description provided for @xoPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct crossover phase …'**
+  String get xoPhase;
+
+  /// No description provided for @xoPhaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the phase of the crossover'**
+  String get xoPhaseTitle;
+
+  /// No description provided for @xoPhaseTip.
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass and low-pass shift the phase. A FIR on every way takes that shift back; slopes and level stay. The filters stay on in the EQ. After a change of the crossover, correct it again.'**
+  String get xoPhaseTip;
+
+  /// No description provided for @xoPhaseNoFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No output has a high-pass or low-pass switched on.'**
+  String get xoPhaseNoFilters;
+
+  /// No description provided for @xoPhaseOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other amps ({count} outputs)'**
+  String xoPhaseOthers(int count);
+
+  /// No description provided for @xoPhaseMorePairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Also {count} more pairs.'**
+  String xoPhaseMorePairs(int count);
+
+  /// No description provided for @xoPhaseLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency'**
+  String get xoPhaseLatency;
+
+  /// No description provided for @xoPhaseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short · {ms} ms'**
+  String xoPhaseShort(String ms);
+
+  /// No description provided for @xoPhaseLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long · {ms} ms'**
+  String xoPhaseLong(String ms);
+
+  /// No description provided for @xoPhaseLatencyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything plays this much later. Short works from about 150 Hz, long from about 80 Hz (24 dB/oct). Steeper crossovers need higher frequencies.'**
+  String get xoPhaseLatencyTip;
+
+  /// No description provided for @xoPhaseLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'±{deg}° left'**
+  String xoPhaseLeft(String deg);
+
+  /// No description provided for @xoPhaseNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'not corrected'**
+  String get xoPhaseNotChosen;
+
+  /// No description provided for @xoPhaseLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset locked'**
+  String get xoPhaseLocked;
+
+  /// No description provided for @xoPhaseGraphCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover phase of {channel}: corrected (line) and before (dashed), computed'**
+  String xoPhaseGraphCaption(String channel);
+
+  /// No description provided for @xoPhaseNothingChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one filter.'**
+  String get xoPhaseNothingChosen;
+
+  /// No description provided for @xoPhaseTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {deg}° left at {freq}, level up to {db} dB off: 512 taps are not enough for a filter this low or steep.'**
+  String xoPhaseTooLow(String deg, String freq, String db);
+
+  /// No description provided for @xoPhaseTryLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The long latency reaches lower.'**
+  String get xoPhaseTryLong;
+
+  /// No description provided for @xoPhaseCancels.
+  ///
+  /// In en, this message translates to:
+  /// **'{low} and {high} then work against each other at {freq} ({db} dB). Correct both ways or check the polarity.'**
+  String xoPhaseCancels(String low, String high, String freq, String db);
+
+  /// No description provided for @xoPhaseRises.
+  ///
+  /// In en, this message translates to:
+  /// **'{low} and {high} together get {db} dB louder at {freq}. Linkwitz-Riley adds up flat.'**
+  String xoPhaseRises(String low, String high, String db, String freq);
+
+  /// No description provided for @xoPhaseInPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'The ways are in phase at the crossover (computed)'**
+  String get xoPhaseInPhase;
+
+  /// No description provided for @xoPhaseReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel}: replaces the loaded FIR “{name}”.'**
+  String xoPhaseReplaces(String channel, String name);
+
+  /// No description provided for @xoPhaseDelayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The delay does not fit any more: {names}. Without “Keep the timing” it can be loaded.'**
+  String xoPhaseDelayRange(String names);
+
+  /// No description provided for @xoPhaseUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}: takes no changes now and then plays {ms} ms early.'**
+  String xoPhaseUnreachable(String names, String ms);
+
+  /// No description provided for @xoPhaseTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the timing between all outputs'**
+  String get xoPhaseTiming;
+
+  /// No description provided for @xoPhaseTimingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the timing between all outputs (adds delay to {count})'**
+  String xoPhaseTimingCount(int count);
+
+  /// No description provided for @xoPhaseTimingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The FIRs play later. The other outputs of all amps in the show get as much delay, so the whole system plays {ms} ms later and stays together.'**
+  String xoPhaseTimingTip(String ms);
+
+  /// No description provided for @xoPhaseMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute the corrected outputs during the transfer'**
+  String get xoPhaseMute;
+
+  /// No description provided for @xoPhaseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase correction loaded and confirmed'**
+  String get xoPhaseDone;
+
+  /// No description provided for @xoPhaseReverted.
+  ///
+  /// In en, this message translates to:
+  /// **'An amp did not confirm the change. Everything is back as it was.'**
+  String get xoPhaseReverted;
+
+  /// No description provided for @xoPhaseInconsistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every change was confirmed. Check FIR, delay and mute of the outputs.'**
+  String get xoPhaseInconsistent;
+
+  /// No description provided for @undoWhatCrossoverPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossover phase'**
+  String get undoWhatCrossoverPhase;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -130,6 +130,9 @@ void main() {
       await engineUndo(rig, n);
     }, timeout: slow);
     test('EQ as FIR, older platform', () => eqAsFir(rig, a), timeout: slow);
+    // The newer platform only takes the delay here: its emulator reads FIR
+    // taps back as zero, so the app rightly never confirms one.
+    test('crossover phase, older platform', () => crossoverPhase(rig, a, b), timeout: slow);
     test('groups over both platforms', () => groups(rig), timeout: slow);
     test('show scenes over both platforms', () => showScenes(rig, v119), timeout: slow);
     test('device functions (newer platform)', () => deviceFunctions(rig, n));

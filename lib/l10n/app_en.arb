@@ -5485,5 +5485,164 @@
   },
   "eqPhaseOverlay": "Show phase",
   "eqPhaseOverlayTip": "Draws the phase of this curve over it, ±180° on the right. Without delay, polarity and FIR; the whole path is under Phase.",
-  "legendPhase": "Phase (right axis)"
+  "legendPhase": "Phase (right axis)",
+  "xoPhase": "Correct crossover phase …",
+  "xoPhaseTitle": "Correct the phase of the crossover",
+  "xoPhaseTip": "High-pass and low-pass shift the phase. A FIR on every way takes that shift back; slopes and level stay. The filters stay on in the EQ. After a change of the crossover, correct it again.",
+  "xoPhaseNoFilters": "No output has a high-pass or low-pass switched on.",
+  "xoPhaseOthers": "Other amps ({count} outputs)",
+  "@xoPhaseOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xoPhaseMorePairs": "Also {count} more pairs.",
+  "@xoPhaseMorePairs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xoPhaseLatency": "Latency",
+  "xoPhaseShort": "Short · {ms} ms",
+  "@xoPhaseShort": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseLong": "Long · {ms} ms",
+  "@xoPhaseLong": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseLatencyTip": "Everything plays this much later. Short works from about 150 Hz, long from about 80 Hz (24 dB/oct). Steeper crossovers need higher frequencies.",
+  "xoPhaseLeft": "±{deg}° left",
+  "@xoPhaseLeft": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseNotChosen": "not corrected",
+  "xoPhaseLocked": "Preset locked",
+  "xoPhaseGraphCaption": "Crossover phase of {channel}: corrected (line) and before (dashed), computed",
+  "@xoPhaseGraphCaption": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseNothingChosen": "Choose at least one filter.",
+  "xoPhaseTooLow": "Up to {deg}° left at {freq}, level up to {db} dB off: 512 taps are not enough for a filter this low or steep.",
+  "@xoPhaseTooLow": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      },
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseTryLong": "The long latency reaches lower.",
+  "xoPhaseCancels": "{low} and {high} then work against each other at {freq} ({db} dB). Correct both ways or check the polarity.",
+  "@xoPhaseCancels": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      },
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseRises": "{low} and {high} together get {db} dB louder at {freq}. Linkwitz-Riley adds up flat.",
+  "@xoPhaseRises": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "db": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseInPhase": "The ways are in phase at the crossover (computed)",
+  "xoPhaseReplaces": "{channel}: replaces the loaded FIR “{name}”.",
+  "@xoPhaseReplaces": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseDelayRange": "The delay does not fit any more: {names}. Without “Keep the timing” it can be loaded.",
+  "@xoPhaseDelayRange": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseUnreachable": "{names}: takes no changes now and then plays {ms} ms early.",
+  "@xoPhaseUnreachable": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseTiming": "Keep the timing between all outputs",
+  "xoPhaseTimingCount": "Keep the timing between all outputs (adds delay to {count})",
+  "@xoPhaseTimingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xoPhaseTimingTip": "The FIRs play later. The other outputs of all amps in the show get as much delay, so the whole system plays {ms} ms later and stays together.",
+  "@xoPhaseTimingTip": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "xoPhaseMute": "Mute the corrected outputs during the transfer",
+  "xoPhaseDone": "Phase correction loaded and confirmed",
+  "xoPhaseReverted": "An amp did not confirm the change. Everything is back as it was.",
+  "xoPhaseInconsistent": "Not every change was confirmed. Check FIR, delay and mute of the outputs.",
+  "undoWhatCrossoverPhase": "Crossover phase"
 }

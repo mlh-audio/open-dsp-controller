@@ -7329,4 +7329,129 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendPhase => 'Phase (rechte Achse)';
+
+  @override
+  String get xoPhase => 'Phase der Weiche korrigieren …';
+
+  @override
+  String get xoPhaseTitle => 'Phase der Weiche korrigieren';
+
+  @override
+  String get xoPhaseTip =>
+      'Hochpass und Tiefpass verschieben die Phase. Ein FIR auf jedem Weg nimmt das zurück, Steilheit und Pegel bleiben. Die Filter bleiben im EQ an. Nach einer Änderung der Weiche neu korrigieren.';
+
+  @override
+  String get xoPhaseNoFilters => 'Bei keinem Ausgang ist ein Hochpass oder Tiefpass an.';
+
+  @override
+  String xoPhaseOthers(int count) {
+    return 'Andere Amps ($count Ausgänge)';
+  }
+
+  @override
+  String xoPhaseMorePairs(int count) {
+    return 'Dazu $count weitere Paare.';
+  }
+
+  @override
+  String get xoPhaseLatency => 'Latenz';
+
+  @override
+  String xoPhaseShort(String ms) {
+    return 'Kurz · $ms ms';
+  }
+
+  @override
+  String xoPhaseLong(String ms) {
+    return 'Lang · $ms ms';
+  }
+
+  @override
+  String get xoPhaseLatencyTip =>
+      'So viel später spielt danach alles. Kurz reicht ab etwa 150 Hz, lang ab etwa 80 Hz (24 dB/Okt). Steilere Weichen brauchen höhere Frequenzen.';
+
+  @override
+  String xoPhaseLeft(String deg) {
+    return '±$deg° Rest';
+  }
+
+  @override
+  String get xoPhaseNotChosen => 'ohne Korrektur';
+
+  @override
+  String get xoPhaseLocked => 'Preset gesperrt';
+
+  @override
+  String xoPhaseGraphCaption(String channel) {
+    return 'Weichenphase von $channel: korrigiert (Linie) und vorher (gestrichelt), berechnet';
+  }
+
+  @override
+  String get xoPhaseNothingChosen => 'Wähle mindestens einen Filter.';
+
+  @override
+  String xoPhaseTooLow(String deg, String freq, String db) {
+    return 'Bis $deg° Rest bei $freq, Pegel bis $db dB daneben: 512 Taps reichen für einen so tiefen oder steilen Filter nicht.';
+  }
+
+  @override
+  String get xoPhaseTryLong => 'Die lange Latenz reicht tiefer.';
+
+  @override
+  String xoPhaseCancels(String low, String high, String freq, String db) {
+    return '$low und $high arbeiten bei $freq danach gegeneinander ($db dB). Korrigiere beide Wege oder prüfe die Polarität.';
+  }
+
+  @override
+  String xoPhaseRises(String low, String high, String db, String freq) {
+    return '$low und $high werden zusammen bei $freq um $db dB lauter. Linkwitz-Riley addiert sich glatt.';
+  }
+
+  @override
+  String get xoPhaseInPhase => 'Die Wege sind an der Trennung in Phase (berechnet)';
+
+  @override
+  String xoPhaseReplaces(String channel, String name) {
+    return '$channel: ersetzt den geladenen FIR „$name“.';
+  }
+
+  @override
+  String xoPhaseDelayRange(String names) {
+    return 'Das Delay reicht nicht mehr: $names. Ohne „Timing beibehalten“ geht das Laden.';
+  }
+
+  @override
+  String xoPhaseUnreachable(String names, String ms) {
+    return '$names: nimmt gerade keine Änderungen an und spielt danach $ms ms zu früh.';
+  }
+
+  @override
+  String get xoPhaseTiming => 'Timing aller Ausgänge beibehalten';
+
+  @override
+  String xoPhaseTimingCount(int count) {
+    return 'Timing aller Ausgänge beibehalten (mehr Delay auf $count)';
+  }
+
+  @override
+  String xoPhaseTimingTip(String ms) {
+    return 'Die FIR spielen später. Die anderen Ausgänge aller Amps der Show bekommen so viel Delay dazu, dass die ganze Anlage $ms ms später spielt und zusammenbleibt.';
+  }
+
+  @override
+  String get xoPhaseMute => 'Korrigierte Ausgänge während der Übertragung stummschalten';
+
+  @override
+  String get xoPhaseDone => 'Phasenkorrektur geladen und bestätigt';
+
+  @override
+  String get xoPhaseReverted =>
+      'Ein Amp hat die Änderung nicht bestätigt. Alles ist wieder wie vorher.';
+
+  @override
+  String get xoPhaseInconsistent =>
+      'Nicht jede Änderung wurde bestätigt. Prüfe FIR, Delay und Mute der Ausgänge.';
+
+  @override
+  String get undoWhatCrossoverPhase => 'Weichenphase';
 }

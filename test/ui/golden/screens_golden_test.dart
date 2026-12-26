@@ -907,6 +907,23 @@ void main() {
     );
 
     testApp(
+      'xo phase $tag',
+      (h) async {
+        // Phase correction of the crossover: both tops and both subs.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 2)));
+        await h.tap(find.byKey(AppKeys.block('hplp')));
+        await h.choose(find.byKey(AppKeys.xoMore), AppKeys.xoPhase);
+        await h.settle(const Duration(seconds: 3));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/xo_phase_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'fir load boost $tag',
       (h) async {
         // Load dialog with a file that boosts > 6 dB: orange, 2 s hold (mac_44b).

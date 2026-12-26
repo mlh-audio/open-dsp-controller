@@ -291,6 +291,9 @@ abstract final class FilterDesign {
   static final (double, double) besselPole = (-math.sqrt(3) / 2, 0.5);
 }
 
+/// One part of an electrical sum: see [FrequencyResponse.sum].
+typedef SumPart = ({FrequencyResponse response, double levelDb, double extraDelayMs});
+
 /// Magnitude, phase and group delay of a chain of biquads on a fixed
 /// logarithmic frequency grid. Computed once per change of the bands and
 /// kept by the caller (never in a widget's build).
@@ -341,9 +344,7 @@ class FrequencyResponse {
   /// magnitude raised by `levelDb` and its phase moved by `extraDelayMs`
   /// (for example an FIR latency the part's phase leaves out). The sum is
   /// electrical only: no speaker, no room.
-  factory FrequencyResponse.sum(
-    List<({FrequencyResponse response, double levelDb, double extraDelayMs})> parts,
-  ) {
+  factory FrequencyResponse.sum(List<SumPart> parts) {
     if (parts.isEmpty) throw ArgumentError('nothing to sum');
     final f = parts.first.response.freqs;
     for (final p in parts) {
@@ -501,6 +502,27 @@ class FrequencyResponse {
     final step = v[hi] - v[lo];
     return v[lo] + (wrapped ? _wrapDeg(step) : step) * t;
   }
+}
+
+/// The crossover between two path responses: the frequency where their
+/// magnitudes cross ([rel]: level of [b] relative to [a]). Of several
+/// crossings the loudest one counts; quieter than −40 dB does not.
+double? crossoverHz(FrequencyResponse a, FrequencyResponse b, double rel) {
+  double? best;
+  var bestLevel = double.negativeInfinity;
+  for (var i = 1; i < a.freqs.length; i++) {
+    final d0 = a.magnitudeDb[i - 1] - (b.magnitudeDb[i - 1] + rel);
+    final d1 = a.magnitudeDb[i] - (b.magnitudeDb[i] + rel);
+    if (d0 == 0 || (d0 < 0) == (d1 < 0)) continue;
+    final t = d0 / (d0 - d1);
+    final level = a.magnitudeDb[i - 1] + t * (a.magnitudeDb[i] - a.magnitudeDb[i - 1]);
+    if (level < -40 || level <= bestLevel) continue;
+    bestLevel = level;
+    best = math.exp(
+      math.log(a.freqs[i - 1]) + t * (math.log(a.freqs[i]) - math.log(a.freqs[i - 1])),
+    );
+  }
+  return best;
 }
 
 /// The computed response of one channel EQ (10 slots) and of each band on

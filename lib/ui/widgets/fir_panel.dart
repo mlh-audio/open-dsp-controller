@@ -16,6 +16,7 @@ import '../theme/tokens.dart';
 import 'app_dialog.dart';
 import 'choice_segments.dart';
 import 'danger_dialog.dart';
+import 'eq/crossover_phase_dialog.dart';
 import 'eq/eq_as_fir_dialog.dart';
 import 'eq/eq_editor.dart' show formatHz;
 import 'eq/eq_graph.dart';
@@ -143,6 +144,8 @@ class _FirPanelState extends State<FirPanel> {
                 widget.fleet.readFir(d.host, _ch);
               case 'eq':
                 EqAsFirDialog.open(context, widget.controller, widget.fleet, d, _ch);
+              case 'phase':
+                CrossoverPhaseDialog.open(context, widget.controller, widget.fleet, d, _ch);
               case 'save':
                 if (filter != null) {
                   saveFirFile(widget.controller, filter, l10n, ScaffoldMessenger.maybeOf(context));
@@ -157,6 +160,12 @@ class _FirPanelState extends State<FirPanel> {
               value: 'eq',
               enabled: EqAsFirDialog.available(widget.controller, d, _ch),
               child: Text(l10n.eqAsFir),
+            ),
+            PopupMenuItem(
+              key: AppKeys.xoPhase,
+              value: 'phase',
+              enabled: EqAsFirDialog.available(widget.controller, d, _ch),
+              child: Text(l10n.xoPhase),
             ),
             PopupMenuItem(
               key: AppKeys.firSaveFile,
