@@ -10,20 +10,22 @@ import '../transport/datagram_transport.dart';
 
 /// Decoded discovery reply (function 0, status 1).
 ///
-/// Body (79 bytes): device name (32 bytes, zero padded), a model text
-/// (32 bytes, zero padded) and 15 info bytes. The info bytes were decoded by
-/// watching how another controller program lists emulated devices whose
-/// replies we varied (Dec 2026, see [macOffset] and following). That is
-/// observed behaviour against an emulator; confirm on a device.
+/// Body (79 bytes): device name (32 bytes, zero padded), a second text
+/// (32 bytes, zero padded) and 15 info bytes. Decoded by changing name and
+/// settings of emulated devices and reading their replies, and by watching
+/// how another controller program lists them (Dec 2026). Confirm on a
+/// device.
 ///
 /// | Body offset | Meaning (observed) |
 /// |---|---|
+/// | 32-63 | newer platform: the customer name; older one: a fixed text |
 /// | 64-69 | MAC address; the key of the device list. All zero: not listed |
-/// | 70-73 | no visible effect |
+/// | 70 | maximum gain in dB (gain class of the name) |
+/// | 71-73 | analog inputs, digital inputs, outputs |
 /// | 74 | list status code, see [DiscoveryStatus] |
-/// | 75 | 6 = network online; any other value = offline |
-/// | 76 | 1 = IP problem (seen with a link-local address); 0 = normal |
-/// | 77-78 | no visible effect |
+/// | 75 | vendor code of the name, its two digits read as hex |
+/// | 76 | newer platform, bits: 0 IP address needs a setup, 3 identify on, 4 static address |
+/// | 77-78 | not known, always 0 |
 ///
 /// The other program lists a device only if its name has three parts
 /// separated by "-"; [DeviceIdentity] does its own name parsing.
@@ -40,16 +42,19 @@ class DiscoveryInfo {
   static const int macOffset = 64;
   static const int macLength = 6;
   static const int statusOffset = 74;
-  static const int onlineOffset = 75;
-  static const int ipProblemOffset = 76;
+  static const int maxGainOffset = 70;
+  static const int vendorCodeOffset = 75;
+  static const int networkFlagsOffset = 76;
 
-  /// Value of the byte at [onlineOffset] that means "network online".
-  static const int onlineValue = 6;
+  static const int ipProblemBit = 0x01;
+  static const int identifyBit = 0x08;
+  static const int staticIpBit = 0x10;
 
   final String name;
   final DeviceIdentity identity;
 
-  /// Second 32-byte text, empty if the body is too short. Not interpreted.
+  /// Second 32-byte text, empty if the body is too short. See
+  /// [customerName].
   final String modelText;
 
   /// Bytes after name and model text, kept raw.
@@ -77,13 +82,39 @@ class DiscoveryInfo {
     return c == null ? null : DiscoveryStatus.fromCode(c);
   }
 
-  /// Byte 75 == 6. Null if the body is too short.
-  bool? get networkOnline => raw.length > onlineOffset ? raw[onlineOffset] == onlineValue : null;
+  int? _byte(int offset) => raw.length > offset ? raw[offset] : null;
+  bool? _flag(int bit) => switch (_byte(networkFlagsOffset)) {
+    final int v => v & bit != 0,
+    null => null,
+  };
 
-  /// Byte 76 == 1: the device reports a problem with its IP configuration
-  /// (seen with a link-local address). The other program then offers only
-  /// the IP setup. Meaning derived, not confirmed. Null if too short.
-  bool? get ipProblem => raw.length > ipProblemOffset ? raw[ipProblemOffset] == 1 : null;
+  /// Maximum gain in dB the amp derives from its name.
+  int? get maxGainDb => _byte(maxGainOffset);
+  int? get analogInputs => _byte(maxGainOffset + 1);
+  int? get digitalInputs => _byte(maxGainOffset + 2);
+  int? get outputs => _byte(maxGainOffset + 3);
+
+  /// Vendor code as in the name ("06"), or null if the body is too short.
+  String? get vendorCode => _byte(vendorCodeOffset)?.toRadixString(16).padLeft(2, '0');
+
+  /// The amp reports a problem with its IP configuration (seen with a
+  /// link-local address). The other program then offers only the IP setup.
+  /// Null if the body is too short.
+  bool? get ipProblem => _flag(ipProblemBit);
+
+  /// The amp is being identified (its display blinks), newer platform.
+  bool? get identifying => _flag(identifyBit);
+
+  /// Static address (true) or DHCP (false). Null on the older platform,
+  /// which does not report it.
+  bool? get staticIp => identity.generation == PlatformGeneration.v119 ? _flag(staticIpBit) : null;
+
+  /// Name the user gave the amp, empty if there is none or the platform
+  /// does not send it (the older one sends a fixed text there).
+  String get customerName =>
+      identity.generation == PlatformGeneration.v119 && !modelText.contains('\u00ff')
+      ? modelText
+      : '';
 
   /// Key for one physical device: the MAC if usable, otherwise null (use the
   /// host then).
@@ -116,11 +147,18 @@ class DiscoveryInfo {
   static List<int> encodeInfo({
     List<int> mac = const [0, 0, 0, 0, 0, 0],
     int status = 0,
-    bool online = true,
+    int maxGainDb = 39,
+    int vendorCode = 6,
     bool ipProblem = false,
+    bool identifying = false,
+    bool staticIp = false,
   }) {
     assert(mac.length == macLength);
-    return [...mac, 0, 0, 0, 0, status, online ? onlineValue : 0, ipProblem ? 1 : 0, 0, 0];
+    final flags =
+        (ipProblem ? ipProblemBit : 0) |
+        (identifying ? identifyBit : 0) |
+        (staticIp ? staticIpBit : 0);
+    return [...mac, maxGainDb, 4, 0, 4, status, vendorCode, flags, 0, 0];
   }
 
   /// Builds a body (for simulations and tests).

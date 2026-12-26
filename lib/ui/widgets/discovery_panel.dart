@@ -173,7 +173,7 @@ class _Entry extends StatelessWidget {
       seen = l10n.discoveryLastSeen(age.inSeconds);
     }
     final status = info.status;
-    final net = info.networkOnline;
+    final staticIp = info.staticIp;
     final ipProblem = info.ipProblem ?? false;
     final faded = age != null && age > DiscoveryPanel.notSeenAfter;
     final mac = info.mac;
@@ -227,6 +227,12 @@ class _Entry extends StatelessWidget {
                     runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
+                      if (opened == null && info.customerName.isNotEmpty)
+                        Text(
+                          info.customerName,
+                          key: AppKeys.discoveryCustomerName(host),
+                          style: AppText.body.copyWith(color: t.textPrimary),
+                        ),
                       Text(host, style: AppText.value.copyWith(color: t.textPrimary)),
                       Text(
                         info.macText ?? l10n.discoveryNoMac,
@@ -239,11 +245,11 @@ class _Entry extends StatelessWidget {
                           l10n.discoveryStatus(status),
                           statusColor,
                         ),
-                      if (net != null)
+                      if (staticIp != null)
                         badge(
                           AppKeys.discoveryNetwork(host),
-                          net ? l10n.discoveryNetOnline : l10n.discoveryNetOffline,
-                          net ? t.textSecondary : t.deviating,
+                          staticIp ? l10n.discoveryIpStatic : l10n.discoveryIpDhcp,
+                          t.textSecondary,
                         ),
                       if (seen.isNotEmpty)
                         Text(seen, style: AppText.label.copyWith(color: t.textSecondary)),

@@ -89,7 +89,7 @@ class TestFleetFactory implements FleetFactory {
 }
 
 /// A live network for discovery tests (documentation-range IPs). Amp .21
-/// is normal; .22 reports a fault, network offline and an IP problem; .23
+/// is normal; .22 reports a fault, another vendor code and an IP problem; .23
 /// sends no MAC.
 SimNetwork discoveryNetwork() {
   final net = SimNetwork(
@@ -103,7 +103,7 @@ SimNetwork discoveryNetwork() {
   net.addAmp('10.0.0.22', ampSeed: 22)
     ..discoveryMac = [0x02, 0, 0, 0, 0, 0x22]
     ..discoveryStatus = 2
-    ..discoveryNetworkOnline = false
+    ..discoveryVendorCode = 0x11
     ..discoveryIpProblem = true;
   net.addAmp('10.0.0.23', ampSeed: 23).discoveryMac = [0, 0, 0, 0, 0, 0];
   return net;

@@ -355,10 +355,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discoveryNoMac => 'keine MAC';
 
   @override
-  String get discoveryNetOnline => 'Netz online';
+  String get discoveryIpStatic => 'feste IP';
 
   @override
-  String get discoveryNetOffline => 'Netz offline';
+  String get discoveryIpDhcp => 'DHCP';
 
   @override
   String get discoveryIpProblem => 'IP-Konfiguration prüfen';

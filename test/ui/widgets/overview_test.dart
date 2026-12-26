@@ -237,7 +237,7 @@ void main() {
 
   group('discovery (live)', () {
     testApp(
-      'list shows MAC, status, network and IP problem; refreshes every 4 s while open',
+      'list shows MAC, status and IP problem; refreshes every 4 s while open',
       (h) async {
         final net = h.factory.liveNetwork!;
         await h.settle(const Duration(seconds: 1));
@@ -248,11 +248,12 @@ void main() {
           matching: find.byType(Text),
         );
         expect(h.tester.widget<Text>(status).data, 'Fault');
-        final netBadge = find.descendant(
-          of: find.byKey(AppKeys.discoveryNetwork('10.0.0.22')),
-          matching: find.byType(Text),
+        expect(find.byKey(AppKeys.discoveryIpProblem('10.0.0.22')), findsOneWidget);
+        expect(
+          find.byKey(AppKeys.discoveryNetwork('10.0.0.22')),
+          findsNothing,
+          reason: 'the older platform does not report its address mode',
         );
-        expect(h.tester.widget<Text>(netBadge).data, 'network offline');
 
         final before = net.amps['10.0.0.21']!.discoveriesAnswered;
         await h.settle(const Duration(seconds: 8));
