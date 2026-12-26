@@ -608,20 +608,22 @@ class _SceneSwitchDialogState extends State<_SceneSwitchDialog> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(l10n.cancel),
                   ),
-                  const Spacer(),
-                  Flexible(
-                    flex: 4,
-                    child: HoldButton(
-                      key: AppKeys.liveSwitchHold,
-                      icon: Icons.touch_app_outlined,
-                      label: l10n.liveSwitchHold(preview?.scene.name ?? ''),
-                      text: l10n.liveSwitchHold(preview?.scene.name ?? ''),
-                      hold: const Duration(seconds: 2),
-                      enabled: enabled,
-                      onConfirmed: () {
-                        Navigator.of(context).pop();
-                        unawaited(scenes.recall(preview!.scene.id));
-                      },
+                  const SizedBox(width: AppSpace.s),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: HoldButton(
+                        key: AppKeys.liveSwitchHold,
+                        icon: Icons.touch_app_outlined,
+                        label: l10n.liveSwitchHold(preview?.scene.name ?? ''),
+                        text: l10n.liveSwitchHold(preview?.scene.name ?? ''),
+                        hold: const Duration(seconds: 2),
+                        enabled: enabled,
+                        onConfirmed: () {
+                          Navigator.of(context).pop();
+                          unawaited(scenes.recall(preview!.scene.id));
+                        },
+                      ),
                     ),
                   ),
                 ],

@@ -518,9 +518,8 @@ class _SceneRow extends StatelessWidget {
         content: SizedBox(width: 400, child: Text(l10n.sceneDeleteBody)),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(
+          DangerButton(
             key: AppKeys.sceneDeleteConfirm,
-            style: FilledButton.styleFrom(backgroundColor: AppTokens.of(context).mute),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.sceneDelete),
           ),
