@@ -70,12 +70,12 @@ abstract final class EqToFir {
       final h = _zeroPhase(sections);
       make = (shape) => Float64List.fromList([
         for (var i = 0; i < FirFilter.tapCount; i++)
-          h[(i - _centre).abs()] * _kaiser((i - _centre) / _centre, shape),
+          h[(i - _centre).abs()] * kaiser((i - _centre) / _centre, shape),
       ]);
     } else {
       final h = _impulse(sections);
       make = (shape) => Float64List.fromList([
-        for (var i = 0; i < FirFilter.tapCount; i++) h[i] * _kaiser(i / FirFilter.tapCount, shape),
+        for (var i = 0; i < FirFilter.tapCount; i++) h[i] * kaiser(i / FirFilter.tapCount, shape),
       ]);
     }
     EqFirDesign? best;
@@ -151,17 +151,17 @@ abstract final class EqToFir {
     }
     return x;
   }
+}
 
-  /// Kaiser window at [x] (−1 … 1); [shape] 0 is a rectangle.
-  static double _kaiser(double x, double shape) =>
-      _bessel0(shape * math.sqrt(math.max(0, 1 - x * x))) / _bessel0(shape);
+/// Kaiser window at [x] (−1 … 1); [shape] 0 is a rectangle.
+double kaiser(double x, double shape) =>
+    _bessel0(shape * math.sqrt(math.max(0, 1 - x * x))) / _bessel0(shape);
 
-  static double _bessel0(double x) {
-    var sum = 1.0, term = 1.0;
-    for (var k = 1; k < 30; k++) {
-      term *= (x / (2 * k)) * (x / (2 * k));
-      sum += term;
-    }
-    return sum;
+double _bessel0(double x) {
+  var sum = 1.0, term = 1.0;
+  for (var k = 1; k < 30; k++) {
+    term *= (x / (2 * k)) * (x / (2 * k));
+    sum += term;
   }
+  return sum;
 }

@@ -266,6 +266,22 @@ abstract final class AppKeys {
   static const eqAsFirHold = ValueKey('btn_eq_as_fir_hold');
   static const eqAsFirConfirm = ValueKey('btn_eq_as_fir_confirm');
   static const eqAsFirResult = ValueKey('eq_as_fir_result');
+  static const xoPhase = ValueKey('btn_xo_phase');
+  static const xoMore = ValueKey('btn_xo_more');
+  static const xoPhaseDialog = ValueKey('xo_phase_dialog');
+  static const xoPhaseLatency = ValueKey('xo_phase_latency');
+  static const xoPhaseOthers = ValueKey('xo_phase_others');
+  static const xoPhaseShort = ValueKey('xo_phase_short');
+  static const xoPhaseLong = ValueKey('xo_phase_long');
+  static ValueKey<String> xoPhaseWay(String host, int ch) => ValueKey('xo_phase_way_${host}_$ch');
+  static ValueKey<String> xoPhaseFilter(String host, int ch, int slot) =>
+      ValueKey('xo_phase_filter_${host}_${ch}_$slot');
+  static const xoPhaseGraph = ValueKey('xo_phase_graph');
+  static const xoPhaseTiming = ValueKey('xo_phase_timing');
+  static const xoPhaseMute = ValueKey('xo_phase_mute');
+  static const xoPhaseCancel = ValueKey('btn_xo_phase_cancel');
+  static const xoPhaseConfirm = ValueKey('btn_xo_phase_confirm');
+  static const xoPhaseResult = ValueKey('xo_phase_result');
   static const firSaveFile = ValueKey('btn_fir_save_file');
   static const firSaveResult = ValueKey('fir_save_result');
   static const eqReset = ValueKey('btn_eq_reset');

@@ -62,6 +62,7 @@ void main() {
       await engineUndo(rig, n);
     });
     test('EQ as FIR', () => eqAsFir(rig, a));
+    test('crossover phase', () => crossoverPhase(rig, a, n), timeout: slow);
     test('a second controller', () async {
       final other = await AppRig.open(RigFleetFactory(() async => net.client()), const [a]);
       await secondController(rig, other, a);
@@ -100,6 +101,7 @@ void main() {
     test('undo of limiter and output mode', () => engineUndo(rig, n), timeout: slow);
     test('FIR', () => fir(rig, b, sim), timeout: slow);
     test('EQ as FIR', () => eqAsFir(rig, b), timeout: slow);
+    test('crossover phase', () => crossoverPhase(rig, b, n), timeout: slow);
     test('groups', () => groups(rig), timeout: slow);
     test('show scenes', () => showScenes(rig, sim), timeout: slow);
     test('offline work and send', () => offlineAndSend(rig), timeout: slow);

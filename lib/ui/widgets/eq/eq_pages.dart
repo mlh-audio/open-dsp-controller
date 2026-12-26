@@ -30,27 +30,6 @@ PassType _nearest(PassFamily f, int slope) {
 /// Line styles of the legend.
 enum _Line { solid, thick, faint, dashed, dotted }
 
-/// The crossover between two path responses: the frequency where their
-/// magnitudes cross ([rel]: level of [b] relative to [a]). Of several
-/// crossings the loudest one counts; quieter than −40 dB does not.
-double? crossoverHz(FrequencyResponse a, FrequencyResponse b, double rel) {
-  double? best;
-  var bestLevel = double.negativeInfinity;
-  for (var i = 1; i < a.freqs.length; i++) {
-    final d0 = a.magnitudeDb[i - 1] - (b.magnitudeDb[i - 1] + rel);
-    final d1 = a.magnitudeDb[i] - (b.magnitudeDb[i] + rel);
-    if (d0 == 0 || (d0 < 0) == (d1 < 0)) continue;
-    final t = d0 / (d0 - d1);
-    final level = a.magnitudeDb[i - 1] + t * (a.magnitudeDb[i] - a.magnitudeDb[i - 1]);
-    if (level < -40 || level <= bestLevel) continue;
-    bestLevel = level;
-    best = math.exp(
-      math.log(a.freqs[i - 1]) + t * (math.log(a.freqs[i]) - math.log(a.freqs[i - 1])),
-    );
-  }
-  return best;
-}
-
 extension _EqPages on _EqEditorState {
   // -- shared ---------------------------------------------------------------
 
@@ -351,6 +330,22 @@ extension _EqPages on _EqEditorState {
             else
               _viewRange(context, out!.path, cmp?.other),
             _bypassToggle(context, c.name),
+            if (_isOut)
+              PopupMenuButton<String>(
+                key: AppKeys.xoMore,
+                tooltip: l10n.eqMore,
+                onSelected: (_) =>
+                    CrossoverPhaseDialog.open(context, widget.controller, widget.fleet, d, _ch),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    key: AppKeys.xoPhase,
+                    value: 'phase',
+                    enabled: EqAsFirDialog.available(widget.controller, d, _ch),
+                    child: Text(l10n.xoPhase),
+                  ),
+                ],
+                child: const _ChipBody(label: '', selected: false, icon: Icons.more_horiz),
+              ),
           ],
         ),
         if (out != null) ...[const SizedBox(height: AppSpace.s), _compareRow(context, out.cmpName)],

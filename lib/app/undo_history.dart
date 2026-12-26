@@ -125,6 +125,7 @@ class UndoStep {
 abstract final class UndoWhat {
   static const paste = 'paste';
   static const eqAsFir = 'EQ as FIR';
+  static const crossoverPhase = 'crossover phase';
   static const removeAmp = 'remove amp';
   static const deleteGroup = 'delete group';
   static const removeChannel = 'remove channel';

@@ -140,6 +140,8 @@ class LogTexts {
         what = [?channel(), l10n.undoWhatPaste].join(' · ');
       case UndoWhat.eqAsFir:
         what = [?channel(), l10n.undoWhatEqAsFir].join(' · ');
+      case UndoWhat.crossoverPhase:
+        what = [?channel(), l10n.undoWhatCrossoverPhase].join(' · ');
       case UndoWhat.removeAmp:
         what = l10n.undoWhatRemoveAmp;
       case UndoWhat.deleteGroup:

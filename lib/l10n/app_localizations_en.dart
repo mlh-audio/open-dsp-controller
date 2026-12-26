@@ -7299,4 +7299,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendPhase => 'Phase (right axis)';
+
+  @override
+  String get xoPhase => 'Correct crossover phase …';
+
+  @override
+  String get xoPhaseTitle => 'Correct the phase of the crossover';
+
+  @override
+  String get xoPhaseTip =>
+      'High-pass and low-pass shift the phase. A FIR on every way takes that shift back; slopes and level stay. The filters stay on in the EQ. After a change of the crossover, correct it again.';
+
+  @override
+  String get xoPhaseNoFilters => 'No output has a high-pass or low-pass switched on.';
+
+  @override
+  String xoPhaseOthers(int count) {
+    return 'Other amps ($count outputs)';
+  }
+
+  @override
+  String xoPhaseMorePairs(int count) {
+    return 'Also $count more pairs.';
+  }
+
+  @override
+  String get xoPhaseLatency => 'Latency';
+
+  @override
+  String xoPhaseShort(String ms) {
+    return 'Short · $ms ms';
+  }
+
+  @override
+  String xoPhaseLong(String ms) {
+    return 'Long · $ms ms';
+  }
+
+  @override
+  String get xoPhaseLatencyTip =>
+      'Everything plays this much later. Short works from about 150 Hz, long from about 80 Hz (24 dB/oct). Steeper crossovers need higher frequencies.';
+
+  @override
+  String xoPhaseLeft(String deg) {
+    return '±$deg° left';
+  }
+
+  @override
+  String get xoPhaseNotChosen => 'not corrected';
+
+  @override
+  String get xoPhaseLocked => 'Preset locked';
+
+  @override
+  String xoPhaseGraphCaption(String channel) {
+    return 'Crossover phase of $channel: corrected (line) and before (dashed), computed';
+  }
+
+  @override
+  String get xoPhaseNothingChosen => 'Choose at least one filter.';
+
+  @override
+  String xoPhaseTooLow(String deg, String freq, String db) {
+    return 'Up to $deg° left at $freq, level up to $db dB off: 512 taps are not enough for a filter this low or steep.';
+  }
+
+  @override
+  String get xoPhaseTryLong => 'The long latency reaches lower.';
+
+  @override
+  String xoPhaseCancels(String low, String high, String freq, String db) {
+    return '$low and $high then work against each other at $freq ($db dB). Correct both ways or check the polarity.';
+  }
+
+  @override
+  String xoPhaseRises(String low, String high, String db, String freq) {
+    return '$low and $high together get $db dB louder at $freq. Linkwitz-Riley adds up flat.';
+  }
+
+  @override
+  String get xoPhaseInPhase => 'The ways are in phase at the crossover (computed)';
+
+  @override
+  String xoPhaseReplaces(String channel, String name) {
+    return '$channel: replaces the loaded FIR “$name”.';
+  }
+
+  @override
+  String xoPhaseDelayRange(String names) {
+    return 'The delay does not fit any more: $names. Without “Keep the timing” it can be loaded.';
+  }
+
+  @override
+  String xoPhaseUnreachable(String names, String ms) {
+    return '$names: takes no changes now and then plays $ms ms early.';
+  }
+
+  @override
+  String get xoPhaseTiming => 'Keep the timing between all outputs';
+
+  @override
+  String xoPhaseTimingCount(int count) {
+    return 'Keep the timing between all outputs (adds delay to $count)';
+  }
+
+  @override
+  String xoPhaseTimingTip(String ms) {
+    return 'The FIRs play later. The other outputs of all amps in the show get as much delay, so the whole system plays $ms ms later and stays together.';
+  }
+
+  @override
+  String get xoPhaseMute => 'Mute the corrected outputs during the transfer';
+
+  @override
+  String get xoPhaseDone => 'Phase correction loaded and confirmed';
+
+  @override
+  String get xoPhaseReverted => 'An amp did not confirm the change. Everything is back as it was.';
+
+  @override
+  String get xoPhaseInconsistent =>
+      'Not every change was confirmed. Check FIR, delay and mute of the outputs.';
+
+  @override
+  String get undoWhatCrossoverPhase => 'Crossover phase';
 }

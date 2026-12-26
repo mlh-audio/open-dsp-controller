@@ -13,6 +13,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/app_controller.dart';
+import 'package:open_dsp_controller/app/crossover_phase.dart';
 import 'package:open_dsp_controller/app/eq_as_fir.dart';
 import 'package:open_dsp_controller/app/event_log.dart';
 import 'package:open_dsp_controller/app/fleet.dart';
@@ -853,6 +854,73 @@ Future<void> eqAsFir(AppRig rig, String host) async {
   await waitControllable(rig, host);
   expect(await rig.app.undo(), UndoOutcome.done);
   expect(d.value(slot), band);
+}
+
+/// Crossover phase by FIR on two outputs of one amp and one of another, the
+/// remaining outputs delayed; undo.
+Future<void> crossoverPhase(AppRig rig, String host, String other) async {
+  await settle(rig);
+  final delay = DeviceParameter.delay(0, ChannelIo.output);
+  final ways = <PhaseWay, (int, FilterBand)>{
+    (host: host, channel: 1): (
+      lowPassSlot,
+      const FilterBand(type: 6, enabled: true, gainDb: 0, freqHz: 120, q: 0.7),
+    ),
+    (host: host, channel: 2): (
+      highPassSlot,
+      const FilterBand(type: 6, enabled: true, gainDb: 0, freqHz: 120, q: 0.7),
+    ),
+    (host: other, channel: 1): (
+      lowPassSlot,
+      const FilterBand(type: 6, enabled: true, gainDb: 0, freqHz: 120, q: 0.7),
+    ),
+  };
+  final firs = <PhaseWay, FirFilter>{};
+  for (final MapEntry(key: w, value: (slot, band)) in ways.entries) {
+    final p = DeviceParameter.filterBand(w.channel, ChannelIo.output, slot);
+    expect((await rig.fleet.setBands(w.host, {p: band}))?.ok, isTrue);
+    await waitControllable(rig, w.host);
+    firs[w] = (await rig.fleet.readFir(w.host, w.channel))!.filter!;
+    await waitControllable(rig, w.host);
+  }
+  // An amp with erased memory (newer emulator) has no valid delay yet.
+  for (final h in rig.hosts) {
+    final values = {
+      for (var ch = 0; ch < DeviceParameter.channelCount; ch++)
+        DeviceParameter.delay(ch, ChannelIo.output): 1.0,
+    };
+    expect((await rig.fleet.setChannelValues(h, values))?.ok, isTrue);
+    await waitControllable(rig, h);
+  }
+  final was = {for (final h in rig.hosts) h: rig.device(h).value(delay)! as double};
+  final plan = CrossoverPhaseFir.plan(rig.fleet, rig.app.eq, {
+    for (final MapEntry(key: w, value: (slot, band)) in ways.entries)
+      w: CrossoverPhase.design({slot: band}, PhaseLatency.long),
+  }, keepTiming: true);
+  final r = await CrossoverPhaseFir.apply(
+    rig.fleet,
+    plan,
+    nameOf: (w) => 'E2E ${w.channel + 1}',
+    undoName: 'E2E',
+  );
+  expect(r, CrossoverPhaseResult.done);
+  for (final w in ways.keys) {
+    expect(rig.device(w.host).value(DeviceParameter.firBypass(w.channel)), isFalse);
+    expect(rig.device(w.host).firs[w.channel]!.filter!.name, 'E2E ${w.channel + 1}');
+  }
+  for (final h in rig.hosts) {
+    expect(rig.device(h).value(delay), closeTo(was[h]! + PhaseLatency.long.ms, 0.01));
+  }
+  await settle(rig);
+  expect(await rig.app.undo(), UndoOutcome.done);
+  await settle(rig);
+  for (final w in ways.keys) {
+    final now = await rig.fleet.readFir(w.host, w.channel);
+    expect(now!.filter!.compareTo(firs[w]!).matches, isTrue);
+  }
+  for (final h in rig.hosts) {
+    expect(rig.device(h).value(delay), was[h]);
+  }
 }
 
 /// A second controller changes a value: the app shows it after reading the

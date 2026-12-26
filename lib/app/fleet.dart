@@ -1724,6 +1724,30 @@ class Fleet extends ChangeNotifier {
     return UndoOutcome.done;
   }
 
+  /// Waits until [host] takes writes and no FIR transfer runs there: an amp
+  /// is locked for a moment after a transfer. False after [timeout].
+  Future<bool> whenReady(String host, {Duration timeout = const Duration(seconds: 10)}) async {
+    const step = Duration(milliseconds: 50);
+    for (var waited = Duration.zero; !_disposed && waited <= timeout; waited += step) {
+      final d = _devices[host];
+      if (d == null) return false;
+      if (d.controllable && d.firActivity.isEmpty) return true;
+      await Future<void>.delayed(step);
+    }
+    return false;
+  }
+
+  /// Writes the values before the changes gathered in [c] back, without
+  /// touching the undo history: an action that needs all its parts failed
+  /// half way. True when every amp confirmed.
+  Future<bool> revert(UndoCollector c) async {
+    final ok = await Future.wait([
+      for (final part in c.parts)
+        (() async => await whenReady(part.host) && (await _travelPart(part, true) ?? false))(),
+    ]);
+    return !ok.contains(false);
+  }
+
   /// Writes one amp's part of a step, each value through its own engine and
   /// verified; stops at the first part that is not confirmed. The output
   /// mode goes first, because it can move other values. True = confirmed,
@@ -1765,6 +1789,8 @@ class Fleet extends ChangeNotifier {
       if (r == null || !r.ok) return r?.ok;
     }
     for (final e in (undo ? part.firBefore : part.firAfter).entries) {
+      // The transfer before this one locks the amp for a moment.
+      if (!await whenReady(host)) return null;
       final r = await _firWrite(
         host,
         e.key,

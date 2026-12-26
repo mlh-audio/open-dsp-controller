@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert' show utf8;
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +17,7 @@ import '../choice_segments.dart';
 import '../danger_dialog.dart';
 import '../state_badges.dart';
 import '../sync_parameter_field.dart';
+import 'crossover_phase_dialog.dart';
 import 'eq_as_fir_dialog.dart';
 import 'eq_graph.dart';
 

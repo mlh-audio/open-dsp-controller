@@ -8,6 +8,23 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Phase correction of the crossover by FIR
+
+- "Correct crossover phase …" in the "…" menu of the output crossover page and
+  of the FIR page: a FIR per way takes back the phase of its high-pass and
+  low-pass. The filters stay on in the EQ; slope and level stay as they are.
+- Latency 5.33 or 9.33 ms. The dialog shows the phase before and after and what
+  is left over. Filters that 512 taps cannot follow are not proposed: 24 dB/oct
+  works from about 80 Hz, steeper or lower ones do not.
+- "Keep the timing between all outputs" delays the other outputs of all amps in
+  the show to match. A second correction does not delay them again.
+- Warns when two ways would cancel at the crossover afterwards, or get louder.
+- FIRs, bypass and delays are one undo step. If an amp does not confirm a part,
+  everything goes back to the state before.
+- Computed, and tested against simulated amps and the firmware emulators only,
+  not on an amp. Loading a FIR is not proven for the newer platform: its emulator
+  does not return the taps.
+
 ### Phase over the EQ curve
 
 - Crossover and PEQ pages of the outputs: "Show phase" draws the phase of the
