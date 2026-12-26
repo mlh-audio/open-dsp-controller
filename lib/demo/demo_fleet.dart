@@ -132,7 +132,8 @@ class DemoFleet extends Fleet {
     '42404B00-005000',
     // Firmware digits 119: the newer platform refuses imports of states
     // that name an older version (V119Adapter).
-    '44404B00-106119',
+    // Interface digit 4: an AES card.
+    '44444B00-106119',
   ];
 
   static const List<List<String>> speakerNames = [

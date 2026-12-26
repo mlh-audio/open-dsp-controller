@@ -1161,11 +1161,17 @@ abstract class AppLocalizations {
   /// **'Threshold'**
   String get priorityThreshold;
 
+  /// No description provided for @priorityBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On/off as the amp stores it. What it changes on signal loss is not yet checked on an amp.'**
+  String get priorityBackupHint;
+
   /// No description provided for @priorityFlow.
   ///
   /// In en, this message translates to:
-  /// **'{first} → {second} → {backup}'**
-  String priorityFlow(String first, String second, String backup);
+  /// **'{first} → {second}'**
+  String priorityFlow(String first, String second);
 
   /// No description provided for @priorityThresholdHint.
   ///
@@ -6639,6 +6645,12 @@ abstract class AppLocalizations {
   /// **'on (bridged)'**
   String get ampBridgeOn;
 
+  /// No description provided for @ampBridgeParallel.
+  ///
+  /// In en, this message translates to:
+  /// **'off (parallel)'**
+  String get ampBridgeParallel;
+
   /// No description provided for @ampBridgeHelp.
   ///
   /// In en, this message translates to:
@@ -7946,6 +7958,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic'**
   String get sourceAuto;
+
+  /// No description provided for @sourceAutoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (now {source})'**
+  String sourceAutoNow(String source);
 
   /// No description provided for @sourceConnection.
   ///
@@ -9753,6 +9771,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stereo · {a} and {b} separate'**
   String bridgeCardOff(String a, String b);
+
+  /// No description provided for @bridgeCardParallel.
+  ///
+  /// In en, this message translates to:
+  /// **'parallel · {a} and {b} carry the same signal'**
+  String bridgeCardParallel(String a, String b);
 
   /// No description provided for @bridgeCardOn.
   ///

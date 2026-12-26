@@ -231,20 +231,28 @@ class FleetDevice {
 
   /// True if this amp switches between sources on signal loss (input
   /// priorities and the source "automatic"). The older platform's firmware
-  /// never reads its priority bytes (E2 analysis, emulator).
-  bool get hasFailover => writeBlock(DeviceParameter.priorityFirst(0)) != WriteBlock.notOnPlatform;
+  /// never reads its priority bytes (E2 analysis, emulator), and without an
+  /// audio card there is nothing to switch to. An amp that is set to
+  /// automatic anyway keeps showing its settings.
+  bool get hasFailover =>
+      writeBlock(DeviceParameter.priorityFirst(0)) != WriteBlock.notOnPlatform &&
+      (offeredSources.length > 1 ||
+          [for (var ch = 0; ch < 4; ch++) value(DeviceParameter.source(ch))]
+              .any((v) => v is int && InputSource.isAutomatic(v)));
 
   /// Value ranges of this amp's encoders (app-side placeholders).
   ChannelLimits get limits => parameters?.commands.limits ?? const ChannelLimits();
 
-  /// Input source codes (0 analog, 1 network audio, 2 AES; order
-  /// [derived]) this amp offers (UI spec 10). Older platform: analog and
-  /// AES; its Dante block has no hardware. Newer platform: analog plus the
-  /// plug-in card: network audio when the interface digit of the name is
-  /// 2, AES otherwise [derived].
+  /// Input source codes ([InputSource]) this amp offers (UI spec 10). Older
+  /// platform: analog and AES; its Dante block has no hardware. Newer
+  /// platform: analog plus what the interface digit of the name announces
+  /// ([DeviceIdentity.cardSources]).
   List<int> get offeredSources => switch (generation) {
-    PlatformGeneration.v119 => identity?.link == 2 ? const [0, 1] : const [0, 2],
-    _ => const [0, 2],
+    PlatformGeneration.v119 => [
+      InputSource.analog,
+      ...identity?.cardSources ?? const [InputSource.network, InputSource.aes],
+    ],
+    _ => const [InputSource.analog, InputSource.aes],
   };
 
   /// Limiter maxima of output [ch] as the amp stores them (from its gain
@@ -264,12 +272,18 @@ class FleetDevice {
     return max == null || line == null || ChannelLimits.canDriveLine(line, max);
   }
 
-  /// Whether output pair [pair] (0 = outputs 1+2, 1 = 3+4) is bridged, as
-  /// the amp stores it: 0 = bridged, 1 = stereo (factory state). Derived
-  /// from what the vendor software sends, not proven on an amp yet.
-  bool? bridged(int pair) => switch (value(DeviceParameter.bridge(pair))) {
-    final int v => v == 0,
+  /// How output pair [pair] (0 = outputs 1+2, 1 = 3+4) works together, as
+  /// the amp stores it. Null while unknown or for a value without a known
+  /// meaning.
+  PairMode? pairMode(int pair) => switch (value(DeviceParameter.bridge(pair))) {
+    final int v => PairMode.fromCode(v),
     _ => null,
+  };
+
+  /// Whether output pair [pair] is bridged, null while unknown.
+  bool? bridged(int pair) => switch (pairMode(pair)) {
+    null => null,
+    final m => m == PairMode.bridged,
   };
 
   /// The amp counts as deviating only because a peak limiter could not be

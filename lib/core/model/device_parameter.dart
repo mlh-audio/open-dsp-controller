@@ -71,6 +71,8 @@ enum ParameterKind {
   gainMatchingDelay,
   priorityFirst,
   prioritySecond,
+
+  /// Backup on (1) or off (0), not a source code.
   priorityBackup,
   priorityThreshold,
 
@@ -97,8 +99,10 @@ enum ParameterKind {
   analogInput,
 
   /// Amplifier gain in dB per output (2216 + 4 x channel), set by the device
-  /// from its power class. Read only: the newer-platform emulator stored
-  /// neither an import nor the gain command (8) here.
+  /// from its power class. Read only. The newer platform's gain command (8)
+  /// does store it (limited to 27..45 dB, emulator), but whether it survives
+  /// a restart and what the limiters make of it is not checked, so the app
+  /// does not send it.
   amplifierGain,
 
   // Dynamic EQ of a channel (block at +410, 105 bytes). index = band 0..3
@@ -110,7 +114,7 @@ enum ParameterKind {
   deqKnee,
 
   /// Four float32 values per band that the firmware turns into a level ->
-  /// gain table. Their meaning (threshold, ratio, range?) is not known.
+  /// gain table, see [DynamicEqLimits.checkPoints].
   deqPoints,
 
   /// Three float32 crossover frequencies; stored by the block command 53
@@ -511,7 +515,7 @@ class DeviceParameter {
     ParameterKind.priorityBackup ||
     ParameterKind.priorityThreshold ||
     ParameterKind.bridge ||
-    // Stored as sent; what the values do is not known.
+    // Stored as sent; the effect is not checked on an amp.
     ParameterKind.deqPoints ||
     ParameterKind.deqCrossover => Evidence.derived,
     _ => Evidence.documented,

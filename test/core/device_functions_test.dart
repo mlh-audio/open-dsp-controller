@@ -85,8 +85,8 @@ void main() {
       expect(hex(c.deqRelease(0, 0, 300).body), '2c01');
       expect(hex(c.deqHold(0, 3, 100).body), '6400');
       expect(hex(c.deqKnee(0, 0, 5).body), '05');
-      final pts = c.deqPoints(0, 1, [-10, -20, -30, -40]);
-      expect((pts.function, hex(pts.body)), (22, '000020c10000a0c10000f0c1000020c2'));
+      final pts = c.deqPoints(0, 1, [-40, -30, -20, -10]);
+      expect((pts.function, hex(pts.body)), (22, '000020c20000f0c10000a0c1000020c1'));
       expect(hex(c.deqBypass(0, bypassed: true).body), '01');
       // The firmware writes band 4 into the next channel: refused here.
       for (final f in [
@@ -103,6 +103,12 @@ void main() {
       expect(() => c.deqKnee(0, 0, 101), throwsA(isA<ValidationException>()));
       expect(() => c.deqPoints(0, 0, [0, double.nan, 0, 0]), throwsA(isA<ValidationException>()));
       expect(() => c.deqPoints(0, 0, [0, 0, 0]), throwsA(isA<ValidationException>()));
+      expect(
+        () => c.deqPoints(0, 0, [-60, -70, 0, 21]),
+        throwsA(isA<ValidationException>()),
+        reason: 'must rise',
+      );
+      expect(() => c.deqPoints(0, 0, [-136, -60, 0, 21]), throwsA(isA<ValidationException>()));
       final block = Uint8List(105);
       final b = ByteData.sublistView(block);
       for (var band = 0; band < 4; band++) {

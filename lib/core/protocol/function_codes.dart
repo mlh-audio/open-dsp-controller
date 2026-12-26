@@ -122,7 +122,8 @@ abstract final class FunctionCode {
   /// Bridge mode of an output pair: channel = pair (0 = outputs 1+2,
   /// 1 = outputs 3+4), one byte 0/1 (other values are not stored). Both
   /// platforms (E2 analysis, emulators): same state byte and DSP word as an
-  /// import. Which value means "bridged" is not confirmed on a device.
+  /// import. 0 = bridged, 1 = stereo [derived]; a state can also hold 2 =
+  /// parallel.
   static const int bridge = 50;
 
   /// Input priorities of a channel: first, second, backup, threshold (s8).

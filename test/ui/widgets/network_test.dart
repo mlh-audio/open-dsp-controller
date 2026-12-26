@@ -170,6 +170,9 @@ void main() {
         await h.tap(find.byKey(AppKeys.networkOpenAmp));
         await h.settle(const Duration(seconds: 2));
         expect(h.device('10.0.0.61').controllable, isTrue);
+        // Its name announces no audio card (interface digit 0).
+        expect(h.device('10.0.0.61').offeredSources, [0]);
+        expect(h.device('10.0.0.61').hasFailover, isFalse);
         expect(h.factory.liveNetwork!.amps['10.0.0.61']!.discoveryIpProblem, isFalse);
       },
       mode: AppMode.live,

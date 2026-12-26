@@ -369,10 +369,11 @@ class _DevicePanelState extends State<DevicePanel> {
             label: l10n.ampBridge(pair * 2 + 1, pair * 2 + 2),
             help: l10n.ampBridgeHelp,
             child: _Value(
-              switch (d.bridged(pair)) {
+              switch (d.pairMode(pair)) {
                 null => '–',
-                false => l10n.bridgeOff,
-                true => l10n.ampBridgeOn,
+                PairMode.stereo => l10n.bridgeOff,
+                PairMode.parallel => l10n.ampBridgeParallel,
+                PairMode.bridged => l10n.ampBridgeOn,
               },
               id: AppKeys.bridgeState(d.host, pair),
               color: d.bridged(pair) == true ? t.deviating : null,

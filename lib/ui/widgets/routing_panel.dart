@@ -12,11 +12,6 @@ import 'choice_segments.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
 
-/// Source code meaning "switch automatically" (failover chain decides).
-/// Codes 0 analog, 1 network audio, 2 AES, 3 automatic [derived: the order
-/// of the gain matching blocks, 3 = backup].
-const int sourceAutomatic = 3;
-
 /// Quelle page of an input (DECISIONS 3a, mockups mac_30 / ipad_18):
 /// connection and analog jack, switching on signal loss (only with
 /// "Automatisch"), and source matching.
@@ -226,17 +221,19 @@ class _Source extends StatelessWidget {
                     key: AppKeys.source(d.host, input),
                     label: '${l10n.channel(ChannelIo.input, input)} ${l10n.sourceConnection}',
                     stateText: l10n.parameterState(state),
-                    value: current,
+                    value: current != null && InputSource.isAutomatic(current)
+                        ? InputSource.automatic
+                        : current,
                     enabled: panel._can(p),
                     onChanged: (v) => panel._write(p, v),
                     segments: [
-                      for (final code in const [0, 1, 2, sourceAutomatic])
+                      for (final code in const [0, 1, 2, InputSource.automatic])
                         ChoiceSegment(
                           code,
                           l10n.source(code),
                           key: AppKeys.sourceItem(d.host, input, code),
-                          enabled: code == sourceAutomatic ? auto : offered.contains(code),
-                          tooltip: (code == sourceAutomatic ? auto : offered.contains(code))
+                          enabled: code == InputSource.automatic ? auto : offered.contains(code),
+                          tooltip: (code == InputSource.automatic ? auto : offered.contains(code))
                               ? null
                               : l10n.sourceNotAvailable,
                         ),
@@ -359,12 +356,14 @@ class _Failover extends StatelessWidget {
     final d = panel.device;
     final host = d.host;
     final input = panel.input;
-    final auto = d.value(DeviceParameter.source(input)) == sourceAutomatic;
+    final source = d.value(DeviceParameter.source(input));
+    final auto = source is int && InputSource.isAutomatic(source);
     final steps = [
       (DeviceParameter.priorityFirst(input), l10n.priorityFirst),
       (DeviceParameter.prioritySecond(input), l10n.prioritySecond),
-      (DeviceParameter.priorityBackup(input), l10n.priorityBackup),
     ];
+    final backupP = DeviceParameter.priorityBackup(input);
+    final backup = d.value(backupP) as int?;
     final thrP = DeviceParameter.priorityThreshold(input);
     final thr = d.value(thrP) as int?;
     final range = d.limits.priorityThresholdDb;
@@ -403,6 +402,27 @@ class _Failover extends StatelessWidget {
             ),
           ),
         _Row(
+          label: l10n.priorityBackup,
+          hint: l10n.priorityBackupHint,
+          enabled: auto,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                label: '${l10n.failoverTitle}, ${l10n.priorityBackup}',
+                child: Switch(
+                  key: AppKeys.priorityBackup(host, input),
+                  value: backup != null && backup != 0,
+                  onChanged: auto && backup != null && panel._can(backupP)
+                      ? (v) => panel._write(backupP, v ? 1 : 0)
+                      : null,
+                ),
+              ),
+              ParameterStateGlyph(d.stateOf(backupP)),
+            ],
+          ),
+        ),
+        _Row(
           label: l10n.priorityThreshold,
           hint: l10n.priorityThresholdHint,
           enabled: auto,
@@ -427,7 +447,7 @@ class _Failover extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.xs),
         Semantics(
-          label: l10n.priorityFlow(names[0], names[1], names[2]),
+          label: l10n.priorityFlow(names[0], names[1]),
           excludeSemantics: true,
           child: Wrap(
             key: AppKeys.priorityFlow(host, input),

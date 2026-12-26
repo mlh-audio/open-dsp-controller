@@ -235,7 +235,7 @@ void main() {
         {DeviceParameter.deq(ParameterKind.deqRelease, 1, 2): 300},
         {DeviceParameter.deq(ParameterKind.deqKnee, 1, 1): 5},
         {
-          DeviceParameter.deq(ParameterKind.deqPoints, 2, 1): [-10.0, -20.0, -30.0, -40.0],
+          DeviceParameter.deq(ParameterKind.deqPoints, 2, 1): [-40.0, -30.0, -20.0, -10.0],
         },
         {DeviceParameter.deq(ParameterKind.deqBypass, 3): false},
       ];
@@ -245,7 +245,7 @@ void main() {
       }
       final img = await session.enqueue((ctx) => ctx.readSyncImage());
       expect(DeviceParameter.deq(ParameterKind.deqAttack, 0, 0).decode(img), 50);
-      expect(DeviceParameter.deq(ParameterKind.deqPoints, 2, 1).decode(img), [-10, -20, -30, -40]);
+      expect(DeviceParameter.deq(ParameterKind.deqPoints, 2, 1).decode(img), [-40, -30, -20, -10]);
       expect(
         () => const ParameterCommands().deqAttack(0, 4, 10),
         throwsA(isA<ValidationException>()),

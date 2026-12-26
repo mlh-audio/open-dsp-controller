@@ -176,6 +176,8 @@ abstract final class AppKeys {
       ValueKey('ws_prio_${host}_${ch}_$step');
   static ValueKey<String> priorityItem(String host, int ch, int step, int code) =>
       ValueKey('ws_prio_${host}_${ch}_${step}_$code');
+  static ValueKey<String> priorityBackup(String host, int input) =>
+      ValueKey('priority_backup_${host}_$input');
   static ValueKey<String> priorityThreshold(String host, int ch) =>
       ValueKey('ws_prio_thr_${host}_$ch');
   static ValueKey<String> priorityFlow(String host, int ch) => ValueKey('ws_prio_flow_${host}_$ch');

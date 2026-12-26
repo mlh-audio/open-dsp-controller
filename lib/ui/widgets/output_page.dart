@@ -388,9 +388,11 @@ class _OutputPageState extends State<OutputPage> {
             ),
             if (bridge != null)
               Text(
-                bridged
-                    ? l10n.bridgeCardOn(widget.channelNameOf(a), widget.channelNameOf(b))
-                    : l10n.bridgeCardOff(widget.channelNameOf(a), widget.channelNameOf(b)),
+                (switch (_d.pairMode(pair)!) {
+                  PairMode.bridged => l10n.bridgeCardOn,
+                  PairMode.parallel => l10n.bridgeCardParallel,
+                  PairMode.stereo => l10n.bridgeCardOff,
+                })(widget.channelNameOf(a), widget.channelNameOf(b)),
                 style: AppText.body.copyWith(color: t.textSecondary),
               ),
           ],

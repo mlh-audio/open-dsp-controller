@@ -1,7 +1,6 @@
 import '../problem/problem.dart';
 import 'filter_band.dart';
 import 'filter_response.dart';
-import 'float32.dart';
 
 /// Thrown before anything is sent when a value is not acceptable.
 ///
@@ -400,7 +399,7 @@ class ChannelLimits {
 /// Ranges of the newer platform's dynamic EQ single commands, as its
 /// emulator stored them (values outside were acknowledged but dropped; E1
 /// analysis, Dec 2026). Emulator, not hardware: [ValueRange.confirmed]
-/// stays false. What the values do is not known (see
+/// stays false. How it sounds is not checked (see
 /// `DeviceParameter.unconfirmedFunction`).
 abstract final class DynamicEqLimits {
   static const ValueRange attackMs = ValueRange('deqAttackMs', 1, 65535, unit: ' ms');
@@ -425,13 +424,30 @@ abstract final class DynamicEqLimits {
     }
   }
 
+  /// Level range of the curve points, dB (range of the vendor software).
+  static const ValueRange pointDb = ValueRange('deqPoint', -135, 21, unit: ' dB');
+
+  /// The four points of a band describe input level against output level:
+  ///
+  /// 1. input level below which the band is closed (−135 = never),
+  /// 2. input level from which it is 1:1; steeper between 1 and 2,
+  /// 3. input level from which it is compressed,
+  /// 4. output level at +21 dB input (21 = no compression).
+  ///
+  /// They must rise. Neutral: −135, −60, 0, 21. Whether it sounds like that
+  /// on an amp is not checked.
   static void checkPoints(List<double> points) {
     if (points.length != 4) {
       throw ValidationException('dynamic EQ band needs 4 values, got ${points.length}');
     }
     for (final v in points) {
       HardLimits.finite('deqPoint', v);
-      if (!toFloat32(v).isFinite) throw ValidationException('deqPoint $v overflows float32');
+      pointDb.check(v);
+    }
+    for (var i = 1; i < points.length; i++) {
+      if (points[i] < points[i - 1]) {
+        throw ValidationException('dynamic EQ points must rise, got $points');
+      }
     }
   }
 }

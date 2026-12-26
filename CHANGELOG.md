@@ -8,6 +8,20 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Sources, backup switch and parallel outputs
+
+- Newer platform: the connections offered follow the interface digit of the
+  amp's name (none, AES, Dante or both). Before, an amp without a card was
+  offered AES and "Automatic".
+- "Backup" in the switch on signal loss is an on/off switch. The app treated
+  it as a third source and could write a value the amp does not know.
+- A source value of 4 or 5 is read as "Automatic" with the active source
+  instead of an unknown source.
+- A pair of outputs set to parallel is shown as that, not as stereo.
+- Dynamic EQ points are checked for range and order before they are sent.
+- All of this comes from the vendor software and the firmware emulators, not
+  from an amp.
+
 ### List of found amps reads the amp's answer correctly
 
 - The list called an amp "network offline" when its vendor code was not 06.

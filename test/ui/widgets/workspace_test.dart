@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show DropdownButton, InkWell;
+import 'package:material_ui/material_ui.dart' show DropdownButton, InkWell, Switch;
 import 'package:open_dsp_controller/app/fleet.dart';
 import 'package:open_dsp_controller/app/settings.dart';
 import 'package:open_dsp_controller/core/core.dart';
@@ -154,6 +154,23 @@ void main() {
         ),
       );
       expect(p.onChanged, isNotNull);
+    });
+
+    testApp('newer platform: backup is a switch; source 5 reads as automatic', (h) async {
+      final image = h.demo.amp(newer).image;
+      DeviceParameter.source(0).writeInto(image, 5);
+      unawaited(h.controller.fleet!.refresh(newer));
+      await h.settle(const Duration(seconds: 2));
+      await h.openAmpPage(newer);
+      final d = h.device(newer);
+      expect(d.value(DeviceParameter.source(0)), 5);
+      expect(find.text('Automatic (now AES)'), findsWidgets, reason: 'chain tile');
+      final backup = find.byKey(AppKeys.priorityBackup(newer, 0));
+      expect(h.tester.widget<Switch>(backup).value, isFalse);
+      await h.tap(backup);
+      await h.settle(const Duration(seconds: 2));
+      expect(DeviceParameter.priorityBackup(0).decode(image), 1);
+      expect(d.value(DeviceParameter.source(0)), 5, reason: 'untouched');
     });
 
     testApp('rotary lock: writable by single command on both platforms (E2E-3)', (h) async {

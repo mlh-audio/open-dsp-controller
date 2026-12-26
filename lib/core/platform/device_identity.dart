@@ -1,3 +1,4 @@
+import '../model/amp_codes.dart';
 import '../problem/problem.dart';
 
 /// Hardware platform, taken from the platform digits of the device name.
@@ -58,7 +59,7 @@ class IdentityIssue {
 /// | index | meaning |
 /// |---|---|
 /// | 0-1 | gain class G = maximum gain in dB; the firmware derives every limiter voltage from it |
-/// | 2, 3, 4 | inputs, link/interface digit, outputs |
+/// | 2, 3, 4 | inputs, interface digit (see [DeviceIdentity.cardSources]), outputs |
 /// | 5 | flow letter (`B` = four-channel DSP platform) |
 /// | 6-7 | vendor code (kept raw, not interpreted) |
 /// | 8 | `-` |
@@ -104,6 +105,18 @@ class DeviceIdentity {
   final String platformDigits;
   final String firmwareDigits;
   final List<IdentityIssue> issues;
+
+  /// Digital sources ([InputSource]) of the plug-in card, by the interface
+  /// digit, as the vendor software offers them for the newer platform:
+  /// 0 and 3 none, 1, 4 and 6 AES, 2 network audio, 5 both. Null for a digit
+  /// without a known meaning.
+  List<int>? get cardSources => switch (link) {
+    0 || 3 => const [],
+    1 || 4 || 6 => const [InputSource.aes],
+    2 => const [InputSource.network],
+    5 => const [InputSource.network, InputSource.aes],
+    _ => null,
+  };
 
   PlatformGeneration get generation => PlatformGeneration.fromDigits(platformDigits);
 

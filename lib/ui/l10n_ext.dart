@@ -29,13 +29,14 @@ extension AppLocalizationsX on AppLocalizations {
     FleetHealth.unsupported => healthUnsupported,
   };
 
-  /// Input source code (0 analog, 1 network audio, 2 AES, 3 automatic;
-  /// order [derived]).
+  /// Input source code ([InputSource]). 4 and 5 are automatic, too, and
+  /// name what is active now.
   String source(int code) => switch (code) {
     0 => sourceAnalog,
     1 => sourceNetwork,
     2 => sourceAes,
     3 => sourceAuto,
+    4 || 5 => sourceAutoNow(source(InputSource.active(code))),
     _ => sourceUnknown(code),
   };
 

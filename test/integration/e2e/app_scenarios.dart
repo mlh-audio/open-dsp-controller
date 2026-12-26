@@ -84,8 +84,8 @@ Object? otherValue(FleetDevice d, DeviceParameter p, Object? current, int salt) 
     case ParameterKind.noiseGateThreshold:
       return pickInt(-60, -50);
     case ParameterKind.source:
-      final offered = d.offeredSources;
-      return offered.firstWhere((s) => s != current, orElse: () => offered.first);
+      // Also on amps whose name announces no card: the firmware stores it.
+      return pickInt(InputSource.aes, InputSource.analog);
     case ParameterKind.analogInput:
       return pickInt(1, 0);
     case ParameterKind.sourceName || ParameterKind.speakerName:
@@ -97,10 +97,10 @@ Object? otherValue(FleetDevice d, DeviceParameter p, Object? current, int salt) 
       return pick(1.5, -2);
     case ParameterKind.gainMatchingDelay:
       return pick(1, 2);
-    case ParameterKind.priorityFirst ||
-        ParameterKind.prioritySecond ||
-        ParameterKind.priorityBackup:
+    case ParameterKind.priorityFirst || ParameterKind.prioritySecond:
       return pickInt(2, 0);
+    case ParameterKind.priorityBackup:
+      return pickInt(1, 0);
     case ParameterKind.priorityThreshold:
       return pickInt(-40, -30);
     case ParameterKind.filterBand:

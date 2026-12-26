@@ -149,8 +149,8 @@ class ParameterCommands {
   // -- Both platforms (E2) / newer platform (E1) ------------------------------
 
   /// Code 50: bridge mode of output [pair] (0 = outputs 1+2, 1 = outputs
-  /// 3+4). Only 0 and 1 are stored by the firmware; which one means
-  /// "bridged" is [derived] and needs a device check.
+  /// 3+4), see [PairMode]. The firmware stores only 0 and 1 from this
+  /// command.
   Command bridge(int pair, int value) {
     if (pair < 0 || pair > 1) throw ValidationException('bridge pair $pair out of 0..1');
     if (value < 0 || value > 1) throw ValidationException('bridge value $value must be 0 or 1');
@@ -169,9 +169,7 @@ class ParameterCommands {
     body: _u8(locked ? 1 : 0),
   );
 
-  /// Code 11: input source of [channel]. 0 = analog; 1 network audio,
-  /// 2 AES, 3 priority/backup are [derived] from the vendor software's
-  /// order (it disabled them for the emulated model).
+  /// Code 11: input source of [channel], see [InputSource].
   Command source(int channel, int code) {
     _code('source', code, 3);
     return _ch(FunctionCode.source, channel, io: ChannelIo.input, body: _u8(code));
@@ -229,7 +227,9 @@ class ParameterCommands {
   }
 
   /// Code 80: input priorities of [channel]. All four bytes travel
-  /// together. The source codes follow the order of [source].
+  /// together: first and second source (codes 0..2 as in [source]), backup
+  /// on (1) or off (0), threshold in dB. The firmware stores them without a
+  /// check.
   Command priorities(
     int channel, {
     required int first,
@@ -273,9 +273,9 @@ class ParameterCommands {
     return _deq(FunctionCode.deqKnee, channel, band, _u8(knee));
   }
 
-  /// Code 22: the four values of [band]. Meaning not known (the firmware
-  /// builds a level -> gain table from them); stored without a range
-  /// check by the firmware, so only finite floats are sent.
+  /// Code 22: the four curve points of [band], see
+  /// [DynamicEqLimits.checkPoints]. The firmware builds its level -> gain
+  /// table from them and stores them without a check.
   Command deqPoints(int channel, int band, List<double> points) {
     DynamicEqLimits.checkPoints(points);
     final body = Uint8List(16);
@@ -406,9 +406,11 @@ class ParameterCommands {
         DynamicEqLimits.knee.check(v as int);
       case ParameterKind.deqPoints:
         DynamicEqLimits.checkPoints([for (final x in v as List) (x as num).toDouble()]);
-      case ParameterKind.priorityFirst ||
-          ParameterKind.prioritySecond ||
-          ParameterKind.priorityBackup:
+      case ParameterKind.priorityBackup:
+        if (v is! int || v < 0 || v > 1) {
+          throw ValidationException('${p.name} must be 0 (off) or 1 (on), got $v');
+        }
+      case ParameterKind.priorityFirst || ParameterKind.prioritySecond:
         // Source codes 0..2 follow the documented order analog / network
         // audio / AES [derived].
         if (v is! int || v < 0 || v > 2) {
