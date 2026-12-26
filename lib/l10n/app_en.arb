@@ -5465,6 +5465,10 @@
       }
     }
   },
+  "eqLarge": "Large curve",
+  "eqLargeTip": "The curve fills the page. The list folds into one row; click again to bring it back.",
+  "eqDividerTip": "Drag: height of the curve · double click: standard height",
+  "eqDividerSemantics": "Height of the curve",
   "eqPhaseOverlay": "Show phase",
   "eqPhaseOverlayTip": "Draws the phase of this curve over it, ±180° on the right. Without delay, polarity and FIR; the whole path is under Phase.",
   "legendPhase": "Phase (right axis)",

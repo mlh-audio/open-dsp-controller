@@ -254,11 +254,201 @@ extension _EqPages on _EqEditorState {
     );
   }
 
-  /// The graph grows with the window; at [base] the bands or filter cards
-  /// under it fit into 1280 × 800.
-  double _graphHeight(BuildContext context, double base) => TouchLayout.of(context)
-      ? 300
-      : (MediaQuery.sizeOf(context).height - 800 + base).clamp(base, base + 240);
+  bool get _large => widget.controller.eq.largeGraph;
+
+  static const double _minGraph = 160;
+
+  /// Below this the large graph takes the whole view for the editor.
+  static const double _minLarge = 280;
+
+  /// The highest graph whose divider is still on the screen.
+  double _maxGraph(BuildContext context) =>
+      math.max(_minGraph + 80, MediaQuery.sizeOf(context).height - 380);
+
+  /// The large graph fills the page. Otherwise the height the user set with
+  /// the divider, or one that grows with the window: at least [base], more
+  /// as soon as the list under it still fits ([fit]: that height at 800).
+  double _graphHeight(BuildContext context, {required double base, required double fit}) {
+    if (_large) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measureFill());
+      return _fillHeight ??= _maxGraph(context);
+    }
+    final window = MediaQuery.sizeOf(context).height;
+    final share = widget.controller.settings.eqGraphShare;
+    final set = _dragHeight ?? (share > 0 ? share * window : null);
+    if (set != null) return set.clamp(_minGraph, _maxGraph(context));
+    return TouchLayout.of(context)
+        ? (window - 1024 + 325).clamp(300, 470)
+        : (window - 800 + fit).clamp(base, base + 180);
+  }
+
+  void _measureFill() {
+    if (!mounted || !_large) return;
+    final page = Scrollable.maybeOf(context, axis: Axis.vertical);
+    final box = context.findRenderObject() as RenderBox?;
+    final pageBox = page?.context.findRenderObject();
+    final now = _fillHeight;
+    if (page == null || box == null || !box.hasSize || pageBox == null || now == null) return;
+    final position = page.position;
+    final top = box.localToGlobal(Offset.zero, ancestor: pageBox).dy + position.pixels;
+    // Under the editor: the page's padding, on touch also the panel's.
+    final below = AppSpace.s + (TouchLayout.of(context) ? AppSpace.l + 1 : 0);
+    final others = top + box.size.height - now + below;
+    var next = position.viewportDimension - others;
+    // Too low for all rows: the editor alone fills the view, and the rows
+    // above it stay one scroll away.
+    final alone = next < _minLarge;
+    if (alone) next += top - AppSpace.s;
+    next = math.max(_minGraph + 80, next).floorToDouble();
+    if ((next - now).abs() >= 1) {
+      _update(() => _fillHeight = next);
+    } else if (_reveal) {
+      _reveal = false;
+      if (alone) position.jumpTo(position.maxScrollExtent);
+    }
+  }
+
+  Widget _largeChip(BuildContext context) => _Chip(
+    key: AppKeys.eqLarge,
+    label: context.l10n.eqLarge,
+    tooltip: context.l10n.eqLargeTip,
+    icon: _large ? Icons.close_fullscreen : Icons.open_in_full,
+    selected: _large,
+    onTap: () {
+      _reveal = true;
+      widget.controller.eq.setLargeGraph(!_large);
+    },
+  );
+
+  /// Between the graph at [height] and the list under it.
+  Widget _divider(BuildContext context, double height) {
+    void store(double? h) {
+      final c = widget.controller;
+      final window = MediaQuery.sizeOf(context).height;
+      _update(() => _dragHeight = null);
+      c.updateSettings(
+        c.settings.copyWith(
+          eqGraphShare: h == null ? 0 : h.clamp(_minGraph, _maxGraph(context)) / window,
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: _GraphDivider(
+              key: AppKeys.eqDivider,
+              height: height,
+              onDrag: (dy) => _update(
+                () => _dragHeight = ((_dragHeight ?? height) + dy).clamp(
+                  _minGraph,
+                  _maxGraph(context),
+                ),
+              ),
+              onEnd: () => store(_dragHeight ?? height),
+              onStep: (dy) => store(height + dy),
+              onReset: () => store(null),
+            ),
+          ),
+          const SizedBox(width: AppSpace.m),
+          _largeChip(context),
+        ],
+      ),
+    );
+  }
+
+  /// Folded list under the large graph; the chip keeps its place on the
+  /// right under the curve.
+  Widget _withLargeChip(BuildContext context, Widget row) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: row),
+      const SizedBox(width: AppSpace.m),
+      _largeChip(context),
+    ],
+  );
+
+  /// The large graph's row: pick a band, switch it, set its values.
+  Widget _bandRow(
+    BuildContext context, {
+    required List<FilterBand?> drawn,
+    required int selected,
+    required String name,
+    required Set<int> owned,
+    required Widget detail,
+  }) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final side = TouchLayout.of(context) ? 44.0 : 30.0;
+    final b = drawn[selected];
+    final on = b?.enabled == true;
+    return Wrap(
+      spacing: AppSpace.m,
+      runSpacing: AppSpace.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final s in peqSlots)
+              Semantics(
+                label:
+                    '${l10n.slotName(s)}, ${drawn[s]?.enabled == true ? l10n.valueOn : l10n.valueOff}',
+                button: true,
+                selected: s == selected,
+                excludeSemantics: true,
+                child: InkWell(
+                  key: AppKeys.eqBand(s),
+                  onTap: () => _update(() => _selected = s),
+                  borderRadius: BorderRadius.circular(AppRadii.control),
+                  child: Container(
+                    width: side,
+                    height: side,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: s == selected ? t.selectedFill : null,
+                      borderRadius: BorderRadius.circular(AppRadii.control),
+                      border: Border.all(
+                        color: s == selected
+                            ? t.accent
+                            : (owned.contains(s) ? t.group : Colors.transparent),
+                      ),
+                    ),
+                    child: UnconstrainedBox(
+                      child: _SlotBadge(
+                        slot: s,
+                        on: drawn[s]?.enabled == true,
+                        selected: s == selected,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(width: AppSpace.s),
+            Semantics(
+              label: l10n.toggleSemantics(
+                '$name ${l10n.slotName(selected)}',
+                on ? l10n.valueOn : l10n.valueOff,
+                l10n.parameterState(widget.device.stateOf(_p(selected))),
+              ),
+              toggled: on,
+              excludeSemantics: true,
+              child: Switch(
+                key: AppKeys.eqBandSwitch(selected),
+                value: on,
+                onChanged: b != null && _canWrite && !_locked.contains(selected)
+                    ? (v) => _toggle(selected, v)
+                    : null,
+              ),
+            ),
+          ],
+        ),
+        detail,
+      ],
+    );
+  }
 
   /// Legend and "computed" note inside the graph on the right, at the top or
   /// with [low] at the bottom.
@@ -337,12 +527,12 @@ extension _EqPages on _EqEditorState {
           channelName: c.name,
           enabled: _canWrite && !_locked.contains(s),
           locked: _locked.contains(s),
-          compact: touch && _isOut,
+          compact: _large || (touch && _isOut),
           onSet: (b) => _set(s, b),
         ),
     ];
     final response = !_isOut || _view == _OutView.response;
-    final height = _graphHeight(context, 236);
+    final height = _graphHeight(context, base: 236, fit: 236);
     return Column(
       key: AppKeys.eqEditor,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,9 +642,21 @@ extension _EqPages on _EqEditorState {
             ],
           ),
         ],
-        const SizedBox(height: AppSpace.m),
+        if (_large) const SizedBox(height: AppSpace.s) else _divider(context, height),
         LayoutBuilder(
-          builder: (context, box) => box.maxWidth >= 760 && !(touch && _isOut)
+          builder: (context, box) => _large
+              ? _withLargeChip(
+                  context,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      cards[0],
+                      const SizedBox(height: AppSpace.xs),
+                      cards[1],
+                    ],
+                  ),
+                )
+              : box.maxWidth >= 760 && !(touch && _isOut)
               ? IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -504,7 +706,7 @@ extension _EqPages on _EqEditorState {
     final out = _isOut ? _outData(context) : null;
     final cmp = out?.cmp;
     final response = out == null || _view == _OutView.response;
-    final height = _graphHeight(context, 192);
+    final height = _graphHeight(context, base: 256, fit: 170);
     final banner = group != null && group.peqSlots.isNotEmpty
         ? _GroupBanner(
             group: group,
@@ -517,6 +719,18 @@ extension _EqPages on _EqEditorState {
             },
           )
         : null;
+    final detail = _BandDetail(
+      key: AppKeys.eqBandDetail,
+      fleet: widget.fleet,
+      device: d,
+      parameter: _p(selected),
+      slot: selected,
+      drawn: c.drawn[selected],
+      folded: _large,
+      enabled: _canWrite && !_locked.contains(selected),
+      channelName: c.name,
+      onSet: (b) => _set(selected, b),
+    );
     return Column(
       key: AppKeys.eqEditor,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -709,8 +923,20 @@ extension _EqPages on _EqEditorState {
             style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary),
           ),
         ],
-        SizedBox(height: touch ? AppSpace.m : AppSpace.xs),
-        if (touch) ...[
+        if (_large) const SizedBox(height: AppSpace.s) else _divider(context, height),
+        if (_large)
+          _withLargeChip(
+            context,
+            _bandRow(
+              context,
+              drawn: c.drawn,
+              selected: selected,
+              name: c.name,
+              owned: owned,
+              detail: detail,
+            ),
+          )
+        else if (touch) ...[
           _BandStrip(
             bands: c.drawn,
             slots: peqSlots,
@@ -723,16 +949,7 @@ extension _EqPages on _EqEditorState {
             onToggle: _toggle,
           ),
           const SizedBox(height: AppSpace.m),
-          _BandDetail(
-            key: AppKeys.eqBandDetail,
-            fleet: widget.fleet,
-            device: d,
-            parameter: _p(selected),
-            slot: selected,
-            enabled: _canWrite && !_locked.contains(selected),
-            channelName: c.name,
-            onSet: (b) => _set(selected, b),
-          ),
+          detail,
         ] else
           _PeqTable(
             key: AppKeys.eqPeqTable,
@@ -980,6 +1197,97 @@ extension _EqPages on _EqEditorState {
   }
 }
 
+/// The line between the graph and the list under it: drag it, or use the
+/// arrow keys, to give the curve more or less room.
+class _GraphDivider extends StatefulWidget {
+  const _GraphDivider({
+    super.key,
+    required this.height,
+    required this.onDrag,
+    required this.onEnd,
+    required this.onStep,
+    required this.onReset,
+  });
+
+  final double height;
+  final ValueChanged<double> onDrag;
+  final VoidCallback onEnd;
+  final ValueChanged<double> onStep;
+  final VoidCallback onReset;
+
+  @override
+  State<_GraphDivider> createState() => _GraphDividerState();
+}
+
+class _GraphDividerState extends State<_GraphDivider> {
+  static const double _step = 24;
+  bool _hover = false;
+  bool _focus = false;
+  bool _drag = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final l10n = context.l10n;
+    final touch = TouchLayout.of(context);
+    final active = _hover || _focus || _drag;
+    final line = Expanded(child: Container(height: 1, color: active ? t.accent : t.borderHairline));
+    return Semantics(
+      label: l10n.eqDividerSemantics,
+      value: '${widget.height.round()}',
+      increasedValue: '${(widget.height + _step).round()}',
+      decreasedValue: '${(widget.height - _step).round()}',
+      onIncrease: () => widget.onStep(_step),
+      onDecrease: () => widget.onStep(-_step),
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowDown): () => widget.onStep(_step),
+          const SingleActivator(LogicalKeyboardKey.arrowUp): () => widget.onStep(-_step),
+        },
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.resizeUpDown,
+          onShowHoverHighlight: (v) => setState(() => _hover = v),
+          onShowFocusHighlight: (v) => setState(() => _focus = v),
+          child: Tooltip(
+            message: l10n.eqDividerTip,
+            waitDuration: const Duration(milliseconds: 600),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              dragStartBehavior: DragStartBehavior.down,
+              onVerticalDragStart: (_) => setState(() => _drag = true),
+              onVerticalDragUpdate: (d) => widget.onDrag(d.delta.dy),
+              onVerticalDragEnd: (_) {
+                setState(() => _drag = false);
+                widget.onEnd();
+              },
+              onVerticalDragCancel: () => setState(() => _drag = false),
+              onDoubleTap: widget.onReset,
+              child: SizedBox(
+                height: touch ? 44 : 16,
+                child: Row(
+                  children: [
+                    line,
+                    Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+                      decoration: BoxDecoration(
+                        color: active ? t.accent : t.textTertiary,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    line,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // =============================================================================
 // Weiche: one card per pass filter
 
@@ -1214,7 +1522,9 @@ class _PassCard extends StatelessWidget {
             PopupMenuItem<T>(key: k, value: v, enabled: ok, child: Text(text)),
         ],
         child: Container(
-          constraints: const BoxConstraints(minWidth: 200, minHeight: 52),
+          constraints: TouchLayout.of(context)
+              ? const BoxConstraints(minWidth: 200, minHeight: 52)
+              : const BoxConstraints(minWidth: 140, minHeight: 30),
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
           decoration: BoxDecoration(
             color: t.bgControl,
@@ -1236,7 +1546,10 @@ class _PassCard extends StatelessWidget {
     );
     return Container(
       key: AppKeys.eqPassRow(slot),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.s),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpace.l,
+        vertical: TouchLayout.of(context) ? AppSpace.s : 0,
+      ),
       decoration: BoxDecoration(
         color: t.bgSurface,
         borderRadius: BorderRadius.circular(AppRadii.card),
@@ -1248,7 +1561,7 @@ class _PassCard extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           SizedBox(
-            width: 150,
+            width: TouchLayout.of(context) ? 150 : 110,
             child: Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
           ),
           Row(
@@ -1280,7 +1593,7 @@ class _PassCard extends StatelessWidget {
               Text(l10n.eqFreq, style: AppText.body.copyWith(color: t.textSecondary)),
               const SizedBox(width: AppSpace.s),
               SizedBox(
-                width: 180,
+                width: TouchLayout.of(context) ? 180 : 110,
                 child: SyncParameterField(
                   key: AppKeys.eqPassFreq(slot),
                   label: l10n.eqFreq,

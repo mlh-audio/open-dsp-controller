@@ -7275,6 +7275,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get eqLarge => 'Large curve';
+
+  @override
+  String get eqLargeTip =>
+      'The curve fills the page. The list folds into one row; click again to bring it back.';
+
+  @override
+  String get eqDividerTip => 'Drag: height of the curve · double click: standard height';
+
+  @override
+  String get eqDividerSemantics => 'Height of the curve';
+
+  @override
   String get eqPhaseOverlay => 'Show phase';
 
   @override

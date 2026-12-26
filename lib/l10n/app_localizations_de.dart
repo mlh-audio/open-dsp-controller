@@ -7305,6 +7305,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get eqLarge => 'Kurve groß';
+
+  @override
+  String get eqLargeTip =>
+      'Die Kurve füllt die Seite. Die Liste klappt zu einer Zeile ein, ein zweiter Klick holt sie zurück.';
+
+  @override
+  String get eqDividerTip => 'Ziehen: Höhe der Kurve · Doppelklick: Standardhöhe';
+
+  @override
+  String get eqDividerSemantics => 'Höhe der Kurve';
+
+  @override
   String get eqPhaseOverlay => 'Phase zeigen';
 
   @override

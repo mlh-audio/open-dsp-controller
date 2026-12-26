@@ -11236,6 +11236,30 @@ abstract class AppLocalizations {
   /// **'Limiter · {value}'**
   String limiterReducingShort(String value);
 
+  /// No description provided for @eqLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large curve'**
+  String get eqLarge;
+
+  /// No description provided for @eqLargeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The curve fills the page. The list folds into one row; click again to bring it back.'**
+  String get eqLargeTip;
+
+  /// No description provided for @eqDividerTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag: height of the curve · double click: standard height'**
+  String get eqDividerTip;
+
+  /// No description provided for @eqDividerSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Height of the curve'**
+  String get eqDividerSemantics;
+
   /// No description provided for @eqPhaseOverlay.
   ///
   /// In en, this message translates to:

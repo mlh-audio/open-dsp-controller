@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert' show utf8;
+import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_controller.dart';
@@ -147,6 +150,16 @@ class _EqEditorState extends State<EqEditor> {
   int _range = 12;
   double _fMin = 20;
   double _fMax = 20000;
+
+  /// Height of the graph while its divider is dragged.
+  double? _dragHeight;
+
+  /// What the large graph gets: the page minus everything else on it,
+  /// measured after the layout (the rows above wrap in narrow windows).
+  double? _fillHeight;
+
+  /// The large graph was just switched on: scroll to it if it is alone.
+  bool _reveal = false;
 
   ChannelIo get _io => widget.channel.io;
   int get _ch => widget.channel.index;
@@ -610,9 +623,11 @@ class _Chip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.tooltip,
+    this.icon,
   });
 
   final String label;
+  final IconData? icon;
   final bool selected;
   final VoidCallback? onTap;
   final String? tooltip;
@@ -630,7 +645,7 @@ class _Chip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.control),
         child: Opacity(
           opacity: onTap == null ? 0.5 : 1,
-          child: _ChipBody(label: label, selected: selected),
+          child: _ChipBody(label: label, selected: selected, icon: icon),
         ),
       ),
     );
@@ -977,7 +992,17 @@ class _BandDetail extends StatelessWidget {
     required this.enabled,
     required this.channelName,
     required this.onSet,
+    this.drawn,
+    this.folded = false,
   });
+
+  /// Next to the band numbers of the large graph: no name, as wide as its
+  /// fields.
+  final bool folded;
+
+  /// The band as the graph draws it: a handle being dragged is ahead of the
+  /// read-back.
+  final FilterBand? drawn;
 
   final Fleet fleet;
   final FleetDevice device;
@@ -992,7 +1017,7 @@ class _BandDetail extends StatelessWidget {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final b = device.value(parameter) as FilterBand?;
+    final b = drawn ?? device.value(parameter) as FilterBand?;
     final state = device.stateOf(parameter);
     final entry = device.parameters?.store.entry(parameter);
     if (b == null) {
@@ -1021,19 +1046,23 @@ class _BandDetail extends StatelessWidget {
     final deviating = state == ParameterSyncState.deviating && target is FilterBand;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: folded ? CrossAxisAlignment.start : CrossAxisAlignment.stretch,
       children: [
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpace.l,
+          spacing: folded ? AppSpace.m : AppSpace.l,
           runSpacing: AppSpace.xs,
           children: [
-            Text(l10n.slotName(slot), style: AppText.cardHeader.copyWith(color: t.textPrimary)),
+            if (!folded)
+              Text(l10n.slotName(slot), style: AppText.cardHeader.copyWith(color: t.textPrimary)),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n.eqType, style: AppText.label.copyWith(color: t.textSecondary)),
-                const SizedBox(width: 8),
+                if (!folded) ...[
+                  Text(l10n.eqType, style: AppText.label.copyWith(color: t.textSecondary)),
+                  const SizedBox(width: 8),
+                ],
                 Semantics(
                   label: '$semName ${l10n.eqType}, ${l10n.bandType(slot, b.type)}',
                   button: true,

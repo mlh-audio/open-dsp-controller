@@ -615,6 +615,23 @@ void main() {
     );
 
     testApp(
+      'workspace eq large $tag',
+      (h) async {
+        // The curve fills the page, the band list is one row.
+        await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
+        await h.tap(find.byKey(AppKeys.block('peq')));
+        await h.tap(find.byKey(AppKeys.eqLarge));
+        await h.settle(const Duration(seconds: 1));
+        await expectLater(
+          find.byType(Directionality).first,
+          matchesGoldenFile('goldens/workspace_eq_large_$tag.png'),
+        );
+      },
+      settings: settings,
+      size: size,
+    );
+
+    testApp(
       'workspace eq phase overlay $tag',
       (h) async {
         // The phase of the crossover curve over it, axis on the right.
