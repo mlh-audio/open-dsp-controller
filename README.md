@@ -1,140 +1,213 @@
 # Open DSP Controller
 
-Controller app for networked DSP power amplifiers, built with Flutter for
-**macOS, iPadOS and Windows**. It finds amplifiers on the local network,
-shows their state live and changes EQ, crossover, limiter, routing, scenes
-and presets on one amp or on groups of amps.
+**Control networked 4-channel DSP power amplifiers from one app, on macOS,
+Windows and iPad.** See every amp and channel at a glance, tune EQ, crossover,
+FIR and limiters, and run the show with groups and scenes.
 
-This is a **commercial, closed-source product** for professional (B2B)
-users. "Open DSP Controller" is a working title. The source code is
-proprietary, see [License](#license).
+![EQ page of a top speaker: the curve with six active bands, below it the table with type, frequency, gain and Q](doc/screenshots/eq.png)
 
-> Nothing in this repository has been run against real amplifier hardware
-> yet. All tests run against simulated amps and firmware emulators.
+> [!NOTE]
+> **Pre-release.** Nothing here has run against real amplifier hardware yet.
+> The app is tested against simulated amps and firmware emulators only. All
+> pictures show the built-in demo show. "Open DSP Controller" is a working
+> title.
 
-## Status
+## Signal processing
 
-Pre-release. Version tags start with the first runnable release (`v0.1.0`).
-Until then [CHANGELOG.md](CHANGELOG.md) is grouped by milestone.
+- **Computed response:** magnitude, phase and group delay of the whole filter
+  chain, from the same biquad model for every curve in the app. It assumes a
+  sample rate of 48 kHz
+  ([filter_response.dart](lib/core/model/filter_response.dart)).
+- **EQ as FIR:** turns EQ bands into 512 taps, either linear phase (5.33 ms
+  latency) or with the phase of the EQ (no added latency). The app shows the
+  largest deviation before anything is sent
+  ([eq_to_fir.dart](lib/core/fir/eq_to_fir.dart)).
+- **Crossover phase correction:** a FIR takes back the phase shift of high-pass
+  and low-pass and leaves their level alone, so the crossover keeps its slopes
+  and becomes linear phase
+  ([crossover_phase.dart](lib/core/fir/crossover_phase.dart)).
+- **The trade-off:** 512 taps at 48 kHz are 10.7 ms. For a Linkwitz-Riley
+  crossover with 24 dB/oct, 5.33 ms of latency correct the phase from about
+  150 Hz, 9.33 ms from about 80 Hz. A correction counts as working up to 10° of
+  remaining phase and 1 dB of level change.
+- **Tests:** the designs are checked in
+  [eq_to_fir_test.dart](test/core/eq_to_fir_test.dart) and
+  [crossover_phase_test.dart](test/core/crossover_phase_test.dart). All curves
+  are computed, not measured.
 
-| Track | Done | In progress / next |
-|---|---|---|
-| Core engine | M1–M11: framing, per-device sessions, read-back verified writes, validation, presets, platform adapters, emulator tests, discovery and heartbeat, parameter model, FIR and scenes, v119 adapter, show file, newer-platform device functions | — |
-| UI | U1–U8: shell, fleet overview, channel workspace, design language, EQ and FIR, dynamics/output/Amp page, groups and live page, show scenes, show files and offline mode, network setup; tools (channel copy/paste, crossover view, power class and bridge display, speaker presets) | design update (page by page), then polish pass |
-| Performance | P1 write coalescing and urgent mute, P2 repaint only changed live values | — |
-| Error handling | F1a error codes in the core, F1b problems at the spot, help pages, diagnostics | F2 crash reporting before beta |
-| Tests | E2E part 1: every app function against simulated amps and the v118/v119 emulators | E2E part 2 (screen flows) after the design update |
+![Overview: four amps with the level, load, temperature and status of every channel, details of the selected channel on the right](doc/screenshots/overview.png)
 
-## Architecture
+## Highlights
 
-```
-lib/
-  core/     pure Dart, no Flutter: protocol, sessions, platform adapters,
-            parameter model, presets, groups, shows
-  app/      app state: AppController, fleet, settings, show library, undo
-  demo/     simulated amps on a simulated network (demo mode and tests)
-  ui/       Flutter screens, widgets, theme; no I/O in widgets
-  l10n/     English and German strings (ARB, generated Dart committed)
-```
+- **Whole system in one place.** Finds amps on the local network and shows
+  signal, load, temperature and gain reduction live.
+- **Groups across amps.** One fader, one mute and a shared EQ for all subs,
+  tops or monitors. A group never touches a channel's high-pass or low-pass.
+- **Nothing is assumed.** After every change the app reads the value back
+  from the amp. What cannot be verified is marked as such.
+- **Made for the show.** A 2 s hold guards changes that could damage a
+  speaker or make a whole amp suddenly loud or silent. Mute all takes a 1 s
+  hold, and the operating lock can limit the app to levels, mutes and scenes.
+- **Work offline.** Prepare a show without amps, then compare show and amps
+  and decide for each amp which state counts.
+- **Undo, English and German, dark and light.**
 
-Key rules of the engine:
+## A tour of the app
 
-- **One session per device.** Each amp has its own job queue, one datagram
-  in flight, retries only to that amp. One shared UDP socket routes replies
-  by source address.
-- **Every write is verified by read-back.** The device's ACK carries no
-  sequence number, so it cannot prove which command arrived. A write counts
-  as done only when the read-back matches; otherwise it is repeated or
-  reported honestly per device.
-- **Validation before sending.** NaN, infinity and out-of-range values are
-  refused before anything goes on the wire. Value ranges are app-side
-  placeholders until confirmed on real devices.
-- **Non-destructive group changes.** Group EQ writes only the fields that
-  changed and never touches a member's high-pass or low-pass.
-- **Platform adapters.** Device-specific behaviour lives behind
-  `PlatformAdapter`. Documented firmware behaviour is handled by
-  workarounds (mitigations), never described as fixed.
+[Start](#start) · [Overview](#overview) · [Live page](#live-page) ·
+[Groups](#groups) · [Scenes](#scenes) · [EQ](#eq) · [Crossover](#crossover) ·
+[FIR](#fir) · [Limiter](#limiter) · [Matrix and sources](#matrix-and-sources) ·
+[Amp page](#amp-page) · [More pages](#more-pages)
 
-## Supported device platforms
+### Start
 
-The app identifies a device by its name block and talks only to platforms
-it knows. Unknown platforms get no adapter, and nothing is sent to them.
+Create a show, open a recent one or drop a show file onto the window. A show
+holds all amps, groups and scenes. Earlier versions of a show are kept, and
+the demo show lets you try everything without an amp.
 
-| Platform | Firmware | Adapter |
-|---|---|---|
-| Older platform (`005`) | v118 | `V118Adapter` |
-| Newer platform (`106`) | v119 | `V119Adapter` (adds noise gate thresholds) |
+![Start screen with the recently opened shows and the demo show](doc/screenshots/start.png)
 
-Protocol and file formats are rebuilt clean-room from the project's own
-documentation. No vendor code, names or logos are part of this product.
+### Overview
 
-## Build and run
+The picture above. Every amp with its channels in one table: signal, gain
+reduction, voltage, load, temperature, status, level and mute. Select a channel
+to see its details, its computed frequency response and its signal flow on the
+right. Select several channels to make a group.
 
-Requirements: the Flutter version pinned in
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`FLUTTER_VERSION`),
-Xcode for macOS/iPadOS, Visual Studio with the C++ desktop workload for
-Windows.
+### Live page
+
+The page for the show itself, here on an iPad. Every group gets one strip with
+a fader, a mute and a level meter per channel. A strip says when a limiter is
+working or when only some of its channels are muted. The current scene and what
+changed since is at the top.
+
+![Live page on an iPad: one fader strip each for subs, tops, delays and monitors](doc/screenshots/live.png)
+
+### Groups
+
+Channels of any amps, controlled together. The group level is relative, so the
+balance between the channels stays. The group EQ uses a few reserved bands of
+every channel; a band that is already in use is never overwritten without
+asking. Single channels can be left out of the group EQ.
+
+![Group page of the subs with group level, channels and group EQ](doc/screenshots/groups.png)
+
+### Scenes
+
+A scene saves levels, filters, limiters and groups of all amps, in the show and
+in a memory slot of every amp. The table shows how each scene differs from the
+current state before you recall it. Scenes do not change FIR filters.
+
+![Scenes page with three scenes and their differences to the current state](doc/screenshots/scenes.png)
+
+### EQ
+
+Eight parametric bands per channel, on inputs and outputs. Drag the points in
+the curve or type the values into the table. The first picture on this page
+shows it.
+
+- **Filter types:** peaking, low and high shelf, allpass, and Butterworth,
+  Bessel or freely adjustable low-pass and high-pass.
+- **Views:** frequency response, phase or group delay. The phase can also be
+  drawn over the curve. For a small window there is a large curve.
+- **Compare:** lay the curve of another output over it, for example sub and
+  top, and see their sum. A/B switches between two sets of bands.
+- **Reuse:** copy an EQ to another channel, save it as a file, or turn it into
+  a FIR filter.
+- **The row above** shows the whole signal path of the channel. Each block
+  opens its own page.
+
+The curves are computed from the filter values, not measured.
+
+### Crossover
+
+High-pass and low-pass of a channel, with Butterworth, Bessel or Linkwitz-Riley
+characteristic and slopes from 12 to 48 dB per octave. Here the phase is drawn
+over the curve, with its axis on the right. For outputs the app can also
+compute FIR filters that take back the phase shift of the crossover.
+
+![Crossover page of a sub with high-pass, low-pass and the phase over the curve](doc/screenshots/crossover.png)
+
+### FIR
+
+Load a FIR filter with up to 512 taps from a text or CSV file. The page shows
+its curve next to the response of the whole channel. The output can be muted
+while the filter is sent. On the newer amp platform, loading a FIR is not
+proven yet, because its emulator does not return the taps.
+
+![FIR page with a loaded linear-phase filter and its curve](doc/screenshots/fir.png)
+
+### Limiter
+
+RMS and peak limiter with live gain reduction. Enter the power handling and
+impedance of the speaker, and the app calculates both thresholds. Raising a
+limiter above the speaker's limit needs a 2 s hold.
+
+![Limiter page with RMS limiter, peak limiter and the calculation from speaker data](doc/screenshots/limiter.png)
+
+### Matrix and sources
+
+The matrix sends any input to any output, with its own level per crossing. Each
+input has a source page for its connection and for level and delay matching.
+Newer amps can also switch to a second source when the signal is lost.
+
+![Matrix page with four inputs and four outputs](doc/screenshots/matrix.png)
+
+### Amp page
+
+Everything about the amp as a whole: name and location, network setup, power
+class and bridge, standby, memory slots and preset files. The newer platform
+also has a blink signal to find the amp in the rack.
+
+![Amp page with names, device information, network and memory slots](doc/screenshots/amp.png)
+
+### More pages
+
+- **Gate:** mutes an output when the signal falls below the threshold.
+- **Output:** Low-Z, 70 V or 100 V mode, nominal impedance and measured load.
+- **Speaker presets:** save crossover, limiters and, if wanted, EQ and FIR of a
+  speaker, apply them to any output and lock them there.
+- **Problems and log:** what is wrong, where, and what to do about it.
+- **Settings:** language, theme, network connection, operating lock and more.
+
+## Try it without an amp
+
+There are no ready-made downloads yet. With the Flutter version pinned in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`FLUTTER_VERSION`) and
+Xcode (macOS, iPad) or Visual Studio with the C++ desktop workload (Windows):
 
 ```sh
 flutter pub get
 flutter run -d macos      # or: -d windows, or an iPad device id
 ```
 
-**Demo mode:** on the start screen choose *Open demo show*. It runs a fleet
-of simulated amps inside the app, so every screen can be used without
-hardware. The demo show is never saved.
+Then choose **Open demo show** on the start screen. Four simulated amps run
+inside the app, and nothing is sent to the network. Please note the
+[license](#license): the code is public to read, not free to use.
 
-## Tests
+## Under the hood
 
-```sh
-flutter test                                    # everything that runs on Linux CI
-flutter test --update-goldens test/ui/golden    # refresh golden images, review the diff
-flutter test integration_test -d macos          # UI flows in the real app window
-```
-
-- **Core and sync harness:** 8 simulated amps on a lossy, reordering,
-  duplicating virtual network; checks convergence, honest per-device
-  results and that group operations never write high-pass or low-pass.
-  This proves the engine against simulated amps only, not real hardware.
-- **Protocol vectors:** framing and encoders checked byte for byte.
-- **UI:** widget, flow and golden tests (dark/light × English/German ×
-  desktop/iPad), headless. See [doc/ui-testing.md](doc/ui-testing.md).
-- **Firmware emulators (optional):** `flutter test --tags emulator` runs the
-  engine over real UDP against emulated v118 and v119 firmware. The
-  emulators and firmware images are not in this repository. In CI they run
-  only on a self-hosted Mac runner, by manual dispatch (automatic runs after
-  pushes to `main` only if switched on). See
-  [doc/emulator_integration.md](doc/emulator_integration.md).
-
-## CI
-
-The regular CI jobs run on GitHub-hosted runners: *Analyze + test* on Linux
-and the Windows, iOS and macOS builds, for pull requests, on manual dispatch
-and on pushes to `main` that touch app or platform files. A self-hosted Mac
-is used only on request: the UI tests in the real macOS window and the
-emulator workflow (the firmware stays there; see
-[doc/emulator_integration.md](doc/emulator_integration.md)).
-
-## Documentation
+Built with Flutter. The engine in `lib/core/` is pure Dart without any UI. Each
+amp has its own queue with one message at a time, and a write counts as done
+only when the read-back matches. Two amp platforms are supported (firmware v118
+and v119); unknown devices are never written to. Known firmware quirks are
+handled by workarounds in the app.
 
 | Document | Content |
 |---|---|
-| [doc/ui-spec.md](doc/ui-spec.md) | UI specification and milestone plan |
-| [doc/ui-design-addendum.md](doc/ui-design-addendum.md) | Design language, shell, live page, scenes ([doc/design/](doc/design/) has the mockups) |
-| [doc/ui-testing.md](doc/ui-testing.md) | How the UI is tested and rules for new UI code |
+| [doc/development.md](doc/development.md) | Architecture, tests, CI and repository rules |
 | [doc/show-file-format.md](doc/show-file-format.md) | Show file format v1 |
-| [doc/app-e2e-test.md](doc/app-e2e-test.md) | App end-to-end test: coverage and findings |
-| [doc/emulator_integration.md](doc/emulator_integration.md) | Emulator tests and the Mac runner |
-| [CLAUDE.md](CLAUDE.md) | Rules, commands and architecture for work with Claude Code |
-| [CHANGELOG.md](CHANGELOG.md) | Changes per milestone; every milestone PR adds an entry |
+| [doc/ui-testing.md](doc/ui-testing.md) | How the UI is tested and rules for new UI code |
+| [doc/app-e2e-test.md](doc/app-e2e-test.md) | End-to-end test: coverage and findings |
+| [doc/emulator_integration.md](doc/emulator_integration.md) | Tests against the firmware emulators |
+| [doc/ui-spec.md](doc/ui-spec.md), [doc/ui-design-addendum.md](doc/ui-design-addendum.md) | UI specification and design notes (the app has moved on since) |
+| [CLAUDE.md](CLAUDE.md) | Rules and commands for work with Claude Code |
+| [CHANGELOG.md](CHANGELOG.md) | All changes; version tags start with `v0.1.0` |
 
-## Repository rules
+## How this is built
 
-- Clean-room: no decompiled vendor code, no vendor names or logos, no
-  calibration constants that are not needed.
-- Never commit firmware images, emulator snapshots, memory dumps, Python
-  pickles or credentials. `.gitignore` blocks the usual file types.
-- One small PR per milestone, each with a CHANGELOG entry.
+Concept, requirements, audio design decisions and review by Marvin Luca Hannas;
+implementation with AI-assisted development (Claude Code).
 
 ## License
 

@@ -8,6 +8,14 @@ tags start with that release.
 
 ## [Unreleased]
 
+### README with a tour of the app
+
+- The README shows the app page by page, with pictures from the demo show and
+  a short description of what each page does.
+- Architecture, tests, CI and repository rules moved to `doc/development.md`.
+- `tool/screenshots/readme_screenshots_test.dart` makes the pictures again
+  after a UI change.
+
 ### Design review: small leftovers
 
 - "Correct the phase of the crossover": curve and warnings sit beside the
