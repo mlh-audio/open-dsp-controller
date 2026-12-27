@@ -23,7 +23,7 @@ power amplifiers over UDP. Pre-release, commercial and closed source, but
 - **Language.** Code, comments, commits, PRs and docs in English. UI texts in
   English and German.
 - **Pull requests.** One small PR per step, each with an entry at the top of
-  `CHANGELOG.md` under `[Unreleased]`. UI changes show before/after images.
+  `doc/CHANGELOG.md` under `[Unreleased]`. UI changes show before/after images.
   Merge only with the owner's approval. Never delete branches.
 - Version tags start with `v0.1.0`; milestones get none.
 

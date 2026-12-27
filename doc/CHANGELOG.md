@@ -27,6 +27,19 @@ tags start with that release.
   command but does not store it; the app says that it was not confirmed. To be
   checked on a real amp (E2E-9 in `doc/app-e2e-test.md`).
 
+### Tidier front page of the repository
+
+- `CLAUDE.md` moved to `.claude/CLAUDE.md`, this changelog to
+  `doc/CHANGELOG.md`. Contents and rules are the same.
+
+### README with a tour of the app
+
+- The README shows the app page by page, with pictures from the demo show and
+  a short description of what each page does.
+- Architecture, tests, CI and repository rules moved to `doc/development.md`.
+- `tool/screenshots/readme_screenshots_test.dart` makes the pictures again
+  after a UI change.
+
 ### Design review: small leftovers
 
 - "Correct the phase of the crossover": curve and warnings sit beside the
