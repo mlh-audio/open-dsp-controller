@@ -913,7 +913,7 @@ Status (December 2026): U1–U8 are done (PRs #19–#41), followed by the
 tools package (channel copy/paste, crossover view, power class and bridge
 display, speaker presets; PRs #42, #43, #45), error handling F1a/F1b
 (PRs #28, #31) and the app end-to-end test part 1 (PR #44). See
-`CHANGELOG.md` for the details of each step. Next: the design update page
+[CHANGELOG.md](CHANGELOG.md) for the details of each step. Next: the design update page
 by page, then the polish pass and a hardware check of the open points
 before the first runnable release `v0.1.0`.
 

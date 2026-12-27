@@ -96,4 +96,4 @@ emulator workflow (the firmware stays there; see
   calibration constants that are not needed.
 - Never commit firmware images, emulator snapshots, memory dumps, Python
   pickles or credentials. `.gitignore` blocks the usual file types.
-- One small PR per milestone, each with a CHANGELOG entry.
+- One small PR per milestone, each with an entry in [CHANGELOG.md](CHANGELOG.md).

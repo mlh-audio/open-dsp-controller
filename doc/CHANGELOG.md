@@ -8,6 +8,11 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Tidier front page of the repository
+
+- `CLAUDE.md` moved to `.claude/CLAUDE.md`, this changelog to
+  `doc/CHANGELOG.md`. Contents and rules are the same.
+
 ### README with a tour of the app
 
 - The README shows the app page by page, with pictures from the demo show and
