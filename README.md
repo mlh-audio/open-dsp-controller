@@ -26,10 +26,10 @@ FIR and limiters, and run the show with groups and scenes.
   and low-pass and leaves their level alone, so the crossover keeps its slopes
   and becomes linear phase
   ([crossover_phase.dart](lib/core/fir/crossover_phase.dart)).
-- **The trade-off:** 512 taps at 48 kHz are 10.7 ms. For a 24 dB/oct crossover,
-  5.33 ms of latency correct the phase from about 150 Hz, 9.33 ms from about
-  80 Hz. A correction counts as working up to 10° of remaining phase and 1 dB
-  of level change.
+- **The trade-off:** 512 taps at 48 kHz are 10.7 ms. For a Linkwitz-Riley
+  crossover with 24 dB/oct, 5.33 ms of latency correct the phase from about
+  150 Hz, 9.33 ms from about 80 Hz. A correction counts as working up to 10° of
+  remaining phase and 1 dB of level change.
 - **Tests:** the designs are checked in
   [eq_to_fir_test.dart](test/core/eq_to_fir_test.dart) and
   [crossover_phase_test.dart](test/core/crossover_phase_test.dart). All curves
