@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import 'fleet.dart';
+import 'quiet_after_dispose.dart';
 import 'show_session.dart';
 import 'undo_history.dart';
 
@@ -68,7 +69,7 @@ class GroupSuggestion {
 /// Group volume is relative: a move by x dB moves every member by x dB from
 /// where it was when the move started. A group change is ONE undo step
 /// over all amps.
-class GroupController extends ChangeNotifier {
+class GroupController extends ChangeNotifier with QuietAfterDispose {
   GroupController({required this.session, required this.fleet});
 
   /// The open show and its fleet; null on the start screen.

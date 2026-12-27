@@ -108,7 +108,7 @@ flutter test integration_test -d macos          # UI flows in the real app windo
 
 ## CI
 
-The regular CI jobs run on GitHub-hosted runners: *Analyze + test* on Linux
+The regular CI jobs run on GitHub-hosted runners: *Analyze + test* and *Page tests* on Linux
 and the Windows, iOS and macOS builds, for pull requests, on manual dispatch
 and on pushes to `main` that touch app or platform files. A self-hosted Mac
 is used only on request: the UI tests in the real macOS window and the

@@ -8,6 +8,25 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Every page operated against the amps
+
+- New tests operate every page by tapping, dragging, holding and typing, on
+  both platforms and in a Mac and an iPad window. After each step the whole
+  memory of all simulated amps is compared: the operated value must be there
+  and nothing else may have changed; undo and redo are checked the same way.
+  The page scenarios also run on the firmware emulators.
+- A crawler taps every control on every page, menu and dialog and looks for
+  errors.
+- Fixed: a fader at its end stop could only be grabbed on the inner half of
+  the thumb.
+- Fixed: undo got stuck when the previous value lay outside the range of the
+  app (set by other software). The step is now skipped with its own message,
+  and older steps stay within reach.
+- Fixed: quitting while a scene is being saved no longer raises an error.
+- Found, open: the emulated newer platform (v119) acknowledges the standby
+  command but does not store it; the app says that it was not confirmed. To be
+  checked on a real amp (E2E-9 in `doc/app-e2e-test.md`).
+
 ### Design review: small leftovers
 
 - "Correct the phase of the crossover": curve and warnings sit beside the

@@ -751,6 +751,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undoConflictOverwrite => 'Write anyway';
 
   @override
+  String get undoRefused =>
+      'Step skipped: a value is outside the range of this app. Nothing was sent.';
+
+  @override
   String get undoFailed => 'Undo was not confirmed by the amp';
 
   @override

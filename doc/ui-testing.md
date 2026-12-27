@@ -10,6 +10,7 @@ Every screen of the app is tested automatically with Flutter's own tools
 |---|---|---|
 | `test/ui/widgets/` | One file per screen or widget: states, ranges, semantics, keys | CI |
 | `test/ui/flows/` | User flows across screens against the demo fleet (`flows.dart`) | CI |
+| `test/ui/e2e/` | Every page operated by hand gestures, compared with the memory of all amps; a crawler that taps everything | CI, job "Page tests" |
 | `test/ui/golden/` | Pictures: dark/light × English/German × desktop/iPad | CI |
 | `integration_test/` | The same flows in the real app window | Self-hosted Mac on request (CI > Run workflow > mac_ui_tests), by hand on Windows/iPad |
 
@@ -55,6 +56,32 @@ app did not start (Dec 2026). By hand on a Mac:
    `flutter test --update-goldens test/ui/golden` and review the PNG diff in
    the pull request. The goldens load the bundled fonts
    (`test/ui/golden/flutter_test_config.dart`).
+
+## Page tests against the amps' memory (`test/ui/e2e/`)
+
+The scenarios tap, drag, hold and type on the real pages. Each step goes
+through `Stage.writes` (`stage.dart`): it reads the memory of **all** amps
+before and after and compares **every** parameter. The step fails when the
+operated value is wrong, when anything else changed (another field, channel or
+amp), or when the app does not show the value as confirmed. Then it undoes and
+redoes the step with the buttons and compares the memory again.
+
+- `channel_pages.dart`: source, channel bar, crossover, PEQ, matrix, gate,
+  limiter, output, dynamic EQ, amp page; on both platforms.
+- `show_pages.dart`, `dialogs.dart`: overview, groups, live page, mute all,
+  scenes, band conflicts, paste, speaker preset, EQ as FIR.
+- `crawler.dart`: taps every control that has a key on every page, then every
+  control of the dialog or menu that opened. It looks for exceptions, layout
+  overflows and pages that cannot be reached any more, not for right values.
+
+The same page scenarios run on emulated amps over real UDP:
+`test/integration/e2e/pages_emulator_test.dart` (tag `emulator`, see
+`emulator_integration.md`).
+
+These tests are slow (tag `pages`, a CI job of their own). Without them:
+`flutter test --exclude-tags pages`.
+
+A new control needs a step in these scenarios. The crawler finds it by itself.
 
 ## Shows and the start screen
 

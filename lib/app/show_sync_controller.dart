@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import 'fleet.dart';
+import 'quiet_after_dispose.dart';
 import 'show_session.dart';
 
 /// How a show amp prepared offline relates to the amp at its IP (spec 8.3,
@@ -118,7 +119,7 @@ class ShowSendResult {
 /// übernehmen" and applies all choices with one button. An amp at the
 /// IP that is another device can be assigned instead. Nothing is sent
 /// automatically.
-class ShowSyncController extends ChangeNotifier {
+class ShowSyncController extends ChangeNotifier with QuietAfterDispose {
   ShowSyncController({required this.session, required this.fleet, this.uiLocked});
 
   final ShowSession? Function() session;

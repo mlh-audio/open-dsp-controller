@@ -1371,6 +1371,12 @@ abstract class AppLocalizations {
   /// **'Write anyway'**
   String get undoConflictOverwrite;
 
+  /// No description provided for @undoRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Step skipped: a value is outside the range of this app. Nothing was sent.'**
+  String get undoRefused;
+
   /// No description provided for @undoFailed.
   ///
   /// In en, this message translates to:
