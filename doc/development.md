@@ -3,10 +3,13 @@
 How the app is built and tested. What it does is in the
 [README](../README.md).
 
+The Flutter project is in `app/`: run all `flutter` and `dart` commands there.
+This folder (`doc/`), the README and the licence files are at the top.
+
 ## Architecture
 
 ```
-lib/
+app/lib/
   core/     pure Dart, no Flutter: protocol, sessions, platform adapters,
             parameter model, presets, groups, shows
   app/      app state: AppController, fleet, settings, show library, undo

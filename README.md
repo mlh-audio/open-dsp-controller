@@ -17,22 +17,22 @@ FIR and limiters, and run the show with groups and scenes.
 - **Computed response:** magnitude, phase and group delay of the whole filter
   chain, from the same biquad model for every curve in the app. It assumes a
   sample rate of 48 kHz
-  ([filter_response.dart](lib/core/model/filter_response.dart)).
+  ([filter_response.dart](app/lib/core/model/filter_response.dart)).
 - **EQ as FIR:** turns EQ bands into 512 taps, either linear phase (5.33 ms
   latency) or with the phase of the EQ (no added latency). The app shows the
   largest deviation before anything is sent
-  ([eq_to_fir.dart](lib/core/fir/eq_to_fir.dart)).
+  ([eq_to_fir.dart](app/lib/core/fir/eq_to_fir.dart)).
 - **Crossover phase correction:** a FIR takes back the phase shift of high-pass
   and low-pass and leaves their level alone, so the crossover keeps its slopes
   and becomes linear phase
-  ([crossover_phase.dart](lib/core/fir/crossover_phase.dart)).
+  ([crossover_phase.dart](app/lib/core/fir/crossover_phase.dart)).
 - **The trade-off:** 512 taps at 48 kHz are 10.7 ms. For a Linkwitz-Riley
   crossover with 24 dB/oct, 5.33 ms of latency correct the phase from about
   150 Hz, 9.33 ms from about 80 Hz. A correction counts as working up to 10° of
   remaining phase and 1 dB of level change.
 - **Tests:** the designs are checked in
-  [eq_to_fir_test.dart](test/core/eq_to_fir_test.dart) and
-  [crossover_phase_test.dart](test/core/crossover_phase_test.dart). All curves
+  [eq_to_fir_test.dart](app/test/core/eq_to_fir_test.dart) and
+  [crossover_phase_test.dart](app/test/core/crossover_phase_test.dart). All curves
   are computed, not measured.
 
 ![Overview: four amps with the level, load, temperature and status of every channel, details of the selected channel on the right](doc/screenshots/overview.png)
@@ -177,6 +177,7 @@ There are no ready-made downloads yet. With the Flutter version pinned in
 Xcode (macOS, iPad) or Visual Studio with the C++ desktop workload (Windows):
 
 ```sh
+cd app
 flutter pub get
 flutter run -d macos      # or: -d windows, or an iPad device id
 ```
@@ -187,7 +188,7 @@ inside the app, and nothing is sent to the network. Please note the
 
 ## Under the hood
 
-Built with Flutter. The engine in `lib/core/` is pure Dart without any UI. Each
+Built with Flutter. The engine in `app/lib/core/` is pure Dart without any UI. Each
 amp has its own queue with one message at a time, and a write counts as done
 only when the read-back matches. Two amp platforms are supported (firmware v118
 and v119); unknown devices are never written to. Known firmware quirks are

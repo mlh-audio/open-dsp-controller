@@ -9,8 +9,8 @@ name: Emulator integration
 #
 # Triggers:
 # - by hand (workflow_dispatch), on any branch;
-# - after a push to main that touches the engine (lib/core), the app logic
-#   (lib/app, driven by the app end-to-end test), these tests, the bridges
+# - after a push to main that touches the engine (app/lib/core), the app logic
+#   (app/lib/app, driven by the app end-to-end test), these tests, the bridges
 #   or the runner scripts (paths below), but ONLY if the repository variable
 #   OPEN_DSP_EMULATOR_AUTORUN is "true". Default since Dec 2026: off, so the
 #   developer Mac is only used when someone asks for it. With autorun on,
@@ -30,15 +30,15 @@ on:
   push:
     branches: [main]
     paths:
-      - "lib/core/**"
-      - "lib/app/**"
-      - "test/integration/**"
-      - "test/support/**"
-      - "tool/emulator_bridge/**"
-      - "tool/emulator_runner/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "dart_test.yaml"
+      - "app/lib/core/**"
+      - "app/lib/app/**"
+      - "app/test/integration/**"
+      - "app/test/support/**"
+      - "app/tool/emulator_bridge/**"
+      - "app/tool/emulator_runner/**"
+      - "app/pubspec.yaml"
+      - "app/pubspec.lock"
+      - "app/dart_test.yaml"
       - ".github/workflows/emulator.yml"
 
 concurrency:
@@ -47,6 +47,11 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.50.2"
+
+# The Flutter project lives in app/.
+defaults:
+  run:
+    working-directory: app
 
 jobs:
   emulator:

@@ -8,6 +8,13 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Flutter project in `app/`
+
+- The Flutter project moved into the folder `app/`, so the top of the
+  repository only holds the README, the licence files and the documentation.
+  Run all `flutter` and `dart` commands in `app/`.
+- Workflows, ignore rules and documentation follow. No app code changed.
+
 ### Tidier front page of the repository
 
 - `CLAUDE.md` moved to `.claude/CLAUDE.md`, this changelog to

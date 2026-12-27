@@ -1,5 +1,5 @@
 // Pictures for the README, taken from the demo show at double resolution.
-// Regenerate them on Linux after a UI change that shows in the README:
+// Regenerate them on Linux, in app/, after a UI change that shows in the README:
 //   flutter test tool/screenshots/readme_screenshots_test.dart
 // The files land in doc/screenshots/. This is not part of the normal test
 // run and compares nothing; look at the pictures before committing them.
@@ -18,7 +18,7 @@ import 'package:open_dsp_controller/ui/keys.dart';
 import '../../test/ui/support/app_fonts.dart';
 import '../../test/ui/support/app_harness.dart';
 
-const _outDir = 'doc/screenshots';
+const _outDir = '../doc/screenshots';
 
 /// Pages that would be cut off at the bottom at the desktop size.
 const _tall = Size(1280, 920);

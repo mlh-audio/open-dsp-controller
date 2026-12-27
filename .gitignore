@@ -30,8 +30,8 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
-/coverage/
+/app/build/
+/app/coverage/
 
 # Symbolication related
 app.*.symbols
@@ -69,4 +69,4 @@ secrets/
 **/credentials*.json
 
 # Golden test failure diffs (written by flutter test)
-test/ui/golden/failures/
+/app/test/ui/golden/failures/
