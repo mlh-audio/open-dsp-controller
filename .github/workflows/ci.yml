@@ -98,15 +98,14 @@ jobs:
   # they may run pull request code). No `needs: test`: they start in
   # parallel with the Linux tests.
   #
-  # Intel (macos-15-intel), not arm64: in Dec 2026 hosted macOS arm64 jobs
-  # were never acquired ("capacity constraints", cancelled after 15 min).
-  # macos-26-intel built three times slower. Switch to arm64 (macos-15 or
-  # macos-latest) once GitHub has capacity again.
+  # arm64 (macos-15). When GitHub has no free Mac, a job is cancelled after
+  # 15 min ("not acquired by Runner"); in Dec 2026 that hit arm64 first and
+  # later macos-15-intel. Then try the other label.
   build-ios:
     name: Build iOS
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -124,7 +123,7 @@ jobs:
     name: Build macOS
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
