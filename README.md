@@ -201,8 +201,8 @@ handled by workarounds in the app.
 | [doc/app-e2e-test.md](doc/app-e2e-test.md) | End-to-end test: coverage and findings |
 | [doc/emulator_integration.md](doc/emulator_integration.md) | Tests against the firmware emulators |
 | [doc/ui-spec.md](doc/ui-spec.md), [doc/ui-design-addendum.md](doc/ui-design-addendum.md) | UI specification and design notes (the app has moved on since) |
-| [CLAUDE.md](CLAUDE.md) | Rules and commands for work with Claude Code |
-| [CHANGELOG.md](CHANGELOG.md) | All changes; version tags start with `v0.1.0` |
+| [.claude/CLAUDE.md](.claude/CLAUDE.md) | Rules and commands for work with Claude Code |
+| [doc/CHANGELOG.md](doc/CHANGELOG.md) | All changes; version tags start with `v0.1.0` |
 
 ## How this is built
 
