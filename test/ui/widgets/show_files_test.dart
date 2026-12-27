@@ -231,7 +231,7 @@ void main() {
       expect(find.byKey(AppKeys.syncRow(id)), findsOneWidget);
       // One row per value, in user words: in the show -> in the amp.
       expect(find.text('−12.0 dB'), findsOneWidget);
-      expect(find.text('Hold 2 s: Apply (1 send)'), findsOneWidget);
+      expect(find.text('Hold 2 s: apply (1 send)'), findsOneWidget);
 
       // "Later": nothing sent, the bar reminds; the dialog does not come back.
       await h.tap(find.byKey(AppKeys.syncLater));

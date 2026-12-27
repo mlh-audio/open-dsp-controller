@@ -822,7 +822,7 @@ abstract class AppLocalizations {
   /// No description provided for @unmuteAllHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: All loud again'**
+  /// **'Hold 2 s: all loud again'**
   String get unmuteAllHold;
 
   /// No description provided for @unmuteAllResult.
@@ -1308,7 +1308,7 @@ abstract class AppLocalizations {
   /// No description provided for @unmuteRestoreHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Restore'**
+  /// **'Hold 2 s: restore'**
   String get unmuteRestoreHold;
 
   /// No description provided for @evMutesRestored.
@@ -3339,12 +3339,6 @@ abstract class AppLocalizations {
   /// **'off'**
   String get factOff;
 
-  /// No description provided for @eqActiveBands.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of 8 bands active'**
-  String eqActiveBands(int count);
-
   /// No description provided for @eqComputed.
   ///
   /// In en, this message translates to:
@@ -3794,12 +3788,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nominal impedance'**
   String get outputLoad;
-
-  /// No description provided for @outputPolarityInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'{value} · set in the level card'**
-  String outputPolarityInfo(String value);
 
   /// No description provided for @outputModeDone.
   ///
@@ -6444,7 +6432,7 @@ abstract class AppLocalizations {
   /// No description provided for @levelUnlockHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Edit'**
+  /// **'Hold 2 s: edit'**
   String get levelUnlockHold;
 
   /// No description provided for @levelOperateHint.
@@ -7692,7 +7680,7 @@ abstract class AppLocalizations {
   /// No description provided for @standbyHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Standby'**
+  /// **'Hold 2 s: standby'**
   String get standbyHold;
 
   /// No description provided for @wakeTitle.
@@ -7710,7 +7698,7 @@ abstract class AppLocalizations {
   /// No description provided for @wakeHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: End standby'**
+  /// **'Hold 2 s: end standby'**
   String get wakeHold;
 
   /// No description provided for @inspectorNoChannel.
@@ -8042,12 +8030,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High-pass {hp} · Low-pass {lp}'**
   String xoSummary(String hp, String lp);
-
-  /// No description provided for @xoRange.
-  ///
-  /// In en, this message translates to:
-  /// **'−30 … +6 dB'**
-  String get xoRange;
 
   /// No description provided for @xoGraphSemantics.
   ///
@@ -8928,7 +8910,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncApplyHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Apply ({summary})'**
+  /// **'Hold 2 s: apply ({summary})'**
   String syncApplyHold(String summary);
 
   /// No description provided for @syncHoldNote.
@@ -9068,12 +9050,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adding amps only works when the amps are connected.'**
   String get offlineAddHint;
-
-  /// No description provided for @outCompareLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare with'**
-  String get outCompareLabel;
 
   /// No description provided for @outShowSum.
   ///
@@ -9276,13 +9252,13 @@ abstract class AppLocalizations {
   /// No description provided for @firOffHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Switch off'**
+  /// **'Hold 2 s: switch off'**
   String get firOffHold;
 
   /// No description provided for @firRemoveHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Remove'**
+  /// **'Hold 2 s: remove'**
   String get firRemoveHold;
 
   /// No description provided for @firSceneNoteUnmanaged.
@@ -9324,7 +9300,7 @@ abstract class AppLocalizations {
   /// No description provided for @firBoostHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold 2 s: Load'**
+  /// **'Hold 2 s: load'**
   String get firBoostHold;
 
   /// No description provided for @problemChDeqActiveTitle.
@@ -9570,7 +9546,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterOffTitle.
   ///
   /// In en, this message translates to:
-  /// **'Turn off the {limiter} of {channel}?'**
+  /// **'Switch off the {limiter} of {channel}?'**
   String limiterOffTitle(String limiter, String channel);
 
   /// No description provided for @limiterRmsOffWarnPower.
@@ -9594,7 +9570,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterOffHold.
   ///
   /// In en, this message translates to:
-  /// **'Turn off'**
+  /// **'Hold 2 s: switch off'**
   String get limiterOffHold;
 
   /// No description provided for @limiterRaiseTitle.
@@ -9643,7 +9619,7 @@ abstract class AppLocalizations {
   /// No description provided for @limiterRaiseHold.
   ///
   /// In en, this message translates to:
-  /// **'Raise'**
+  /// **'Hold 2 s: raise'**
   String get limiterRaiseHold;
 
   /// No description provided for @limiterLimitSemantics.
@@ -9757,7 +9733,7 @@ abstract class AppLocalizations {
   /// No description provided for @outputModeHold.
   ///
   /// In en, this message translates to:
-  /// **'Set to {mode}'**
+  /// **'Hold 2 s: set to {mode}'**
   String outputModeHold(String mode);
 
   /// No description provided for @bridgeCardTitle.

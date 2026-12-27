@@ -1934,11 +1934,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get factOff => 'aus';
 
   @override
-  String eqActiveBands(int count) {
-    return '$count von 8 Bändern aktiv';
-  }
-
-  @override
   String get eqComputed => 'berechnet, nicht gemessen · 48 kHz';
 
   @override
@@ -2196,11 +2191,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get outputLoad => 'Nennimpedanz';
-
-  @override
-  String outputPolarityInfo(String value) {
-    return '$value · Einstellung in der Pegel-Karte';
-  }
 
   @override
   String get outputModeDone => 'Ausgangsmodus gesetzt und zurückgelesen';
@@ -5044,9 +5034,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get xoRange => '−30 … +6 dB';
-
-  @override
   String xoGraphSemantics(String name, String summary) {
     return '$name Weichenkurve, berechnet: $summary';
   }
@@ -5757,9 +5744,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get offlineAddHint => 'Amps hinzufügen geht nur, wenn die Amps verbunden sind.';
 
   @override
-  String get outCompareLabel => 'Vergleichen mit';
-
-  @override
   String get outShowSum => 'Summe zeigen';
 
   @override
@@ -6099,7 +6083,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get limiterOffHold => 'Ausschalten';
+  String get limiterOffHold => '2 s halten: Ausschalten';
 
   @override
   String get limiterRaiseTitle => 'Über die Lautsprecher-Grenze anheben?';
@@ -6133,7 +6117,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get limiterRaiseHold => 'Anheben';
+  String get limiterRaiseHold => '2 s halten: Anheben';
 
   @override
   String limiterLimitSemantics(String value) {
@@ -6209,7 +6193,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String outputModeHold(String mode) {
-    return 'Auf $mode stellen';
+    return '2 s halten: Auf $mode stellen';
   }
 
   @override

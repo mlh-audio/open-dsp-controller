@@ -174,6 +174,7 @@ class _MuteAllButtonState extends State<MuteAllButton> {
         ),
         child: HoldButton(
           key: AppKeys.muteAll,
+          quiet: true,
           icon: Icons.volume_off_rounded,
           hold: MuteAllButton.hold,
           enabled: enabled,

@@ -402,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get muteAllHold => 'Hold 1 s to mute all outputs';
 
   @override
-  String get unmuteAllHold => 'Hold 2 s: All loud again';
+  String get unmuteAllHold => 'Hold 2 s: all loud again';
 
   @override
   String unmuteAllResult(int ok, int total) {
@@ -712,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get muteAllShort => 'Mute all';
 
   @override
-  String get unmuteRestoreHold => 'Hold 2 s: Restore';
+  String get unmuteRestoreHold => 'Hold 2 s: restore';
 
   @override
   String get evMutesRestored => 'Mute states restored';
@@ -1916,11 +1916,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get factOff => 'off';
 
   @override
-  String eqActiveBands(int count) {
-    return '$count of 8 bands active';
-  }
-
-  @override
   String get eqComputed => 'computed, not measured · 48 kHz';
 
   @override
@@ -2178,11 +2173,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outputLoad => 'Nominal impedance';
-
-  @override
-  String outputPolarityInfo(String value) {
-    return '$value · set in the level card';
-  }
 
   @override
   String get outputModeDone => 'Output mode set and read back';
@@ -4045,7 +4035,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelLockedShort => 'View only.';
 
   @override
-  String get levelUnlockHold => 'Hold 2 s: Edit';
+  String get levelUnlockHold => 'Hold 2 s: edit';
 
   @override
   String get levelOperateHint => 'Operate: only level, mute and scene recall. Hold 2 s to edit.';
@@ -4803,7 +4793,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get standbyHold => 'Hold 2 s: Standby';
+  String get standbyHold => 'Hold 2 s: standby';
 
   @override
   String wakeTitle(String amp) {
@@ -4814,7 +4804,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wakeBody => 'All four outputs play again at their current level.';
 
   @override
-  String get wakeHold => 'Hold 2 s: End standby';
+  String get wakeHold => 'Hold 2 s: end standby';
 
   @override
   String get inspectorNoChannel => 'No channel selected';
@@ -5011,9 +5001,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String xoSummary(String hp, String lp) {
     return 'High-pass $hp · Low-pass $lp';
   }
-
-  @override
-  String get xoRange => '−30 … +6 dB';
 
   @override
   String xoGraphSemantics(String name, String summary) {
@@ -5613,7 +5600,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncApplyHold(String summary) {
-    return 'Hold 2 s: Apply ($summary)';
+    return 'Hold 2 s: apply ($summary)';
   }
 
   @override
@@ -5728,9 +5715,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineAddHint => 'Adding amps only works when the amps are connected.';
-
-  @override
-  String get outCompareLabel => 'Compare with';
 
   @override
   String get outShowSum => 'Show sum';
@@ -5871,10 +5855,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get firOffHold => 'Hold 2 s: Switch off';
+  String get firOffHold => 'Hold 2 s: switch off';
 
   @override
-  String get firRemoveHold => 'Hold 2 s: Remove';
+  String get firRemoveHold => 'Hold 2 s: remove';
 
   @override
   String get firSceneNoteUnmanaged =>
@@ -5899,7 +5883,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.';
 
   @override
-  String get firBoostHold => 'Hold 2 s: Load';
+  String get firBoostHold => 'Hold 2 s: load';
 
   @override
   String get problemChDeqActiveTitle => 'Dyn. EQ on';
@@ -6052,7 +6036,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String limiterOffTitle(String limiter, String channel) {
-    return 'Turn off the $limiter of $channel?';
+    return 'Switch off the $limiter of $channel?';
   }
 
   @override
@@ -6071,7 +6055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get limiterOffHold => 'Turn off';
+  String get limiterOffHold => 'Hold 2 s: switch off';
 
   @override
   String get limiterRaiseTitle => 'Raise above the speaker limit?';
@@ -6105,7 +6089,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get limiterRaiseHold => 'Raise';
+  String get limiterRaiseHold => 'Hold 2 s: raise';
 
   @override
   String limiterLimitSemantics(String value) {
@@ -6180,7 +6164,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String outputModeHold(String mode) {
-    return 'Set to $mode';
+    return 'Hold 2 s: set to $mode';
   }
 
   @override

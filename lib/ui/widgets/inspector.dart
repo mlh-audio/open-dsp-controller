@@ -337,7 +337,7 @@ class PolaritySegments extends StatelessWidget {
             onTap: usable ? () => onChanged(!inverted) : null,
             borderRadius: BorderRadius.circular(AppRadii.control),
             child: SizedBox(
-              height: 44,
+              height: TouchLayout.of(context) ? 44 : 36,
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.all(2),
@@ -415,7 +415,7 @@ class MuteSquare extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.control),
           child: SizedBox(
             width: 44,
-            height: 44,
+            height: TouchLayout.of(context) ? 44 : 36,
             child: Center(
               child: Container(
                 width: 36,

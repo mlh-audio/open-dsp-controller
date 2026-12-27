@@ -663,6 +663,7 @@ class AppShellState extends State<AppShell> {
               : l10n.levelLockedShort,
           action: HoldButton(
             key: AppKeys.uiUnlock,
+            quiet: true,
             icon: Icons.lock_open_rounded,
             hold: const Duration(seconds: 2),
             text: l10n.levelUnlockHold,

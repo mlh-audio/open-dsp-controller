@@ -167,7 +167,7 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
     // reachable for tests and keyboard focus order).
     return SingleChildScrollView(
       key: AppKeys.screenWorkspace,
-      padding: const EdgeInsets.all(AppSpace.xl),
+      padding: const EdgeInsets.fromLTRB(AppSpace.xl, AppSpace.s, AppSpace.xl, AppSpace.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -269,6 +269,24 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                         ),
                       ],
                     );
+              if (box.maxWidth < 900) {
+                // Narrow: state left, tools right, in one line.
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Align(alignment: Alignment.centerLeft, child: line),
+                        ),
+                        if (copy != null) ...[const SizedBox(width: AppSpace.m), copy],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                    selector,
+                  ],
+                );
+              }
               final status = Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -282,16 +300,6 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
                   if (copy != null) ...[const SizedBox(height: AppSpace.xs), copy],
                 ],
               );
-              if (box.maxWidth < 900) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(alignment: Alignment.centerRight, child: status),
-                    const SizedBox(height: AppSpace.s),
-                    selector,
-                  ],
-                );
-              }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -375,12 +383,13 @@ class _ChannelWorkspaceScreenState extends State<ChannelWorkspaceScreen> {
           locked: locked,
         );
         return TouchLayout.of(context)
-            ? [const SizedBox(height: AppSpace.m), chain, bar]
-            : [const SizedBox(height: AppSpace.m), bar, chain];
+            ? [const SizedBox(height: AppSpace.s), chain, bar]
+            : [const SizedBox(height: AppSpace.s), bar, chain];
       }(),
-      const SizedBox(height: AppSpace.l),
+      SizedBox(height: _isEq(block) ? AppSpace.s : AppSpace.l),
       // Pages with their own header and cards (mockups mac_30, mac_41).
-      if (_ownCards(block))
+      // On the desktop the EQ takes the full width without a frame.
+      if (_ownCards(block) || (_isEq(block) && !TouchLayout.of(context)))
         KeyedSubtree(
           key: AppKeys.blockDetail(block.id),
           child: _blockBody(context, fleet, device, ref, block),

@@ -79,18 +79,37 @@ void main() {
           ),
         );
 
-    testWidgets('fires only after the full hold; the fill uses the level colour', (tester) async {
+    testWidgets('fires only after the full hold; stands in the level colour', (tester) async {
       var fired = 0;
       await pump(tester, HoldLevel.danger, () => fired++);
+      // In a dialog it is the main action: red before the hold starts.
+      final rest = tester.widgetList<ColoredBox>(find.byType(ColoredBox)).map((b) => b.color);
+      expect(rest, contains(AppTokens.dark.mute));
+      final before = rest.length;
       final g = await tester.startGesture(tester.getCenter(find.text('Szene abrufen')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      final fill = tester.widgetList<ColoredBox>(find.byType(ColoredBox)).map((b) => b.color);
-      expect(fill, contains(AppTokens.dark.error));
+      expect(
+        tester.widgetList<ColoredBox>(find.byType(ColoredBox)),
+        hasLength(before + 1),
+        reason: 'the fill grows over the button',
+      );
       expect(fired, 0);
       await tester.pump(const Duration(milliseconds: 1100));
       expect(fired, 1);
       await g.up();
+    });
+
+    test('the word on a hold button is readable in both themes', () {
+      double contrast(Color a, Color b) {
+        final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+        return x > y ? x / y : y / x;
+      }
+
+      for (final t in [AppTokens.dark, AppTokens.light]) {
+        expect(contrast(Colors.white, t.mute), greaterThanOrEqualTo(4.5));
+        expect(contrast(t.onAccent, t.accent), greaterThanOrEqualTo(4.5));
+      }
     });
 
     testWidgets('releasing early cancels', (tester) async {

@@ -98,7 +98,7 @@ extension _EqPages on _EqEditorState {
             onTap: usable ? () => _setBypass(!on) : null,
             borderRadius: BorderRadius.circular(AppRadii.control),
             child: Container(
-              height: TouchLayout.of(context) ? 44 : 32,
+              height: TouchLayout.of(context) ? 44 : 30,
               padding: const EdgeInsets.only(left: 2, right: AppSpace.s),
               decoration: BoxDecoration(
                 color: on ? t.deviating.withValues(alpha: 0.12) : t.bgControl,
@@ -132,8 +132,10 @@ extension _EqPages on _EqEditorState {
             ),
           ),
         ),
-        const SizedBox(width: 4),
-        ParameterStateGlyph(state),
+        if (state != ParameterSyncState.confirmed) ...[
+          const SizedBox(width: 4),
+          ParameterStateGlyph(state),
+        ],
       ],
     );
   }
@@ -228,57 +230,84 @@ extension _EqPages on _EqEditorState {
     );
   }
 
-  Widget _footnote(BuildContext context, String gestures) {
+  /// The page's name and its tools in one row (a second one only in a
+  /// narrow window). The chain block right above has the summary.
+  Widget _header(BuildContext context, String title, List<Widget> tools) {
     final t = AppTokens.of(context);
-    final l10n = context.l10n;
-    final style = AppText.label.copyWith(color: t.textTertiary);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.xs),
-      child: Row(
-        children: [
-          Text(l10n.eqComputedFs, key: AppKeys.eqComputed, style: style),
-          const SizedBox(width: 6),
-          InfoTip(gestures),
-        ],
-      ),
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpace.s,
+      runSpacing: AppSpace.xs,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: AppSpace.xs),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
+            ),
+          ),
+        ),
+        ...tools,
+      ],
     );
   }
 
-  Widget _header(BuildContext context, String title, String subtitle, List<Widget> actions) {
+  /// The graph grows with the window; at [base] the bands or filter cards
+  /// under it fit into 1280 × 800.
+  double _graphHeight(BuildContext context, double base) => TouchLayout.of(context)
+      ? 300
+      : (MediaQuery.sizeOf(context).height - 800 + base).clamp(base, base + 240);
+
+  /// Legend and "computed" note inside the graph on the right, at the top or
+  /// with [low] at the bottom.
+  Widget _withLegend(
+    BuildContext context,
+    Widget graph,
+    Widget legend, {
+    String? gestures,
+    bool low = false,
+  }) {
     final t = AppTokens.of(context);
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpace.m,
-      runSpacing: AppSpace.s,
+    return Stack(
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: AppText.cardHeader.copyWith(color: t.textPrimary, fontSize: 16),
-              ),
-            ),
-            const SizedBox(width: AppSpace.m),
-            Flexible(
-              child: Text(subtitle, style: AppText.body.copyWith(color: t.textSecondary)),
-            ),
-          ],
-        ),
-        Wrap(
-          spacing: AppSpace.s,
-          runSpacing: AppSpace.s,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: actions,
+        graph,
+        Positioned(
+          top: low ? null : 14,
+          bottom: low ? 26 : null,
+          left: 44,
+          right: _phaseShown ? 48 : 16,
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpace.l,
+            children: [
+              // A handle under the legend stays reachable.
+              IgnorePointer(child: legend),
+              if (gestures != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IgnorePointer(
+                      child: Text(
+                        context.l10n.eqComputedFs,
+                        key: AppKeys.eqComputed,
+                        style: AppText.label.copyWith(color: t.textTertiary),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    InfoTip(gestures),
+                  ],
+                ),
+            ],
+          ),
         ),
       ],
     );
   }
+
+  bool get _phaseShown => _isOut && _view == _OutView.response && widget.controller.eq.phaseOverlay;
 
   // -- Weiche ---------------------------------------------------------------
 
@@ -313,47 +342,69 @@ extension _EqPages on _EqEditorState {
         ),
     ];
     final response = !_isOut || _view == _OutView.response;
-    final height = touch ? 300.0 : 340.0;
+    final height = _graphHeight(context, 236);
     return Column(
       key: AppKeys.eqEditor,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(
-          context,
-          l10n.xoTitle,
-          l10n.xoSummary(one(c.readBack[highPassSlot]), one(c.readBack[lowPassSlot])),
-          [
-            if (out != null) _viewSeg(context),
-            if (out != null && response) _phaseChip(context),
-            if (response)
-              _ChipBody(label: l10n.xoRange, selected: false, icon: Icons.unfold_more)
-            else
-              _viewRange(context, out!.path, cmp?.other),
-            _bypassToggle(context, c.name),
-            if (_isOut)
-              PopupMenuButton<String>(
-                key: AppKeys.xoMore,
-                tooltip: l10n.eqMore,
-                onSelected: (_) =>
-                    CrossoverPhaseDialog.open(context, widget.controller, widget.fleet, d, _ch),
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    key: AppKeys.xoPhase,
-                    value: 'phase',
-                    enabled: EqAsFirDialog.available(widget.controller, d, _ch),
-                    child: Text(l10n.xoPhase),
-                  ),
-                ],
-                child: const _ChipBody(label: '', selected: false, icon: Icons.more_horiz),
-              ),
-          ],
-        ),
-        if (out != null) ...[const SizedBox(height: AppSpace.s), _compareRow(context, out.cmpName)],
-        const SizedBox(height: AppSpace.m),
+        _header(context, l10n.xoTitle, [
+          if (out != null) _viewSeg(context),
+          if (out != null && response) _phaseChip(context),
+          if (!response) _viewRange(context, out!.path, cmp?.other),
+          if (out != null) _compareMenu(context, _eqKey, out.cmpName),
+          _bypassToggle(context, c.name),
+          if (_isOut)
+            PopupMenuButton<String>(
+              key: AppKeys.xoMore,
+              tooltip: l10n.eqMore,
+              onSelected: (_) =>
+                  CrossoverPhaseDialog.open(context, widget.controller, widget.fleet, d, _ch),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  key: AppKeys.xoPhase,
+                  value: 'phase',
+                  enabled: EqAsFirDialog.available(widget.controller, d, _ch),
+                  child: Text(l10n.xoPhase),
+                ),
+              ],
+              child: const _ChipBody(label: '', selected: false, icon: Icons.more_horiz),
+            ),
+        ]),
+        if (out?.cmpName != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          _compareRow(context, out!.cmpName),
+        ],
+        const SizedBox(height: AppSpace.s),
         if (c.bypassed) _bypassBanner(context),
         if (response) ...[
-          Center(
-            child: out == null
+          _withLegend(
+            context,
+            EqGraph(
+              key: AppKeys.eqGraph,
+              response: xo,
+              bands: c.drawn,
+              selected: _passSlots.contains(_selected) ? _selected : highPassSlot,
+              states: c.states,
+              fMin: _fMin,
+              fMax: _fMax,
+              dbRange: 30,
+              dbTop: 6,
+              height: height,
+              slots: _passSlots,
+              backdrop: whole,
+              phase: _phaseOf(xo),
+              compare: cmp?.other.total,
+              compareLevelDb: cmp?.otherLevelDb ?? 0,
+              sum: cmp?.sum,
+              enabled: _canWrite && !lockedXo,
+              semanticLabel: l10n.xoGraphSemantics(
+                c.name,
+                l10n.xoSummary(one(c.readBack[highPassSlot]), one(c.readBack[lowPassSlot])),
+              ),
+              formatCursor: (hz, db) => _cursorText(locale, hz, db, _phaseOf(xo)),
+              callbacks: _callbacks,
+            ),
+            out == null
                 ? _legend(context, l10n.legendCrossover, l10n.legendWholeChannel, dashed: false)
                 : _legendItems(context, [
                     (t.accent, _Line.solid, c.name),
@@ -361,49 +412,25 @@ extension _EqPages on _EqEditorState {
                     (t.textTertiary, _Line.faint, l10n.legendWholePath(c.name)),
                     if (_phaseOf(xo) != null) (t.phase, _Line.solid, l10n.legendPhase),
                   ]),
+            gestures: touch ? l10n.xoGesturesTouch : l10n.xoGestures,
+            // Pass bands and their sum run along the top.
+            low: true,
           ),
-          const SizedBox(height: AppSpace.xs),
-          EqGraph(
-            key: AppKeys.eqGraph,
-            response: xo,
-            bands: c.drawn,
-            selected: _passSlots.contains(_selected) ? _selected : highPassSlot,
-            states: c.states,
-            fMin: _fMin,
-            fMax: _fMax,
-            dbRange: 30,
-            dbTop: 6,
-            height: height,
-            slots: _passSlots,
-            backdrop: whole,
-            phase: _phaseOf(xo),
-            compare: cmp?.other.total,
-            compareLevelDb: cmp?.otherLevelDb ?? 0,
-            sum: cmp?.sum,
-            enabled: _canWrite && !lockedXo,
-            semanticLabel: l10n.xoGraphSemantics(
-              c.name,
-              l10n.xoSummary(one(c.readBack[highPassSlot]), one(c.readBack[lowPassSlot])),
-            ),
-            formatCursor: (hz, db) => _cursorText(locale, hz, db, _phaseOf(xo)),
-            callbacks: _callbacks,
-          ),
-          _footnote(context, touch ? l10n.xoGesturesTouch : l10n.xoGestures),
         ] else ...[
-          Center(
-            child: _legendItems(context, [
-              (t.accent, _Line.solid, c.name),
-              ..._compareLegend(context, out!.cmpShort, false),
-            ]),
-          ),
-          const SizedBox(height: AppSpace.xs),
-          _pathGraph(
+          _withLegend(
             context,
-            own: out.path,
-            cmp: cmp,
-            cmpShort: out.cmpShort,
-            height: height,
-            dimmed: c.bypassed,
+            _pathGraph(
+              context,
+              own: out!.path,
+              cmp: cmp,
+              cmpShort: out.cmpShort,
+              height: height,
+              dimmed: c.bypassed,
+            ),
+            _legendItems(context, [
+              (t.accent, _Line.solid, c.name),
+              ..._compareLegend(context, out.cmpShort, false),
+            ]),
           ),
           _pathFootnote(context, out.path),
         ],
@@ -477,7 +504,7 @@ extension _EqPages on _EqEditorState {
     final out = _isOut ? _outData(context) : null;
     final cmp = out?.cmp;
     final response = out == null || _view == _OutView.response;
-    final height = touch ? 300.0 : 280.0;
+    final height = _graphHeight(context, 192);
     final banner = group != null && group.peqSlots.isNotEmpty
         ? _GroupBanner(
             group: group,
@@ -494,7 +521,7 @@ extension _EqPages on _EqEditorState {
       key: AppKeys.eqEditor,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(context, l10n.peqTitle, l10n.eqActiveBands(active), [
+        _header(context, l10n.peqTitle, [
           if (out != null) _viewSeg(context),
           if (out != null && response) _phaseChip(context),
           if (!response)
@@ -513,12 +540,9 @@ extension _EqPages on _EqEditorState {
                     child: Text(l10n.eqRange(r)),
                   ),
               ],
-              child: _ChipBody(
-                label: l10n.eqRange(_range),
-                selected: false,
-                icon: Icons.unfold_more,
-              ),
+              child: _ChipBody(label: '±$_range dB', selected: false, icon: Icons.unfold_more),
             ),
+          if (out != null) _compareMenu(context, _eqKey, out.cmpName),
           _Chip(
             key: AppKeys.eqAb,
             label: l10n.eqAb,
@@ -612,32 +636,57 @@ extension _EqPages on _EqEditorState {
             onKeep: () => eq.keepAb(key),
           ),
         ],
-        if (out != null) ...[
-          const SizedBox(height: AppSpace.s),
-          _compareRow(context, out.cmpName, trailing: banner),
+        if (out?.cmpName != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          _compareRow(context, out!.cmpName),
         ],
-        const SizedBox(height: AppSpace.m),
+        if (banner != null) ...[const SizedBox(height: AppSpace.xs), banner],
+        const SizedBox(height: AppSpace.s),
         if (c.bypassed) _bypassBanner(context),
         if (!response) ...[
-          Center(
-            child: _legendItems(context, [
+          _withLegend(
+            context,
+            _pathGraph(
+              context,
+              own: out.path,
+              cmp: cmp,
+              cmpShort: out.cmpShort,
+              height: height,
+              dimmed: c.bypassed,
+            ),
+            _legendItems(context, [
               (t.accent, _Line.solid, c.name),
               ..._compareLegend(context, out.cmpShort, false),
             ]),
           ),
-          const SizedBox(height: AppSpace.xs),
-          _pathGraph(
-            context,
-            own: out.path,
-            cmp: cmp,
-            cmpShort: out.cmpShort,
-            height: height,
-            dimmed: c.bypassed,
-          ),
           _pathFootnote(context, out.path),
         ] else ...[
-          Center(
-            child: out == null
+          _withLegend(
+            context,
+            EqGraph(
+              key: AppKeys.eqGraph,
+              response: peq,
+              bands: c.drawn,
+              selected: selected,
+              states: c.states,
+              fMin: _fMin,
+              fMax: _fMax,
+              dbRange: _range.toDouble(),
+              height: height,
+              slots: peqSet,
+              backdrop: xo.total,
+              backdropDashed: true,
+              phase: _phaseOf(peq),
+              compare: cmp?.other.total,
+              compareLevelDb: cmp?.otherLevelDb ?? 0,
+              sum: cmp?.sum,
+              enabled: _canWrite,
+              groupSlots: owned,
+              semanticLabel: l10n.eqGraphSemantics(c.name, active),
+              formatCursor: (hz, db) => _cursorText(locale, hz, db, _phaseOf(peq)),
+              callbacks: _callbacks,
+            ),
+            out == null
                 ? _legend(context, l10n.legendPeqTotal, l10n.legendCrossoverOwnPage, dashed: true)
                 : _legendItems(context, [
                     (t.accent, _Line.solid, l10n.legendPeqTotal),
@@ -647,32 +696,8 @@ extension _EqPages on _EqEditorState {
                     (t.textTertiary, _Line.dashed, l10n.legendCrossoverOwnPage),
                     if (_phaseOf(peq) != null) (t.phase, _Line.solid, l10n.legendPhase),
                   ]),
+            gestures: touch ? l10n.peqGesturesTouch : l10n.peqGestures,
           ),
-          const SizedBox(height: AppSpace.xs),
-          EqGraph(
-            key: AppKeys.eqGraph,
-            response: peq,
-            bands: c.drawn,
-            selected: selected,
-            states: c.states,
-            fMin: _fMin,
-            fMax: _fMax,
-            dbRange: _range.toDouble(),
-            height: height,
-            slots: peqSet,
-            backdrop: xo.total,
-            backdropDashed: true,
-            phase: _phaseOf(peq),
-            compare: cmp?.other.total,
-            compareLevelDb: cmp?.otherLevelDb ?? 0,
-            sum: cmp?.sum,
-            enabled: _canWrite,
-            groupSlots: owned,
-            semanticLabel: l10n.eqGraphSemantics(c.name, active),
-            formatCursor: (hz, db) => _cursorText(locale, hz, db, _phaseOf(peq)),
-            callbacks: _callbacks,
-          ),
-          _footnote(context, touch ? l10n.peqGesturesTouch : l10n.peqGestures),
         ],
         if (_locked.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s),
@@ -684,8 +709,7 @@ extension _EqPages on _EqEditorState {
             style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary),
           ),
         ],
-        if (banner != null && out == null) ...[const SizedBox(height: AppSpace.m), banner],
-        const SizedBox(height: AppSpace.m),
+        SizedBox(height: touch ? AppSpace.m : AppSpace.xs),
         if (touch) ...[
           _BandStrip(
             bands: c.drawn,
@@ -819,11 +843,11 @@ extension _EqPages on _EqEditorState {
         : l10n.outDelayRange(
             EqPhaseGraph.delayTop(path.total, other?.total, _fMin, _fMax).round().toString(),
           );
-    return _ChipBody(label: label, selected: false, icon: Icons.unfold_more);
+    return Text(label, style: AppText.label.copyWith(color: AppTokens.of(context).textSecondary));
   }
 
-  /// `Vergleichen mit [Top L]  ☑ Summe zeigen  sentence` (+ [trailing]).
-  Widget _compareRow(BuildContext context, String? cmpName, {Widget? trailing}) {
+  /// `☑ Summe zeigen  sentence`, only while an output is compared.
+  Widget _compareRow(BuildContext context, String? cmpName) {
     final t = AppTokens.of(context);
     final l10n = context.l10n;
     final eq = widget.controller.eq;
@@ -836,14 +860,6 @@ extension _EqPages on _EqEditorState {
       runSpacing: AppSpace.s,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.outCompareLabel, style: AppText.body.copyWith(color: t.textSecondary)),
-            const SizedBox(width: AppSpace.s),
-            _compareMenu(context, _eqKey, cmpName),
-          ],
-        ),
         if (cmpName != null)
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -874,7 +890,6 @@ extension _EqPages on _EqEditorState {
               ),
             ],
           ),
-        ?trailing,
       ],
     );
   }
@@ -1011,7 +1026,7 @@ class _PassCard extends StatelessWidget {
     );
     if (compact && b != null) return _compactRow(context, b, type, sem, title, change);
     Widget row(String label, Widget child) => ConstrainedBox(
-      constraints: BoxConstraints(minHeight: TouchLayout.of(context) ? 52 : 44),
+      constraints: BoxConstraints(minHeight: TouchLayout.of(context) ? 52 : 36),
       child: Row(
         children: [
           Text(label, style: AppText.body.copyWith(color: t.textSecondary)),
@@ -1032,7 +1047,12 @@ class _PassCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.m, AppSpace.s),
+            padding: EdgeInsets.fromLTRB(
+              AppSpace.l,
+              TouchLayout.of(context) ? AppSpace.s : 0,
+              AppSpace.m,
+              TouchLayout.of(context) ? AppSpace.s : 0,
+            ),
             child: Row(
               children: [
                 Text(title, style: AppText.cardHeader.copyWith(color: t.textPrimary)),
@@ -1389,7 +1409,7 @@ class _PeqTable extends StatelessWidget {
       children: [
         ExcludeSemantics(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: AppSpace.xs),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s, 2, AppSpace.s, 4),
             child: Row(
               children: [
                 cell(_on, l10n.peqColOn),
@@ -1451,6 +1471,7 @@ class _PeqTable extends StatelessWidget {
         max: max,
         dragStep: step,
         state: ParameterSyncState.confirmed,
+        dense: true,
         enabled: can && used,
         onSubmitted: onSubmitted,
       ),
@@ -1461,155 +1482,167 @@ class _PeqTable extends StatelessWidget {
         key: AppKeys.eqBand(s),
         onTap: () => onSelect(s),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 2),
-          child: Row(
-            children: [
-              SizedBox(
-                width: _on,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Checkbox(
-                    key: AppKeys.eqBandSwitch(s),
-                    value: on,
-                    semanticLabel: l10n.toggleSemantics(
-                      sem,
-                      on ? l10n.valueOn : l10n.valueOff,
-                      l10n.parameterState(states[s]),
-                    ),
-                    onChanged: can ? (v) => onToggle(s, v ?? false) : null,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: _band,
-                child: Row(
-                  children: [
-                    Text(
-                      '$s',
-                      style: AppText.value.copyWith(color: fg, fontWeight: FontWeight.w600),
-                    ),
-                    if (groupSlots.contains(s) && groupName == null) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.layers_outlined,
-                        key: AppKeys.eqGroupTag(s),
-                        size: 14,
-                        color: t.group,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: b == null
-                      ? Text('–', style: AppText.body.copyWith(color: fg))
-                      : Semantics(
-                          label: '$sem ${l10n.eqType}, ${l10n.bandType(s, b.type)}',
-                          button: true,
-                          excludeSemantics: true,
-                          child: DropdownButton<int>(
-                            key: AppKeys.eqRowType(s),
-                            value: b.type,
-                            isDense: true,
-                            // Narrow window with the `Gehört zu` column:
-                            // the type shortens instead of overflowing.
-                            isExpanded: true,
-                            selectedItemBuilder: (context) => [
-                              for (final p in PeqType.values)
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    l10n.peqType(p),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                            ],
-                            underline: const SizedBox.shrink(),
-                            icon: Icon(Icons.unfold_more_rounded, size: 14, color: t.textTertiary),
-                            style: AppText.body.copyWith(color: fg),
-                            onChanged: can
-                                ? (v) => v == null ? null : onSet(s, change(type: v))
-                                : null,
-                            items: [
-                              for (final p in PeqType.values)
-                                DropdownMenuItem(
-                                  key: AppKeys.eqRowTypeItem(s, p.code),
-                                  value: p.code,
-                                  child: Text(l10n.peqType(p)),
-                                ),
-                            ],
-                          ),
-                        ),
-                ),
-              ),
-              SizedBox(
-                width: _freq,
-                child: field(
-                  key: AppKeys.eqRowFreq(s),
-                  what: l10n.eqFreq,
-                  value: b?.freqHz,
-                  unit: 'Hz',
-                  decimals: (b?.freqHz ?? 1000) < 100 ? 1 : 0,
-                  min: _limits.minFreqHz,
-                  max: _limits.maxFreqHz,
-                  onSubmitted: (v) => onSet(s, change(freq: v)),
-                ),
-              ),
-              const SizedBox(width: AppSpace.s),
-              SizedBox(
-                width: _gain,
-                child: field(
-                  key: AppKeys.eqRowGain(s),
-                  what: l10n.eqGain,
-                  value: b?.gainDb,
-                  unit: 'dB',
-                  decimals: 1,
-                  min: _limits.minGainDb,
-                  max: _limits.maxGainDb,
-                  step: 0.5,
-                  used: peq?.usesGain ?? true,
-                  onSubmitted: (v) => onSet(s, change(gain: v)),
-                ),
-              ),
-              const SizedBox(width: AppSpace.s),
-              SizedBox(
-                width: _q,
-                child: field(
-                  key: AppKeys.eqRowQ(s),
-                  what: l10n.eqQ,
-                  value: b?.q,
-                  unit: '',
-                  decimals: 2,
-                  min: _limits.minQ,
-                  max: _limits.maxQFor(s, b?.type ?? 0),
-                  step: 0.05,
-                  used: peq?.usesQ ?? true,
-                  onSubmitted: (v) => onSet(s, change(q: v)),
-                ),
-              ),
-              SizedBox(
-                width: _state,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: ParameterStateGlyph(states[s]),
-                ),
-              ),
-              if (groupName != null) ...[
-                const SizedBox(width: AppSpace.m),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+          child: SizedBox(
+            height: AppSpace.rowDesktop,
+            child: Row(
+              children: [
                 SizedBox(
-                  width: _owner,
+                  width: _on,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: groupSlots.contains(s)
-                        ? _GroupChip(key: AppKeys.eqGroupTag(s), name: groupName!)
-                        : null,
+                    child: Checkbox(
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                      key: AppKeys.eqBandSwitch(s),
+                      value: on,
+                      semanticLabel: l10n.toggleSemantics(
+                        sem,
+                        on ? l10n.valueOn : l10n.valueOff,
+                        l10n.parameterState(states[s]),
+                      ),
+                      onChanged: can ? (v) => onToggle(s, v ?? false) : null,
+                    ),
                   ),
                 ),
+                SizedBox(
+                  width: _band,
+                  child: Row(
+                    children: [
+                      Text(
+                        '$s',
+                        style: AppText.value.copyWith(color: fg, fontWeight: FontWeight.w600),
+                      ),
+                      if (groupSlots.contains(s) && groupName == null) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.layers_outlined,
+                          key: AppKeys.eqGroupTag(s),
+                          size: 14,
+                          color: t.group,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: b == null
+                        ? Text('–', style: AppText.body.copyWith(color: fg))
+                        : Semantics(
+                            label: '$sem ${l10n.eqType}, ${l10n.bandType(s, b.type)}',
+                            button: true,
+                            excludeSemantics: true,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 180),
+                              child: DropdownButton<int>(
+                                key: AppKeys.eqRowType(s),
+                                value: b.type,
+                                isDense: true,
+                                // Narrow window with the `Gehört zu` column:
+                                // the type shortens instead of overflowing.
+                                isExpanded: true,
+                                selectedItemBuilder: (context) => [
+                                  for (final p in PeqType.values)
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        l10n.peqType(p),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                underline: const SizedBox.shrink(),
+                                icon: Icon(
+                                  Icons.unfold_more_rounded,
+                                  size: 14,
+                                  color: t.textTertiary,
+                                ),
+                                style: AppText.body.copyWith(color: fg),
+                                onChanged: can
+                                    ? (v) => v == null ? null : onSet(s, change(type: v))
+                                    : null,
+                                items: [
+                                  for (final p in PeqType.values)
+                                    DropdownMenuItem(
+                                      key: AppKeys.eqRowTypeItem(s, p.code),
+                                      value: p.code,
+                                      child: Text(l10n.peqType(p)),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                  ),
+                ),
+                SizedBox(
+                  width: _freq,
+                  child: field(
+                    key: AppKeys.eqRowFreq(s),
+                    what: l10n.eqFreq,
+                    value: b?.freqHz,
+                    unit: 'Hz',
+                    decimals: (b?.freqHz ?? 1000) < 100 ? 1 : 0,
+                    min: _limits.minFreqHz,
+                    max: _limits.maxFreqHz,
+                    onSubmitted: (v) => onSet(s, change(freq: v)),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s),
+                SizedBox(
+                  width: _gain,
+                  child: field(
+                    key: AppKeys.eqRowGain(s),
+                    what: l10n.eqGain,
+                    value: b?.gainDb,
+                    unit: 'dB',
+                    decimals: 1,
+                    min: _limits.minGainDb,
+                    max: _limits.maxGainDb,
+                    step: 0.5,
+                    used: peq?.usesGain ?? true,
+                    onSubmitted: (v) => onSet(s, change(gain: v)),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s),
+                SizedBox(
+                  width: _q,
+                  child: field(
+                    key: AppKeys.eqRowQ(s),
+                    what: l10n.eqQ,
+                    value: b?.q,
+                    unit: '',
+                    decimals: 2,
+                    min: _limits.minQ,
+                    max: _limits.maxQFor(s, b?.type ?? 0),
+                    step: 0.05,
+                    used: peq?.usesQ ?? true,
+                    onSubmitted: (v) => onSet(s, change(q: v)),
+                  ),
+                ),
+                SizedBox(
+                  width: _state,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: ParameterStateGlyph(states[s]),
+                  ),
+                ),
+                if (groupName != null) ...[
+                  const SizedBox(width: AppSpace.m),
+                  SizedBox(
+                    width: _owner,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: groupSlots.contains(s)
+                          ? _GroupChip(key: AppKeys.eqGroupTag(s), name: groupName!)
+                          : null,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

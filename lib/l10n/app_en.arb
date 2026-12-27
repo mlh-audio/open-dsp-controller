@@ -205,7 +205,7 @@
   "discUnknown": "Status ?",
   "emptyLiveSearch": "Search the network",
   "muteAllHold": "Hold 1 s to mute all outputs",
-  "unmuteAllHold": "Hold 2 s: All loud again",
+  "unmuteAllHold": "Hold 2 s: all loud again",
   "unmuteAllResult": "Unmute all: {ok}/{total} amps confirmed",
   "@unmuteAllResult": {
     "placeholders": {
@@ -485,7 +485,7 @@
     }
   },
   "muteAllShort": "Mute all",
-  "unmuteRestoreHold": "Hold 2 s: Restore",
+  "unmuteRestoreHold": "Hold 2 s: restore",
   "evMutesRestored": "Mute states restored",
   "evUndone": "Undone",
   "evRedone": "Redone",
@@ -965,14 +965,6 @@
   "factStatusCode": "Status code",
   "factOn": "on",
   "factOff": "off",
-  "eqActiveBands": "{count} of 8 bands active",
-  "@eqActiveBands": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "eqComputed": "computed, not measured · 48 kHz",
   "eqComputedShort": "computed",
   "eqViewPhase": "Phase",
@@ -1180,14 +1172,6 @@
   "noiseGateFixed": "Threshold and times are fixed in the amp, threshold about −84 dBFS (not yet checked on an amp). Cannot be set on this amp.",
   "outputMode": "Output mode",
   "outputLoad": "Nominal impedance",
-  "outputPolarityInfo": "{value} · set in the level card",
-  "@outputPolarityInfo": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "outputModeDone": "Output mode set and read back",
   "outputModeFailed": "Output mode not confirmed: {reason}",
   "@outputModeFailed": {
@@ -2710,7 +2694,7 @@
   "levelOperateShort": "Only level, mute, scenes.",
   "levelLockedBar": "View only. Mute all still works; restoring needs unlocking.",
   "levelLockedShort": "View only.",
-  "levelUnlockHold": "Hold 2 s: Edit",
+  "levelUnlockHold": "Hold 2 s: edit",
   "levelOperateHint": "Operate: only level, mute and scene recall. Hold 2 s to edit.",
   "levelLockedHint": "Locked: view only. Hold 2 s to edit.",
   "lockMenuTooltip": "Operating lock: {level}",
@@ -3295,7 +3279,7 @@
       }
     }
   },
-  "standbyHold": "Hold 2 s: Standby",
+  "standbyHold": "Hold 2 s: standby",
   "wakeTitle": "End standby of {amp}?",
   "@wakeTitle": {
     "placeholders": {
@@ -3305,7 +3289,7 @@
     }
   },
   "wakeBody": "All four outputs play again at their current level.",
-  "wakeHold": "Hold 2 s: End standby",
+  "wakeHold": "Hold 2 s: end standby",
   "inspectorNoChannel": "No channel selected",
   "inspectorNoChannelHint": "Click a channel in the table.",
   "inspectorDone": "Done",
@@ -3470,7 +3454,6 @@
       }
     }
   },
-  "xoRange": "−30 … +6 dB",
   "xoGraphSemantics": "{name} crossover curve, computed: {summary}",
   "@xoGraphSemantics": {
     "placeholders": {
@@ -3990,7 +3973,7 @@
       }
     }
   },
-  "syncApplyHold": "Hold 2 s: Apply ({summary})",
+  "syncApplyHold": "Hold 2 s: apply ({summary})",
   "@syncApplyHold": {
     "placeholders": {
       "summary": {
@@ -4070,7 +4053,6 @@
   },
   "channelBarNotConnected": "not connected",
   "offlineAddHint": "Adding amps only works when the amps are connected.",
-  "outCompareLabel": "Compare with",
   "outShowSum": "Show sum",
   "outSumExplain": "Sum = both outputs added electrically, with their whole paths (input filters, matrix, crossover, EQ, FIR, delay, polarity and level). Without speakers and room.",
   "outSumExplainShort": "added electrically, without speakers and room",
@@ -4264,8 +4246,8 @@
       }
     }
   },
-  "firOffHold": "Hold 2 s: Switch off",
-  "firRemoveHold": "Hold 2 s: Remove",
+  "firOffHold": "Hold 2 s: switch off",
+  "firRemoveHold": "Hold 2 s: remove",
   "firSceneNoteUnmanaged": "The FIR is stored in the amp. The amp's scenes do not change it, and this show file does not take this amp's FIR along.",
   "firMaxBoostLabel": "Largest boost",
   "firMaxBoost": "{db} dB at {freq}",
@@ -4282,7 +4264,7 @@
   "firNameLabel": "Name in the amp",
   "firNameHint": "at most 32 characters",
   "firBoostWarn": "This FIR boosts by more than 6 dB. If the file is not meant for this speaker, that can overload it.",
-  "firBoostHold": "Hold 2 s: Load",
+  "firBoostHold": "Hold 2 s: load",
   "problemChDeqActiveTitle": "Dyn. EQ on",
   "problemChDeqActiveCause": "The dynamic EQ of this output is switched on. What it does to the signal is not checked on any amp.",
   "problemChDeqActiveAction": "If you do not need it, switch it off on the “Dyn. EQ” page of the output.",
@@ -4418,7 +4400,7 @@
       }
     }
   },
-  "limiterOffTitle": "Turn off the {limiter} of {channel}?",
+  "limiterOffTitle": "Switch off the {limiter} of {channel}?",
   "@limiterOffTitle": {
     "placeholders": {
       "limiter": {
@@ -4459,7 +4441,7 @@
       }
     }
   },
-  "limiterOffHold": "Turn off",
+  "limiterOffHold": "Hold 2 s: switch off",
   "limiterRaiseTitle": "Raise above the speaker limit?",
   "limiterRaiseWhat": "{channel} · {what} {from} → {to}",
   "@limiterRaiseWhat": {
@@ -4517,7 +4499,7 @@
       }
     }
   },
-  "limiterRaiseHold": "Raise",
+  "limiterRaiseHold": "Hold 2 s: raise",
   "limiterLimitSemantics": "Speaker limit {value}",
   "@limiterLimitSemantics": {
     "placeholders": {
@@ -4587,7 +4569,7 @@
   "outputModeHpChange": "The amp sets the high-pass of this output to 100 Hz.",
   "outputModeLimiterChange": "The limiter thresholds stay in volts. Check them afterwards.",
   "outputModeDropChange": "While sending, the sound of all outputs can drop for about 1 second.",
-  "outputModeHold": "Set to {mode}",
+  "outputModeHold": "Hold 2 s: set to {mode}",
   "@outputModeHold": {
     "placeholders": {
       "mode": {

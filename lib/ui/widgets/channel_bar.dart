@@ -8,6 +8,7 @@ import '../keys.dart';
 import '../l10n_ext.dart';
 import '../screens/channel_workspace_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/layout.dart';
 import '../theme/tokens.dart';
 import 'dynamics_panels.dart' show LimiterReductionBar;
 import 'inspector.dart' show MuteSquare, PolaritySegments;
@@ -216,7 +217,7 @@ class ChannelBar extends StatelessWidget {
 
     return Container(
       key: AppKeys.channelBar(host, channel.id),
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: t.borderHairline),
@@ -249,8 +250,8 @@ class ChannelBar extends StatelessWidget {
             );
           }
           return Wrap(
-            spacing: AppSpace.s,
-            runSpacing: AppSpace.s,
+            spacing: AppSpace.l,
+            runSpacing: TouchLayout.of(context) ? AppSpace.s : 0,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(mainAxisSize: MainAxisSize.min, children: [level]),
