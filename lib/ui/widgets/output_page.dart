@@ -184,7 +184,10 @@ class _OutputPageState extends State<OutputPage> {
         final summary = [
           mode == null ? '–' : _modeName(mode),
           if (load != null) '${formatNumber(load, locale, decimals: 0)} Ω',
-          if (status != null) l10n.channelStatus(status),
+          if (status != null)
+            status.condition == ChannelCondition.openLoad && _d.hadLoad(ch)
+                ? l10n.problemChLoadLostTitle
+                : l10n.channelStatus(status),
         ].join(' · ');
 
         Widget label(String text, {String? unverified, String? info}) => SizedBox(
@@ -329,7 +332,11 @@ class _OutputPageState extends State<OutputPage> {
                 if (status == null)
                   Text('–', style: AppText.body.copyWith(color: t.textPrimary))
                 else
-                  ChannelStatusChip(status, key: AppKeys.outputCondition(host, ch)),
+                  ChannelStatusChip(
+                    status,
+                    key: AppKeys.outputCondition(host, ch),
+                    hadLoad: _d.hadLoad(ch),
+                  ),
               ]),
             ],
             if (last != null)

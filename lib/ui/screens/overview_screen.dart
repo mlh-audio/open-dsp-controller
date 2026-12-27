@@ -680,7 +680,7 @@ abstract final class _Cols {
   static const double vp = 48;
   static const double load = 54;
   static const double temp = 46;
-  static const double status = 92;
+  static const double status = 100;
   static const double level = 68;
   static const double group = 76;
   static const double mute = 46;
@@ -1552,7 +1552,11 @@ class _ChannelRow extends StatelessWidget {
     final status = live(
       (tel) => tel == null
           ? Text('–', style: AppText.label.copyWith(color: t.textSecondary))
-          : ChannelStatusChip(tel.status, key: AppKeys.channelStatus(host, channel)),
+          : ChannelStatusChip(
+              tel.status,
+              key: AppKeys.channelStatus(host, channel),
+              hadLoad: device.hadLoad(channel),
+            ),
     );
 
     // Group tag and multi-select (U6, addendum 4.2).
@@ -1644,10 +1648,10 @@ class _ChannelRow extends StatelessWidget {
                         ? l10n.ovLoadOpen
                         : num(tel?.loadEstimateOhm),
                     key: AppKeys.loadEstimate(host, channel),
-                    // Lost load = warning red; a spare channel that never
+                    // Lost load = warning; a spare channel that never
                     // had load stays grey (DECISIONS 9).
                     color: (tel) => tel?.status.condition == ChannelCondition.openLoad
-                        ? (device.hadLoad(channel) ? t.error : t.textTertiary)
+                        ? (device.hadLoad(channel) ? t.deviating : t.textTertiary)
                         : null,
                   ),
                 if (cols.temp) value(_Cols.temp, (tel) => num(tel?.temperature, decimals: 0)),

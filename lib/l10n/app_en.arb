@@ -656,10 +656,10 @@
     }
   },
   "nextStepDismiss": "Hide this hint",
-  "hintFindAmps": "add the amps of this show.",
-  "hintNameAmps": "give your amps names. Double-click a name to rename it.",
-  "hintAddLocations": "note where each amp stands: “…” › “Change location…”.",
-  "hintNameOutputs": "name the outputs, for example “Sub L”. Double-click a channel name.",
+  "hintFindAmps": "Add the amps of this show.",
+  "hintNameAmps": "Give your amps names. Double-click a name to rename it.",
+  "hintAddLocations": "Enter where each amp stands: menu “…” on the amp, then “Change location…”.",
+  "hintNameOutputs": "Name the outputs, for example “Sub L”: double-click the channel name.",
   "settingsNextStepHints": "Next-step hints",
   "evShowOpened": "Show opened",
   "evShowOpenFailed": "Show could not be opened",
@@ -1722,7 +1722,7 @@
       }
     }
   },
-  "hintBuildGroups": "build groups. Select channels on the overview and choose “Group from selection”.",
+  "hintBuildGroups": "Build groups: select channels on the overview, then choose “Group from selection”.",
   "groupSuggestionFill": "Add",
   "templateTopSub": "Top/Sub",
   "templateMonitor": "Monitor",
@@ -5469,7 +5469,8 @@
   "eqLargeTip": "The curve fills the page. The list folds into one row; click again to bring it back.",
   "eqDividerTip": "Drag: height of the curve · double click: standard height",
   "eqDividerSemantics": "Height of the curve",
-  "eqPhaseOverlay": "Show phase",
+  "eqPhaseOverlay": "Overlay phase",
+  "eqPhaseOverlayOn": "Phase overlaid",
   "eqPhaseOverlayTip": "Draws the phase of this curve over it, ±180° on the right. Without delay, polarity and FIR; the whole path is under Phase.",
   "legendPhase": "Phase (right axis)",
   "xoPhase": "Correct crossover phase …",
@@ -5544,7 +5545,7 @@
     }
   },
   "xoPhaseTryLong": "The long latency reaches lower.",
-  "xoPhaseCancels": "{low} and {high} then work against each other at {freq} ({db} dB). Correct both ways or check the polarity.",
+  "xoPhaseCancels": "{low} and {high} then work against each other at {freq} ({db} dB). Correct both ways or check the polarity.",
   "@xoPhaseCancels": {
     "placeholders": {
       "low": {

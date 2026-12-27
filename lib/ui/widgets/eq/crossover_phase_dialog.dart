@@ -235,6 +235,93 @@ class _CrossoverPhaseDialogState extends State<CrossoverPhaseDialog> {
           ],
         );
 
+    // Curve and messages beside the choices where the window allows it, so
+    // both stay in view; below each other in narrow windows.
+    final wide = MediaQuery.sizeOf(context).width >= 1040;
+    final messages = [for (final (good, text) in lines) _line(t, good, text)];
+    final choices = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            ChoiceSegments<PhaseLatency>(
+              key: AppKeys.xoPhaseLatency,
+              label: l10n.xoPhaseLatency,
+              value: _latency,
+              enabled: !_busy,
+              onChanged: (v) => setState(() => _latency = v),
+              segments: [
+                ChoiceSegment(
+                  PhaseLatency.short,
+                  l10n.xoPhaseShort(n(PhaseLatency.short.ms, 2)),
+                  key: AppKeys.xoPhaseShort,
+                ),
+                ChoiceSegment(
+                  PhaseLatency.long,
+                  l10n.xoPhaseLong(n(PhaseLatency.long.ms, 2)),
+                  key: AppKeys.xoPhaseLong,
+                ),
+              ],
+            ),
+            const SizedBox(width: AppSpace.s),
+            InfoTip(l10n.xoPhaseLatencyTip),
+          ],
+        ),
+        const SizedBox(height: AppSpace.m),
+        for (final w in own) _row(context, w, plan.designs[w], locale),
+        if (others.isNotEmpty) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: AppKeys.xoPhaseOthers,
+              onPressed: () => setState(() => _othersOpen = !_othersOpen),
+              icon: Icon(_othersOpen ? Icons.expand_more : Icons.chevron_right, size: 18),
+              label: Text(l10n.xoPhaseOthers(others.length)),
+            ),
+          ),
+          if (_othersOpen)
+            for (final (i, w) in others.indexed) ...[
+              if (i == 0 || others[i - 1].host != w.host)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.xs, bottom: 2),
+                  child: Text(
+                    _dev(w).displayName,
+                    style: AppText.label.copyWith(color: t.textSecondary),
+                  ),
+                ),
+              _row(context, w, plan.designs[w], locale),
+            ],
+        ],
+        const SizedBox(height: AppSpace.s),
+        check(
+          AppKeys.xoPhaseTiming,
+          _keepTiming,
+          plan.delays.isEmpty ? l10n.xoPhaseTiming : l10n.xoPhaseTimingCount(plan.delays.length),
+          (v) => setState(() => _keepTiming = v),
+          tip: l10n.xoPhaseTimingTip(n(plan.shiftMs, 2)),
+        ),
+        check(AppKeys.xoPhaseMute, _mute, l10n.xoPhaseMute, (v) => setState(() => _mute = v)),
+      ],
+    );
+    List<Widget> graph(double height) => [
+      if (design != null && shown != null) ...[
+        Text(
+          l10n.xoPhaseGraphCaption(_name(shown)),
+          style: AppText.label.copyWith(color: t.textSecondary),
+        ),
+        const SizedBox(height: AppSpace.xs),
+        EqPhaseGraph(
+          key: AppKeys.xoPhaseGraph,
+          main: design.after,
+          compare: design.before,
+          groupDelay: false,
+          height: height,
+          semanticLabel: l10n.xoPhaseGraphCaption(_name(shown)),
+        ),
+      ],
+    ];
+
     return AppDialog(
       key: AppKeys.xoPhaseDialog,
       title: Row(
@@ -245,116 +332,48 @@ class _CrossoverPhaseDialogState extends State<CrossoverPhaseDialog> {
         ],
       ),
       content: SizedBox(
-        width: 640,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        ChoiceSegments<PhaseLatency>(
-                          key: AppKeys.xoPhaseLatency,
-                          label: l10n.xoPhaseLatency,
-                          value: _latency,
-                          enabled: !_busy,
-                          onChanged: (v) => setState(() => _latency = v),
-                          segments: [
-                            ChoiceSegment(
-                              PhaseLatency.short,
-                              l10n.xoPhaseShort(n(PhaseLatency.short.ms, 2)),
-                              key: AppKeys.xoPhaseShort,
-                            ),
-                            ChoiceSegment(
-                              PhaseLatency.long,
-                              l10n.xoPhaseLong(n(PhaseLatency.long.ms, 2)),
-                              key: AppKeys.xoPhaseLong,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: AppSpace.s),
-                        InfoTip(l10n.xoPhaseLatencyTip),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpace.m),
-                    for (final w in own) _row(context, w, plan.designs[w], locale),
-                    if (others.isNotEmpty) ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          key: AppKeys.xoPhaseOthers,
-                          onPressed: () => setState(() => _othersOpen = !_othersOpen),
-                          icon: Icon(
-                            _othersOpen ? Icons.expand_more : Icons.chevron_right,
-                            size: 18,
-                          ),
-                          label: Text(l10n.xoPhaseOthers(others.length)),
-                        ),
+        width: wide ? 900 : 640,
+        child: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 11, child: SingleChildScrollView(child: choices)),
+                  const SizedBox(width: AppSpace.xl),
+                  Expanded(
+                    flex: 10,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [...graph(220), ...messages],
                       ),
-                      if (_othersOpen)
-                        for (final (i, w) in others.indexed) ...[
-                          if (i == 0 || others[i - 1].host != w.host)
-                            Padding(
-                              padding: const EdgeInsets.only(top: AppSpace.xs, bottom: 2),
-                              child: Text(
-                                _dev(w).displayName,
-                                style: AppText.label.copyWith(color: t.textSecondary),
-                              ),
-                            ),
-                          _row(context, w, plan.designs[w], locale),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          choices,
+                          const SizedBox(height: AppSpace.m),
+                          ...graph(150),
                         ],
-                    ],
-                    const SizedBox(height: AppSpace.s),
-                    check(
-                      AppKeys.xoPhaseTiming,
-                      _keepTiming,
-                      plan.delays.isEmpty
-                          ? l10n.xoPhaseTiming
-                          : l10n.xoPhaseTimingCount(plan.delays.length),
-                      (v) => setState(() => _keepTiming = v),
-                      tip: l10n.xoPhaseTimingTip(n(plan.shiftMs, 2)),
-                    ),
-                    check(
-                      AppKeys.xoPhaseMute,
-                      _mute,
-                      l10n.xoPhaseMute,
-                      (v) => setState(() => _mute = v),
-                    ),
-                    const SizedBox(height: AppSpace.m),
-                    if (design != null && shown != null) ...[
-                      Text(
-                        l10n.xoPhaseGraphCaption(_name(shown)),
-                        style: AppText.label.copyWith(color: t.textSecondary),
                       ),
-                      const SizedBox(height: AppSpace.xs),
-                      EqPhaseGraph(
-                        key: AppKeys.xoPhaseGraph,
-                        main: design.after,
-                        compare: design.before,
-                        groupDelay: false,
-                        height: 150,
-                        semanticLabel: l10n.xoPhaseGraphCaption(_name(shown)),
-                      ),
-                    ],
-                  ],
-                ),
+                    ),
+                  ),
+                  // Outside the scrolled part: seen before "Load" is pressed.
+                  if (messages.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 160),
+                      child: SingleChildScrollView(child: Column(children: messages)),
+                    ),
+                ],
               ),
-            ),
-            // Outside the scrolled part: seen before "Load" is pressed.
-            if (lines.isNotEmpty)
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 160),
-                child: SingleChildScrollView(
-                  child: Column(children: [for (final (good, text) in lines) _line(t, good, text)]),
-                ),
-              ),
-          ],
-        ),
       ),
       actions: [
         TextButton(

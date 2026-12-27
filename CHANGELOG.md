@@ -8,6 +8,20 @@ tags start with that release.
 
 ## [Unreleased]
 
+### Design review: small leftovers
+
+- "Correct the phase of the crossover": curve and warnings sit beside the
+  choices, so the whole curve is visible at 1280 × 800. Narrow windows keep
+  them below each other.
+- Crossover and PEQ pages offer "Phase" only once in the tool row. Drawing the
+  phase over the curve is in the "…" menu; while it is on, a button in the row
+  shows it and turns it off.
+- A lost load is a warning everywhere: orange, with a warning sign and "Load
+  lost", as in the problem list. The overview showed it in red as "No load".
+- The inspector shows the voltage in Vp like all other pages.
+- Headings in the problem list and its details are no longer in capitals.
+- The next-step hints are full sentences and say where to click.
+
 ### More room for the EQ curve
 
 - A divider under the curve of the crossover and PEQ pages: drag it (or use

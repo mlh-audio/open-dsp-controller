@@ -909,17 +909,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nextStepDismiss => 'Hinweis ausblenden';
 
   @override
-  String get hintFindAmps => 'füge die Amps dieser Show hinzu.';
+  String get hintFindAmps => 'Füge die Amps dieser Show hinzu.';
 
   @override
-  String get hintNameAmps => 'gib deinen Amps Namen. Doppelklick auf einen Namen benennt ihn um.';
+  String get hintNameAmps => 'Gib deinen Amps Namen. Ein Doppelklick auf den Namen benennt ihn um.';
 
   @override
-  String get hintAddLocations => 'notiere, wo jeder Amp steht: „…“ › „Standort ändern …“.';
+  String get hintAddLocations =>
+      'Trage ein, wo jeder Amp steht: Menü „…“ am Amp, dann „Standort ändern …“.';
 
   @override
   String get hintNameOutputs =>
-      'benenne die Ausgänge, zum Beispiel „Sub L“. Doppelklick auf einen Kanalnamen.';
+      'Benenne die Ausgänge, zum Beispiel „Sub L“: Doppelklick auf den Kanalnamen.';
 
   @override
   String get settingsNextStepHints => 'Hinweise zum nächsten Schritt';
@@ -2878,7 +2879,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get hintBuildGroups =>
-      'Gruppen bilden. Wähle Kanäle in der Übersicht und dann „Gruppe aus Auswahl“.';
+      'Bilde Gruppen: Wähle Kanäle in der Übersicht, dann „Gruppe aus Auswahl“.';
 
   @override
   String get groupSuggestionFill => 'Hinzufügen';
@@ -7318,7 +7319,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eqDividerSemantics => 'Höhe der Kurve';
 
   @override
-  String get eqPhaseOverlay => 'Phase zeigen';
+  String get eqPhaseOverlay => 'Phase einblenden';
+
+  @override
+  String get eqPhaseOverlayOn => 'Phase eingeblendet';
 
   @override
   String get eqPhaseOverlayTip =>
@@ -7396,7 +7400,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String xoPhaseCancels(String low, String high, String freq, String db) {
-    return '$low und $high arbeiten bei $freq danach gegeneinander ($db dB). Korrigiere beide Wege oder prüfe die Polarität.';
+    return '$low und $high arbeiten bei $freq danach gegeneinander ($db dB). Korrigiere beide Wege oder prüfe die Polarität.';
   }
 
   @override

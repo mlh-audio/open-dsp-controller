@@ -414,7 +414,7 @@ void main() {
     testApp('demo: locations first; hide moves on; done means no line', (h) async {
       expect(h.controller.nextStep, NextStep.addLocations);
       expect(
-        find.bySemanticsLabel(RegExp(r'^Next step: note where each amp stands')),
+        find.bySemanticsLabel(RegExp(r'^Next step: Enter where each amp stands')),
         findsOneWidget,
       );
       await h.tap(find.byKey(AppKeys.nextStepDismiss));

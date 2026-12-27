@@ -637,7 +637,7 @@ void main() {
         // The phase of the crossover curve over it, axis on the right.
         await h.tap(find.byKey(AppKeys.openChannel(DemoFleet.hosts[0], 0)));
         await h.tap(find.byKey(AppKeys.block('hplp')));
-        await h.tap(find.byKey(AppKeys.eqPhaseOverlay));
+        await h.choose(find.byKey(AppKeys.xoMore), AppKeys.eqPhaseOverlayItem);
         await h.settle(const Duration(seconds: 1));
         await expectLater(
           find.byType(Directionality).first,
