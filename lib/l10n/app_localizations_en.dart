@@ -910,17 +910,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextStepDismiss => 'Hide this hint';
 
   @override
-  String get hintFindAmps => 'add the amps of this show.';
+  String get hintFindAmps => 'Add the amps of this show.';
 
   @override
-  String get hintNameAmps => 'give your amps names. Double-click a name to rename it.';
+  String get hintNameAmps => 'Give your amps names. Double-click a name to rename it.';
 
   @override
-  String get hintAddLocations => 'note where each amp stands: “…” › “Change location…”.';
+  String get hintAddLocations =>
+      'Enter where each amp stands: menu “…” on the amp, then “Change location…”.';
 
   @override
   String get hintNameOutputs =>
-      'name the outputs, for example “Sub L”. Double-click a channel name.';
+      'Name the outputs, for example “Sub L”: double-click the channel name.';
 
   @override
   String get settingsNextStepHints => 'Next-step hints';
@@ -2859,7 +2860,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintBuildGroups =>
-      'build groups. Select channels on the overview and choose “Group from selection”.';
+      'Build groups: select channels on the overview, then choose “Group from selection”.';
 
   @override
   String get groupSuggestionFill => 'Add';
@@ -7288,7 +7289,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eqDividerSemantics => 'Height of the curve';
 
   @override
-  String get eqPhaseOverlay => 'Show phase';
+  String get eqPhaseOverlay => 'Overlay phase';
+
+  @override
+  String get eqPhaseOverlayOn => 'Phase overlaid';
 
   @override
   String get eqPhaseOverlayTip =>
@@ -7366,7 +7370,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String xoPhaseCancels(String low, String high, String freq, String db) {
-    return '$low and $high then work against each other at $freq ($db dB). Correct both ways or check the polarity.';
+    return '$low and $high then work against each other at $freq ($db dB). Correct both ways or check the polarity.';
   }
 
   @override

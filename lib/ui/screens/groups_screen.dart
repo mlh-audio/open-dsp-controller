@@ -687,7 +687,10 @@ class _MemberRow extends StatelessWidget {
                   ],
                 );
               }
-              return Align(alignment: Alignment.centerLeft, child: ChannelStatusChip(x.status));
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: ChannelStatusChip(x.status, hadLoad: d?.hadLoad(m.channel) ?? false),
+              );
             }),
     );
 

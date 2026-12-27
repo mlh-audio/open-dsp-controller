@@ -172,6 +172,14 @@ void main() {
   testApp('warnings stay in view, outputs of other amps are folded away', (h) async {
     // Top R keeps its own FIR and is left out: it cancels with the subs.
     await openDialog(h);
+    // At 1280 x 800 the whole curve is in view beside the choices.
+    final graph = h.tester.getRect(find.byKey(AppKeys.xoPhaseGraph));
+    expect(find.byKey(AppKeys.xoPhaseGraph).hitTestable(), findsOneWidget);
+    expect(graph.bottom, lessThan(h.tester.getRect(find.byKey(AppKeys.xoPhaseConfirm)).top));
+    expect(
+      graph.left,
+      greaterThan(h.tester.getRect(find.byKey(AppKeys.xoPhaseWay(host, topL))).right),
+    );
     final warning = find.textContaining('then work against each other at');
     expect(warning.hitTestable(), findsWidgets);
     final other = find.byKey(AppKeys.xoPhaseWay(DemoFleet.hosts[1], 0));

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Locale, Text;
+import 'package:material_ui/material_ui.dart' show Icons, Locale, Text;
 import 'package:open_dsp_controller/app/app_controller.dart';
 import 'package:open_dsp_controller/app/diagnostics.dart';
 import 'package:open_dsp_controller/app/error_handlers.dart';
@@ -17,6 +17,7 @@ import 'package:open_dsp_controller/ui/keys.dart';
 import 'package:open_dsp_controller/ui/log_texts.dart';
 import 'package:open_dsp_controller/ui/problem_texts.dart';
 import 'package:open_dsp_controller/ui/screens/channel_workspace_screen.dart';
+import 'package:open_dsp_controller/ui/theme/tokens.dart';
 import 'package:open_dsp_controller/ui/widgets/hold_button.dart';
 
 import '../support/app_harness.dart';
@@ -177,6 +178,18 @@ void main() {
     final lost = 'ch:$host:1:${ProblemCode.chLoadLost.id}';
     expect(h.controller.problems.current.map((p) => p.key), contains(lost));
     expect(h.controller.problems.worst, ProblemSeverity.warning);
+    // The overview says the same: warning glyph and word, warning colour.
+    final t = AppTokens.of(h.tester.element(find.byKey(AppKeys.channelStatus(host, 1))));
+    Finder inStatus(Finder f) =>
+        find.descendant(of: find.byKey(AppKeys.channelStatus(host, 1)), matching: f);
+    expect(inStatus(find.text('Load lost')), findsOneWidget);
+    expect(inStatus(find.byIcon(Icons.warning_amber_rounded)), findsOneWidget);
+    final load = find.descendant(
+      of: find.byKey(AppKeys.loadEstimate(host, 1)),
+      matching: find.text('open'),
+      matchRoot: true,
+    );
+    expect(h.tester.widget<Text>(load).style!.color, t.deviating);
   });
 
   testApp('the log speaks the user\'s language, never parameter names', (h) async {

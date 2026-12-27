@@ -1614,25 +1614,25 @@ abstract class AppLocalizations {
   /// No description provided for @hintFindAmps.
   ///
   /// In en, this message translates to:
-  /// **'add the amps of this show.'**
+  /// **'Add the amps of this show.'**
   String get hintFindAmps;
 
   /// No description provided for @hintNameAmps.
   ///
   /// In en, this message translates to:
-  /// **'give your amps names. Double-click a name to rename it.'**
+  /// **'Give your amps names. Double-click a name to rename it.'**
   String get hintNameAmps;
 
   /// No description provided for @hintAddLocations.
   ///
   /// In en, this message translates to:
-  /// **'note where each amp stands: “…” › “Change location…”.'**
+  /// **'Enter where each amp stands: menu “…” on the amp, then “Change location…”.'**
   String get hintAddLocations;
 
   /// No description provided for @hintNameOutputs.
   ///
   /// In en, this message translates to:
-  /// **'name the outputs, for example “Sub L”. Double-click a channel name.'**
+  /// **'Name the outputs, for example “Sub L”: double-click the channel name.'**
   String get hintNameOutputs;
 
   /// No description provided for @settingsNextStepHints.
@@ -4866,7 +4866,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintBuildGroups.
   ///
   /// In en, this message translates to:
-  /// **'build groups. Select channels on the overview and choose “Group from selection”.'**
+  /// **'Build groups: select channels on the overview, then choose “Group from selection”.'**
   String get hintBuildGroups;
 
   /// No description provided for @groupSuggestionFill.
@@ -11263,8 +11263,14 @@ abstract class AppLocalizations {
   /// No description provided for @eqPhaseOverlay.
   ///
   /// In en, this message translates to:
-  /// **'Show phase'**
+  /// **'Overlay phase'**
   String get eqPhaseOverlay;
+
+  /// No description provided for @eqPhaseOverlayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase overlaid'**
+  String get eqPhaseOverlayOn;
 
   /// No description provided for @eqPhaseOverlayTip.
   ///
@@ -11383,7 +11389,7 @@ abstract class AppLocalizations {
   /// No description provided for @xoPhaseCancels.
   ///
   /// In en, this message translates to:
-  /// **'{low} and {high} then work against each other at {freq} ({db} dB). Correct both ways or check the polarity.'**
+  /// **'{low} and {high} then work against each other at {freq} ({db} dB). Correct both ways or check the polarity.'**
   String xoPhaseCancels(String low, String high, String freq, String db);
 
   /// No description provided for @xoPhaseRises.

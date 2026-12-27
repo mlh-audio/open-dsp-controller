@@ -228,7 +228,7 @@ class ProblemList extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  text.toUpperCase(),
+                  text,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.sectionLabel.copyWith(color: t.textTertiary),
                 ),
@@ -851,7 +851,7 @@ class _ProblemHelpDialogState extends State<_ProblemHelpDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(), style: AppText.sectionLabel.copyWith(color: t.textTertiary)),
+          Text(title, style: AppText.sectionLabel.copyWith(color: t.textTertiary)),
           const SizedBox(height: 4),
           Text(body, style: AppText.body.copyWith(color: t.textPrimary, height: 1.35)),
         ],

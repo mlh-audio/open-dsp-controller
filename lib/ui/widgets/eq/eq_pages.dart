@@ -539,7 +539,7 @@ extension _EqPages on _EqEditorState {
       children: [
         _header(context, l10n.xoTitle, [
           if (out != null) _viewSeg(context),
-          if (out != null && response) _phaseChip(context),
+          if (out != null && response && widget.controller.eq.phaseOverlay) _phaseChip(context),
           if (!response) _viewRange(context, out!.path, cmp?.other),
           if (out != null) _compareMenu(context, _eqKey, out.cmpName),
           _bypassToggle(context, c.name),
@@ -547,9 +547,11 @@ extension _EqPages on _EqEditorState {
             PopupMenuButton<String>(
               key: AppKeys.xoMore,
               tooltip: l10n.eqMore,
-              onSelected: (_) =>
-                  CrossoverPhaseDialog.open(context, widget.controller, widget.fleet, d, _ch),
+              onSelected: (v) => v == 'overlay'
+                  ? _togglePhase()
+                  : CrossoverPhaseDialog.open(context, widget.controller, widget.fleet, d, _ch),
               itemBuilder: (context) => [
+                if (response) _phaseItem(context),
                 PopupMenuItem(
                   key: AppKeys.xoPhase,
                   value: 'phase',
@@ -737,7 +739,7 @@ extension _EqPages on _EqEditorState {
       children: [
         _header(context, l10n.peqTitle, [
           if (out != null) _viewSeg(context),
-          if (out != null && response) _phaseChip(context),
+          if (out != null && response && widget.controller.eq.phaseOverlay) _phaseChip(context),
           if (!response)
             _viewRange(context, out.path, cmp?.other)
           else
@@ -792,6 +794,8 @@ extension _EqPages on _EqEditorState {
                   EqAsFirDialog.open(context, widget.controller, widget.fleet, d, _ch);
                 case 'reset':
                   _reset(context);
+                case 'overlay':
+                  _togglePhase();
                 case 'zoom':
                   _update(() {
                     _fMin = 20;
@@ -829,6 +833,7 @@ extension _EqPages on _EqEditorState {
               ),
               PopupMenuItem(key: AppKeys.eqFileSave, value: 'save', child: Text(l10n.eqFileSave)),
               const PopupMenuDivider(),
+              if (out != null && response) _phaseItem(context),
               PopupMenuItem(
                 key: AppKeys.eqZoomReset,
                 value: 'zoom',
@@ -1036,12 +1041,23 @@ extension _EqPages on _EqEditorState {
     final eq = widget.controller.eq;
     return _Chip(
       key: AppKeys.eqPhaseOverlay,
-      label: l10n.eqPhaseOverlay,
+      label: l10n.eqPhaseOverlayOn,
       tooltip: l10n.eqPhaseOverlayTip,
-      selected: eq.phaseOverlay,
-      onTap: () => eq.setPhaseOverlay(!eq.phaseOverlay),
+      selected: true,
+      onTap: () => eq.setPhaseOverlay(false),
     );
   }
+
+  /// Turns the overlay on; the `Phase` view next to it stays the only
+  /// "phase" in the tool row until then.
+  PopupMenuItem<String> _phaseItem(BuildContext context) => CheckedPopupMenuItem(
+    key: AppKeys.eqPhaseOverlayItem,
+    value: 'overlay',
+    checked: widget.controller.eq.phaseOverlay,
+    child: Text(context.l10n.eqPhaseOverlay),
+  );
+
+  void _togglePhase() => widget.controller.eq.setPhaseOverlay(!widget.controller.eq.phaseOverlay);
 
   FrequencyResponse? _phaseOf(ChannelEqResponse r) =>
       _isOut && widget.controller.eq.phaseOverlay ? r.total : null;

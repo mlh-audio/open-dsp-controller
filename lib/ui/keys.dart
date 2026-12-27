@@ -252,6 +252,7 @@ abstract final class AppKeys {
   static const eqLarge = ValueKey('btn_eq_large');
   static const eqDivider = ValueKey('eq_divider');
   static const eqPhaseOverlay = ValueKey('btn_eq_phase_overlay');
+  static const eqPhaseOverlayItem = ValueKey('menu_eq_phase_overlay');
   static const eqAsFir = ValueKey('btn_eq_as_fir');
   static const eqAsFirDialog = ValueKey('eq_as_fir_dialog');
   static const eqAsFirPhase = ValueKey('eq_as_fir_phase');

@@ -272,15 +272,20 @@ class _TipIcon extends StatelessWidget {
 
 /// Channel status: icon + localised status word.
 class ChannelStatusChip extends StatelessWidget {
-  const ChannelStatusChip(this.status, {super.key});
+  const ChannelStatusChip(this.status, {super.key, this.hadLoad = false});
 
   final ChannelStatus status;
+
+  /// The channel had a load before: "no load" is then a lost load, shown as
+  /// a warning like in the problem list (DECISIONS 9).
+  final bool hadLoad;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    final look = channelLook(status, t);
-    final word = context.l10n.channelStatus(status);
+    final lost = hadLoad && status.condition == ChannelCondition.openLoad;
+    final look = lost ? statusLook(StatusLevel.warning, t) : channelLook(status, t);
+    final word = lost ? context.l10n.problemChLoadLostTitle : context.l10n.channelStatus(status);
     return Semantics(
       label: word,
       excludeSemantics: true,

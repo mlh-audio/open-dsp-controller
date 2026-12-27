@@ -659,7 +659,7 @@ class _TelemetryCard extends StatelessWidget {
         v == null ? '–' : '${formatNumber(v, locale, decimals: d)}${unit.isEmpty ? '' : ' $unit'}';
     // Third field: a hint for values not confirmed on a real amp.
     final rows = <(String, String, String, String?)>[
-      (l10n.liveVoltage, n(tel.outputVoltage, ''), 'Vpk', null),
+      (l10n.liveVoltage, n(tel.outputVoltage, ''), 'Vp', null),
       (l10n.liveCurrent, n(tel.outputCurrent, ''), 'A', null),
       (
         l10n.liveLoad,
@@ -685,7 +685,10 @@ class _TelemetryCard extends StatelessWidget {
       key: AppKeys.inspectorTelemetry(device.host, channel),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel(l10n.liveValues, trailing: ChannelStatusChip(tel.status)),
+        SectionLabel(
+          l10n.liveValues,
+          trailing: ChannelStatusChip(tel.status, hadLoad: device.hadLoad(channel)),
+        ),
         const SizedBox(height: AppSpace.s),
         if ((tel.limiterReductionDb ?? 0) < LimiterReductionBar.activeBelowDb) ...[
           Semantics(

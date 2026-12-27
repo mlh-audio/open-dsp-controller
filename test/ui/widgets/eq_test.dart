@@ -296,7 +296,8 @@ void main() {
       await openPeq(h);
       EqGraph graph() => h.tester.widget<EqGraph>(find.byKey(AppKeys.eqGraph));
       expect(graph().phase, isNull, reason: 'off by default');
-      await h.tap(find.byKey(AppKeys.eqPhaseOverlay));
+      expect(find.byKey(AppKeys.eqPhaseOverlay), findsNothing, reason: 'offered in the menu');
+      await h.choose(find.byKey(AppKeys.eqMore), AppKeys.eqPhaseOverlayItem);
       final d = h.device(host);
       final peq = h.controller.eq.partial(d, ChannelIo.output, top, peqSlots.toSet());
       expect(graph().phase, same(peq.total), reason: 'phase of the drawn curve');
