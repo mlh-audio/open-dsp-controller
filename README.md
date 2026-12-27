@@ -4,13 +4,38 @@
 Windows and iPad.** See every amp and channel at a glance, tune EQ, crossover,
 FIR and limiters, and run the show with groups and scenes.
 
-![Overview: four amps with the level, load, temperature and status of every channel, details of the selected channel on the right](doc/screenshots/overview.png)
+![EQ page of a top speaker: the curve with six active bands, below it the table with type, frequency, gain and Q](doc/screenshots/eq.png)
 
 > [!NOTE]
 > **Pre-release.** Nothing here has run against real amplifier hardware yet.
 > The app is tested against simulated amps and firmware emulators only. All
 > pictures show the built-in demo show. "Open DSP Controller" is a working
 > title.
+
+## Signal processing
+
+- **Computed response:** magnitude, phase and group delay of the whole filter
+  chain, from the same biquad model for every curve in the app. It assumes a
+  sample rate of 48 kHz
+  ([filter_response.dart](lib/core/model/filter_response.dart)).
+- **EQ as FIR:** turns EQ bands into 512 taps, either linear phase (5.33 ms
+  latency) or with the phase of the EQ (no added latency). The app shows the
+  largest deviation before anything is sent
+  ([eq_to_fir.dart](lib/core/fir/eq_to_fir.dart)).
+- **Crossover phase correction:** a FIR takes back the phase shift of high-pass
+  and low-pass and leaves their level alone, so the crossover keeps its slopes
+  and becomes linear phase
+  ([crossover_phase.dart](lib/core/fir/crossover_phase.dart)).
+- **The trade-off:** 512 taps at 48 kHz are 10.7 ms. For a 24 dB/oct crossover,
+  5.33 ms of latency correct the phase from about 150 Hz, 9.33 ms from about
+  80 Hz. A correction counts as working up to 10° of remaining phase and 1 dB
+  of level change.
+- **Tests:** the designs are checked in
+  [eq_to_fir_test.dart](test/core/eq_to_fir_test.dart) and
+  [crossover_phase_test.dart](test/core/crossover_phase_test.dart). All curves
+  are computed, not measured.
+
+![Overview: four amps with the level, load, temperature and status of every channel, details of the selected channel on the right](doc/screenshots/overview.png)
 
 ## Highlights
 
@@ -44,7 +69,7 @@ the demo show lets you try everything without an amp.
 
 ### Overview
 
-The picture at the top. Every amp with its channels in one table: signal, gain
+The picture above. Every amp with its channels in one table: signal, gain
 reduction, voltage, load, temperature, status, level and mute. Select a channel
 to see its details, its computed frequency response and its signal flow on the
 right. Select several channels to make a group.
@@ -78,9 +103,8 @@ current state before you recall it. Scenes do not change FIR filters.
 ### EQ
 
 Eight parametric bands per channel, on inputs and outputs. Drag the points in
-the curve or type the values into the table.
-
-![EQ page of a top speaker: the curve with six active bands, below it the table with type, frequency, gain and Q](doc/screenshots/eq.png)
+the curve or type the values into the table. The first picture on this page
+shows it.
 
 - **Filter types:** peaking, low and high shelf, allpass, and Butterworth,
   Bessel or freely adjustable low-pass and high-pass.
@@ -179,6 +203,11 @@ handled by workarounds in the app.
 | [doc/ui-spec.md](doc/ui-spec.md), [doc/ui-design-addendum.md](doc/ui-design-addendum.md) | UI specification and design notes (the app has moved on since) |
 | [CLAUDE.md](CLAUDE.md) | Rules and commands for work with Claude Code |
 | [CHANGELOG.md](CHANGELOG.md) | All changes; version tags start with `v0.1.0` |
+
+## How this is built
+
+Concept, requirements, audio design decisions and review by Marvin Luca Hannas;
+implementation with AI-assisted development (Claude Code).
 
 ## License
 
