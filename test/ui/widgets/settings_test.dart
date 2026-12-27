@@ -74,10 +74,17 @@ void main() {
   });
 
   test('settings keep the network choice and screen setting', () {
-    const s = AppSettings(ampNetwork: 'en0', ampNetworkName: 'Ethernet', keepScreenOn: false);
+    const s = AppSettings(
+      ampNetwork: 'en0',
+      ampNetworkName: 'Ethernet',
+      keepScreenOn: false,
+      eqGraphShare: 0.4,
+    );
     expect(AppSettings.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>), s);
     expect(AppSettings.fromJson(const {}).ampNetwork, '');
     expect(AppSettings.fromJson(const {}).keepScreenOn, isTrue);
+    // A height outside the window is not taken over.
+    expect(AppSettings.fromJson(const {'eqGraphShare': 7}).eqGraphShare, 0);
   });
 
   group('speaker preset library export and import', () {

@@ -22,6 +22,7 @@ class AppSettings {
     this.ampNetwork = '',
     this.ampNetworkName = '',
     this.keepScreenOn = true,
+    this.eqGraphShare = 0,
   });
 
   final AppLanguage language;
@@ -44,6 +45,10 @@ class AppSettings {
   /// iPad: keep the screen on while a show is open (DECISIONS 10).
   final bool keepScreenOn;
 
+  /// Height of the EQ curve as a part of the window height, set with the
+  /// divider under it; 0 = the app chooses.
+  final double eqGraphShare;
+
   AppSettings copyWith({
     AppLanguage? language,
     AppThemeChoice? theme,
@@ -53,6 +58,7 @@ class AppSettings {
     String? ampNetwork,
     String? ampNetworkName,
     bool? keepScreenOn,
+    double? eqGraphShare,
   }) => AppSettings(
     language: language ?? this.language,
     theme: theme ?? this.theme,
@@ -62,6 +68,7 @@ class AppSettings {
     ampNetwork: ampNetwork ?? this.ampNetwork,
     ampNetworkName: ampNetworkName ?? this.ampNetworkName,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+    eqGraphShare: eqGraphShare ?? this.eqGraphShare,
   );
 
   Map<String, Object?> toJson() => {
@@ -73,6 +80,7 @@ class AppSettings {
     'ampNetwork': ampNetwork,
     'ampNetworkName': ampNetworkName,
     'keepScreenOn': keepScreenOn,
+    'eqGraphShare': eqGraphShare,
   };
 
   /// Unknown or missing fields fall back to the defaults. The former
@@ -94,6 +102,10 @@ class AppSettings {
           ? j['ampNetworkName'] as String
           : d.ampNetworkName,
       keepScreenOn: flag('keepScreenOn', d.keepScreenOn),
+      eqGraphShare: switch (j['eqGraphShare']) {
+        final num v when v > 0 && v < 1 => v.toDouble(),
+        _ => d.eqGraphShare,
+      },
     );
   }
 
@@ -107,7 +119,8 @@ class AppSettings {
       other.muteDuringFirLoad == muteDuringFirLoad &&
       other.ampNetwork == ampNetwork &&
       other.ampNetworkName == ampNetworkName &&
-      other.keepScreenOn == keepScreenOn;
+      other.keepScreenOn == keepScreenOn &&
+      other.eqGraphShare == eqGraphShare;
 
   @override
   int get hashCode => Object.hash(
@@ -119,6 +132,7 @@ class AppSettings {
     ampNetwork,
     ampNetworkName,
     keepScreenOn,
+    eqGraphShare,
   );
 }
 

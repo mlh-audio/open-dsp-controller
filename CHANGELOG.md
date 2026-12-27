@@ -8,6 +8,19 @@ tags start with that release.
 
 ## [Unreleased]
 
+### More room for the EQ curve
+
+- A divider under the curve of the crossover and PEQ pages: drag it (or use
+  the arrow keys) to give the curve more or less height. The app remembers it
+  for all channels; a double click goes back to the standard height.
+- "Large curve" fills the page with the curve. The list folds into one row
+  with the band numbers, on/off, type, frequency, gain and Q; the crossover
+  page keeps one row per filter. In a small window the page scrolls to the
+  curve.
+- The curve of the PEQ page starts higher. In a small window the band list
+  scrolls a little; from about 900 points of window height all 8 bands fit.
+- While a handle is dragged, the fields of the band show the dragged values.
+
 ### Design review: room for the EQ, clearer hold buttons and fields
 
 - Crossover and PEQ pages: one row of tools instead of three, the legend sits

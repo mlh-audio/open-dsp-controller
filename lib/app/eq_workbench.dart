@@ -272,6 +272,17 @@ class EqWorkbench extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The curve fills the page and the list under it is folded into one row
+  /// (a view setting for all channels, kept while the app runs).
+  bool get largeGraph => _largeGraph;
+  bool _largeGraph = false;
+
+  void setLargeGraph(bool on) {
+    if (on == _largeGraph) return;
+    _largeGraph = on;
+    notifyListeners();
+  }
+
   // -- Compare (crossover view) --------------------------------------------
 
   final Map<EqChannel, EqChannel> _compare = {};
