@@ -138,7 +138,8 @@ class AppHarness {
 
   DemoFleet get demo => controller.demoFleet!;
 
-  /// Pumps the app in [mode] with [settings] at [size].
+  /// Pumps the app in [mode] with [settings] at [size]. [liveFleet] makes
+  /// the live fleets instead of the [factory] (emulated amps).
   static Future<AppHarness> pump(
     WidgetTester tester, {
     AppMode? mode = AppMode.demo,
@@ -151,6 +152,7 @@ class AppHarness {
     Duration warmUp = const Duration(seconds: 1),
     HostSystem? hostSystem,
     AppMenuBar menuBar = AppMenuBar.none,
+    FleetFactory? liveFleet,
   }) async {
     if (size != null) {
       tester.view.physicalSize = size;
@@ -169,7 +171,7 @@ class AppHarness {
       liveNetwork: liveNetwork,
     );
     final controller = AppController(
-      fleetFactory: factory,
+      fleetFactory: liveFleet ?? factory,
       initialSettings: settings,
       library: library,
       eventLog: EventLog(clock: () => harnessEpoch),
@@ -228,11 +230,9 @@ class AppHarness {
         return !inside;
       }),
     );
-    await tester.scrollUntilVisible(
-      f,
-      200,
-      scrollable: find.byElementPredicate((e) => e == candidates.first),
-    );
+    // Looked up once: the predicate runs for every element of the app.
+    final list = candidates.first;
+    await tester.scrollUntilVisible(f, 200, scrollable: find.byElementPredicate((e) => e == list));
   }
 
   /// Taps [f]; scrolls the lazy list it lives in first when it is not

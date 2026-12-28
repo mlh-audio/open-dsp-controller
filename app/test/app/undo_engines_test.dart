@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_dsp_controller/app/channel_clipboard.dart';
 import 'package:open_dsp_controller/app/undo_danger.dart';
@@ -120,6 +121,38 @@ void main() {
     expect(p(ParameterKind.rmsRelease).decode(amp.image), 9);
     expect(await _wait(h, h.controller.redo()), UndoOutcome.done);
     expect(p(ParameterKind.rmsAuto).decode(amp.image), isTrue);
+  });
+
+  testApp('a value outside the ranges of the app does not block undo', (h) async {
+    final amp = h.demo.amp(_older);
+    final fleet = h.controller.fleet!;
+    final mute = DeviceParameter.mute(0, ChannelIo.output);
+    final volume = DeviceParameter.volume(1, ChannelIo.output);
+    final peak = DeviceParameter.limiter(ParameterKind.peakHold, 2);
+    final muted = mute.decode(amp.image) as bool;
+    // Another program set values the app does not send.
+    volume.writeInto(amp.image, 15.0);
+    peak.writeInto(amp.image, 32000);
+    await h.settle(const Duration(seconds: 1));
+    await _wait(h, fleet.refresh(_older));
+
+    await _wait(h, fleet.setParameter(_older, mute, !muted));
+    await _wait(h, fleet.setParameter(_older, volume, 0.0));
+    await _wait(h, fleet.setLimiter(_older, 2, const LimiterTarget(peakHoldMs: 20)));
+    expect(fleet.history.undoCount, 3);
+
+    // Both steps are skipped with their own message, nothing is sent.
+    for (final (p, now) in [(peak, 20), (volume, 0.0)]) {
+      await h.tap(find.byKey(AppKeys.undo));
+      await h.settle(const Duration(seconds: 1));
+      final text = h.tester.widget<Text>(find.byKey(AppKeys.undoResult)).data!;
+      expect(text, contains('outside the range'));
+      expect(p.decode(amp.image), now);
+    }
+    // The step below is within reach again.
+    expect(await _wait(h, h.controller.undo()), UndoOutcome.done);
+    expect(mute.decode(amp.image), muted);
+    expect(fleet.history.canUndo, isFalse);
   });
 
   testApp('FIR: undo loads the one before; a FIR loaded from outside asks', (h) async {

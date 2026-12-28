@@ -63,7 +63,7 @@ jobs:
     # from the fixed path /tmp/emu. Two emulator jobs on one Mac would clash.
     # With one labelled runner they queue instead (see ci.yml).
     runs-on: [self-hosted, macOS, open-dsp-emulator]
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       RUN_V118: ${{ github.event_name != 'workflow_dispatch' || inputs.platform != 'v119' }}
       RUN_V119: ${{ github.event_name != 'workflow_dispatch' || inputs.platform != 'v118' }}
@@ -117,3 +117,8 @@ jobs:
         # Needs both, so only when both platforms run.
         if: ${{ !cancelled() && steps.pubget.outcome == 'success' && env.RUN_V118 == 'true' && env.RUN_V119 == 'true' }}
         run: flutter test --tags emulator -r expanded test/integration/e2e/app_emulator_test.dart
+
+      - name: Pages of the app (v118 + v119)
+        # The real pages, tapped and dragged headless (doc/ui-testing.md).
+        if: ${{ !cancelled() && steps.pubget.outcome == 'success' && env.RUN_V118 == 'true' && env.RUN_V119 == 'true' }}
+        run: flutter test --tags emulator -r expanded test/integration/e2e/pages_emulator_test.dart

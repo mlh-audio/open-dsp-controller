@@ -6,3 +6,7 @@ tags:
   # Golden pictures of the UI (test/ui/golden). Run in the normal CI job;
   # regenerate with flutter test --update-goldens test/ui/golden.
   golden:
+  # Every page operated against the simulated amps (test/ui/e2e). Slow, so a
+  # CI job of its own ("Page tests").
+  pages:
+    timeout: 5m

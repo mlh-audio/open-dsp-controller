@@ -517,6 +517,7 @@
     }
   },
   "undoConflictOverwrite": "Write anyway",
+  "undoRefused": "Step skipped: a value is outside the range of this app. Nothing was sent.",
   "undoFailed": "Undo was not confirmed by the amp",
   "blockSource": "Source",
   "blockMatrix": "Matrix",

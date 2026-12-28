@@ -44,13 +44,14 @@ flutter run -d macos                    # or -d windows; "Open demo show" needs 
 # What the CI job "Analyze + test" checks
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze                         # must report no issues
-flutter test
+flutter test --exclude-tags pages
 
 # Smaller runs
 flutter test test/core                  # engine only
 flutter test test/ui/widgets/eq_test.dart
 flutter test test/ui/widgets/eq_test.dart --name 'part of the test name'
 flutter test --exclude-tags golden      # without the slow golden pictures
+flutter test test/ui/e2e                # every page operated (CI job "Page tests")
 
 flutter gen-l10n                        # after editing lib/l10n/*.arb; commit the output
 flutter test --update-goldens test/ui/golden   # after an intended UI change; review the PNGs

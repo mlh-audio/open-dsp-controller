@@ -326,6 +326,37 @@ class ParameterController {
   /// Write path of [p] on this device.
   WritePath writePathOf(DeviceParameter p) => p.writePathOn(adapter.generation);
 
+  /// Whether [setAll] and [setLimiter] take [values], going by their ranges
+  /// (nothing is sent).
+  bool accepts(Map<DeviceParameter, Object> values) {
+    try {
+      _keepStoredPassQ(values).forEach(_validate);
+      final limits = commands.limits;
+      for (final MapEntry(key: p, :value) in values.entries) {
+        // Limiter values have an engine of their own.
+        switch (p.kind) {
+          case ParameterKind.rmsAttack:
+            limits.checkRmsLimiter(attackMs: value as int);
+          case ParameterKind.rmsRelease:
+            limits.checkRmsLimiter(release: value as int);
+          case ParameterKind.rmsThreshold:
+            limits.checkRmsLimiter(thresholdVrms: (value as num).toDouble());
+          case ParameterKind.peakHold:
+            limits.checkPeakLimiter(holdMs: value as int);
+          case ParameterKind.peakDecay:
+            limits.checkPeakLimiter(decayMs: value as int);
+          case ParameterKind.peakThreshold:
+            limits.checkPeakLimiter(thresholdVp: (value as num).toDouble());
+          default:
+            break;
+        }
+      }
+      return true;
+    } on ValidationException {
+      return false;
+    }
+  }
+
   void _validate(DeviceParameter p, Object v) =>
       commands.validateValue(p, v, store.image ?? Uint8List(SdImageV118.length));
 

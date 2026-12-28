@@ -64,6 +64,9 @@ flutter test integration_test -d macos          # UI flows in the real app windo
 - **Protocol vectors:** framing and encoders checked byte for byte.
 - **UI:** widget, flow and golden tests (dark/light × English/German ×
   desktop/iPad), headless. See [doc/ui-testing.md](ui-testing.md).
+- **Pages:** every page is operated by tapping, dragging and holding, and the
+  memory of all simulated amps is compared after each step (CI job
+  *Page tests*).
 - **Firmware emulators (optional):** `flutter test --tags emulator` runs the
   engine over real UDP against emulated v118 and v119 firmware. The
   emulators and firmware images are not in this repository. In CI they run
@@ -86,8 +89,8 @@ these pictures.
 
 ## CI
 
-The regular CI jobs run on GitHub-hosted runners: *Analyze + test* on Linux
-and the Windows, iOS and macOS builds, for pull requests, on manual dispatch
+The regular CI jobs run on GitHub-hosted runners: *Analyze + test* and
+*Page tests* on Linux and the Windows, iOS and macOS builds, for pull requests, on manual dispatch
 and on pushes to `main` that touch app or platform files. A self-hosted Mac
 is used only on request: the UI tests in the real macOS window and the
 emulator workflow (the firmware stays there; see

@@ -694,6 +694,8 @@ abstract final class AppKeys {
   static ValueKey<String> groupBandOn(String id, int slot) => ValueKey('group_band_on_${id}_$slot');
   static ValueKey<String> groupBandType(String id, int slot) =>
       ValueKey('group_band_type_${id}_$slot');
+  static ValueKey<String> groupBandTypeItem(String id, int slot, int code) =>
+      ValueKey('group_band_type_${id}_${slot}_$code');
   static ValueKey<String> groupBandFreq(String id, int slot) =>
       ValueKey('group_band_freq_${id}_$slot');
   static ValueKey<String> groupBandGain(String id, int slot) =>
