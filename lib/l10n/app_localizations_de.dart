@@ -750,6 +750,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get undoConflictOverwrite => 'Trotzdem schreiben';
 
   @override
+  String get undoRefused =>
+      'Schritt übersprungen: Ein Wert liegt außerhalb des Bereichs dieser App. Es wurde nichts gesendet.';
+
+  @override
   String get undoFailed => 'Rückgängig wurde vom Amp nicht bestätigt';
 
   @override

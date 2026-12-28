@@ -7,6 +7,7 @@ import '../core/core.dart';
 import 'channel_clipboard.dart';
 import 'event_log.dart';
 import 'fleet.dart';
+import 'quiet_after_dispose.dart';
 import 'show_session.dart';
 import 'undo_history.dart';
 
@@ -148,7 +149,7 @@ class PresetApplyResult {
 /// show, applying with verified writes, the app-side lock and the
 /// "differs from preset" check. No I/O to the amps of its own: writes go
 /// through [Fleet].
-class SpeakerPresetController extends ChangeNotifier {
+class SpeakerPresetController extends ChangeNotifier with QuietAfterDispose {
   SpeakerPresetController({
     required this.store,
     required this.session,

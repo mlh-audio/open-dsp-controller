@@ -1008,6 +1008,7 @@ class _GroupBandRow extends StatelessWidget {
               items: [
                 for (final p in const [PeqType.peaking, PeqType.lowShelf, PeqType.highShelf])
                   DropdownMenuItem(
+                    key: AppKeys.groupBandTypeItem(g.id, slot, p.code),
                     value: p.code,
                     child: Text(l10n.peqType(p), style: AppText.body),
                   ),

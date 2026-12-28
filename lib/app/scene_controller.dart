@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/core.dart';
 import 'fleet.dart';
+import 'quiet_after_dispose.dart';
 import 'show_session.dart';
 
 /// How a show scene reaches one amp when it is recalled (UI design
@@ -266,7 +267,7 @@ class SceneOutcome {
 /// the read-back with the scene; an amp whose slot does not hold the scene,
 /// or whose recall left differences, gets the scene by verified import
 /// (workaround). Peak limiters the firmware wrote are marked unverified.
-class SceneController extends ChangeNotifier {
+class SceneController extends ChangeNotifier with QuietAfterDispose {
   SceneController({
     required this.session,
     required this.fleet,

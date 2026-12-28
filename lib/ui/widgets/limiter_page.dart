@@ -13,6 +13,7 @@ import '../theme/tokens.dart';
 import 'choice_segments.dart';
 import 'danger_dialog.dart';
 import 'dynamics_panels.dart' show LimiterReductionBar;
+import 'inset_slider_track.dart';
 import 'page_parts.dart';
 import 'state_badges.dart';
 import 'sync_parameter_field.dart';
@@ -935,7 +936,8 @@ class _LimitSliderState extends State<_LimitSlider> {
                       disabledInactiveTrackColor: Colors.transparent,
                       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
                       thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
-                      padding: const EdgeInsets.symmetric(horizontal: _inset),
+                      padding: EdgeInsets.zero,
+                      trackShape: const InsetSliderTrack(_inset),
                     ),
                     child: Slider(
                       value: _pos(shown ?? 0),

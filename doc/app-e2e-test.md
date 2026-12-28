@@ -12,6 +12,7 @@ backends:
 | File | Amps | Where it runs |
 |---|---|---|
 | `test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network; a part of the scenarios again with 10 % of the datagrams lost, 5 % doubled and all out of order | every CI run (Linux, about 100 s) |
+| `test/integration/e2e/pages_emulator_test.dart` | the real pages, tapped and dragged headless, on emulated firmware: 1 x v118, 1 x v119 (scenarios of `test/ui/e2e`) | by hand or `emulator.yml` (about 25 min) |
 | `test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | by hand with the emulators installed, or `emulator.yml` on the Mac runner (about 2.5 min) |
 
 Emulated firmware is not hardware: see `doc/emulator_integration.md` for
@@ -26,7 +27,7 @@ scenario checks the app's workaround instead (`Backend` in
 | Discovery list, open by IP, read, state | `connect` | yes | yes | yes (health "error": the emulator reports every channel as fault, no power stage) |
 | Every parameter the app offers as writable (single commands one by one, import-only fields per channel), confirmed by read-back and a fresh read | `parameterSweep` | yes | yes (all as single commands since E2; priorities not offered) | yes, after loading a preset |
 | Erased memory (0xFF / NaN): one EQ field can be changed | `erasedBandEdit` | - | - | yes |
-| Volume, mute, standby, mute all, restore mutes | `quickControls` | yes | yes | yes |
+| Volume, mute, standby, mute all, restore mutes | `quickControls` | yes | yes | yes, except standby (E2E-9) |
 | Undo / redo of own writes | `undoRedo`, `eqBands`, `groups` | yes | yes | yes |
 | EQ bands (one undo step) | `eqBands` | yes | yes | - |
 | Limiters in range, out of range refused with code, above class max refused, bypass, peak rewrite | `limiters` | yes | yes | yes |
@@ -69,3 +70,4 @@ Emulator-level unless noted; confirm on hardware where marked.
 | E2E-6 | medium | Two open amps with the same MAC are merged into one show amp (capture treats the same MAC as an amp that moved, even while both answer). `SHOW_MAC_DUPLICATE` exists but is never raised. Whether real amps can share a MAC is not known. | open; proposal: move only when the old address no longer answers, else report the duplicate |
 | E2E-7 | low | After an own import or FIR transfer the amp stays "locked" until the next heartbeat; a write in that window returns without sending and without a problem. Same right after `Work offline` until the stand-ins are read. | done for imports and transfers (E2 PR): the session reports the end of an exclusive job at once and the monitor publishes it; the controls stay disabled until the stand-ins are read after `Work offline` |
 | E2E-8 | info | v119 emulator: every channel reports "protect / fault" (no power stage), so the amp shows as error while it is fully controllable. | emulator artefact |
+| E2E-9 | open | v119: the emulated firmware acknowledges the standby command (15), with status 0 as well as 1, but keeps the stored value; a full state import does store it. The app says that standby was not confirmed. Whether a real amp switches cannot be told from the emulator (no power stage). | open, check on a real amp |

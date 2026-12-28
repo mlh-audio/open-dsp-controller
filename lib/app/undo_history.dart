@@ -197,6 +197,16 @@ class UndoHistory {
     if (_redo.isNotEmpty) _undo.add(_redo.removeLast());
   }
 
+  /// [nextUndo] cannot be written: forget it.
+  void dropUndo() {
+    if (_undo.isNotEmpty) _undo.removeLast();
+  }
+
+  /// [nextRedo] cannot be written: forget it.
+  void dropRedo() {
+    if (_redo.isNotEmpty) _redo.removeLast();
+  }
+
   void clear() {
     _undo.clear();
     _redo.clear();
@@ -217,6 +227,10 @@ enum UndoOutcome {
   /// The value was changed outside the app since; nothing was sent. Ask the
   /// user, then call again with `force: true`.
   conflict,
+
+  /// A value of the step is outside the ranges the app sends (it was set
+  /// outside the app). Nothing was sent and the step is gone.
+  refused,
 
   /// Sent, but the read-back did not confirm it; the step stays.
   failed,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'inset_slider_track.dart';
 
 /// Mixer-style taper over the channel level range −80..+12 dB (design v4
 /// global rules: "fader −80..+12 dB with fader taper"): fine near 0 dB,
@@ -132,7 +133,8 @@ class _LevelFaderState extends State<LevelFader> {
               trackHeight: 3,
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
-              padding: const EdgeInsets.symmetric(horizontal: inset),
+              padding: EdgeInsets.zero,
+              trackShape: const InsetSliderTrack(inset),
             ),
             child: Slider(
               value: pos.clamp(0.0, 1.0),
@@ -257,7 +259,8 @@ class _ScaleSliderState extends State<ScaleSlider> {
                       trackHeight: 3,
                       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
                       thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
-                      padding: const EdgeInsets.symmetric(horizontal: _inset),
+                      padding: EdgeInsets.zero,
+                      trackShape: const InsetSliderTrack(_inset),
                     ),
                     child: Slider(
                       value: _pos(shown ?? w.min),

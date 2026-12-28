@@ -2,7 +2,7 @@ name: CI
 
 # The repository is public (since 2026-12-13): standard GitHub-hosted
 # runners, macOS included, cost nothing. The regular jobs all run on them:
-# analyze + tests on Linux, the Windows, iOS and macOS builds. They run for
+# analyze + tests and page tests on Linux, the Windows, iOS and macOS builds. They run for
 # pull requests, after a merge to main that touches app or platform files,
 # and by hand (workflow_dispatch). Documentation-only changes trigger
 # nothing. Only on request do jobs use the self-hosted Mac: the UI tests
@@ -53,7 +53,23 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --exclude-tags pages
+
+  pages:
+    # Taps, drags and holds on every page and compares the memory of the
+    # simulated amps (doc/ui-testing.md). Slow, so beside the other tests.
+    name: Page tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/ui/e2e
 
   changes:
     # After a push to main: do the platform builds need to run at all?

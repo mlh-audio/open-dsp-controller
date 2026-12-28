@@ -1705,6 +1705,16 @@ class Fleet extends ChangeNotifier {
       final d = _devices[part.host];
       if (d == null || !d.controllable) return UndoOutcome.unavailable;
     }
+    // A value set outside the app can lie outside the ranges the app sends.
+    // The step can never be written, so it goes; else it would block all
+    // steps below it. Checked for all amps first: no step is half written.
+    if (parts.any(
+      (x) => _devices[x.host]?.parameters?.accepts(undo ? x.before : x.after) == false,
+    )) {
+      undo ? history.dropUndo() : history.dropRedo();
+      notifyListeners();
+      return UndoOutcome.refused;
+    }
     if (!force) {
       // The heartbeat does not carry the FIR: read it, or a FIR loaded from
       // outside would be overwritten without asking.

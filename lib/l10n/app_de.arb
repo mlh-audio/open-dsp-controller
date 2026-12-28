@@ -214,6 +214,7 @@
   "undoConflictTitle": "Am Amp geändert",
   "undoConflictBody": "{fields} wurde inzwischen außerhalb dieser App geändert. Trotzdem den früheren Wert schreiben?",
   "undoConflictOverwrite": "Trotzdem schreiben",
+  "undoRefused": "Schritt übersprungen: Ein Wert liegt außerhalb des Bereichs dieser App. Es wurde nichts gesendet.",
   "undoFailed": "Rückgängig wurde vom Amp nicht bestätigt",
   "blockSource": "Quelle",
   "blockMatrix": "Matrix",

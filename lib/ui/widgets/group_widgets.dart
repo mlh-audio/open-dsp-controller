@@ -9,6 +9,7 @@ import '../l10n_ext.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'app_dialog.dart';
+import 'inset_slider_track.dart';
 import 'panel.dart';
 import 'state_badges.dart';
 
@@ -450,7 +451,8 @@ class _GroupLevelSliderState extends State<GroupLevelSlider> {
                       thumbColor: t.textPrimary,
                       overlayShape: RoundSliderOverlayShape(overlayRadius: w.touch ? 22 : 14),
                       thumbShape: RoundSliderThumbShape(enabledThumbRadius: w.touch ? 13 : 9),
-                      padding: const EdgeInsets.symmetric(horizontal: _inset),
+                      padding: EdgeInsets.zero,
+                      trackShape: const InsetSliderTrack(_inset),
                     ),
                     child: Slider(
                       value: _pos(shown),

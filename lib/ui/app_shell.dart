@@ -988,10 +988,15 @@ Future<void> runUndo(BuildContext context, bool undo) async {
     if (ok != true) return;
     r = undo ? await c.undo(force: true) : await c.redo(force: true);
   }
-  if (r == UndoOutcome.failed || r == UndoOutcome.unavailable) {
+  final message = switch (r) {
+    UndoOutcome.failed || UndoOutcome.unavailable => l10n.undoFailed,
+    UndoOutcome.refused => l10n.undoRefused,
+    UndoOutcome.done || UndoOutcome.empty || UndoOutcome.conflict => null,
+  };
+  if (message != null) {
     messenger
       ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.undoFailed, key: AppKeys.undoResult)));
+      ..showSnackBar(SnackBar(content: Text(message, key: AppKeys.undoResult)));
   }
 }
 
