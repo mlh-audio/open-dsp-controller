@@ -29,10 +29,15 @@ power amplifiers over UDP. Pre-release, commercial and closed source, but
 
 ## Commands
 
+The Flutter project is in `app/`: run every command there. Paths in this file
+are relative to `app/`, except `doc/`, `.github/` and `.gitignore`, which are at
+the top of the repository.
+
 The Flutter version is pinned as `FLUTTER_VERSION` in
 `.github/workflows/ci.yml`; another version changes formatting and goldens.
 
 ```sh
+cd app
 flutter pub get
 flutter run -d macos                    # or -d windows; "Open demo show" needs no amp
 

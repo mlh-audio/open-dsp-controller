@@ -8,14 +8,14 @@ Every screen of the app is tested automatically with Flutter's own tools
 
 | Folder | What | Runs |
 |---|---|---|
-| `test/ui/widgets/` | One file per screen or widget: states, ranges, semantics, keys | CI |
-| `test/ui/flows/` | User flows across screens against the demo fleet (`flows.dart`) | CI |
-| `test/ui/e2e/` | Every page operated by hand gestures, compared with the memory of all amps; a crawler that taps everything | CI, job "Page tests" |
-| `test/ui/golden/` | Pictures: dark/light × English/German × desktop/iPad | CI |
-| `integration_test/` | The same flows in the real app window | Self-hosted Mac on request (CI > Run workflow > mac_ui_tests), by hand on Windows/iPad |
+| `app/test/ui/widgets/` | One file per screen or widget: states, ranges, semantics, keys | CI |
+| `app/test/ui/flows/` | User flows across screens against the demo fleet (`flows.dart`) | CI |
+| `app/test/ui/e2e/` | Every page operated by hand gestures, compared with the memory of all amps; a crawler that taps everything | CI, job "Page tests" |
+| `app/test/ui/golden/` | Pictures: dark/light × English/German × desktop/iPad | CI |
+| `app/integration_test/` | The same flows in the real app window | Self-hosted Mac on request (CI > Run workflow > mac_ui_tests), by hand on Windows/iPad |
 
-`integration_test/` cannot run on the Linux runner (the app has no Linux
-target). It reuses `test/ui/flows/flows.dart`, so the flows that run there
+`app/integration_test/` cannot run on the Linux runner (the app has no Linux
+target). It reuses `app/test/ui/flows/flows.dart`, so the flows that run there
 are the ones CI already runs headless. The "macOS UI tests" job runs them on
 the self-hosted Mac with the `open-dsp-ui` label, only when asked (Actions >
 CI > Run workflow, tick `mac_ui_tests`); on GitHub-hosted Intel Macs the test
@@ -28,19 +28,19 @@ app did not start (Dec 2026). By hand on a Mac:
    injected controller (`AppController`, `Fleet`, later parameter
    controllers). No widget opens a socket or starts a timer.
 2. **Stable keys.** Every control that a test or a user flow touches gets a
-   key from `lib/ui/keys.dart` (`AppKeys`). Tests find controls only by key,
+   key from `app/lib/ui/keys.dart` (`AppKeys`). Tests find controls only by key,
    never by text, so they work in both languages.
 3. **Semantics.** Every control has a label: name + value + unit + state
    (for example `Volume, −3,5 dB, deviating`). Meters are not announced
    live.
-4. **Strings in ARB.** Every visible word comes from `lib/l10n/app_en.arb`
+4. **Strings in ARB.** Every visible word comes from `app/lib/l10n/app_en.arb`
    and `app_de.arb` (`flutter gen-l10n`; the generated Dart files are
    committed). `l10n_test.dart` checks that German has every key.
 5. **Demo fleet as fixture.** `DemoFleet` (simulated amps on a simulated
    network) produces every device state of section 7; tests pick a
    `DemoScenario` and check the result. The same scenarios are the demo
    mode of the app.
-6. **Deterministic time.** The harness (`test/ui/support/app_harness.dart`)
+6. **Deterministic time.** The harness (`app/test/ui/support/app_harness.dart`)
    gives the fleet the test's fake clock. The demo polls every 200 ms, so
    the tree never settles: use `h.settle(duration)`, not `pumpAndSettle`.
    Every test ends with `h.dispose()` (the `testApp` wrapper does this).
@@ -55,9 +55,9 @@ app did not start (Dec 2026). By hand on a Mac:
    After an intended visual change run
    `flutter test --update-goldens test/ui/golden` and review the PNG diff in
    the pull request. The goldens load the bundled fonts
-   (`test/ui/golden/flutter_test_config.dart`).
+   (`app/test/ui/golden/flutter_test_config.dart`).
 
-## Page tests against the amps' memory (`test/ui/e2e/`)
+## Page tests against the amps' memory (`app/test/ui/e2e/`)
 
 The scenarios tap, drag, hold and type on the real pages. Each step goes
 through `Stage.writes` (`stage.dart`): it reads the memory of **all** amps
@@ -75,7 +75,7 @@ redoes the step with the buttons and compares the memory again.
   overflows and pages that cannot be reached any more, not for right values.
 
 The same page scenarios run on emulated amps over real UDP:
-`test/integration/e2e/pages_emulator_test.dart` (tag `emulator`, see
+`app/test/integration/e2e/pages_emulator_test.dart` (tag `emulator`, see
 `emulator_integration.md`).
 
 These tests are slow (tag `pages`, a CI job of their own). Without them:
@@ -93,7 +93,7 @@ starts a new live show, the default `AppMode.demo` the demo show. Pass
 
 ## Live mode on a simulated network
 
-`discoveryNetwork()` in `test/ui/support/app_harness.dart` builds a
+`discoveryNetwork()` in `app/test/ui/support/app_harness.dart` builds a
 `SimNetwork` with three amps (normal; fault + other vendor code + IP problem;
 no MAC). Pass it as `liveNetwork:` to `testApp` or `AppHarness.pump` to test
 the discovery list and opening amps in live mode without a real network.

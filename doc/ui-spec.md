@@ -646,7 +646,7 @@ once (device settings), which enables the class check.
 ### 11.1 Colour tokens
 
 The values below are the first draft. Current values (design v4) are in
-`lib/ui/theme/tokens.dart`; the meanings and contrast rules here still apply.
+`app/lib/ui/theme/tokens.dart`; the meanings and contrast rules here still apply.
 
 Dark is the default (stage/FOH). All text colours reach at least 4.5:1 and
 all state colours at least 3:1 on `bgSurface` in both modes. Each hue has one
@@ -683,7 +683,7 @@ level only), `◌` sending, `▲` deviating, `?` unverified, `✕` error, `ⓘ` 
 
 ### 11.3 Typography
 
-Current sizes: `lib/ui/theme/tokens.dart` and `app_theme.dart`.
+Current sizes: `app/lib/ui/theme/tokens.dart` and `app_theme.dart`.
 
 - UI: Inter (bundled, OFL), fallback system font.
 - Numbers: Inter with tabular figures, so live values do not jitter
@@ -795,7 +795,7 @@ milestone (U1–U7) ships its widget, flow and golden tests in the same PR.
 
 - Widgets get state from injectable controllers; no network or timers in
   widgets. Clocks are injectable so `pump` is deterministic.
-- A fake device layer (built on the simulated amp in `lib/demo/`) can
+- A fake device layer (built on the simulated amp in `app/lib/demo/`) can
   produce every state in section 7: deviating, unverified peak, locked
   (own and foreign import), stale telemetry, offline, every status code,
   change notices.
@@ -810,11 +810,11 @@ milestone (U1–U7) ships its widget, flow and golden tests in the same PR.
   screen runs in `flutter test` without hardware.
 - The same fake device layer backs the demo mode (section 3.1), so every
   demo scenario is also a test fixture.
-- Suites: `test/ui/widgets/` (ranges, empty slots, lock overlay, unverified
-  peak), `test/ui/flows/` (output mode dialog, group PEQ never touching HP/LP,
-  member retry, show file bind + diff), `test/ui/golden/` (dark and light,
+- Suites: `app/test/ui/widgets/` (ranges, empty slots, lock overlay, unverified
+  peak), `app/test/ui/flows/` (output mode dialog, group PEQ never touching HP/LP,
+  member retry, show file bind + diff), `app/test/ui/golden/` (dark and light,
   desktop and iPad sizes, English and German; fonts bundled so images are
-  the same on every machine), `integration_test/` (gestures, shortcuts,
+  the same on every machine), `app/integration_test/` (gestures, shortcuts,
   whole flows in the real app window against the built-in simulated amp).
 - **Where they run**: widget, flow and golden tests run in the existing
   Linux CI job (`flutter test`) on every PR. `integration_test` needs a

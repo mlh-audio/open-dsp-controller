@@ -3,7 +3,7 @@
 A show file describes a whole installation: several amplifiers with their
 complete state, groups across them, and show-level scenes. It is the unit
 for offline preparation, for sending a prepared setup to the devices, and
-for backups. Code: `lib/core/show/`.
+for backups. Code: `app/lib/core/show/`.
 
 - Encoding: UTF-8 JSON, pretty-printed by the app. Suggested extension
   `.dspshow`.

@@ -4,6 +4,9 @@ These tests run our control engine over real UDP sockets against an
 **emulated** v118 amplifier. They are optional, skipped by default, and need
 files that are not, and must never be, part of this repository.
 
+The `flutter` commands below run in `app/`; script paths start at the top of the
+repository.
+
 ## What this shows, and what not
 
 The emulator executes the amplifier firmware on a CPU emulator. The network
@@ -30,7 +33,7 @@ It does not show:
 | Flutter (version from `.github/workflows/ci.yml`) | flutter.dev |
 
 The emulator expects its own fixed paths (`/tmp/emu`, plus the firmware path
-its `setup.sh` uses). `tool/emulator_bridge/run_bridge.py` only imports it
+its `setup.sh` uses). `app/tool/emulator_bridge/run_bridge.py` only imports it
 from the directory you name; nothing of the emulator is vendored here.
 
 ## Environment variables
@@ -57,7 +60,7 @@ The tests start the bridge themselves. Each emulated amp gets its own
 loopback address (`127.0.0.2`, `127.0.0.3`, ...) on the regular device port
 45455, like separate devices on a network. Linux answers on every
 `127.x.y.z` address. On macOS add aliases first (the v119 tests use
-`127.0.0.30`; `tool/emulator_runner/setup_macos.sh --aliases` does this
+`127.0.0.30`; `app/tool/emulator_runner/setup_macos.sh --aliases` does this
 permanently):
 
 ```sh
@@ -67,7 +70,7 @@ for i in $(seq 2 5) $(seq 20 23) 30; do sudo ifconfig lo0 alias 127.0.0.$i up; d
 The bridge can also run alone, for manual experiments:
 
 ```sh
-/tmp/emuvenv/bin/python3 -I tool/emulator_bridge/run_bridge.py --amps 4 --loss 0.15
+/tmp/emuvenv/bin/python3 -I app/tool/emulator_bridge/run_bridge.py --amps 4 --loss 0.15
 ```
 
 `--loss` drops datagrams inside the bridge in both directions.
@@ -100,7 +103,7 @@ in one show) is described in `doc/app-e2e-test.md`.
    off after packet 1 and left the emulated device in an open import that
    swallowed all later reads. The engine now accepts any ACK of the device
    for the one datagram in flight and keeps relying on read-back. The
-   simulated amp (now in `lib/demo/`) sends this ACK format too.
+   simulated amp (now in `app/lib/demo/`) sends this ACK format too.
 2. **Device state has Q = 0 on disabled HP/LP slots.** Our preset validator
    required Q > 0 for every slot, so the device's own state could not be
    imported back unchanged, which blocked the v118 output mode change and
@@ -124,18 +127,18 @@ Triggers:
   input `platform` = `both`, `v118` or `v119`.
 - **After a push to `main`**, only if the repository variable
   `OPEN_DSP_EMULATOR_AUTORUN` is `true` (default: off, so the developer Mac
-  is not used unless someone asks): pushes that touch `lib/core/`,
-  `lib/app/`, the integration tests, the bridges, the runner scripts,
-  `pubspec.*` or the workflow. While the Mac is offline the job waits in
+  is not used unless someone asks): pushes that touch `app/lib/core/`,
+  `app/lib/app/`, the integration tests, the bridges, the runner scripts,
+  `app/pubspec.*` or the workflow. While the Mac is offline the job waits in
   the queue; a newer push replaces it. GitHub drops a job that waited
   24 hours.
 - **Never on pull requests**: a self-hosted runner should only run what it
   was asked to run, and an offline runner would leave PR checks hanging.
 
-Setup in short (step by step: `tool/emulator_runner/setup_macos.sh` header):
+Setup in short (step by step: `app/tool/emulator_runner/setup_macos.sh` header):
 
 1. Copy the emulators from the project documentation outside the repository:
-   `tool/emulator_runner/setup_macos.sh --from <bundle.zip or folder> --aliases`.
+   `app/tool/emulator_runner/setup_macos.sh --from <bundle.zip or folder> --aliases`.
    It creates `~/open-dsp-emulator/{v118,v119,firmware,venv}`, installs
    `unicorn` and `capstone` into the venv, adds the loopback aliases
    (also after a reboot, via a LaunchDaemon) and prints the settings.
@@ -146,7 +149,7 @@ Setup in short (step by step: `tool/emulator_runner/setup_macos.sh` header):
 3. Optional: set the repository variable `OPEN_DSP_EMULATOR_AUTORUN=true`
    to run the tests automatically after pushes to `main`.
 
-The job first runs `tool/emulator_runner/check_setup.sh`, which fails
+The job first runs `app/tool/emulator_runner/check_setup.sh`, which fails
 loudly if a folder, the firmware, the Python packages or a loopback alias is
 missing, instead of letting every test skip. It also points `/tmp/emu` at
 `OPEN_DSP_EMULATOR_DIR`: the v118 emulator reads its memory image from that
@@ -174,8 +177,8 @@ jobs on one Mac would clash, so with one labelled runner they queue.
 
 ## Newer platform (v119) emulator (milestone 9)
 
-`test/integration/emulator_v119_test.dart` runs the `V119Adapter` against
-the newer platform's emulator through `tool/emulator_bridge/run_bridge_v119.py`.
+`app/test/integration/emulator_v119_test.dart` runs the `V119Adapter` against
+the newer platform's emulator through `app/tool/emulator_bridge/run_bridge_v119.py`.
 Like the v118 emulator it is not part of this repository and must never be.
 
 | Variable | Meaning |

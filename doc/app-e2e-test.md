@@ -6,14 +6,14 @@ use (`AppController`, `Fleet`, `GroupController`, `SceneController`,
 without widgets. The UI is being redesigned; click-through tests of the
 screens follow after the design update (part 2).
 
-The same scenarios (`test/integration/e2e/app_scenarios.dart`) run on two
+The same scenarios (`app/test/integration/e2e/app_scenarios.dart`) run on two
 backends:
 
 | File | Amps | Where it runs |
 |---|---|---|
-| `test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network; a part of the scenarios again with 10 % of the datagrams lost, 5 % doubled and all out of order | every CI run (Linux, about 100 s) |
-| `test/integration/e2e/pages_emulator_test.dart` | the real pages, tapped and dragged headless, on emulated firmware: 1 x v118, 1 x v119 (scenarios of `test/ui/e2e`) | by hand or `emulator.yml` (about 25 min) |
-| `test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | by hand with the emulators installed, or `emulator.yml` on the Mac runner (about 2.5 min) |
+| `app/test/integration/e2e/app_sim_test.dart` | built-in simulated amps: 2 x v118, 1 x v119, simulated network; a part of the scenarios again with 10 % of the datagrams lost, 5 % doubled and all out of order | every CI run (Linux, about 100 s) |
+| `app/test/integration/e2e/pages_emulator_test.dart` | the real pages, tapped and dragged headless, on emulated firmware: 1 x v118, 1 x v119 (scenarios of `app/test/ui/e2e`) | by hand or `emulator.yml` (about 25 min) |
+| `app/test/integration/e2e/app_emulator_test.dart` | emulated firmware over real UDP: 2 x v118 (`127.0.0.2-3`), 1 x v119 (`127.0.0.30`) in one show | by hand with the emulators installed, or `emulator.yml` on the Mac runner (about 2.5 min) |
 
 Emulated firmware is not hardware: see `doc/emulator_integration.md` for
 what the emulators do not model. Where an emulator lacks a function, the

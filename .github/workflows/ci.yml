@@ -38,6 +38,11 @@ concurrency:
 env:
   FLUTTER_VERSION: "3.50.2"
 
+# The Flutter project lives in app/.
+defaults:
+  run:
+    working-directory: app
+
 jobs:
   test:
     name: Analyze + test
@@ -74,13 +79,16 @@ jobs:
   changes:
     # After a push to main: do the platform builds need to run at all?
     # Only app code, platform folders, assets, dependencies or this workflow
-    # matter; changes to test/, tool/ or the emulator workflow alone do not.
+    # matter; changes to app/test/, app/tool/ or the emulator workflow alone do not.
     # Manual runs skip this job and always build. If this job fails, the
     # builds run anyway (empty output counts as "changed").
     name: Platform files changed?
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: . # no checkout here, so no app/
     outputs:
       platform: ${{ steps.diff.outputs.platform }}
     steps:
@@ -95,7 +103,7 @@ jobs:
           fi
           files="$(gh api "repos/${{ github.repository }}/compare/$BEFORE...$AFTER" --jq '.files[].filename')"
           echo "$files"
-          if echo "$files" | grep -Eq '^(lib/|macos/|ios/|windows/|integration_test/|assets/|pubspec\.(yaml|lock)$|l10n\.yaml$|\.github/workflows/ci\.yml$)'; then
+          if echo "$files" | grep -Eq '^(app/(lib/|macos/|ios/|windows/|integration_test/|assets/|pubspec\.(yaml|lock)$|l10n\.yaml$)|\.github/workflows/ci\.yml$)'; then
             echo "platform=true" >> "$GITHUB_OUTPUT"
           else
             echo "platform=false" >> "$GITHUB_OUTPUT"
