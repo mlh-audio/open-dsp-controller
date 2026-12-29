@@ -162,10 +162,11 @@ A run on a 4-core Linux container with the bundle layout took about 80 s
 
 ## The other CI jobs
 
-Since Dec 2026 (repository public, standard GitHub-hosted runners free) the
-iOS and macOS builds run on GitHub-hosted macOS runners (`ci.yml`), also for
-pull requests. The self-hosted Mac is used only on request: the emulator
-tests (runner with `open-dsp-emulator`) and the UI tests in the real macOS
+For pull requests the iOS and macOS builds (`ci.yml`) run on GitHub-hosted
+macOS runners. For `main` they run on the self-hosted Mac (any runner with
+the labels `self-hosted` and `macOS`), because GitHub often had no free
+hosted Mac in Dec 2026. Everything else there runs only on request: the
+emulator tests (runner with `open-dsp-emulator`) and the UI tests in the real macOS
 window (`ci.yml` job "macOS UI tests", runner with `open-dsp-ui`, started
 by Run workflow with `mac_ui_tests` ticked). A runner whose service is stopped leaves such a
 job queued until it is started (`./run.sh` or `./svc.sh start`).
