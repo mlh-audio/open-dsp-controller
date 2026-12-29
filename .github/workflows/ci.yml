@@ -1,13 +1,13 @@
 name: CI
 
 # The repository is public (since 2026-12-13): standard GitHub-hosted
-# runners, macOS included, cost nothing. The regular jobs all run on them:
-# analyze + tests and page tests on Linux, the Windows, iOS and macOS builds. They run for
-# pull requests, after a merge to main that touches app or platform files,
-# and by hand (workflow_dispatch). Documentation-only changes trigger
-# nothing. Only on request do jobs use the self-hosted Mac: the UI tests
-# in the real macOS window (below) and the emulator workflow (emulator.yml,
-# the firmware images must never leave that Mac).
+# runners cost nothing. Analyze + tests, page tests (Linux) and the Windows
+# build always run on them, the iOS and macOS builds for pull requests. They
+# run for pull requests, after a merge to main that touches app or platform
+# files, and by hand (workflow_dispatch). Documentation-only changes trigger
+# nothing. The self-hosted Mac builds iOS and macOS for main only; on request
+# it also runs the UI tests in the real macOS window (below) and the emulator
+# workflow (emulator.yml, the firmware images must never leave that Mac).
 
 on:
   push:
@@ -109,20 +109,21 @@ jobs:
             echo "platform=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # The Apple builds run on GitHub-hosted macOS runners (Dec 2026: free for
-  # public repositories), also for pull requests (hosted VMs are fresh, so
-  # they may run pull request code). No `needs: test`: they start in
-  # parallel with the Linux tests.
-  #
-  # Intel (macos-15-intel), not arm64: in Dec 2026 hosted macOS arm64 jobs
-  # were never acquired ("capacity constraints", cancelled after 15 min).
-  # macos-26-intel built three times slower. Switch to arm64 (macos-15 or
-  # macos-latest) once GitHub has capacity again.
+  # Where the Apple builds run:
+  # - main (after a merge, or by hand on main): the self-hosted Mac, about two
+  #   minutes. In Dec 2026 GitHub often had no free hosted Mac for hours, and
+  #   the cancelled jobs marked main as failed. If the Mac is off, the jobs
+  #   wait; GitHub drops them after 24 hours.
+  # - pull requests and other branches: GitHub-hosted. Never the self-hosted
+  #   Mac: it must not run pull request code on this public repository.
+  # Hosted means Intel (macos-15-intel): arm64 jobs were never acquired
+  # ("capacity constraints", cancelled after 15 min) and macos-26-intel built
+  # three times slower. No `needs: test`: they start beside the Linux tests.
   build-ios:
     name: Build iOS
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
-    runs-on: macos-15-intel
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && fromJSON('["self-hosted", "macOS"]') || 'macos-15-intel' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -132,7 +133,8 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true # Flutter SDK and pub cache
+          # The self-hosted Mac keeps the SDK in its local tool cache.
+          cache: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
       - run: flutter pub get
       - run: flutter build ios --debug --no-codesign
 
@@ -140,7 +142,7 @@ jobs:
     name: Build macOS
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.platform != 'false' }}
-    runs-on: macos-15-intel
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && fromJSON('["self-hosted", "macOS"]') || 'macos-15-intel' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -150,7 +152,8 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          # The self-hosted Mac keeps the SDK in its local tool cache.
+          cache: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
       - run: flutter pub get
       - run: flutter build macos --debug
 

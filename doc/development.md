@@ -90,9 +90,11 @@ these pictures.
 ## CI
 
 The regular CI jobs run on GitHub-hosted runners: *Analyze + test* and
-*Page tests* on Linux and the Windows, iOS and macOS builds, for pull requests, on manual dispatch
-and on pushes to `main` that touch app or platform files. A self-hosted Mac
-is used only on request: the UI tests in the real macOS window and the
+*Page tests* on Linux and the Windows, iOS and macOS builds, for pull
+requests, on manual dispatch and on pushes to `main` that touch app or
+platform files. For `main` the iOS and macOS builds run on a self-hosted Mac,
+because hosted Macs are often not available; pull requests never run there.
+On request that Mac also runs the UI tests in the real macOS window and the
 emulator workflow (the firmware stays there; see
 [doc/emulator_integration.md](emulator_integration.md)).
 

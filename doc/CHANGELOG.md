@@ -8,6 +8,13 @@ tags start with that release.
 
 ## [Unreleased]
 
+### CI: Apple builds of `main` on the self-hosted Mac
+
+- After a merge to `main` the iOS and macOS builds run on the self-hosted
+  Mac. GitHub often had no free hosted Mac, and the cancelled jobs marked
+  `main` as failed. Pull requests keep using GitHub-hosted Macs and never run
+  on the self-hosted one.
+
 ### Flutter project in `app/`
 
 - The Flutter project moved into the folder `app/`, so the top of the
